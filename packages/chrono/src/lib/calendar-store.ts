@@ -82,6 +82,11 @@ export type ChronoChange =
  * revert animation.
  */
 export type OnCommit = (change: ChronoChange) => void | Promise<void>;
+/**
+ * Called with the affected ids immediately BEFORE the revert is applied —
+ * the UI can capture pre-revert geometry and FLIP the block back with a
+ * spring instead of teleporting.
+ */
 export type OnReverted = (ids: string[]) => void;
 
 export interface ChronoStore {
@@ -166,8 +171,8 @@ export class InternalStore implements ChronoStore {
     const p = this.seam.onCommit?.(change);
     if (!p || typeof (p as Promise<void>).then !== "function") return;
     (p as Promise<void>).catch(() => {
+      this.seam.onReverted?.(ids); // pre-revert: geometry capture
       this.set(revert);
-      this.seam.onReverted?.(ids);
     });
   }
 
@@ -259,8 +264,8 @@ export function controlledStore(
     const p = seam.onCommit?.(change);
     if (!p || typeof (p as Promise<void>).then !== "function") return;
     (p as Promise<void>).catch(() => {
+      seam.onReverted?.(ids); // pre-revert: geometry capture
       onEventsChange(revert);
-      seam.onReverted?.(ids);
     });
   };
   return {

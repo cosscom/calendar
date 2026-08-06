@@ -790,3 +790,32 @@ html.dark[data-chrono-theme="rose"] {
 .cal-offhours {
   background: color-mix(in oklab, var(--foreground) 2.5%, transparent);
 }
+
+/* ------------------------------------------------------------------------ */
+/* in-flight sync pulse — an app marks a block data-syncing while its       */
+/* commit is on the wire (see the demo's fake server). Quiet by design.     */
+/* ------------------------------------------------------------------------ */
+
+[data-cal-event][data-syncing]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.4;
+  animation: cal-sync-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes cal-sync-pulse {
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 0.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-cal-event][data-syncing]::after {
+    animation: none;
+    opacity: 0.3;
+  }
+}

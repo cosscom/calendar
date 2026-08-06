@@ -28,14 +28,23 @@ import {
 } from "../lib/calendar-store";
 import { StoreProvider } from "./store-context";
 import {
+  DAY_END_HOUR,
   eventEndDay,
   HOUR_HEIGHT,
+  pxToMinutes,
   resolveView,
+  SNAP_MIN,
+  snapMinutes,
   type CalEvent,
   type ChronoView,
 } from "../lib/calendar-types";
 import { cn } from "../lib/utils";
 import { AllDayLane } from "./all-day-lane";
+import { ChronoCommandMenu } from "./chrono-command";
+import { ShortcutsOverlay } from "./shortcuts-overlay";
+import { useCalendarKeys } from "./use-calendar-keys";
+import { useHistory } from "./use-history";
+import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS } from "./use-drag-engine";
 import {
   DEFAULT_COMPONENTS,
   SlotsProvider,
@@ -44,7 +53,7 @@ import {
 } from "./slots";
 import { JumpToNow } from "./jump-to-now";
 import type { WorkingHours } from "./time-shade";
-import { useDragEngine } from "./use-drag-engine";
+import { springLinear, useDragEngine } from "./use-drag-engine";
 import { WeekGrid } from "./week-grid";
 
 export interface ChronoProps {
@@ -85,6 +94,12 @@ export interface ChronoProps {
    * tint. The past-dim wash is always on and tracks the now-line.
    */
   workingHours?: WorkingHours | false;
+  /**
+   * Controlled-mode undo/redo — ⌘Z/⇧⌘Z call these when provided. In
+   * uncontrolled mode history is built in and these are ignored.
+   */
+  onUndo?: () => void;
+  onRedo?: () => void;
 }
 
 /* ────────────────────────────────────────────────────────────────────
@@ -172,7 +187,13 @@ export function CalendarApp({
 interface InnerProps
   extends Pick<
     ChronoProps,
-    "events" | "onEventsChange" | "defaultEvents" | "persistence" | "onCommit"
+    | "events"
+    | "onEventsChange"
+    | "defaultEvents"
+    | "persistence"
+    | "onCommit"
+    | "onUndo"
+    | "onRedo"
   > {
   viewProp: ChronoView;
   weekStartsOn: number;
@@ -192,6 +213,8 @@ function CalendarAppInner({
   onCommit,
   designMode,
   workingHours,
+  onUndo,
+  onRedo,
 }: InnerProps) {
   const C = useSlots();
   const dmEnabled = designMode !== false;
@@ -225,13 +248,15 @@ function CalendarAppInner({
   const [newId, setNewId] = useState<string | null>(null);
 
   // The header switcher owns the view after mount; the prop re-asserts
-  // itself whenever it changes.
+  // itself whenever it changes. Jump-to-day (⌘K) anchors via dateSetting.
   const [viewSetting, setViewSetting] = useState<ChronoView>(viewProp);
   useEffect(() => setViewSetting(viewProp), [viewProp]);
+  const [dateSetting, setDateSetting] = useState<Date | undefined>(undefined);
 
-  const dateKey = date ? date.toDateString() : "today";
+  const anchorDate = dateSetting ?? date;
+  const dateKey = anchorDate ? anchorDate.toDateString() : "today";
   const view = useMemo(
-    () => resolveView(viewSetting, weekStartsOn, date),
+    () => resolveView(viewSetting, weekStartsOn, anchorDate),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [viewSetting, weekStartsOn, dateKey],
   );
@@ -277,21 +302,60 @@ function CalendarAppInner({
   const registry = useRef(new Map<string, HTMLElement>()).current;
   const pendingMorph = useRef<Snapshot | null>(null);
 
-  // optimistic revert: the affected block springs back and shakes
+  // optimistic revert: called pre-revert, so we can FLIP — the block
+  // springs back from where the failed commit put it (the same physics
+  // that placed it un-places it), then shakes off the failure.
   seam.onReverted = (ids) => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const pre = new Map<string, DOMRect>();
     for (const id of ids) {
-      registry.get(id)?.animate(
-        [
-          { transform: "translateX(0)" },
-          { transform: "translateX(-5px)" },
-          { transform: "translateX(4px)" },
-          { transform: "translateX(-2px)" },
-          { transform: "translateX(0)" },
-        ],
-        { duration: 320, easing: "ease-out" },
-      );
+      const node = registry.get(id);
+      if (node) pre.set(id, node.getBoundingClientRect());
     }
+    // double rAF: the revert has re-rendered by the second frame
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        for (const id of ids) {
+          const node = registry.get(id);
+          const old = pre.get(id);
+          if (!node) continue;
+          const shake = () =>
+            node.animate(
+              [
+                { transform: "translateX(0)" },
+                { transform: "translateX(-5px)" },
+                { transform: "translateX(4px)" },
+                { transform: "translateX(-2px)" },
+                { transform: "translateX(0)" },
+              ],
+              { duration: 260, easing: "ease-out" },
+            );
+          if (!old) {
+            shake();
+            continue;
+          }
+          const now = node.getBoundingClientRect();
+          const dx = old.left - now.left;
+          const dy = old.top - now.top;
+          const sy = now.height > 0 ? old.height / now.height : 1;
+          if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(sy - 1) < 0.01) {
+            shake();
+            continue;
+          }
+          const anim = node.animate(
+            [
+              {
+                transform: `translate(${dx}px, ${dy}px) scaleY(${sy})`,
+                transformOrigin: "left top",
+              },
+              { transform: "none", transformOrigin: "left top" },
+            ],
+            { duration: 320, easing: springLinear() },
+          );
+          anim.onfinish = shake;
+        }
+      }),
+    );
   };
 
   const switchView = (next: ChronoView) => {
@@ -300,6 +364,20 @@ function CalendarAppInner({
     setSelectedId(null);
     setNewId(null);
     setViewSetting(next);
+  };
+
+  /** ⌘K "Jump to day" — day view anchored on that date, same morph. */
+  const jumpToDay = (d: Date) => {
+    pendingMorph.current = captureSnapshot(rootRef.current);
+    setSelectedId(null);
+    setNewId(null);
+    setDateSetting(d);
+    setViewSetting("day");
+  };
+
+  const goToday = () => {
+    pendingMorph.current = captureSnapshot(rootRef.current);
+    setDateSetting(undefined);
   };
 
   useLayoutEffect(() => {
@@ -316,6 +394,10 @@ function CalendarAppInner({
     },
     [registry],
   );
+
+  // engine reads events per-frame through a ref — no engine re-wiring on render
+  const projectedRef = useRef(projected);
+  projectedRef.current = projected;
 
   const { onCanvasPointerDown, onEventPointerDown, onLanePointerDown } =
     useDragEngine({
@@ -368,7 +450,117 @@ function CalendarAppInner({
           endDayIndex: toCanonical(patch.endDayIndex),
         });
       },
+      commitDuplicate: (sourceId, patch) => {
+        const src = calendarStore.get(sourceId);
+        const id = newEventId();
+        if (!src) return id;
+        calendarStore.add({
+          ...src,
+          id,
+          dayIndex: toCanonical(patch.dayIndex),
+          startMin: patch.startMin,
+          endMin: patch.startMin + (src.endMin - src.startMin),
+          endDayIndex: undefined,
+        });
+        return id;
+      },
+      getTimedEvents: () => projectedRef.current.filter((e) => !e.allDay),
     });
+
+  /* ── history + keyboard layer ─────────────────────────────────────── */
+
+  const history = useHistory(calendarStore, registry);
+  const undo = controlled ? (onUndo ?? (() => {})) : history.undo;
+  const redo = controlled ? (onRedo ?? (() => {})) : history.redo;
+
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+
+  /** Create a snap-sized event, pop it in, select it, reveal it. */
+  const quickCreate = useCallback(
+    (col?: number, startMin?: number) => {
+      const day = col ?? (view.todayIndex >= 0 ? view.todayIndex : 0);
+      const start =
+        startMin ??
+        Math.min((new Date().getHours() + 1) * 60, DAY_END_HOUR * 60 - 30);
+      const id = newEventId();
+      calendarStore.add({
+        id,
+        title: "",
+        color: "blue",
+        dayIndex: toCanonical(day),
+        startMin: start,
+        endMin: start + 30,
+      });
+      setNewId(id);
+      setSelectedId(id);
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          const node = registry.get(id);
+          if (!node) return;
+          node.scrollIntoView({ block: "center", behavior: "smooth" });
+          if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+            node.animate(
+              [
+                { opacity: 0, transform: "scale(0.92)" },
+                { opacity: 1, transform: "none" },
+              ],
+              { duration: KEYBOARD_SPRING_MS, easing: KEYBOARD_SPRING },
+            );
+        }),
+      );
+    },
+    [view, calendarStore, toCanonical, registry],
+  );
+
+  /** Double-click on empty grid — quick-create at the snapped slot. */
+  const onCanvasDoubleClick = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      const canvas = canvasRef.current;
+      if (!canvas || (e.target as HTMLElement).closest("[data-cal-event]"))
+        return;
+      const rect = canvas.getBoundingClientRect();
+      const col = Math.max(
+        0,
+        Math.min(
+          view.dayCount - 1,
+          Math.floor(((e.clientX - rect.left) / rect.width) * view.dayCount),
+        ),
+      );
+      const min = Math.min(
+        DAY_END_HOUR * 60 - 30,
+        Math.max(0, snapMinutes(pxToMinutes(e.clientY - rect.top), SNAP_MIN)),
+      );
+      quickCreate(col, min);
+    },
+    [view, quickCreate],
+  );
+
+  useCalendarKeys({
+    projected,
+    view,
+    selectedId,
+    registry,
+    select: (id) => {
+      setNewId(null);
+      setSelectedId(id);
+    },
+    updateEvent: (id, patch) => {
+      // column-space → canonical at the boundary, like every engine commit
+      const converted = { ...patch };
+      if (patch.dayIndex !== undefined) {
+        converted.dayIndex = toCanonical(patch.dayIndex);
+        if (patch.endDayIndex !== undefined)
+          converted.endDayIndex = toCanonical(patch.endDayIndex);
+      }
+      calendarStore.update(id, converted);
+    },
+    quickCreate: () => quickCreate(),
+    undo,
+    redo,
+    openCommand: () => setCommandOpen((v) => !v),
+    openShortcuts: () => setShortcutsOpen(true),
+  });
 
   // First paint must be flawless: swap in persisted events and set the scroll
   // position BEFORE the browser paints, then stagger the blocks in (once).
@@ -432,6 +624,14 @@ function CalendarAppInner({
             </span>
           </div>
           <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="xs"
+              className="text-muted-foreground"
+              onClick={goToday}
+            >
+              Today
+            </Button>
             {/* view switcher */}
             <div className="flex items-center rounded-md border p-0.5">
               {VIEW_OPTIONS.map((opt) => (

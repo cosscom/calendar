@@ -1,5 +1,5 @@
-import { Chrono } from "@sean-brydon/chrono";
+import { DemoCalendar } from "@/demo/demo-calendar";
 
 export default function Home() {
-  return <Chrono />;
+  return <DemoCalendar />;
 }

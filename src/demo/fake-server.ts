@@ -1,0 +1,84 @@
+"use client";
+
+/**
+ * A simulated server for the async demo — implements the package's
+ * PersistenceAdapter + onCommit seam with configurable latency and an
+ * injectable failure rate, and exposes a NetworkSimHandle so design mode's
+ * Network section can drive it live.
+ *
+ * No network involved: an in-memory copy plus artificial round-trips, so
+ * the demo still deploys static while exercising the exact async paths a
+ * real backend consumer hits.
+ */
+
+import type {
+  CalEvent,
+  ChronoChange,
+  PersistenceAdapter,
+} from "@sean-brydon/chrono";
+import type { NetworkSimHandle } from "@sean-brydon/chrono/design-mode";
+
+export class FakeServer {
+  private latency = 400;
+  private failureRate = 0;
+  private inFlight = 0;
+  private lastResult: "ok" | "fail" | null = null;
+  private db: CalEvent[] | null = null;
+  private listeners = new Set<() => void>();
+
+  private notify() {
+    for (const l of this.listeners) l();
+  }
+
+  /** One simulated round-trip; throws on an injected failure. */
+  private async roundTrip(canFail: boolean): Promise<void> {
+    this.inFlight += 1;
+    this.notify();
+    await new Promise((r) => setTimeout(r, this.latency));
+    const failed = canFail && Math.random() < this.failureRate;
+    this.inFlight -= 1;
+    this.lastResult = failed ? "fail" : "ok";
+    this.notify();
+    if (failed) throw new Error("simulated network failure");
+  }
+
+  /** Uncontrolled-store persistence — async load, sync in-memory save. */
+  readonly adapter: PersistenceAdapter = {
+    load: async () => {
+      // initial load never hard-fails; it just takes a round-trip
+      await this.roundTrip(false).catch(() => {});
+      return this.db;
+    },
+    save: (events) => {
+      this.db = events;
+    },
+    clear: () => {
+      this.db = null;
+    },
+  };
+
+  /** The optimistic seam — reject and the calendar reverts with a spring. */
+  readonly commit = async (_change: ChronoChange): Promise<void> => {
+    await this.roundTrip(true);
+  };
+
+  /** Design-mode Network section drives these knobs. */
+  readonly handle: NetworkSimHandle = {
+    getLatency: () => this.latency,
+    setLatency: (ms) => {
+      this.latency = Math.max(0, ms);
+      this.notify();
+    },
+    getFailureRate: () => this.failureRate,
+    setFailureRate: (rate) => {
+      this.failureRate = Math.max(0, Math.min(1, rate));
+      this.notify();
+    },
+    getInFlight: () => this.inFlight,
+    getLastResult: () => this.lastResult,
+    subscribe: (l) => {
+      this.listeners.add(l);
+      return () => this.listeners.delete(l);
+    },
+  };
+}
