@@ -97,6 +97,27 @@ export interface ChronoStore {
   get(id: string): CalEvent | undefined;
 }
 
+/**
+ * History hooks — implemented by InternalStore only. The history layer
+ * records before/after snapshots per committed change and replays them via
+ * `replaceAll`, which persists + notifies but skips the change listener and
+ * the optimistic seam (an undo is not a new commit to re-record).
+ */
+export interface HistoryCapableStore extends ChronoStore {
+  setChangeListener(
+    l:
+      | ((change: ChronoChange, before: CalEvent[], after: CalEvent[]) => void)
+      | null,
+  ): void;
+  replaceAll(events: CalEvent[]): void;
+}
+
+export function isHistoryCapable(
+  store: ChronoStore,
+): store is HistoryCapableStore {
+  return store instanceof InternalStore;
+}
+
 interface Seam {
   onCommit?: OnCommit;
   onReverted?: OnReverted;

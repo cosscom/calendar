@@ -42,6 +42,8 @@ import {
   useSlots,
   type ChronoComponents,
 } from "./slots";
+import { JumpToNow } from "./jump-to-now";
+import type { WorkingHours } from "./time-shade";
 import { useDragEngine } from "./use-drag-engine";
 import { WeekGrid } from "./week-grid";
 
@@ -78,6 +80,11 @@ export interface ChronoProps {
   onCommit?: OnCommit;
   /** Figma-style design mode (⌥D). Default on; `{ hint: false }` hides the pill. */
   designMode?: boolean | { hint?: boolean };
+  /**
+   * Working-hours tint boundaries (default 9–17); `false` disables the
+   * tint. The past-dim wash is always on and tracks the now-line.
+   */
+  workingHours?: WorkingHours | false;
 }
 
 /* ────────────────────────────────────────────────────────────────────
@@ -141,6 +148,7 @@ export function CalendarApp({
   date,
   components,
   designMode = true,
+  workingHours = { start: 9, end: 17 },
   ...storeProps
 }: ChronoProps = {}) {
   const slots = useMemo(
@@ -154,6 +162,7 @@ export function CalendarApp({
         weekStartsOn={weekStartsOn}
         date={date}
         designMode={designMode}
+        workingHours={workingHours}
         {...storeProps}
       />
     </SlotsProvider>
@@ -169,6 +178,7 @@ interface InnerProps
   weekStartsOn: number;
   date?: Date;
   designMode: boolean | { hint?: boolean };
+  workingHours: WorkingHours | false;
 }
 
 function CalendarAppInner({
@@ -181,6 +191,7 @@ function CalendarAppInner({
   persistence,
   onCommit,
   designMode,
+  workingHours,
 }: InnerProps) {
   const C = useSlots();
   const dmEnabled = designMode !== false;
@@ -488,22 +499,26 @@ function CalendarAppInner({
           onEventPointerDown={onEventPointerDown}
         />
 
-        <div
-          ref={scrollRef}
-          data-craft="edge-scroll"
-          className="min-h-0 flex-1 overflow-y-auto overscroll-none"
-        >
-          <WeekGrid
-            events={projected}
-            dayCount={view.dayCount}
-            todayIndex={view.todayIndex}
-            canvasRef={canvasRef}
-            draftRef={draftRef}
-            registerNode={registerNode}
-            onCanvasPointerDown={onCanvasPointerDown}
-            onEventPointerDown={onEventPointerDown}
-            selectedId={selectedId}
-          />
+        <div className="relative flex min-h-0 flex-1 flex-col">
+          <div
+            ref={scrollRef}
+            data-craft="edge-scroll"
+            className="min-h-0 flex-1 overflow-y-auto overscroll-none"
+          >
+            <WeekGrid
+              events={projected}
+              dayCount={view.dayCount}
+              todayIndex={view.todayIndex}
+              canvasRef={canvasRef}
+              draftRef={draftRef}
+              registerNode={registerNode}
+              onCanvasPointerDown={onCanvasPointerDown}
+              onEventPointerDown={onEventPointerDown}
+              selectedId={selectedId}
+              workingHours={workingHours}
+            />
+          </div>
+          <JumpToNow scrollRef={scrollRef} todayIndex={view.todayIndex} />
         </div>
 
         {selectedEvent ? (

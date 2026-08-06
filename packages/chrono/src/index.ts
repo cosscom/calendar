@@ -28,6 +28,7 @@ export {
   type PersistenceAdapter,
 } from "./lib/calendar-store";
 
+export type { WorkingHours } from "./calendar/time-shade";
 export type { CalEvent, ChronoView, ViewDescriptor } from "./lib/calendar-types";
 export {
   formatMinutes,

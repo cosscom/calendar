@@ -727,3 +727,26 @@ html.dark[data-chrono-theme="rose"] {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* ------------------------------------------------------------------------ */
+/* time-awareness washes — past dim + off-hours tint (see time-shade.tsx).  */
+/* Theme-derived via color-mix on coss tokens; deliberately near-invisible. */
+/* ------------------------------------------------------------------------ */
+
+.cal-past-shade,
+.cal-offhours {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1; /* above hour lines, below every event block (z-10) */
+}
+
+/* the past: a faint fog of the background + a touch less saturation */
+.cal-past-shade {
+  background: color-mix(in oklab, var(--background) 42%, transparent);
+  backdrop-filter: saturate(0.82);
+}
+
+/* outside working hours: barely-there foreground tint */
+.cal-offhours {
+  background: color-mix(in oklab, var(--foreground) 2.5%, transparent);
+}

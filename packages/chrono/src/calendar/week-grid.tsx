@@ -3,6 +3,7 @@
 import type React from "react";
 import type { EventLayout } from "./event-block";
 import { useSlots } from "./slots";
+import { TimeShade, type WorkingHours } from "./time-shade";
 import {
   DAY_END_HOUR,
   minutesToPx,
@@ -65,6 +66,8 @@ interface WeekGridProps {
   onCanvasPointerDown: (e: React.PointerEvent<HTMLDivElement>) => void;
   onEventPointerDown: (e: React.PointerEvent<HTMLElement>, event: CalEvent) => void;
   selectedId: string | null;
+  /** past-dim + off-hours tint config (false = no working-hours tint) */
+  workingHours: WorkingHours | false;
 }
 
 export function WeekGrid({
@@ -77,6 +80,7 @@ export function WeekGrid({
   onCanvasPointerDown,
   onEventPointerDown,
   selectedId,
+  workingHours,
 }: WeekGridProps) {
   const C = useSlots();
   // all-day events render in the lane, not the grid
@@ -105,6 +109,13 @@ export function WeekGrid({
         className="relative min-w-0 flex-1 touch-none select-none cal-hour-lines"
         style={{ height: CANVAS_HEIGHT }}
       >
+        {/* time-awareness washes: past dim + off-hours tint */}
+        <TimeShade
+          todayIndex={todayIndex}
+          dayCount={dayCount}
+          workingHours={workingHours}
+        />
+
         {/* day column separators */}
         {Array.from({ length: dayCount }, (_, i) => (
           <div
