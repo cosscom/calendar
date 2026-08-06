@@ -8,7 +8,7 @@
 
 import type React from "react";
 import { eventEndDay, type CalEvent } from "../lib/calendar-types";
-import { cn } from "../lib/utils";
+import { useSlots } from "./slots";
 import { EVENT_COLORS } from "./event-block";
 
 
@@ -57,6 +57,7 @@ export function AllDayLane({
   onLanePointerDown,
   onEventPointerDown,
 }: AllDayLaneProps) {
+  const C = useSlots();
   const allDay = events.filter((e) => e.allDay);
   const rows = layoutRows(allDay);
   const usedRows = rows.size ? Math.max(...rows.values()) + 1 : 1;
@@ -88,62 +89,17 @@ export function AllDayLane({
         {allDay.map((event) => {
           const row = rows.get(event.id) ?? 0;
           if (row >= MAX_ROWS) return null;
-          const c = EVENT_COLORS[event.color];
-          const startDay = event.dayIndex;
-          const endDay = eventEndDay(event);
           return (
-            <div
+            <C.AllDayChip
               key={event.id}
-              data-cal-event={event.id}
-              data-selected={event.id === selectedId || undefined}
-              ref={(node) => registerNode(event.id, node)}
-              onPointerDown={(e) => onEventPointerDown(e, event)}
-              className={cn(
-                "group absolute flex h-[22px] cursor-grab items-center overflow-hidden rounded-md pl-2.5 pr-2 transition-[background-color,box-shadow] duration-150",
-                c.tint,
-                c.text,
-                event.id === selectedId && cn("z-20 shadow-md ring-2", c.ring),
-              )}
-              style={{
-                top: row * ROW_H + 3,
-                left: `calc(${(startDay / dayCount) * 100}% + 2px)`,
-                width: `calc(${((endDay - startDay + 1) / dayCount) * 100}% - 5px)`,
-              }}
-            >
-              <span
-                aria-hidden
-                className={cn("absolute inset-y-1 left-1 w-0.75 rounded-full", c.bar)}
-              />
-              <span className="truncate text-xs font-medium leading-none">
-                {event.title || "Untitled"}
-              </span>
-
-              {/* horizontal resize zones — 8px wide, straddling each end */}
-              <div
-                aria-hidden
-                data-lane-edge="left"
-                className="absolute -left-1 top-0 bottom-0 flex w-2 cursor-ew-resize items-center justify-center"
-              >
-                <span
-                  className={cn(
-                    "h-3 w-0.75 rounded-full opacity-0 transition-opacity duration-150 group-hover:opacity-60",
-                    c.bar,
-                  )}
-                />
-              </div>
-              <div
-                aria-hidden
-                data-lane-edge="right"
-                className="absolute -right-1 top-0 bottom-0 flex w-2 cursor-ew-resize items-center justify-center"
-              >
-                <span
-                  className={cn(
-                    "h-3 w-0.75 rounded-full opacity-0 transition-opacity duration-150 group-hover:opacity-60",
-                    c.bar,
-                  )}
-                />
-              </div>
-            </div>
+              event={event}
+              dayCount={dayCount}
+              row={row}
+              rowHeight={ROW_H}
+              selected={event.id === selectedId}
+              registerNode={registerNode}
+              onPointerDown={onEventPointerDown}
+            />
           );
         })}
 

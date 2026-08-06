@@ -52,7 +52,7 @@ function reduced(): boolean {
   return matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-interface EventPanelProps {
+export interface EventPanelProps {
   event: CalEvent;
   /** per-column labels from the view descriptor (event indices are columns) */
   dayNamesLong: string[];

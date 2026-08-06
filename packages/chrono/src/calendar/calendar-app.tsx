@@ -30,13 +30,23 @@ import {
 } from "../lib/calendar-types";
 import { cn } from "../lib/utils";
 import { AllDayLane } from "./all-day-lane";
-import { EventPanel } from "./event-panel";
+import {
+  DEFAULT_COMPONENTS,
+  SlotsProvider,
+  useSlots,
+  type ChronoComponents,
+} from "./slots";
 import { useDragEngine } from "./use-drag-engine";
 import { WeekGrid } from "./week-grid";
 
 export interface ChronoProps {
   /** "week", "day", or a 2–7 day span */
   view?: ChronoView;
+  /**
+   * Slot overrides — swap any visual piece while the engine keeps the
+   * physics. See slots.ts for each contract.
+   */
+  components?: Partial<ChronoComponents>;
   /** 0 = Sunday … 6 = Saturday; default Monday */
   weekStartsOn?: number;
   /** anchor date for the view; defaults to today */
@@ -102,7 +112,33 @@ export function CalendarApp({
   view: viewProp = "week",
   weekStartsOn = 1,
   date,
+  components,
 }: ChronoProps = {}) {
+  const slots = useMemo(
+    () => ({ ...DEFAULT_COMPONENTS, ...components }),
+    [components],
+  );
+  return (
+    <SlotsProvider value={slots}>
+      <CalendarAppInner
+        viewProp={viewProp}
+        weekStartsOn={weekStartsOn}
+        date={date}
+      />
+    </SlotsProvider>
+  );
+}
+
+function CalendarAppInner({
+  viewProp,
+  weekStartsOn,
+  date,
+}: {
+  viewProp: ChronoView;
+  weekStartsOn: number;
+  date?: Date;
+}) {
+  const C = useSlots();
   const events = useCalendarEvents();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   /** id of the event created by the most recent drag-create — the panel
@@ -344,36 +380,15 @@ export function CalendarApp({
           className="grid shrink-0 border-b pl-14"
           style={{ gridTemplateColumns: `repeat(${view.dayCount}, 1fr)` }}
         >
-          {view.days.map((d, i) => {
-            const isToday = i === view.todayIndex;
-            return (
-              <div
-                key={d.toDateString()}
-                data-cal-day-header
-                className="flex items-center gap-1.5 border-l border-border/70 px-2.5 py-2 text-xs first:border-l-0"
-              >
-                <span
-                  className={
-                    isToday
-                      ? "font-medium text-foreground"
-                      : "text-muted-foreground"
-                  }
-                >
-                  {view.namesShort[i]}
-                </span>
-                <span
-                  suppressHydrationWarning
-                  className={
-                    isToday
-                      ? "flex size-5 items-center justify-center rounded-full bg-primary font-medium text-primary-foreground tabular-nums"
-                      : "text-muted-foreground/70 tabular-nums"
-                  }
-                >
-                  {d.getDate()}
-                </span>
-              </div>
-            );
-          })}
+          {view.days.map((d, i) => (
+            <C.DayHeader
+              key={d.toDateString()}
+              date={d}
+              index={i}
+              isToday={i === view.todayIndex}
+              nameShort={view.namesShort[i]}
+            />
+          ))}
         </div>
 
         <AllDayLane
@@ -406,7 +421,7 @@ export function CalendarApp({
         </div>
 
         {selectedEvent ? (
-          <EventPanel
+          <C.EventPanel
             event={selectedEvent}
             dayNamesLong={view.namesLong}
             dayNamesShort={view.namesShort}

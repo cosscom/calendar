@@ -6,13 +6,14 @@ import { minutesToPx } from "../lib/calendar-types";
 
 
 /** Current-time line across today's column. Tracks real time, 30s cadence. */
-export function NowIndicator({
-  todayIndex,
-  dayCount,
-}: {
+export interface NowIndicatorProps {
+  /** column showing today, or -1 */
   todayIndex: number;
+  /** visible column count from the view descriptor */
   dayCount: number;
-}) {
+}
+
+export function NowIndicator({ todayIndex, dayCount }: NowIndicatorProps) {
   const [minutes, setMinutes] = useState<number | null>(null);
 
   useEffect(() => {

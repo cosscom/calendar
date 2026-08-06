@@ -58,7 +58,7 @@ export interface EventLayout {
   cols: number;
 }
 
-interface EventBlockProps {
+export interface EventBlockProps {
   event: CalEvent;
   /** visible column count from the view descriptor */
   dayCount: number;

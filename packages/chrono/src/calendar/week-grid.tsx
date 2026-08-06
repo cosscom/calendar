@@ -1,8 +1,8 @@
 "use client";
 
 import type React from "react";
-import { EventBlock, type EventLayout } from "./event-block";
-import { NowIndicator } from "./now-indicator";
+import type { EventLayout } from "./event-block";
+import { useSlots } from "./slots";
 import {
   DAY_END_HOUR,
   minutesToPx,
@@ -78,6 +78,7 @@ export function WeekGrid({
   onEventPointerDown,
   selectedId,
 }: WeekGridProps) {
+  const C = useSlots();
   // all-day events render in the lane, not the grid
   const timed = events.filter((e) => !e.allDay);
   const layouts = new Map<string, EventLayout>();
@@ -88,27 +89,13 @@ export function WeekGrid({
 
   return (
     <div className="flex min-w-0 flex-1">
-      {/* hour gutter */}
-      <div
-        aria-hidden
-        className="relative w-14 shrink-0 select-none"
-        style={{ height: CANVAS_HEIGHT }}
-      >
-        {Array.from({ length: DAY_END_HOUR - 1 }, (_, i) => {
-          const hour = i + 1;
-          const label =
-            hour === 12 ? "12 PM" : hour < 12 ? `${hour} AM` : `${hour - 12} PM`;
-          return (
-            <span
-              key={hour}
-              className="absolute right-2.5 -translate-y-1/2 text-[11px] tabular-nums text-muted-foreground/70"
-              style={{ top: hour * (CANVAS_HEIGHT / DAY_END_HOUR) }}
-            >
-              {label}
-            </span>
-          );
-        })}
-      </div>
+      {/* hour gutter — slot: the px↔time scale is handed in, never re-derived */}
+      <C.TimeGutter
+        minutesToPx={minutesToPx}
+        startHour={1}
+        endHour={DAY_END_HOUR}
+        height={CANVAS_HEIGHT}
+      />
 
       {/* canvas — all px↔time math happens against this element */}
       <div
@@ -129,7 +116,7 @@ export function WeekGrid({
         ))}
 
         {timed.map((event) => (
-          <EventBlock
+          <C.EventBlock
             key={event.id}
             event={event}
             dayCount={dayCount}
@@ -146,7 +133,7 @@ export function WeekGrid({
           <span data-slot="draft-label" />
         </div>
 
-        <NowIndicator todayIndex={todayIndex} dayCount={dayCount} />
+        <C.NowIndicator todayIndex={todayIndex} dayCount={dayCount} />
       </div>
     </div>
   );
