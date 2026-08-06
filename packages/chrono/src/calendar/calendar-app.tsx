@@ -76,6 +76,8 @@ export interface ChronoProps {
    * shake on the affected blocks.
    */
   onCommit?: OnCommit;
+  /** Figma-style design mode (⌥D). Default on; `{ hint: false }` hides the pill. */
+  designMode?: boolean | { hint?: boolean };
 }
 
 /* ────────────────────────────────────────────────────────────────────
@@ -138,6 +140,7 @@ export function CalendarApp({
   weekStartsOn = 1,
   date,
   components,
+  designMode = true,
   ...storeProps
 }: ChronoProps = {}) {
   const slots = useMemo(
@@ -150,6 +153,7 @@ export function CalendarApp({
         viewProp={viewProp}
         weekStartsOn={weekStartsOn}
         date={date}
+        designMode={designMode}
         {...storeProps}
       />
     </SlotsProvider>
@@ -164,6 +168,7 @@ interface InnerProps
   viewProp: ChronoView;
   weekStartsOn: number;
   date?: Date;
+  designMode: boolean | { hint?: boolean };
 }
 
 function CalendarAppInner({
@@ -175,8 +180,12 @@ function CalendarAppInner({
   defaultEvents,
   persistence,
   onCommit,
+  designMode,
 }: InnerProps) {
   const C = useSlots();
+  const dmEnabled = designMode !== false;
+  const dmHint =
+    dmEnabled && (designMode === true || designMode.hint !== false);
   const controlled = eventsProp !== undefined;
 
   /* ── store: controlled facade or per-instance internal store ──────── */
@@ -511,8 +520,8 @@ function CalendarAppInner({
           />
         ) : null}
 
-        <DesignModeOverlay />
-        <DesignModeHint />
+        {dmEnabled ? <DesignModeOverlay /> : null}
+        {dmHint ? <DesignModeHint /> : null}
       </div>
     </StoreProvider>
     </DesignModeProvider>

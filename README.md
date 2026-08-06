@@ -2,6 +2,9 @@
 
 A calendar obsessed with micro-perfection. Built on [coss ui](https://coss.com/ui).
 
+> Ships as an npm package — see [`packages/chrono`](packages/chrono) for the
+> library (`@sean-brydon/chrono`); this repo root is the demo app.
+
 Every interaction is hand-tuned: drag-to-create with visible snap magnetism, a
 pointer weld that never drifts, ramped edge auto-scroll, springs sampled into
 real easing curves — and a Figma-style **design mode** (`⌥D`) that annotates the
@@ -44,7 +47,7 @@ npm run dev   # → http://localhost:3000
 
 ## Roadmap
 
-Packaging as an npm library: controlled/uncontrolled events API with a clean
-persistence adapter, swappable component slots (typed contracts, coss defaults),
-view config (`week` / `day` / N-day), themes, undo/redo, `⌘K` command menu,
-keyboard navigation.
+Shipped: npm packaging with controlled/uncontrolled events + persistence
+adapters and an optimistic-commit seam, swappable component slots (typed
+contracts, coss defaults), view config (`week` / `day` / n-day) with animated
+switching, themes. Next: undo/redo, `⌘K` command menu, keyboard navigation.
