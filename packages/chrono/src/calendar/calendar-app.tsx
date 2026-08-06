@@ -713,6 +713,7 @@ function CalendarAppInner({
               draftRef={draftRef}
               registerNode={registerNode}
               onCanvasPointerDown={onCanvasPointerDown}
+              onCanvasDoubleClick={onCanvasDoubleClick}
               onEventPointerDown={onEventPointerDown}
               selectedId={selectedId}
               workingHours={workingHours}
@@ -735,6 +736,24 @@ function CalendarAppInner({
             }}
           />
         ) : null}
+
+        <ChronoCommandMenu
+          open={commandOpen}
+          onOpenChange={setCommandOpen}
+          days={view.days}
+          namesLong={view.namesLong}
+          viewSetting={viewSetting}
+          onSwitchView={switchView}
+          onJumpToDay={jumpToDay}
+          onToday={goToday}
+          onQuickCreate={() => quickCreate()}
+          onReset={() => {
+            setSelectedId(null);
+            calendarStore.reset();
+          }}
+          onShortcuts={() => setShortcutsOpen(true)}
+        />
+        <ShortcutsOverlay open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
 
         {dmEnabled ? <DesignModeOverlay /> : null}
         {dmHint ? <DesignModeHint /> : null}

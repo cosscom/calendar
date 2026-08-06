@@ -78,7 +78,10 @@ export function DemoCalendar() {
   return (
     <ToastProvider position="bottom-center">
       {/* demo controls — floating, consumer-land */}
-      <div className="fixed right-4 top-14 z-50 flex items-center gap-4 rounded-full border bg-card/90 px-3.5 py-1.5 text-xs shadow-sm backdrop-blur">
+      <div
+        data-craft="optimistic-revert"
+        className="fixed right-4 top-14 z-50 flex items-center gap-4 rounded-full border bg-card/90 px-3.5 py-1.5 text-xs shadow-sm backdrop-blur"
+      >
         <span className="flex items-center gap-1.5">
           <Switch
             id="demo-async"

@@ -40,6 +40,10 @@ export const PINS: Record<string, PinNote> = {
     title: "Forgiving handles",
     note: "The resize hit zone is 8px tall and extends past the block's edge — the target is bigger than the pixels you see. Fitts's law, honored quietly.",
   },
+  "optimistic-revert": {
+    title: "Failure has physics",
+    note: "Commits are optimistic; when the server rejects one, the event doesn't snap back — it springs back the way Escape does. The same physics that placed it un-places it.",
+  },
 };
 
 /** Stable display order → pin numbers (1-based). */
