@@ -336,3 +336,282 @@ body[data-cal-grabbing] [data-cal-event] {
     transition-property: opacity !important;
   }
 }
+/* ------------------------------------------------------------------------ */
+/* chrono themes — design-mode picker (appended; values are coss token       */
+/* overrides only). Light block: html[data-chrono-theme]; dark variant:      */
+/* html.dark[data-chrono-theme]. "coss" is the absence of the attribute.     */
+/* ------------------------------------------------------------------------ */
+
+/* theme swap crossfade — added for ~250ms by setTheme(), motion permitting */
+.chrono-theme-fading,
+.chrono-theme-fading *,
+.chrono-theme-fading *::before,
+.chrono-theme-fading *::after {
+  transition:
+    background-color 200ms ease-out,
+    border-color 200ms ease-out,
+    color 200ms ease-out,
+    fill 200ms ease-out,
+    box-shadow 200ms ease-out !important;
+}
+
+/* ── Midnight — deep blue-black, electric indigo ─────────────────────────── */
+html[data-chrono-theme="midnight"] {
+  --background: color-mix(in srgb, var(--color-slate-100) 92%, var(--color-indigo-500));
+  --foreground: var(--color-slate-900);
+  --card: var(--color-white);
+  --card-foreground: var(--color-slate-900);
+  --popover: var(--color-white);
+  --popover-foreground: var(--color-slate-900);
+  --primary: var(--color-indigo-600);
+  --primary-foreground: var(--color-indigo-50);
+  --accent: --alpha(var(--color-indigo-600) / 8%);
+  --accent-foreground: var(--color-indigo-900);
+  --muted: --alpha(var(--color-indigo-900) / 5%);
+  --muted-foreground: var(--color-slate-500);
+  --border: --alpha(var(--color-indigo-950) / 10%);
+  --input: --alpha(var(--color-indigo-950) / 12%);
+  --ring: var(--color-indigo-400);
+}
+html.dark[data-chrono-theme="midnight"] {
+  --background: color-mix(in srgb, var(--color-slate-950) 82%, var(--color-indigo-950));
+  --foreground: var(--color-slate-100);
+  --card: color-mix(in srgb, var(--color-slate-950) 72%, var(--color-indigo-950));
+  --card-foreground: var(--color-slate-100);
+  --popover: color-mix(in srgb, var(--color-slate-950) 72%, var(--color-indigo-950));
+  --popover-foreground: var(--color-slate-100);
+  --primary: var(--color-indigo-400);
+  --primary-foreground: var(--color-indigo-950);
+  --accent: --alpha(var(--color-indigo-400) / 10%);
+  --accent-foreground: var(--color-indigo-200);
+  --muted: --alpha(var(--color-indigo-300) / 6%);
+  --muted-foreground: color-mix(in srgb, var(--color-slate-400) 80%, var(--color-indigo-300));
+  --border: --alpha(var(--color-indigo-300) / 10%);
+  --input: --alpha(var(--color-indigo-300) / 12%);
+  --ring: var(--color-indigo-500);
+}
+
+/* ── Paper — warm cream, ink, serif headings, sharp corners ──────────────── */
+html[data-chrono-theme="paper"] {
+  --font-heading: Georgia, "Times New Roman", serif;
+  --radius: 0.25rem;
+  --background: color-mix(in srgb, var(--color-stone-50) 78%, var(--color-amber-100));
+  --foreground: var(--color-stone-800);
+  --card: color-mix(in srgb, var(--color-stone-50) 90%, var(--color-amber-100));
+  --card-foreground: var(--color-stone-800);
+  --popover: color-mix(in srgb, var(--color-stone-50) 90%, var(--color-amber-100));
+  --popover-foreground: var(--color-stone-800);
+  --primary: color-mix(in srgb, var(--color-stone-800) 88%, var(--color-amber-800));
+  --primary-foreground: var(--color-stone-50);
+  --accent: --alpha(var(--color-amber-800) / 8%);
+  --accent-foreground: var(--color-stone-800);
+  --muted: --alpha(var(--color-stone-800) / 5%);
+  --muted-foreground: var(--color-stone-500);
+  --border: --alpha(var(--color-stone-800) / 12%);
+  --input: --alpha(var(--color-stone-800) / 14%);
+  --ring: var(--color-amber-700);
+}
+html.dark[data-chrono-theme="paper"] {
+  --font-heading: Georgia, "Times New Roman", serif;
+  --radius: 0.25rem;
+  --background: color-mix(in srgb, var(--color-stone-950) 94%, var(--color-amber-400));
+  --foreground: var(--color-stone-200);
+  --card: color-mix(in srgb, var(--color-stone-900) 94%, var(--color-amber-400));
+  --card-foreground: var(--color-stone-200);
+  --popover: color-mix(in srgb, var(--color-stone-900) 94%, var(--color-amber-400));
+  --popover-foreground: var(--color-stone-200);
+  --primary: var(--color-amber-200);
+  --primary-foreground: var(--color-stone-900);
+  --accent: --alpha(var(--color-amber-200) / 8%);
+  --accent-foreground: var(--color-amber-100);
+  --muted: --alpha(var(--color-amber-100) / 5%);
+  --muted-foreground: var(--color-stone-400);
+  --border: --alpha(var(--color-amber-100) / 10%);
+  --input: --alpha(var(--color-amber-100) / 12%);
+  --ring: var(--color-amber-500);
+}
+
+/* ── Forest — mossy neutrals, evergreen primary ──────────────────────────── */
+html[data-chrono-theme="forest"] {
+  --radius: 0.5rem;
+  --background: color-mix(in srgb, var(--color-neutral-50) 88%, var(--color-emerald-200));
+  --foreground: color-mix(in srgb, var(--color-neutral-800) 85%, var(--color-emerald-900));
+  --card: var(--color-white);
+  --card-foreground: var(--color-neutral-800);
+  --popover: var(--color-white);
+  --popover-foreground: var(--color-neutral-800);
+  --primary: var(--color-emerald-800);
+  --primary-foreground: var(--color-emerald-50);
+  --accent: --alpha(var(--color-emerald-800) / 8%);
+  --accent-foreground: var(--color-emerald-900);
+  --muted: --alpha(var(--color-emerald-950) / 5%);
+  --muted-foreground: color-mix(in srgb, var(--color-neutral-500) 80%, var(--color-emerald-700));
+  --border: --alpha(var(--color-emerald-950) / 12%);
+  --input: --alpha(var(--color-emerald-950) / 14%);
+  --ring: var(--color-emerald-600);
+}
+html.dark[data-chrono-theme="forest"] {
+  --radius: 0.5rem;
+  --background: color-mix(in srgb, var(--color-neutral-950) 88%, var(--color-emerald-900));
+  --foreground: color-mix(in srgb, var(--color-neutral-100) 88%, var(--color-emerald-200));
+  --card: color-mix(in srgb, var(--color-neutral-900) 88%, var(--color-emerald-900));
+  --card-foreground: var(--color-neutral-100);
+  --popover: color-mix(in srgb, var(--color-neutral-900) 88%, var(--color-emerald-900));
+  --popover-foreground: var(--color-neutral-100);
+  --primary: var(--color-emerald-400);
+  --primary-foreground: var(--color-emerald-950);
+  --accent: --alpha(var(--color-emerald-400) / 10%);
+  --accent-foreground: var(--color-emerald-200);
+  --muted: --alpha(var(--color-emerald-200) / 6%);
+  --muted-foreground: color-mix(in srgb, var(--color-neutral-400) 80%, var(--color-emerald-400));
+  --border: --alpha(var(--color-emerald-200) / 10%);
+  --input: --alpha(var(--color-emerald-200) / 12%);
+  --ring: var(--color-emerald-500);
+}
+
+/* ── Ultraviolet — violet everything, pillowy corners ────────────────────── */
+html[data-chrono-theme="ultraviolet"] {
+  --radius: 0.875rem;
+  --background: color-mix(in srgb, var(--color-white) 92%, var(--color-violet-300));
+  --foreground: color-mix(in srgb, var(--color-neutral-900) 80%, var(--color-violet-950));
+  --card: var(--color-white);
+  --card-foreground: var(--color-neutral-900);
+  --popover: var(--color-white);
+  --popover-foreground: var(--color-neutral-900);
+  --primary: var(--color-violet-600);
+  --primary-foreground: var(--color-violet-50);
+  --accent: --alpha(var(--color-violet-600) / 9%);
+  --accent-foreground: var(--color-violet-900);
+  --muted: --alpha(var(--color-violet-950) / 5%);
+  --muted-foreground: color-mix(in srgb, var(--color-neutral-500) 75%, var(--color-violet-600));
+  --border: --alpha(var(--color-violet-950) / 11%);
+  --input: --alpha(var(--color-violet-950) / 13%);
+  --ring: var(--color-violet-500);
+}
+html.dark[data-chrono-theme="ultraviolet"] {
+  --radius: 0.875rem;
+  --background: color-mix(in srgb, var(--color-neutral-950) 80%, var(--color-violet-950));
+  --foreground: var(--color-violet-50);
+  --card: color-mix(in srgb, var(--color-neutral-950) 68%, var(--color-violet-950));
+  --card-foreground: var(--color-violet-50);
+  --popover: color-mix(in srgb, var(--color-neutral-950) 68%, var(--color-violet-950));
+  --popover-foreground: var(--color-violet-50);
+  --primary: var(--color-violet-400);
+  --primary-foreground: var(--color-violet-950);
+  --accent: --alpha(var(--color-violet-400) / 12%);
+  --accent-foreground: var(--color-violet-200);
+  --muted: --alpha(var(--color-violet-300) / 7%);
+  --muted-foreground: color-mix(in srgb, var(--color-neutral-400) 70%, var(--color-violet-300));
+  --border: --alpha(var(--color-violet-300) / 11%);
+  --input: --alpha(var(--color-violet-300) / 13%);
+  --ring: var(--color-violet-500);
+}
+
+/* ── Terminal — phosphor green, mono type, near-square corners ───────────── */
+html[data-chrono-theme="terminal"] {
+  --font-sans: var(--font-geist-mono), ui-monospace, monospace;
+  --font-heading: var(--font-geist-mono), ui-monospace, monospace;
+  --radius: 0.125rem;
+  --background: color-mix(in srgb, var(--color-neutral-50) 90%, var(--color-green-200));
+  --foreground: var(--color-green-950);
+  --card: var(--color-white);
+  --card-foreground: var(--color-green-950);
+  --popover: var(--color-white);
+  --popover-foreground: var(--color-green-950);
+  --primary: var(--color-green-700);
+  --primary-foreground: var(--color-green-50);
+  --accent: --alpha(var(--color-green-700) / 9%);
+  --accent-foreground: var(--color-green-900);
+  --muted: --alpha(var(--color-green-950) / 5%);
+  --muted-foreground: color-mix(in srgb, var(--color-neutral-500) 70%, var(--color-green-800));
+  --border: --alpha(var(--color-green-950) / 14%);
+  --input: --alpha(var(--color-green-950) / 16%);
+  --ring: var(--color-green-600);
+}
+html.dark[data-chrono-theme="terminal"] {
+  --font-sans: var(--font-geist-mono), ui-monospace, monospace;
+  --font-heading: var(--font-geist-mono), ui-monospace, monospace;
+  --radius: 0.125rem;
+  --background: color-mix(in srgb, var(--color-neutral-950) 92%, var(--color-green-800));
+  --foreground: var(--color-green-300);
+  --card: color-mix(in srgb, var(--color-neutral-950) 85%, var(--color-green-900));
+  --card-foreground: var(--color-green-200);
+  --popover: color-mix(in srgb, var(--color-neutral-950) 85%, var(--color-green-900));
+  --popover-foreground: var(--color-green-200);
+  --primary: var(--color-green-500);
+  --primary-foreground: var(--color-green-950);
+  --accent: --alpha(var(--color-green-500) / 10%);
+  --accent-foreground: var(--color-green-300);
+  --muted: --alpha(var(--color-green-400) / 6%);
+  --muted-foreground: color-mix(in srgb, var(--color-green-700) 70%, var(--color-neutral-400));
+  --border: --alpha(var(--color-green-400) / 14%);
+  --input: --alpha(var(--color-green-400) / 16%);
+  --ring: var(--color-green-500);
+}
+
+/* ── Rosé — soft pink, generous corners ──────────────────────────────────── */
+html[data-chrono-theme="rose"] {
+  --radius: 0.875rem;
+  --background: color-mix(in srgb, var(--color-white) 90%, var(--color-rose-200));
+  --foreground: color-mix(in srgb, var(--color-neutral-800) 82%, var(--color-rose-950));
+  --card: var(--color-white);
+  --card-foreground: var(--color-neutral-800);
+  --popover: var(--color-white);
+  --popover-foreground: var(--color-neutral-800);
+  --primary: var(--color-rose-700);
+  --primary-foreground: var(--color-rose-50);
+  --accent: --alpha(var(--color-rose-700) / 8%);
+  --accent-foreground: var(--color-rose-900);
+  --muted: --alpha(var(--color-rose-950) / 5%);
+  --muted-foreground: color-mix(in srgb, var(--color-neutral-500) 75%, var(--color-rose-700));
+  --border: --alpha(var(--color-rose-950) / 11%);
+  --input: --alpha(var(--color-rose-950) / 13%);
+  --ring: var(--color-rose-400);
+}
+html.dark[data-chrono-theme="rose"] {
+  --radius: 0.875rem;
+  --background: color-mix(in srgb, var(--color-neutral-950) 88%, var(--color-rose-900));
+  --foreground: var(--color-rose-50);
+  --card: color-mix(in srgb, var(--color-neutral-950) 78%, var(--color-rose-950));
+  --card-foreground: var(--color-rose-50);
+  --popover: color-mix(in srgb, var(--color-neutral-950) 78%, var(--color-rose-950));
+  --popover-foreground: var(--color-rose-50);
+  --primary: var(--color-rose-400);
+  --primary-foreground: var(--color-rose-950);
+  --accent: --alpha(var(--color-rose-400) / 10%);
+  --accent-foreground: var(--color-rose-200);
+  --muted: --alpha(var(--color-rose-300) / 6%);
+  --muted-foreground: color-mix(in srgb, var(--color-neutral-400) 72%, var(--color-rose-300));
+  --border: --alpha(var(--color-rose-300) / 11%);
+  --input: --alpha(var(--color-rose-300) / 13%);
+  --ring: var(--color-rose-500);
+}
+
+/* ------------------------------------------------------------------------ */
+/* all-day lane draft chip — engine-driven, styled like the grid draft      */
+/* ------------------------------------------------------------------------ */
+[data-cal-lane-draft] {
+  pointer-events: none;
+  top: 3px;
+  height: 22px;
+  border-radius: var(--radius-md);
+  background: --alpha(var(--color-blue-500) / 16%);
+  will-change: left, width;
+}
+[data-cal-lane-draft][hidden] {
+  display: none;
+}
+[data-cal-lane-draft] [data-slot="draft-label"] {
+  position: absolute;
+  top: 50%;
+  left: 8px;
+  translate: 0 -50%;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--color-blue-800);
+}
+.dark [data-cal-lane-draft] [data-slot="draft-label"] {
+  color: var(--color-blue-200);
+}

@@ -5,7 +5,13 @@ import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { type CraftEvent, craftBus } from "@/lib/craft-bus";
-import { formatRange } from "@/lib/calendar-types";
+import { getTheme, setTheme, THEMES } from "@/lib/themes";
+import {
+  Tooltip,
+  TooltipPopup,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { formatDaySpan, formatRange } from "@/lib/calendar-types";
 import { cn } from "@/lib/utils";
 import { PIN_ORDER, PINS } from "./pins";
 import { useDesignMode } from "./design-mode-provider";
@@ -297,7 +303,10 @@ function InspectorPanel(): React.ReactElement {
       const f = e.frame;
       if (kindRef.current) kindRef.current.textContent = f.kind;
       if (rangeRef.current)
-        rangeRef.current.textContent = formatRange(f.startMin, f.endMin);
+        rangeRef.current.textContent =
+          f.endDayIndex != null
+            ? `${formatDaySpan(f.dayIndex, f.endDayIndex)} · all day`
+            : formatRange(f.startMin, f.endMin);
       if (velRef.current)
         velRef.current.textContent = `${Math.round(f.velocity)} px/s`;
       if (velBarRef.current)
@@ -342,8 +351,60 @@ function InspectorPanel(): React.ReactElement {
             onCheckedChange={(checked) => setShowGrid(checked === true)}
           />
         </div>
+        <ThemeSection />
       </Card>
     </>
+  );
+}
+
+/* ────────────────────────────────────────────────────────────────────
+   Theme picker — a real setting (persists after design mode closes).
+   ──────────────────────────────────────────────────────────────────── */
+
+function ThemeSection(): React.ReactElement {
+  const [active, setActive] = React.useState("coss");
+  React.useEffect(() => setActive(getTheme()), []);
+
+  return (
+    <div className="mt-1 border-t pt-2.5">
+      <span className="font-sans text-xs text-muted-foreground">Theme</span>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {THEMES.map((t) => (
+          <Tooltip key={t.id}>
+            <TooltipTrigger
+              render={
+                <button
+                  type="button"
+                  aria-label={`${t.name} theme`}
+                  aria-pressed={active === t.id}
+                  onClick={() => {
+                    setTheme(t.id);
+                    setActive(t.id);
+                  }}
+                  className={cn(
+                    "relative size-6 shrink-0 cursor-pointer overflow-hidden rounded-full border border-border transition-transform hover:scale-110",
+                    active === t.id &&
+                      "ring-2 ring-ring ring-offset-2 ring-offset-popover",
+                  )}
+                  style={{ background: t.swatch[0] }}
+                >
+                  {/* bg / primary / accent as a fanned swatch */}
+                  <span
+                    className="absolute inset-y-0 right-0 w-1/2"
+                    style={{ background: t.swatch[1] }}
+                  />
+                  <span
+                    className="absolute bottom-0 right-0 h-1/2 w-1/4"
+                    style={{ background: t.swatch[2] }}
+                  />
+                </button>
+              }
+            />
+            <TooltipPopup>{t.name}</TooltipPopup>
+          </Tooltip>
+        ))}
+      </div>
+    </div>
   );
 }
 

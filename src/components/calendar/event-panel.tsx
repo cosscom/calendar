@@ -27,7 +27,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "@/components/ui/tooltip";
 import { craftBus } from "@/lib/craft-bus";
 import { calendarStore } from "@/lib/calendar-store";
-import { formatRange, type CalEvent } from "@/lib/calendar-types";
+import {
+  eventEndDay,
+  formatDaySpan,
+  formatRange,
+  type CalEvent,
+} from "@/lib/calendar-types";
 import { cn } from "@/lib/utils";
 import { EVENT_COLORS } from "./event-block";
 
@@ -181,9 +186,19 @@ export function EventPanel({ event, isNew, getAnchor, onClose }: EventPanelProps
         }
         // the block's rect already reflects its transform — just re-anchor
         follow();
-        if (timeRef.current)
-          timeRef.current.textContent = formatRange(e.frame.startMin, e.frame.endMin);
-        if (dayRef.current) dayRef.current.textContent = DAY_NAMES[e.frame.dayIndex];
+        if (e.frame.endDayIndex !== undefined) {
+          // all-day lane drag — a day span, not a time range
+          if (dayRef.current)
+            dayRef.current.textContent = formatDaySpan(
+              e.frame.dayIndex,
+              e.frame.endDayIndex,
+            );
+          if (timeRef.current) timeRef.current.textContent = "All day";
+        } else {
+          if (timeRef.current)
+            timeRef.current.textContent = formatRange(e.frame.startMin, e.frame.endMin);
+          if (dayRef.current) dayRef.current.textContent = DAY_NAMES[e.frame.dayIndex];
+        }
         return;
       }
 
@@ -290,8 +305,19 @@ export function EventPanel({ event, isNew, getAnchor, onClose }: EventPanelProps
         <div className="flex items-center justify-between px-3 py-2.5">
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
             <Clock aria-hidden className="size-3.5" />
-            <span ref={dayRef}>{DAY_NAMES[event.dayIndex]}</span>
-            <span ref={timeRef}>{formatRange(event.startMin, event.endMin)}</span>
+            {event.allDay ? (
+              <>
+                <span ref={dayRef}>
+                  {formatDaySpan(event.dayIndex, eventEndDay(event))}
+                </span>
+                <span ref={timeRef}>All day</span>
+              </>
+            ) : (
+              <>
+                <span ref={dayRef}>{DAY_NAMES[event.dayIndex]}</span>
+                <span ref={timeRef}>{formatRange(event.startMin, event.endMin)}</span>
+              </>
+            )}
           </div>
           <div className="flex items-center gap-1.5" role="radiogroup" aria-label="Event color">
             {(Object.keys(EVENT_COLORS) as CalEvent["color"][]).map((key) => (

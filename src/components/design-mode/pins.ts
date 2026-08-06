@@ -32,6 +32,10 @@ export const PINS: Record<string, PinNote> = {
     title: "Ramped auto-scroll",
     note: "Near the edge, the grid scrolls with velocity ramped by pointer proximity — not a binary on/off grab. The calendar never snatches the page away from you.",
   },
+  "allday-promote": {
+    title: "Mid-gesture promotion",
+    note: "Drag a timed draft across a day boundary and it morphs up into the all-day lane without releasing — the FLIP transform composes over the live weld, so the pointer never lets go.",
+  },
   "resize-handle": {
     title: "Forgiving handles",
     note: "The resize hit zone is 8px tall and extends past the block's edge — the target is bigger than the pixels you see. Fitts's law, honored quietly.",

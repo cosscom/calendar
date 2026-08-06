@@ -75,9 +75,11 @@ export function WeekGrid({
   onEventPointerDown,
   selectedId,
 }: WeekGridProps) {
+  // all-day events render in the lane, not the grid
+  const timed = events.filter((e) => !e.allDay);
   const layouts = new Map<string, EventLayout>();
   for (let day = 0; day < DAY_COUNT; day++) {
-    const dayLayout = layoutDay(events.filter((e) => e.dayIndex === day));
+    const dayLayout = layoutDay(timed.filter((e) => e.dayIndex === day));
     for (const [id, l] of dayLayout) layouts.set(id, l);
   }
 
@@ -123,7 +125,7 @@ export function WeekGrid({
           />
         ))}
 
-        {events.map((event) => (
+        {timed.map((event) => (
           <EventBlock
             key={event.id}
             event={event}

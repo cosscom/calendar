@@ -11,6 +11,7 @@ import {
 } from "@/components/design-mode";
 import { calendarStore, newEventId, useCalendarEvents } from "@/lib/calendar-store";
 import { HOUR_HEIGHT } from "@/lib/calendar-types";
+import { AllDayLane } from "./all-day-lane";
 import { EventPanel } from "./event-panel";
 import { useDragEngine } from "./use-drag-engine";
 import { WeekGrid } from "./week-grid";
@@ -35,6 +36,8 @@ export function CalendarApp() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const draftRef = useRef<HTMLDivElement>(null);
+  const laneRef = useRef<HTMLDivElement>(null);
+  const laneDraftRef = useRef<HTMLDivElement>(null);
   const registry = useRef(new Map<string, HTMLElement>()).current;
 
   const registerNode = useCallback(
@@ -45,10 +48,12 @@ export function CalendarApp() {
     [registry],
   );
 
-  const { onCanvasPointerDown, onEventPointerDown } = useDragEngine({
+  const { onCanvasPointerDown, onEventPointerDown, onLanePointerDown } = useDragEngine({
     scrollRef,
     canvasRef,
     draftRef,
+    laneRef,
+    laneDraftRef,
     openEditor: (id) => {
       // selecting a different event ends the "just created" affordance
       setNewId((cur) => (cur === id ? cur : null));
@@ -75,6 +80,9 @@ export function CalendarApp() {
     commitResize: (id, patch) => {
       calendarStore.update(id, patch);
     },
+    commitSpan: (id, patch) => {
+      calendarStore.update(id, patch);
+    },
   });
 
   // First paint must be flawless: swap in persisted events and set the scroll
@@ -85,8 +93,10 @@ export function CalendarApp() {
     if (scroll) scroll.scrollTop = HOUR_HEIGHT * 7.5;
 
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const blocks =
-      canvasRef.current?.querySelectorAll<HTMLElement>("[data-cal-event]") ?? [];
+    const blocks = [
+      ...(laneRef.current?.querySelectorAll<HTMLElement>("[data-cal-event]") ?? []),
+      ...(canvasRef.current?.querySelectorAll<HTMLElement>("[data-cal-event]") ?? []),
+    ];
     blocks.forEach((el, i) => {
       el.animate(
         [
@@ -169,6 +179,16 @@ export function CalendarApp() {
           );
         })}
       </div>
+
+      <AllDayLane
+        events={events}
+        laneRef={laneRef}
+        laneDraftRef={laneDraftRef}
+        selectedId={selectedId}
+        registerNode={registerNode}
+        onLanePointerDown={onLanePointerDown}
+        onEventPointerDown={onEventPointerDown}
+      />
 
       <div
         ref={scrollRef}

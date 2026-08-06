@@ -26,6 +26,8 @@ import {
   SNAP_MIN,
   snapMinutes,
   formatRange,
+  formatDaySpan,
+  eventEndDay,
   type CalEvent,
 } from "@/lib/calendar-types";
 
@@ -34,6 +36,7 @@ const EDGE_ZONE = 56; // px from scroll edge where auto-scroll engages
 const EDGE_MAX_V = 14; // px per frame at full ramp
 const EASE = 0.38; // per-frame lerp toward the snapped target — the visible magnetism
 const LABEL_FLIP_H = 28; // below this height the draft label moves outside
+const LANE_ROW_H = 22; // all-day chip height (px)
 
 /** Damped-spring sampled into a CSS linear() easing so WAAPI can play it. */
 export function springLinear(stiffness = 380, damping = 30, samples = 40): string {
@@ -75,9 +78,66 @@ interface CreateDrag {
   /** anchor = the snapped minute where the drag began; the fixed edge */
   anchorRawY: number;
   moved: boolean;
-  // visual state (eased)
+  /** crossing into another day column promotes the draft to an all-day span */
+  mode: "timed" | "allday";
+  /** day column currently under the pointer */
+  curDay: number;
+  // visual state (eased) — grid draft
   vTop: number;
   vHeight: number;
+  // visual state (eased) — lane chip, used while mode === "allday"
+  vLeft: number;
+  vWidth: number;
+}
+
+interface LaneCreateDrag {
+  kind: "lane-create";
+  pointerId: number;
+  captureEl: HTMLElement;
+  downX: number;
+  downY: number;
+  /** the fixed day where the drag began */
+  anchorDay: number;
+  curDay: number;
+  moved: boolean;
+  // eased px within the lane
+  vLeft: number;
+  vWidth: number;
+}
+
+interface LaneMoveDrag {
+  kind: "lane-move";
+  pointerId: number;
+  captureEl: HTMLElement;
+  downX: number;
+  downY: number;
+  event: CalEvent;
+  node: HTMLElement;
+  ghost: HTMLElement | null;
+  /** pointer's day minus the chip's start day at grab time — the weld */
+  grabOffsetDays: number;
+  moved: boolean;
+  cancelled: boolean;
+  vDx: number;
+  targetStartDay: number;
+}
+
+interface LaneResizeDrag {
+  kind: "lane-resize";
+  edge: "left" | "right";
+  pointerId: number;
+  captureEl: HTMLElement;
+  downX: number;
+  downY: number;
+  event: CalEvent;
+  node: HTMLElement;
+  moved: boolean;
+  cancelled: boolean;
+  // eased px within the lane
+  vLeft: number;
+  vWidth: number;
+  targetStartDay: number;
+  targetEndDay: number;
 }
 
 interface MoveDrag {
@@ -124,7 +184,7 @@ interface ResizeDrag {
   targetEndMin: number;
 }
 
-type Drag = CreateDrag | MoveDrag | ResizeDrag;
+type Drag = CreateDrag | MoveDrag | ResizeDrag | LaneCreateDrag | LaneMoveDrag | LaneResizeDrag;
 
 interface Shared {
   drag: Drag | null;
@@ -140,13 +200,25 @@ export interface DragEngineOpts {
   scrollRef: React.RefObject<HTMLDivElement | null>;
   canvasRef: React.RefObject<HTMLDivElement | null>;
   draftRef: React.RefObject<HTMLDivElement | null>;
+  /** the all-day lane's column area (aligned with the grid's day columns) */
+  laneRef: React.RefObject<HTMLDivElement | null>;
+  /** the draft chip inside the lane, engine-driven like draftRef */
+  laneDraftRef: React.RefObject<HTMLDivElement | null>;
   /** select an event id (click, or right after create) */
   openEditor: (id: string) => void;
   /** a true click (never crossed the threshold) landed on empty grid */
   onCanvasClick?: () => void;
-  commitCreate: (draft: { dayIndex: number; startMin: number; endMin: number }) => string;
+  commitCreate: (draft: {
+    dayIndex: number;
+    startMin: number;
+    endMin: number;
+    allDay?: boolean;
+    endDayIndex?: number;
+  }) => string;
   commitMove: (id: string, patch: { dayIndex: number; startMin: number }) => void;
   commitResize: (id: string, patch: { startMin: number; endMin: number }) => void;
+  /** all-day chip moved or resized to a new day span */
+  commitSpan: (id: string, patch: { dayIndex: number; endDayIndex: number }) => void;
 }
 
 export function useDragEngine(opts: DragEngineOpts) {
@@ -173,6 +245,29 @@ export function useDragEngine(opts: DragEngineOpts) {
     const colWidth = rect.width / DAY_COUNT;
     return { canvas, rect, colWidth };
   }, []);
+
+  /** Lane geometry — same day columns as the grid, different element. */
+  const laneGeom = useCallback(() => {
+    const lane = optsRef.current.laneRef.current!;
+    const rect = lane.getBoundingClientRect();
+    const colWidth = rect.width / DAY_COUNT;
+    return { lane, rect, colWidth };
+  }, []);
+
+  const dayFromX = (x: number, rect: DOMRect, colWidth: number) =>
+    Math.max(0, Math.min(DAY_COUNT - 1, Math.floor((x - rect.left) / colWidth)));
+
+  /** Concrete lane-chip left/width for a day span, in lane px. */
+  const spanPx = (startDay: number, endDay: number, colWidth: number) => ({
+    left: startDay * colWidth + 2,
+    width: (endDay - startDay + 1) * colWidth - 5,
+  });
+
+  /** The React-managed calc() styles a chip must be restored to. */
+  const chipStyles = (startDay: number, endDay: number) => ({
+    left: `calc(${(startDay / DAY_COUNT) * 100}% + 2px)`,
+    width: `calc(${((endDay - startDay + 1) / DAY_COUNT) * 100}% - 5px)`,
+  });
 
   const snapStep = () => (s.altHeld ? SNAP_FINE_MIN : SNAP_MIN);
 
@@ -219,6 +314,22 @@ export function useDragEngine(opts: DragEngineOpts) {
   // -- create flow ---------------------------------------------------------
 
   function createFrame(d: CreateDrag): DragFrame {
+    if (d.mode === "allday") {
+      // rect is in LANE coordinates while promoted
+      const lo = Math.min(d.dayIndex, d.curDay);
+      const hi = Math.max(d.dayIndex, d.curDay);
+      return {
+        kind: "create" as DragKind,
+        id: "draft",
+        velocity: s.velocity,
+        rect: { x: d.vLeft, y: 0, width: d.vWidth, height: LANE_ROW_H },
+        startMin: 0,
+        endMin: 0,
+        dayIndex: lo,
+        endDayIndex: hi,
+        pointer: { ...s.pointer },
+      };
+    }
     const { colWidth } = geom();
     const startMin = pxToMinutes(d.vTop);
     return {
@@ -253,6 +364,19 @@ export function useDragEngine(opts: DragEngineOpts) {
   function renderDraft(d: CreateDrag) {
     const draft = optsRef.current.draftRef.current;
     if (!draft) return;
+
+    // which day column is the pointer over? crossing out of the anchor
+    // column promotes the draft to an all-day span; crossing back demotes it
+    const { rect: canvasRect, colWidth } = geom();
+    d.curDay = dayFromX(s.pointer.x, canvasRect, colWidth);
+    if (d.mode === "timed" && d.curDay !== d.dayIndex) promoteDraft(d);
+    else if (d.mode === "allday" && d.curDay === d.dayIndex) demoteDraft(d);
+
+    if (d.mode === "allday") {
+      renderLaneDraft(d);
+      return;
+    }
+
     const t = createTargets(d);
     const targetTop = minutesToPx(t.startMin);
     const targetH = minutesToPx(t.endMin - t.startMin);
@@ -268,7 +392,9 @@ export function useDragEngine(opts: DragEngineOpts) {
     }
     draft.style.left = `${d.dayIndex * (100 / DAY_COUNT)}%`;
     draft.style.width = `calc(${100 / DAY_COUNT}% - 5px)`;
-    draft.style.transform = `translateY(${d.vTop}px)`;
+    // `translate`, not `transform` — WAAPI morphs animate `transform`, and the
+    // two properties compose, so a demotion morph can play over live tracking
+    draft.style.translate = `0 ${d.vTop}px`;
     draft.style.height = `${Math.max(6, d.vHeight)}px`;
     const label = draft.querySelector<HTMLElement>("[data-slot=draft-label]");
     if (label) {
@@ -276,6 +402,113 @@ export function useDragEngine(opts: DragEngineOpts) {
       const outside = targetH < LABEL_FLIP_H ? (t.inverted ? "top" : "bottom") : "";
       if (outside) draft.setAttribute("data-label-outside", outside);
       else draft.removeAttribute("data-label-outside");
+    }
+  }
+
+  /** Lane draft geometry while a promoted (or lane-born) create is live. */
+  function renderLaneDraft(d: CreateDrag | LaneCreateDrag) {
+    const laneDraft = optsRef.current.laneDraftRef.current;
+    if (!laneDraft) return;
+    const { colWidth } = laneGeom();
+    const anchor = d.kind === "create" ? d.dayIndex : d.anchorDay;
+    const lo = Math.min(anchor, d.curDay);
+    const hi = Math.max(anchor, d.curDay);
+    const t = spanPx(lo, hi, colWidth);
+    if (s.reduced) {
+      d.vLeft = t.left;
+      d.vWidth = t.width;
+    } else {
+      d.vLeft += (t.left - d.vLeft) * EASE;
+      d.vWidth += (t.width - d.vWidth) * EASE;
+      if (Math.abs(t.left - d.vLeft) < 0.5) d.vLeft = t.left;
+      if (Math.abs(t.width - d.vWidth) < 0.5) d.vWidth = t.width;
+    }
+    laneDraft.style.left = `${d.vLeft}px`;
+    laneDraft.style.width = `${d.vWidth}px`;
+    const label = laneDraft.querySelector<HTMLElement>("[data-slot=draft-label]");
+    if (label) label.textContent = formatDaySpan(lo, hi);
+  }
+
+  /**
+   * Grid draft → lane chip. The morph is continuous: the lane draft appears
+   * at its final span and plays a WAAPI transform FROM the grid draft's
+   * viewport rect, while the grid draft hides. The pointer weld survives —
+   * the chip edge under the pointer keeps tracking the pointer's day.
+   */
+  function promoteDraft(d: CreateDrag) {
+    const draft = optsRef.current.draftRef.current;
+    const laneDraft = optsRef.current.laneDraftRef.current;
+    if (!draft || !laneDraft) return;
+    const fromRect = draft.getBoundingClientRect();
+    d.mode = "allday";
+    draft.setAttribute("hidden", "");
+
+    const { rect: laneRect, colWidth } = laneGeom();
+    const lo = Math.min(d.dayIndex, d.curDay);
+    const hi = Math.max(d.dayIndex, d.curDay);
+    const t = spanPx(lo, hi, colWidth);
+    d.vLeft = t.left;
+    d.vWidth = t.width;
+    laneDraft.style.left = `${t.left}px`;
+    laneDraft.style.width = `${t.width}px`;
+    laneDraft.removeAttribute("hidden");
+
+    if (!s.reduced) {
+      // FLIP: from the grid draft's rect to the chip's resting spot
+      // the draft chip sits at top: 3px (see [data-cal-lane-draft] css)
+      const toRect = {
+        x: laneRect.left + t.left,
+        y: laneRect.top + 3,
+        w: t.width,
+        h: LANE_ROW_H,
+      };
+      laneDraft.style.transformOrigin = "top left";
+      laneDraft.animate(
+        [
+          {
+            transform: `translate(${fromRect.left - toRect.x}px, ${fromRect.top - toRect.y}px) scale(${fromRect.width / toRect.w}, ${fromRect.height / toRect.h})`,
+          },
+          { transform: "none" },
+        ],
+        { duration: 200, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+      );
+    }
+  }
+
+  /** Lane chip → grid draft, the same morph in reverse. */
+  function demoteDraft(d: CreateDrag) {
+    const draft = optsRef.current.draftRef.current;
+    const laneDraft = optsRef.current.laneDraftRef.current;
+    if (!draft || !laneDraft) return;
+    const fromRect = laneDraft.getBoundingClientRect();
+    d.mode = "timed";
+    laneDraft.setAttribute("hidden", "");
+
+    // seed the timed draft at its current snapped geometry so the morph
+    // lands exactly where per-frame tracking resumes
+    const t = createTargets(d);
+    d.vTop = minutesToPx(t.startMin);
+    d.vHeight = minutesToPx(t.endMin - t.startMin);
+    draft.style.left = `${d.dayIndex * (100 / DAY_COUNT)}%`;
+    draft.style.width = `calc(${100 / DAY_COUNT}% - 5px)`;
+    draft.style.translate = `0 ${d.vTop}px`;
+    draft.style.height = `${Math.max(6, d.vHeight)}px`;
+    draft.removeAttribute("hidden");
+
+    if (!s.reduced) {
+      const toRect = draft.getBoundingClientRect();
+      draft.style.transformOrigin = "top left";
+      // transform composes with the per-frame `translate` writes — the morph
+      // plays on top while tracking continues underneath
+      draft.animate(
+        [
+          {
+            transform: `translate(${fromRect.left - toRect.left}px, ${fromRect.top - toRect.top}px) scale(${fromRect.width / Math.max(1, toRect.width)}, ${fromRect.height / Math.max(1, toRect.height)})`,
+          },
+          { transform: "none" },
+        ],
+        { duration: 200, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+      );
     }
   }
 
@@ -395,13 +628,109 @@ export function useDragEngine(opts: DragEngineOpts) {
       d.timeEl.textContent = formatRange(d.targetStartMin, d.targetEndMin);
   }
 
+  // -- lane flows (all coords in lane px; frames document this) -----------
+
+  function laneCreateFrame(d: LaneCreateDrag): DragFrame {
+    const lo = Math.min(d.anchorDay, d.curDay);
+    const hi = Math.max(d.anchorDay, d.curDay);
+    return {
+      kind: "create",
+      id: "draft",
+      velocity: s.velocity,
+      rect: { x: d.vLeft, y: 0, width: d.vWidth, height: LANE_ROW_H },
+      startMin: 0,
+      endMin: 0,
+      dayIndex: lo,
+      endDayIndex: hi,
+      pointer: { ...s.pointer },
+    };
+  }
+
+  function laneMoveFrame(d: LaneMoveDrag): DragFrame {
+    const { colWidth } = laneGeom();
+    const span = eventEndDay(d.event) - d.event.dayIndex;
+    const t = spanPx(d.targetStartDay, d.targetStartDay + span, colWidth);
+    return {
+      kind: "move",
+      id: d.event.id,
+      velocity: s.velocity,
+      rect: { x: t.left, y: 0, width: t.width, height: LANE_ROW_H },
+      startMin: 0,
+      endMin: 0,
+      dayIndex: d.targetStartDay,
+      endDayIndex: d.targetStartDay + span,
+      pointer: { ...s.pointer },
+    };
+  }
+
+  function laneResizeFrame(d: LaneResizeDrag): DragFrame {
+    return {
+      kind: d.edge === "left" ? "resize-start" : "resize-end",
+      id: d.event.id,
+      velocity: s.velocity,
+      rect: { x: d.vLeft, y: 0, width: d.vWidth, height: LANE_ROW_H },
+      startMin: 0,
+      endMin: 0,
+      dayIndex: d.targetStartDay,
+      endDayIndex: d.targetEndDay,
+      pointer: { ...s.pointer },
+    };
+  }
+
+  function renderLaneMove(d: LaneMoveDrag) {
+    const { rect, colWidth } = laneGeom();
+    const span = eventEndDay(d.event) - d.event.dayIndex;
+    const pointerDay = dayFromX(s.pointer.x, rect, colWidth);
+    d.targetStartDay = Math.max(
+      0,
+      Math.min(DAY_COUNT - 1 - span, pointerDay - d.grabOffsetDays),
+    );
+    const dx = (d.targetStartDay - d.event.dayIndex) * colWidth;
+    if (s.reduced) d.vDx = dx;
+    else {
+      d.vDx += (dx - d.vDx) * EASE;
+      if (Math.abs(dx - d.vDx) < 0.5) d.vDx = dx;
+    }
+    d.node.style.transform = `translateX(${d.vDx}px)`;
+  }
+
+  function renderLaneResize(d: LaneResizeDrag) {
+    const { rect, colWidth } = laneGeom();
+    const pointerDay = dayFromX(s.pointer.x, rect, colWidth);
+    if (d.edge === "left") {
+      d.targetStartDay = Math.min(pointerDay, eventEndDay(d.event));
+      d.targetEndDay = eventEndDay(d.event);
+    } else {
+      d.targetStartDay = d.event.dayIndex;
+      d.targetEndDay = Math.max(pointerDay, d.event.dayIndex);
+    }
+    const t = spanPx(d.targetStartDay, d.targetEndDay, colWidth);
+    if (s.reduced) {
+      d.vLeft = t.left;
+      d.vWidth = t.width;
+    } else {
+      d.vLeft += (t.left - d.vLeft) * EASE;
+      d.vWidth += (t.width - d.vWidth) * EASE;
+      if (Math.abs(t.left - d.vLeft) < 0.5) d.vLeft = t.left;
+      if (Math.abs(t.width - d.vWidth) < 0.5) d.vWidth = t.width;
+    }
+    d.node.style.left = `${d.vLeft}px`;
+    d.node.style.width = `${d.vWidth}px`;
+  }
+
   // -- rAF loop ------------------------------------------------------------
 
   function tick() {
     const d = s.drag;
     if (!d) return;
-    // nothing — not even auto-scroll — happens before the intent threshold
-    if (d.moved) autoScroll();
+    // nothing — not even auto-scroll — happens before the intent threshold;
+    // lane drags (and promoted creates) never scroll the grid
+    const inLane =
+      d.kind === "lane-create" ||
+      d.kind === "lane-move" ||
+      d.kind === "lane-resize" ||
+      (d.kind === "create" && d.mode === "allday");
+    if (d.moved && !inLane) autoScroll();
     // velocity decays toward 0 when the pointer holds still
     s.velocity *= 0.92;
     if (d.moved) {
@@ -411,9 +740,20 @@ export function useDragEngine(opts: DragEngineOpts) {
       } else if (d.kind === "move") {
         renderMove(d);
         publish("drag:frame", moveFrame(d));
-      } else {
+      } else if (d.kind === "resize") {
         renderResize(d);
         publish("drag:frame", resizeFrame(d));
+      } else if (d.kind === "lane-create") {
+        const { rect, colWidth } = laneGeom();
+        d.curDay = dayFromX(s.pointer.x, rect, colWidth);
+        renderLaneDraft(d);
+        publish("drag:frame", laneCreateFrame(d));
+      } else if (d.kind === "lane-move") {
+        renderLaneMove(d);
+        publish("drag:frame", laneMoveFrame(d));
+      } else {
+        renderLaneResize(d);
+        publish("drag:frame", laneResizeFrame(d));
       }
     }
     s.raf = requestAnimationFrame(tick);
@@ -444,17 +784,53 @@ export function useDragEngine(opts: DragEngineOpts) {
     s.pointer = { x: e.clientX, y: e.clientY };
     s.altHeld = e.altKey;
     const colWidth = rect.width / DAY_COUNT;
+    const day = dayFromX(e.clientX, rect, colWidth);
     const d: CreateDrag = {
       kind: "create",
       pointerId: e.pointerId,
       captureEl: el,
       downX: e.clientX,
       downY: e.clientY,
-      dayIndex: Math.max(0, Math.min(DAY_COUNT - 1, Math.floor((e.clientX - rect.left) / colWidth))),
+      dayIndex: day,
       anchorRawY: e.clientY - rect.top,
       moved: false,
+      mode: "timed",
+      curDay: day,
       vTop: 0,
       vHeight: 0,
+      vLeft: 0,
+      vWidth: 0,
+    };
+    s.drag = d;
+    startLoop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // -- lifecycle: lane create ----------------------------------------------
+
+  const onLanePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 || s.drag) return;
+    if ((e.target as HTMLElement).closest("[data-cal-event]")) return;
+    const { rect, colWidth } = laneGeom();
+    const el = e.currentTarget;
+    el.setPointerCapture(e.pointerId);
+    s.reduced = prefersReducedMotion();
+    s.velocity = 0;
+    s.lastPointer = { x: e.clientX, y: e.clientY, t: 0 };
+    s.pointer = { x: e.clientX, y: e.clientY };
+    s.altHeld = e.altKey;
+    const day = dayFromX(e.clientX, rect, colWidth);
+    const d: LaneCreateDrag = {
+      kind: "lane-create",
+      pointerId: e.pointerId,
+      captureEl: el,
+      downX: e.clientX,
+      downY: e.clientY,
+      anchorDay: day,
+      curDay: day,
+      moved: false,
+      vLeft: 0,
+      vWidth: 0,
     };
     s.drag = d;
     startLoop();
@@ -474,6 +850,53 @@ export function useDragEngine(opts: DragEngineOpts) {
     s.lastPointer = { x: e.clientX, y: e.clientY, t: 0 };
     s.pointer = { x: e.clientX, y: e.clientY };
     s.altHeld = e.altKey;
+
+    // all-day chips live in the lane — horizontal move/resize only
+    if (event.allDay) {
+      const laneEdge = (e.target as HTMLElement).closest<HTMLElement>("[data-lane-edge]")
+        ?.dataset.laneEdge as "left" | "right" | undefined;
+      const { rect, colWidth } = laneGeom();
+      if (laneEdge) {
+        const t = spanPx(event.dayIndex, eventEndDay(event), colWidth);
+        const d: LaneResizeDrag = {
+          kind: "lane-resize",
+          edge: laneEdge,
+          pointerId: e.pointerId,
+          captureEl: node,
+          downX: e.clientX,
+          downY: e.clientY,
+          event,
+          node,
+          moved: false,
+          cancelled: false,
+          vLeft: t.left,
+          vWidth: t.width,
+          targetStartDay: event.dayIndex,
+          targetEndDay: eventEndDay(event),
+        };
+        s.drag = d;
+      } else {
+        const d: LaneMoveDrag = {
+          kind: "lane-move",
+          pointerId: e.pointerId,
+          captureEl: node,
+          downX: e.clientX,
+          downY: e.clientY,
+          event,
+          node,
+          ghost: null,
+          grabOffsetDays: dayFromX(e.clientX, rect, colWidth) - event.dayIndex,
+          moved: false,
+          cancelled: false,
+          vDx: 0,
+          targetStartDay: event.dayIndex,
+        };
+        s.drag = d;
+      }
+      startLoop();
+      return;
+    }
+
     // a pointerdown on a resize handle starts a resize, not a move
     const edge = (e.target as HTMLElement).closest<HTMLElement>("[data-resize-edge]")
       ?.dataset.resizeEdge as "start" | "end" | undefined;
@@ -540,6 +963,34 @@ export function useDragEngine(opts: DragEngineOpts) {
         draft.removeAttribute("hidden");
       }
       publish("drag:start", createFrame(d));
+    } else if (d.kind === "lane-create") {
+      const laneDraft = optsRef.current.laneDraftRef.current;
+      if (laneDraft) {
+        const { colWidth } = laneGeom();
+        const t = spanPx(d.anchorDay, d.anchorDay, colWidth);
+        d.vLeft = t.left;
+        d.vWidth = t.width;
+        laneDraft.style.left = `${t.left}px`;
+        laneDraft.style.width = `${t.width}px`;
+        laneDraft.removeAttribute("hidden");
+      }
+      publish("drag:start", laneCreateFrame(d));
+    } else if (d.kind === "lane-resize") {
+      d.node.setAttribute("data-resizing", "");
+      document.body.setAttribute("data-cal-resizing", "");
+      publish("drag:start", laneResizeFrame(d));
+    } else if (d.kind === "lane-move") {
+      const node = d.node;
+      const ghost = node.cloneNode(true) as HTMLElement;
+      ghost.removeAttribute("data-cal-event");
+      ghost.setAttribute("data-cal-ghost", "");
+      ghost.style.pointerEvents = "none";
+      ghost.style.opacity = "0.4";
+      node.parentElement?.insertBefore(ghost, node);
+      d.ghost = ghost;
+      node.setAttribute("data-dragging", "");
+      document.body.setAttribute("data-cal-grabbing", "");
+      publish("drag:start", laneMoveFrame(d));
     } else if (d.kind === "resize") {
       d.node.setAttribute("data-resizing", "");
       document.body.setAttribute("data-cal-resizing", "");
@@ -576,6 +1027,37 @@ export function useDragEngine(opts: DragEngineOpts) {
 
   function finishCreate(d: CreateDrag, commit: boolean) {
     const draft = optsRef.current.draftRef.current;
+    const laneDraft = optsRef.current.laneDraftRef.current;
+
+    // a promoted create commits as an all-day span
+    if (d.mode === "allday") {
+      const frame = createFrame(d);
+      const lo = Math.min(d.dayIndex, d.curDay);
+      const hi = Math.max(d.dayIndex, d.curDay);
+      cleanup(d);
+      if (!commit) {
+        laneDraft?.setAttribute("hidden", "");
+        draft?.setAttribute("hidden", "");
+        endPublish(frame, true);
+        return;
+      }
+      const id = optsRef.current.commitCreate({
+        dayIndex: lo,
+        endDayIndex: hi,
+        startMin: 0,
+        endMin: 0,
+        allDay: true,
+      });
+      endPublish(frame, false);
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          laneDraft?.setAttribute("hidden", "");
+          optsRef.current.openEditor(id);
+        }),
+      );
+      return;
+    }
+
     const t = createTargets(d);
     const frame = createFrame(d);
     cleanup(d);
@@ -599,6 +1081,156 @@ export function useDragEngine(opts: DragEngineOpts) {
         optsRef.current.openEditor(id);
       }),
     );
+  }
+
+  function finishLaneCreate(d: LaneCreateDrag, commit: boolean) {
+    const laneDraft = optsRef.current.laneDraftRef.current;
+    const frame = laneCreateFrame(d);
+    const lo = Math.min(d.anchorDay, d.curDay);
+    const hi = Math.max(d.anchorDay, d.curDay);
+    cleanup(d);
+    if (!commit || !d.moved) {
+      laneDraft?.setAttribute("hidden", "");
+      endPublish(frame, true);
+      if (!d.moved) optsRef.current.onCanvasClick?.();
+      return;
+    }
+    const id = optsRef.current.commitCreate({
+      dayIndex: lo,
+      endDayIndex: hi,
+      startMin: 0,
+      endMin: 0,
+      allDay: true,
+    });
+    endPublish(frame, false);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        laneDraft?.setAttribute("hidden", "");
+        optsRef.current.openEditor(id);
+      }),
+    );
+  }
+
+  function finishLaneMove(d: LaneMoveDrag, cancelled: boolean) {
+    const node = d.node;
+    const frame = laneMoveFrame(d);
+    cleanup(d);
+    const done = () => {
+      node.removeAttribute("data-dragging");
+      d.ghost?.remove();
+    };
+
+    if (cancelled) {
+      endPublish(frame, true);
+      if (s.reduced) {
+        node.style.transform = "";
+        done();
+        return;
+      }
+      const anim = node.animate(
+        [{ transform: `translateX(${d.vDx}px)` }, { transform: "translateX(0px)" }],
+        { duration: SPRING_MS, easing: SPRING },
+      );
+      anim.onfinish = () => {
+        node.style.transform = "";
+        done();
+      };
+      return;
+    }
+
+    const { colWidth } = laneGeom();
+    const span = eventEndDay(d.event) - d.event.dayIndex;
+    const finalDx = (d.targetStartDay - d.event.dayIndex) * colWidth;
+    const commit = () => {
+      flushSync(() =>
+        optsRef.current.commitSpan(d.event.id, {
+          dayIndex: d.targetStartDay,
+          endDayIndex: d.targetStartDay + span,
+        }),
+      );
+      node.style.transform = "";
+      done();
+    };
+    endPublish(frame, false);
+    if (s.reduced || Math.abs(finalDx - d.vDx) < 1) {
+      commit();
+      return;
+    }
+    const anim = node.animate(
+      [{ transform: `translateX(${d.vDx}px)` }, { transform: `translateX(${finalDx}px)` }],
+      { duration: SPRING_MS * 0.6, easing: SPRING },
+    );
+    anim.onfinish = commit;
+  }
+
+  function finishLaneResize(d: LaneResizeDrag, cancelled: boolean) {
+    const node = d.node;
+    const frame = laneResizeFrame(d);
+    cleanup(d);
+    const done = () => node.removeAttribute("data-resizing");
+
+    // left/width are React-managed calc() styles — restore concrete values,
+    // never "" (same invariant as the grid resize path)
+    const restore = (startDay: number, endDay: number) => {
+      const cs = chipStyles(startDay, endDay);
+      node.style.left = cs.left;
+      node.style.width = cs.width;
+    };
+
+    if (!d.moved) {
+      endPublish(frame, true);
+      done();
+      return;
+    }
+
+    if (cancelled) {
+      endPublish(frame, true);
+      const { colWidth } = laneGeom();
+      const orig = spanPx(d.event.dayIndex, eventEndDay(d.event), colWidth);
+      if (s.reduced) {
+        restore(d.event.dayIndex, eventEndDay(d.event));
+        done();
+        return;
+      }
+      const anim = node.animate(
+        [
+          { left: `${d.vLeft}px`, width: `${d.vWidth}px` },
+          { left: `${orig.left}px`, width: `${orig.width}px` },
+        ],
+        { duration: SPRING_MS, easing: SPRING },
+      );
+      anim.onfinish = () => {
+        restore(d.event.dayIndex, eventEndDay(d.event));
+        done();
+      };
+      return;
+    }
+
+    const { colWidth } = laneGeom();
+    const final = spanPx(d.targetStartDay, d.targetEndDay, colWidth);
+    const commit = () => {
+      flushSync(() =>
+        optsRef.current.commitSpan(d.event.id, {
+          dayIndex: d.targetStartDay,
+          endDayIndex: d.targetEndDay,
+        }),
+      );
+      restore(d.targetStartDay, d.targetEndDay);
+      done();
+    };
+    endPublish(frame, false);
+    if (s.reduced || (Math.abs(final.left - d.vLeft) < 1 && Math.abs(final.width - d.vWidth) < 1)) {
+      commit();
+      return;
+    }
+    const anim = node.animate(
+      [
+        { left: `${d.vLeft}px`, width: `${d.vWidth}px` },
+        { left: `${final.left}px`, width: `${final.width}px` },
+      ],
+      { duration: SPRING_MS * 0.6, easing: SPRING },
+    );
+    anim.onfinish = commit;
   }
 
   function finishMove(d: MoveDrag, cancelled: boolean) {
@@ -762,10 +1394,20 @@ export function useDragEngine(opts: DragEngineOpts) {
       if (!d || e.pointerId !== d.pointerId) return;
       if (d.kind === "create") {
         finishCreate(d, d.moved);
+      } else if (d.kind === "lane-create") {
+        finishLaneCreate(d, d.moved);
       } else if (d.kind === "resize") {
         const wasClick = !d.moved;
         finishResize(d, d.cancelled);
         // a still click on the handle is just a click on the event
+        if (wasClick) optsRef.current.openEditor(d.event.id);
+      } else if (d.kind === "lane-resize") {
+        const wasClick = !d.moved;
+        finishLaneResize(d, d.cancelled);
+        if (wasClick) optsRef.current.openEditor(d.event.id);
+      } else if (d.kind === "lane-move") {
+        const wasClick = !d.moved;
+        finishLaneMove(d, d.cancelled || !d.moved);
         if (wasClick) optsRef.current.openEditor(d.event.id);
       } else {
         const wasClick = !d.moved;
@@ -774,12 +1416,19 @@ export function useDragEngine(opts: DragEngineOpts) {
       }
     }
 
+    function cancelDrag(d: Drag) {
+      if (d.kind === "create") finishCreate(d, false);
+      else if (d.kind === "lane-create") finishLaneCreate(d, false);
+      else if (d.kind === "resize") finishResize(d, true);
+      else if (d.kind === "lane-resize") finishLaneResize(d, true);
+      else if (d.kind === "lane-move") finishLaneMove(d, true);
+      else finishMove(d, true);
+    }
+
     function onCancel(e: PointerEvent) {
       const d = s.drag;
       if (!d || e.pointerId !== d.pointerId) return;
-      if (d.kind === "create") finishCreate(d, false);
-      else if (d.kind === "resize") finishResize(d, true);
-      else finishMove(d, true);
+      cancelDrag(d);
     }
 
     function onKey(e: KeyboardEvent) {
@@ -789,9 +1438,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       if (e.key === "Escape" && e.type === "keydown") {
         e.preventDefault();
         e.stopImmediatePropagation();
-        if (d.kind === "create") finishCreate(d, false);
-        else if (d.kind === "resize") finishResize(d, true);
-        else finishMove(d, true);
+        cancelDrag(d);
       }
     }
 
@@ -814,5 +1461,5 @@ export function useDragEngine(opts: DragEngineOpts) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return { onCanvasPointerDown, onEventPointerDown };
+  return { onCanvasPointerDown, onEventPointerDown, onLanePointerDown };
 }
