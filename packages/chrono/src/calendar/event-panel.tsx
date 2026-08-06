@@ -26,7 +26,7 @@ import { Separator } from "../ui/separator";
 import { Textarea } from "../ui/textarea";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { craftBus } from "../lib/craft-bus";
-import { calendarStore } from "../lib/calendar-store";
+import { useChronoStore } from "./store-context";
 import {
   eventEndDay,
   formatRange,
@@ -71,6 +71,7 @@ export function EventPanel({
   getAnchor,
   onClose,
 }: EventPanelProps) {
+  const calendarStore = useChronoStore();
   const spanLabel = (a: number, b: number) =>
     a === b ? (dayNamesShort[a] ?? "") : `${dayNamesShort[a] ?? ""} – ${dayNamesShort[b] ?? ""}`;
   const wrapRef = useRef<HTMLDivElement>(null);

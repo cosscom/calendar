@@ -17,10 +17,16 @@ import {
   DesignModeProvider,
 } from "../design-mode";
 import {
-  calendarStore,
+  controlledStore,
+  InternalStore,
+  localStorageAdapter,
   newEventId,
-  useCalendarEvents,
+  SEED_EVENTS,
+  useStoreEvents,
+  type OnCommit,
+  type PersistenceAdapter,
 } from "../lib/calendar-store";
+import { StoreProvider } from "./store-context";
 import {
   eventEndDay,
   HOUR_HEIGHT,
@@ -51,6 +57,25 @@ export interface ChronoProps {
   weekStartsOn?: number;
   /** anchor date for the view; defaults to today */
   date?: Date;
+  /**
+   * Controlled events (canonical day space). Providing this switches the
+   * internal store off entirely — pair with `onEventsChange`.
+   */
+  events?: CalEvent[];
+  onEventsChange?: (events: CalEvent[]) => void;
+  /** Uncontrolled starting events; default: the sample seeds. */
+  defaultEvents?: CalEvent[];
+  /**
+   * Uncontrolled persistence: `false` = ephemeral, omit = localStorage,
+   * or bring your own adapter. `save` fires only on committed changes.
+   */
+  persistence?: false | PersistenceAdapter;
+  /**
+   * Optimistic seam — called on every committed change. Reject the
+   * returned promise and the change reverts with the cancel spring + a
+   * shake on the affected blocks.
+   */
+  onCommit?: OnCommit;
 }
 
 /* ────────────────────────────────────────────────────────────────────
@@ -113,6 +138,7 @@ export function CalendarApp({
   weekStartsOn = 1,
   date,
   components,
+  ...storeProps
 }: ChronoProps = {}) {
   const slots = useMemo(
     () => ({ ...DEFAULT_COMPONENTS, ...components }),
@@ -124,22 +150,55 @@ export function CalendarApp({
         viewProp={viewProp}
         weekStartsOn={weekStartsOn}
         date={date}
+        {...storeProps}
       />
     </SlotsProvider>
   );
+}
+
+interface InnerProps
+  extends Pick<
+    ChronoProps,
+    "events" | "onEventsChange" | "defaultEvents" | "persistence" | "onCommit"
+  > {
+  viewProp: ChronoView;
+  weekStartsOn: number;
+  date?: Date;
 }
 
 function CalendarAppInner({
   viewProp,
   weekStartsOn,
   date,
-}: {
-  viewProp: ChronoView;
-  weekStartsOn: number;
-  date?: Date;
-}) {
+  events: eventsProp,
+  onEventsChange,
+  defaultEvents,
+  persistence,
+  onCommit,
+}: InnerProps) {
   const C = useSlots();
-  const events = useCalendarEvents();
+  const controlled = eventsProp !== undefined;
+
+  /* ── store: controlled facade or per-instance internal store ──────── */
+  // seam object is stable; its fields track the latest props/registry
+  const seam = useRef<{
+    onCommit?: OnCommit;
+    onReverted?: (ids: string[]) => void;
+  }>({}).current;
+  seam.onCommit = onCommit;
+
+  const internalRef = useRef<InternalStore | null>(null);
+  if (!controlled && internalRef.current === null) {
+    internalRef.current = new InternalStore(
+      defaultEvents ?? SEED_EVENTS,
+      persistence === false ? false : (persistence ?? localStorageAdapter()),
+      seam,
+    );
+  }
+  const calendarStore = controlled
+    ? controlledStore(eventsProp, onEventsChange ?? (() => {}), seam)
+    : internalRef.current!;
+  const events = useStoreEvents(calendarStore);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   /** id of the event created by the most recent drag-create — the panel
       autofocuses its title only for this one */
@@ -197,6 +256,23 @@ function CalendarAppInner({
   const laneDraftRef = useRef<HTMLDivElement>(null);
   const registry = useRef(new Map<string, HTMLElement>()).current;
   const pendingMorph = useRef<Snapshot | null>(null);
+
+  // optimistic revert: the affected block springs back and shakes
+  seam.onReverted = (ids) => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for (const id of ids) {
+      registry.get(id)?.animate(
+        [
+          { transform: "translateX(0)" },
+          { transform: "translateX(-5px)" },
+          { transform: "translateX(4px)" },
+          { transform: "translateX(-2px)" },
+          { transform: "translateX(0)" },
+        ],
+        { duration: 320, easing: "ease-out" },
+      );
+    }
+  };
 
   const switchView = (next: ChronoView) => {
     if (next === viewSetting) return;
@@ -317,6 +393,7 @@ function CalendarAppInner({
 
   return (
     <DesignModeProvider>
+    <StoreProvider value={calendarStore}>
       <div ref={rootRef} className="flex h-dvh flex-col overflow-hidden">
         {/* app bar */}
         <header className="flex items-center justify-between border-b px-4 py-2.5">
@@ -437,6 +514,7 @@ function CalendarAppInner({
         <DesignModeOverlay />
         <DesignModeHint />
       </div>
+    </StoreProvider>
     </DesignModeProvider>
   );
 }

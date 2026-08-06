@@ -1,15 +1,22 @@
+"use client";
+
 /**
- * calendar-store — tiny external store for events.
+ * Event state — one interface, two implementations.
  *
- * Hydration-safe: the server snapshot is always SEED_EVENTS; after mount,
- * CalendarApp calls hydrate() which swaps in the localStorage copy (if any)
- * and notifies subscribers. All mutations persist.
+ * `ChronoStore` is the commit surface everything renders from and writes to
+ * (engine commit callbacks, the event panel, reset). Mutations here are by
+ * definition COMMITTED changes — the drag engine never touches the store
+ * mid-gesture — so persistence and the optimistic `onCommit` seam hang off
+ * exactly this boundary.
+ *
+ * - Uncontrolled: `InternalStore`, hydration-safe (server snapshot is the
+ *   seeds; a persistence adapter's copy swaps in after mount, sync or async).
+ * - Controlled: a facade over `events` + `onEventsChange` — the consumer owns
+ *   the array; the internal store is switched off entirely.
  */
 
 import { useSyncExternalStore } from "react";
 import type { CalEvent } from "./calendar-types";
-
-const STORAGE_KEY = "chrono:events:v1";
 
 export const SEED_EVENTS: CalEvent[] = [
   { id: "seed-standup", title: "Standup", startMin: 9 * 60, endMin: 9 * 60 + 30, dayIndex: 0, color: "blue" },
@@ -21,84 +28,232 @@ export const SEED_EVENTS: CalEvent[] = [
   { id: "seed-ooo", title: "OOO — Croatia", startMin: 0, endMin: 0, dayIndex: 3, endDayIndex: 4, allDay: true, color: "rose" },
 ];
 
-let events: CalEvent[] = SEED_EVENTS;
-let hydrated = false;
+/* ── public adapter/seam types ─────────────────────────────────────── */
 
-const listeners = new Set<() => void>();
-
-function notify() {
-  for (const l of listeners) l();
+export interface PersistenceAdapter {
+  /** May be async; `null` means "no stored copy" (seeds stay). */
+  load(): CalEvent[] | null | Promise<CalEvent[] | null>;
+  /** Called only on committed changes — never mid-drag. */
+  save(events: CalEvent[]): void | Promise<void>;
+  /** Optional: wipe the stored copy (reset falls back to save(seeds)). */
+  clear?(): void | Promise<void>;
 }
 
-function persist() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
-  } catch {
-    // private mode / quota — non-fatal
+export function localStorageAdapter(
+  key = "chrono:events:v1",
+): PersistenceAdapter {
+  return {
+    load() {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw) as CalEvent[];
+        return Array.isArray(parsed) ? parsed : null;
+      } catch {
+        return null; // corrupted / private mode — keep seeds
+      }
+    },
+    save(events) {
+      try {
+        localStorage.setItem(key, JSON.stringify(events));
+      } catch {
+        // quota / private mode — non-fatal
+      }
+    },
+    clear() {
+      try {
+        localStorage.removeItem(key);
+      } catch {
+        // non-fatal
+      }
+    },
+  };
+}
+
+export type ChronoChange =
+  | { type: "add"; event: CalEvent }
+  | { type: "update"; id: string; patch: Partial<Omit<CalEvent, "id">>; prev: CalEvent }
+  | { type: "remove"; event: CalEvent }
+  | { type: "reset" };
+
+/**
+ * Optimistic seam — commits apply instantly; if this rejects, the store
+ * reverts the change and reports the affected ids so the UI can play the
+ * revert animation.
+ */
+export type OnCommit = (change: ChronoChange) => void | Promise<void>;
+export type OnReverted = (ids: string[]) => void;
+
+export interface ChronoStore {
+  subscribe(l: () => void): () => void;
+  getSnapshot(): CalEvent[];
+  getServerSnapshot(): CalEvent[];
+  /** Swap in the persisted copy after mount (uncontrolled only; no-op otherwise). */
+  hydrate(): void;
+  reset(): void;
+  add(event: CalEvent): void;
+  update(id: string, patch: Partial<Omit<CalEvent, "id">>): void;
+  remove(id: string): void;
+  get(id: string): CalEvent | undefined;
+}
+
+interface Seam {
+  onCommit?: OnCommit;
+  onReverted?: OnReverted;
+}
+
+/* ── uncontrolled ──────────────────────────────────────────────────── */
+
+export class InternalStore implements ChronoStore {
+  private events: CalEvent[];
+  private readonly seeds: CalEvent[];
+  private hydrated = false;
+  private listeners = new Set<() => void>();
+
+  constructor(
+    seeds: CalEvent[],
+    private adapter: PersistenceAdapter | false,
+    private seam: Seam = {},
+  ) {
+    this.seeds = seeds;
+    this.events = seeds;
+  }
+
+  subscribe = (l: () => void) => {
+    this.listeners.add(l);
+    return () => this.listeners.delete(l);
+  };
+  getSnapshot = () => this.events;
+  getServerSnapshot = () => this.seeds;
+  get = (id: string) => this.events.find((e) => e.id === id);
+
+  private notify() {
+    for (const l of this.listeners) l();
+  }
+
+  private set(next: CalEvent[]) {
+    this.events = next;
+    if (this.adapter) void this.adapter.save(next);
+    this.notify();
+  }
+
+  /** Run the optimistic seam; on rejection restore `revert` for the ids. */
+  private commit(change: ChronoChange, revert: CalEvent[], ids: string[]) {
+    const p = this.seam.onCommit?.(change);
+    if (!p || typeof (p as Promise<void>).then !== "function") return;
+    (p as Promise<void>).catch(() => {
+      this.set(revert);
+      this.seam.onReverted?.(ids);
+    });
+  }
+
+  hydrate() {
+    if (this.hydrated || !this.adapter) return;
+    this.hydrated = true;
+    const result = this.adapter.load();
+    const apply = (loaded: CalEvent[] | null) => {
+      if (loaded) {
+        this.events = loaded;
+        this.notify();
+      }
+    };
+    if (result && typeof (result as Promise<unknown>).then === "function") {
+      // async load — seeds render until it resolves
+      void (result as Promise<CalEvent[] | null>).then(apply).catch(() => {});
+    } else {
+      apply(result as CalEvent[] | null);
+    }
+  }
+
+  reset() {
+    if (this.adapter) {
+      if (this.adapter.clear) void this.adapter.clear();
+      else void this.adapter.save(this.seeds);
+    }
+    this.events = this.seeds;
+    this.notify();
+    this.seam.onCommit?.({ type: "reset" });
+  }
+
+  add(event: CalEvent) {
+    const revert = this.events;
+    this.set([...this.events, event]);
+    this.commit({ type: "add", event }, revert, [event.id]);
+  }
+
+  update(id: string, patch: Partial<Omit<CalEvent, "id">>) {
+    const prev = this.get(id);
+    if (!prev) return;
+    const revert = this.events;
+    this.set(this.events.map((e) => (e.id === id ? { ...e, ...patch } : e)));
+    this.commit({ type: "update", id, patch, prev }, revert, [id]);
+  }
+
+  remove(id: string) {
+    const event = this.get(id);
+    if (!event) return;
+    const revert = this.events;
+    this.set(this.events.filter((e) => e.id !== id));
+    this.commit({ type: "remove", event }, revert, [id]);
   }
 }
 
-function set(next: CalEvent[]) {
-  events = next;
-  persist();
-  notify();
+/* ── controlled ────────────────────────────────────────────────────── */
+
+/**
+ * Facade over `events` + `onEventsChange`. Recreated every render with the
+ * current array; subscription is inert because React re-renders arrive
+ * through props. The optimistic seam still applies — reverts push the
+ * previous array back through `onEventsChange`.
+ */
+export function controlledStore(
+  events: CalEvent[],
+  onEventsChange: (events: CalEvent[]) => void,
+  seam: Seam = {},
+): ChronoStore {
+  const commit = (change: ChronoChange, revert: CalEvent[], ids: string[]) => {
+    const p = seam.onCommit?.(change);
+    if (!p || typeof (p as Promise<void>).then !== "function") return;
+    (p as Promise<void>).catch(() => {
+      onEventsChange(revert);
+      seam.onReverted?.(ids);
+    });
+  };
+  return {
+    subscribe: () => () => {},
+    getSnapshot: () => events,
+    getServerSnapshot: () => events,
+    hydrate() {},
+    reset() {
+      // controlled reset is the consumer's business; no-op here
+    },
+    get: (id) => events.find((e) => e.id === id),
+    add(event) {
+      onEventsChange([...events, event]);
+      commit({ type: "add", event }, events, [event.id]);
+    },
+    update(id, patch) {
+      const prev = events.find((e) => e.id === id);
+      if (!prev) return;
+      onEventsChange(events.map((e) => (e.id === id ? { ...e, ...patch } : e)));
+      commit({ type: "update", id, patch, prev }, events, [id]);
+    },
+    remove(id) {
+      const event = events.find((e) => e.id === id);
+      if (!event) return;
+      onEventsChange(events.filter((e) => e.id !== id));
+      commit({ type: "remove", event }, events, [id]);
+    },
+  };
 }
 
-export const calendarStore = {
-  subscribe(l: () => void): () => void {
-    listeners.add(l);
-    return () => listeners.delete(l);
-  },
-  getSnapshot: () => events,
-  getServerSnapshot: () => SEED_EVENTS,
+/* ── React bindings ────────────────────────────────────────────────── */
 
-  /** Swap in the persisted copy after mount (no-op on first visit). */
-  hydrate() {
-    if (hydrated) return;
-    hydrated = true;
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      const parsed = JSON.parse(raw) as CalEvent[];
-      if (Array.isArray(parsed)) {
-        events = parsed;
-        notify();
-      }
-    } catch {
-      // corrupted copy — keep seeds
-    }
-  },
-
-  /** Wipe the persisted copy and restore the sample events. */
-  reset() {
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // private mode — non-fatal
-    }
-    events = SEED_EVENTS;
-    notify();
-  },
-
-  add(event: CalEvent) {
-    set([...events, event]);
-  },
-  update(id: string, patch: Partial<Omit<CalEvent, "id">>) {
-    set(events.map((e) => (e.id === id ? { ...e, ...patch } : e)));
-  },
-  remove(id: string) {
-    set(events.filter((e) => e.id !== id));
-  },
-  get(id: string) {
-    return events.find((e) => e.id === id);
-  },
-};
-
-export function useCalendarEvents(): CalEvent[] {
+export function useStoreEvents(store: ChronoStore): CalEvent[] {
   return useSyncExternalStore(
-    calendarStore.subscribe,
-    calendarStore.getSnapshot,
-    calendarStore.getServerSnapshot,
+    store.subscribe,
+    store.getSnapshot,
+    store.getServerSnapshot,
   );
 }
 
