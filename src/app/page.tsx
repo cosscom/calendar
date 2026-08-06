@@ -1,5 +1,5 @@
-import { CalendarApp } from "@/components/calendar/calendar-app";
+import { Chrono } from "@sean-brydon/chrono";
 
 export default function Home() {
-  return <CalendarApp />;
+  return <Chrono />;
 }

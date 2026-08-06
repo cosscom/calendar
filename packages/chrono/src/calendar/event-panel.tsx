@@ -17,23 +17,23 @@
 
 import { AlignLeft, Clock, Trash2 } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { InputGroup, InputGroupAddon } from "@/components/ui/input-group";
-import { Kbd } from "@/components/ui/kbd";
-import { Separator } from "@/components/ui/separator";
-import { Textarea } from "@/components/ui/textarea";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "@/components/ui/tooltip";
-import { craftBus } from "@/lib/craft-bus";
-import { calendarStore } from "@/lib/calendar-store";
+import { Button } from "../ui/button";
+import { Card } from "../ui/card";
+import { Input } from "../ui/input";
+import { InputGroup, InputGroupAddon } from "../ui/input-group";
+import { Kbd } from "../ui/kbd";
+import { Separator } from "../ui/separator";
+import { Textarea } from "../ui/textarea";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
+import { craftBus } from "../lib/craft-bus";
+import { calendarStore } from "../lib/calendar-store";
 import {
   eventEndDay,
   formatDaySpan,
   formatRange,
   type CalEvent,
-} from "@/lib/calendar-types";
-import { cn } from "@/lib/utils";
+} from "../lib/calendar-types";
+import { cn } from "../lib/utils";
 import { EVENT_COLORS } from "./event-block";
 
 const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];

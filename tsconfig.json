@@ -19,7 +19,12 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@sean-brydon/chrono": ["./packages/chrono/src/index.ts"],
+      "@sean-brydon/chrono/themes": ["./packages/chrono/src/lib/themes.ts"],
+      "@sean-brydon/chrono/design-mode": [
+        "./packages/chrono/src/design-mode/index.ts"
+      ]
     }
   },
   "include": [

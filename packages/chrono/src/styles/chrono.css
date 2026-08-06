@@ -1,0 +1,729 @@
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --animate-skeleton: skeleton 2s -1s infinite linear;
+  --animate-caret-blink: 1s ease-out infinite caret-blink;
+  --animate-toast-success-odd: toast-success-odd 0.32s cubic-bezier(0.5, 1, 0.89, 1);
+  --animate-toast-success-even: toast-success-even 0.32s cubic-bezier(0.5, 1, 0.89, 1);
+  --animate-toast-error-odd: toast-error-odd 0.28s cubic-bezier(0.5, 1, 0.89, 1);
+  --animate-toast-error-even: toast-error-even 0.28s cubic-bezier(0.5, 1, 0.89, 1);
+  --font-heading: var(--font-heading);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar: var(--sidebar);
+  --color-code-highlight: var(--code-highlight);
+  --code-foreground: var(--code-foreground);
+  --color-code: var(--code);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-ring: var(--ring);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-input: var(--input);
+  --color-destructive: var(--destructive);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning: var(--warning);
+  --color-success-foreground: var(--success-foreground);
+  --color-success: var(--success);
+  --color-info-foreground: var(--info-foreground);
+  --color-info: var(--info);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  @keyframes skeleton {
+  to {
+    background-position: -200% 0;
+    }
+  }
+  @keyframes caret-blink {
+  0%, 70%, to {
+    opacity: 1;
+    }
+  20%, 50% {
+    opacity: 0;
+    }
+  }
+  @keyframes toast-success-odd {
+  0% {
+    scale: 1;
+    }
+  30% {
+    scale: 1.025;
+    }
+  60% {
+    scale: 0.99;
+    }
+  100% {
+    scale: 1;
+    }
+  }
+  @keyframes toast-error-odd {
+  0% {
+    translate: 0 0;
+    }
+  25% {
+    translate: -3px 0;
+    }
+  50% {
+    translate: 3px 0;
+    }
+  75% {
+    translate: -3px 0;
+    }
+  100% {
+    translate: 0 0;
+    }
+  }
+  @keyframes toast-success-even {
+  0% {
+    scale: 1;
+    }
+  30% {
+    scale: 1.025;
+    }
+  60% {
+    scale: 0.99;
+    }
+  100% {
+    scale: 1;
+    }
+  }
+  @keyframes toast-error-even {
+  0% {
+    translate: 0 0;
+    }
+  25% {
+    translate: -3px 0;
+    }
+  50% {
+    translate: 3px 0;
+    }
+  75% {
+    translate: -3px 0;
+    }
+  100% {
+    translate: 0 0;
+    }
+  }
+}
+
+:root {
+  --destructive-foreground: var(--color-red-700);
+  --info: var(--color-blue-500);
+  --info-foreground: var(--color-blue-700);
+  --success: var(--color-emerald-500);
+  --success-foreground: var(--color-emerald-700);
+  --warning: var(--color-amber-500);
+  --warning-foreground: var(--color-amber-700);
+  --accent: --alpha(var(--color-black) / 4%);
+  --accent-foreground: var(--color-neutral-800);
+  --background: var(--color-white);
+  --border: --alpha(var(--color-black) / 8%);
+  --card: var(--color-white);
+  --card-foreground: var(--color-neutral-800);
+  --destructive: var(--color-red-500);
+  --foreground: var(--color-neutral-800);
+  --input: --alpha(var(--color-black) / 10%);
+  --muted: --alpha(var(--color-black) / 4%);
+  --muted-foreground: color-mix(in srgb, var(--color-neutral-500) 90%, var(--color-black));
+  --popover: var(--color-white);
+  --popover-foreground: var(--color-neutral-800);
+  --primary: var(--color-neutral-800);
+  --primary-foreground: var(--color-neutral-50);
+  --ring: var(--color-neutral-400);
+  --secondary: --alpha(var(--color-black) / 4%);
+  --secondary-foreground: var(--color-neutral-800);
+  --chart-1: var(--color-orange-600);
+  --chart-2: var(--color-teal-600);
+  --chart-3: var(--color-cyan-900);
+  --chart-4: var(--color-amber-400);
+  --chart-5: var(--color-amber-500);
+  --code: var(--color-white);
+  --code-foreground: var(--foreground);
+  --code-highlight: --alpha(var(--color-black) / 4%);
+  --radius: 0.625rem;
+  --sidebar: var(--color-neutral-50);
+  --sidebar-accent: --alpha(var(--color-black) / 4%);
+  --sidebar-accent-foreground: var(--color-neutral-800);
+  --sidebar-border: --alpha(var(--color-black) / 6%);
+  --sidebar-foreground: color-mix(in srgb, var(--color-neutral-800) 64%, var(--sidebar));
+  --sidebar-primary: var(--color-neutral-800);
+  --sidebar-primary-foreground: var(--color-neutral-50);
+  --sidebar-ring: var(--color-neutral-400);
+}
+
+.dark {
+  --destructive-foreground: var(--color-red-400);
+  --info: var(--color-blue-500);
+  --info-foreground: var(--color-blue-400);
+  --success: var(--color-emerald-500);
+  --success-foreground: var(--color-emerald-400);
+  --warning: var(--color-amber-500);
+  --warning-foreground: var(--color-amber-400);
+  --accent: --alpha(var(--color-white) / 4%);
+  --accent-foreground: var(--color-neutral-100);
+  --background: color-mix(in srgb, var(--color-neutral-950) 95%, var(--color-white));
+  --border: --alpha(var(--color-white) / 6%);
+  --card: color-mix(in srgb, var(--background) 98%, var(--color-white));
+  --card-foreground: var(--color-neutral-100);
+  --destructive: color-mix(in srgb, var(--color-red-500) 90%, var(--color-white));
+  --foreground: var(--color-neutral-100);
+  --input: --alpha(var(--color-white) / 8%);
+  --muted: --alpha(var(--color-white) / 4%);
+  --muted-foreground: color-mix(in srgb, var(--color-neutral-500) 90%, var(--color-white));
+  --popover: color-mix(in srgb, var(--background) 98%, var(--color-white));
+  --popover-foreground: var(--color-neutral-100);
+  --primary: var(--color-neutral-100);
+  --primary-foreground: var(--color-neutral-800);
+  --ring: var(--color-neutral-500);
+  --secondary: --alpha(var(--color-white) / 4%);
+  --secondary-foreground: var(--color-neutral-100);
+  --chart-1: var(--color-blue-700);
+  --chart-2: var(--color-emerald-500);
+  --chart-3: var(--color-amber-500);
+  --chart-4: var(--color-purple-500);
+  --chart-5: var(--color-rose-500);
+  --code: color-mix(in srgb, var(--background) 98%, var(--color-white));
+  --code-foreground: var(--foreground);
+  --code-highlight: --alpha(var(--color-white) / 4%);
+  --sidebar: color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white));
+  --sidebar-accent: --alpha(var(--color-white) / 4%);
+  --sidebar-accent-foreground: var(--color-neutral-100);
+  --sidebar-border: --alpha(var(--color-white) / 5%);
+  --sidebar-foreground: color-mix(in srgb, var(--color-neutral-100) 64%, var(--sidebar));
+  --sidebar-primary: var(--color-neutral-100);
+  --sidebar-primary-foreground: var(--color-neutral-800);
+  --sidebar-ring: var(--color-neutral-400);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  code, kbd, samp, pre {
+    font-family: var(--font-mono);
+  }
+  html {
+    @apply font-sans font-mono;
+  }
+}
+
+/* ------------------------------------------------------------------------ */
+/* chrono calendar — imperative drag-engine surfaces (appended; do not fold  */
+/* into the coss init output above)                                          */
+/* ------------------------------------------------------------------------ */
+
+/* hour lines: one crisp 1px line per hour, painted not DOM'd */
+.cal-hour-lines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--border) 0 1px,
+    transparent 1px 64px
+  );
+}
+
+/* draft block — created by drag-to-create, styled here since the engine
+   writes only geometry */
+[data-cal-draft] {
+  pointer-events: none;
+  border-radius: var(--radius-md);
+  background: --alpha(var(--color-blue-500) / 16%);
+  will-change: transform, height;
+}
+[data-cal-draft][hidden] {
+  display: none;
+}
+[data-cal-draft] [data-slot="draft-bar"] {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: 3px;
+  border-radius: 999px;
+  background: var(--color-blue-500);
+}
+[data-cal-draft] [data-slot="draft-label"] {
+  position: absolute;
+  top: 4px;
+  left: 12px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--color-blue-800);
+}
+.dark [data-cal-draft] [data-slot="draft-label"] {
+  color: var(--color-blue-200);
+}
+/* too short for an inside label → flip it outside, drag-direction aware */
+[data-cal-draft][data-label-outside="bottom"] [data-slot="draft-label"] {
+  top: calc(100% + 4px);
+}
+[data-cal-draft][data-label-outside="top"] [data-slot="draft-label"] {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+/* a block mid-move: lifted, above everything, transitions off so the engine
+   owns every frame */
+[data-cal-event][data-dragging] {
+  z-index: 40;
+  cursor: grabbing;
+  transition: none;
+  box-shadow:
+    0 0 0 1px --alpha(var(--color-black) / 4%),
+    0 4px 12px --alpha(var(--color-black) / 12%),
+    0 12px 32px --alpha(var(--color-black) / 10%);
+  will-change: transform;
+}
+.dark [data-cal-event][data-dragging] {
+  box-shadow:
+    0 0 0 1px --alpha(var(--color-white) / 6%),
+    0 4px 12px --alpha(var(--color-black) / 40%),
+    0 12px 32px --alpha(var(--color-black) / 32%);
+}
+
+/* origin ghost (engine-cloned) sits under the lifted block */
+[data-cal-ghost] {
+  z-index: 5;
+}
+
+body[data-cal-grabbing] {
+  cursor: grabbing;
+  user-select: none;
+}
+body[data-cal-grabbing] [data-cal-event] {
+  cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-cal-draft],
+  [data-cal-event] {
+    transition-duration: 80ms !important;
+    transition-property: opacity !important;
+  }
+}
+/* ------------------------------------------------------------------------ */
+/* chrono themes — design-mode picker (appended; values are coss token       */
+/* overrides only). Light block: html[data-chrono-theme]; dark variant:      */
+/* html.dark[data-chrono-theme]. "coss" is the absence of the attribute.     */
+/* ------------------------------------------------------------------------ */
+
+/* theme swap crossfade — added for ~250ms by setTheme(), motion permitting */
+.chrono-theme-fading,
+.chrono-theme-fading *,
+.chrono-theme-fading *::before,
+.chrono-theme-fading *::after {
+  transition:
+    background-color 200ms ease-out,
+    border-color 200ms ease-out,
+    color 200ms ease-out,
+    fill 200ms ease-out,
+    box-shadow 200ms ease-out !important;
+}
+
+/* ── Midnight — deep blue-black, electric indigo ─────────────────────────── */
+html[data-chrono-theme="midnight"] {
+  --background: color-mix(in srgb, var(--color-slate-100) 92%, var(--color-indigo-500));
+  --foreground: var(--color-slate-900);
+  --card: var(--color-white);
+  --card-foreground: var(--color-slate-900);
+  --popover: var(--color-white);
+  --popover-foreground: var(--color-slate-900);
+  --primary: var(--color-indigo-600);
+  --primary-foreground: var(--color-indigo-50);
+  --accent: --alpha(var(--color-indigo-600) / 8%);
+  --accent-foreground: var(--color-indigo-900);
+  --muted: --alpha(var(--color-indigo-900) / 5%);
+  --muted-foreground: var(--color-slate-500);
+  --border: --alpha(var(--color-indigo-950) / 10%);
+  --input: --alpha(var(--color-indigo-950) / 12%);
+  --ring: var(--color-indigo-400);
+}
+html.dark[data-chrono-theme="midnight"] {
+  --background: color-mix(in srgb, var(--color-slate-950) 82%, var(--color-indigo-950));
+  --foreground: var(--color-slate-100);
+  --card: color-mix(in srgb, var(--color-slate-950) 72%, var(--color-indigo-950));
+  --card-foreground: var(--color-slate-100);
+  --popover: color-mix(in srgb, var(--color-slate-950) 72%, var(--color-indigo-950));
+  --popover-foreground: var(--color-slate-100);
+  --primary: var(--color-indigo-400);
+  --primary-foreground: var(--color-indigo-950);
+  --accent: --alpha(var(--color-indigo-400) / 10%);
+  --accent-foreground: var(--color-indigo-200);
+  --muted: --alpha(var(--color-indigo-300) / 6%);
+  --muted-foreground: color-mix(in srgb, var(--color-slate-400) 80%, var(--color-indigo-300));
+  --border: --alpha(var(--color-indigo-300) / 10%);
+  --input: --alpha(var(--color-indigo-300) / 12%);
+  --ring: var(--color-indigo-500);
+}
+
+/* ── Paper — warm cream, ink, serif headings, sharp corners ──────────────── */
+html[data-chrono-theme="paper"] {
+  --font-heading: Georgia, "Times New Roman", serif;
+  --radius: 0.25rem;
+  --background: color-mix(in srgb, var(--color-stone-50) 78%, var(--color-amber-100));
+  --foreground: var(--color-stone-800);
+  --card: color-mix(in srgb, var(--color-stone-50) 90%, var(--color-amber-100));
+  --card-foreground: var(--color-stone-800);
+  --popover: color-mix(in srgb, var(--color-stone-50) 90%, var(--color-amber-100));
+  --popover-foreground: var(--color-stone-800);
+  --primary: color-mix(in srgb, var(--color-stone-800) 88%, var(--color-amber-800));
+  --primary-foreground: var(--color-stone-50);
+  --accent: --alpha(var(--color-amber-800) / 8%);
+  --accent-foreground: var(--color-stone-800);
+  --muted: --alpha(var(--color-stone-800) / 5%);
+  --muted-foreground: var(--color-stone-500);
+  --border: --alpha(var(--color-stone-800) / 12%);
+  --input: --alpha(var(--color-stone-800) / 14%);
+  --ring: var(--color-amber-700);
+}
+html.dark[data-chrono-theme="paper"] {
+  --font-heading: Georgia, "Times New Roman", serif;
+  --radius: 0.25rem;
+  --background: color-mix(in srgb, var(--color-stone-950) 94%, var(--color-amber-400));
+  --foreground: var(--color-stone-200);
+  --card: color-mix(in srgb, var(--color-stone-900) 94%, var(--color-amber-400));
+  --card-foreground: var(--color-stone-200);
+  --popover: color-mix(in srgb, var(--color-stone-900) 94%, var(--color-amber-400));
+  --popover-foreground: var(--color-stone-200);
+  --primary: var(--color-amber-200);
+  --primary-foreground: var(--color-stone-900);
+  --accent: --alpha(var(--color-amber-200) / 8%);
+  --accent-foreground: var(--color-amber-100);
+  --muted: --alpha(var(--color-amber-100) / 5%);
+  --muted-foreground: var(--color-stone-400);
+  --border: --alpha(var(--color-amber-100) / 10%);
+  --input: --alpha(var(--color-amber-100) / 12%);
+  --ring: var(--color-amber-500);
+}
+
+/* ── Forest — mossy neutrals, evergreen primary ──────────────────────────── */
+html[data-chrono-theme="forest"] {
+  --radius: 0.5rem;
+  --background: color-mix(in srgb, var(--color-neutral-50) 88%, var(--color-emerald-200));
+  --foreground: color-mix(in srgb, var(--color-neutral-800) 85%, var(--color-emerald-900));
+  --card: var(--color-white);
+  --card-foreground: var(--color-neutral-800);
+  --popover: var(--color-white);
+  --popover-foreground: var(--color-neutral-800);
+  --primary: var(--color-emerald-800);
+  --primary-foreground: var(--color-emerald-50);
+  --accent: --alpha(var(--color-emerald-800) / 8%);
+  --accent-foreground: var(--color-emerald-900);
+  --muted: --alpha(var(--color-emerald-950) / 5%);
+  --muted-foreground: color-mix(in srgb, var(--color-neutral-500) 80%, var(--color-emerald-700));
+  --border: --alpha(var(--color-emerald-950) / 12%);
+  --input: --alpha(var(--color-emerald-950) / 14%);
+  --ring: var(--color-emerald-600);
+}
+html.dark[data-chrono-theme="forest"] {
+  --radius: 0.5rem;
+  --background: color-mix(in srgb, var(--color-neutral-950) 88%, var(--color-emerald-900));
+  --foreground: color-mix(in srgb, var(--color-neutral-100) 88%, var(--color-emerald-200));
+  --card: color-mix(in srgb, var(--color-neutral-900) 88%, var(--color-emerald-900));
+  --card-foreground: var(--color-neutral-100);
+  --popover: color-mix(in srgb, var(--color-neutral-900) 88%, var(--color-emerald-900));
+  --popover-foreground: var(--color-neutral-100);
+  --primary: var(--color-emerald-400);
+  --primary-foreground: var(--color-emerald-950);
+  --accent: --alpha(var(--color-emerald-400) / 10%);
+  --accent-foreground: var(--color-emerald-200);
+  --muted: --alpha(var(--color-emerald-200) / 6%);
+  --muted-foreground: color-mix(in srgb, var(--color-neutral-400) 80%, var(--color-emerald-400));
+  --border: --alpha(var(--color-emerald-200) / 10%);
+  --input: --alpha(var(--color-emerald-200) / 12%);
+  --ring: var(--color-emerald-500);
+}
+
+/* ── Ultraviolet — violet everything, pillowy corners ────────────────────── */
+html[data-chrono-theme="ultraviolet"] {
+  --radius: 0.875rem;
+  --background: color-mix(in srgb, var(--color-white) 92%, var(--color-violet-300));
+  --foreground: color-mix(in srgb, var(--color-neutral-900) 80%, var(--color-violet-950));
+  --card: var(--color-white);
+  --card-foreground: var(--color-neutral-900);
+  --popover: var(--color-white);
+  --popover-foreground: var(--color-neutral-900);
+  --primary: var(--color-violet-600);
+  --primary-foreground: var(--color-violet-50);
+  --accent: --alpha(var(--color-violet-600) / 9%);
+  --accent-foreground: var(--color-violet-900);
+  --muted: --alpha(var(--color-violet-950) / 5%);
+  --muted-foreground: color-mix(in srgb, var(--color-neutral-500) 75%, var(--color-violet-600));
+  --border: --alpha(var(--color-violet-950) / 11%);
+  --input: --alpha(var(--color-violet-950) / 13%);
+  --ring: var(--color-violet-500);
+}
+html.dark[data-chrono-theme="ultraviolet"] {
+  --radius: 0.875rem;
+  --background: color-mix(in srgb, var(--color-neutral-950) 80%, var(--color-violet-950));
+  --foreground: var(--color-violet-50);
+  --card: color-mix(in srgb, var(--color-neutral-950) 68%, var(--color-violet-950));
+  --card-foreground: var(--color-violet-50);
+  --popover: color-mix(in srgb, var(--color-neutral-950) 68%, var(--color-violet-950));
+  --popover-foreground: var(--color-violet-50);
+  --primary: var(--color-violet-400);
+  --primary-foreground: var(--color-violet-950);
+  --accent: --alpha(var(--color-violet-400) / 12%);
+  --accent-foreground: var(--color-violet-200);
+  --muted: --alpha(var(--color-violet-300) / 7%);
+  --muted-foreground: color-mix(in srgb, var(--color-neutral-400) 70%, var(--color-violet-300));
+  --border: --alpha(var(--color-violet-300) / 11%);
+  --input: --alpha(var(--color-violet-300) / 13%);
+  --ring: var(--color-violet-500);
+}
+
+/* ── Terminal — phosphor green, mono type, near-square corners ───────────── */
+html[data-chrono-theme="terminal"] {
+  --font-sans: var(--font-geist-mono), ui-monospace, monospace;
+  --font-heading: var(--font-geist-mono), ui-monospace, monospace;
+  --radius: 0.125rem;
+  --background: color-mix(in srgb, var(--color-neutral-50) 90%, var(--color-green-200));
+  --foreground: var(--color-green-950);
+  --card: var(--color-white);
+  --card-foreground: var(--color-green-950);
+  --popover: var(--color-white);
+  --popover-foreground: var(--color-green-950);
+  --primary: var(--color-green-700);
+  --primary-foreground: var(--color-green-50);
+  --accent: --alpha(var(--color-green-700) / 9%);
+  --accent-foreground: var(--color-green-900);
+  --muted: --alpha(var(--color-green-950) / 5%);
+  --muted-foreground: color-mix(in srgb, var(--color-neutral-500) 70%, var(--color-green-800));
+  --border: --alpha(var(--color-green-950) / 14%);
+  --input: --alpha(var(--color-green-950) / 16%);
+  --ring: var(--color-green-600);
+}
+html.dark[data-chrono-theme="terminal"] {
+  --font-sans: var(--font-geist-mono), ui-monospace, monospace;
+  --font-heading: var(--font-geist-mono), ui-monospace, monospace;
+  --radius: 0.125rem;
+  --background: color-mix(in srgb, var(--color-neutral-950) 92%, var(--color-green-800));
+  --foreground: var(--color-green-300);
+  --card: color-mix(in srgb, var(--color-neutral-950) 85%, var(--color-green-900));
+  --card-foreground: var(--color-green-200);
+  --popover: color-mix(in srgb, var(--color-neutral-950) 85%, var(--color-green-900));
+  --popover-foreground: var(--color-green-200);
+  --primary: var(--color-green-500);
+  --primary-foreground: var(--color-green-950);
+  --accent: --alpha(var(--color-green-500) / 10%);
+  --accent-foreground: var(--color-green-300);
+  --muted: --alpha(var(--color-green-400) / 6%);
+  --muted-foreground: color-mix(in srgb, var(--color-green-700) 70%, var(--color-neutral-400));
+  --border: --alpha(var(--color-green-400) / 14%);
+  --input: --alpha(var(--color-green-400) / 16%);
+  --ring: var(--color-green-500);
+}
+
+/* ── Rosé — soft pink, generous corners ──────────────────────────────────── */
+html[data-chrono-theme="rose"] {
+  --radius: 0.875rem;
+  --background: color-mix(in srgb, var(--color-white) 90%, var(--color-rose-200));
+  --foreground: color-mix(in srgb, var(--color-neutral-800) 82%, var(--color-rose-950));
+  --card: var(--color-white);
+  --card-foreground: var(--color-neutral-800);
+  --popover: var(--color-white);
+  --popover-foreground: var(--color-neutral-800);
+  --primary: var(--color-rose-700);
+  --primary-foreground: var(--color-rose-50);
+  --accent: --alpha(var(--color-rose-700) / 8%);
+  --accent-foreground: var(--color-rose-900);
+  --muted: --alpha(var(--color-rose-950) / 5%);
+  --muted-foreground: color-mix(in srgb, var(--color-neutral-500) 75%, var(--color-rose-700));
+  --border: --alpha(var(--color-rose-950) / 11%);
+  --input: --alpha(var(--color-rose-950) / 13%);
+  --ring: var(--color-rose-400);
+}
+html.dark[data-chrono-theme="rose"] {
+  --radius: 0.875rem;
+  --background: color-mix(in srgb, var(--color-neutral-950) 88%, var(--color-rose-900));
+  --foreground: var(--color-rose-50);
+  --card: color-mix(in srgb, var(--color-neutral-950) 78%, var(--color-rose-950));
+  --card-foreground: var(--color-rose-50);
+  --popover: color-mix(in srgb, var(--color-neutral-950) 78%, var(--color-rose-950));
+  --popover-foreground: var(--color-rose-50);
+  --primary: var(--color-rose-400);
+  --primary-foreground: var(--color-rose-950);
+  --accent: --alpha(var(--color-rose-400) / 10%);
+  --accent-foreground: var(--color-rose-200);
+  --muted: --alpha(var(--color-rose-300) / 6%);
+  --muted-foreground: color-mix(in srgb, var(--color-neutral-400) 72%, var(--color-rose-300));
+  --border: --alpha(var(--color-rose-300) / 11%);
+  --input: --alpha(var(--color-rose-300) / 13%);
+  --ring: var(--color-rose-500);
+}
+
+/* ------------------------------------------------------------------------ */
+/* all-day lane draft chip — engine-driven, styled like the grid draft      */
+/* ------------------------------------------------------------------------ */
+[data-cal-lane-draft] {
+  pointer-events: none;
+  top: 3px;
+  height: 22px;
+  border-radius: var(--radius-md);
+  background: --alpha(var(--color-blue-500) / 16%);
+  will-change: left, width;
+}
+[data-cal-lane-draft][hidden] {
+  display: none;
+}
+[data-cal-lane-draft] [data-slot="draft-label"] {
+  position: absolute;
+  top: 50%;
+  left: 8px;
+  translate: 0 -50%;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--color-blue-800);
+}
+.dark [data-cal-lane-draft] [data-slot="draft-label"] {
+  color: var(--color-blue-200);
+}
+/* Design mode — blueprint treatment + overlay chrome.
+   All selectors are scoped to [data-design-mode] on <html> or to
+   .dm-* classes used only by the design-mode components. */
+
+/* ── Blueprint treatment ─────────────────────────────────────────────
+   Applied via a backdrop layer inside the overlay (never a filter on
+   <body> — that would create a containing block and break every
+   fixed-position element on the page). */
+.dm-backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  backdrop-filter: saturate(0.72) brightness(0.96);
+  background:
+    linear-gradient(
+      color-mix(in oklab, var(--color-blue-500, #3b82f6) 4%, transparent),
+      color-mix(in oklab, var(--color-blue-500, #3b82f6) 4%, transparent)
+    );
+}
+
+/* ── 8pt grid ──────────────────────────────────────────────────────── */
+.dm-grid {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(
+    circle at 0.5px 0.5px,
+    color-mix(in oklab, currentColor 22%, transparent) 0.75px,
+    transparent 0.75px
+  );
+  background-size: 8px 8px;
+  color: var(--color-foreground, #000);
+  opacity: 0.5;
+}
+
+/* ── Annotation pins ───────────────────────────────────────────────── */
+/* pins retreat while a drag is live — they can't honestly track per-frame
+   transforms, so they step aside and return to the settled layout */
+[data-dragging] .dm-pin,
+[data-dragging] .dm-pin-card {
+  opacity: 0 !important;
+  transition: opacity 120ms ease-out;
+  pointer-events: none !important;
+}
+
+.dm-pin {
+  position: fixed;
+  z-index: 2;
+  transition: opacity 120ms ease-out;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: -0.625rem 0 0 -0.625rem; /* center on the anchor point */
+  border-radius: 9999px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  box-shadow:
+    0 0 0 2px color-mix(in oklab, #fff 85%, transparent),
+    0 1px 3px rgb(0 0 0 / 0.35);
+  pointer-events: auto;
+  cursor: default;
+  user-select: none;
+}
+
+:root[data-theme="dark"] .dm-pin,
+.dark .dm-pin {
+  box-shadow:
+    0 0 0 2px color-mix(in oklab, #000 55%, transparent),
+    0 1px 3px rgb(0 0 0 / 0.5);
+}
+
+.dm-pin-card {
+  position: fixed;
+  z-index: 3;
+  max-width: 17rem;
+  pointer-events: none;
+}
+
+/* ── Hover inspect ─────────────────────────────────────────────────── */
+.dm-inspect-outline {
+  position: fixed;
+  z-index: 1;
+  pointer-events: none;
+  border: 1px solid #ef4444;
+  visibility: hidden;
+}
+
+.dm-inspect-badge {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translate(-50%, 4px);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  /* multi-line computed-style readout — first line is the w × h headline */
+  white-space: pre;
+  line-height: 1.5;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  width: max-content;
+  max-width: 16rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import type React from "react";
-import { Kbd, KbdGroup } from "@/components/ui/kbd";
+import { Kbd, KbdGroup } from "../ui/kbd";
 import { useDesignMode } from "./design-mode-provider";
 
 /** Always-visible pill, bottom-left: the invitation to press ⌥D. */

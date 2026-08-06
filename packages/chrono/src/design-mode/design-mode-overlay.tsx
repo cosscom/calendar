@@ -1,18 +1,18 @@
 "use client";
 
 import * as React from "react";
-import { Card } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { type CraftEvent, craftBus } from "@/lib/craft-bus";
-import { getTheme, setTheme, THEMES } from "@/lib/themes";
+import { Card } from "../ui/card";
+import { Label } from "../ui/label";
+import { Switch } from "../ui/switch";
+import { type CraftEvent, craftBus } from "../lib/craft-bus";
+import { getTheme, setTheme, THEMES } from "../lib/themes";
 import {
   Tooltip,
   TooltipPopup,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { formatDaySpan, formatRange } from "@/lib/calendar-types";
-import { cn } from "@/lib/utils";
+} from "../ui/tooltip";
+import { formatDaySpan, formatRange } from "../lib/calendar-types";
+import { cn } from "../lib/utils";
 import { PIN_ORDER, PINS } from "./pins";
 import { useDesignMode } from "./design-mode-provider";
 

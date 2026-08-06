@@ -1,12 +1,12 @@
 "use client";
 
 import type React from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "../lib/utils";
 import {
   formatRange,
   minutesToPx,
   type CalEvent,
-} from "@/lib/calendar-types";
+} from "../lib/calendar-types";
 
 /** Event tint palette — tailwind scale colors, tuned per scheme. */
 export const EVENT_COLORS: Record<

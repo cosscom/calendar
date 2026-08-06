@@ -7,7 +7,7 @@ import {
   DAY_END_HOUR,
   minutesToPx,
   type CalEvent,
-} from "@/lib/calendar-types";
+} from "../lib/calendar-types";
 
 const DAY_COUNT = 7;
 const CANVAS_HEIGHT = minutesToPx(DAY_END_HOUR * 60);

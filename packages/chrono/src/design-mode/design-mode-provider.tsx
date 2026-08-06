@@ -1,8 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { craftBus } from "@/lib/craft-bus";
-import "./design-mode.css";
+import { craftBus } from "../lib/craft-bus";
 
 interface DesignModeContextValue {
   enabled: boolean;

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
-import { THEME_RESTORE_SCRIPT } from "@/lib/themes";
+import { THEME_RESTORE_SCRIPT } from "@sean-brydon/chrono/themes";
 
 const interHeading = Inter({subsets:['latin'],variable:'--font-heading'});
 

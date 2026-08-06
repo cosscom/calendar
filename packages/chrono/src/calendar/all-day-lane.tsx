@@ -7,8 +7,8 @@
  */
 
 import type React from "react";
-import { eventEndDay, type CalEvent } from "@/lib/calendar-types";
-import { cn } from "@/lib/utils";
+import { eventEndDay, type CalEvent } from "../lib/calendar-types";
+import { cn } from "../lib/utils";
 import { EVENT_COLORS } from "./event-block";
 
 const DAY_COUNT = 7;

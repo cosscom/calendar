@@ -2,15 +2,15 @@
 
 import { RotateCcw } from "lucide-react";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "@/components/ui/tooltip";
+import { Button } from "../ui/button";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import {
   DesignModeHint,
   DesignModeOverlay,
   DesignModeProvider,
-} from "@/components/design-mode";
-import { calendarStore, newEventId, useCalendarEvents } from "@/lib/calendar-store";
-import { HOUR_HEIGHT } from "@/lib/calendar-types";
+} from "../design-mode";
+import { calendarStore, newEventId, useCalendarEvents } from "../lib/calendar-store";
+import { HOUR_HEIGHT } from "../lib/calendar-types";
 import { AllDayLane } from "./all-day-lane";
 import { EventPanel } from "./event-panel";
 import { useDragEngine } from "./use-drag-engine";

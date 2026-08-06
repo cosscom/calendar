@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { minutesToPx } from "@/lib/calendar-types";
+import { minutesToPx } from "../lib/calendar-types";
 
 const DAY_COUNT = 7;
 

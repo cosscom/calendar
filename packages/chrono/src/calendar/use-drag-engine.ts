@@ -14,7 +14,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { flushSync } from "react-dom";
-import { craftBus, type DragFrame, type DragKind } from "@/lib/craft-bus";
+import { craftBus, type DragFrame, type DragKind } from "../lib/craft-bus";
 import {
   clampMinutes,
   DAY_END_HOUR,
@@ -29,7 +29,7 @@ import {
   formatDaySpan,
   eventEndDay,
   type CalEvent,
-} from "@/lib/calendar-types";
+} from "../lib/calendar-types";
 
 const DAY_COUNT = 7;
 const EDGE_ZONE = 56; // px from scroll edge where auto-scroll engages
