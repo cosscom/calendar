@@ -11,7 +11,7 @@ import { eventEndDay, type CalEvent } from "../lib/calendar-types";
 import { cn } from "../lib/utils";
 import { EVENT_COLORS } from "./event-block";
 
-const DAY_COUNT = 7;
+
 const ROW_H = 24; // chip height (22) + 2px gap
 const MAX_ROWS = 3;
 
@@ -37,6 +37,8 @@ function layoutRows(events: CalEvent[]): Map<string, number> {
 
 interface AllDayLaneProps {
   events: CalEvent[];
+  /** visible column count from the view descriptor */
+  dayCount: number;
   laneRef: React.RefObject<HTMLDivElement | null>;
   laneDraftRef: React.RefObject<HTMLDivElement | null>;
   selectedId: string | null;
@@ -47,6 +49,7 @@ interface AllDayLaneProps {
 
 export function AllDayLane({
   events,
+  dayCount,
   laneRef,
   laneDraftRef,
   selectedId,
@@ -73,12 +76,12 @@ export function AllDayLane({
         style={{ height: rowCount * ROW_H + 6 }}
       >
         {/* day column separators, continuous with the grid's */}
-        {Array.from({ length: DAY_COUNT }, (_, i) => (
+        {Array.from({ length: dayCount }, (_, i) => (
           <div
             key={i}
             aria-hidden
             className="pointer-events-none absolute inset-y-0 border-l border-border/70"
-            style={{ left: `${(i / DAY_COUNT) * 100}%` }}
+            style={{ left: `${(i / dayCount) * 100}%` }}
           />
         ))}
 
@@ -103,8 +106,8 @@ export function AllDayLane({
               )}
               style={{
                 top: row * ROW_H + 3,
-                left: `calc(${(startDay / DAY_COUNT) * 100}% + 2px)`,
-                width: `calc(${((endDay - startDay + 1) / DAY_COUNT) * 100}% - 5px)`,
+                left: `calc(${(startDay / dayCount) * 100}% + 2px)`,
+                width: `calc(${((endDay - startDay + 1) / dayCount) * 100}% - 5px)`,
               }}
             >
               <span

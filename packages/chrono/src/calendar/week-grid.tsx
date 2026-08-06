@@ -9,7 +9,7 @@ import {
   type CalEvent,
 } from "../lib/calendar-types";
 
-const DAY_COUNT = 7;
+
 const CANVAS_HEIGHT = minutesToPx(DAY_END_HOUR * 60);
 
 /**
@@ -56,6 +56,8 @@ function layoutDay(dayEvents: CalEvent[]): Map<string, EventLayout> {
 
 interface WeekGridProps {
   events: CalEvent[];
+  /** visible column count from the view descriptor */
+  dayCount: number;
   todayIndex: number;
   canvasRef: React.RefObject<HTMLDivElement | null>;
   draftRef: React.RefObject<HTMLDivElement | null>;
@@ -67,6 +69,7 @@ interface WeekGridProps {
 
 export function WeekGrid({
   events,
+  dayCount,
   todayIndex,
   canvasRef,
   draftRef,
@@ -78,7 +81,7 @@ export function WeekGrid({
   // all-day events render in the lane, not the grid
   const timed = events.filter((e) => !e.allDay);
   const layouts = new Map<string, EventLayout>();
-  for (let day = 0; day < DAY_COUNT; day++) {
+  for (let day = 0; day < dayCount; day++) {
     const dayLayout = layoutDay(timed.filter((e) => e.dayIndex === day));
     for (const [id, l] of dayLayout) layouts.set(id, l);
   }
@@ -116,12 +119,12 @@ export function WeekGrid({
         style={{ height: CANVAS_HEIGHT }}
       >
         {/* day column separators */}
-        {Array.from({ length: DAY_COUNT }, (_, i) => (
+        {Array.from({ length: dayCount }, (_, i) => (
           <div
             key={i}
             aria-hidden
             className="pointer-events-none absolute inset-y-0 border-l border-border/70"
-            style={{ left: `${(i / DAY_COUNT) * 100}%` }}
+            style={{ left: `${(i / dayCount) * 100}%` }}
           />
         ))}
 
@@ -129,6 +132,7 @@ export function WeekGrid({
           <EventBlock
             key={event.id}
             event={event}
+            dayCount={dayCount}
             layout={layouts.get(event.id) ?? { col: 0, cols: 1 }}
             selected={event.id === selectedId}
             registerNode={registerNode}
@@ -142,7 +146,7 @@ export function WeekGrid({
           <span data-slot="draft-label" />
         </div>
 
-        <NowIndicator todayIndex={todayIndex} />
+        <NowIndicator todayIndex={todayIndex} dayCount={dayCount} />
       </div>
     </div>
   );

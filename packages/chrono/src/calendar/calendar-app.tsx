@@ -1,7 +1,14 @@
 "use client";
 
 import { RotateCcw } from "lucide-react";
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Button } from "../ui/button";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import {
@@ -9,36 +16,166 @@ import {
   DesignModeOverlay,
   DesignModeProvider,
 } from "../design-mode";
-import { calendarStore, newEventId, useCalendarEvents } from "../lib/calendar-store";
-import { HOUR_HEIGHT } from "../lib/calendar-types";
+import {
+  calendarStore,
+  newEventId,
+  useCalendarEvents,
+} from "../lib/calendar-store";
+import {
+  eventEndDay,
+  HOUR_HEIGHT,
+  resolveView,
+  type CalEvent,
+  type ChronoView,
+} from "../lib/calendar-types";
+import { cn } from "../lib/utils";
 import { AllDayLane } from "./all-day-lane";
 import { EventPanel } from "./event-panel";
 import { useDragEngine } from "./use-drag-engine";
 import { WeekGrid } from "./week-grid";
 
-const DAY_COUNT = 7;
-const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-
-function getMonday(d: Date): Date {
-  const out = new Date(d);
-  out.setHours(0, 0, 0, 0);
-  out.setDate(out.getDate() - ((out.getDay() + 6) % 7));
-  return out;
+export interface ChronoProps {
+  /** "week", "day", or a 2–7 day span */
+  view?: ChronoView;
+  /** 0 = Sunday … 6 = Saturday; default Monday */
+  weekStartsOn?: number;
+  /** anchor date for the view; defaults to today */
+  date?: Date;
 }
 
-export function CalendarApp() {
+/* ────────────────────────────────────────────────────────────────────
+   View-switch FLIP — capture geometry before the switch, morph after.
+   Events shared across views glide to their new column; leavers fade
+   out is unnecessary (React removes them), enterers fade in.
+   ──────────────────────────────────────────────────────────────────── */
+
+interface Snapshot {
+  rects: Map<string, DOMRect>;
+  headerRects: DOMRect[];
+}
+
+function captureSnapshot(root: HTMLElement | null): Snapshot {
+  const rects = new Map<string, DOMRect>();
+  root
+    ?.querySelectorAll<HTMLElement>("[data-cal-event]")
+    .forEach((el) =>
+      rects.set(el.dataset.calEvent!, el.getBoundingClientRect()),
+    );
+  const headerRects: DOMRect[] = [];
+  root
+    ?.querySelectorAll<HTMLElement>("[data-cal-day-header]")
+    .forEach((el) => headerRects.push(el.getBoundingClientRect()));
+  return { rects, headerRects };
+}
+
+function playViewMorph(root: HTMLElement | null, before: Snapshot) {
+  if (!root || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
+  root.querySelectorAll<HTMLElement>("[data-cal-event]").forEach((el) => {
+    const old = before.rects.get(el.dataset.calEvent!);
+    const now = el.getBoundingClientRect();
+    if (!old) {
+      // entered with this view
+      el.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 200,
+        easing: "ease-out",
+      });
+      return;
+    }
+    const dx = old.left - now.left;
+    const dy = old.top - now.top;
+    const sw = now.width > 0 ? old.width / now.width : 1;
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(sw - 1) < 0.01) return;
+    // width morphs via scaleX on a wrapper-free block: acceptable for the
+    // 200ms glide (text unsquishes as it lands)
+    el.animate(
+      [
+        { transform: `translate(${dx}px, ${dy}px) scaleX(${sw})`, transformOrigin: "left top" },
+        { transform: "none", transformOrigin: "left top" },
+      ],
+      { duration: 220, easing: EASE },
+    );
+  });
+}
+
+export function CalendarApp({
+  view: viewProp = "week",
+  weekStartsOn = 1,
+  date,
+}: ChronoProps = {}) {
   const events = useCalendarEvents();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   /** id of the event created by the most recent drag-create — the panel
       autofocuses its title only for this one */
   const [newId, setNewId] = useState<string | null>(null);
 
+  // The header switcher owns the view after mount; the prop re-asserts
+  // itself whenever it changes.
+  const [viewSetting, setViewSetting] = useState<ChronoView>(viewProp);
+  useEffect(() => setViewSetting(viewProp), [viewProp]);
+
+  const dateKey = date ? date.toDateString() : "today";
+  const view = useMemo(
+    () => resolveView(viewSetting, weekStartsOn, date),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [viewSetting, weekStartsOn, dateKey],
+  );
+
+  /* ── canonical ↔ column projection ──────────────────────────────────
+     The store keeps events in canonical space (0 = Monday … 6 = Sunday);
+     the engine and every component below work in visible-column space.
+     Events project in on render; commits convert back at this boundary. */
+  const projected = useMemo(() => {
+    const out: CalEvent[] = [];
+    for (const e of events) {
+      if (e.allDay) {
+        const cols = view.canonical
+          .map((c, col) => ({ c, col }))
+          .filter(({ c }) => c >= e.dayIndex && c <= eventEndDay(e))
+          .map(({ col }) => col);
+        if (!cols.length) continue;
+        out.push({
+          ...e,
+          dayIndex: Math.min(...cols),
+          endDayIndex: Math.max(...cols),
+        });
+      } else {
+        const col = view.columnOf(e.dayIndex);
+        if (col === -1) continue;
+        out.push({ ...e, dayIndex: col, endDayIndex: undefined });
+      }
+    }
+    return out;
+  }, [events, view]);
+
+  const toCanonical = useCallback(
+    (col: number) => view.canonical[Math.max(0, Math.min(view.dayCount - 1, col))],
+    [view],
+  );
+
+  const rootRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const draftRef = useRef<HTMLDivElement>(null);
   const laneRef = useRef<HTMLDivElement>(null);
   const laneDraftRef = useRef<HTMLDivElement>(null);
   const registry = useRef(new Map<string, HTMLElement>()).current;
+  const pendingMorph = useRef<Snapshot | null>(null);
+
+  const switchView = (next: ChronoView) => {
+    if (next === viewSetting) return;
+    pendingMorph.current = captureSnapshot(rootRef.current);
+    setSelectedId(null);
+    setNewId(null);
+    setViewSetting(next);
+  };
+
+  useLayoutEffect(() => {
+    if (!pendingMorph.current) return;
+    const snap = pendingMorph.current;
+    pendingMorph.current = null;
+    playViewMorph(rootRef.current, snap);
+  }, [view]);
 
   const registerNode = useCallback(
     (id: string, node: HTMLElement | null) => {
@@ -48,42 +185,58 @@ export function CalendarApp() {
     [registry],
   );
 
-  const { onCanvasPointerDown, onEventPointerDown, onLanePointerDown } = useDragEngine({
-    scrollRef,
-    canvasRef,
-    draftRef,
-    laneRef,
-    laneDraftRef,
-    openEditor: (id) => {
-      // selecting a different event ends the "just created" affordance
-      setNewId((cur) => (cur === id ? cur : null));
-      setSelectedId(id);
-    },
-    onCanvasClick: () => {
-      setNewId(null);
-      setSelectedId(null);
-    },
-    commitCreate: (draft) => {
-      const id = newEventId();
-      calendarStore.add({ id, title: "", color: "blue", ...draft });
-      setNewId(id);
-      return id;
-    },
-    commitMove: (id, patch) => {
-      const ev = calendarStore.get(id);
-      if (!ev) return;
-      calendarStore.update(id, {
-        ...patch,
-        endMin: patch.startMin + (ev.endMin - ev.startMin),
-      });
-    },
-    commitResize: (id, patch) => {
-      calendarStore.update(id, patch);
-    },
-    commitSpan: (id, patch) => {
-      calendarStore.update(id, patch);
-    },
-  });
+  const { onCanvasPointerDown, onEventPointerDown, onLanePointerDown } =
+    useDragEngine({
+      view,
+      scrollRef,
+      canvasRef,
+      draftRef,
+      laneRef,
+      laneDraftRef,
+      openEditor: (id) => {
+        // selecting a different event ends the "just created" affordance
+        setNewId((cur) => (cur === id ? cur : null));
+        setSelectedId(id);
+      },
+      onCanvasClick: () => {
+        setNewId(null);
+        setSelectedId(null);
+      },
+      commitCreate: (draft) => {
+        const id = newEventId();
+        calendarStore.add({
+          id,
+          title: "",
+          color: "blue",
+          ...draft,
+          dayIndex: toCanonical(draft.dayIndex),
+          endDayIndex:
+            draft.endDayIndex === undefined
+              ? undefined
+              : toCanonical(draft.endDayIndex),
+        });
+        setNewId(id);
+        return id;
+      },
+      commitMove: (id, patch) => {
+        const ev = calendarStore.get(id);
+        if (!ev) return;
+        calendarStore.update(id, {
+          dayIndex: toCanonical(patch.dayIndex),
+          startMin: patch.startMin,
+          endMin: patch.startMin + (ev.endMin - ev.startMin),
+        });
+      },
+      commitResize: (id, patch) => {
+        calendarStore.update(id, patch);
+      },
+      commitSpan: (id, patch) => {
+        calendarStore.update(id, {
+          dayIndex: toCanonical(patch.dayIndex),
+          endDayIndex: toCanonical(patch.endDayIndex),
+        });
+      },
+    });
 
   // First paint must be flawless: swap in persisted events and set the scroll
   // position BEFORE the browser paints, then stagger the blocks in (once).
@@ -94,8 +247,11 @@ export function CalendarApp() {
 
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const blocks = [
-      ...(laneRef.current?.querySelectorAll<HTMLElement>("[data-cal-event]") ?? []),
-      ...(canvasRef.current?.querySelectorAll<HTMLElement>("[data-cal-event]") ?? []),
+      ...(laneRef.current?.querySelectorAll<HTMLElement>("[data-cal-event]") ??
+        []),
+      ...(canvasRef.current?.querySelectorAll<HTMLElement>(
+        "[data-cal-event]",
+      ) ?? []),
     ];
     blocks.forEach((el, i) => {
       el.animate(
@@ -113,115 +269,159 @@ export function CalendarApp() {
     });
   }, []);
 
-  const monday = getMonday(new Date());
-  const todayIndex = (new Date().getDay() + 6) % 7;
   const selectedEvent = selectedId
-    ? (events.find((e) => e.id === selectedId) ?? null)
+    ? (projected.find((e) => e.id === selectedId) ?? null)
     : null;
+
+  const VIEW_OPTIONS: { key: ChronoView; label: string }[] = [
+    { key: "day", label: "Day" },
+    { key: 3, label: "3 days" },
+    { key: "week", label: "Week" },
+  ];
 
   return (
     <DesignModeProvider>
-    <div className="flex h-dvh flex-col overflow-hidden">
-      {/* app bar */}
-      <header className="flex items-center justify-between border-b px-4 py-2.5">
-        <div className="flex items-baseline gap-3">
-          <h1 className="font-heading text-sm font-semibold tracking-tight">Chrono</h1>
-          <span className="text-sm text-muted-foreground" suppressHydrationWarning>
-            {monday.toLocaleDateString("en-US", { month: "long", year: "numeric" })}
-          </span>
-        </div>
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button
-                variant="ghost"
-                size="xs"
-                className="text-muted-foreground"
-                onClick={() => {
-                  setSelectedId(null);
-                  calendarStore.reset();
-                }}
-              >
-                <RotateCcw />
-                Reset
-              </Button>
-            }
-          />
-          <TooltipPopup>Restore sample events</TooltipPopup>
-        </Tooltip>
-      </header>
-
-      {/* day headers */}
-      <div className="grid shrink-0 border-b pl-14" style={{ gridTemplateColumns: `repeat(${DAY_COUNT}, 1fr)` }}>
-        {DAY_NAMES.map((name, i) => {
-          const date = new Date(monday);
-          date.setDate(monday.getDate() + i);
-          const isToday = i === todayIndex;
-          return (
-            <div
-              key={name}
-              className="flex items-center gap-1.5 border-l border-border/70 px-2.5 py-2 text-xs first:border-l-0"
+      <div ref={rootRef} className="flex h-dvh flex-col overflow-hidden">
+        {/* app bar */}
+        <header className="flex items-center justify-between border-b px-4 py-2.5">
+          <div className="flex items-baseline gap-3">
+            <h1 className="font-heading text-sm font-semibold tracking-tight">
+              Chrono
+            </h1>
+            <span
+              className="text-sm text-muted-foreground"
+              suppressHydrationWarning
             >
-              <span className={isToday ? "font-medium text-foreground" : "text-muted-foreground"}>
-                {name}
-              </span>
-              <span
-                suppressHydrationWarning
-                className={
-                  isToday
-                    ? "flex size-5 items-center justify-center rounded-full bg-primary font-medium text-primary-foreground tabular-nums"
-                    : "text-muted-foreground/70 tabular-nums"
-                }
-              >
-                {date.getDate()}
-              </span>
+              {view.days[0].toLocaleDateString("en-US", {
+                month: "long",
+                year: "numeric",
+              })}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            {/* view switcher */}
+            <div className="flex items-center rounded-md border p-0.5">
+              {VIEW_OPTIONS.map((opt) => (
+                <Button
+                  key={String(opt.key)}
+                  variant="ghost"
+                  size="xs"
+                  data-active={viewSetting === opt.key || undefined}
+                  className={cn(
+                    "h-6 rounded-[5px] px-2 text-xs text-muted-foreground",
+                    "data-active:bg-accent data-active:text-foreground",
+                  )}
+                  onClick={() => switchView(opt.key)}
+                >
+                  {opt.label}
+                </Button>
+              ))}
             </div>
-          );
-        })}
-      </div>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    className="text-muted-foreground"
+                    onClick={() => {
+                      setSelectedId(null);
+                      calendarStore.reset();
+                    }}
+                  >
+                    <RotateCcw />
+                    Reset
+                  </Button>
+                }
+              />
+              <TooltipPopup>Restore sample events</TooltipPopup>
+            </Tooltip>
+          </div>
+        </header>
 
-      <AllDayLane
-        events={events}
-        laneRef={laneRef}
-        laneDraftRef={laneDraftRef}
-        selectedId={selectedId}
-        registerNode={registerNode}
-        onLanePointerDown={onLanePointerDown}
-        onEventPointerDown={onEventPointerDown}
-      />
+        {/* day headers */}
+        <div
+          className="grid shrink-0 border-b pl-14"
+          style={{ gridTemplateColumns: `repeat(${view.dayCount}, 1fr)` }}
+        >
+          {view.days.map((d, i) => {
+            const isToday = i === view.todayIndex;
+            return (
+              <div
+                key={d.toDateString()}
+                data-cal-day-header
+                className="flex items-center gap-1.5 border-l border-border/70 px-2.5 py-2 text-xs first:border-l-0"
+              >
+                <span
+                  className={
+                    isToday
+                      ? "font-medium text-foreground"
+                      : "text-muted-foreground"
+                  }
+                >
+                  {view.namesShort[i]}
+                </span>
+                <span
+                  suppressHydrationWarning
+                  className={
+                    isToday
+                      ? "flex size-5 items-center justify-center rounded-full bg-primary font-medium text-primary-foreground tabular-nums"
+                      : "text-muted-foreground/70 tabular-nums"
+                  }
+                >
+                  {d.getDate()}
+                </span>
+              </div>
+            );
+          })}
+        </div>
 
-      <div
-        ref={scrollRef}
-        data-craft="edge-scroll"
-        className="min-h-0 flex-1 overflow-y-auto overscroll-none"
-      >
-        <WeekGrid
-          events={events}
-          todayIndex={todayIndex}
-          canvasRef={canvasRef}
-          draftRef={draftRef}
-          registerNode={registerNode}
-          onCanvasPointerDown={onCanvasPointerDown}
-          onEventPointerDown={onEventPointerDown}
+        <AllDayLane
+          events={projected}
+          dayCount={view.dayCount}
+          laneRef={laneRef}
+          laneDraftRef={laneDraftRef}
           selectedId={selectedId}
+          registerNode={registerNode}
+          onLanePointerDown={onLanePointerDown}
+          onEventPointerDown={onEventPointerDown}
         />
+
+        <div
+          ref={scrollRef}
+          data-craft="edge-scroll"
+          className="min-h-0 flex-1 overflow-y-auto overscroll-none"
+        >
+          <WeekGrid
+            events={projected}
+            dayCount={view.dayCount}
+            todayIndex={view.todayIndex}
+            canvasRef={canvasRef}
+            draftRef={draftRef}
+            registerNode={registerNode}
+            onCanvasPointerDown={onCanvasPointerDown}
+            onEventPointerDown={onEventPointerDown}
+            selectedId={selectedId}
+          />
+        </div>
+
+        {selectedEvent ? (
+          <EventPanel
+            event={selectedEvent}
+            dayNamesLong={view.namesLong}
+            dayNamesShort={view.namesShort}
+            isNew={selectedEvent.id === newId}
+            getAnchor={(id) => registry.get(id) ?? null}
+            onClose={() => {
+              setNewId(null);
+              setSelectedId(null);
+            }}
+          />
+        ) : null}
+
+        <DesignModeOverlay />
+        <DesignModeHint />
       </div>
-
-      {selectedEvent ? (
-        <EventPanel
-          event={selectedEvent}
-          isNew={selectedEvent.id === newId}
-          getAnchor={(id) => registry.get(id) ?? null}
-          onClose={() => {
-            setNewId(null);
-            setSelectedId(null);
-          }}
-        />
-      ) : null}
-
-      <DesignModeOverlay />
-      <DesignModeHint />
-    </div>
     </DesignModeProvider>
   );
 }

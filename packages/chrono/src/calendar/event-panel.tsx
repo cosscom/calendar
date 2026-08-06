@@ -29,14 +29,13 @@ import { craftBus } from "../lib/craft-bus";
 import { calendarStore } from "../lib/calendar-store";
 import {
   eventEndDay,
-  formatDaySpan,
   formatRange,
   type CalEvent,
 } from "../lib/calendar-types";
 import { cn } from "../lib/utils";
 import { EVENT_COLORS } from "./event-block";
 
-const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+// day labels come from the view descriptor (column space)
 const PANEL_W = 320;
 const GAP = 10;
 const MARGIN = 8;
@@ -55,13 +54,25 @@ function reduced(): boolean {
 
 interface EventPanelProps {
   event: CalEvent;
+  /** per-column labels from the view descriptor (event indices are columns) */
+  dayNamesLong: string[];
+  dayNamesShort: string[];
   /** true right after drag-create — focus + select the title */
   isNew: boolean;
   getAnchor: (id: string) => HTMLElement | null;
   onClose: () => void;
 }
 
-export function EventPanel({ event, isNew, getAnchor, onClose }: EventPanelProps) {
+export function EventPanel({
+  event,
+  dayNamesLong,
+  dayNamesShort,
+  isNew,
+  getAnchor,
+  onClose,
+}: EventPanelProps) {
+  const spanLabel = (a: number, b: number) =>
+    a === b ? (dayNamesShort[a] ?? "") : `${dayNamesShort[a] ?? ""} – ${dayNamesShort[b] ?? ""}`;
   const wrapRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const timeRef = useRef<HTMLSpanElement>(null);
@@ -189,7 +200,7 @@ export function EventPanel({ event, isNew, getAnchor, onClose }: EventPanelProps
         if (e.frame.endDayIndex !== undefined) {
           // all-day lane drag — a day span, not a time range
           if (dayRef.current)
-            dayRef.current.textContent = formatDaySpan(
+            dayRef.current.textContent = spanLabel(
               e.frame.dayIndex,
               e.frame.endDayIndex,
             );
@@ -197,7 +208,8 @@ export function EventPanel({ event, isNew, getAnchor, onClose }: EventPanelProps
         } else {
           if (timeRef.current)
             timeRef.current.textContent = formatRange(e.frame.startMin, e.frame.endMin);
-          if (dayRef.current) dayRef.current.textContent = DAY_NAMES[e.frame.dayIndex];
+          if (dayRef.current)
+            dayRef.current.textContent = dayNamesLong[e.frame.dayIndex] ?? "";
         }
         return;
       }
@@ -308,13 +320,13 @@ export function EventPanel({ event, isNew, getAnchor, onClose }: EventPanelProps
             {event.allDay ? (
               <>
                 <span ref={dayRef}>
-                  {formatDaySpan(event.dayIndex, eventEndDay(event))}
+                  {spanLabel(event.dayIndex, eventEndDay(event))}
                 </span>
                 <span ref={timeRef}>All day</span>
               </>
             ) : (
               <>
-                <span ref={dayRef}>{DAY_NAMES[event.dayIndex]}</span>
+                <span ref={dayRef}>{dayNamesLong[event.dayIndex] ?? ""}</span>
                 <span ref={timeRef}>{formatRange(event.startMin, event.endMin)}</span>
               </>
             )}

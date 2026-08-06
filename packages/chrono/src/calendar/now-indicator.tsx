@@ -3,10 +3,16 @@
 import { useEffect, useState } from "react";
 import { minutesToPx } from "../lib/calendar-types";
 
-const DAY_COUNT = 7;
+
 
 /** Current-time line across today's column. Tracks real time, 30s cadence. */
-export function NowIndicator({ todayIndex }: { todayIndex: number }) {
+export function NowIndicator({
+  todayIndex,
+  dayCount,
+}: {
+  todayIndex: number;
+  dayCount: number;
+}) {
   const [minutes, setMinutes] = useState<number | null>(null);
 
   useEffect(() => {
@@ -22,7 +28,7 @@ export function NowIndicator({ todayIndex }: { todayIndex: number }) {
   // client-only — avoids SSR/client time mismatch
   if (minutes === null || todayIndex < 0) return null;
 
-  const pct = 100 / DAY_COUNT;
+  const pct = 100 / dayCount;
   return (
     <div
       className="pointer-events-none absolute z-20 flex items-center"

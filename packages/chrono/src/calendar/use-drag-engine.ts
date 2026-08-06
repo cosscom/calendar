@@ -29,9 +29,10 @@ import {
   formatDaySpan,
   eventEndDay,
   type CalEvent,
+  type ViewDescriptor,
 } from "../lib/calendar-types";
 
-const DAY_COUNT = 7;
+// column count comes from the live view descriptor (see DragEngineOpts.view)
 const EDGE_ZONE = 56; // px from scroll edge where auto-scroll engages
 const EDGE_MAX_V = 14; // px per frame at full ramp
 const EASE = 0.38; // per-frame lerp toward the snapped target — the visible magnetism
@@ -197,6 +198,12 @@ interface Shared {
 }
 
 export interface DragEngineOpts {
+  /**
+   * Live view descriptor. The engine (and every day index it produces —
+   * frames, commits) works in COLUMN space; the caller converts columns to
+   * canonical days at the commit boundary.
+   */
+  view: ViewDescriptor;
   scrollRef: React.RefObject<HTMLDivElement | null>;
   canvasRef: React.RefObject<HTMLDivElement | null>;
   draftRef: React.RefObject<HTMLDivElement | null>;
@@ -237,12 +244,15 @@ export function useDragEngine(opts: DragEngineOpts) {
     optsRef.current = opts;
   });
 
+  /** visible column count, always current */
+  const vc = () => optsRef.current.view.dayCount;
+
   // -- geometry ------------------------------------------------------------
 
   const geom = useCallback(() => {
     const canvas = optsRef.current.canvasRef.current!;
     const rect = canvas.getBoundingClientRect();
-    const colWidth = rect.width / DAY_COUNT;
+    const colWidth = rect.width / vc();
     return { canvas, rect, colWidth };
   }, []);
 
@@ -250,12 +260,12 @@ export function useDragEngine(opts: DragEngineOpts) {
   const laneGeom = useCallback(() => {
     const lane = optsRef.current.laneRef.current!;
     const rect = lane.getBoundingClientRect();
-    const colWidth = rect.width / DAY_COUNT;
+    const colWidth = rect.width / vc();
     return { lane, rect, colWidth };
   }, []);
 
   const dayFromX = (x: number, rect: DOMRect, colWidth: number) =>
-    Math.max(0, Math.min(DAY_COUNT - 1, Math.floor((x - rect.left) / colWidth)));
+    Math.max(0, Math.min(vc() - 1, Math.floor((x - rect.left) / colWidth)));
 
   /** Concrete lane-chip left/width for a day span, in lane px. */
   const spanPx = (startDay: number, endDay: number, colWidth: number) => ({
@@ -265,8 +275,8 @@ export function useDragEngine(opts: DragEngineOpts) {
 
   /** The React-managed calc() styles a chip must be restored to. */
   const chipStyles = (startDay: number, endDay: number) => ({
-    left: `calc(${(startDay / DAY_COUNT) * 100}% + 2px)`,
-    width: `calc(${((endDay - startDay + 1) / DAY_COUNT) * 100}% - 5px)`,
+    left: `calc(${(startDay / vc()) * 100}% + 2px)`,
+    width: `calc(${((endDay - startDay + 1) / vc()) * 100}% - 5px)`,
   });
 
   const snapStep = () => (s.altHeld ? SNAP_FINE_MIN : SNAP_MIN);
@@ -390,8 +400,8 @@ export function useDragEngine(opts: DragEngineOpts) {
       if (Math.abs(targetTop - d.vTop) < 0.5) d.vTop = targetTop;
       if (Math.abs(targetH - d.vHeight) < 0.5) d.vHeight = targetH;
     }
-    draft.style.left = `${d.dayIndex * (100 / DAY_COUNT)}%`;
-    draft.style.width = `calc(${100 / DAY_COUNT}% - 5px)`;
+    draft.style.left = `${d.dayIndex * (100 / vc())}%`;
+    draft.style.width = `calc(${100 / vc()}% - 5px)`;
     // `translate`, not `transform` — WAAPI morphs animate `transform`, and the
     // two properties compose, so a demotion morph can play over live tracking
     draft.style.translate = `0 ${d.vTop}px`;
@@ -489,8 +499,8 @@ export function useDragEngine(opts: DragEngineOpts) {
     const t = createTargets(d);
     d.vTop = minutesToPx(t.startMin);
     d.vHeight = minutesToPx(t.endMin - t.startMin);
-    draft.style.left = `${d.dayIndex * (100 / DAY_COUNT)}%`;
-    draft.style.width = `calc(${100 / DAY_COUNT}% - 5px)`;
+    draft.style.left = `${d.dayIndex * (100 / vc())}%`;
+    draft.style.width = `calc(${100 / vc()}% - 5px)`;
     draft.style.translate = `0 ${d.vTop}px`;
     draft.style.height = `${Math.max(6, d.vHeight)}px`;
     draft.removeAttribute("hidden");
@@ -545,7 +555,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       0,
       Math.min(DAY_END_HOUR * 60 - duration, snapMinutes(pxToMinutes(rawTop), step)),
     );
-    const dayIndex = Math.max(0, Math.min(DAY_COUNT - 1, Math.floor(pointerX / colWidth)));
+    const dayIndex = Math.max(0, Math.min(vc() - 1, Math.floor(pointerX / colWidth)));
     d.targetStartMin = startMin;
     d.targetDayIndex = dayIndex;
     return {
@@ -683,7 +693,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     const pointerDay = dayFromX(s.pointer.x, rect, colWidth);
     d.targetStartDay = Math.max(
       0,
-      Math.min(DAY_COUNT - 1 - span, pointerDay - d.grabOffsetDays),
+      Math.min(vc() - 1 - span, pointerDay - d.grabOffsetDays),
     );
     const dx = (d.targetStartDay - d.event.dayIndex) * colWidth;
     if (s.reduced) d.vDx = dx;
@@ -783,7 +793,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     s.lastPointer = { x: e.clientX, y: e.clientY, t: 0 };
     s.pointer = { x: e.clientX, y: e.clientY };
     s.altHeld = e.altKey;
-    const colWidth = rect.width / DAY_COUNT;
+    const colWidth = rect.width / vc();
     const day = dayFromX(e.clientX, rect, colWidth);
     const d: CreateDrag = {
       kind: "create",
@@ -922,7 +932,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       startLoop();
       return;
     }
-    const colWidth = rect.width / DAY_COUNT;
+    const colWidth = rect.width / vc();
     const originTop = minutesToPx(event.startMin);
     const originLeft = event.dayIndex * colWidth;
     const d: MoveDrag = {

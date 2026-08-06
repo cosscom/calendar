@@ -50,7 +50,7 @@ export const EVENT_COLORS: Record<
   },
 };
 
-const DAY_COUNT = 7;
+
 
 export interface EventLayout {
   /** column within an overlap cluster */
@@ -60,6 +60,8 @@ export interface EventLayout {
 
 interface EventBlockProps {
   event: CalEvent;
+  /** visible column count from the view descriptor */
+  dayCount: number;
   layout: EventLayout;
   selected: boolean;
   registerNode: (id: string, node: HTMLElement | null) => void;
@@ -74,11 +76,11 @@ const CRAFT_PINS: Record<string, string> = {
   "seed-oneone": "ghost",
 };
 
-export function EventBlock({ event, layout, selected, registerNode, onPointerDown }: EventBlockProps) {
+export function EventBlock({ event, dayCount, layout, selected, registerNode, onPointerDown }: EventBlockProps) {
   const c = EVENT_COLORS[event.color];
   const top = minutesToPx(event.startMin);
   const height = minutesToPx(event.endMin - event.startMin);
-  const dayPct = 100 / DAY_COUNT;
+  const dayPct = 100 / dayCount;
   const slice = dayPct / layout.cols;
   const left = event.dayIndex * dayPct + layout.col * slice;
   const width = slice;
