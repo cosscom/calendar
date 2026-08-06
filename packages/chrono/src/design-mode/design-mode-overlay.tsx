@@ -6,6 +6,8 @@ import { Label } from "../ui/label";
 import { Switch } from "../ui/switch";
 import { type CraftEvent, craftBus } from "../lib/craft-bus";
 import { getTheme, setTheme, THEMES } from "../lib/themes";
+import { Slider } from "../ui/slider";
+import { getNetworkSim, subscribeNetworkSim } from "./network-sim";
 import {
   Tooltip,
   TooltipPopup,
@@ -351,9 +353,108 @@ function InspectorPanel(): React.ReactElement {
             onCheckedChange={(checked) => setShowGrid(checked === true)}
           />
         </div>
+        <NetworkSection />
         <ThemeSection />
       </Card>
     </>
+  );
+}
+
+/* ────────────────────────────────────────────────────────────────────
+   Network section — appears only when the app registers a network sim
+   (see network-sim.ts). Latency + failure knobs write straight to the
+   handle; stats stream back imperatively.
+   ──────────────────────────────────────────────────────────────────── */
+
+const FAILURE_STEPS = [0, 0.25, 0.5] as const;
+
+function NetworkSection(): React.ReactElement | null {
+  const [, force] = React.useReducer((n: number) => n + 1, 0);
+  const sim = getNetworkSim();
+  const inFlightRef = React.useRef<HTMLSpanElement>(null);
+  const lastRef = React.useRef<HTMLSpanElement>(null);
+
+  // re-render on register/unregister and knob changes; per-request stat
+  // ticks write straight to the DOM
+  React.useEffect(() => {
+    const wire = () => {
+      const s = getNetworkSim();
+      if (!s) return undefined;
+      return s.subscribe(() => {
+        if (inFlightRef.current)
+          inFlightRef.current.textContent = String(s.getInFlight());
+        if (lastRef.current) {
+          const last = s.getLastResult();
+          lastRef.current.textContent = last ?? "—";
+          lastRef.current.style.color =
+            last === "fail" ? "var(--color-red-500)" : "";
+        }
+        force();
+      });
+    };
+    let unsubStats = wire();
+    const unsubReg = subscribeNetworkSim(() => {
+      unsubStats?.();
+      unsubStats = wire();
+      force();
+    });
+    return () => {
+      unsubReg();
+      unsubStats?.();
+    };
+  }, []);
+
+  if (!sim) return null;
+
+  return (
+    <div className="mt-1 flex flex-col gap-2 border-t pt-2.5">
+      <div className="flex items-center justify-between">
+        <span className="font-sans text-xs font-semibold">Network</span>
+        <span className="text-muted-foreground">
+          <span ref={inFlightRef}>{sim.getInFlight()}</span> in flight ·{" "}
+          <span ref={lastRef}>{sim.getLastResult() ?? "—"}</span>
+        </span>
+      </div>
+      <div className="flex items-center gap-2">
+        <span className="w-14 shrink-0 font-sans text-[11px] text-muted-foreground">
+          latency
+        </span>
+        <Slider
+          min={0}
+          max={2000}
+          step={50}
+          value={sim.getLatency()}
+          onValueChange={(v) =>
+            sim.setLatency(Array.isArray(v) ? v[0] : (v as number))
+          }
+          aria-label="Simulated latency"
+        />
+        <span className="w-12 shrink-0 text-right tabular-nums">
+          {sim.getLatency()}ms
+        </span>
+      </div>
+      <div className="flex items-center gap-2">
+        <span className="w-14 shrink-0 font-sans text-[11px] text-muted-foreground">
+          failure
+        </span>
+        <div className="flex items-center gap-1">
+          {FAILURE_STEPS.map((rate) => (
+            <button
+              key={rate}
+              type="button"
+              data-active={sim.getFailureRate() === rate || undefined}
+              onClick={() => sim.setFailureRate(rate)}
+              className={cn(
+                "rounded px-1.5 py-0.5 text-[11px] tabular-nums text-muted-foreground",
+                "hover:bg-accent data-active:bg-accent data-active:text-foreground",
+              )}
+            >
+              {rate * 100}%
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }
 

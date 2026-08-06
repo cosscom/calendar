@@ -704,7 +704,11 @@ export function useDragEngine(opts: DragEngineOpts) {
     const { rect } = geom();
     const pointerY = s.pointer.y - rect.top;
     const step = snapStep();
-    const min = clampMinutes(snapMinutes(pxToMinutes(pointerY), step));
+    const raw = pxToMinutes(pointerY);
+    let min = clampMinutes(snapMinutes(raw, step));
+    // the dragged edge magnetically aligns to other events' edges
+    const aligned = nearestAligned(raw, alignCandidates(d.event.id));
+    if (aligned !== null) min = clampMinutes(aligned);
     if (d.edge === "start") {
       d.targetStartMin = Math.min(min, d.event.endMin - MIN_EVENT_MIN);
       d.targetEndMin = d.event.endMin;
@@ -712,6 +716,8 @@ export function useDragEngine(opts: DragEngineOpts) {
       d.targetStartMin = d.event.startMin;
       d.targetEndMin = Math.max(min, d.event.startMin + MIN_EVENT_MIN);
     }
+    const movingEdge = d.edge === "start" ? d.targetStartMin : d.targetEndMin;
+    showGuides(aligned !== null && aligned === movingEdge ? [movingEdge] : []);
     return {
       top: minutesToPx(d.targetStartMin),
       height: minutesToPx(d.targetEndMin - d.targetStartMin),
@@ -1047,6 +1053,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       grabOffsetY: e.clientY - rect.top - originTop,
       moved: false,
       cancelled: false,
+      dup: false,
       vDx: 0,
       vDy: 0,
       targetDayIndex: event.dayIndex,
@@ -1114,7 +1121,27 @@ export function useDragEngine(opts: DragEngineOpts) {
       d.ghost = ghost;
       node.setAttribute("data-dragging", "");
       document.body.setAttribute("data-cal-grabbing", "");
+      // ⌥ already down at the threshold — start as a duplicate
+      if (s.altHeld) setDup(d, true);
       publish("drag:start", moveFrame(d));
+    }
+  }
+
+  /**
+   * ⌥ mid-move toggles duplicate — reversibly. The ghost solidifying to
+   * full opacity IS the tell: it's no longer a ghost, it's the original
+   * staying put while you carry a copy.
+   */
+  function setDup(d: MoveDrag, dup: boolean) {
+    if (d.dup === dup) return;
+    d.dup = dup;
+    if (d.ghost) d.ghost.style.opacity = dup ? "1" : "0.4";
+    if (dup) {
+      d.node.setAttribute("data-duplicating", "");
+      document.body.setAttribute("data-cal-duplicating", "");
+    } else {
+      d.node.removeAttribute("data-duplicating");
+      document.body.removeAttribute("data-cal-duplicating");
     }
   }
 
@@ -1123,8 +1150,10 @@ export function useDragEngine(opts: DragEngineOpts) {
   function cleanup(d: Drag) {
     stopLoop();
     s.drag = null;
+    showGuides([]);
     document.body.removeAttribute("data-cal-grabbing");
     document.body.removeAttribute("data-cal-resizing");
+    document.body.removeAttribute("data-cal-duplicating");
     try {
       d.captureEl.releasePointerCapture(d.pointerId);
     } catch {
@@ -1347,8 +1376,44 @@ export function useDragEngine(opts: DragEngineOpts) {
 
     const done = () => {
       node.removeAttribute("data-dragging");
+      node.removeAttribute("data-duplicating");
       d.ghost?.remove();
     };
+
+    // ⌥-drop: the ORIGINAL never moved — the ghost was it all along. Settle
+    // the carried copy into the target, commit a clone there, and hand the
+    // dragged node back to its origin under the ghost, seamlessly.
+    if (d.dup && !cancelled && d.moved) {
+      const { colWidth } = geom();
+      const finalDx = d.targetDayIndex * colWidth - d.originLeft;
+      const finalDy = minutesToPx(d.targetStartMin) - d.originTop;
+      const commit = () => {
+        flushSync(() =>
+          optsRef.current.commitDuplicate(d.event.id, {
+            dayIndex: d.targetDayIndex,
+            startMin: d.targetStartMin,
+          }),
+        );
+        node.style.transform = "";
+        if (d.timeEl)
+          d.timeEl.textContent = formatRange(d.event.startMin, d.event.endMin);
+        done();
+      };
+      endPublish(frame, false);
+      if (s.reduced || (Math.abs(finalDx - d.vDx) < 1 && Math.abs(finalDy - d.vDy) < 1)) {
+        commit();
+        return;
+      }
+      const anim = node.animate(
+        [
+          { transform: `translate(${d.vDx}px, ${d.vDy}px)` },
+          { transform: `translate(${finalDx}px, ${finalDy}px)` },
+        ],
+        { duration: SPRING_MS * 0.6, easing: SPRING },
+      );
+      anim.onfinish = commit;
+      return;
+    }
 
     if (cancelled) {
       // spring home — and restore the label the engine overwrote mid-drag
@@ -1540,7 +1605,11 @@ export function useDragEngine(opts: DragEngineOpts) {
 
     function onKey(e: KeyboardEvent) {
       const d = s.drag;
-      if (e.key === "Alt") s.altHeld = e.type === "keydown";
+      if (e.key === "Alt") {
+        s.altHeld = e.type === "keydown";
+        // ⌥ on a live MOVE = duplicate (create/resize keep ⌥ = fine snap)
+        if (d?.kind === "move" && d.moved) setDup(d, s.altHeld);
+      }
       if (!d) return;
       if (e.key === "Escape" && e.type === "keydown") {
         e.preventDefault();

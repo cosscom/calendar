@@ -5,4 +5,10 @@ export {
 export { DesignModeOverlay } from "./design-mode-overlay";
 export { DesignModeHint } from "./design-mode-hint";
 export { PINS, PIN_ORDER } from "./pins";
+export {
+  getNetworkSim,
+  registerNetworkSim,
+  subscribeNetworkSim,
+  type NetworkSimHandle,
+} from "./network-sim";
 export { ChronoDesignMode } from "./chrono-design-mode";
