@@ -1,0 +1,161 @@
+"use client";
+
+import type React from "react";
+import { cn } from "@/lib/utils";
+import {
+  formatRange,
+  minutesToPx,
+  type CalEvent,
+} from "@/lib/calendar-types";
+
+/** Event tint palette — tailwind scale colors, tuned per scheme. */
+export const EVENT_COLORS: Record<
+  CalEvent["color"],
+  { tint: string; bar: string; text: string; solid: string; ring: string }
+> = {
+  blue: {
+    tint: "bg-blue-500/12 hover:bg-blue-500/18 dark:bg-blue-400/16 dark:hover:bg-blue-400/22",
+    bar: "bg-blue-500 dark:bg-blue-400",
+    text: "text-blue-800 dark:text-blue-200",
+    solid: "var(--color-blue-500)",
+    ring: "ring-blue-500/70 dark:ring-blue-400/70",
+  },
+  violet: {
+    tint: "bg-violet-500/12 hover:bg-violet-500/18 dark:bg-violet-400/16 dark:hover:bg-violet-400/22",
+    bar: "bg-violet-500 dark:bg-violet-400",
+    text: "text-violet-800 dark:text-violet-200",
+    solid: "var(--color-violet-500)",
+    ring: "ring-violet-500/70 dark:ring-violet-400/70",
+  },
+  emerald: {
+    tint: "bg-emerald-500/12 hover:bg-emerald-500/18 dark:bg-emerald-400/16 dark:hover:bg-emerald-400/22",
+    bar: "bg-emerald-500 dark:bg-emerald-400",
+    text: "text-emerald-800 dark:text-emerald-200",
+    solid: "var(--color-emerald-500)",
+    ring: "ring-emerald-500/70 dark:ring-emerald-400/70",
+  },
+  amber: {
+    tint: "bg-amber-500/14 hover:bg-amber-500/20 dark:bg-amber-400/16 dark:hover:bg-amber-400/22",
+    bar: "bg-amber-500 dark:bg-amber-400",
+    text: "text-amber-800 dark:text-amber-200",
+    solid: "var(--color-amber-500)",
+    ring: "ring-amber-500/70 dark:ring-amber-400/70",
+  },
+  rose: {
+    tint: "bg-rose-500/12 hover:bg-rose-500/18 dark:bg-rose-400/16 dark:hover:bg-rose-400/22",
+    bar: "bg-rose-500 dark:bg-rose-400",
+    text: "text-rose-800 dark:text-rose-200",
+    solid: "var(--color-rose-500)",
+    ring: "ring-rose-500/70 dark:ring-rose-400/70",
+  },
+};
+
+const DAY_COUNT = 7;
+
+export interface EventLayout {
+  /** column within an overlap cluster */
+  col: number;
+  cols: number;
+}
+
+interface EventBlockProps {
+  event: CalEvent;
+  layout: EventLayout;
+  selected: boolean;
+  registerNode: (id: string, node: HTMLElement | null) => void;
+  onPointerDown: (e: React.PointerEvent<HTMLElement>, event: CalEvent) => void;
+}
+
+// design-mode annotation anchors — pins attach to these seed events
+const CRAFT_PINS: Record<string, string> = {
+  "seed-standup": "weld",
+  "seed-design": "snap-ease",
+  "seed-deep": "resize-handle",
+  "seed-oneone": "ghost",
+};
+
+export function EventBlock({ event, layout, selected, registerNode, onPointerDown }: EventBlockProps) {
+  const c = EVENT_COLORS[event.color];
+  const top = minutesToPx(event.startMin);
+  const height = minutesToPx(event.endMin - event.startMin);
+  const dayPct = 100 / DAY_COUNT;
+  const slice = dayPct / layout.cols;
+  const left = event.dayIndex * dayPct + layout.col * slice;
+  const width = slice;
+  const compact = height < 40;
+
+  return (
+    <div
+      data-cal-event={event.id}
+      data-craft={CRAFT_PINS[event.id]}
+      ref={(node) => registerNode(event.id, node)}
+      onPointerDown={(e) => onPointerDown(e, event)}
+      data-selected={selected || undefined}
+      className={cn(
+        "group absolute z-10 flex cursor-grab touch-none select-none flex-col rounded-md pl-2.5 pr-2 transition-[background-color,box-shadow] duration-150",
+        compact ? "justify-center py-0" : "gap-0.5 py-1.5",
+        c.tint,
+        c.text,
+        selected && cn("z-20 shadow-lg ring-2", c.ring),
+      )}
+      style={{
+        top,
+        height: Math.max(height - 2, 14),
+        left: `calc(${left}% + 2px)`,
+        width: `calc(${width}% - 5px)`,
+      }}
+    >
+      <span
+        aria-hidden
+        className={cn("absolute inset-y-1 left-1 w-0.75 rounded-full", c.bar)}
+      />
+      {/* text clips inside this wrapper — the block itself must not clip,
+          the resize hit zones extend past its bounds */}
+      <div
+        className={cn(
+          "flex min-h-0 flex-1 flex-col overflow-hidden",
+          compact ? "justify-center" : "gap-0.5",
+        )}
+      >
+        {compact ? (
+          <span className="truncate text-xs font-medium leading-none">
+            {event.title || "Untitled"}
+            <span className="ml-1.5 opacity-60" data-slot="event-time">
+              {formatRange(event.startMin, event.endMin)}
+            </span>
+          </span>
+        ) : (
+          <>
+            <span className="truncate text-[13px] font-medium leading-tight">
+              {event.title || "Untitled"}
+            </span>
+            <span className="truncate text-[11px] leading-tight opacity-60" data-slot="event-time">
+              {formatRange(event.startMin, event.endMin)}
+            </span>
+          </>
+        )}
+      </div>
+
+      {/* resize hit zones — 8px tall, straddling the block edge (Fitts's law:
+          the target extends 4px beyond the visible bounds) */}
+      <div
+        aria-hidden
+        data-resize-edge="start"
+        className="absolute -top-1 left-0 right-0 h-2 cursor-ns-resize"
+      />
+      <div
+        aria-hidden
+        data-resize-edge="end"
+        className="absolute -bottom-1 left-0 right-0 flex h-2 cursor-ns-resize items-center justify-center"
+      >
+        {/* the visible grip — appears on hover, after the cursor already hints */}
+        <span
+          className={cn(
+            "h-0.75 w-6 rounded-full opacity-0 transition-opacity duration-150 group-hover:opacity-60",
+            c.bar,
+          )}
+        />
+      </div>
+    </div>
+  );
+}

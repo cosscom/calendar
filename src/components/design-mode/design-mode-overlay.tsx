@@ -1,0 +1,386 @@
+"use client";
+
+import * as React from "react";
+import { Card } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { type CraftEvent, craftBus } from "@/lib/craft-bus";
+import { formatRange } from "@/lib/calendar-types";
+import { cn } from "@/lib/utils";
+import { PIN_ORDER, PINS } from "./pins";
+import { useDesignMode } from "./design-mode-provider";
+
+/* ────────────────────────────────────────────────────────────────────
+   Annotation pins
+   ──────────────────────────────────────────────────────────────────── */
+
+interface PlacedPin {
+  id: string;
+  num: number;
+  x: number;
+  y: number;
+  label?: string;
+}
+
+function scanPins(): PlacedPin[] {
+  const placed: PlacedPin[] = [];
+  for (const id of PIN_ORDER) {
+    const el = document.querySelector<HTMLElement>(`[data-craft="${id}"]`);
+    if (!el) continue;
+    const rect = el.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0) continue;
+    placed.push({
+      id,
+      num: placed.length + 1,
+      // anchor: top-right corner, nudged inward
+      x: rect.right - 4,
+      y: rect.top + 4,
+      label: el.dataset.craftLabel,
+    });
+  }
+  return placed;
+}
+
+function Pins(): React.ReactElement {
+  const [pins, setPins] = React.useState<PlacedPin[]>([]);
+  const [hovered, setHovered] = React.useState<string | null>(null);
+  const containerRef = React.useRef<HTMLDivElement>(null);
+  const didAnimate = React.useRef(false);
+
+  // Scan on mount, on DOM mutations, and on scroll/resize (rAF-coalesced).
+  // During a drag, pins retreat entirely (they can't track per-frame
+  // transforms without lying about position) and return — rescanned to the
+  // settled layout — once the drag ends.
+  React.useEffect(() => {
+    let raf = 0;
+    let dragging = false;
+    const rescan = () => {
+      if (dragging) return;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => setPins(scanPins()));
+    };
+    rescan();
+    const unsub = craftBus.subscribe((e: CraftEvent) => {
+      if (e.type === "drag:start") {
+        dragging = true;
+        containerRef.current?.setAttribute("data-dragging", "true");
+      } else if (e.type === "drag:end") {
+        dragging = false;
+        // wait out the settle spring before pins land back
+        setTimeout(() => {
+          containerRef.current?.removeAttribute("data-dragging");
+          rescan();
+        }, 250);
+      }
+    });
+    const mo = new MutationObserver(rescan);
+    mo.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["data-craft", "data-craft-label", "style", "class"],
+    });
+    window.addEventListener("scroll", rescan, { capture: true, passive: true });
+    window.addEventListener("resize", rescan, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      unsub();
+      mo.disconnect();
+      window.removeEventListener("scroll", rescan, { capture: true });
+      window.removeEventListener("resize", rescan);
+    };
+  }, []);
+
+  // Stagger pins in once, via WAAPI.
+  React.useEffect(() => {
+    if (didAnimate.current || pins.length === 0 || !containerRef.current)
+      return;
+    didAnimate.current = true;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const dots =
+      containerRef.current.querySelectorAll<HTMLElement>("[data-dm-pin]");
+    dots.forEach((dot, i) => {
+      dot.animate(
+        [
+          { opacity: 0, transform: "scale(0.4)" },
+          { opacity: 1, transform: "scale(1)" },
+        ],
+        {
+          duration: 240,
+          delay: i * 60,
+          easing: "cubic-bezier(0.2, 0.9, 0.3, 1.3)",
+          fill: "backwards",
+        },
+      );
+    });
+  }, [pins]);
+
+  const hoveredPin = pins.find((p) => p.id === hovered);
+  const hoveredNote = hoveredPin ? PINS[hoveredPin.id] : null;
+
+  return (
+    <div ref={containerRef}>
+      {pins.map((pin) => (
+        <div
+          key={pin.id}
+          className="dm-pin"
+          data-dm-pin
+          style={{ left: pin.x, top: pin.y }}
+          onMouseEnter={() => setHovered(pin.id)}
+          onMouseLeave={() =>
+            setHovered((h) => (h === pin.id ? null : h))
+          }
+        >
+          {pin.num}
+        </div>
+      ))}
+      {hoveredPin && hoveredNote ? (
+        <Card
+          className="dm-pin-card gap-1 px-3.5 py-3"
+          style={{
+            left: Math.min(hoveredPin.x + 14, window.innerWidth - 288),
+            top: Math.min(hoveredPin.y - 6, window.innerHeight - 160),
+          }}
+        >
+          <div className="font-semibold text-sm">
+            <span className="mr-1.5 text-red-500 tabular-nums">
+              {hoveredPin.num}
+            </span>
+            {hoveredNote.title}
+          </div>
+          <div className="text-muted-foreground text-xs leading-relaxed">
+            {hoveredNote.note}
+          </div>
+        </Card>
+      ) : null}
+    </div>
+  );
+}
+
+/* ────────────────────────────────────────────────────────────────────
+   Hover inspect — imperative; nothing re-renders on mousemove.
+   ──────────────────────────────────────────────────────────────────── */
+
+/** Rounds a px string ("12.5px" → "12.5", "0px" → "0"). */
+const px = (v: string) => {
+  const n = parseFloat(v);
+  return Number.isFinite(n) ? String(Math.round(n * 10) / 10) : "0";
+};
+
+/** Condenses a 4-side box value into CSS shorthand ("8 8 8 8" → "8"). */
+function shorthand(t: string, r: string, b: string, l: string): string {
+  const [T, R, B, L] = [px(t), px(r), px(b), px(l)];
+  if (T === R && R === B && B === L) return T;
+  if (T === B && R === L) return `${T} ${R}`;
+  return `${T} ${R} ${B} ${L}`;
+}
+
+/**
+ * Multi-line readout for the inspect badge: size, radius, padding, type,
+ * flex/grid gap — everything read off live computed styles, nothing guessed.
+ */
+function describeElement(target: HTMLElement, rect: DOMRect): string {
+  const cs = getComputedStyle(target);
+  const lines = [`${Math.round(rect.width)} × ${Math.round(rect.height)}`];
+
+  const radius = shorthand(
+    cs.borderTopLeftRadius,
+    cs.borderTopRightRadius,
+    cs.borderBottomRightRadius,
+    cs.borderBottomLeftRadius,
+  );
+  if (radius !== "0") lines.push(`r ${radius}`);
+
+  const pad = shorthand(
+    cs.paddingTop,
+    cs.paddingRight,
+    cs.paddingBottom,
+    cs.paddingLeft,
+  );
+  if (pad !== "0") lines.push(`p ${pad}`);
+
+  if (target.textContent?.trim())
+    lines.push(`${px(cs.fontSize)}/${px(cs.lineHeight)} · ${cs.fontWeight}`);
+
+  if (/^(flex|grid|inline-flex|inline-grid)$/.test(cs.display)) {
+    const gap =
+      cs.columnGap === cs.rowGap
+        ? px(cs.rowGap)
+        : `${px(cs.rowGap)} ${px(cs.columnGap)}`;
+    lines.push(`${cs.display}${gap !== "0" ? ` · gap ${gap}` : ""}`);
+  }
+
+  const bw = px(cs.borderTopWidth);
+  if (bw !== "0") lines.push(`border ${bw}`);
+
+  return lines.join("\n");
+}
+
+function HoverInspect(): React.ReactElement {
+  const outlineRef = React.useRef<HTMLDivElement>(null);
+  const badgeRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    const outline = outlineRef.current;
+    const badge = badgeRef.current;
+    if (!outline || !badge) return;
+
+    let raf = 0;
+    const onMove = (e: MouseEvent) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const hit = document.elementFromPoint(e.clientX, e.clientY);
+        const target =
+          hit && !hit.closest("[data-design-overlay]")
+            ? (hit as HTMLElement)
+            : null;
+        if (!target || target === document.documentElement || target === document.body) {
+          outline.style.visibility = "hidden";
+          return;
+        }
+        const rect = target.getBoundingClientRect();
+        outline.style.visibility = "visible";
+        outline.style.transform = `translate(${rect.left}px, ${rect.top}px)`;
+        outline.style.width = `${rect.width}px`;
+        outline.style.height = `${rect.height}px`;
+        badge.textContent = describeElement(target, rect);
+      });
+    };
+    const onLeave = () => {
+      outline.style.visibility = "hidden";
+    };
+    window.addEventListener("mousemove", onMove, { passive: true });
+    document.documentElement.addEventListener("mouseleave", onLeave);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("mousemove", onMove);
+      document.documentElement.removeEventListener("mouseleave", onLeave);
+    };
+  }, []);
+
+  return (
+    <div ref={outlineRef} className="dm-inspect-outline left-0 top-0">
+      <div ref={badgeRef} className="dm-inspect-badge" />
+    </div>
+  );
+}
+
+/* ────────────────────────────────────────────────────────────────────
+   Live inspector panel — craft-bus readouts written straight to DOM.
+   ──────────────────────────────────────────────────────────────────── */
+
+/** Normalizes velocity for the live bar (1500 px/s pegs it). */
+const velNorm = (velocity: number) =>
+  Math.min(Math.max(velocity / 1500, 0), 1);
+
+function InspectorPanel(): React.ReactElement {
+  const kindRef = React.useRef<HTMLSpanElement>(null);
+  const rangeRef = React.useRef<HTMLSpanElement>(null);
+  const velRef = React.useRef<HTMLSpanElement>(null);
+  const velBarRef = React.useRef<HTMLDivElement>(null);
+  const [showGrid, setShowGrid] = React.useState(false);
+
+  React.useEffect(() => {
+    const idle = () => {
+      if (kindRef.current) kindRef.current.textContent = "idle — drag something";
+      if (rangeRef.current) rangeRef.current.textContent = "—";
+      if (velRef.current) velRef.current.textContent = "0 px/s";
+      if (velBarRef.current) velBarRef.current.style.transform = "scaleX(0)";
+    };
+    idle();
+    const unsub = craftBus.subscribe((e: CraftEvent) => {
+      if (e.type === "design-mode") return;
+      if (e.type === "drag:end") {
+        idle();
+        return;
+      }
+      const f = e.frame;
+      if (kindRef.current) kindRef.current.textContent = f.kind;
+      if (rangeRef.current)
+        rangeRef.current.textContent = formatRange(f.startMin, f.endMin);
+      if (velRef.current)
+        velRef.current.textContent = `${Math.round(f.velocity)} px/s`;
+      if (velBarRef.current)
+        velBarRef.current.style.transform = `scaleX(${velNorm(f.velocity)})`;
+    });
+    return unsub;
+  }, []);
+
+  return (
+    <>
+      {showGrid ? <div className="dm-grid" /> : null}
+      <Card className="pointer-events-auto fixed right-4 bottom-4 w-64 gap-2.5 px-3.5 py-3 font-mono text-xs">
+        <div className="flex items-center justify-between">
+          <span className="font-sans font-semibold text-[0.8125rem]">
+            Inspector
+          </span>
+          <span className="text-muted-foreground">craft-bus</span>
+        </div>
+        <Row label="state">
+          <span ref={kindRef} />
+        </Row>
+        <Row label="time">
+          <span ref={rangeRef} className="tabular-nums" />
+        </Row>
+        <Row label="velocity">
+          <span ref={velRef} className="tabular-nums" />
+        </Row>
+        <div className="h-1 overflow-hidden rounded-full bg-muted">
+          <div
+            ref={velBarRef}
+            className="h-full w-full origin-left rounded-full bg-red-500"
+            style={{ transform: "scaleX(0)" }}
+          />
+        </div>
+        <div className="mt-1 flex items-center justify-between border-t pt-2.5">
+          <Label className="font-sans text-xs" htmlFor="dm-8pt">
+            8pt grid
+          </Label>
+          <Switch
+            id="dm-8pt"
+            checked={showGrid}
+            onCheckedChange={(checked) => setShowGrid(checked === true)}
+          />
+        </div>
+      </Card>
+    </>
+  );
+}
+
+function Row({
+  label,
+  children,
+  className,
+}: {
+  label: string;
+  children: React.ReactNode;
+  className?: string;
+}): React.ReactElement {
+  return (
+    <div className={cn("flex items-baseline justify-between gap-2", className)}>
+      <span className="text-muted-foreground">{label}</span>
+      <span className="text-right">{children}</span>
+    </div>
+  );
+}
+
+/* ────────────────────────────────────────────────────────────────────
+   Overlay root
+   ──────────────────────────────────────────────────────────────────── */
+
+export function DesignModeOverlay(): React.ReactElement | null {
+  const { enabled } = useDesignMode();
+  if (!enabled) return null;
+  return (
+    <div
+      data-design-overlay
+      className="pointer-events-none fixed inset-0 z-50"
+      aria-hidden
+    >
+      <div className="dm-backdrop" />
+      <HoverInspect />
+      <Pins />
+      <InspectorPanel />
+    </div>
+  );
+}
