@@ -130,6 +130,9 @@ export class InternalStore implements ChronoStore {
   private readonly seeds: CalEvent[];
   private hydrated = false;
   private listeners = new Set<() => void>();
+  private changeListener:
+    | ((change: ChronoChange, before: CalEvent[], after: CalEvent[]) => void)
+    | null = null;
 
   constructor(
     seeds: CalEvent[],
@@ -187,18 +190,21 @@ export class InternalStore implements ChronoStore {
   }
 
   reset() {
+    const before = this.events;
     if (this.adapter) {
       if (this.adapter.clear) void this.adapter.clear();
       else void this.adapter.save(this.seeds);
     }
     this.events = this.seeds;
     this.notify();
+    this.changeListener?.({ type: "reset" }, before, this.events);
     this.seam.onCommit?.({ type: "reset" });
   }
 
   add(event: CalEvent) {
     const revert = this.events;
     this.set([...this.events, event]);
+    this.changeListener?.({ type: "add", event }, revert, this.events);
     this.commit({ type: "add", event }, revert, [event.id]);
   }
 
@@ -207,6 +213,7 @@ export class InternalStore implements ChronoStore {
     if (!prev) return;
     const revert = this.events;
     this.set(this.events.map((e) => (e.id === id ? { ...e, ...patch } : e)));
+    this.changeListener?.({ type: "update", id, patch, prev }, revert, this.events);
     this.commit({ type: "update", id, patch, prev }, revert, [id]);
   }
 
@@ -215,7 +222,23 @@ export class InternalStore implements ChronoStore {
     if (!event) return;
     const revert = this.events;
     this.set(this.events.filter((e) => e.id !== id));
+    this.changeListener?.({ type: "remove", event }, revert, this.events);
     this.commit({ type: "remove", event }, revert, [id]);
+  }
+
+  /* ── history hooks (HistoryCapableStore) ─────────────────────────── */
+
+  setChangeListener(
+    l:
+      | ((change: ChronoChange, before: CalEvent[], after: CalEvent[]) => void)
+      | null,
+  ) {
+    this.changeListener = l;
+  }
+
+  /** History replay — persists + notifies, but records nothing new. */
+  replaceAll(events: CalEvent[]) {
+    this.set(events);
   }
 }
 

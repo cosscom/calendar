@@ -15,7 +15,7 @@
  *   0.85 opacity with pointer-events off, and the time row live-updates
  */
 
-import { AlignLeft, Clock, Trash2 } from "lucide-react";
+import { AlignLeft, CalendarArrowDown, Clock, Trash2 } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { Button } from "../ui/button";
 import { Card } from "../ui/card";
@@ -26,6 +26,7 @@ import { Separator } from "../ui/separator";
 import { Textarea } from "../ui/textarea";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { craftBus } from "../lib/craft-bus";
+import { downloadICS } from "../lib/ics";
 import { useChronoStore } from "./store-context";
 import {
   eventEndDay,
@@ -61,6 +62,8 @@ export interface EventPanelProps {
   isNew: boolean;
   getAnchor: (id: string) => HTMLElement | null;
   onClose: () => void;
+  /** real date per visible column — enables .ics export when provided */
+  days?: Date[];
 }
 
 export function EventPanel({
@@ -70,6 +73,7 @@ export function EventPanel({
   isNew,
   getAnchor,
   onClose,
+  days,
 }: EventPanelProps) {
   const calendarStore = useChronoStore();
   const spanLabel = (a: number, b: number) =>
@@ -256,6 +260,22 @@ export function EventPanel({
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
+  // ⌘⇧E exports the selected event as .ics (when the view's dates are known).
+  // `event` is already projected to column space — the same space as `days`.
+  const eventRef = useRef(event);
+  eventRef.current = event;
+  useEffect(() => {
+    if (!days) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code === "KeyE" && e.shiftKey && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        downloadICS(eventRef.current, { days });
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [days]);
+
   // -- render --------------------------------------------------------------
 
   const c = EVENT_COLORS[event.color];
@@ -375,6 +395,24 @@ export function EventPanel({
               />
               <TooltipPopup>Delete event</TooltipPopup>
             </Tooltip>
+            {days ? (
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
+                      aria-label="Export .ics"
+                      className="text-muted-foreground"
+                      onClick={() => downloadICS(event, { days })}
+                    >
+                      <CalendarArrowDown />
+                    </Button>
+                  }
+                />
+                <TooltipPopup>Export .ics — ⌘⇧E</TooltipPopup>
+              </Tooltip>
+            ) : null}
             <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
               <Kbd>esc</Kbd>
               close

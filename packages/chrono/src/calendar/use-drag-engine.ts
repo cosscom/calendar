@@ -63,6 +63,16 @@ export function springLinear(stiffness = 380, damping = 30, samples = 40): strin
 const SPRING = springLinear();
 const SPRING_MS = 320;
 
+/**
+ * Keyboard motion gets a SHORTER spring than pointer motion — a keypress has
+ * no physical momentum to honor, so the settle is ~180ms and snappier.
+ */
+export const KEYBOARD_SPRING = springLinear(700, 36);
+export const KEYBOARD_SPRING_MS = 180;
+
+/** px window inside which an edge magnetically aligns to another event's edge */
+const ALIGN_PX = 4;
+
 function prefersReducedMotion(): boolean {
   return typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
@@ -156,6 +166,8 @@ interface MoveDrag {
   grabOffsetY: number;
   moved: boolean;
   cancelled: boolean;
+  /** ⌥ held mid-move — the drag becomes a duplicate, reversibly */
+  dup: boolean;
   // visual deltas (eased, applied as transform)
   vDx: number;
   vDy: number;
@@ -226,6 +238,13 @@ export interface DragEngineOpts {
   commitResize: (id: string, patch: { startMin: number; endMin: number }) => void;
   /** all-day chip moved or resized to a new day span */
   commitSpan: (id: string, patch: { dayIndex: number; endDayIndex: number }) => void;
+  /** ⌥-drag: clone `sourceId` at the drop target; the original never moves */
+  commitDuplicate: (
+    sourceId: string,
+    patch: { dayIndex: number; startMin: number },
+  ) => string;
+  /** timed events currently visible (column space) — alignment-guide candidates */
+  getTimedEvents: () => CalEvent[];
 }
 
 export function useDragEngine(opts: DragEngineOpts) {
@@ -522,6 +541,68 @@ export function useDragEngine(opts: DragEngineOpts) {
     }
   }
 
+  // -- alignment guides ----------------------------------------------------
+  // Pooled hairlines owned by the engine, written in the rAF loop — React
+  // never sees them. When a dragged edge lands within ALIGN_PX of another
+  // event's start/end, the snap biases to that minute and a full-width
+  // guide flashes at the aligned y.
+
+  const guideEls = useRef<HTMLElement[]>([]).current;
+
+  function guideEl(i: number): HTMLElement | null {
+    const canvas = optsRef.current.canvasRef.current;
+    if (!canvas) return null;
+    while (guideEls.length <= i) {
+      const el = document.createElement("div");
+      el.className = "cal-align-guide";
+      el.setAttribute("hidden", "");
+      el.setAttribute("aria-hidden", "true");
+      canvas.appendChild(el);
+      guideEls.push(el);
+    }
+    // survive canvas remounts (view switches)
+    if (guideEls[i].parentElement !== canvas) canvas.appendChild(guideEls[i]);
+    return guideEls[i];
+  }
+
+  function showGuides(mins: number[]) {
+    for (let i = 0; i < 2; i++) {
+      const el = guideEl(i);
+      if (!el) continue;
+      if (i < mins.length) {
+        el.style.top = `${minutesToPx(mins[i])}px`;
+        el.removeAttribute("hidden");
+      } else {
+        el.setAttribute("hidden", "");
+      }
+    }
+  }
+
+  /** All other events' edge minutes — the alignment candidates. */
+  function alignCandidates(excludeId: string): number[] {
+    const out: number[] = [];
+    for (const e of optsRef.current.getTimedEvents()) {
+      if (e.id === excludeId) continue;
+      out.push(e.startMin, e.endMin);
+    }
+    return out;
+  }
+
+  /** Nearest candidate within the magnetic window of `min`, else null. */
+  function nearestAligned(min: number, candidates: number[]): number | null {
+    const win = pxToMinutes(ALIGN_PX);
+    let best: number | null = null;
+    let bestD = Infinity;
+    for (const c of candidates) {
+      const dist = Math.abs(c - min);
+      if (dist <= win && dist < bestD) {
+        best = c;
+        bestD = dist;
+      }
+    }
+    return best;
+  }
+
   // -- move flow -----------------------------------------------------------
 
   function moveFrame(d: MoveDrag): DragFrame {
@@ -550,11 +631,27 @@ export function useDragEngine(opts: DragEngineOpts) {
     const pointerY = s.pointer.y - rect.top;
     const pointerX = s.pointer.x - rect.left;
     const rawTop = pointerY - d.grabOffsetY;
-    const step = snapStep();
-    const startMin = Math.max(
+    // ⌥ on a move means duplicate, not fine snap — the grid step stays 15
+    const rawStart = pxToMinutes(rawTop);
+    let startMin = Math.max(
       0,
-      Math.min(DAY_END_HOUR * 60 - duration, snapMinutes(pxToMinutes(rawTop), step)),
+      Math.min(DAY_END_HOUR * 60 - duration, snapMinutes(rawStart, SNAP_MIN)),
     );
+    // magnetic cross-event alignment: either edge landing near another
+    // event's edge wins over the plain grid snap
+    const candidates = alignCandidates(d.event.id);
+    const aStart = nearestAligned(rawStart, candidates);
+    const aEnd = nearestAligned(rawStart + duration, candidates);
+    if (aStart !== null || aEnd !== null) {
+      const dStart = aStart !== null ? Math.abs(aStart - rawStart) : Infinity;
+      const dEnd = aEnd !== null ? Math.abs(aEnd - (rawStart + duration)) : Infinity;
+      const aligned = dStart <= dEnd ? aStart! : aEnd! - duration;
+      startMin = Math.max(0, Math.min(DAY_END_HOUR * 60 - duration, aligned));
+    }
+    const guides: number[] = [];
+    if (candidates.includes(startMin)) guides.push(startMin);
+    if (candidates.includes(startMin + duration)) guides.push(startMin + duration);
+    showGuides(guides);
     const dayIndex = Math.max(0, Math.min(vc() - 1, Math.floor(pointerX / colWidth)));
     d.targetStartMin = startMin;
     d.targetDayIndex = dayIndex;

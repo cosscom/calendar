@@ -1,0 +1,136 @@
+"use client";
+
+/**
+ * use-history — bounded undo/redo over the internal store.
+ *
+ * Every committed change already flows through the store's change listener
+ * with before/after snapshots, so history is snapshot-based: undo replays
+ * `before` via `replaceAll` (which persists + notifies but never re-records),
+ * redo replays `after`.
+ *
+ * Positional undos never teleport — the affected blocks FLIP from where they
+ * are to where the snapshot puts them, on the same settle spring the drag
+ * engine uses.
+ */
+
+import { useCallback, useEffect, useRef } from "react";
+import { flushSync } from "react-dom";
+import {
+  isHistoryCapable,
+  type ChronoChange,
+  type ChronoStore,
+} from "../lib/calendar-store";
+import type { CalEvent } from "../lib/calendar-types";
+import { springLinear } from "./use-drag-engine";
+
+const LIMIT = 100;
+const SPRING = springLinear();
+const SPRING_MS = 200;
+
+interface Entry {
+  before: CalEvent[];
+  after: CalEvent[];
+  /** ids whose geometry the replay may change — the FLIP set */
+  ids: string[];
+}
+
+function idsOf(change: ChronoChange): string[] {
+  switch (change.type) {
+    case "add":
+    case "remove":
+      return [change.event.id];
+    case "update":
+      return [change.id];
+    case "reset":
+      return [];
+  }
+}
+
+export interface HistoryHandle {
+  undo(): void;
+  redo(): void;
+}
+
+export function useHistory(
+  store: ChronoStore,
+  registry: Map<string, HTMLElement>,
+): HistoryHandle {
+  const past = useRef<Entry[]>([]).current;
+  const future = useRef<Entry[]>([]).current;
+
+  useEffect(() => {
+    if (!isHistoryCapable(store)) return;
+    store.setChangeListener((change, before, after) => {
+      past.push({ before, after, ids: idsOf(change) });
+      if (past.length > LIMIT) past.shift();
+      future.length = 0;
+    });
+    return () => store.setChangeListener(null);
+  }, [store, past, future]);
+
+  const replay = useCallback(
+    (entry: Entry, events: CalEvent[]) => {
+      if (!isHistoryCapable(store)) return;
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      // FLIP: capture where the affected blocks are now…
+      const beforeRects = new Map<string, DOMRect>();
+      if (!reduced)
+        for (const id of entry.ids) {
+          const node = registry.get(id);
+          if (node) beforeRects.set(id, node.getBoundingClientRect());
+        }
+      flushSync(() => store.replaceAll(events));
+      if (reduced) return;
+      // …and spring them from there to where the snapshot put them
+      for (const id of entry.ids) {
+        const node = registry.get(id);
+        if (!node) continue;
+        const old = beforeRects.get(id);
+        const now = node.getBoundingClientRect();
+        if (!old) {
+          // the block was re-created by the replay — pop it in
+          node.animate(
+            [
+              { opacity: 0, transform: "scale(0.94)" },
+              { opacity: 1, transform: "none" },
+            ],
+            { duration: 180, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+          );
+          continue;
+        }
+        const dx = old.left - now.left;
+        const dy = old.top - now.top;
+        const sy = now.height > 0 ? old.height / now.height : 1;
+        if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(sy - 1) < 0.01)
+          continue;
+        node.animate(
+          [
+            {
+              transform: `translate(${dx}px, ${dy}px) scaleY(${sy})`,
+              transformOrigin: "top left",
+            },
+            { transform: "none", transformOrigin: "top left" },
+          ],
+          { duration: SPRING_MS, easing: SPRING },
+        );
+      }
+    },
+    [store, registry],
+  );
+
+  const undo = useCallback(() => {
+    const entry = past.pop();
+    if (!entry) return;
+    future.push(entry);
+    replay(entry, entry.before);
+  }, [past, future, replay]);
+
+  const redo = useCallback(() => {
+    const entry = future.pop();
+    if (!entry) return;
+    past.push(entry);
+    replay(entry, entry.after);
+  }, [past, future, replay]);
+
+  return { undo, redo };
+}

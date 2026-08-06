@@ -526,6 +526,7 @@ function CalendarAppInner({
             event={selectedEvent}
             dayNamesLong={view.namesLong}
             dayNamesShort={view.namesShort}
+            days={view.days}
             isNew={selectedEvent.id === newId}
             getAnchor={(id) => registry.get(id) ?? null}
             onClose={() => {

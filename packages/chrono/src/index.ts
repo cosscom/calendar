@@ -42,6 +42,7 @@ export {
   MIN_EVENT_MIN,
 } from "./lib/calendar-types";
 
+export { downloadICS, toICS, type ToICSOptions } from "./lib/ics";
 export { craftBus } from "./lib/craft-bus";
 export type { CraftEvent, DragFrame, DragKind } from "./lib/craft-bus";
 
