@@ -3,6 +3,7 @@
 import type React from "react";
 import { cn } from "../lib/utils";
 import {
+  isBusy,
   formatRange,
   minutesToPx,
   type CalEvent,
@@ -114,6 +115,10 @@ export function EventBlock({ event, dayCount, dayNamesShort, layout, selected, t
       ref={(node) => registerNode(event.id, node)}
       onPointerDown={(e) => onPointerDown(e, event)}
       data-selected={selected || undefined}
+      /* free/busy: "free" means the block should not read as occupied time.
+         The canonical treatment is a hatched/outlined block rather than a
+         filled one — see chrono.css. Absent `busy` means busy. */
+      data-free={isBusy(event) ? undefined : ""}
       role="button"
       // aria-pressed, not aria-selected: role="button" only supports the
       // pressed/toggle state; aria-selected is reserved for option/tab/row/
@@ -138,6 +143,7 @@ export function EventBlock({ event, dayCount, dayNamesShort, layout, selected, t
     >
       <span
         aria-hidden
+        data-slot="event-bar"
         className={cn("absolute inset-y-1 left-1 w-0.75 rounded-full", c.bar)}
       />
       {/* text clips inside this wrapper — the block itself must not clip,

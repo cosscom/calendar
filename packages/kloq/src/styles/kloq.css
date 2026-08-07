@@ -891,6 +891,35 @@ html.dark[data-kloq-theme="one"] {
 }
 
 /* ------------------------------------------------------------------------ */
+/* free/busy — a "free" block does not read as occupied time                */
+/*                                                                          */
+/* Google and Outlook both render free time as an outline rather than a     */
+/* fill, and that convention is worth inheriting: at a glance the week       */
+/* should show how much of it is actually spoken for. The hatch is drawn     */
+/* with a repeating-linear-gradient over the existing tint so it inherits    */
+/* the event's colour instead of introducing one.                           */
+/* ------------------------------------------------------------------------ */
+[data-cal-event][data-free] {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 5px,
+    --alpha(var(--color-black) / 6%) 5px 10px
+  );
+}
+.dark [data-cal-event][data-free] {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 5px,
+    --alpha(var(--color-white) / 7%) 5px 10px
+  );
+}
+/* the colour bar is the one solid cue that survives — it still identifies
+   the event, it just no longer implies a claim on the time */
+[data-cal-event][data-free] [data-slot="event-bar"] {
+  opacity: 0.6;
+}
+
+/* ------------------------------------------------------------------------ */
 /* all-day lane draft chip — engine-driven, styled like the grid draft      */
 /* ------------------------------------------------------------------------ */
 [data-cal-lane-draft] {
