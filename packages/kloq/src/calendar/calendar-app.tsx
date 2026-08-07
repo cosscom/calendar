@@ -1213,6 +1213,7 @@ function CalendarAppInner({
         <KloqCommandMenu
           open={commandOpen}
           onOpenChange={setCommandOpen}
+          selectedEvent={selectedEvent?.source ?? null}
           days={view.days}
           namesLong={view.namesLong}
           viewSetting={viewSetting}

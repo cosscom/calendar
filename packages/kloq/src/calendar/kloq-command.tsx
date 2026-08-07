@@ -86,6 +86,8 @@ import {
 } from "../ui/command";
 import { Kbd } from "../ui/kbd";
 import { QuickAddInput } from "./quick-add-input";
+import { MoveToInput } from "./move-to-input";
+import { masterIdOf } from "../lib/recurrence";
 import { useKloqStore } from "./store-context";
 
 /** Default length of an event created from ⌘K, matching quick-create. */
@@ -113,7 +115,7 @@ interface Action {
   run: () => void;
 }
 
-type MenuMode = "commands" | "quick-add" | "date" | "theme";
+type MenuMode = "commands" | "quick-add" | "move-to" | "date" | "theme";
 
 export interface KloqCommandMenuProps {
   open: boolean;
@@ -147,6 +149,11 @@ export interface KloqCommandMenuProps {
    * same constant quick-create uses so the two can never drift.
    */
   defaultDurationMin?: number;
+  /**
+   * The currently selected event. Enables "Move to…" — without it that row
+   * simply doesn't appear, since there is nothing to move.
+   */
+  selectedEvent?: CalEvent | null;
 }
 
 export function KloqCommandMenu({
@@ -165,6 +172,7 @@ export function KloqCommandMenu({
   events,
   onSelectEvent,
   defaultDurationMin = DEFAULT_QUICK_ADD_MIN,
+  selectedEvent,
 }: KloqCommandMenuProps) {
   const { toggle: toggleDesignMode } = useDesignMode();
   const store = useKloqStore();
@@ -172,6 +180,7 @@ export function KloqCommandMenu({
   const [mode, setMode] = useState<MenuMode>("commands");
   const [query, setQuery] = useState("");
   const [quickValue, setQuickValue] = useState("");
+  const [moveValue, setMoveValue] = useState("");
 
   // Re-read on every open rather than at mount: the scheme, the theme and the
   // clock can all change from elsewhere while the menu is closed. Defaulting
@@ -321,6 +330,24 @@ export function KloqCommandMenu({
         nested: true,
         run: () => openQuickAdd(""),
       },
+      ...(selectedEvent
+        ? [
+            {
+              id: "move-to",
+              search: "move to reschedule shift event",
+              label: `Move “${selectedEvent.title || "Untitled"}” to…`,
+              meta: "“next tuesday”, “3pm”, “+2h”",
+              icon: <CalendarClock />,
+              group: "Calendar" as const,
+              order: 2,
+              nested: true,
+              run: () => {
+                setMoveValue("");
+                setMode("move-to");
+              },
+            },
+          ]
+        : []),
       {
         id: "reset",
         search: "reset sample events restore",
@@ -521,6 +548,7 @@ export function KloqCommandMenu({
     toggleDesignMode,
     onShortcuts,
     registered,
+    selectedEvent,
   ]);
 
   /* Go to date… — the same parser the quick-add field uses, which is why
@@ -674,7 +702,29 @@ export function KloqCommandMenu({
   return (
     <CommandDialog open={open} onOpenChange={onOpenChange}>
       <CommandDialogPopup aria-label="Command menu">
-        {mode === "quick-add" ? (
+        {mode === "move-to" && selectedEvent ? (
+          <>
+            <SurfaceHeader
+              title={`Move "${selectedEvent.title || "Untitled"}"`}
+              onBack={back}
+            />
+            <MoveToInput
+              value={moveValue}
+              onValueChange={setMoveValue}
+              event={selectedEvent}
+              now={now}
+              onCommit={(target) => {
+                store.update(masterIdOf(selectedEvent.id), {
+                  start: formatInstant(target.start),
+                  end: formatInstant(target.end),
+                } as never);
+                setMoveValue("");
+                onOpenChange(false);
+              }}
+              onBack={back}
+            />
+          </>
+        ) : mode === "quick-add" ? (
           <>
             <SurfaceHeader title="Quick add" onBack={back} />
             <QuickAddInput
