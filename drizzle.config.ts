@@ -8,7 +8,12 @@ if (existsSync(".env.local")) {
   process.loadEnvFile(".env.local");
 }
 
-const url = process.env.DATABASE_URL;
+// Prefer the DIRECT connection when a pooled/unpooled pair exists (Neon via
+// Vercel): migrations must not run through pgbouncer.
+const url =
+  process.env.DATABASE_URL_UNPOOLED ??
+  process.env.POSTGRES_URL_NON_POOLING ??
+  process.env.DATABASE_URL;
 
 if (!url) {
   throw new Error(
