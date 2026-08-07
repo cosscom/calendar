@@ -24,6 +24,7 @@ import {
 } from "../lib/calendar-types";
 import type { KloqSettings } from "../lib/calendar-config";
 import { announceRefused, type RefusedGesture } from "../lib/announce";
+import { withoutSegment } from "../lib/recurrence";
 import {
   allDaySlot,
   allows,
@@ -203,6 +204,15 @@ interface MoveDrag {
   downY: number;
   event: PlacedEvent;
   node: HTMLElement;
+  /**
+   * The OTHER blocks of the same event — the far side of a midnight split
+   * (`PlacedEvent.segment`). A move is a uniform wall-clock shift, so exactly
+   * the same `translate()` is correct for every one of them: the weld holds
+   * across the seam and the two halves travel as one object. Empty for the
+   * overwhelmingly common single-segment event, and the loops below cost
+   * nothing when it is.
+   */
+  siblings: HTMLElement[];
   ghost: HTMLElement;
   timeEl: HTMLElement | null;
   originTop: number;
@@ -322,14 +332,73 @@ function landCommit(
   settled();
 }
 
+/**
+ * The other DOM blocks belonging to the same event as `node`.
+ *
+ * A cross-midnight event is placed once per day it touches, so it is several
+ * boxes in several columns (`lib/projection.ts`). They share an id up to the
+ * `@segment` suffix, which is what `withoutSegment` strips — so this is a
+ * DOM-level sibling lookup with no registry and no React involved, which is
+ * what a pointerdown handler running before the first frame needs.
+ *
+ * Returns `[]` for the single-segment case without touching the DOM at all.
+ */
+function segmentSiblings(
+  event: PlacedEvent,
+  node: HTMLElement,
+): HTMLElement[] {
+  if (event.segment.n <= 1) return [];
+  const base = withoutSegment(event.id);
+  // the canvas is the nearest common ancestor of every timed block
+  const root = node.closest("[data-craft='intent-threshold']") ?? node.ownerDocument;
+  const out: HTMLElement[] = [];
+  root.querySelectorAll<HTMLElement>("[data-cal-event]").forEach((el) => {
+    const id = el.dataset.calEvent;
+    if (el !== node && id && withoutSegment(id) === base) out.push(el);
+  });
+  return out;
+}
+
+/** Write one transform to a node and every segment sibling of it. */
+function setTransformAll(
+  node: HTMLElement,
+  siblings: readonly HTMLElement[],
+  value: string,
+): void {
+  node.style.transform = value;
+  for (const sib of siblings) sib.style.transform = value;
+}
+
+/**
+ * Animate a node and its segment siblings identically, returning the node's
+ * own animation — the one whose `onfinish` drives the commit. The siblings
+ * ride along; nothing waits on them.
+ */
+function animateAll(
+  node: HTMLElement,
+  siblings: readonly HTMLElement[],
+  keyframes: Keyframe[],
+  options: KeyframeAnimationOptions,
+): Animation {
+  for (const sib of siblings) sib.animate(keyframes, options);
+  return node.animate(keyframes, options);
+}
+
 /** Spring a node from its dropped offset back to rest, then finish. */
-function springHomeFrom(node: HTMLElement, from: string, done: () => void): void {
-  const anim = node.animate(
+function springHomeFrom(
+  node: HTMLElement,
+  from: string,
+  done: () => void,
+  siblings: readonly HTMLElement[] = [],
+): void {
+  const anim = animateAll(
+    node,
+    siblings,
     [{ transform: from }, { transform: "none" }],
     { duration: SPRING_MS, easing: SPRING },
   );
   anim.onfinish = () => {
-    node.style.transform = "";
+    setTransformAll(node, siblings, "");
     done();
   };
 }
@@ -1259,7 +1328,9 @@ export function useDragEngine(opts: DragEngineOpts) {
       if (Math.abs(t.dx - d.vDx) < 0.5) d.vDx = t.dx;
       if (Math.abs(t.dy - d.vDy) < 0.5) d.vDy = t.dy;
     }
-    d.node.style.transform = `translate(${d.vDx}px, ${d.vDy}px)`;
+    const t3 = `translate(${d.vDx}px, ${d.vDy}px)`;
+    d.node.style.transform = t3;
+    for (const sib of d.siblings) sib.style.transform = t3;
     if (d.timeEl) {
       const duration = d.event.endMin - d.event.startMin;
       d.timeEl.textContent = g().formatRange(d.targetStartMin, d.targetStartMin + duration);
@@ -1774,6 +1845,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       downY: e.clientY,
       event,
       node,
+      siblings: segmentSiblings(event, node),
       ghost: null as unknown as HTMLElement,
       timeEl: node.querySelector<HTMLElement>("[data-slot=event-time]"),
       originTop,
@@ -1886,6 +1958,11 @@ export function useDragEngine(opts: DragEngineOpts) {
       node.parentElement?.insertBefore(ghost, node);
       d.ghost = ghost;
       node.setAttribute("data-dragging", "");
+      /* The far side of a midnight split travels with the grabbed block, so
+         it takes the drag treatment too — otherwise one half lifts off the
+         grid and the other stays flat, which reads as two events. Its own
+         origin ghost is deliberately NOT cloned: one ghost per gesture. */
+      for (const sib of d.siblings) sib.setAttribute("data-dragging", "");
       document.body.setAttribute("data-cal-grabbing", "");
       // ⌥ already down at the threshold — start as a duplicate
       if (s.altHeld) setDup(d, true);
@@ -1904,9 +1981,11 @@ export function useDragEngine(opts: DragEngineOpts) {
     if (d.ghost) d.ghost.style.opacity = dup ? "1" : "0.4";
     if (dup) {
       d.node.setAttribute("data-duplicating", "");
+      for (const sib of d.siblings) sib.setAttribute("data-duplicating", "");
       document.body.setAttribute("data-cal-duplicating", "");
     } else {
       d.node.removeAttribute("data-duplicating");
+      for (const sib of d.siblings) sib.removeAttribute("data-duplicating");
       document.body.removeAttribute("data-cal-duplicating");
     }
   }
@@ -2255,12 +2334,17 @@ export function useDragEngine(opts: DragEngineOpts) {
       cancelled = true;
     }
     const node = d.node;
+    const sibs = d.siblings;
     const frame = moveFrame(d);
     cleanup(d);
 
     const done = () => {
       node.removeAttribute("data-dragging");
       node.removeAttribute("data-duplicating");
+      for (const sib of sibs) {
+        sib.removeAttribute("data-dragging");
+        sib.removeAttribute("data-duplicating");
+      }
       d.ghost?.remove();
     };
 
@@ -2278,7 +2362,7 @@ export function useDragEngine(opts: DragEngineOpts) {
             startMin: d.targetStartMin,
           }),
         );
-        node.style.transform = "";
+        setTransformAll(node, sibs, "");
         if (d.timeEl)
           d.timeEl.textContent = g().formatRange(d.event.startMin, d.event.endMin);
         done();
@@ -2288,7 +2372,9 @@ export function useDragEngine(opts: DragEngineOpts) {
         commit();
         return;
       }
-      const anim = node.animate(
+      const anim = animateAll(
+        node,
+        sibs,
         [
           { transform: `translate(${d.vDx}px, ${d.vDy}px)` },
           { transform: `translate(${finalDx}px, ${finalDy}px)` },
@@ -2309,17 +2395,19 @@ export function useDragEngine(opts: DragEngineOpts) {
       };
       endPublish(frame, true);
       if (s.reduced) {
-        node.style.transform = "";
+        setTransformAll(node, sibs, "");
         restoreLabel();
         done();
         return;
       }
-      const anim = node.animate(
+      const anim = animateAll(
+        node,
+        sibs,
         [{ transform: from }, { transform: "translate(0px, 0px)" }],
         { duration: SPRING_MS, easing: SPRING },
       );
       anim.onfinish = () => {
-        node.style.transform = "";
+        setTransformAll(node, sibs, "");
         restoreLabel();
         done();
       };
@@ -2341,10 +2429,11 @@ export function useDragEngine(opts: DragEngineOpts) {
       landCommit(
         result,
         () => {
-          node.style.transform = "";
+          setTransformAll(node, sibs, "");
           done();
         },
-        () => springHomeFrom(node, `translate(${d.vDx}px, ${d.vDy}px)`, done),
+        () =>
+          springHomeFrom(node, `translate(${d.vDx}px, ${d.vDy}px)`, done, sibs),
       );
     };
     endPublish(frame, false);
@@ -2352,7 +2441,9 @@ export function useDragEngine(opts: DragEngineOpts) {
       commit();
       return;
     }
-    const anim = node.animate(
+    const anim = animateAll(
+      node,
+      sibs,
       [
         { transform: `translate(${d.vDx}px, ${d.vDy}px)` },
         { transform: `translate(${finalDx}px, ${finalDy}px)` },

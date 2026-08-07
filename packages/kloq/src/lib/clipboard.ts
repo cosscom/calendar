@@ -35,6 +35,7 @@ import {
   type CalEvent,
   type Instant,
   type PlacedEvent,
+  asPlacementId,
 } from "./calendar-types";
 import { newEventId } from "./calendar-store";
 import { toICS, type ToICSOptions } from "./ics";
@@ -62,7 +63,7 @@ export const ICS_WEB_MIME = "web text/calendar";
  */
 function asPlaced(e: CalEvent): PlacedEvent {
   return {
-    id: e.id,
+    id: asPlacementId(e.id),
     title: e.title,
     description: e.description,
     color: e.color,

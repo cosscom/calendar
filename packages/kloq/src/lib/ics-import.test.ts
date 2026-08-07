@@ -6,6 +6,7 @@ import {
   type CalEvent,
   type Instant,
   type PlacedEvent,
+  asPlacementId,
 } from "./calendar-types";
 import { toICS } from "./ics";
 import {
@@ -573,6 +574,7 @@ const WEEK = resolveView("week", 1, new Date(2026, 1, 11));
 
 const placed = (source: CalEvent): PlacedEvent => ({
   ...source,
+  id: asPlacementId(source.id),
   allDay: source.allDay === true,
   dayIndex: 0,
   endDayIndex: 0,

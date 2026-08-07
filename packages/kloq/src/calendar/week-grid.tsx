@@ -15,6 +15,8 @@ import {
 } from "./use-selection";
 // overlap clustering + column assignment lives in a pure module (lib/overlap)
 import { bucketByDay, layoutDay } from "../lib/overlap";
+import { withoutSegment } from "../lib/recurrence";
+import { eventKeyOf } from "../lib/selection";
 import { ContextMenu, ContextMenuTrigger } from "../ui/context-menu";
 import {
   EventContextMenu,
@@ -225,13 +227,18 @@ export function WeekGrid({
      select-all over a dense week was a quadratic render. One Map, built once,
      answers both in O(1). Falls back to `selectedId` when no selection
      controller is mounted, exactly as before. */
+/* Keyed by EVENT KEY, not by placement id: a cross-midnight event is two
+     blocks and only one of them — the lead segment — is ever in the selection
+     (see `selectionOrder`). Selecting the 11pm half must light up the 1am half
+     too, or midnight looks like a selection boundary. */
   const selectedIndex = new Map<string, number>();
   if (selection) {
     for (let i = 0; i < selection.ids.length; i++)
-      selectedIndex.set(selection.ids[i], i + 1);
+      selectedIndex.set(withoutSegment(selection.ids[i]), i + 1);
   }
-  const isSelected = (id: string) =>
-    selection ? selectedIndex.has(id) : id === selectedId;
+  const isSelected = (e: PlacedEvent) =>
+    selection ? selectedIndex.has(eventKeyOf(e)) : eventKeyOf(e) === selectedId;
+  const selectionIndexOf = (e: PlacedEvent) => selectedIndex.get(eventKeyOf(e)) ?? 0;
 
   return (
     <div className="flex min-w-0 flex-1">
@@ -316,11 +323,11 @@ export function WeekGrid({
                     dayCount={dayCount}
                     dayNamesShort={dayNamesShort}
                     layout={layouts.get(event.id) ?? { col: 0, cols: 1 }}
-                    selected={isSelected(event.id)}
+                    selected={isSelected(event)}
                     selection={
                       selection && selection.count > 1
                         ? {
-                            index: selectedIndex.get(event.id) ?? 0,
+                            index: selectionIndexOf(event),
                             count: selection.count,
                           }
                         : undefined
@@ -364,7 +371,7 @@ export function WeekGrid({
       {menu.target?.kind === "event" ? (
         <EventContextMenu
           event={menu.target.event}
-          selected={isSelected(menu.target.event.id)}
+          selected={isSelected(menu.target.event)}
           host={canvasRef}
           days={columns}
           onSelect={onSelect}

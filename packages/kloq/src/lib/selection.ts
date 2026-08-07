@@ -21,7 +21,20 @@
  * business projecting events to answer it.
  */
 
-import type { PlacedEvent } from "./calendar-types";
+import type { PlacedEvent, PlacementId } from "./calendar-types";
+import { withoutSegment } from "./recurrence";
+
+/**
+ * The logical identity of the EVENT behind a placement: its id with any
+ * `@segment` suffix removed.
+ *
+ * Guarded on `segment.n` rather than trusting the string, so a host whose ids
+ * happen to end in `@2` can never have one placement mistaken for a segment of
+ * another. The string-only form (`withoutSegment`) is for callers holding an
+ * id and nothing else.
+ */
+export const eventKeyOf = (e: PlacedEvent): string =>
+  e.segment.n > 1 ? withoutSegment(e.id) : e.id;
 
 /**
  * An ordered, deduped set of event ids plus its two cursors.
@@ -217,18 +230,35 @@ export function retainSelection(
  *
  * All-day events sort BEFORE timed ones in the same column, which is where
  * they're drawn.
+ *
+ * **One entry per event, not one per placement.** A cross-midnight event is
+ * placed once per day it touches (`lib/projection.ts`), and every one of those
+ * placements is a real, focusable box — but they are one event, so the order
+ * keeps only the first of them: the LEAD segment. That is what makes a split
+ * event one tab stop, one `⌘A` member, and one step of a ⇧-arrow extension
+ * rather than N of each.
+ *
+ * "First" is first in *reading* order, not `segment.i === 0` — an event that
+ * began the night before the view has no segment 0 on screen, and hard-coding
+ * the ordinal would make it unreachable from the keyboard entirely.
  */
-export function selectionOrder(events: readonly PlacedEvent[]): string[] {
-  return [...events]
-    .sort(
-      (a, b) =>
-        a.dayIndex - b.dayIndex ||
-        Number(b.allDay) - Number(a.allDay) ||
-        a.startMin - b.startMin ||
-        a.endMin - b.endMin ||
-        (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
-    )
-    .map((e) => e.id);
+export function selectionOrder(events: readonly PlacedEvent[]): PlacementId[] {
+  const seen = new Set<string>();
+  const out: PlacementId[] = [];
+  for (const e of [...events].sort(
+    (a, b) =>
+      a.dayIndex - b.dayIndex ||
+      Number(b.allDay) - Number(a.allDay) ||
+      a.startMin - b.startMin ||
+      a.endMin - b.endMin ||
+      (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+  )) {
+    const key = eventKeyOf(e);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(e.id);
+  }
+  return out;
 }
 
 /* ── marquee hit testing ───────────────────────────────────────────── */
@@ -272,6 +302,11 @@ const norm = (r: MarqueeRect): MarqueeRect => ({
  * marquee dragged down an empty part of a column should still catch the
  * half-width events in it. Widening to the cell is the forgiving reading, and
  * it's the one that matches what the user pointed at.
+ *
+ * One id per EVENT, not per placement: a marquee across midnight touches both
+ * halves of a split event and must still report one selection of one thing.
+ * The id kept is the first hit in the input order, which is the projection's
+ * order — the same lead segment `selectionOrder` picks.
  */
 export function eventsInMarquee(
   rect: MarqueeRect,
@@ -282,6 +317,7 @@ export function eventsInMarquee(
   if (r.x2 - r.x1 <= 0 && r.y2 - r.y1 <= 0) return [];
   const colWidth = geom.dayCount > 0 ? geom.width / geom.dayCount : 0;
   const hit: string[] = [];
+  const seen = new Set<string>();
   for (const e of events) {
     if (e.allDay) continue; // the lane is a different surface with its own rect
     const left = e.dayIndex * colWidth;
@@ -290,6 +326,9 @@ export function eventsInMarquee(
     const top = geom.minutesToPx(e.startMin);
     const bottom = geom.minutesToPx(e.endMin);
     if (bottom <= r.y1 || top >= r.y2) continue;
+    const key = eventKeyOf(e);
+    if (seen.has(key)) continue;
+    seen.add(key);
     hit.push(e.id);
   }
   return hit;

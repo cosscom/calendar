@@ -186,13 +186,13 @@ export function AgendaView({
                           // every FLIP and scroll-into-view that reads it) would
                           // point at whichever row happened to render last.
                           registerNode={
-                            entry.continuesBefore ? undefined : registerNode
+                            entry.repeat ? undefined : registerNode
                           }
                           // Only the FIRST day of a multi-day event can be the
                           // roving target: the continuation rows are the same id
                           // and would put two tab stops on one event.
                           tabIndex={
-                            rovingId === undefined || entry.continuesBefore
+                            rovingId === undefined || entry.repeat
                               ? undefined
                               : rovingId === entry.event.id
                                 ? 0

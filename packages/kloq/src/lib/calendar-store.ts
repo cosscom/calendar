@@ -23,6 +23,7 @@ import {
   resolveView,
   type CalEvent,
   type CalEventPatch,
+  type StoreId,
 } from "./calendar-types";
 import { PAYLOAD_VERSION, readPayload, type PayloadV2 } from "./migrate";
 
@@ -111,6 +112,14 @@ export function buildSeedEvents(now: Date = new Date()): CalEvent[] {
       start: at(4, 12 * 60), end: at(4, 13 * 60), color: "violet",
       location: "Padella, Borough Market",
       busy: false,
+    },
+    {
+      // Crosses midnight: drawn as two welded segments, Fri 23:00 → Sat 01:30.
+      // Nothing else in the seeds does, so without it the split path is
+      // invisible on first load.
+      id: "seed-release", title: "Release window",
+      start: at(4, 23 * 60), end: at(5, 1 * 60 + 30), color: "amber",
+      description: "Deploy freeze lifts at 01:30.",
     },
     {
       // Thu + Fri: an inclusive two-day span is an EXCLUSIVE end on Saturday
@@ -266,8 +275,8 @@ export type KloqChange =
  */
 export type KloqBatchOp =
   | { type: "add"; event: CalEvent }
-  | { type: "update"; id: string; patch: CalEventPatch }
-  | { type: "remove"; id: string };
+  | { type: "update"; id: StoreId; patch: CalEventPatch }
+  | { type: "remove"; id: StoreId };
 
 /**
  * Optimistic seam — commits apply instantly; if this rejects, the store
@@ -290,8 +299,8 @@ export interface KloqStore {
   hydrate(): void;
   reset(): void;
   add(event: CalEvent): void;
-  update(id: string, patch: CalEventPatch): void;
-  remove(id: string): void;
+  update(id: StoreId, patch: CalEventPatch): void;
+  remove(id: StoreId): void;
   /**
    * Apply several mutations as ONE committed change.
    *
@@ -308,7 +317,7 @@ export interface KloqStore {
    * nothing.
    */
   batch(ops: readonly KloqBatchOp[]): void;
-  get(id: string): CalEvent | undefined;
+  get(id: StoreId): CalEvent | undefined;
 }
 
 /**

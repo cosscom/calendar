@@ -1,13 +1,32 @@
 import { describe, expect, it } from "vitest";
 import {
+  continuesAfter,
+  continuesBefore,
   dateOnlyAfter,
   dateOnlyAt,
   instantAt,
+  instantPlus,
   resolveView,
+  wallMinutesBetween,
   type CalEvent,
 } from "./calendar-types";
 import { projectEvents } from "./projection";
-import { isOccurrenceKey, masterIdOf, occurrenceKey } from "./recurrence";
+import {
+  isOccurrenceKey,
+  masterIdOf,
+  occurrenceKey,
+  segmentIndexOf,
+} from "./recurrence";
+
+/** Transition days across the world's zones; at least one bites wherever CI runs. */
+const DST_DAYS: [number, number, number][] = [
+  [2026, 3, 8], // US spring forward
+  [2026, 3, 29], // EU spring forward
+  [2026, 4, 5], // AU / Chile
+  [2026, 10, 4], // AU spring forward
+  [2026, 10, 25], // EU fall back
+  [2026, 11, 1], // US fall back
+];
 
 /** Mon 9 Feb 2026 → Sun 15 Feb 2026. Local-time dates, so any TZ passes. */
 const WEEK = resolveView("week", 1, new Date(2026, 1, 11));
@@ -87,31 +106,63 @@ describe("projectEvents — timed", () => {
     expect(projectEvents([junk], WEEK).all).toHaveLength(0);
   });
 
-  it("clamps a cross-midnight event to its start day", () => {
+  it("splits a cross-midnight event into one placement per day", () => {
     const e = {
       id: "night", title: "Night", color: "blue",
       start: instantAt(WEEK, 2, 23 * 60),
       end: instantAt(WEEK, 2, 1440 + 90), // 01:30 the next day
     } as CalEvent;
     const p = projectEvents([e], WEEK);
+    expect(p.timed).toHaveLength(2);
     expect(p.timed[0]).toMatchObject({
+      id: "night@0",
       dayIndex: 2,
-      endDayIndex: 2, // NOT split into a second placement — see `segment`
+      endDayIndex: 2,
       startMin: 23 * 60,
       endMin: 1440,
+      segment: { i: 0, n: 2 },
     });
-    // …and the real end is still there for anyone who wants it
-    expect(p.timed[0].source.end).toBe(e.end);
+    expect(p.timed[1]).toMatchObject({
+      id: "night@1",
+      dayIndex: 3,
+      endDayIndex: 3,
+      startMin: 0,
+      endMin: 90,
+      segment: { i: 1, n: 2 },
+    });
+    // every segment still points at the ONE store event
+    expect(p.timed.map((s) => s.source)).toEqual([e, e]);
+    expect(p.timed.map((s) => masterIdOf(s.id))).toEqual(["night", "night"]);
   });
 
-  it("clamps a multi-day timed event too, rather than spanning columns", () => {
+  it("splits a multi-day timed event across every column it touches", () => {
     const e = {
       id: "long", title: "Long", color: "blue",
       start: instantAt(WEEK, 0, 10 * 60),
       end: instantAt(WEEK, 3, 10 * 60),
     } as CalEvent;
     const p = projectEvents([e], WEEK);
-    expect(p.timed[0]).toMatchObject({ dayIndex: 0, endDayIndex: 0, endMin: 1440 });
+    expect(p.timed.map((s) => [s.dayIndex, s.startMin, s.endMin])).toEqual([
+      [0, 600, 1440],
+      [1, 0, 1440],
+      [2, 0, 1440],
+      [3, 0, 600],
+    ]);
+    expect(p.timed.every((s) => s.segment.n === 4)).toBe(true);
+    expect(p.timed.map((s) => s.segment.i)).toEqual([0, 1, 2, 3]);
+  });
+
+  it("does not split an event ending exactly at midnight", () => {
+    const e = {
+      id: "eve", title: "Eve", color: "blue",
+      start: instantAt(WEEK, 2, 22 * 60),
+      end: instantAt(WEEK, 2, 1440),
+    } as CalEvent;
+    const p = projectEvents([e], WEEK);
+    expect(p.timed).toHaveLength(1);
+    // an unsplit placement keeps its id BYTE FOR BYTE — no `@0` suffix
+    expect(p.timed[0].id).toBe("eve");
+    expect(p.timed[0].segment).toEqual({ i: 0, n: 1 });
   });
 
   it("never produces an end before its start", () => {
@@ -489,5 +540,197 @@ describe("projectEvents — recurrence", () => {
       dayEndMin: 20 * 60,
     });
     expect(p.timed).toHaveLength(0); // 9:00 is before the window, every day
+  });
+});
+
+/* ────────────────────────────────────────────────────────────────────
+   Cross-midnight splitting (PLAN.md "What's actually left", item 5).
+
+   The rules under test, in one place:
+
+    - one placement per calendar day the event's WALL-CLOCK span touches
+    - each clipped to its own day, `segment: { i, n }` filled in
+    - `n` counts the EVENT's days, not the visible ones, so ids don't
+      change as the view scrolls and `continuesBefore/After` mean what
+      they say
+    - the segment suffix composes with the occurrence suffix, and
+      `masterIdOf` still gets back to the store id through both
+   ──────────────────────────────────────────────────────────────────── */
+
+describe("projectEvents — cross-midnight splitting", () => {
+  /** An event from `col` at `startMin` running `minutes` past that. */
+  const night = (col: number, startMin: number, minutes: number, id = "n"): CalEvent =>
+    ({
+      id,
+      title: "Night",
+      color: "blue",
+      start: instantAt(WEEK, col, startMin),
+      end: instantPlus(instantAt(WEEK, col, startMin), minutes),
+    }) as CalEvent;
+
+  it("squares the seam off: the first segment continues, the last doesn't", () => {
+    const p = projectEvents([night(2, 23 * 60, 150)], WEEK);
+    expect(p.timed.map((s) => [continuesBefore(s), continuesAfter(s)])).toEqual([
+      [false, true],
+      [true, false],
+    ]);
+  });
+
+  it("marks every middle segment as continuing on BOTH edges", () => {
+    const p = projectEvents([night(0, 10 * 60, 3 * 1440)], WEEK);
+    expect(p.timed).toHaveLength(4);
+    expect(p.timed.map((s) => [continuesBefore(s), continuesAfter(s)])).toEqual([
+      [false, true],
+      [true, true],
+      [true, true],
+      [true, false],
+    ]);
+  });
+
+  it("draws the tail of an event that STARTED before the view", () => {
+    // Sunday 23:00 → Monday 01:00, viewed in the Monday-first week. Segment 0
+    // is off the left edge; segment 1 is column 0 and must still be drawn.
+    const e = {
+      id: "before",
+      title: "Before",
+      color: "blue",
+      start: instantAt(SUN_WEEK, 0, 23 * 60),
+      end: instantAt(SUN_WEEK, 1, 60),
+    } as CalEvent;
+    const p = projectEvents([e], WEEK);
+    expect(p.timed).toHaveLength(1);
+    expect(p.timed[0]).toMatchObject({
+      id: "before@1",
+      dayIndex: 0,
+      startMin: 0,
+      endMin: 60,
+      segment: { i: 1, n: 2 },
+    });
+    // …and it knows it is a continuation, so its top edge is squared off
+    expect(continuesBefore(p.timed[0])).toBe(true);
+  });
+
+  it("draws the head of an event that runs off the RIGHT edge", () => {
+    const p = projectEvents([night(6, 23 * 60, 120)], WEEK);
+    expect(p.timed).toHaveLength(1);
+    expect(p.timed[0]).toMatchObject({
+      id: "n@0",
+      dayIndex: 6,
+      startMin: 23 * 60,
+      endMin: 1440,
+      // `n` is the EVENT's day count, not the visible one — which is what
+      // keeps this id the same string when the view scrolls a day right
+      segment: { i: 0, n: 2 },
+    });
+    expect(continuesAfter(p.timed[0])).toBe(true);
+  });
+
+  it("keeps segment ids stable as the view scrolls across the event", () => {
+    const e = night(6, 23 * 60, 120);
+    const next = resolveView("week", 1, new Date(2026, 1, 18));
+    const here = projectEvents([e], WEEK).timed;
+    const there = projectEvents([e], next).timed;
+    expect(here.map((s) => s.id)).toEqual(["n@0"]);
+    expect(there.map((s) => s.id)).toEqual(["n@1"]);
+    // the same event, the same two segments, seen from either side
+    expect(here[0].segment).toEqual({ i: 0, n: 2 });
+    expect(there[0].segment).toEqual({ i: 1, n: 2 });
+  });
+
+  it("drops an event that is entirely off the left edge", () => {
+    const before = resolveView("week", 1, new Date(2026, 1, 4));
+    expect(projectEvents([night(0, 23 * 60, 120)], before).all).toHaveLength(0);
+  });
+
+  it("gives every segment a distinct id that resolves back to the store id", () => {
+    const p = projectEvents([night(0, 10 * 60, 3 * 1440)], WEEK);
+    const ids = p.timed.map((s) => s.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) expect(masterIdOf(id)).toBe("n");
+    // …and each one is still recognisable as a segment
+    expect(p.timed.map((s) => segmentIndexOf(s.id))).toEqual([0, 1, 2, 3]);
+  });
+
+  it("leaves all-day events alone — the lane already spans columns", () => {
+    const p = projectEvents([span(1, 3)], WEEK);
+    expect(p.allDay).toHaveLength(1);
+    expect(p.allDay[0]).toMatchObject({
+      dayIndex: 1,
+      endDayIndex: 3,
+      segment: { i: 0, n: 1 },
+    });
+    expect(p.allDay[0].id).toBe("a-1-3");
+  });
+
+  it("clips each segment to a configured day window independently", () => {
+    // 22:00 → 09:00, with the grid showing 07:00–20:00 only
+    const p = projectEvents([night(2, 22 * 60, 11 * 60)], WEEK, {
+      dayStartMin: 7 * 60,
+      dayEndMin: 20 * 60,
+    });
+    // the evening half starts after the window closes and is dropped; the
+    // morning half is clipped at its leading edge
+    expect(p.timed.map((s) => [s.dayIndex, s.startMin, s.endMin])).toEqual([
+      [3, 7 * 60, 9 * 60],
+    ]);
+    expect(p.timed[0].segment).toEqual({ i: 1, n: 2 });
+  });
+
+  it("splits a RECURRING instance too — a compound id on both axes", () => {
+    const master = {
+      id: "m1",
+      title: "Night shift",
+      color: "blue",
+      rrule: "FREQ=DAILY;COUNT=2",
+      start: instantAt(WEEK, 0, 23 * 60),
+      end: instantAt(WEEK, 1, 60),
+    } as CalEvent;
+    const p = projectEvents([master], WEEK);
+    // two occurrences × two segments each
+    expect(p.timed).toHaveLength(4);
+    expect(p.timed.map((s) => [s.dayIndex, s.startMin, s.endMin])).toEqual([
+      [0, 1380, 1440],
+      [1, 0, 60],
+      [1, 1380, 1440],
+      [2, 0, 60],
+    ]);
+    const ids = p.timed.map((s) => s.id);
+    expect(new Set(ids).size).toBe(4);
+    // the two suffixes compose, occurrence first then segment…
+    expect(ids[0]).toBe(`${occurrenceKey("m1", master.start)}@0`);
+    expect(ids[1]).toBe(`${occurrenceKey("m1", master.start)}@1`);
+    // …and both come off cleanly, in either order of question
+    for (const id of ids) {
+      expect(masterIdOf(id)).toBe("m1");
+      expect(isOccurrenceKey(id)).toBe(true);
+    }
+    expect(p.timed.map((s) => s.occurrence?.index)).toEqual([0, 0, 1, 1]);
+    // every segment points at the ONE master, which is what the store knows
+    for (const s of p.timed) expect(s.source).toBe(master);
+  });
+
+  it("survives a 23- and a 25-hour night with the wall clock intact", () => {
+    for (const [y, m, d] of DST_DAYS) {
+      // a two-day view whose FIRST day is the transition day
+      const v = resolveView(2, 1, new Date(y, m - 1, d));
+      const start = instantAt(v, 0, 22 * 60);
+      const end = instantAt(v, 1, 90);
+      const e = { id: "dst", title: "DST", color: "blue", start, end } as CalEvent;
+      const p = projectEvents([e], v);
+      const where = `${y}-${m}-${d}`;
+      // still exactly two calendar days, whatever the night's real length
+      expect([p.timed.length, where]).toEqual([2, where]);
+      expect([p.timed.map((s) => s.dayIndex), where]).toEqual([[0, 1], where]);
+      // the seam is midnight on BOTH sides — a 23-hour day does not end at
+      // 23:00, it is still 1440 wall-clock minutes wide on the grid
+      expect([p.timed[0].endMin, where]).toEqual([1440, where]);
+      expect([p.timed[1].startMin, where]).toEqual([0, where]);
+      // and the two segments together are the event's own wall-clock length
+      const drawn =
+        p.timed[0].endMin -
+        p.timed[0].startMin +
+        (p.timed[1].endMin - p.timed[1].startMin);
+      expect([drawn, where]).toEqual([wallMinutesBetween(start, end), where]);
+    }
   });
 });

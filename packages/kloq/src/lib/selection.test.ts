@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { PlacedEvent } from "./calendar-types";
+import { asPlacementId, type PlacedEvent } from "./calendar-types";
 import {
   addToSelection,
   applySelectionClick,
   clearSelection,
   EMPTY_SELECTION,
+  eventKeyOf,
   eventsInMarquee,
   extendSelection,
   isMultiSelection,
@@ -34,7 +35,7 @@ const place = (
   endMin: number,
   extra: Partial<PlacedEvent> = {},
 ): PlacedEvent => ({
-  id,
+  id: asPlacementId(id),
   title: id,
   color: "blue",
   allDay: false,
@@ -358,5 +359,67 @@ describe("eventsInMarquee", () => {
     expect(
       eventsInMarquee({ x1: 350, y1: 560, x2: 360, y2: 570 }, spanning, geom),
     ).toEqual(["span"]);
+  });
+});
+
+/* ────────────────────────────────────────────────────────────────────
+   Cross-midnight splitting: N placements, ONE selectable event.
+   ──────────────────────────────────────────────────────────────────── */
+
+describe("selection over split events", () => {
+  /** The two halves of an 11pm–1am event on columns 0 and 1. */
+  const halves = (id = "n"): PlacedEvent[] => [
+    place(`${id}@0`, 0, 1380, 1440, { segment: { i: 0, n: 2 } }),
+    place(`${id}@1`, 1, 0, 60, { segment: { i: 1, n: 2 } }),
+  ];
+
+  it("puts ONE entry in the reading order — one tab stop, not two", () => {
+    expect(selectionOrder(halves())).toEqual(["n@0"]);
+  });
+
+  it("keeps the first VISIBLE segment, not necessarily segment 0", () => {
+    // the evening half is off the left edge of the view; the morning half is
+    // all there is, and it has to be reachable
+    const [, tail] = halves();
+    expect(selectionOrder([tail])).toEqual(["n@1"]);
+  });
+
+  it("orders a split event by the segment that is actually first", () => {
+    const other = place("other", 0, 540, 600);
+    expect(selectionOrder([...halves(), other])).toEqual(["other", "n@0"]);
+  });
+
+  it("⌘A selects a split event once", () => {
+    const sel = selectAll(selectionOrder(halves()));
+    expect(sel.ids).toEqual(["n@0"]);
+    expect(selectionSize(sel)).toBe(1);
+  });
+
+  it("a marquee across midnight reports one id, not two", () => {
+    const geom = { dayCount: 7, width: 700, minutesToPx: (m: number) => m };
+    const hit = eventsInMarquee(
+      { x1: 0, y1: 0, x2: 700, y2: 1440 },
+      halves(),
+      geom,
+    );
+    expect(hit).toEqual(["n@0"]);
+  });
+
+  it("still reports two distinct events as two", () => {
+    const geom = { dayCount: 7, width: 700, minutesToPx: (m: number) => m };
+    const hit = eventsInMarquee(
+      { x1: 0, y1: 0, x2: 700, y2: 1440 },
+      [...halves("a"), ...halves("b")],
+      geom,
+    );
+    expect(hit).toEqual(["a@0", "b@0"]);
+  });
+
+  it("eventKeyOf collapses segments and leaves everything else alone", () => {
+    const [head, tail] = halves();
+    expect(eventKeyOf(head)).toBe("n");
+    expect(eventKeyOf(tail)).toBe("n");
+    // an unsplit event keeps its id even if it LOOKS like a segment key
+    expect(eventKeyOf(place("weird@2", 0, 0, 60))).toBe("weird@2");
   });
 });

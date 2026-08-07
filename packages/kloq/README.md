@@ -170,13 +170,42 @@ boundary. Two behaviours fall out of that projection worth knowing:
 
 - **Events outside the visible range are not rendered.** They stay in the
   store untouched; there is simply no column for them.
-- **A timed event that crosses midnight is clamped to its start day**, drawn
-  ending at 24:00. The stored event keeps its real end (and exports it), but
-  the grid does not yet split it across two columns.
+- **A timed event that crosses midnight is SPLIT**, into one `PlacedEvent`
+  per calendar day it touches — each clipped to its own day and carrying
+  `segment: { i, n }`. `n` counts the event's own days, not the visible ones,
+  so the pieces keep their identity as you scroll. The cut edges are squared
+  off (`continuesBefore(placed)` / `continuesAfter(placed)`) so the halves
+  read as one event, and it stays ONE tab stop, one selection and one
+  drag: grabbing either half moves the whole thing.
+
+  A segment's id is its base id plus `@<index>` — and a placement that isn't
+  split keeps its id byte for byte. See "Two kinds of id" below.
 
 Durations are re-derived in **wall-clock minutes** on every move, resize and
 duplicate, never as elapsed milliseconds — so a 1-hour meeting dragged across
 a DST boundary is still one hour.
+
+### Two kinds of id
+
+`CalEvent.id` is a **store id**. `PlacedEvent.id` is a **placement id**, and
+they are not always the same string:
+
+| The placement is… | Its id is |
+| --- | --- |
+| an ordinary event inside one day | the store id, byte for byte |
+| one occurrence of a series | `` `${storeId}#${occurrenceStart}` `` |
+| one day of a cross-midnight event | `` `${base}@${segmentIndex}` `` |
+| both at once | `` `${storeId}#${occurrenceStart}@${segmentIndex}` `` |
+
+`store.get(placementId)` returns `undefined` for every form but the first,
+**silently** — which has cost this codebase six separate bugs, one of them
+destructive. So the two are different TYPES: `PlacedEvent.id` is a branded
+`PlacementId`, `KloqStore.get/update/remove` take a `StoreId`, and the
+compiler rejects the mistake. `masterIdOf(placementId)` is the bridge.
+
+If you write a custom slot, read identity off `event.source.id` for anything
+that touches the store, and use `event.id` for the DOM (`data-cal-event`,
+`registerNode`, React keys) — those genuinely want one entry per box.
 
 ## Controlled vs uncontrolled
 
@@ -809,6 +838,10 @@ From `kloq`:
 | --- | --- |
 | `Kloq`, `KloqProps` | The component and its props |
 | `CalEvent`, `TimedCalEvent`, `AllDayCalEvent`, `CalEventPatch`, `Instant`, `PlacedEvent`, `KloqView`, `ViewDescriptor` | Core types |
+| `PlacementId`, `StoreId`, `asPlacementId(s)` | The two id kinds, kept apart by the compiler — see "Two kinds of id" |
+| `continuesBefore(placed)` / `continuesAfter(placed)` | Is this placement's edge a midnight cut? What a custom `EventBlock` squares off |
+| `masterIdOf(placementId)` / `withoutSegment(id)` / `segmentIndexOf(id)` | Placement id → store id, and the two suffixes individually |
+| `nodesFor(registry, storeId)` / `nodeFor(...)` / `entriesFor(...)` | Every DOM node belonging to one store event — a series has one per occurrence, a split event one per day |
 | `resolveView(view?, weekStartsOn?, date?, { locale }?)` | View → `{ dayCount, days, todayIndex, namesShort, namesLong }` |
 | `instantAt(view, col, min)` / `dateOnlyAt(view, col)` / `dateOnlyAfter(view, col)` | Build an instant from a visible column. `dateOnlyAfter` is the exclusive all-day end |
 | `instantPlus(instant, min)` / `wallMinutesBetween(a, b)` / `daysBetween(a, b)` | Wall-clock duration arithmetic — DST-safe by construction |
@@ -843,10 +876,6 @@ From `kloq/design-mode`: `KloqDesignMode`,
 
 This is 0.1.0. Known gaps, so nothing surprises you:
 
-- **Cross-midnight events are clamped, not split.** The grid draws an
-  11pm–1am event ending at 24:00 on its start day. The stored event, the
-  recurrence expansion and the ICS export are all correct — only the drawing
-  is clipped. `PlacedEvent.segment` is reserved for the fix.
 - **Recurrence expansion covers what the builder emits**, not all of RFC 5545.
   `canExpand()` tells you; anything else needs `registerRecurrenceEngine`.
 - **No drop constraints** — nothing can refuse a drop (`isSlotDisabled` /

@@ -45,6 +45,26 @@ describe("projectEvents — week (7 columns)", () => {
   }
 });
 
+/* Cross-midnight splitting: the same store, but a fifth of its timed events
+   run past midnight and are therefore placed twice. The delta against the week
+   benchmark above is what the split costs — extra placements, not extra
+   per-event work. */
+const nightStores = new Map<number, ReturnType<typeof seedEvents>>();
+for (const n of SCALES)
+  nightStores.set(
+    n,
+    seedEvents({ count: n, anchor: ANCHOR, crossMidnightRatio: 0.2 }),
+  );
+
+describe("projectEvents — week, 20% crossing midnight", () => {
+  for (const n of SCALES) {
+    const events = nightStores.get(n)!;
+    bench(`${n} events`, () => {
+      projectEvents(events, week);
+    });
+  }
+});
+
 describe("projectEvents — month (42 columns)", () => {
   for (const n of SCALES) {
     const events = stores.get(n)!;

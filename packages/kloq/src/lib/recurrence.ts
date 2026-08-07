@@ -42,6 +42,7 @@
 
 import {
   addDays,
+  asPlacementId,
   formatInstant,
   instantPlus,
   parseInstant,
@@ -50,6 +51,8 @@ import {
   type CalEvent,
   type CalEventPatch,
   type Instant,
+  type PlacementId,
+  type StoreId,
 } from "./calendar-types";
 import {
   parseRRule,
@@ -154,9 +157,50 @@ export const DEFAULT_MAX_ITERATIONS = 10_000;
 
 const KEY_SEP = "#";
 
+/**
+ * Segment separator. A cross-midnight event is placed once per visible day it
+ * touches (`lib/projection.ts`), and those placements need distinct ids for
+ * exactly the reasons occurrences do — React keys, `data-cal-event`, the node
+ * registry, the FLIP snapshot, the overlap map.
+ *
+ * `@` rather than a second `#` so the two axes never have to be told apart by
+ * position: a recurring instance that also crosses midnight is
+ * `master#2026-02-11T23:00:00@1`, and stripping the suffixes right-to-left
+ * gets back to `master` without ambiguity. `@` is also not a character
+ * `formatInstant` can emit, so it can never appear inside the occurrence half.
+ */
+const SEG_SEP = "@";
+
 /** `("ev-1", "2026-02-11T09:00:00Z")` → `"ev-1#2026-02-11T09:00:00Z"`. */
-export const occurrenceKey = (id: string, start?: Instant | null): string =>
-  start ? `${id}${KEY_SEP}${start}` : id;
+export const occurrenceKey = (
+  id: string,
+  start?: Instant | null,
+): PlacementId => asPlacementId(start ? `${id}${KEY_SEP}${start}` : id);
+
+/**
+ * `(key, 0, 2)` → `` `${key}@0` ``; a single-segment placement keeps `key`
+ * byte for byte, so nothing that doesn't cross midnight changes identity.
+ */
+export const segmentKey = (
+  key: string,
+  index: number,
+  count: number,
+): PlacementId => asPlacementId(count > 1 ? `${key}${SEG_SEP}${index}` : key);
+
+/** The segment index encoded in a placement key, or `null` for an unsplit one. */
+export function segmentIndexOf(key: string): number | null {
+  const at = key.lastIndexOf(SEG_SEP);
+  if (at <= 0) return null;
+  const tail = key.slice(at + 1);
+  if (!/^\d+$/.test(tail)) return null;
+  return Number(tail);
+}
+
+/** A placement key with any segment suffix removed. */
+export function withoutSegment(key: string): string {
+  const at = key.lastIndexOf(SEG_SEP);
+  return at > 0 && segmentIndexOf(key) !== null ? key.slice(0, at) : key;
+}
 
 /** Does this string carry an occurrence suffix? */
 export function isOccurrenceKey(key: string): boolean {
@@ -167,23 +211,27 @@ export function isOccurrenceKey(key: string): boolean {
  * The occurrence start encoded in a placement key, or `null` for a bare id.
  *
  * Split on the LAST separator and validated as an instant, so a master id that
- * itself contains a `#` still resolves.
+ * itself contains a `#` still resolves. The segment suffix, if any, comes off
+ * first — it is always the outermost.
  */
 export function occurrenceStartOf(key: string): Instant | null {
-  const at = key.lastIndexOf(KEY_SEP);
+  const base = withoutSegment(key);
+  const at = base.lastIndexOf(KEY_SEP);
   if (at <= 0) return null;
-  const candidate = key.slice(at + 1);
+  const candidate = base.slice(at + 1);
   return Number.isNaN(parseInstant(candidate)) ? null : candidate;
 }
 
 /**
  * The STORE id behind a placement key. Every `store.get/update/remove` call
- * that is handed a `PlacedEvent.id` must go through this.
+ * that is handed a `PlacedEvent.id` must go through this — and the branded
+ * {@link PlacementId} is what makes the compiler insist on it.
  */
-export function masterIdOf(key: string): string {
-  const at = key.lastIndexOf(KEY_SEP);
-  if (at <= 0) return key;
-  return occurrenceStartOf(key) === null ? key : key.slice(0, at);
+export function masterIdOf(key: PlacementId | string): string {
+  const base = withoutSegment(key);
+  const at = base.lastIndexOf(KEY_SEP);
+  if (at <= 0) return base;
+  return occurrenceStartOf(base) === null ? base : base.slice(0, at);
 }
 
 /**
@@ -196,11 +244,26 @@ export function masterIdOf(key: string): string {
  * each of them about the key format, they ask here.
  */
 export function nodesFor<T>(registry: Map<string, T>, id: string): T[] {
+  return entriesFor(registry, id).map(([, node]) => node);
+}
+
+/**
+ * As {@link nodesFor}, but keeping each node's PLACEMENT id.
+ *
+ * What a FLIP needs. Cross-midnight splitting made "one store id, several
+ * nodes" the ordinary case rather than the recurring-series case, and a
+ * before/after rect map has to be keyed by the thing that identifies a *node* —
+ * otherwise the second segment of an event springs from the first one's rect.
+ */
+export function entriesFor<T>(
+  registry: Map<string, T>,
+  id: string,
+): [PlacementId, T][] {
   const exact = registry.get(id);
-  if (exact !== undefined) return [exact];
-  const out: T[] = [];
+  if (exact !== undefined) return [[asPlacementId(id), exact]];
+  const out: [PlacementId, T][] = [];
   for (const [key, node] of registry) {
-    if (masterIdOf(key) === id) out.push(node);
+    if (masterIdOf(key) === id) out.push([asPlacementId(key), node]);
   }
   return out;
 }
@@ -655,8 +718,8 @@ export const RECURRENCE_SCOPES: readonly RecurrenceScope[] = [
  */
 export type RecurrenceOp =
   | { type: "add"; event: RecurringEvent }
-  | { type: "update"; id: string; patch: CalEventPatch & RecurrenceFields }
-  | { type: "remove"; id: string };
+  | { type: "update"; id: StoreId; patch: CalEventPatch & RecurrenceFields }
+  | { type: "remove"; id: StoreId };
 
 export interface RecurrencePlan {
   ops: RecurrenceOp[];
@@ -672,8 +735,8 @@ export interface ScopeOptions {
 /** The minimum of `KloqStore` a plan needs. Keeps this file free of the store. */
 export interface PlanTarget {
   add(event: CalEvent): void;
-  update(id: string, patch: CalEventPatch): void;
-  remove(id: string): void;
+  update(id: StoreId, patch: CalEventPatch): void;
+  remove(id: StoreId): void;
 }
 
 /** Run a plan against a store. The whole reason a plan is data, not effects. */

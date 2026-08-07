@@ -24,7 +24,11 @@
  *    point.
  */
 
-import type { PlacedEvent } from "./calendar-types";
+import {
+  continuesAfter,
+  continuesBefore,
+  type PlacedEvent,
+} from "./calendar-types";
 
 export interface MonthChip {
   event: PlacedEvent;
@@ -143,8 +147,13 @@ export function layoutMonth(
           startDay: s,
           endDay: t,
           slot,
-          continuesBefore: e.dayIndex < s,
-          continuesAfter: Math.max(e.dayIndex, e.endDayIndex) > t,
+          /* Two ways a bar can be cut, and they compose: the SPAN can run
+             past this week row (an all-day event), and the EVENT can run past
+             midnight into a further placement (a timed one — `segment`). Both
+             mean "square this edge off". */
+          continuesBefore: e.dayIndex < s || continuesBefore(e),
+          continuesAfter:
+            Math.max(e.dayIndex, e.endDayIndex) > t || continuesAfter(e),
         });
       }
     }

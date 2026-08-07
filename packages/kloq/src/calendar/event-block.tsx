@@ -4,6 +4,8 @@ import type React from "react";
 import { cn } from "../lib/utils";
 import { masterIdOf } from "../lib/recurrence";
 import {
+  continuesAfter,
+  continuesBefore,
   isBusy,
   type CalEvent,
   type PlacedEvent,
@@ -87,8 +89,16 @@ export function EventBlock({ event, dayCount, dayNamesShort, layout, selected, s
   // announced day is the real one in every view and week start.
   const dayName = dayNamesShort[event.dayIndex] ?? `Day ${event.dayIndex + 1}`;
   const multi = selected && selection !== undefined && selection.count > 1;
+  /* A cross-midnight event is drawn as one block per day (`segment`). Both
+     edges of the cut are squared off so the two read as one continuous thing,
+     and the accessible name says so — the same "continues" wording the agenda
+     and the month view's multi-day bars already use. */
+  const before = continuesBefore(event);
+  const after = continuesAfter(event);
   const label =
     `${title}, ${dayName}, ${g.formatRange(event.startMin, event.endMin)}` +
+    (before ? ", continued from the previous day" : "") +
+    (after ? ", continues" : "") +
     (multi ? `, ${selection!.index} of ${selection!.count} selected` : "");
   const top = g.minutesToPx(event.startMin);
   const height = g.durationToPx(event.endMin - event.startMin);
@@ -114,6 +124,8 @@ export function EventBlock({ event, dayCount, dayNamesShort, layout, selected, s
          The canonical treatment is a hatched/outlined block rather than a
          filled one — see chrono.css. Absent `busy` means busy. */
       data-free={isBusy(event) ? undefined : ""}
+      data-continues-before={before || undefined}
+      data-continues-after={after || undefined}
       role="button"
       // aria-pressed, not aria-selected: role="button" only supports the
       // pressed/toggle state; aria-selected is reserved for option/tab/row/
@@ -123,6 +135,10 @@ export function EventBlock({ event, dayCount, dayNamesShort, layout, selected, s
       tabIndex={tabIndex ?? (selected ? 0 : -1)}
       className={cn(
         "group absolute z-10 flex cursor-grab touch-none select-none flex-col rounded-md pl-2.5 pr-2 outline-none transition-[background-color,box-shadow] duration-150",
+        // the cut edges of a split event are square, so midnight reads as a
+        // seam rather than as the end of one block and the start of another
+        before && "rounded-t-none",
+        after && "rounded-b-none",
         // the block sits inside a `pointer-events-none` per-column list (see
         // week-grid) — that layer exists only to give the grid structure, and
         // must not swallow the gesture that lands on the block
@@ -194,6 +210,10 @@ export function EventBlock({ event, dayCount, dayNamesShort, layout, selected, s
 
       {/* resize hit zones — 8px tall, straddling the block edge (Fitts's law:
           the target extends 4px beyond the visible bounds) */}
+      {/* Resize edges exist only where the block's edge is the EVENT's edge.
+          On a segment, midnight is a cut: a handle there would claim to drag
+          a boundary the event does not have. */}
+      {before ? null : (
       <div
         aria-hidden
         data-resize-edge="start"
@@ -203,6 +223,8 @@ export function EventBlock({ event, dayCount, dayNamesShort, layout, selected, s
            the visible block — `-top-3 h-6` is the same edge, a bigger target. */
         className="absolute -top-1 left-0 right-0 h-2 cursor-ns-resize pointer-coarse:-top-3 pointer-coarse:h-6"
       />
+      )}
+      {after ? null : (
       <div
         aria-hidden
         data-resize-edge="end"
@@ -216,6 +238,7 @@ export function EventBlock({ event, dayCount, dayNamesShort, layout, selected, s
           )}
         />
       </div>
+      )}
     </div>
   );
 }

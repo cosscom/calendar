@@ -95,7 +95,9 @@ import { ReminderField } from "./reminder-field";
 import {
   formatRange,
   isBusy,
+  minutesOfDate,
   parseInstant,
+  wallMinutesBetween,
   type Attendee,
   type AttendeeStatus,
   type CalEvent,
@@ -454,6 +456,27 @@ export function EventPanel({
    */
   const eventId = event.id;
   const storeId = event.source.id;
+
+  /* ── the split placement's real time ──────────────────────────────
+     A cross-midnight event is placed once per day it touches, so this
+     placement's `startMin`/`endMin` are one DAY of it — 11 PM to midnight —
+     and reading the panel's time row off them would tell you the meeting is
+     an hour long when it is two and a half. The occurrence's own instants are
+     the truth; `formatMinutes` already reduces an hour past 24 (`% 24`), so
+     an end of 25:30 prints as 1:30 AM without any special case.
+
+     Only for a real split: an unsplit placement takes the numbers it always
+     took, so nothing about today's panel changes. */
+  const split = event.segment.n > 1;
+  const spanStartMin = split
+    ? minutesOfDate(new Date(parseInstant(event.start)))
+    : event.startMin;
+  const spanEndMin = split
+    ? spanStartMin + wallMinutesBetween(event.start, event.end)
+    : event.endMin;
+  // the column the event BEGINS in; off-screen (negative) when the view is
+  // showing only its tail, in which case the day name is left out
+  const spanDayIndex = event.dayIndex - event.segment.i;
 
   // -- secondary-field disclosure ------------------------------------------
 
@@ -984,13 +1007,13 @@ export function EventPanel({
               ) : (
                 <>
                   <span ref={timeRef} className="text-foreground">
-                    {g.formatRange(event.startMin, event.endMin)}
+                    {g.formatRange(spanStartMin, spanEndMin)}
                   </span>
                   <span ref={dayRef} className="text-muted-foreground">
-                    {dayNamesLong[event.dayIndex] ?? ""}
+                    {dayNamesLong[spanDayIndex] ?? ""}
                   </span>
                   <span ref={durRef} className="text-muted-foreground/70">
-                    {formatDuration(event.endMin - event.startMin)}
+                    {formatDuration(spanEndMin - spanStartMin)}
                   </span>
                 </>
               )}

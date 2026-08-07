@@ -30,8 +30,10 @@ import {
   addDays,
   dateOnlyAfter,
   dateOnlyAt,
+  displayDate,
   instantAt,
   instantPlus,
+  minutesOfDate,
   parseInstant,
   isTimeGridView,
   resolveView,
@@ -68,7 +70,9 @@ import {
   applyPlan,
   deleteOccurrence,
   editOccurrence,
+  entriesFor,
   masterIdOf,
+  withoutSegment,
   nodeFor,
   type Occurrence,
   type RecurrenceFields,
@@ -932,18 +936,26 @@ function CalendarAppInner({
       "assertive",
     );
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    /* Keyed by PLACEMENT id — one store event can be several nodes (every
+       occurrence of a series, every day of a cross-midnight span) and each of
+       them has to spring from its OWN rect. `preLead` is the fallback for a
+       node whose placement id changed across the revert: reverting a drag that
+       pushed an event over midnight takes its `@k` suffix away. */
     const pre = new Map<string, DOMRect>();
+    const preLead = new Map<string, DOMRect>();
     for (const id of ids) {
-      const node = nodeFor(registry, id);
-      if (node) pre.set(id, node.getBoundingClientRect());
+      for (const [key, node] of entriesFor(registry, id)) {
+        const rect = node.getBoundingClientRect();
+        pre.set(key, rect);
+        if (!preLead.has(id)) preLead.set(id, rect);
+      }
     }
     // double rAF: the revert has re-rendered by the second frame
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
-        for (const id of ids) {
-          const node = nodeFor(registry, id);
-          const old = pre.get(id);
-          if (!node) continue;
+        for (const id of ids)
+        for (const [key, node] of entriesFor(registry, id)) {
+          const old = pre.get(key) ?? preLead.get(id);
           const shake = () =>
             node.animate(
               [
@@ -1342,6 +1354,7 @@ function CalendarAppInner({
       commitMove: (id, patch) => {
         const ev = calendarStore.get(masterIdOf(id));
         if (!ev || ev.allDay) return;
+        const placed = projectedRef.current.timed.find((e) => e.id === id);
         // Duration in WALL-CLOCK minutes off the store copy, re-materialised
         // at the target — never `end - start` in ms. A 1h meeting dragged
         // across a spring-forward boundary is still 1h; elapsed ms would
@@ -1349,7 +1362,27 @@ function CalendarAppInner({
         // so the gap is skipped once rather than swallowed twice, and a
         // cross-midnight event keeps its real length.
         const duration = wallMinutesBetween(ev.start, ev.end, g.displayZone);
-        const start = instantAt(view, patch.dayIndex, patch.startMin, g.displayZone);
+        /* ── dragging a SEGMENT moves the whole event ──────────────────
+           A cross-midnight event is drawn as one block per day, and the
+           engine reports where the block you grabbed landed. Writing that
+           absolutely would redefine the event as the segment: drop the 1am
+           half of an 11pm–1am meeting anywhere and the meeting would become
+           "1am, two hours", losing the evening entirely.
+
+           So a split placement commits a DELTA — the wall-clock distance the
+           block travelled, applied to the PLACEMENT's own start (the
+           occurrence's, for a series instance, which is what `editOccurrence`
+           expects). A single-segment event takes the absolute path it always
+           took, byte for byte. */
+        const split = placed !== undefined && placed.segment.n > 1;
+        const start = split
+          ? instantPlus(
+              placed.start,
+              (patch.dayIndex - placed.dayIndex) * 1440 +
+                (patch.startMin - placed.startMin),
+              g.displayZone,
+            )
+          : instantAt(view, patch.dayIndex, patch.startMin, g.displayZone);
         /* RETURNED, not called and dropped. The engine reads this: a promise
            means "keep the block welded, I have to ask first". Swallowing it
            made the engine treat a deferred commit as a finished one — it
@@ -1361,11 +1394,32 @@ function CalendarAppInner({
           { start, end: instantPlus(start, duration, g.displayZone) },
           announceMoved(
             ev,
-            whenOf({
-              dayIndex: patch.dayIndex,
-              startMin: patch.startMin,
-              endMin: patch.startMin + duration,
-            }),
+            /* Where the EVENT landed, not where the block did: dropping the
+               1am half of a split event two hours later moves the meeting to
+               1am the *evening before*, and saying "1am Thursday" would be
+               the one account of it a screen-reader user gets. */
+            whenOf(
+              split
+                ? (() => {
+                    // the event's own start, moved by the same delta
+                    const was = minutesOfDate(
+                      displayDate(parseInstant(placed!.start), g.displayZone),
+                    );
+                    const now =
+                      was + (patch.startMin - placed!.startMin);
+                    return {
+                      dayIndex:
+                        patch.dayIndex - placed!.segment.i,
+                      startMin: now,
+                      endMin: now + duration,
+                    };
+                  })()
+                : {
+                    dayIndex: patch.dayIndex,
+                    startMin: patch.startMin,
+                    endMin: patch.startMin + duration,
+                  },
+            ),
           ),
         );
       },
@@ -1373,14 +1427,25 @@ function CalendarAppInner({
         // resize never changes the day: reuse the placement's column
         const placed = projectedRef.current.timed.find((e) => e.id === id);
         if (!placed) return;
+        /* On a SEGMENT, only the edge that is really the event's edge may be
+           written. Midnight is a cut, not a boundary: `event-block` doesn't
+           render a handle there, and if one ever did, taking the segment's
+           clipped 00:00/24:00 literally would truncate the event to that one
+           day. The far edge keeps the placement's own instant. */
+        const first = placed.segment.i === 0;
+        const last = placed.segment.i === placed.segment.n - 1;
         // For a series instance this becomes "keep the master's start, take
         // this length" — a resize changes how long the meeting is, not when
         // the series began
         return commitPlacement(
           id,
           {
-            start: instantAt(view, placed.dayIndex, patch.startMin, g.displayZone),
-            end: instantAt(view, placed.dayIndex, patch.endMin, g.displayZone),
+            start: first
+              ? instantAt(view, placed.dayIndex, patch.startMin, g.displayZone)
+              : placed.start,
+            end: last
+              ? instantAt(view, placed.dayIndex, patch.endMin, g.displayZone)
+              : placed.end,
           },
           // a resize never changes the day, so the day is not what changed and
           // is left out of the sentence
@@ -1518,16 +1583,23 @@ function CalendarAppInner({
           }
         }
 
+        /* `withoutSegment`, because a cross-midnight event's lead placement is
+           `${id}@0` and the store has never heard of it — ⌫ on an 11pm–1am
+           event was the same silent no-op the recurring case above documents.
+           NOT `masterIdOf`: that would turn ⌫ on one occurrence into a silent
+           whole-series delete. */
         const targets = requested
-          .map((id) => calendarStore.get(id))
+          .map((id) => calendarStore.get(id) ?? calendarStore.get(withoutSegment(id)))
           .filter((e): e is CalEvent => e !== undefined && !e.readOnly);
         if (targets.length === 0) return;
         /* Where focus goes NEXT, computed before the delete: afterwards the
            reading order no longer contains the events we are asking about.
-           Deleting used to drop focus on `<body>`. */
+           Deleting used to drop focus on `<body>`. Asked in PLACEMENT ids,
+           which is what the reading order is made of. */
+        const removedIds = new Set(targets.map((e) => e.id));
         const next = focusAfterRemoval(
           order,
-          targets.map((e) => e.id),
+          requested.filter((id) => removedIds.has(withoutSegment(id))),
         );
         selection.remove(ids);
         announce(announceDeleted(targets));

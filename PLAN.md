@@ -100,9 +100,44 @@ Remaining, in rough order:
    `showDeclinedEvents`, `navigationKeys`.
 4. **Drop constraints** — `isSlotDisabled` / `canDrop` / min-max date. The
    grid still can't express "no meetings here".
-5. **Cross-midnight events are clamped, not split.** `PlacedEvent.segment` is
-   reserved for the fix; it needs the node registry, the FLIP snapshot and
-   history's id set to accept one event rendering as several nodes.
+5. ~~**Cross-midnight events are clamped, not split.**~~ ✅ Done. The
+   projection emits one placement per calendar day an event's WALL-CLOCK span
+   touches, each clipped to its own day and carrying `segment: { i, n }`; `n`
+   counts the event's days rather than the visible ones, so ids don't change
+   as you scroll and `continuesBefore`/`continuesAfter` — the same vocabulary
+   `lib/month-grid.ts` already used for multi-day bars — mean "past midnight"
+   rather than "off the edge of the view". Segment ids extend the recurrence
+   compound-id scheme rather than inventing a second one: `` `${base}@${i}` ``,
+   composing as `master#occurrenceStart@1`, with an unsplit placement keeping
+   its id byte for byte.
+
+   The prerequisite, and the more valuable half: **placement ids are branded.**
+   `PlacedEvent.id` is a `PlacementId`, `KloqStore.get/update/remove` take a
+   `StoreId` (`string & { __placement?: never }` — satisfied by any ordinary
+   string and by nothing carrying the brand), and `masterIdOf` is the only
+   bridge. It caught the sixth instance of the bug the moment splitting
+   landed: `useSelectionController.resolve` looked up `store.get(placementId)`,
+   so ⌥-arrow nudge, ⌘C, ⌘D, ⌫ and the 1–5 colour keys would all have
+   silently done nothing on an 11pm–1am event. It also caught a live ordering
+   bug that predates this work — `resolve` ranked the RESOLVED events by
+   placement-id reading order, so every recurring instance got rank 0 and a
+   multi-occurrence copy came out in selection order rather than reading order.
+
+   One event is now N nodes as the ordinary case, so `nodesFor`/`entriesFor`
+   drive the optimistic-revert spring, history's FLIP replay and the ⌘V
+   pop-in; the view-switch snapshot keys off `data-cal-event` and needed
+   nothing. A split event is ONE tab stop, one `⌘A` member and one marquee
+   hit (`selectionOrder` keeps the first VISIBLE segment, not `i === 0` — an
+   event that began the night before the view has no segment 0 on screen),
+   while selection HIGHLIGHT is by event key so both halves light up.
+
+   Dragging: grabbing either half moves the whole event. The far side is
+   welded to the same `translate()` for the whole gesture (a move is a uniform
+   wall-clock shift, so one transform is exactly right for both), and the
+   commit is a DELTA rather than an absolute write — writing the dropped
+   block's position would have redefined the meeting as the segment. Resize
+   handles don't render on a cut edge, and `commitResize` refuses to write one
+   even if they did.
 6. **Discrete callbacks and an imperative handle** — `onEventClick`,
    `onSlotClick`, `onSelectionChange`, `createEvent`, `scrollTo`.
 7. **Verification a machine can't do here** — screen-reader passes, real
@@ -486,6 +521,9 @@ single real OAuth flow, and keeps the published package dependency-free.
 
 - Move-drag into the lane promoting a timed event to all-day (create-only today)
 - Sat→Sun wrap for spans under `weekStartsOn: 0` (renders clamped)
+- Cross-midnight follow-ups: the engine previews only the grabbed segment
+  during a RESIZE (the far half catches up on commit), and the marquee's
+  pre-drop outline paints only the lead segment
 - Overlap columns animating into the split
 - Infinite/continuous scroll across weeks; multi-week view
 - Cross-posting the calendar as a devl.dev showcase entry

@@ -14,7 +14,11 @@ import {
   exdatesOf,
   getRecurrenceEngine,
   isOccurrenceKey,
+  entriesFor,
   masterIdOf,
+  segmentIndexOf,
+  segmentKey,
+  withoutSegment,
   nextOccurrence,
   nodeFor,
   nodesFor,
@@ -108,6 +112,67 @@ describe("occurrence keys", () => {
     expect(masterIdOf(key)).toBe("weird#id");
     // …and a bare one is still bare, because the tail isn't an instant
     expect(masterIdOf("weird#id")).toBe("weird#id");
+  });
+});
+
+/* ── segment keys — the second identity axis ──────────────────────── */
+
+describe("segment keys", () => {
+  it("leaves a single-segment placement byte-identical", () => {
+    expect(segmentKey("ev-1", 0, 1)).toBe("ev-1");
+    expect(segmentIndexOf("ev-1")).toBeNull();
+    expect(withoutSegment("ev-1")).toBe("ev-1");
+  });
+
+  it("round-trips an index", () => {
+    const key = segmentKey("ev-1", 1, 2);
+    expect(key).toBe("ev-1@1");
+    expect(segmentIndexOf(key)).toBe(1);
+    expect(withoutSegment(key)).toBe("ev-1");
+    expect(masterIdOf(key)).toBe("ev-1");
+  });
+
+  it("composes with an occurrence key — occurrence first, segment outermost", () => {
+    const key = segmentKey(occurrenceKey("m1", at(2026, 2, 9, 23)), 1, 2);
+    expect(masterIdOf(key)).toBe("m1");
+    expect(occurrenceStartOf(key)).toBe(at(2026, 2, 9, 23));
+    expect(isOccurrenceKey(key)).toBe(true);
+    expect(segmentIndexOf(key)).toBe(1);
+    expect(withoutSegment(key)).toBe(occurrenceKey("m1", at(2026, 2, 9, 23)));
+  });
+
+  it("does not mistake an @ inside a master id for a segment", () => {
+    // an id that looks like an email address is a real thing a host will pass
+    expect(segmentIndexOf("sean@cal.com")).toBeNull();
+    expect(withoutSegment("sean@cal.com")).toBe("sean@cal.com");
+    expect(masterIdOf("sean@cal.com")).toBe("sean@cal.com");
+    // …and one that really is split still resolves
+    expect(masterIdOf(segmentKey("sean@cal.com", 1, 2))).toBe("sean@cal.com");
+  });
+
+  it("finds every node of a SPLIT event, master id in hand", () => {
+    const registry = new Map<string, string>([
+      [segmentKey("m1", 0, 2), "n0"],
+      [segmentKey("m1", 1, 2), "n1"],
+      ["other", "n2"],
+    ]);
+    expect(nodesFor(registry, "m1")).toEqual(["n0", "n1"]);
+    expect(entriesFor(registry, "m1")).toEqual([
+      ["m1@0", "n0"],
+      ["m1@1", "n1"],
+    ]);
+  });
+
+  it("finds every node of a split RECURRING instance too", () => {
+    const a = occurrenceKey("m1", at(2026, 2, 9, 23));
+    const b = occurrenceKey("m1", at(2026, 2, 10, 23));
+    const registry = new Map<string, string>([
+      [segmentKey(a, 0, 2), "a0"],
+      [segmentKey(a, 1, 2), "a1"],
+      [segmentKey(b, 0, 2), "b0"],
+      [segmentKey(b, 1, 2), "b1"],
+    ]);
+    expect(nodesFor(registry, "m1")).toEqual(["a0", "a1", "b0", "b1"]);
   });
 });
 

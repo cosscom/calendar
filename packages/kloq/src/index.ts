@@ -68,9 +68,20 @@ export type {
   // what the slots receive: a CalEvent placed into the current view's
   // column/minute space. `dayIndex` is a visible column, not a weekday.
   PlacedEvent,
+  // the branded id a PLACEMENT carries. Not a store id: `store.get` of one
+  // returns `undefined`. `masterIdOf` is the bridge back.
+  PlacementId,
+  StoreId,
   ViewDescriptor,
 } from "./lib/calendar-types";
-export { isBusy } from "./lib/calendar-types";
+export {
+  asPlacementId,
+  // `segment` predicates — a custom EventBlock slot squares off the cut edge
+  // of a cross-midnight event with these
+  continuesAfter,
+  continuesBefore,
+  isBusy,
+} from "./lib/calendar-types";
 export {
   dateOnlyAfter,
   dateOnlyAt,
@@ -478,6 +489,10 @@ export {
   isOccurrenceKey,
   nodesFor,
   nodeFor,
+  entriesFor,
+  segmentKey,
+  segmentIndexOf,
+  withoutSegment,
   exdatesOf,
   recurrenceIdOf,
   nextOccurrence,

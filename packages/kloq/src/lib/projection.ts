@@ -15,10 +15,13 @@
  *    inclusive, so the conversion is `endDayIndex = endColExclusive - 1`.
  *    Its only counterpart is `dateOnlyAfter` on the commit side. A `+1` or
  *    `-1` anywhere else gives intermittently one-day-too-long chips.
- *  - **Cross-midnight timed events CLAMP to their start day**, `endMin`
- *    capped at 24:00. Splitting one event into two placements is what
- *    `PlacedEvent.segment` is reserved for; until then a placement is always
- *    the whole event and `segment` is `{ i: 0, n: 1 }`.
+ *  - **Cross-midnight timed events SPLIT.** One placement per calendar day
+ *    the event's wall-clock span touches, each clipped to its own day and
+ *    carrying `segment: { i, n }`. `n` counts the event's own days, not the
+ *    visible ones, so segment ids don't change as you scroll and
+ *    `i < n - 1` means "continues past midnight" rather than "ran off the
+ *    edge of the view". Segment ids extend the occurrence scheme:
+ *    `${base}@${i}`, and a one-segment event keeps `base` byte for byte.
  *  - **Anything that doesn't overlap the view is dropped**, as is anything
  *    whose instants don't parse. A calendar can hold events for any date;
  *    only the visible ones are placed.
@@ -42,6 +45,7 @@
  */
 
 import {
+  asPlacementId,
   displayDate,
   isDateOnly,
   DAY_END_HOUR,
@@ -57,6 +61,7 @@ import {
 import {
   getRecurrenceEngine,
   occurrenceKey,
+  segmentKey,
   type ExpandRecurrenceFn,
   type Occurrence,
 } from "./recurrence";
@@ -189,8 +194,9 @@ export function projectEvents(
       : displayDate(startMs, tz);
     // An instance's identity is its own — see the header. A rule-free event
     // keeps its bare id, so nothing about today's calendar changes.
-    const id = occurrence ? occurrenceKey(e.id, occurrence.start) : e.id;
-    let placed: PlacedOccurrence;
+    const baseId = occurrence
+      ? occurrenceKey(e.id, occurrence.start)
+      : asPlacementId(e.id);
 
     if (e.allDay) {
       const startCol = columnOf(startDate);
@@ -200,9 +206,9 @@ export function projectEvents(
       const lo = Math.max(0, startCol);
       const hiExclusive = Math.min(view.dayCount, endColExclusive);
       if (hiExclusive <= lo) return; // no overlap with this view
-      placed = {
+      const placed: PlacedOccurrence = {
         ...e,
-        id,
+        id: baseId,
         start,
         end,
         allDay: true,
@@ -216,9 +222,28 @@ export function projectEvents(
         truncated,
       };
       allDay.push(placed);
+      all.push(placed);
     } else {
-      const col = columnOf(startDate);
-      if (col < 0 || col >= view.dayCount) return;
+      const startCol = columnOf(startDate);
+      // Segments only ever run FORWARD from the start day, so an event that
+      // begins after the last column has nothing in view.
+      if (startCol >= view.dayCount) return;
+      /* The other edge used to be `startCol < 0 → return`, which is no longer
+         true: a span beginning the night before the view still shows its
+         second segment. But dropping the shortcut entirely made every event in
+         the prefilter's two days of left slack pay for the full wall-clock
+         arithmetic below — measurably, on the week view, where four of the
+         eleven candidate days are out of view.
+
+         So the shortcut is restored in the one cheap form that is still sound.
+         The last segment sits in the END's column (or one before it, when the
+         end lands exactly on a midnight), so `endCol < 0` proves no segment is
+         visible. It costs one `columnOf` on a `Date` the code below builds
+         anyway, and it is only asked when the start is already off the left —
+         a BACKWARDS event (`end < start`) can have a negative end column with
+         its start in view, and must not be dropped. */
+      const endDate = displayDate(endMs, tz);
+      if (startCol < 0 && columnOf(endDate) < 0) return;
       const rawStart = minutesOfDate(startDate);
       /* Inlined `wallMinutesBetween(start, end, tz)`. Identical arithmetic —
          wall-clock days × 1440 plus the minute remainder, NOT elapsed ms, so a
@@ -232,7 +257,6 @@ export function projectEvents(
          a NON-all-day event (malformed, but reachable), where the two disagree
          about the zone — so the rare branch keeps the old meaning exactly. */
       const wallStart = startIsDateOnly ? displayDate(startMs, tz) : startDate;
-      const endDate = displayDate(endMs, tz);
       const rawEnd = Math.max(
         rawStart,
         rawStart +
@@ -240,36 +264,61 @@ export function projectEvents(
           minutesOfDate(endDate) -
           minutesOfDate(wallStart),
       );
-      // A CLIPPED day range (7am–8pm) drops what it can't draw rather than
-      // placing it off-canvas: an event wholly before or after the window
-      // isn't in this view at all. A zero-length event exactly at the top
-      // edge survives — it's on the boundary, not outside it.
-      if (rawStart >= dayEndMin) return;
-      if (rawEnd <= dayStartMin && rawEnd > rawStart) return;
-      // partial overlaps clamp to the window; at the 0–24 default this is
-      // the identity, minus the cross-midnight cap that was always here
-      const startMin = Math.max(dayStartMin, rawStart);
-      const endMin = Math.max(startMin, Math.min(dayEndMin, rawEnd));
-      placed = {
-        ...e,
-        id,
-        start,
-        end,
-        allDay: false,
-        dayIndex: col,
-        // required, and equal to dayIndex: a placement occupies one column,
-        // so nothing downstream has to ask whether it's set
-        endDayIndex: col,
-        startMin,
-        endMin,
-        segment: { i: 0, n: 1 },
-        source: e,
-        occurrence,
-        truncated,
-      };
-      timed.push(placed);
+      /* ── the split ──────────────────────────────────────────────────
+         `rawStart`/`rawEnd` are wall-clock minutes in the START DAY's
+         coordinates, so segment `k` is the slice `[k·1440, (k+1)·1440)`.
+         Working in wall-clock minutes rather than elapsed ms is what makes a
+         23- or 25-hour DST night come out right: each segment is exactly the
+         part of the event that day's grid can draw, whatever the day's real
+         duration is.
+
+         `n` counts the days the event's own span touches, NOT the ones this
+         view can see — so an id is the same string whichever week you are
+         looking at, and `i < n - 1` means "continues past midnight" rather
+         than "ran off the edge of the view". An end landing exactly on a
+         midnight belongs to the day before it: 23:00→24:00 is one segment. */
+      const n = rawEnd > rawStart ? Math.ceil(rawEnd / 1440) : 1;
+      // the exact left-edge test — the cheap one above is only a prefilter
+      if (startCol + n - 1 < 0) return;
+
+      for (let i = 0; i < n; i += 1) {
+        const col = startCol + i;
+        if (col < 0) continue;
+        if (col >= view.dayCount) break;
+        // this segment's own minutes, in ITS day's coordinates
+        const segStart = i === 0 ? rawStart : 0;
+        const segEnd = Math.min(rawEnd - i * 1440, 1440);
+        // A CLIPPED day range (7am–8pm) drops what it can't draw rather than
+        // placing it off-canvas: a segment wholly before or after the window
+        // isn't in this view at all. A zero-length event exactly at the top
+        // edge survives — it's on the boundary, not outside it.
+        if (segStart >= dayEndMin) continue;
+        if (segEnd <= dayStartMin && segEnd > segStart) continue;
+        // partial overlaps clamp to the window; at the 0–24 default this is
+        // the identity
+        const startMin = Math.max(dayStartMin, segStart);
+        const endMin = Math.max(startMin, Math.min(dayEndMin, segEnd));
+        const placed: PlacedOccurrence = {
+          ...e,
+          id: segmentKey(baseId, i, n),
+          start,
+          end,
+          allDay: false,
+          dayIndex: col,
+          // required, and equal to dayIndex: a timed placement occupies one
+          // column, so nothing downstream has to ask whether it's set
+          endDayIndex: col,
+          startMin,
+          endMin,
+          segment: { i, n },
+          source: e,
+          occurrence,
+          truncated,
+        };
+        timed.push(placed);
+        all.push(placed);
+      }
     }
-    all.push(placed);
   };
 
   /* The window prefilter. A real store holds years of events and a view shows

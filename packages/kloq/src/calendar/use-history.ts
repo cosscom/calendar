@@ -13,7 +13,7 @@
  * engine uses.
  */
 
-import { nodeFor } from "../lib/recurrence";
+import { entriesFor } from "../lib/recurrence";
 import { useCallback, useEffect, useRef } from "react";
 import { flushSync } from "react-dom";
 import {
@@ -78,19 +78,27 @@ export function useHistory(
       if (!isHistoryCapable(store)) return;
       const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
       // FLIP: capture where the affected blocks are now…
+      /* Keyed by PLACEMENT id, and a second map keyed by store id holding the
+         first of them. One store event can be several nodes — every occurrence
+         of a series, every day of a cross-midnight span — and the lead map is
+         the fallback for a node whose placement id CHANGED across the replay
+         (undoing a move that un-splits an event drops its `@k` suffix). */
       const beforeRects = new Map<string, DOMRect>();
+      const beforeLead = new Map<string, DOMRect>();
       if (!reduced)
         for (const id of entry.ids) {
-          const node = nodeFor(registry, id);
-          if (node) beforeRects.set(id, node.getBoundingClientRect());
+          for (const [key, node] of entriesFor(registry, id)) {
+            const rect = node.getBoundingClientRect();
+            beforeRects.set(key, rect);
+            if (!beforeLead.has(id)) beforeLead.set(id, rect);
+          }
         }
       flushSync(() => store.replaceAll(events));
       if (reduced) return;
       // …and spring them from there to where the snapshot put them
-      for (const id of entry.ids) {
-        const node = nodeFor(registry, id);
-        if (!node) continue;
-        const old = beforeRects.get(id);
+      for (const id of entry.ids)
+      for (const [key, node] of entriesFor(registry, id)) {
+        const old = beforeRects.get(key) ?? beforeLead.get(id);
         const now = node.getBoundingClientRect();
         if (!old) {
           // the block was re-created by the replay — pop it in

@@ -282,13 +282,58 @@ export function eventZoneNote(
       and identity from it, so a placement can never be mistaken for the
       thing it was placed from.
 
-   A timed event that runs past midnight CLAMPS to its start day here
-   (`endMin` capped at 1440). Splitting it into two placements is what
-   `segment` is reserved for; until then a placement is the whole event.
+   A timed event that runs past midnight is SPLIT here: one placement per
+   visible day it touches, each clipped to its own day, carrying
+   `segment: { i, n }` and a distinct {@link PlacementId}.
    ──────────────────────────────────────────────────────────────────── */
 
+/**
+ * The id of a PLACEMENT — not of a store event.
+ *
+ * These two are different strings and always have been, but they were both
+ * `string`, and the gap between them has produced six separate silent bugs:
+ * a drag commit that no-opped, a keyboard nudge that no-opped, a
+ * context-menu recolour and a delete that no-opped, ⌘C/⌘D that did nothing,
+ * and one that destroyed data (an absolute write addressed to the master
+ * annihilated every earlier occurrence of the series).
+ *
+ * A placement id is:
+ *
+ *  - the bare store id, for a plain event that fits inside one day;
+ *  - `` `${masterId}#${occurrenceStart}` `` for one instance of a series;
+ *  - `` `${id}@${segmentIndex}` `` for one day-slice of a cross-midnight
+ *    event — and both suffixes compose, in that order.
+ *
+ * `store.get(placementId)` returns `undefined` for every form but the first,
+ * silently. The brand is what makes the compiler say so instead:
+ * `masterIdOf` is the only bridge back to a store id.
+ */
+export type PlacementId = string & { readonly __placement: unique symbol };
+
+/**
+ * Assert that a string is a placement id.
+ *
+ * Only the projection (which mints them) and the surfaces that read them
+ * back off the DOM — `data-cal-event` attributes, registry keys — may call
+ * this. Everywhere else, going from a store id to a placement id is a bug,
+ * which is the whole point of the brand.
+ */
+export const asPlacementId = (id: string): PlacementId => id as PlacementId;
+
+/**
+ * A STORE id — any string that is *not* a {@link PlacementId}.
+ *
+ * The brand alone only catches the harmless direction (a store id used where
+ * a placement id belongs). This catches the direction that has actually cost
+ * us data: the optional-`never` property is satisfied by any ordinary
+ * `string`, and by nothing carrying `__placement`. So
+ * `store.update(placed.id, …)` is a compile error, and
+ * `store.update(masterIdOf(placed.id), …)` is not.
+ */
+export type StoreId = string & { readonly __placement?: never };
+
 export interface PlacedEvent {
-  id: string;
+  id: PlacementId;
   title: string;
   description?: string;
   color: CalEvent["color"];
@@ -308,14 +353,34 @@ export interface PlacedEvent {
   startMin: number;
   endMin: number;
   /**
-   * Which piece of a split event this is. Reserved for cross-midnight
-   * splitting, which arrives with real instants — until then a placement
-   * is always the whole event, so this is always `{ i: 0, n: 1 }`.
+   * Which piece of a split event this is: piece `i` of `n`, counted over the
+   * calendar days the event's own wall-clock span touches. `{ i: 0, n: 1 }`
+   * for anything that fits inside one day, which is almost everything.
+   *
+   * `n` counts the EVENT's days, not the visible ones, so it doesn't change
+   * as you scroll and `i < n - 1` genuinely means "runs past midnight"
+   * rather than "ran off the edge of the view".
    */
   segment: { i: number; n: number };
   /** the store event this placement came from */
   source: CalEvent;
 }
+
+/**
+ * Does this placement begin mid-event — i.e. is its leading edge a cut rather
+ * than the event's real start?
+ *
+ * Same vocabulary as `MonthChip.continuesBefore`/`continuesAfter`
+ * (`lib/month-grid.ts`) and `AgendaEntry`'s pair, and used the same way: the
+ * renderer squares that edge off, drops the resize handle that would lie
+ * about what it grabs, and says "continues" in the accessible name.
+ */
+export const continuesBefore = (e: Pick<PlacedEvent, "segment">): boolean =>
+  e.segment.i > 0;
+
+/** Does this placement's trailing edge cut into the next day? */
+export const continuesAfter = (e: Pick<PlacedEvent, "segment">): boolean =>
+  e.segment.i < e.segment.n - 1;
 
 /**
  * Canonical Monday-first short names. Only a FALLBACK now: indexing this by a

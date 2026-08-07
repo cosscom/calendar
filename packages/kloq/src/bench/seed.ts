@@ -39,6 +39,14 @@ export interface SeedOptions {
   allDayRatio?: number;
   /** fraction that carry an RRULE (default 0 — recurrence is measured apart) */
   recurringRatio?: number;
+  /**
+   * Fraction of timed events that run past midnight (default 0).
+   *
+   * The projection places one of those PER DAY it touches, so this is the knob
+   * that says what splitting actually costs. Kept at 0 by default so every
+   * other benchmark keeps measuring the same calendar it always did.
+   */
+  crossMidnightRatio?: number;
   seed?: number;
 }
 
@@ -55,6 +63,7 @@ export function seedEvents({
   spreadDays = 365,
   allDayRatio = 0.05,
   recurringRatio = 0,
+  crossMidnightRatio = 0,
   seed = 1,
 }: SeedOptions): CalEvent[] {
   const rand = rng(seed);
@@ -81,8 +90,17 @@ export function seedEvents({
       });
       continue;
     }
-    const startMin = 7 * 60 + Math.floor(rand() * 52) * 15;
-    const durMin = 15 + Math.floor(rand() * 8) * 15;
+    // guarded so a zero ratio consumes NO random number: the generator is a
+    // sequence, and drawing one extra value would give every other benchmark
+    // a different calendar and quietly invalidate every before/after compare
+    const crosses = crossMidnightRatio > 0 && rand() < crossMidnightRatio;
+    // 21:00–23:45 into the small hours: two segments, sometimes three
+    const startMin = crosses
+      ? 21 * 60 + Math.floor(rand() * 12) * 15
+      : 7 * 60 + Math.floor(rand() * 52) * 15;
+    const durMin = crosses
+      ? 120 + Math.floor(rand() * 24) * 15
+      : 15 + Math.floor(rand() * 8) * 15;
     const start = new Date(day);
     start.setMinutes(startMin);
     const end = new Date(start);

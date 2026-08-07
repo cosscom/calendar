@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { compareForDay, hiddenOn, layoutMonth } from "./month-grid";
-import type { CalEvent, PlacedEvent } from "./calendar-types";
+import { asPlacementId, type CalEvent, type PlacedEvent } from "./calendar-types";
 
 /**
  * A placement, straight in column space — these tests are about packing, so
@@ -15,6 +15,7 @@ function placed(
     startMin?: number;
     endMin?: number;
     title?: string;
+    segment?: { i: number; n: number };
   } = {},
 ): PlacedEvent {
   const source = {
@@ -25,7 +26,7 @@ function placed(
     end: "2026-02-11T10:00:00Z",
   } as CalEvent;
   return {
-    id,
+    id: asPlacementId(id),
     title: opts.title ?? id,
     color: "blue",
     allDay: opts.allDay ?? false,
@@ -33,7 +34,7 @@ function placed(
     endDayIndex: opts.endDayIndex ?? dayIndex,
     startMin: opts.startMin ?? 540,
     endMin: opts.endMin ?? 600,
-    segment: { i: 0, n: 1 },
+    segment: opts.segment ?? { i: 0, n: 1 },
     source,
   };
 }
@@ -346,4 +347,44 @@ describe("overflow count and hidden list agree", () => {
       }
     });
   }
+});
+
+/* ────────────────────────────────────────────────────────────────────
+   Cross-midnight segments — the SAME squared-off edge vocabulary a
+   multi-day bar already uses, arriving from the other axis.
+   ──────────────────────────────────────────────────────────────────── */
+
+describe("layoutMonth — split events", () => {
+  const halves = () => [
+    placed("n@0", 0, { startMin: 1380, endMin: 1440, segment: { i: 0, n: 2 } }),
+    placed("n@1", 1, { startMin: 0, endMin: 60, segment: { i: 1, n: 2 } }),
+  ];
+
+  it("squares off the seam between the two chips", () => {
+    const { chips } = layoutMonth(halves(), MONTH);
+    expect(chips.map((c) => [c.event.id, c.continuesBefore, c.continuesAfter])).toEqual([
+      ["n@0", false, true],
+      ["n@1", true, false],
+    ]);
+  });
+
+  it("still gives an unsplit chip two rounded ends", () => {
+    const { chips } = layoutMonth([placed("plain", 3)], MONTH);
+    expect([chips[0].continuesBefore, chips[0].continuesAfter]).toEqual([
+      false,
+      false,
+    ]);
+  });
+
+  it("composes with a week-row cut on an all-day span", () => {
+    // Sun→Tue crosses the 6/7 boundary, so the bar is cut by the ROW as well
+    const { chips } = layoutMonth(
+      [placed("trip", 5, { endDayIndex: 8, allDay: true })],
+      MONTH,
+    );
+    expect(chips.map((c) => [c.week, c.continuesBefore, c.continuesAfter])).toEqual([
+      [0, false, true],
+      [1, true, false],
+    ]);
+  });
 });

@@ -34,7 +34,7 @@ import {
 } from "../lib/calendar-types";
 import type { KloqBatchOp, KloqStore } from "../lib/calendar-store";
 import { newEventId } from "../lib/calendar-store";
-import { masterIdOf } from "../lib/recurrence";
+import { masterIdOf, nodesFor, withoutSegment } from "../lib/recurrence";
 import type { PlacedOccurrence } from "../lib/projection";
 import {
   applySelectionClick,
@@ -198,7 +198,10 @@ export function useSelectionController({
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
         for (const id of ids) {
-          latest.current.registry.get(id)?.animate(
+          // one store event can be several nodes — every occurrence of a
+          // series, every day of a cross-midnight span
+          for (const node of nodesFor(latest.current.registry, id))
+          node.animate(
             [
               { opacity: 0, transform: "scale(0.92)" },
               { opacity: 1, transform: "none" },
@@ -216,11 +219,26 @@ export function useSelectionController({
    */
   const resolve = useCallback((ids?: readonly string[]): CalEvent[] => {
     const { state: s, store: st, order: ord } = latest.current;
-    const rank = new Map(ord.map((id, i) => [id, i]));
-    return (ids ?? s.ids)
-      .map((id) => st.get(id))
-      .filter((e): e is CalEvent => e !== undefined)
-      .sort((a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0));
+    /* Ranked by PLACEMENT id, and therefore sorted BEFORE resolving. Ranking
+       the resolved events instead — `rank.get(event.id)` — silently gave every
+       recurring instance rank 0, because a store id is never a key of the
+       reading order once the placement carries an occurrence or a segment
+       suffix. The branded id is what surfaced it. */
+    const rank = new Map<string, number>(ord.map((id, i) => [id, i]));
+    return [...(ids ?? s.ids)]
+      .sort((a, b) => (rank.get(a) ?? 0) - (rank.get(b) ?? 0))
+      /* `withoutSegment`, NOT `masterIdOf`. A cross-midnight event is placed
+         once per day it touches and the lead placement is `${id}@0`, which
+         the store has never heard of — so without this, ⌥-arrow nudge, ⌘C,
+         ⌘D, Delete and the colour keys all silently did nothing on an
+         11pm–1am event. (The sixth instance of the placement-id/store-id
+         bug, and the reason the ids are branded.)
+
+         Stripping only the SEGMENT suffix is deliberate: a recurring
+         instance still resolves to nothing here, which is what keeps
+         `resolveForCopy` and the scope dialog in charge of those. */
+      .map((id) => st.get(id) ?? st.get(withoutSegment(id)))
+      .filter((e): e is CalEvent => e !== undefined);
   }, []);
 
   /**
@@ -237,10 +255,13 @@ export function useSelectionController({
    */
   const resolveForCopy = useCallback((ids?: readonly string[]): CalEvent[] => {
     const { state: s, store: st, order: ord, projected: proj } = latest.current;
-    const rank = new Map(ord.map((id, i) => [id, i]));
+    // reading order over the PLACEMENT ids — see `resolve`
+    const rank = new Map<string, number>(ord.map((id, i) => [id, i]));
     const out: CalEvent[] = [];
-    for (const id of ids ?? s.ids) {
-      const direct = st.get(id);
+    for (const id of [...(ids ?? s.ids)].sort(
+      (a, b) => (rank.get(a) ?? 0) - (rank.get(b) ?? 0),
+    )) {
+      const direct = st.get(id) ?? st.get(withoutSegment(id));
       if (direct) {
         out.push(direct);
         continue;
@@ -252,9 +273,7 @@ export function useSelectionController({
       const { rrule: _r, exdates: _x, recurrenceId: _i, ...rest } = master;
       out.push({ ...rest, start: occ.start, end: occ.end } as CalEvent);
     }
-    return out.sort(
-      (a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0),
-    );
+    return out;
   }, []);
 
   const selectedEvents = useCallback((): CalEvent[] => resolve(), [resolve]);

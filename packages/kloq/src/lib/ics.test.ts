@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CalEvent, Instant, PlacedEvent } from "./calendar-types";
-import { instantAt, resolveView } from "./calendar-types";
+import { asPlacementId, instantAt, resolveView } from "./calendar-types";
 import { foldLine, toICS } from "./ics";
 
 /** Mon 9 Feb 2026 → Sun 15 Feb 2026, in local time. */
@@ -54,6 +54,7 @@ const event = ({
   } satisfies CalEvent;
   return {
     ...source,
+    id: asPlacementId(source.id),
     allDay,
     dayIndex: col,
     endDayIndex: col,

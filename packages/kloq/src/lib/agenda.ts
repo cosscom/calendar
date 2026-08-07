@@ -16,7 +16,12 @@
  */
 
 import { compareForDay } from "./month-grid";
-import type { PlacedEvent, ViewDescriptor } from "./calendar-types";
+import {
+  continuesAfter,
+  continuesBefore,
+  type PlacedEvent,
+  type ViewDescriptor,
+} from "./calendar-types";
 
 export interface AgendaEntry {
   event: PlacedEvent;
@@ -24,6 +29,13 @@ export interface AgendaEntry {
   continuesBefore: boolean;
   /** the event runs past this day */
   continuesAfter: boolean;
+  /**
+   * This row is the SAME placement id rendered on a later day — a multi-day
+   * all-day span. It must not register a node or take a tab stop; the first
+   * row already did. A cross-midnight timed event is NOT a repeat: its days
+   * are distinct placements with distinct ids.
+   */
+  repeat: boolean;
 }
 
 export interface AgendaDay {
@@ -76,8 +88,16 @@ export function groupAgenda(
       isToday: d === view.todayIndex,
       entries: buckets[d].map((event) => ({
         event,
-        continuesBefore: event.dayIndex < d,
-        continuesAfter: Math.max(event.dayIndex, event.endDayIndex) > d,
+        // an all-day span reaching back past this day, OR a timed event whose
+        // previous midnight-segment is a separate placement — both continue
+        continuesBefore: event.dayIndex < d || continuesBefore(event),
+        continuesAfter:
+          Math.max(event.dayIndex, event.endDayIndex) > d ||
+          continuesAfter(event),
+        // …but only the first of the SAME id is the one that owns the node
+        // registry entry and the tab stop. Segments have distinct ids, so
+        // each of them owns its own.
+        repeat: event.dayIndex < d,
       })),
     });
   }

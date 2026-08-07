@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { groupAgenda } from "./agenda";
-import { resolveView, type CalEvent, type PlacedEvent } from "./calendar-types";
+import {
+  asPlacementId,
+  resolveView,
+  type CalEvent,
+  type PlacedEvent,
+} from "./calendar-types";
 
 function placed(
   id: string,
@@ -10,6 +15,7 @@ function placed(
     allDay?: boolean;
     startMin?: number;
     title?: string;
+    segment?: { i: number; n: number };
   } = {},
 ): PlacedEvent {
   const source = {
@@ -20,7 +26,7 @@ function placed(
     end: "2026-02-11T10:00:00Z",
   } as CalEvent;
   return {
-    id,
+    id: asPlacementId(id),
     title: opts.title ?? id,
     color: "blue",
     allDay: opts.allDay ?? false,
@@ -28,7 +34,7 @@ function placed(
     endDayIndex: opts.endDayIndex ?? dayIndex,
     startMin: opts.startMin ?? 540,
     endMin: (opts.startMin ?? 540) + 60,
-    segment: { i: 0, n: 1 },
+    segment: opts.segment ?? { i: 0, n: 1 },
     source,
   };
 }
@@ -148,5 +154,50 @@ describe("groupAgenda", () => {
     const events = [placed("b", 0, { startMin: 900 }), placed("a", 0)];
     groupAgenda(events, view());
     expect(events.map((e) => e.id)).toEqual(["b", "a"]);
+  });
+});
+
+/* ────────────────────────────────────────────────────────────────────
+   Cross-midnight segments.
+
+   A split event is TWO placements with two ids on two days — unlike a
+   multi-day all-day span, which is one placement listed twice. Both read
+   as "continues", but only the second is a `repeat`: the flag the view
+   uses to decide who owns the node registry entry and the tab stop.
+   ──────────────────────────────────────────────────────────────────── */
+
+describe("groupAgenda — split events", () => {
+  const halves = () => [
+    placed("n@0", 0, { startMin: 1380, segment: { i: 0, n: 2 } }),
+    placed("n@1", 1, { startMin: 0, segment: { i: 1, n: 2 } }),
+  ];
+
+  it("labels each half as continuing on the right side", () => {
+    const out = groupAgenda(halves(), view());
+    expect(out.days.map((d) => d.entries[0].continuesBefore)).toEqual([
+      false,
+      true,
+    ]);
+    expect(out.days.map((d) => d.entries[0].continuesAfter)).toEqual([
+      true,
+      false,
+    ]);
+  });
+
+  it("marks neither half a repeat — they are distinct placements", () => {
+    const out = groupAgenda(halves(), view());
+    expect(out.days.map((d) => d.entries[0].repeat)).toEqual([false, false]);
+  });
+
+  it("still marks the later days of a multi-day span as repeats", () => {
+    const out = groupAgenda(
+      [placed("trip", 0, { endDayIndex: 2, allDay: true })],
+      view(),
+    );
+    expect(out.days.map((d) => d.entries[0].repeat)).toEqual([
+      false,
+      true,
+      true,
+    ]);
   });
 });

@@ -402,3 +402,46 @@ describe("bucketByDay", () => {
       expect(bucketed[d]).toEqual(events.filter((e) => e.dayIndex === d));
   });
 });
+
+/* ────────────────────────────────────────────────────────────────────
+   Cross-midnight segments.
+
+   `layoutDay` needs no special case for them, and that is the claim
+   worth pinning: a segment arrives already clipped to its own day, so
+   the overlap layout sees an ordinary interval and lays it out against
+   the other events on THAT day — not against the event's real span.
+   ──────────────────────────────────────────────────────────────────── */
+
+describe("layoutDay — split events", () => {
+  it("treats a segment as its CLIPPED interval, not the whole event", () => {
+    // 23:00→01:30 split into `n@0` (1380–1440 on day 2) and `n@1`
+    // (0–90 on day 3). On day 3 the segment overlaps a 00:30 event and
+    // must share a column with it; it must NOT overlap a 09:00 one.
+    const day3 = layoutDay([
+      { id: "n@1", startMin: 0, endMin: 90 },
+      { id: "early", startMin: 30, endMin: 120 },
+      { id: "morning", startMin: 540, endMin: 600 },
+    ]);
+    expect(day3.get("n@1")).toEqual({ col: 0, cols: 2 });
+    expect(day3.get("early")).toEqual({ col: 1, cols: 2 });
+    // a separate cluster — the split segment doesn't drag it wide
+    expect(day3.get("morning")).toEqual({ col: 0, cols: 1 });
+  });
+
+  it("lays the evening half out against the EVENING, in its own column", () => {
+    const day2 = layoutDay([
+      { id: "n@0", startMin: 1380, endMin: 1440 },
+      { id: "dinner", startMin: 1140, endMin: 1260 },
+    ]);
+    // 19:00–21:00 and 23:00–24:00 don't overlap: two clusters, full width
+    expect(day2.get("n@0")).toEqual({ col: 0, cols: 1 });
+    expect(day2.get("dinner")).toEqual({ col: 0, cols: 1 });
+  });
+
+  it("keeps the two segments apart — distinct ids, distinct layouts", () => {
+    const a = layoutDay([{ id: "n@0", startMin: 1380, endMin: 1440 }]);
+    const b = layoutDay([{ id: "n@1", startMin: 0, endMin: 90 }]);
+    expect(a.has("n@1")).toBe(false);
+    expect(b.has("n@0")).toBe(false);
+  });
+});
