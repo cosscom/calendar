@@ -144,7 +144,20 @@ Remaining, in rough order:
    touch devices, the clipboard across browsers. The full ordered checklist is
    [`VERIFY.md`](./VERIFY.md), risk-first: recurrence, then constraints, then
    touch. Nothing in it is answerable by the test suite.
-8. **Publish** — gated on Sean saying go.
+8. **Publish** — offered and **declined on 2026-08-07**: not yet.
+
+   Not an open task; a decision that has been made. The package is staged
+   and `kloq` is still free on npm — `npm publish -w kloq` (add
+   `--tag next` to claim the name while leaving `latest` free).
+
+   Two things are awkward to change *after* a publish, so settle them first:
+   - the **GitHub repo is still `chrono`** while everything else is `kloq`.
+     Renaming it re-breaks the `repository`/`bugs` URLs that were just fixed.
+   - **VERIFY.md's remaining sections** — screen readers, real touch
+     hardware, cross-browser clipboard — are the paths with the least
+     evidence behind them. 14 browser tests cover the highest-risk flows;
+     a screen reader and an actual phone are what this environment can't
+     stand in for.
 
 ## Roadmap
 
