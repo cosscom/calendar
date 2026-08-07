@@ -1,0 +1,62 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+
+import { getSession } from "@/server/identity";
+import { scheduling } from "@/server/scheduling";
+import { asUserId } from "@/server/shared";
+import { sync } from "@/server/sync";
+
+import { googleSignInEnabled } from "../../(auth)/google-enabled";
+import { SettingsClient } from "./settings-client";
+
+export const metadata: Metadata = { title: "Settings — kloq" };
+
+export default async function SettingsPage() {
+  const session = await getSession();
+  if (!session) redirect("/sign-in");
+
+  const userId = asUserId(session.user.id);
+
+  const provisioned = await scheduling.ensureUserProvisioned(userId);
+  if (!provisioned.ok) throw new Error(provisioned.error.message);
+
+  const [calendars, preferences, connections] = await Promise.all([
+    scheduling.listCalendars(userId),
+    scheduling.getPreferences(userId),
+    sync.listConnections(userId),
+  ]);
+  if (!calendars.ok) throw new Error(calendars.error.message);
+  if (!preferences.ok) throw new Error(preferences.error.message);
+
+  const connectionGroups = await Promise.all(
+    connections.map(async (c) => ({
+      id: c.id as string,
+      accountId: c.accountId,
+      accountLabel: c.accountLabel,
+      status: c.status,
+      calendars: (await sync.listConnectionCalendars(c.id)).map((cc) => ({
+        externalCalendarId: cc.externalCalendarId,
+        calendarId: cc.calendarId as string,
+        lastSyncedAt: cc.lastSyncedAt?.toISOString() ?? null,
+      })),
+    })),
+  );
+
+  return (
+    <SettingsClient
+      user={{ name: session.user.name, email: session.user.email }}
+      calendars={calendars.value.map((c) => ({
+        id: c.id as string,
+        name: c.name,
+        color: c.color,
+        kind: c.kind,
+        isPrimary: c.isPrimary,
+      }))}
+      defaultCalendarId={
+        preferences.value.defaultCalendarId ?? provisioned.value.calendar.id
+      }
+      connections={connectionGroups}
+      googleEnabled={googleSignInEnabled()}
+    />
+  );
+}

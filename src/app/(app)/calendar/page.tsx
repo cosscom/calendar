@@ -6,7 +6,6 @@ import { scheduling } from "@/server/scheduling";
 import { asUserId } from "@/server/shared";
 import { sync } from "@/server/sync";
 
-import { googleSignInEnabled } from "../../(auth)/google-enabled";
 
 import { CalendarClient } from "./calendar-client";
 import { toCalEvent } from "./mapping";
@@ -103,7 +102,6 @@ export default async function CalendarPage() {
       initialEvents={events.value.map(toCalEvent)}
       initialWindow={{ start: start.toISOString(), end: end.toISOString() }}
       connections={connectionGroups}
-      googleEnabled={googleSignInEnabled()}
     />
   );
 }

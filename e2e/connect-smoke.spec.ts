@@ -52,22 +52,25 @@ test("onboarding connect redirects to Google consent with calendar scopes", asyn
   expect(url.searchParams.get("prompt")).toContain("consent");
 });
 
-test("the connections dialog is reachable from the calendar", async ({
+test("settings is reachable from the calendar and manages connections", async ({
   page,
 }) => {
   await signUp(page);
   await page.getByRole("button", { name: /skip for now|get started/i }).click();
   await page.waitForURL(/\/calendar/);
 
-  const trigger = page.getByRole("button", { name: "Calendar connections" });
+  await page.getByRole("link", { name: "Settings" }).click();
+  await page.waitForURL(/\/settings/);
+
+  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+  await expect(page.getByText(/@kloq\.test/)).toBeVisible();
+  // the provisioned calendar is listed and is the default
+  await expect(page.getByText("Default", { exact: true })).toBeVisible();
+
+  const connect = page.getByRole("button", { name: "Connect Google Calendar" });
   test.skip(
-    (await trigger.count()) === 0,
+    (await connect.count()) === 0,
     "Google client not configured on this machine",
   );
-  await trigger.click();
-
-  await expect(page.getByText("No calendars connected")).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Connect Google Calendar" }),
-  ).toBeVisible();
+  await expect(connect).toBeVisible();
 });

@@ -30,7 +30,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LogOut } from "lucide-react";
+import { LogOut, Settings } from "lucide-react";
 
 import {
   Kloq,
@@ -52,7 +52,6 @@ import {
   listEventsAction,
   updateEventAction,
 } from "./actions";
-import { ConnectionsDialog } from "./connections-dialog";
 import { requestSyncAction } from "./connections-actions";
 import type {
   ActionResult,
@@ -85,7 +84,6 @@ export interface CalendarClientProps {
   initialWindow: { start: string; end: string };
   /** Provider connections; each groups the mirrored calendar ids it owns. */
   connections: { id: string; label: string; calendarIds: string[] }[];
-  googleEnabled: boolean;
 }
 
 /* ── change → wire ─────────────────────────────────────────────────── */
@@ -350,7 +348,6 @@ export function CalendarClient({
   initialEvents,
   initialWindow,
   connections,
-  googleEnabled,
 }: CalendarClientProps) {
   const router = useRouter();
   const [events, setEvents] = useState<CalEvent[]>(initialEvents);
@@ -771,7 +768,14 @@ export function CalendarClient({
             </h1>
             <div className="flex items-center gap-2">
               <Kloq.Nav />
-              <ConnectionsDialog googleEnabled={googleEnabled} />
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Settings"
+                render={<Link href="/settings" />}
+              >
+                <Settings />
+              </Button>
               <Button
                 variant="ghost"
                 size="icon-sm"
