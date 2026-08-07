@@ -231,13 +231,17 @@ still open, below). All work was done by parallel agents, then gated.
   reload → delete, DOM ids ≡ DB ids. Fixed: empty-title creates always
   reverting ("Untitled" at the boundary); double provisioning from
   `push`+`refresh` after signup.
-- **Verification** ⚠️ in flight — still open: browser re-check of the color
-  fix, cross-midnight behavior (drag clamps at day end; component docs say
-  split — determine intended UI vs persistence gap), default-calendar create
-  probe, and the full regression gate (suites + builds + e2e + fresh smoke).
-  See "Known limitations" for accepted v1 edges.
+- **Verification** ✅ — all probes closed against the real UI + DB:
+  all-day exclusive end (create + resize, same row), cross-midnight
+  (gesture clamp is deliberate per `use-drag-engine`; server-injected
+  23:00–00:30 renders as two welded segments and round-trips with offsets
+  intact), color own-wins re-verified (rose persists; new events store NULL
+  and inherit; moving an uncolored event retints), calendar picker
+  round-trip, default-calendar create. Regression gate green: typecheck,
+  2860 kloq + 118 server tests, 14/14 Playwright, `next build` +
+  `build:lib`. **Milestone 2 verdict: GO — shippable standalone calendar.**
 
-Next after that: milestone 3 (Google inbound sync) — needs real Google OAuth
+Next: milestone 3 (Google inbound sync) — needs real Google OAuth
 credentials to start.
 
 ## Milestones
@@ -282,6 +286,15 @@ credentials to start.
 - **Unpersisted panel fields:** attendees, recurrence, location, meeting URL
   edit locally but are dropped by the persistence mapping (the Scheduling
   schema doesn't model them yet); they vanish on reload. Schema follow-up.
+- **No clear-color affordance:** the model supports "no own color = inherit
+  from calendar" (`color: undefined`), but the panel's swatches only set —
+  nothing clears back to inherit.
+- **All-day chip resize hit-area:** `overflow-hidden` clips the outer half
+  of the lane resize handles; a press exactly on the chip border starts a
+  lane create instead of a resize.
+- **App mapping untested:** `mapping.ts`/`calendar-client.tsx` are
+  browser-verified but have no unit coverage (vitest includes
+  `src/server/**` only).
 
 ## Open questions
 
