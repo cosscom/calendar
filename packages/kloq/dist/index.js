@@ -49,7 +49,7 @@ import {
   viewKind,
   wallMinutesBetween,
   watchKeyboardScope
-} from "./chunk-J57SHEAG.js";
+} from "./chunk-TXSDRXWE.js";
 import {
   SCHEME_STORAGE_KEY,
   THEMES,
@@ -72,7 +72,7 @@ import {
   useLayoutEffect as useLayoutEffect4,
   useMemo as useMemo3,
   useRef as useRef12,
-  useState as useState10
+  useState as useState11
 } from "react";
 
 // src/ui/button.tsx
@@ -1120,7 +1120,7 @@ function EventBlock({ event, dayCount, dayNamesShort, layout, selected, tabIndex
           {
             "aria-hidden": true,
             "data-resize-edge": "start",
-            className: "absolute -top-1 left-0 right-0 h-2 cursor-ns-resize"
+            className: "absolute -top-1 left-0 right-0 h-2 cursor-ns-resize pointer-coarse:-top-3 pointer-coarse:h-6"
           }
         ),
         /* @__PURE__ */ jsx4(
@@ -1128,7 +1128,7 @@ function EventBlock({ event, dayCount, dayNamesShort, layout, selected, tabIndex
           {
             "aria-hidden": true,
             "data-resize-edge": "end",
-            className: "absolute -bottom-1 left-0 right-0 flex h-2 cursor-ns-resize items-center justify-center",
+            className: "absolute -bottom-1 left-0 right-0 flex h-2 cursor-ns-resize items-center justify-center pointer-coarse:-bottom-3 pointer-coarse:h-6",
             children: /* @__PURE__ */ jsx4(
               "span",
               {
@@ -3663,6 +3663,9 @@ function StepButton({
   ] });
 }
 
+// src/calendar/all-day-lane.tsx
+import { useState as useState7 } from "react";
+
 // src/calendar/slots.ts
 import { createContext as createContext2, useContext as useContext2 } from "react";
 
@@ -3721,7 +3724,7 @@ function AllDayChip({
           {
             "aria-hidden": true,
             "data-lane-edge": "left",
-            className: "absolute -left-1 top-0 bottom-0 flex w-2 cursor-ew-resize items-center justify-center",
+            className: "absolute -left-1 top-0 bottom-0 flex w-2 cursor-ew-resize items-center justify-center pointer-coarse:-left-3 pointer-coarse:w-6",
             children: /* @__PURE__ */ jsx10(
               "span",
               {
@@ -3738,7 +3741,7 @@ function AllDayChip({
           {
             "aria-hidden": true,
             "data-lane-edge": "right",
-            className: "absolute -right-1 top-0 bottom-0 flex w-2 cursor-ew-resize items-center justify-center",
+            className: "absolute -right-1 top-0 bottom-0 flex w-2 cursor-ew-resize items-center justify-center pointer-coarse:-right-3 pointer-coarse:w-6",
             children: /* @__PURE__ */ jsx10(
               "span",
               {
@@ -6092,7 +6095,7 @@ function AllDayLane({
   const rows = layoutRows(allDay);
   const usedRows = rows.size ? Math.max(...rows.values()) + 1 : 1;
   const rowCount = Math.max(1, Math.min(MAX_ROWS, usedRows));
-  const hidden = allDay.filter((e) => (rows.get(e.id) ?? 0) >= MAX_ROWS).length;
+  const hidden = allDay.filter((e) => (rows.get(e.id) ?? 0) >= MAX_ROWS);
   const columns = days ?? fallbackDays(dayCount, -1);
   const menu = useCalendarContextMenu({
     hostRef: laneRef,
@@ -6145,11 +6148,7 @@ function AllDayLane({
                 event.id
               );
             }),
-            hidden > 0 ? /* @__PURE__ */ jsxs13("span", { className: "pointer-events-none absolute right-2 bottom-1 text-[10px] text-muted-foreground", children: [
-              "+",
-              hidden,
-              " more"
-            ] }) : null,
+            hidden.length > 0 ? /* @__PURE__ */ jsx20(LaneMoreButton, { hidden, onSelect }) : null,
             /* @__PURE__ */ jsx20("div", { ref: laneDraftRef, hidden: true, "data-cal-lane-draft": true, className: "absolute z-30", children: /* @__PURE__ */ jsx20("span", { "data-slot": "draft-label" }) })
           ]
         }
@@ -6178,6 +6177,55 @@ function AllDayLane({
     ] })
   ] });
 }
+function LaneMoreButton({
+  hidden,
+  onSelect
+}) {
+  const [open, setOpen] = useState7(false);
+  const n = hidden.length;
+  return /* @__PURE__ */ jsxs13(Popover, { open, onOpenChange: setOpen, children: [
+    /* @__PURE__ */ jsxs13(
+      PopoverTrigger,
+      {
+        className: "absolute right-2 bottom-1 z-20 cursor-pointer rounded-[4px] px-1 text-[10px] leading-none text-muted-foreground outline-none transition-colors duration-150 hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
+        "aria-label": `Show ${n} more all-day event${n === 1 ? "" : "s"}`,
+        children: [
+          "+",
+          n,
+          " more"
+        ]
+      }
+    ),
+    /* @__PURE__ */ jsx20(PopoverPopup, { className: "w-56", side: "bottom", align: "end", children: /* @__PURE__ */ jsxs13("div", { className: "flex flex-col gap-1", children: [
+      /* @__PURE__ */ jsx20("div", { className: "px-1 pb-1 text-xs font-medium text-muted-foreground", children: "All-day" }),
+      hidden.map((event) => {
+        const c = EVENT_COLORS[event.color];
+        return /* @__PURE__ */ jsxs13(
+          "button",
+          {
+            type: "button",
+            onClick: () => {
+              setOpen(false);
+              onSelect?.(event.id);
+            },
+            className: "flex cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-xs outline-none transition-colors duration-150 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
+            children: [
+              /* @__PURE__ */ jsx20(
+                "span",
+                {
+                  "aria-hidden": true,
+                  className: cn("size-1.5 shrink-0 rounded-full", c.bar)
+                }
+              ),
+              /* @__PURE__ */ jsx20("span", { className: "truncate font-medium", children: event.title || "Untitled" })
+            ]
+          },
+          event.id
+        );
+      })
+    ] }) })
+  ] });
+}
 
 // src/calendar/kloq-command.tsx
 import {
@@ -6200,7 +6248,7 @@ import {
   Square,
   Sun
 } from "lucide-react";
-import { useCallback as useCallback4, useEffect as useEffect7, useMemo as useMemo2, useState as useState7 } from "react";
+import { useCallback as useCallback4, useEffect as useEffect7, useMemo as useMemo2, useState as useState8 } from "react";
 
 // src/lib/command-registry.ts
 var registry = /* @__PURE__ */ new Map();
@@ -7504,12 +7552,12 @@ function KloqCommandMenu({
 }) {
   const { toggle: toggleDesignMode } = useDesignMode();
   const store = useChronoStore();
-  const [mode, setMode] = useState7("commands");
-  const [query, setQuery] = useState7("");
-  const [quickValue, setQuickValue] = useState7("");
-  const [isDark, setIsDark] = useState7(false);
-  const [themeId, setThemeId] = useState7("");
-  const [now, setNow] = useState7(() => /* @__PURE__ */ new Date(0));
+  const [mode, setMode] = useState8("commands");
+  const [query, setQuery] = useState8("");
+  const [quickValue, setQuickValue] = useState8("");
+  const [isDark, setIsDark] = useState8(false);
+  const [themeId, setThemeId] = useState8("");
+  const [now, setNow] = useState8(() => /* @__PURE__ */ new Date(0));
   useEffect7(() => {
     if (!open) return;
     setIsDark(resolveScheme() === "dark");
@@ -7519,7 +7567,7 @@ function KloqCommandMenu({
     setQuery("");
     setQuickValue("");
   }, [open]);
-  const [registered, setRegistered] = useState7([]);
+  const [registered, setRegistered] = useState8([]);
   useEffect7(() => {
     const sync = () => setRegistered(getCommands());
     sync();
@@ -8591,13 +8639,13 @@ function useHistory(store, registry2) {
 
 // src/calendar/jump-to-now.tsx
 import { ArrowDown, ArrowUp } from "lucide-react";
-import { useEffect as useEffect11, useRef as useRef11, useState as useState9 } from "react";
+import { useEffect as useEffect11, useRef as useRef11, useState as useState10 } from "react";
 
 // src/calendar/time-shade.tsx
-import { useEffect as useEffect10, useState as useState8 } from "react";
+import { useEffect as useEffect10, useState as useState9 } from "react";
 import { Fragment as Fragment8, jsx as jsx28, jsxs as jsxs21 } from "react/jsx-runtime";
 function useNowMinutes() {
-  const [minutes, setMinutes] = useState8(null);
+  const [minutes, setMinutes] = useState9(null);
   useEffect10(() => {
     const update = () => {
       const now = /* @__PURE__ */ new Date();
@@ -8679,7 +8727,7 @@ function TimeShade({ todayIndex, dayCount, workingHours }) {
 import { jsx as jsx29, jsxs as jsxs22 } from "react/jsx-runtime";
 function JumpToNow({ scrollRef, todayIndex }) {
   const minutes = useNowMinutes();
-  const [dir, setDir] = useState9(null);
+  const [dir, setDir] = useState10(null);
   const animRaf = useRef11(0);
   useEffect11(() => {
     const scroll = scrollRef.current;
@@ -9031,13 +9079,13 @@ function CalendarAppInner({
   const calendarStore = controlled ? controlledStore(eventsProp, onEventsChange ?? (() => {
   }), seam) : internalRef.current;
   const events = useStoreEvents(calendarStore);
-  const [selectedId, setSelectedId] = useState10(null);
-  const [newId, setNewId] = useState10(null);
+  const [selectedId, setSelectedId] = useState11(null);
+  const [newId, setNewId] = useState11(null);
   const viewControlled = viewProp !== void 0;
-  const [viewState, setViewState] = useState10(defaultView ?? "week");
+  const [viewState, setViewState] = useState11(defaultView ?? "week");
   const viewSetting = viewControlled ? viewProp : viewState;
   const dateControlled = dateProp !== void 0;
-  const [dateState, setDateState] = useState10(
+  const [dateState, setDateState] = useState11(
     () => defaultDate ?? /* @__PURE__ */ new Date()
   );
   const anchorDate = dateControlled ? dateProp : dateState;
@@ -9146,7 +9194,7 @@ function CalendarAppInner({
     },
     [applyDate, applyView]
   );
-  const [lastStep, setLastStep] = useState10(null);
+  const [lastStep, setLastStep] = useState11(null);
   const pendingSlide = useRef12(null);
   const step = useCallback6(
     (dir) => {
@@ -9270,8 +9318,8 @@ function CalendarAppInner({
   }) : history.undo;
   const redo = controlled ? onRedo ?? (() => {
   }) : history.redo;
-  const [commandOpen, setCommandOpen] = useState10(false);
-  const [shortcutsOpen, setShortcutsOpen] = useState10(false);
+  const [commandOpen, setCommandOpen] = useState11(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState11(false);
   const quickCreate = useCallback6(
     (col, startMin) => {
       const day = col ?? (view.todayIndex >= 0 ? view.todayIndex : 0);

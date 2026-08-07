@@ -10,7 +10,7 @@ import {
   registerNetworkSim,
   subscribeNetworkSim,
   useDesignMode
-} from "./chunk-J57SHEAG.js";
+} from "./chunk-TXSDRXWE.js";
 import "./chunk-THQGQGJQ.js";
 export {
   DesignModeHint,

@@ -172,12 +172,16 @@ export function EventBlock({ event, dayCount, dayNamesShort, layout, selected, t
       <div
         aria-hidden
         data-resize-edge="start"
-        className="absolute -top-1 left-0 right-0 h-2 cursor-ns-resize"
+        /* 8px reads fine under a mouse (the cursor hints before you arrive),
+           but it is well under WCAG 2.2's 24px target minimum for touch. On a
+           coarse pointer the hit zone grows to 24px without moving a pixel of
+           the visible block — `-top-3 h-6` is the same edge, a bigger target. */
+        className="absolute -top-1 left-0 right-0 h-2 cursor-ns-resize pointer-coarse:-top-3 pointer-coarse:h-6"
       />
       <div
         aria-hidden
         data-resize-edge="end"
-        className="absolute -bottom-1 left-0 right-0 flex h-2 cursor-ns-resize items-center justify-center"
+        className="absolute -bottom-1 left-0 right-0 flex h-2 cursor-ns-resize items-center justify-center pointer-coarse:-bottom-3 pointer-coarse:h-6"
       >
         {/* the visible grip — appears on hover, after the cursor already hints */}
         <span

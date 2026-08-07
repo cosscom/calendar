@@ -535,15 +535,46 @@ var minutesToPx = (min) => min / 60 * HOUR_HEIGHT;
 var pxToMinutes = (px2) => px2 / HOUR_HEIGHT * 60;
 var snapMinutes = (min, step) => Math.round(min / step) * step;
 var clampMinutes = (min) => Math.max(DAY_START_HOUR * 60, Math.min(DAY_END_HOUR * 60, min));
-function formatMinutes(min) {
-  const h = Math.floor(min / 60) % 24;
-  const m = min % 60;
-  const period = h < 12 ? "AM" : "PM";
-  const h12 = h % 12 === 0 ? 12 : h % 12;
-  return m === 0 ? `${h12} ${period}` : `${h12}:${String(m).padStart(2, "0")} ${period}`;
+var hour12Cache = /* @__PURE__ */ new Map();
+function localeIsHour12(locale) {
+  const key = locale ?? "";
+  const hit = hour12Cache.get(key);
+  if (hit !== void 0) return hit;
+  let is12 = true;
+  try {
+    is12 = new Intl.DateTimeFormat(locale, { hour: "numeric" }).resolvedOptions().hour12 ?? false;
+  } catch {
+    is12 = true;
+  }
+  hour12Cache.set(key, is12);
+  return is12;
 }
-function formatRange(startMin, endMin) {
-  return `${formatMinutes(startMin)} \u2013 ${formatMinutes(endMin)}`;
+var atMinutes = (min) => {
+  const d = new Date(2e3, 0, 1);
+  d.setMinutes(Math.round(min));
+  return d;
+};
+function formatMinutes(min, opts) {
+  const h = Math.floor(min / 60) % 24;
+  const m = Math.round(min % 60);
+  if (!opts || opts.locale === void 0 && opts.hour12 === void 0) {
+    const period = h < 12 ? "AM" : "PM";
+    const h12 = h % 12 === 0 ? 12 : h % 12;
+    return m === 0 ? `${h12} ${period}` : `${h12}:${String(m).padStart(2, "0")} ${period}`;
+  }
+  const use12 = opts.hour12 ?? localeIsHour12(opts.locale);
+  const d = atMinutes(h * 60 + m);
+  try {
+    return d.toLocaleTimeString(
+      opts.locale,
+      use12 ? m === 0 ? { hour: "numeric", hour12: true } : { hour: "numeric", minute: "2-digit", hour12: true } : { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }
+    );
+  } catch {
+    return formatMinutes(min);
+  }
+}
+function formatRange(startMin, endMin, opts) {
+  return `${formatMinutes(startMin, opts)} \u2013 ${formatMinutes(endMin, opts)}`;
 }
 
 // src/design-mode/pins.ts
@@ -1233,4 +1264,4 @@ export {
   DesignModeHint,
   KloqDesignMode
 };
-//# sourceMappingURL=chunk-J57SHEAG.js.map
+//# sourceMappingURL=chunk-TXSDRXWE.js.map

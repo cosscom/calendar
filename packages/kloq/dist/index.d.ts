@@ -17,6 +17,28 @@ interface Attendee {
     optional?: boolean;
 }
 /**
+ * How a reminder wants to reach you. The component NEVER delivers either —
+ * see {@link Reminder}.
+ */
+type ReminderMethod = "popup" | "email";
+/**
+ * One alert on an event, as an offset from its start.
+ *
+ * `minutesBefore` is positive for "before" (10 = ten minutes before the
+ * event), 0 for "at time of event", and negative for "after" — the same sign
+ * convention RFC 5545's negative `TRIGGER` duration has, just flipped so the
+ * common case reads without a minus sign.
+ *
+ * **This is data, not behaviour.** Nothing in the component schedules,
+ * fires, or notifies. A host computes fire times with `nextReminderAt`
+ * (`lib/reminders.ts`) and owns the timer / service worker / push channel —
+ * the same seam shape as `onCommit` and `registerNetworkSim`.
+ */
+interface Reminder {
+    minutesBefore: number;
+    method?: ReminderMethod;
+}
+/**
  * Everything a stored event carries that has nothing to do with *when* it is.
  * The `when` is the discriminated part — see `CalEvent` below.
  */
@@ -32,6 +54,25 @@ interface CalEventCore {
     meetingUrl?: string;
     /** invitees, in insertion order; `email` is the dedupe key */
     attendees?: Attendee[];
+    /**
+     * Who owns the invite — RFC 5545 `ORGANIZER`, as a bare address.
+     *
+     * Deliberately its own field rather than "the first attendee": the
+     * attendee list is a *set* that gets sorted, deduped and removed from, so
+     * a positional reading of it would silently reassign the role the first
+     * time someone drops off the invite. An organiser also need not be an
+     * attendee at all (a delegate booking a room), and the reverse — an
+     * attendee list with no organiser — is just an event you own.
+     */
+    organizer?: string;
+    /**
+     * Alerts, as offsets from the start. Order and duplicates are not
+     * meaningful; `normalizeReminders` (`lib/reminders.ts`) is what puts a
+     * list in canonical form before it's stored.
+     *
+     * Nothing here delivers them — see {@link Reminder}.
+     */
+    reminders?: Reminder[];
     /** free/busy. Absent means busy — the default a calendar assumes. */
     busy?: boolean;
     /** the event can't be edited, moved, resized or deleted from this UI */
@@ -281,15 +322,35 @@ declare function dateOnlyAt(view: DayColumns, col: number): Instant;
  * construction, so it has to be computed, not looked up.
  */
 declare function dateOnlyAfter(view: DayColumns, col: number): Instant;
-/** Grid geometry — single source of truth for px↔time math. */
 declare const HOUR_HEIGHT = 64;
 declare const SNAP_MIN = 15;
 declare const SNAP_FINE_MIN = 5;
 declare const MIN_EVENT_MIN = 15;
+/** Default-geometry px↔time. Configured geometry lives on `KloqSettings`. */
 declare const minutesToPx: (min: number) => number;
 declare const pxToMinutes: (px: number) => number;
-declare function formatMinutes(min: number): string;
-declare function formatRange(startMin: number, endMin: number): string;
+interface TimeFormatOptions {
+    /** BCP 47 tag. Omit for the legacy en-US output. */
+    locale?: string;
+    /** Force a 12- or 24-hour clock. Omit and the locale decides. */
+    hour12?: boolean;
+}
+/**
+ * A minute-of-day as a clock label — `"9 AM"`, `"9:30 AM"`, or `"09:00"` and
+ * `"13:30"` on a 24-hour clock.
+ *
+ * With no options this is the historical en-US 12-hour output and does no
+ * `Intl` work at all. Pass `{ locale }`, `{ hour12 }` or both and it becomes
+ * a real `toLocaleTimeString`: on a 12-hour clock the `:00` is dropped (a
+ * calendar gutter reads "9 AM", not "9:00 AM"); on a 24-hour clock it never
+ * is, because "09" alone doesn't read as a time.
+ *
+ * Minutes past 1440 wrap — `1440` is midnight, the convention the projection
+ * and the ICS exporter already use.
+ */
+declare function formatMinutes(min: number, opts?: TimeFormatOptions): string;
+/** `"9 AM – 10 AM"`. Same options, same defaults, as `formatMinutes`. */
+declare function formatRange(startMin: number, endMin: number, opts?: TimeFormatOptions): string;
 
 /**
  * Sample week, anchored on the Monday-start week containing *today* so the

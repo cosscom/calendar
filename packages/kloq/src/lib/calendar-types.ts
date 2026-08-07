@@ -16,6 +16,30 @@ export interface Attendee {
 }
 
 /**
+ * How a reminder wants to reach you. The component NEVER delivers either —
+ * see {@link Reminder}.
+ */
+export type ReminderMethod = "popup" | "email";
+
+/**
+ * One alert on an event, as an offset from its start.
+ *
+ * `minutesBefore` is positive for "before" (10 = ten minutes before the
+ * event), 0 for "at time of event", and negative for "after" — the same sign
+ * convention RFC 5545's negative `TRIGGER` duration has, just flipped so the
+ * common case reads without a minus sign.
+ *
+ * **This is data, not behaviour.** Nothing in the component schedules,
+ * fires, or notifies. A host computes fire times with `nextReminderAt`
+ * (`lib/reminders.ts`) and owns the timer / service worker / push channel —
+ * the same seam shape as `onCommit` and `registerNetworkSim`.
+ */
+export interface Reminder {
+  minutesBefore: number;
+  method?: ReminderMethod;
+}
+
+/**
  * Everything a stored event carries that has nothing to do with *when* it is.
  * The `when` is the discriminated part — see `CalEvent` below.
  */
@@ -34,6 +58,25 @@ interface CalEventCore {
   meetingUrl?: string;
   /** invitees, in insertion order; `email` is the dedupe key */
   attendees?: Attendee[];
+  /**
+   * Who owns the invite — RFC 5545 `ORGANIZER`, as a bare address.
+   *
+   * Deliberately its own field rather than "the first attendee": the
+   * attendee list is a *set* that gets sorted, deduped and removed from, so
+   * a positional reading of it would silently reassign the role the first
+   * time someone drops off the invite. An organiser also need not be an
+   * attendee at all (a delegate booking a room), and the reverse — an
+   * attendee list with no organiser — is just an event you own.
+   */
+  organizer?: string;
+  /**
+   * Alerts, as offsets from the start. Order and duplicates are not
+   * meaningful; `normalizeReminders` (`lib/reminders.ts`) is what puts a
+   * list in canonical form before it's stored.
+   *
+   * Nothing here delivers them — see {@link Reminder}.
+   */
+  reminders?: Reminder[];
   /** free/busy. Absent means busy — the default a calendar assumes. */
   busy?: boolean;
   /** the event can't be edited, moved, resized or deleted from this UI */
@@ -532,7 +575,19 @@ export function dateOnlyAfter(view: DayColumns, col: number): Instant {
   return toDateOnlyString(addDays(view.days[clampColumn(view, col)], 1));
 }
 
-/** Grid geometry — single source of truth for px↔time math. */
+/* ────────────────────────────────────────────────────────────────────
+   Grid geometry — the DEFAULTS.
+
+   These were the single source of truth; they are now the fallback the
+   resolved settings object is built from (`lib/calendar-config.ts`). They
+   stay exported, and stay 64px / midnight-to-midnight / 15-5-15, because
+   they're public API and because every helper below has to keep behaving
+   identically for a caller that passes no options.
+
+   Inside the component nothing reads these: `useKloqSettings()` (or, in the
+   drag engine, `optsRef.current.settings`) carries the host's configuration.
+   ──────────────────────────────────────────────────────────────────── */
+
 export const HOUR_HEIGHT = 64; // px per hour
 export const DAY_START_HOUR = 0;
 export const DAY_END_HOUR = 24;
@@ -541,6 +596,7 @@ export const SNAP_FINE_MIN = 5; // with ⌥ held
 export const MIN_EVENT_MIN = 15;
 export const DRAG_THRESHOLD_PX = 4; // intent threshold before create/move engages
 
+/** Default-geometry px↔time. Configured geometry lives on `KloqSettings`. */
 export const minutesToPx = (min: number) => (min / 60) * HOUR_HEIGHT;
 export const pxToMinutes = (px: number) => (px / HOUR_HEIGHT) * 60;
 
@@ -550,14 +606,91 @@ export const snapMinutes = (min: number, step: number) =>
 export const clampMinutes = (min: number) =>
   Math.max(DAY_START_HOUR * 60, Math.min(DAY_END_HOUR * 60, min));
 
-export function formatMinutes(min: number): string {
-  const h = Math.floor(min / 60) % 24;
-  const m = min % 60;
-  const period = h < 12 ? "AM" : "PM";
-  const h12 = h % 12 === 0 ? 12 : h % 12;
-  return m === 0 ? `${h12} ${period}` : `${h12}:${String(m).padStart(2, "0")} ${period}`;
+/* ────────────────────────────────────────────────────────────────────
+   Time formatting.
+
+   `formatMinutes`/`formatRange` are public API and used to hardcode an
+   en-US 12-hour clock. They now take an OPTIONAL options argument; with it
+   omitted the output is unchanged, byte for byte, which is why the legacy
+   path is hand-rolled rather than routed through `Intl`.
+   ──────────────────────────────────────────────────────────────────── */
+
+export interface TimeFormatOptions {
+  /** BCP 47 tag. Omit for the legacy en-US output. */
+  locale?: string;
+  /** Force a 12- or 24-hour clock. Omit and the locale decides. */
+  hour12?: boolean;
 }
 
-export function formatRange(startMin: number, endMin: number): string {
-  return `${formatMinutes(startMin)} – ${formatMinutes(endMin)}`;
+/** Does this locale use a 12-hour clock? Memoised — `Intl` construction isn't free. */
+const hour12Cache = new Map<string, boolean>();
+function localeIsHour12(locale: string | undefined): boolean {
+  const key = locale ?? "";
+  const hit = hour12Cache.get(key);
+  if (hit !== undefined) return hit;
+  let is12 = true;
+  try {
+    is12 =
+      new Intl.DateTimeFormat(locale, { hour: "numeric" }).resolvedOptions()
+        .hour12 ?? false;
+  } catch {
+    is12 = true; // an invalid tag falls back to the legacy clock
+  }
+  hour12Cache.set(key, is12);
+  return is12;
+}
+
+/** A throwaway Date carrying `min` as a local wall-clock time. */
+const atMinutes = (min: number) => {
+  const d = new Date(2000, 0, 1);
+  d.setMinutes(Math.round(min));
+  return d;
+};
+
+/**
+ * A minute-of-day as a clock label — `"9 AM"`, `"9:30 AM"`, or `"09:00"` and
+ * `"13:30"` on a 24-hour clock.
+ *
+ * With no options this is the historical en-US 12-hour output and does no
+ * `Intl` work at all. Pass `{ locale }`, `{ hour12 }` or both and it becomes
+ * a real `toLocaleTimeString`: on a 12-hour clock the `:00` is dropped (a
+ * calendar gutter reads "9 AM", not "9:00 AM"); on a 24-hour clock it never
+ * is, because "09" alone doesn't read as a time.
+ *
+ * Minutes past 1440 wrap — `1440` is midnight, the convention the projection
+ * and the ICS exporter already use.
+ */
+export function formatMinutes(min: number, opts?: TimeFormatOptions): string {
+  const h = Math.floor(min / 60) % 24;
+  const m = Math.round(min % 60);
+  if (!opts || (opts.locale === undefined && opts.hour12 === undefined)) {
+    const period = h < 12 ? "AM" : "PM";
+    const h12 = h % 12 === 0 ? 12 : h % 12;
+    return m === 0
+      ? `${h12} ${period}`
+      : `${h12}:${String(m).padStart(2, "0")} ${period}`;
+  }
+  const use12 = opts.hour12 ?? localeIsHour12(opts.locale);
+  const d = atMinutes(h * 60 + m);
+  try {
+    return d.toLocaleTimeString(
+      opts.locale,
+      use12
+        ? m === 0
+          ? { hour: "numeric", hour12: true }
+          : { hour: "numeric", minute: "2-digit", hour12: true }
+        : { hour: "2-digit", minute: "2-digit", hourCycle: "h23" },
+    );
+  } catch {
+    return formatMinutes(min);
+  }
+}
+
+/** `"9 AM – 10 AM"`. Same options, same defaults, as `formatMinutes`. */
+export function formatRange(
+  startMin: number,
+  endMin: number,
+  opts?: TimeFormatOptions,
+): string {
+  return `${formatMinutes(startMin, opts)} – ${formatMinutes(endMin, opts)}`;
 }

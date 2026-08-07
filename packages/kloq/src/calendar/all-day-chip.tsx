@@ -94,7 +94,7 @@ export function AllDayChip({
       <div
         aria-hidden
         data-lane-edge="left"
-        className="absolute -left-1 top-0 bottom-0 flex w-2 cursor-ew-resize items-center justify-center"
+        className="absolute -left-1 top-0 bottom-0 flex w-2 cursor-ew-resize items-center justify-center pointer-coarse:-left-3 pointer-coarse:w-6"
       >
         <span
           className={cn(
@@ -106,7 +106,7 @@ export function AllDayChip({
       <div
         aria-hidden
         data-lane-edge="right"
-        className="absolute -right-1 top-0 bottom-0 flex w-2 cursor-ew-resize items-center justify-center"
+        className="absolute -right-1 top-0 bottom-0 flex w-2 cursor-ew-resize items-center justify-center pointer-coarse:-right-3 pointer-coarse:w-6"
       >
         <span
           className={cn(
