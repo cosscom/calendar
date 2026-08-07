@@ -4,12 +4,8 @@ import type React from "react";
 import type { EventLayout } from "./event-block";
 import { useSlots } from "./slots";
 import { TimeShade, type WorkingHours } from "./time-shade";
-import {
-  DAY_END_HOUR,
-  minutesToPx,
-  type KloqView,
-  type PlacedEvent,
-} from "../lib/calendar-types";
+import type { KloqView, PlacedEvent } from "../lib/calendar-types";
+import { useKloqSettings } from "./settings-context";
 // overlap clustering + column assignment lives in a pure module (lib/overlap)
 import { layoutDay } from "../lib/overlap";
 import { ContextMenu, ContextMenuTrigger } from "../ui/context-menu";
@@ -19,9 +15,6 @@ import {
   GridContextMenu,
   useCalendarContextMenu,
 } from "./event-context-menu";
-
-
-const CANVAS_HEIGHT = minutesToPx(DAY_END_HOUR * 60);
 
 interface WeekGridProps {
   events: PlacedEvent[];
@@ -77,6 +70,7 @@ export function WeekGrid({
   onSwitchView,
 }: WeekGridProps) {
   const C = useSlots();
+  const g = useKloqSettings();
   // all-day events render in the lane, not the grid
   const timed = events.filter((e) => !e.allDay);
   const layouts = new Map<string, EventLayout>();
@@ -98,10 +92,14 @@ export function WeekGrid({
     <div className="flex min-w-0 flex-1">
       {/* hour gutter — slot: the px↔time scale is handed in, never re-derived */}
       <C.TimeGutter
-        minutesToPx={minutesToPx}
-        startHour={1}
-        endHour={DAY_END_HOUR}
-        height={CANVAS_HEIGHT}
+        minutesToPx={g.minutesToPx}
+        /* the first hour sits AT y=0, where a centred label would be clipped
+           in half — so labelling starts one hour in, whatever the day range
+           starts at (`1` at the 0–24 default, exactly as before) */
+        startHour={g.dayStartHour + 1}
+        endHour={g.dayEndHour}
+        height={g.canvasHeight}
+        formatHour={(hour) => g.formatMinutes(hour * 60)}
       />
 
       {/* canvas — all px↔time math happens against this element. It is also
@@ -117,7 +115,7 @@ export function WeekGrid({
             onDoubleClick={onCanvasDoubleClick}
             data-craft="intent-threshold"
             className="relative min-w-0 flex-1 touch-none select-none cal-hour-lines"
-            style={{ height: CANVAS_HEIGHT }}
+            style={{ height: g.canvasHeight }}
           />
         }
       >

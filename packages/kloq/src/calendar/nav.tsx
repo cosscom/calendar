@@ -54,6 +54,7 @@ export interface CalendarNavProps {
   atToday: boolean;
   /** the direction of the last step, for the title's slide */
   lastStep?: StepDirection | null;
+  className?: string;
 }
 
 export function CalendarNav({
@@ -64,6 +65,7 @@ export function CalendarNav({
   onSwitchView,
   atToday,
   lastStep,
+  className,
 }: CalendarNavProps) {
   const title = formatViewTitle(view);
   const titleRef = useRef<HTMLSpanElement>(null);
@@ -88,7 +90,7 @@ export function CalendarNav({
   }, [title, lastStep]);
 
   return (
-    <div className="flex items-center gap-2">
+    <div className={cn("flex items-center gap-2", className)}>
       <div className="flex items-center">
         <StepButton dir={-1} view={viewSetting} onStep={onStep} />
         <StepButton dir={1} view={viewSetting} onStep={onStep} />

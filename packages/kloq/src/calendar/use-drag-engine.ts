@@ -16,20 +16,13 @@ import { useCallback, useEffect, useRef } from "react";
 import { flushSync } from "react-dom";
 import { craftBus, type DragFrame, type DragKind } from "../lib/craft-bus";
 import {
-  clampMinutes,
-  DAY_END_HOUR,
   DRAG_THRESHOLD_PX,
-  MIN_EVENT_MIN,
-  minutesToPx,
-  pxToMinutes,
-  SNAP_FINE_MIN,
-  SNAP_MIN,
   snapMinutes,
-  formatRange,
   formatDaySpan,
   type PlacedEvent,
   type ViewDescriptor,
 } from "../lib/calendar-types";
+import type { KloqSettings } from "../lib/calendar-config";
 
 // column count comes from the live view descriptor (see DragEngineOpts.view)
 const EDGE_ZONE = 56; // px from scroll edge where auto-scroll engages
@@ -215,6 +208,17 @@ export interface DragEngineOpts {
    * instants from those columns at the commit boundary.
    */
   view: ViewDescriptor;
+  /**
+   * Resolved geometry + formatting (`hourHeight`, the clipped day range, the
+   * snap steps, the minimum event, the clock format).
+   *
+   * It arrives as a prop rather than through `useKloqSettings()` on purpose:
+   * the engine reads it from `optsRef.current` inside the rAF loop, and a
+   * hook read would be a render-time value the loop couldn't see change. The
+   * object is stable per render — `createSettings` runs in a `useMemo` — so a
+   * frame does a property read, never a rebuild.
+   */
+  settings: KloqSettings;
   scrollRef: React.RefObject<HTMLDivElement | null>;
   canvasRef: React.RefObject<HTMLDivElement | null>;
   draftRef: React.RefObject<HTMLDivElement | null>;
@@ -270,6 +274,13 @@ export function useDragEngine(opts: DragEngineOpts) {
   /** visible column count, always current */
   const vc = () => optsRef.current.view.dayCount;
 
+  /**
+   * Live geometry + formatting. A property read off the options ref — the
+   * same cost as reading a module constant was, and the object is rebuilt
+   * only when a config prop actually changes, never per frame.
+   */
+  const g = () => optsRef.current.settings;
+
   // -- geometry ------------------------------------------------------------
 
   const geom = useCallback(() => {
@@ -302,7 +313,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     width: `calc(${((endDay - startDay + 1) / vc()) * 100}% - 5px)`,
   });
 
-  const snapStep = () => (s.altHeld ? SNAP_FINE_MIN : SNAP_MIN);
+  const snapStep = () => (s.altHeld ? g().snapFineMinutes : g().snapMinutes);
 
   // -- shared frame helpers ------------------------------------------------
 
@@ -364,14 +375,14 @@ export function useDragEngine(opts: DragEngineOpts) {
       };
     }
     const { colWidth } = geom();
-    const startMin = pxToMinutes(d.vTop);
+    const startMin = g().pxToMinutes(d.vTop);
     return {
       kind: "create" as DragKind,
       id: "draft",
       velocity: s.velocity,
       rect: { x: d.dayIndex * colWidth, y: d.vTop, width: colWidth, height: d.vHeight },
       startMin: Math.round(startMin),
-      endMin: Math.round(startMin + pxToMinutes(d.vHeight)),
+      endMin: Math.round(startMin + g().pxToDuration(d.vHeight)),
       dayIndex: d.dayIndex,
       pointer: { ...s.pointer },
     };
@@ -381,17 +392,17 @@ export function useDragEngine(opts: DragEngineOpts) {
     const { rect } = geom();
     const rawY = s.pointer.y - rect.top;
     const step = snapStep();
-    const anchorMin = clampMinutes(snapMinutes(pxToMinutes(d.anchorRawY), step));
-    const curMin = clampMinutes(snapMinutes(pxToMinutes(rawY), step));
+    const anchorMin = g().clampMinutes(snapMinutes(g().pxToMinutes(d.anchorRawY), step));
+    const curMin = g().clampMinutes(snapMinutes(g().pxToMinutes(rawY), step));
     let startMin = Math.min(anchorMin, curMin);
     let endMin = Math.max(anchorMin, curMin);
-    if (endMin - startMin < MIN_EVENT_MIN) {
+    if (endMin - startMin < g().minEventMinutes) {
       // zero-length while hovering the anchor: show a minimum block, anchored
       // in the drag direction (below anchor until the drag inverts)
-      if (curMin < anchorMin) startMin = endMin - MIN_EVENT_MIN;
-      else endMin = startMin + MIN_EVENT_MIN;
+      if (curMin < anchorMin) startMin = endMin - g().minEventMinutes;
+      else endMin = startMin + g().minEventMinutes;
     }
-    return { startMin: clampMinutes(startMin), endMin: clampMinutes(endMin), inverted: curMin < anchorMin };
+    return { startMin: g().clampMinutes(startMin), endMin: g().clampMinutes(endMin), inverted: curMin < anchorMin };
   }
 
   function renderDraft(d: CreateDrag) {
@@ -411,8 +422,8 @@ export function useDragEngine(opts: DragEngineOpts) {
     }
 
     const t = createTargets(d);
-    const targetTop = minutesToPx(t.startMin);
-    const targetH = minutesToPx(t.endMin - t.startMin);
+    const targetTop = g().minutesToPx(t.startMin);
+    const targetH = g().durationToPx(t.endMin - t.startMin);
     if (s.reduced) {
       d.vTop = targetTop;
       d.vHeight = targetH;
@@ -431,7 +442,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     draft.style.height = `${Math.max(6, d.vHeight)}px`;
     const label = draft.querySelector<HTMLElement>("[data-slot=draft-label]");
     if (label) {
-      label.textContent = formatRange(t.startMin, t.endMin);
+      label.textContent = g().formatRange(t.startMin, t.endMin);
       const outside = targetH < LABEL_FLIP_H ? (t.inverted ? "top" : "bottom") : "";
       if (outside) draft.setAttribute("data-label-outside", outside);
       else draft.removeAttribute("data-label-outside");
@@ -520,8 +531,8 @@ export function useDragEngine(opts: DragEngineOpts) {
     // seed the timed draft at its current snapped geometry so the morph
     // lands exactly where per-frame tracking resumes
     const t = createTargets(d);
-    d.vTop = minutesToPx(t.startMin);
-    d.vHeight = minutesToPx(t.endMin - t.startMin);
+    d.vTop = g().minutesToPx(t.startMin);
+    d.vHeight = g().durationToPx(t.endMin - t.startMin);
     draft.style.left = `${d.dayIndex * (100 / vc())}%`;
     draft.style.width = `calc(${100 / vc()}% - 5px)`;
     draft.style.translate = `0 ${d.vTop}px`;
@@ -574,7 +585,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       const el = guideEl(i);
       if (!el) continue;
       if (i < mins.length) {
-        el.style.top = `${minutesToPx(mins[i])}px`;
+        el.style.top = `${g().minutesToPx(mins[i])}px`;
         el.removeAttribute("hidden");
       } else {
         el.setAttribute("hidden", "");
@@ -594,7 +605,7 @@ export function useDragEngine(opts: DragEngineOpts) {
 
   /** Nearest candidate within the magnetic window of `min`, else null. */
   function nearestAligned(min: number, candidates: number[]): number | null {
-    const win = pxToMinutes(ALIGN_PX);
+    const win = g().pxToDuration(ALIGN_PX);
     let best: number | null = null;
     let bestD = Infinity;
     for (const c of candidates) {
@@ -620,7 +631,7 @@ export function useDragEngine(opts: DragEngineOpts) {
         x: d.originLeft + d.vDx,
         y: d.originTop + d.vDy,
         width: colWidth,
-        height: minutesToPx(duration),
+        height: g().durationToPx(duration),
       },
       startMin: d.targetStartMin,
       endMin: d.targetStartMin + duration,
@@ -636,10 +647,10 @@ export function useDragEngine(opts: DragEngineOpts) {
     const pointerX = s.pointer.x - rect.left;
     const rawTop = pointerY - d.grabOffsetY;
     // ⌥ on a move means duplicate, not fine snap — the grid step stays 15
-    const rawStart = pxToMinutes(rawTop);
+    const rawStart = g().pxToMinutes(rawTop);
     let startMin = Math.max(
-      0,
-      Math.min(DAY_END_HOUR * 60 - duration, snapMinutes(rawStart, SNAP_MIN)),
+      g().dayStartMin,
+      Math.min(g().dayEndMin - duration, snapMinutes(rawStart, g().snapMinutes)),
     );
     // magnetic cross-event alignment: either edge landing near another
     // event's edge wins over the plain grid snap
@@ -650,7 +661,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       const dStart = aStart !== null ? Math.abs(aStart - rawStart) : Infinity;
       const dEnd = aEnd !== null ? Math.abs(aEnd - (rawStart + duration)) : Infinity;
       const aligned = dStart <= dEnd ? aStart! : aEnd! - duration;
-      startMin = Math.max(0, Math.min(DAY_END_HOUR * 60 - duration, aligned));
+      startMin = Math.max(g().dayStartMin, Math.min(g().dayEndMin - duration, aligned));
     }
     const guides: number[] = [];
     if (candidates.includes(startMin)) guides.push(startMin);
@@ -661,7 +672,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     d.targetDayIndex = dayIndex;
     return {
       dx: dayIndex * colWidth - d.originLeft,
-      dy: minutesToPx(startMin) - d.originTop,
+      dy: g().minutesToPx(startMin) - d.originTop,
     };
   }
 
@@ -679,7 +690,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     d.node.style.transform = `translate(${d.vDx}px, ${d.vDy}px)`;
     if (d.timeEl) {
       const duration = d.event.endMin - d.event.startMin;
-      d.timeEl.textContent = formatRange(d.targetStartMin, d.targetStartMin + duration);
+      d.timeEl.textContent = g().formatRange(d.targetStartMin, d.targetStartMin + duration);
     }
   }
 
@@ -708,23 +719,23 @@ export function useDragEngine(opts: DragEngineOpts) {
     const { rect } = geom();
     const pointerY = s.pointer.y - rect.top;
     const step = snapStep();
-    const raw = pxToMinutes(pointerY);
-    let min = clampMinutes(snapMinutes(raw, step));
+    const raw = g().pxToMinutes(pointerY);
+    let min = g().clampMinutes(snapMinutes(raw, step));
     // the dragged edge magnetically aligns to other events' edges
     const aligned = nearestAligned(raw, alignCandidates(d.event.id));
-    if (aligned !== null) min = clampMinutes(aligned);
+    if (aligned !== null) min = g().clampMinutes(aligned);
     if (d.edge === "start") {
-      d.targetStartMin = Math.min(min, d.event.endMin - MIN_EVENT_MIN);
+      d.targetStartMin = Math.min(min, d.event.endMin - g().minEventMinutes);
       d.targetEndMin = d.event.endMin;
     } else {
       d.targetStartMin = d.event.startMin;
-      d.targetEndMin = Math.max(min, d.event.startMin + MIN_EVENT_MIN);
+      d.targetEndMin = Math.max(min, d.event.startMin + g().minEventMinutes);
     }
     const movingEdge = d.edge === "start" ? d.targetStartMin : d.targetEndMin;
     showGuides(aligned !== null && aligned === movingEdge ? [movingEdge] : []);
     return {
-      top: minutesToPx(d.targetStartMin),
-      height: minutesToPx(d.targetEndMin - d.targetStartMin),
+      top: g().minutesToPx(d.targetStartMin),
+      height: g().durationToPx(d.targetEndMin - d.targetStartMin),
     };
   }
 
@@ -742,7 +753,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     d.node.style.top = `${d.vTop}px`;
     d.node.style.height = `${Math.max(d.vHeight - 2, 14)}px`;
     if (d.timeEl)
-      d.timeEl.textContent = formatRange(d.targetStartMin, d.targetEndMin);
+      d.timeEl.textContent = g().formatRange(d.targetStartMin, d.targetEndMin);
   }
 
   // -- lane flows (all coords in lane px; frames document this) -----------
@@ -1057,8 +1068,8 @@ export function useDragEngine(opts: DragEngineOpts) {
         timeEl: node.querySelector<HTMLElement>("[data-slot=event-time]"),
         moved: false,
         cancelled: false,
-        vTop: minutesToPx(event.startMin),
-        vHeight: minutesToPx(event.endMin - event.startMin),
+        vTop: g().minutesToPx(event.startMin),
+        vHeight: g().durationToPx(event.endMin - event.startMin),
         targetStartMin: event.startMin,
         targetEndMin: event.endMin,
       };
@@ -1067,7 +1078,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       return;
     }
     const colWidth = rect.width / vc();
-    const originTop = minutesToPx(event.startMin);
+    const originTop = g().minutesToPx(event.startMin);
     const originLeft = event.dayIndex * colWidth;
     const d: MoveDrag = {
       kind: "move",
@@ -1103,8 +1114,8 @@ export function useDragEngine(opts: DragEngineOpts) {
       const draft = optsRef.current.draftRef.current;
       if (draft) {
         const t = createTargets(d);
-        d.vTop = minutesToPx(t.startMin);
-        d.vHeight = minutesToPx(t.endMin - t.startMin);
+        d.vTop = g().minutesToPx(t.startMin);
+        d.vHeight = g().durationToPx(t.endMin - t.startMin);
         draft.removeAttribute("hidden");
       }
       publish("drag:start", createFrame(d));
@@ -1228,7 +1239,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     const t = createTargets(d);
     const frame = createFrame(d);
     cleanup(d);
-    if (!commit || t.endMin - t.startMin < MIN_EVENT_MIN) {
+    if (!commit || t.endMin - t.startMin < g().minEventMinutes) {
       draft?.setAttribute("hidden", "");
       endPublish(frame, true);
       // a true click on empty grid — let the app deselect
@@ -1417,7 +1428,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     if (d.dup && !cancelled && d.moved) {
       const { colWidth } = geom();
       const finalDx = d.targetDayIndex * colWidth - d.originLeft;
-      const finalDy = minutesToPx(d.targetStartMin) - d.originTop;
+      const finalDy = g().minutesToPx(d.targetStartMin) - d.originTop;
       const commit = () => {
         flushSync(() =>
           optsRef.current.commitDuplicate(d.event.id, {
@@ -1427,7 +1438,7 @@ export function useDragEngine(opts: DragEngineOpts) {
         );
         node.style.transform = "";
         if (d.timeEl)
-          d.timeEl.textContent = formatRange(d.event.startMin, d.event.endMin);
+          d.timeEl.textContent = g().formatRange(d.event.startMin, d.event.endMin);
         done();
       };
       endPublish(frame, false);
@@ -1452,7 +1463,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       const from = `translate(${d.vDx}px, ${d.vDy}px)`;
       const restoreLabel = () => {
         if (d.timeEl)
-          d.timeEl.textContent = formatRange(d.event.startMin, d.event.endMin);
+          d.timeEl.textContent = g().formatRange(d.event.startMin, d.event.endMin);
       };
       endPublish(frame, true);
       if (s.reduced) {
@@ -1476,7 +1487,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     // settle into the snapped cell, then hand the position back to React
     const { colWidth } = geom();
     const finalDx = d.targetDayIndex * colWidth - d.originLeft;
-    const finalDy = minutesToPx(d.targetStartMin) - d.originTop;
+    const finalDy = g().minutesToPx(d.targetStartMin) - d.originTop;
     const commit = () => {
       // synchronous re-render + transform clear in the same frame → no flicker
       flushSync(() =>
@@ -1515,9 +1526,9 @@ export function useDragEngine(opts: DragEngineOpts) {
     // style entirely and the block jumps to y=0 (the "all-day" strip) until
     // some unrelated re-render puts it back.
     const restore = (startMin: number, endMin: number) => {
-      node.style.top = `${minutesToPx(startMin)}px`;
-      node.style.height = `${Math.max(minutesToPx(endMin - startMin) - 2, 14)}px`;
-      if (d.timeEl) d.timeEl.textContent = formatRange(startMin, endMin);
+      node.style.top = `${g().minutesToPx(startMin)}px`;
+      node.style.height = `${Math.max(g().durationToPx(endMin - startMin) - 2, 14)}px`;
+      if (d.timeEl) d.timeEl.textContent = g().formatRange(startMin, endMin);
     };
 
     if (!d.moved) {
@@ -1529,8 +1540,8 @@ export function useDragEngine(opts: DragEngineOpts) {
 
     if (cancelled) {
       endPublish(frame, true);
-      const origTop = minutesToPx(d.event.startMin);
-      const origH = Math.max(minutesToPx(d.event.endMin - d.event.startMin) - 2, 14);
+      const origTop = g().minutesToPx(d.event.startMin);
+      const origH = Math.max(g().durationToPx(d.event.endMin - d.event.startMin) - 2, 14);
       if (s.reduced) {
         restore(d.event.startMin, d.event.endMin);
         done();
@@ -1550,8 +1561,8 @@ export function useDragEngine(opts: DragEngineOpts) {
       return;
     }
 
-    const finalTop = minutesToPx(d.targetStartMin);
-    const finalH = Math.max(minutesToPx(d.targetEndMin - d.targetStartMin) - 2, 14);
+    const finalTop = g().minutesToPx(d.targetStartMin);
+    const finalH = Math.max(g().durationToPx(d.targetEndMin - d.targetStartMin) - 2, 14);
     const commit = () => {
       flushSync(() =>
         optsRef.current.commitResize(d.event.id, {

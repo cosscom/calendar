@@ -45,10 +45,23 @@ export interface Projection {
   allDay: PlacedEvent[];
 }
 
+/**
+ * The visible slice of the day, in absolute minutes from midnight. Defaults
+ * to the whole day, which is what every caller got before `dayStartHour`/
+ * `dayEndHour` existed.
+ */
+export interface DayBounds {
+  dayStartMin?: number;
+  dayEndMin?: number;
+}
+
 export function projectEvents(
   events: readonly CalEvent[],
   view: Pick<ViewDescriptor, "days" | "dayCount">,
+  bounds: DayBounds = {},
 ): Projection {
+  const dayStartMin = bounds.dayStartMin ?? 0;
+  const dayEndMin = bounds.dayEndMin ?? DAY_END_HOUR * 60;
   const all: PlacedEvent[] = [];
   const timed: PlacedEvent[] = [];
   const allDay: PlacedEvent[] = [];
@@ -87,11 +100,21 @@ export function projectEvents(
     } else {
       const col = columnOf(start);
       if (col < 0 || col >= view.dayCount) continue;
-      const startMin = minutesOfDate(start);
-      const endMin = Math.min(
-        DAY_END_HOUR * 60,
-        Math.max(startMin, startMin + wallMinutesBetween(e.start, e.end)),
+      const rawStart = minutesOfDate(start);
+      const rawEnd = Math.max(
+        rawStart,
+        rawStart + wallMinutesBetween(e.start, e.end),
       );
+      // A CLIPPED day range (7am–8pm) drops what it can't draw rather than
+      // placing it off-canvas: an event wholly before or after the window
+      // isn't in this view at all. A zero-length event exactly at the top
+      // edge survives — it's on the boundary, not outside it.
+      if (rawStart >= dayEndMin) continue;
+      if (rawEnd <= dayStartMin && rawEnd > rawStart) continue;
+      // partial overlaps clamp to the window; at the 0–24 default this is
+      // the identity, minus the cross-midnight cap that was always here
+      const startMin = Math.max(dayStartMin, rawStart);
+      const endMin = Math.max(startMin, Math.min(dayEndMin, rawEnd));
       placed = {
         ...e,
         allDay: false,

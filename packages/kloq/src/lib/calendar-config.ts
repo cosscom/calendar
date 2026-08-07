@@ -93,6 +93,8 @@ export interface KloqSettings {
   durationToPx(min: number): number;
   /** y on the canvas → absolute minutes-from-midnight */
   pxToMinutes(px: number): number;
+  /** a px LENGTH → a duration in minutes (no window offset) */
+  pxToDuration(px: number): number;
   /** clamp absolute minutes into the visible window */
   clampMinutes(min: number): number;
   formatMinutes(min: number): string;
@@ -174,6 +176,7 @@ export function createSettings(config: KloqConfig = {}): KloqSettings {
     minutesToPx: (min) => (min - dayStartMin) * perMin,
     durationToPx: (min) => min * perMin,
     pxToMinutes: (px) => px / perMin + dayStartMin,
+    pxToDuration: (px) => px / perMin,
     clampMinutes: (min) => Math.max(dayStartMin, Math.min(dayEndMin, min)),
     formatMinutes: (min) => formatMinutes(min, timeFormat),
     formatRange: (a, b) => formatRange(a, b, timeFormat),

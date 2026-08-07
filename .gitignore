@@ -43,7 +43,7 @@ yarn-error.log*
 next-env.d.ts
 
 # library build output
-packages/chrono/dist/
+packages/kloq/dist/
 
 # local tooling
 .orca/
