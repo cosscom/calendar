@@ -622,6 +622,119 @@ The `⌘K` menu covers: new event, go to today, jump to any visible day, switch
 view, switch theme, toggle design mode, reset sample events, and the shortcuts
 sheet.
 
+## Recurrence
+
+`CalEvent.rrule` holds an RFC 5545 rule; `exdates` excludes occurrences and
+`recurrenceId` back-references a detached one.
+
+Expansion is a **seam, not a dependency** — no `rrule` package is bundled. The
+built-in engine covers everything the builder can author; a host that needs
+more registers its own:
+
+```ts
+import { registerRecurrenceEngine, expandRecurrence, canExpand } from "kloq";
+
+registerRecurrenceEngine((event, range) => myEngine.expand(event, range));
+```
+
+It is bounded on purpose: `FREQ=DAILY` with no `UNTIL` over a decade-wide
+window returns a prefix and reports `truncated`, rather than hanging.
+
+A recurring instance's placement id is `` `${masterId}#${occurrenceStart}` ``,
+which keeps React keys, the node registry and the FLIP snapshot correct without
+a special case. **If you write to the store from a placement, resolve the
+master first** — `masterIdOf(id)`, or `placed.source.id`:
+
+```ts
+store.update(masterIdOf(placed.id), { color: "rose" });   // ✅
+store.update(placed.id, { color: "rose" });               // ✗ silently no-ops
+```
+
+Editing or deleting an occurrence asks the scope question — this event / this
+and following / all events — through `RecurrenceScopeDialog`, and
+`editOccurrence`/`deleteOccurrence` return a plan of ordinary store commits, so
+undo/redo and `onCommit` cover series edits for free.
+
+## Reminders, conflicts and RSVP
+
+```ts
+reminders?: { minutesBefore: number; method?: "popup" | "email" }[]
+organizer?: string
+```
+
+**Reminders compute, they never deliver.** `nextReminderAt(event, reminders,
+now)` and `nextReminderAcross(events, now)` give you fire times; arming a timer
+and raising a notification is the host's, exactly like `onCommit`.
+
+`findConflicts(events, opts)` reports busy-time collisions. It is
+attendee-aware — two events only clash *for a person* if they share guests —
+and deliberately **never blocks**: a calendar that refuses a double-booking is
+wrong, one that fails to mention it is unhelpful. Touching events don't warn
+(intervals are half-open), and all-day banners are excluded by default, since a
+banner labels a day rather than occupying hours.
+
+## Multiple calendars
+
+The component never owns provider auth. A host registers what it has connected
+— real or mocked:
+
+```ts
+registerCalendarAccount(
+  { id: "acct", label: "sean@cal.com", provider: "google" },
+  { id: "personal", name: "Personal", color: "blue", isDefault: true },
+  { id: "work", name: "Work", color: "violet" },
+);
+```
+
+Events carry `calendarId`; the calendar's colour wins over the event's own
+(`CalEvent.color` is required and can never be "unset", so event-first would
+mean a source colour never applied). Hidden calendars filter out of the grid.
+An event whose `calendarId` is unknown stays **visible** — a half-loaded
+account must never blank someone's week.
+
+## Time zones
+
+```tsx
+<Kloq displayTimeZone="Asia/Tokyo" timeZones={["America/Los_Angeles", "UTC"]} />
+```
+
+`displayTimeZone` draws the whole calendar in another zone. `timeZones` adds
+gutter columns beside the local one — DST-correct and right for half- and
+quarter-hour zones, because offsets come from `Intl` rather than arithmetic.
+
+`instantFromWallClock` resolves the two DST hazards explicitly: a **gap** (a
+wall time that never happened) shifts forward past it, and an **overlap** (one
+that happened twice) takes the earlier instant — matching Temporal, ICU and
+java.time. `resolveWallClock` returns which case you hit if you need to ask.
+
+## Quick add, search and selection
+
+`parseQuickAdd("lunch with sam@x.com tomorrow 1pm at Padella", now)` returns a
+draft plus `tokens` carrying exact source offsets, so a UI can underline what it
+understood. `parseMoveTarget` is the same idea for relocating an existing
+event — `"next tuesday"` keeps the time of day, `"3pm"` keeps the date, `"+2h"`
+shifts, and the duration is always preserved.
+
+Multi-select is ⌘-click, ⇧-click, ⇧-arrows, ⌘A and ⌘-drag for a marquee.
+⌘C/⌘X/⌘V use the **system clipboard**, writing `text/calendar` and plain text,
+so copying into an email does something sensible and pasting a real `.ics`
+snippet works. A multi-event paste is **one** undo step, via `store.batch()`.
+
+## ICS import
+
+`parseICS(text)` is the inverse of `toICS` — pure, and it never throws:
+
+```ts
+const { events, skipped, warnings } = parseICS(await file.text());
+```
+
+Every drop is reported rather than silently swallowed: `VTODO`, cancelled
+events and `RECURRENCE-ID` overrides are skipped, and `VALARM`/`EXDATE`/`X-*`
+are noted as unrepresented. `TZID` is the one approximation — no tz database
+ships with the component, and rejecting every zoned event would reject most
+real files, so the wall clock is read as local and the zone name preserved on
+`CalEvent.timeZone`.
+
 ## ICS export
 
 ```tsx
@@ -679,38 +792,37 @@ From `kloq/design-mode`: `KloqDesignMode`,
 
 ## Not yet supported
 
-This is 0.1.0. The interaction craft is the finished part; the calendar surface
-area is not. Known gaps, so nothing surprises you:
+This is 0.1.0. Known gaps, so nothing surprises you:
 
-- **No navigation.** There is no prev/next week or day. `date` anchors the view,
-  and ⌘K can jump to a day inside it, but there are no `←`/`→` range controls
-  and no `onDateChange` / `onRangeChange`.
-- **No month, year, or agenda view.** `week` / `day` / n-day only — and the
-  n-day range is hard-clamped to 2–7.
-- **No recurrence** (no RRULE, no series edit semantics).
-- **No timezone conversion.** Events carry real instants and DST-safe
-  durations, but everything is drawn and exported in the viewer's local zone.
-  `CalEvent.timeZone` is stored and ignored.
-- **Cross-midnight events are clamped, not split.** The grid draws them ending
-  at 24:00 on their start day. The stored event and the ICS export are correct.
-- **No multiple calendar sources**, per-source visibility, or colour inheritance.
-  Five fixed palette keys, no custom colors.
-- **Thin callback surface** — `onEventsChange` and `onCommit` only. No
-  `onEventClick`, `onSlotClick`, `onSelectionChange`, `onViewChange`, no
-  per-operation create/update/delete callbacks, no imperative handle.
+- **Cross-midnight events are clamped, not split.** The grid draws an
+  11pm–1am event ending at 24:00 on its start day. The stored event, the
+  recurrence expansion and the ICS export are all correct — only the drawing
+  is clipped. `PlacedEvent.segment` is reserved for the fix.
+- **Recurrence expansion covers what the builder emits**, not all of RFC 5545.
+  `canExpand()` tells you; anything else needs `registerRecurrenceEngine`.
 - **No drop constraints** — nothing can refuse a drop (`isSlotDisabled` /
-  `canDrop` / min-max date).
-- **No copy/paste, multi-select, or cross-store search.** Context menus and
-  ⌘K exist; a marquee selection and clipboard do not.
-- **No RRULE builder, reminders, conferencing providers, rooms, scheduling
-  links, or multi-account grouping.**
-- **Mobile and touch are unpolished** — no long-press create, no touch-sized
-  handles, no responsive collapse.
-- **No accessibility pass** — no grid semantics, roving tabindex, or live-region
-  announcements for drag/create/delete.
-- **No tests.** None. Treat the API as unstable until 1.0.
+  `canDrop` / min-max date), so the grid can't express "no meetings here".
+- **Thin per-operation callbacks.** `onEventsChange`, `onCommit`,
+  `onViewChange`, `onDateChange` and `onRangeChange` exist; discrete
+  create/update/delete callbacks and an imperative handle do not.
+- **No year view**, and no continuous/infinite scroll across weeks.
+- **Reminders compute, they don't deliver.** `nextReminderAt` is the seam;
+  arming a timer and showing a notification is the host's job, deliberately.
+- **Scheduling links, conferencing providers and rooms** are modelled only
+  where noted; there is no booking flow — and there will never be provider
+  auth in this package.
+- **Not virtualized.** Nothing here has been measured against thousands of
+  events in one range.
+- **Accessibility is improving but incomplete** — see `PLAN.md` for the
+  audit and what remains.
 
-Progress against these lives in [`PLAN.md`](../../PLAN.md) at the repo root.
+`CalEvent.timeZone` is *provenance, not placement*: delete it and the calendar
+renders identically, because the instants alone place the block. It records
+the zone a wall-clock time was authored in, so "9am in London" can still say so
+when you're reading the calendar in Tokyo.
+
+Progress against all of this lives in [`PLAN.md`](../../PLAN.md) at the repo
+root.
 
 ## License
 
