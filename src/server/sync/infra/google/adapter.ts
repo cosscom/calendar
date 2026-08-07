@@ -42,6 +42,9 @@ type FetchLike = typeof fetch;
 
 export class GoogleCalendarAdapter implements CalendarProviderPort {
   readonly provider = "google";
+  readonly requiresAuth = true;
+  readonly supportsPush = true;
+  readonly supportsWatch = true;
 
   constructor(
     private readonly fetchImpl: FetchLike = fetch,

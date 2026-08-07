@@ -20,6 +20,7 @@ import type { CalEvent } from "kloq";
 
 import {
   isCalendarColor,
+  isSyncedOrigin,
   type CalendarColor,
   type Event,
   type EventWhen,
@@ -47,6 +48,11 @@ export function toCalEvent(event: Event): CalEvent {
     // The extras bag was authored by the component, so its fields already
     // ARE `CalEvent`'s optionals (attendee status, reminder method, …).
     ...((event.extras ?? {}) as Partial<CalEvent>),
+    // Feed events have nowhere to push an edit — the UI should say so
+    // rather than let the next sync quietly revert it.
+    ...(isSyncedOrigin(event.origin) && event.origin.provider === "ics"
+      ? { readOnly: true }
+      : {}),
   };
 
   return event.allDay

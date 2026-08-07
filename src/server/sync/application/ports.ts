@@ -21,6 +21,12 @@ export interface SyncPage {
  */
 export interface CalendarProviderPort {
   readonly provider: string;
+  /** False for public feeds — the engine skips the token flow entirely. */
+  readonly requiresAuth: boolean;
+  /** False for read-only sources — the drain drops their outbox rows. */
+  readonly supportsPush: boolean;
+  /** False when there is nothing to watch — renewal skips the connection. */
+  readonly supportsWatch: boolean;
   listCalendars(
     accessToken: string,
   ): Promise<Result<ExternalCalendar[], SyncError>>;
@@ -111,8 +117,16 @@ export interface AccessTokenPort {
 export interface SyncPorts {
   readonly connections: ConnectionRepository;
   readonly outbox: OutboxRepository;
-  readonly provider: CalendarProviderPort;
+  readonly providers: readonly CalendarProviderPort[];
   readonly accessTokens: AccessTokenPort;
   readonly newId: () => string;
   readonly now: () => Date;
+}
+
+/** The adapter for a connection's provider tag; unknown tags sync nothing. */
+export function providerFor(
+  ports: SyncPorts,
+  name: string,
+): CalendarProviderPort | null {
+  return ports.providers.find((p) => p.provider === name) ?? null;
 }

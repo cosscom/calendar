@@ -19,7 +19,12 @@ import {
   markRevoked,
   providerUnauthorized,
 } from "../domain";
-import { type OutboxEntry, type SyncPorts } from "./ports";
+import {
+  type CalendarProviderPort,
+  type OutboxEntry,
+  type SyncPorts,
+  providerFor,
+} from "./ports";
 
 const MAX_ATTEMPTS = 5;
 
@@ -53,13 +58,22 @@ export async function drainOutbox(
     return ok({ pushed: 0, deleted: 0, dropped: 0, failed: 0 });
   }
 
-  const accessToken = await sync.accessTokens.getAccessToken({
-    provider: connection.provider,
-    accountId: connection.accountId,
-  });
-  if (accessToken === null) {
-    await sync.connections.save(markRevoked(connection));
-    return err(providerUnauthorized(connection.provider));
+  const provider = providerFor(sync, connection.provider);
+  if (!provider) {
+    return ok({ pushed: 0, deleted: 0, dropped: 0, failed: 0 });
+  }
+
+  let accessToken = "";
+  if (provider.requiresAuth) {
+    const token = await sync.accessTokens.getAccessToken({
+      provider: connection.provider,
+      accountId: connection.accountId ?? "",
+    });
+    if (token === null) {
+      await sync.connections.save(markRevoked(connection));
+      return err(providerUnauthorized(connection.provider));
+    }
+    accessToken = token;
   }
 
   const report: PushReport = { pushed: 0, deleted: 0, dropped: 0, failed: 0 };
@@ -69,7 +83,14 @@ export async function drainOutbox(
     // fresh edit re-enqueues with attempts reset.
     if (entry.attempts >= MAX_ATTEMPTS) continue;
 
-    const outcome = await pushOne(sync, scheduling, connectionId, accessToken, entry);
+    const outcome = await pushOne(
+      sync,
+      scheduling,
+      provider,
+      connectionId,
+      accessToken,
+      entry,
+    );
     if (outcome === "unauthorized") {
       await sync.connections.save(markRevoked(connection));
       return err(providerUnauthorized(connection.provider));
@@ -85,6 +106,7 @@ type PushOutcome = keyof PushReport | "unauthorized";
 async function pushOne(
   sync: SyncPorts,
   scheduling: SchedulingPorts,
+  provider: CalendarProviderPort,
   connectionId: ConnectionId,
   accessToken: string,
   entry: OutboxEntry,
@@ -111,11 +133,19 @@ async function pushOne(
   // Another connection's row — its own drain will take it.
   if (cc.connectionId !== connectionId) return "dropped";
 
+  // A read-only source (an ICS feed) has nowhere to push. The row is
+  // dropped; the next inbound sync restores the provider's truth locally.
+  if (!provider.supportsPush) {
+    if (found.deleted) await scheduling.events.delete(eventId);
+    await sync.outbox.delete(entry.id);
+    return "dropped";
+  }
+
   const synced = found.event.origin.type === "synced" ? found.event.origin : null;
 
   if (found.deleted) {
     if (synced) {
-      const result = await sync.provider.deleteEvent(
+      const result = await provider.deleteEvent(
         accessToken,
         cc.externalCalendarId,
         synced.externalId,
@@ -129,7 +159,7 @@ async function pushOne(
   }
 
   if (!synced) {
-    const result = await sync.provider.createEvent(
+    const result = await provider.createEvent(
       accessToken,
       cc.externalCalendarId,
       payloadOf(found.event),
@@ -139,7 +169,7 @@ async function pushOne(
       if (failure) return recordFailure(sync, entry, failure);
     } else {
       await adoptExternalIdentity(scheduling, eventId, {
-        provider: sync.provider.provider,
+        provider: provider.provider,
         externalId: result.value.externalId,
         etag: result.value.etag,
       });
@@ -148,7 +178,7 @@ async function pushOne(
     return "pushed";
   }
 
-  const result = await sync.provider.patchEvent(
+  const result = await provider.patchEvent(
     accessToken,
     cc.externalCalendarId,
     synced.externalId,

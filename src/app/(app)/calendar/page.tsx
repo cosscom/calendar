@@ -71,6 +71,7 @@ export default async function CalendarPage() {
   const connectionGroups = await Promise.all(
     connections.map(async (c) => ({
       id: c.id as string,
+      provider: c.provider,
       label: c.accountLabel,
       calendarIds: (await sync.listConnectionCalendars(c.id)).map(
         (cc) => cc.calendarId as string,

@@ -25,9 +25,10 @@ export const calendarConnections = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     provider: text("provider").notNull(),
-    accountId: text("account_id")
-      .notNull()
-      .references(() => account.id, { onDelete: "cascade" }),
+    /** Null for unauthenticated sources (ICS feeds). */
+    accountId: text("account_id").references(() => account.id, {
+      onDelete: "cascade",
+    }),
     accountLabel: text("account_label").notNull(),
     /** `active | expired | revoked | error` */
     status: text("status").notNull().default("active"),

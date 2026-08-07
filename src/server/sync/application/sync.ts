@@ -25,7 +25,12 @@ import {
   withInvalidatedSyncToken,
   withSyncToken,
 } from "../domain";
-import { type SyncPage, type SyncPorts } from "./ports";
+import {
+  type CalendarProviderPort,
+  type SyncPage,
+  type SyncPorts,
+  providerFor,
+} from "./ports";
 import { drainOutbox } from "./push";
 
 export interface AppliedCounts {
@@ -128,25 +133,34 @@ export async function runConnectionSync(
     return ok({ connectionId, status: connection.status, calendars: [] });
   }
 
+  const provider = providerFor(sync, connection.provider);
+  if (!provider) {
+    return ok({ connectionId, status: connection.status, calendars: [] });
+  }
+
   // Push before pull: our edits reach the provider first, and the delta that
   // follows sees the fresh etags (echo suppression) rather than a conflict.
   const drained = await drainOutbox(sync, scheduling, connectionId);
   if (!drained.ok) return drained;
 
-  const accessToken = await sync.accessTokens.getAccessToken({
-    provider: connection.provider,
-    accountId: connection.accountId,
-  });
-  if (accessToken === null) {
-    await sync.connections.save(markRevoked(connection));
-    return err(providerUnauthorized(connection.provider));
+  let accessToken = "";
+  if (provider.requiresAuth) {
+    const token = await sync.accessTokens.getAccessToken({
+      provider: connection.provider,
+      accountId: connection.accountId ?? "",
+    });
+    if (token === null) {
+      await sync.connections.save(markRevoked(connection));
+      return err(providerUnauthorized(connection.provider));
+    }
+    accessToken = token;
   }
 
   const calendars = await sync.connections.listCalendars(connectionId);
   const report: ConnectionSyncReport["calendars"] = [];
 
   for (const cc of calendars) {
-    const page = await fetchChanges(sync, accessToken, cc);
+    const page = await fetchChanges(sync, provider, accessToken, cc);
 
     if (!page.ok) {
       if (page.error.type === "ProviderUnauthorized") {
@@ -196,11 +210,12 @@ export async function runConnectionSync(
 /** Delta when a cursor exists; falls back to a full sync when it is invalidated. */
 async function fetchChanges(
   sync: SyncPorts,
+  provider: CalendarProviderPort,
   accessToken: string,
   cc: ConnectionCalendar,
 ): Promise<Result<SyncPage & { wasFullSync: boolean }, SyncError>> {
   if (cc.syncToken) {
-    const delta = await sync.provider.deltaSync(
+    const delta = await provider.deltaSync(
       accessToken,
       cc.externalCalendarId,
       cc.syncToken,
@@ -209,7 +224,7 @@ async function fetchChanges(
     if (delta.error.type !== "SyncTokenInvalid") return delta;
     await sync.connections.saveCalendar(withInvalidatedSyncToken(cc));
   }
-  const full = await sync.provider.fullSync(accessToken, cc.externalCalendarId);
+  const full = await provider.fullSync(accessToken, cc.externalCalendarId);
   return full.ok ? ok({ ...full.value, wasFullSync: true }) : full;
 }
 

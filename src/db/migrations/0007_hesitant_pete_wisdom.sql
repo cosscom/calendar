@@ -1,0 +1,1 @@
+ALTER TABLE "calendar_connections" ALTER COLUMN "account_id" DROP NOT NULL;

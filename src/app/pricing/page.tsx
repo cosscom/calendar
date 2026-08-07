@@ -14,6 +14,7 @@ export const metadata: Metadata = {
 
 const FREE_FEATURES = [
   "The full calendar app",
+  "One connected Google account",
   "Every view, every spring",
   "Quick add in plain English",
   "⌘K command palette",
@@ -104,41 +105,44 @@ export default async function PricingPage() {
               </p>
             </div>
 
-            {/* the plan that isn't on the calendar yet */}
+            {/* the plan that isn't on the calendar yet — but is penciled in */}
             <div className="flex flex-col rounded-2xl border border-dashed border-muted-foreground/40 p-6 text-muted-foreground">
               <div className="flex items-center justify-between">
-                <h2 className="font-heading text-lg font-semibold line-through decoration-1">
-                  Pro
-                </h2>
+                <h2 className="font-heading text-lg font-semibold">Pro</h2>
                 <span className="rounded-full border border-dashed border-muted-foreground/40 px-2.5 py-0.5 text-xs font-medium">
                   Not yet scheduled
                 </span>
               </div>
               <p className="mt-4">
                 <span className="font-heading text-5xl font-semibold tracking-tight">
-                  $—
+                  ≈$8
                 </span>
-                <span className="text-base sm:text-sm"> / eventually</span>
+                <span className="text-base sm:text-sm"> / month · penciled in</span>
               </p>
               <ul role="list" className="mt-6 flex flex-1 flex-col gap-2.5 text-base sm:text-sm">
-                {["Something worth paying for", "Probably teams", "Definitely still springs"].map(
-                  (f) => (
-                    <li key={f} className="flex items-center gap-2.5">
-                      <span
-                        aria-hidden
-                        className="size-4 shrink-0 rounded-full border border-dashed border-muted-foreground/40"
-                      />
-                      {f}
-                    </li>
-                  ),
-                )}
+                {[
+                  "Every calendar account you own",
+                  "Outlook & Microsoft 365",
+                  "Contacts — every meeting, one page per person",
+                  "Notes, imported from Granola & friends",
+                  "Definitely still springs",
+                ].map((f) => (
+                  <li key={f} className="flex items-center gap-2.5">
+                    <span
+                      aria-hidden
+                      className="size-4 shrink-0 rounded-full border border-dashed border-muted-foreground/40"
+                    />
+                    {f}
+                  </li>
+                ))}
               </ul>
               <p className="mt-6 text-pretty text-base sm:text-sm">
-                There&apos;s nothing to pay for yet. When there is, it lands
-                here — and Free stays free.
+                Pro is for things that don&apos;t exist yet. When they do,
+                Free keeps everything it has — and the first believers get a
+                founders&apos; lifetime deal.
               </p>
               <p className="mt-3 text-xs">
-                Proposed by us · declined by the roadmap (for now)
+                Penciled in by us · confirmation pending
               </p>
             </div>
           </div>

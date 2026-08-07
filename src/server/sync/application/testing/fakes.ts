@@ -94,7 +94,10 @@ export class FakeConnectionRepository implements ConnectionRepository {
 
 /** Scripted provider: queue results per method, record calls. */
 export class FakeProvider implements CalendarProviderPort {
-  readonly provider = "google";
+  readonly provider: string = "google";
+  requiresAuth = true;
+  supportsPush = true;
+  supportsWatch = true;
 
   calendars: ExternalCalendar[] = [];
   fullSyncResults: Array<Result<SyncPage, SyncError>> = [];
@@ -251,16 +254,19 @@ export class FakeAccessTokens implements AccessTokenPort {
 export interface FakeSyncPorts extends SyncPorts {
   readonly connections: FakeConnectionRepository;
   readonly outbox: FakeOutboxRepository;
+  /** Convenience alias for the single default provider in `providers`. */
   readonly provider: FakeProvider;
   readonly accessTokens: FakeAccessTokens;
 }
 
 export function makeFakeSyncPorts(now = new Date("2026-08-07T12:00:00Z")): FakeSyncPorts {
   let n = 0;
+  const provider = new FakeProvider();
   return {
     connections: new FakeConnectionRepository(),
     outbox: new FakeOutboxRepository(),
-    provider: new FakeProvider(),
+    provider,
+    providers: [provider],
     accessTokens: new FakeAccessTokens(),
     newId: () => `sync_${++n}`,
     now: () => now,

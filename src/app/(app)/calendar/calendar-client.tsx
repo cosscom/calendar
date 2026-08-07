@@ -83,7 +83,12 @@ export interface CalendarClientProps {
   /** The window `initialEvents` was read for, as ISO instants. */
   initialWindow: { start: string; end: string };
   /** Provider connections; each groups the mirrored calendar ids it owns. */
-  connections: { id: string; label: string; calendarIds: string[] }[];
+  connections: {
+    id: string;
+    provider: string;
+    label: string;
+    calendarIds: string[];
+  }[];
 }
 
 /* ── change → wire ─────────────────────────────────────────────────── */
@@ -409,15 +414,22 @@ export function CalendarClient({
       ...connections.map((connection) =>
         registerCalendarAccount(
           {
-            id: `google:${connection.id}`,
+            id: `${connection.provider}:${connection.id}`,
             label: connection.label,
-            provider: "google",
-            providerLabel: "Google Calendar",
+            provider: connection.provider,
+            providerLabel:
+              connection.provider === "ics" ? "Calendar feed" : "Google Calendar",
           },
           ...connection.calendarIds
             .map((id) => byId.get(id))
             .filter((c): c is NonNullable<typeof c> => Boolean(c))
-            .map((c) => ({ id: c.id, name: c.name, color: c.color })),
+            .map((c) => ({
+              id: c.id,
+              name: c.name,
+              color: c.color,
+              // Feed calendars can't be written to; keep them out of pickers.
+              ...(connection.provider === "ics" ? { readOnly: true } : {}),
+            })),
         ),
       ),
     ];

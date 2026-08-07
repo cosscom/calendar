@@ -22,22 +22,28 @@ import {
   type ExternalCalendar,
   type SyncError,
   connectionNotFound,
+  normalizeFeedUrl,
   providerUnauthorized,
+  providerUnavailable,
 } from "../domain";
-import { type SyncPorts } from "./ports";
+import { type SyncPorts, providerFor } from "./ports";
 
 /** The picker's rows: the provider's calendars, flagged if already mirrored. */
 export async function listConnectableCalendars(
   sync: SyncPorts,
   accountId: string,
+  providerName = "google",
 ): Promise<Result<Array<ExternalCalendar & { mirrored: boolean }>, SyncError>> {
+  const provider = providerFor(sync, providerName);
+  if (!provider) return err(providerUnauthorized(providerName));
+
   const accessToken = await sync.accessTokens.getAccessToken({
-    provider: sync.provider.provider,
+    provider: provider.provider,
     accountId,
   });
-  if (accessToken === null) return err(providerUnauthorized(sync.provider.provider));
+  if (accessToken === null) return err(providerUnauthorized(provider.provider));
 
-  const external = await sync.provider.listCalendars(accessToken);
+  const external = await provider.listCalendars(accessToken);
   if (!external.ok) return external;
 
   const existing = await sync.connections.findByAccountId(accountId);
@@ -58,6 +64,7 @@ export interface ConnectInput {
   readonly userId: UserId;
   readonly accountId: string;
   readonly accountLabel: string;
+  readonly provider?: string;
   readonly selections: ReadonlyArray<{
     readonly externalId: string;
     readonly name: string;
@@ -81,7 +88,7 @@ export async function connectCalendars(
     : {
         id: asConnectionId(sync.newId()),
         userId: input.userId,
-        provider: sync.provider.provider,
+        provider: input.provider ?? "google",
         accountId: input.accountId,
         accountLabel: input.accountLabel,
         status: "active",
@@ -140,18 +147,95 @@ export async function disconnectConnection(
   if (!connection) return err(connectionNotFound(connectionId));
 
   const calendars = await sync.connections.listCalendars(connectionId);
-  const accessToken = await sync.accessTokens.getAccessToken({
-    provider: connection.provider,
-    accountId: connection.accountId,
-  });
+  const provider = providerFor(sync, connection.provider);
+  const accessToken = provider?.requiresAuth
+    ? await sync.accessTokens.getAccessToken({
+        provider: connection.provider,
+        accountId: connection.accountId ?? "",
+      })
+    : null;
 
   for (const cc of calendars) {
-    if (accessToken && cc.watchChannelId && cc.watchResourceId) {
-      await sync.provider.unwatch(accessToken, cc.watchChannelId, cc.watchResourceId);
+    if (provider && accessToken && cc.watchChannelId && cc.watchResourceId) {
+      await provider.unwatch(accessToken, cc.watchChannelId, cc.watchResourceId);
     }
     await deleteMirroredCalendar(scheduling, cc.calendarId);
   }
 
   await sync.connections.delete(connectionId);
   return ok(null);
+}
+
+export interface SubscribeFeedInput {
+  readonly userId: UserId;
+  readonly url: string;
+  readonly name?: string;
+}
+
+/**
+ * Subscribe to a public ICS feed: one `ics` connection per feed, with the
+ * feed URL as the mirrored calendar's external id. Re-subscribing to the
+ * same URL returns the existing connection.
+ */
+export async function subscribeIcsFeed(
+  sync: SyncPorts,
+  scheduling: SchedulingPorts,
+  input: SubscribeFeedInput,
+): Promise<Result<CalendarConnection, SyncError>> {
+  const url = normalizeFeedUrl(input.url);
+  if (!url) {
+    return err(
+      providerUnavailable(
+        "ics",
+        "that doesn't look like an https:// or webcal:// calendar URL",
+      ),
+    );
+  }
+
+  const existing = await sync.connections.listByUser(input.userId);
+  for (const connection of existing.filter((c) => c.provider === "ics")) {
+    const calendars = await sync.connections.listCalendars(connection.id);
+    if (calendars.some((cc) => cc.externalCalendarId === url)) {
+      return ok(connection);
+    }
+  }
+
+  const label = input.name?.trim() || new URL(url).hostname;
+  const connection: CalendarConnection = {
+    id: asConnectionId(sync.newId()),
+    userId: input.userId,
+    provider: "ics",
+    accountId: null,
+    accountLabel: label,
+    status: "active",
+    lastError: null,
+  };
+  await sync.connections.save(connection);
+
+  const color: CalendarColor =
+    CALENDAR_COLORS[existing.length % CALENDAR_COLORS.length];
+  const calendar = await createMirroredCalendar(scheduling, {
+    ownerId: input.userId,
+    name: label,
+    color,
+  });
+  if (!calendar.ok) {
+    await sync.connections.delete(connection.id);
+    return err(providerUnavailable("ics", "could not create the calendar"));
+  }
+
+  await sync.connections.saveCalendar({
+    id: sync.newId(),
+    connectionId: connection.id,
+    externalCalendarId: url,
+    calendarId: calendar.value.id,
+    syncToken: null,
+    watchChannelId: null,
+    watchResourceId: null,
+    watchExpiresAt: null,
+    watchToken: null,
+    lastSyncedAt: null,
+  });
+
+  return ok(connection);
 }

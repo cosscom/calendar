@@ -13,8 +13,8 @@ export interface CalendarConnection {
   readonly id: ConnectionId;
   readonly userId: UserId;
   readonly provider: string;
-  /** Better Auth `account.id` — reached only through the AccessTokenPort. */
-  readonly accountId: string;
+  /** Better Auth `account.id`; null for unauthenticated sources (ICS feeds). */
+  readonly accountId: string | null;
   readonly accountLabel: string;
   readonly status: ConnectionStatus;
   readonly lastError: string | null;

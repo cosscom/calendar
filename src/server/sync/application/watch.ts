@@ -15,7 +15,7 @@ import {
   withWatch,
   withoutWatch,
 } from "../domain";
-import { type SyncPorts } from "./ports";
+import { type SyncPorts, providerFor } from "./ports";
 
 /**
  * Register (or renew) watch channels for every mirrored calendar of a
@@ -31,9 +31,12 @@ export async function ensureWatches(
   if (!connection) return err(connectionNotFound(connectionId));
   if (!isSyncable(connection)) return ok({ registered: 0 });
 
+  const provider = providerFor(sync, connection.provider);
+  if (!provider || !provider.supportsWatch) return ok({ registered: 0 });
+
   const accessToken = await sync.accessTokens.getAccessToken({
     provider: connection.provider,
-    accountId: connection.accountId,
+    accountId: connection.accountId ?? "",
   });
   if (accessToken === null) {
     await sync.connections.save(markRevoked(connection));
@@ -48,10 +51,10 @@ export async function ensureWatches(
 
     // Stop the old channel first so pings never arrive on two channels.
     if (cc.watchChannelId && cc.watchResourceId) {
-      await sync.provider.unwatch(accessToken, cc.watchChannelId, cc.watchResourceId);
+      await provider.unwatch(accessToken, cc.watchChannelId, cc.watchResourceId);
     }
 
-    const watch = await sync.provider.watch(accessToken, cc.externalCalendarId, {
+    const watch = await provider.watch(accessToken, cc.externalCalendarId, {
       channelId: sync.newId(),
       token: sync.newId(),
       address,

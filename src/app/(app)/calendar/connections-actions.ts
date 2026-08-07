@@ -35,7 +35,7 @@ const failure = <T,>(error: {
 export interface ConnectionDTO {
   id: string;
   provider: string;
-  accountId: string;
+  accountId: string | null;
   accountLabel: string;
   status: string;
   calendars: Array<{
@@ -204,4 +204,25 @@ export async function syncNowAction(
 
   const result = await sync.runConnectionSync(id);
   return result.ok ? { ok: true, data: null } : failure(result.error);
+}
+
+export async function subscribeIcsFeedAction(
+  url: string,
+  name?: string,
+): Promise<ActionResult<{ connectionId: string }>> {
+  const caller = await callerId();
+  if (!caller) return unauthenticated();
+
+  const subscribed = await sync.subscribeIcsFeed({ userId: caller, url, name });
+  if (!subscribed.ok) return failure(subscribed.error);
+
+  // First sync inline — and if the feed is unreadable, don't leave a broken
+  // subscription behind.
+  const synced = await sync.runConnectionSync(subscribed.value.id);
+  if (!synced.ok) {
+    await sync.disconnectConnection(subscribed.value.id);
+    return failure(synced.error);
+  }
+
+  return { ok: true, data: { connectionId: subscribed.value.id } };
 }

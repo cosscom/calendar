@@ -31,6 +31,7 @@ export default async function SettingsPage() {
   const connectionGroups = await Promise.all(
     connections.map(async (c) => ({
       id: c.id as string,
+      provider: c.provider,
       accountId: c.accountId,
       accountLabel: c.accountLabel,
       status: c.status,

@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { Radio, RadioGroup } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
@@ -29,6 +30,7 @@ import {
   disconnectConnectionAction,
   listConnectableCalendarsAction,
   listGoogleAccountsAction,
+  subscribeIcsFeedAction,
   syncNowAction,
   type ConnectableCalendarDTO,
 } from "../calendar/connections-actions";
@@ -59,7 +61,8 @@ export interface SettingsClientProps {
   defaultCalendarId: string;
   connections: {
     id: string;
-    accountId: string;
+    provider: string;
+    accountId: string | null;
     accountLabel: string;
     status: string;
     calendars: {
@@ -212,6 +215,27 @@ export function SettingsClient({
     [router, fail],
   );
 
+  const [feedUrl, setFeedUrl] = useState("");
+  const [feedName, setFeedName] = useState("");
+
+  const subscribeFeed = useCallback(async () => {
+    if (!feedUrl.trim()) return;
+    setBusy("feed");
+    const result = await subscribeIcsFeedAction(
+      feedUrl,
+      feedName.trim() || undefined,
+    );
+    setBusy(null);
+    if (!result.ok) {
+      fail("Couldn't subscribe", result.error.message);
+      return;
+    }
+    setFeedUrl("");
+    setFeedName("");
+    toastManager.add({ title: "Feed subscribed and synced" });
+    router.refresh();
+  }, [feedUrl, feedName, router, fail]);
+
   const handleSignOut = useCallback(() => {
     void signOut().then(() => {
       router.push("/sign-in");
@@ -219,8 +243,13 @@ export function SettingsClient({
     });
   }, [router]);
 
+  const accounts = connections.filter((c) => c.provider !== "ics");
+  const feeds = connections.filter((c) => c.provider === "ics");
   const mirroredIds = new Set(
-    connections.flatMap((c) => c.calendars.map((cc) => cc.calendarId)),
+    accounts.flatMap((c) => c.calendars.map((cc) => cc.calendarId)),
+  );
+  const feedIds = new Set(
+    feeds.flatMap((c) => c.calendars.map((cc) => cc.calendarId)),
   );
 
   return (
@@ -285,6 +314,8 @@ export function SettingsClient({
                     </span>
                     {mirroredIds.has(calendar.id) ? (
                       <Badge variant="secondary">Google</Badge>
+                    ) : feedIds.has(calendar.id) ? (
+                      <Badge variant="secondary">Feed</Badge>
                     ) : calendar.isPrimary ? (
                       <Badge variant="secondary">kloq</Badge>
                     ) : null}
@@ -306,14 +337,14 @@ export function SettingsClient({
             description="Google Calendars mirrored into kloq. Edits flow both ways."
           >
             <div className="flex flex-col">
-              {connections.length === 0 && !pickerAccount ? (
+              {accounts.length === 0 && !pickerAccount ? (
                 <p className="px-4 pt-4 text-sm text-muted-foreground">
                   No accounts connected. kloq works standalone — connecting
                   Google mirrors those events here.
                 </p>
               ) : null}
 
-              {connections.map((connection, i) => (
+              {accounts.map((connection, i) => (
                 <div key={connection.id}>
                   {i > 0 ? <Separator /> : null}
                   <div className="flex flex-wrap items-center gap-2 px-4 py-3">
@@ -354,7 +385,10 @@ export function SettingsClient({
                           size="sm"
                           variant="outline"
                           disabled={busy !== null}
-                          onClick={() => openPicker(connection.accountId)}
+                          onClick={() =>
+                            connection.accountId &&
+                            void openPicker(connection.accountId)
+                          }
                         >
                           Edit calendars
                         </Button>
@@ -443,6 +477,90 @@ export function SettingsClient({
             </div>
           </Section>
         ) : null}
+
+        <Section
+          title="Calendar feeds"
+          description="Subscribe to any public calendar by URL (ICS / webcal) — team calendars, sports, holidays. Read-only, refreshed automatically."
+        >
+          <div className="flex flex-col">
+            {feeds.map((feed, i) => (
+              <div key={feed.id}>
+                {i > 0 ? <Separator /> : null}
+                <div className="flex flex-wrap items-center gap-2 px-4 py-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">
+                      {feed.accountLabel}
+                    </p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {feed.calendars[0]?.externalCalendarId}
+                      {feed.calendars[0]?.lastSyncedAt
+                        ? ` · synced ${timeAgo(feed.calendars[0].lastSyncedAt)}`
+                        : ""}
+                    </p>
+                  </div>
+                  {feed.status !== "active" ? (
+                    <Badge variant="secondary">{feed.status}</Badge>
+                  ) : null}
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    aria-label={`Refresh ${feed.accountLabel} now`}
+                    disabled={busy === feed.id}
+                    onClick={() => syncNow(feed.id)}
+                  >
+                    {busy === feed.id ? <Spinner /> : <RefreshCw />}
+                    Refresh
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="text-muted-foreground hover:text-destructive-foreground"
+                    disabled={busy === feed.id}
+                    onClick={() => disconnect(feed.id)}
+                  >
+                    Remove
+                  </Button>
+                </div>
+              </div>
+            ))}
+
+            {feeds.length > 0 ? <Separator /> : null}
+            <form
+              className="flex flex-col gap-2 p-4"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void subscribeFeed();
+              }}
+            >
+              <div className="flex flex-wrap gap-2">
+                <Input
+                  name="feed-url"
+                  type="url"
+                  inputMode="url"
+                  placeholder="https://… or webcal://… calendar URL"
+                  aria-label="Calendar feed URL"
+                  className="min-w-56 flex-1"
+                  value={feedUrl}
+                  onChange={(e) => setFeedUrl(e.target.value)}
+                />
+                <Input
+                  name="feed-name"
+                  placeholder="Name (optional)"
+                  aria-label="Feed name"
+                  className="w-40"
+                  value={feedName}
+                  onChange={(e) => setFeedName(e.target.value)}
+                />
+                <Button
+                  type="submit"
+                  disabled={busy === "feed" || !feedUrl.trim()}
+                >
+                  {busy === "feed" ? <Spinner /> : "Subscribe"}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </Section>
       </main>
     </ToastProvider>
   );

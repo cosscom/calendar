@@ -13,14 +13,17 @@ import { type ConnectionId, type UserId, newId } from "@/server/shared";
 
 import {
   type ConnectInput,
+  type SubscribeFeedInput,
   type SyncPorts,
   connectCalendars,
   disconnectConnection,
   ensureWatches,
   listConnectableCalendars,
   runConnectionSync,
+  subscribeIcsFeed,
 } from "./application";
 import { GoogleCalendarAdapter } from "./infra/google/adapter";
+import { IcsFeedAdapter } from "./infra/ics/adapter";
 import { inngest, syncRequested } from "./inngest/client";
 import {
   DrizzleConnectionRepository,
@@ -67,6 +70,8 @@ export function makeSyncService(ports: SyncPorts) {
       listConnectableCalendars(ports, accountId),
     connectCalendars: (input: ConnectInput) =>
       connectCalendars(ports, schedulingPorts, input),
+    subscribeIcsFeed: (input: SubscribeFeedInput) =>
+      subscribeIcsFeed(ports, schedulingPorts, input),
     disconnectConnection: (connectionId: ConnectionId) =>
       disconnectConnection(ports, schedulingPorts, connectionId),
     runConnectionSync: (connectionId: ConnectionId) =>
@@ -116,7 +121,7 @@ export type SyncService = ReturnType<typeof makeSyncService>;
 export const sync: SyncService = makeSyncService({
   connections: new DrizzleConnectionRepository(),
   outbox: new DrizzleOutboxRepository(),
-  provider: new GoogleCalendarAdapter(),
+  providers: [new GoogleCalendarAdapter(), new IcsFeedAdapter()],
   accessTokens: accessTokenPort,
   newId,
   now: () => new Date(),
