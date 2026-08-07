@@ -8,7 +8,7 @@
  * calendar picker.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, LogOut, RefreshCw } from "lucide-react";
@@ -23,6 +23,7 @@ import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
 import { ToastProvider, toastManager } from "@/components/ui/toast";
 import { KloqWordmark } from "@/components/kloq-wordmark";
+import { useUpgradeFlow } from "@/components/upgrade-dialog";
 import { authClient, signOut } from "@/lib/auth-client";
 
 import {
@@ -40,6 +41,24 @@ const CALENDAR_SCOPES = [
   "https://www.googleapis.com/auth/calendar.readonly",
   "https://www.googleapis.com/auth/calendar.events",
 ];
+
+const UPSELL_DISMISSED_KEY = "kloq-upsell-dismissed:connections";
+const CONNECT_GATE_SENTENCE =
+  "Pro syncs every calendar account you own — this one included.";
+
+/* Class rule 4: once dismissed, the caption never comes back on this surface.
+   A micro-store so the flag reads SSR-safely and updates the caption live. */
+const upsellListeners = new Set<() => void>();
+const subscribeUpsell = (listener: () => void): (() => void) => {
+  upsellListeners.add(listener);
+  return () => upsellListeners.delete(listener);
+};
+const readUpsellDismissed = (): boolean =>
+  localStorage.getItem(UPSELL_DISMISSED_KEY) !== null;
+const writeUpsellDismissed = (): void => {
+  localStorage.setItem(UPSELL_DISMISSED_KEY, "1");
+  upsellListeners.forEach((listener) => listener());
+};
 
 const DOT: Record<string, string> = {
   blue: "bg-blue-500",
@@ -72,6 +91,8 @@ export interface SettingsClientProps {
     }[];
   }[];
   googleEnabled: boolean;
+  /** Authed-account allowance from billing; `null` = unlimited. */
+  maxConnections: number | null;
 }
 
 function Section({
@@ -102,10 +123,25 @@ export function SettingsClient({
   defaultCalendarId,
   connections,
   googleEnabled,
+  maxConnections,
 }: SettingsClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [busy, setBusy] = useState<string | null>(null);
+  const { openUpgrade, upgradeDialog } = useUpgradeFlow();
+
+  const activeAuthed = connections.filter(
+    (c) => c.accountId !== null && c.status !== "revoked",
+  ).length;
+  const connectGated =
+    maxConnections !== null && activeAuthed >= maxConnections;
+
+  const upsellDismissed = useSyncExternalStore(
+    subscribeUpsell,
+    readUpsellDismissed,
+    () => true,
+  );
+  const dismissUpsell = useCallback(() => writeUpsellDismissed(), []);
 
   /* picker: which account is being (re)configured, and its choices */
   const [pickerAccount, setPickerAccount] = useState<string | null>(null);
@@ -162,6 +198,16 @@ export function SettingsClient({
     if (error) fail("Couldn't start Google connect", error.message ?? undefined);
   }, [fail]);
 
+  /* Adding a NEW account meets the meter; reconnecting an existing one never
+     does (repair, not expansion), so only this path gates. */
+  const startAdd = useCallback(() => {
+    if (connectGated) {
+      openUpgrade(CONNECT_GATE_SENTENCE, dismissUpsell);
+      return;
+    }
+    void startLink();
+  }, [connectGated, openUpgrade, dismissUpsell, startLink]);
+
   const confirmPicker = useCallback(async () => {
     if (!pickerAccount || !pickerCalendars) return;
     setBusy("picker");
@@ -173,6 +219,12 @@ export function SettingsClient({
     );
     setBusy(null);
     if (!result.ok) {
+      if (result.error.type === "ConnectionLimitReached") {
+        setPickerAccount(null);
+        setPickerCalendars(null);
+        openUpgrade(CONNECT_GATE_SENTENCE, dismissUpsell);
+        return;
+      }
       fail("Couldn't connect", result.error.message);
       return;
     }
@@ -180,7 +232,15 @@ export function SettingsClient({
     setPickerCalendars(null);
     toastManager.add({ title: "Calendars updated and synced" });
     router.refresh();
-  }, [pickerAccount, pickerCalendars, selected, router, fail]);
+  }, [
+    pickerAccount,
+    pickerCalendars,
+    selected,
+    router,
+    fail,
+    openUpgrade,
+    dismissUpsell,
+  ]);
 
   const syncNow = useCallback(
     async (connectionId: string) => {
@@ -470,8 +530,19 @@ export function SettingsClient({
               ) : null}
 
               {!pickerAccount ? (
-                <div className="p-4">
-                  <Button onClick={startLink}>Connect Google Calendar</Button>
+                <div className="flex flex-col items-start gap-2 p-4">
+                  <Button onClick={startAdd}>
+                    {accounts.length > 0
+                      ? "Connect another account"
+                      : "Connect Google Calendar"}
+                  </Button>
+                  {connectGated && !upsellDismissed ? (
+                    <p className="text-xs text-muted-foreground">
+                      {maxConnections !== null && maxConnections > 1
+                        ? "More accounts are a Pro thing — penciled in at $8/mo."
+                        : "Second accounts are a Pro thing — penciled in at $8/mo."}
+                    </p>
+                  ) : null}
                 </div>
               ) : null}
             </div>
@@ -561,6 +632,8 @@ export function SettingsClient({
             </form>
           </div>
         </Section>
+
+        {upgradeDialog}
       </main>
     </ToastProvider>
   );

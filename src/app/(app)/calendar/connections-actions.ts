@@ -138,6 +138,9 @@ export async function listConnectableCalendarsAction(
  * Mirror the selected calendars and run the first sync inline, so the events
  * are on the grid when the dialog closes. Watch registration only happens
  * when a public webhook URL exists; local dev relies on the fallback poll.
+ *
+ * A metered rejection comes back as `error.type === "ConnectionLimitReached"`
+ * — the client branches to the upgrade dialog on that tag, not the prose.
  */
 export async function connectCalendarsAction(
   accountId: string,

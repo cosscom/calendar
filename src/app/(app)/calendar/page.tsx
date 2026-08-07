@@ -103,6 +103,7 @@ export default async function CalendarPage() {
       initialEvents={events.value.map(toCalEvent)}
       initialWindow={{ start: start.toISOString(), end: end.toISOString() }}
       connections={connectionGroups}
+      peopleBeta={process.env.PEOPLE_BETA === "1"}
     />
   );
 }

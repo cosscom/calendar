@@ -46,6 +46,8 @@ import { ToastProvider, toastManager } from "@/components/ui/toast";
 import { KloqWordmark } from "@/components/kloq-wordmark";
 import { signOut } from "@/lib/auth-client";
 
+import { PeopleSurface } from "../people/people-surface";
+
 import {
   createEventAction,
   deleteEventAction,
@@ -89,6 +91,8 @@ export interface CalendarClientProps {
     label: string;
     calendarIds: string[];
   }[];
+  /** `PEOPLE_BETA=1` on the server — shows the "Pro preview" captions. */
+  peopleBeta?: boolean;
 }
 
 /* ── change → wire ─────────────────────────────────────────────────── */
@@ -353,6 +357,7 @@ export function CalendarClient({
   initialEvents,
   initialWindow,
   connections,
+  peopleBeta = false,
 }: CalendarClientProps) {
   const router = useRouter();
   const [events, setEvents] = useState<CalEvent[]>(initialEvents);
@@ -799,6 +804,7 @@ export function CalendarClient({
             </div>
           </Kloq.Toolbar>
         </Kloq>
+        <PeopleSurface peopleBeta={peopleBeta} />
       </div>
     </ToastProvider>
   );

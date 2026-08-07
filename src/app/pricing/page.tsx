@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { getSession } from "@/server/identity";
+import { currentPlan, isBillingConfigured, type Plan } from "@/server/billing";
+import { asUserId } from "@/server/shared";
 import { Button } from "@/components/ui/button";
 import { SiteHeader, SiteFooter } from "@/components/landing/site-chrome";
 import { CodeCard } from "@/components/landing/code-card";
+import { CheckoutButtons, ManageBillingButton } from "./pro-buttons";
 
 export const metadata: Metadata = {
   title: "kloq — pricing",
@@ -37,9 +40,27 @@ const FAQ = [
   },
 ];
 
-export default async function PricingPage() {
+const PRO_FEATURES = [
+  "Every calendar account you own",
+  "Contacts — every meeting, one page per person (beta)",
+  "Notes, imported from Granola & friends (soon)",
+  "Outlook & Microsoft 365 (soon)",
+  "Definitely still springs",
+];
+
+export default async function PricingPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const session = await getSession();
   const signedIn = session !== null;
+  const configured = isBillingConfigured();
+  const plan: Plan =
+    configured && session
+      ? await currentPlan(asUserId(session.user.id))
+      : "free";
+  const welcome = (await searchParams).welcome === "1" && plan !== "free";
 
   return (
     <div className="flex flex-1 flex-col">
@@ -49,7 +70,7 @@ export default async function PricingPage() {
         <section className="pt-16 sm:pt-24">
           <div className="mx-auto flex max-w-3xl flex-col items-center px-6 text-center">
             <p className="landing-rise rounded-full border bg-card px-3 py-1 text-sm text-muted-foreground shadow-xs">
-              Pricing
+              {welcome ? "Welcome to Pro." : "Pricing"}
             </p>
             <h1 className="landing-rise mt-6 font-heading text-5xl font-semibold tracking-tight text-balance [animation-delay:80ms] sm:text-6xl">
               Free, on repeat.
@@ -105,7 +126,77 @@ export default async function PricingPage() {
               </p>
             </div>
 
-            {/* the plan that isn't on the calendar yet — but is penciled in */}
+            {/* Pro: purchasable when Stripe is configured, penciled in otherwise */}
+            {configured && plan !== "free" ? (
+              <div className="flex flex-col rounded-2xl border bg-card p-6 shadow-lg">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-heading text-lg font-semibold">Pro</h2>
+                  <span className="rounded-full bg-violet-500/12 px-2.5 py-0.5 text-xs font-medium text-violet-700 dark:bg-violet-400/16 dark:text-violet-300">
+                    Your plan
+                  </span>
+                </div>
+                <p className="mt-4">
+                  <span className="font-heading text-5xl font-semibold tracking-tight tabular-nums">
+                    {plan === "lifetime" ? "$129" : "$8"}
+                  </span>
+                  <span className="text-base text-muted-foreground sm:text-sm">
+                    {" "}
+                    {plan === "lifetime" ? "once · founders' lifetime" : "/ month"}
+                  </span>
+                </p>
+                <ul role="list" className="mt-6 flex flex-1 flex-col gap-2.5">
+                  {PRO_FEATURES.map((f) => (
+                    <li key={f} className="flex items-center gap-2.5 text-base sm:text-sm">
+                      <Check
+                        aria-hidden
+                        className="size-4 shrink-0 text-violet-600 dark:text-violet-400"
+                      />
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-6 text-pretty text-base text-muted-foreground sm:text-sm">
+                  You&apos;re on Pro — thanks for believing early.
+                </p>
+                {plan !== "lifetime" && (
+                  <div className="mt-3">
+                    <ManageBillingButton />
+                  </div>
+                )}
+              </div>
+            ) : configured ? (
+              <div className="flex flex-col rounded-2xl border bg-card p-6 shadow-lg">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-heading text-lg font-semibold">Pro</h2>
+                  <span className="rounded-full bg-violet-500/12 px-2.5 py-0.5 text-xs font-medium text-violet-700 dark:bg-violet-400/16 dark:text-violet-300">
+                    Now booking
+                  </span>
+                </div>
+                <p className="mt-4">
+                  <span className="font-heading text-5xl font-semibold tracking-tight tabular-nums">
+                    $8
+                  </span>
+                  <span className="text-base text-muted-foreground sm:text-sm">
+                    {" "}
+                    / month · Free stays free
+                  </span>
+                </p>
+                <ul role="list" className="mt-6 flex flex-1 flex-col gap-2.5">
+                  {PRO_FEATURES.map((f) => (
+                    <li key={f} className="flex items-center gap-2.5 text-base sm:text-sm">
+                      <Check
+                        aria-hidden
+                        className="size-4 shrink-0 text-violet-600 dark:text-violet-400"
+                      />
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-6">
+                  <CheckoutButtons signedIn={signedIn} />
+                </div>
+              </div>
+            ) : (
             <div className="flex flex-col rounded-2xl border border-dashed border-muted-foreground/40 p-6 text-muted-foreground">
               <div className="flex items-center justify-between">
                 <h2 className="font-heading text-lg font-semibold">Pro</h2>
@@ -145,6 +236,7 @@ export default async function PricingPage() {
                 Penciled in by us · confirmation pending
               </p>
             </div>
+            )}
           </div>
         </section>
 
