@@ -2,7 +2,6 @@ import Link from "next/link";
 import { getSession } from "@/server/identity";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
-import { KloqWordmark } from "@/components/kloq-wordmark";
 import { HeroCalendar } from "@/components/landing/hero-calendar";
 import { DayScrub } from "@/components/landing/day-scrub";
 import { MiniEvent } from "@/components/landing/mini-event";

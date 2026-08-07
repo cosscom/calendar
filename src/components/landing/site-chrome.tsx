@@ -26,6 +26,14 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
           >
             Pricing
           </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            render={<Link href="/integrations" />}
+            className="max-sm:hidden"
+          >
+            Integrations
+          </Button>
           <Button size="sm" variant="ghost" render={<Link href="/docs" />}>
             Docs
           </Button>
@@ -62,6 +70,9 @@ export function SiteFooter() {
           </Link>
           <Link href="/pricing" className="hover:text-foreground">
             Pricing
+          </Link>
+          <Link href="/integrations" className="hover:text-foreground">
+            Integrations
           </Link>
           <Link href="/docs" className="hover:text-foreground">
             Docs
