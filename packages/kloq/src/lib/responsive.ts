@@ -1,52 +1,67 @@
 /**
- * responsive.ts — collapsing to a narrow layout, ADVISORY by default.
+ * responsive.ts — a narrow calendar shows a day, and says so.
  *
  * Tier 4 item 22's third bullet. A seven-column week squeezed into 360px is
- * unusable: at that width a column is ~43px, an event title is one word, and
- * the drag engine's day-column hit targets are narrower than a fingertip.
- * `lib/navigation.ts` and the view system already support `"day"` and
- * `"agenda"`, so the layout exists — the only question is *who decides*.
+ * unusable: a column is ~43px, an event title is one word, and the drag
+ * engine's day-column hit targets are narrower than a fingertip. So the
+ * collapse is **not optional** — it happens, and a host opts OUT with
+ * `responsive={false}` rather than in.
  *
- * ## Why this is opt-in rather than automatic
+ * ## Forcing it without lying about a controlled prop
  *
- * `view` is now genuinely controlled (Tier 1b). A controlled prop that the
- * component silently overrides is not a controlled prop: the host renders
- * `<Kloq view="week" />`, the component draws a day, and there is no state
- * anywhere that says so. Every consequence of that is bad —
+ * `view` is genuinely controlled (Tier 1b): the prop is authoritative and
+ * `onViewChange` reports out. A forced collapse that just rendered something
+ * else would break that — the host's switcher would highlight "Week" over a
+ * day grid, and no state anywhere would say why.
  *
- *  - the host's own view switcher shows "Week" highlighted over a day grid
- *  - a re-render with the same prop can un-collapse or re-collapse depending
- *    on nothing the host can observe
- *  - server and client disagree, because width is unknowable during SSR, so
- *    every automatic collapse is a hydration mismatch by construction
- *  - a host that has already solved responsiveness (a media query around its
- *    own `view` prop — the common case for an embedded component) gets its
- *    answer fought by ours
+ * The fix is to stop treating "the view" as one value. There are two:
  *
- * So: **the default is that nothing happens.** A host opts in with
- * `responsive`, and even then the collapse is *requested* through the normal
- * `onViewChange` seam rather than applied behind the prop's back — a
- * controlled host sees the request, can veto it by not honouring it, and its
- * switcher never lies. The component measures itself with a `ResizeObserver`
- * (a container query in JS, because the decision is about the component's box,
- * not the viewport's — an embedded calendar in a 400px sidebar on a 27" screen
- * is narrow), and everything that *can* be done in pure CSS is done there
- * unconditionally: see the `@media (pointer: coarse)` and container blocks in
- * `styles/kloq.css`.
+ *  - **intent** — what the consumer asked for. Never overwritten here.
+ *  - **effective** — what is actually rendered, derived from intent + width.
+ *
+ * `effectiveView` is a pure function of both, so rendering is correct even
+ * for a host that ignores every callback we fire. On top of that, the
+ * collapse is *reported* through `onViewChange` so a controlled host can
+ * follow along, and the pre-collapse intent is remembered and requested back
+ * when the box widens — a host that echoes our report into its own state is
+ * therefore never stranded in day view.
+ *
+ * Everything that reads "the current view" — `resolveView`, `stepAnchor`,
+ * `stepLabel`, the switcher's active state — must read the EFFECTIVE view, or
+ * `›` steps by a week while showing a day.
+ *
+ * ## Why the width comes from a ResizeObserver, not a media query
+ *
+ * This is an embeddable component and the viewport is not its size. A 400px
+ * `<Kloq>` in a desktop sidebar is narrow; a media query calls it wide and a
+ * container query in CSS cannot reach the JS that resolves the view. So the
+ * measurement is a `ResizeObserver` on the calendar root — see
+ * `calendar/use-responsive.ts`.
+ *
+ * SSR has no width. `effectiveView` treats an unmeasured box (0) as "no
+ * opinion" and renders the intent, so the server and the first client render
+ * agree and the collapse lands on the first measured frame. Guessing a width
+ * during SSR would be a hydration mismatch by construction.
  *
  * This file is the pure half — the decision, with no DOM and no React.
  */
 
-import {
-  MIN_N_DAY_VIEW,
-  viewKind,
-  type KloqView,
-} from "./calendar-types";
+import { MIN_N_DAY_VIEW, viewKind, type KloqView } from "./calendar-types";
 
 /**
- * Below this the week grid stops being a week grid. 640px is where a 7-column
- * layout crosses ~80px per column — the width at which a 15-minute block can
- * no longer show a time and a title on one line.
+ * The width below which a time grid stops being a time grid: **640px**.
+ *
+ * Three reasons it is this number and not another:
+ *
+ *  - after the 56px hour gutter, a 7-column week crosses ~83px per column
+ *    here — the width at which a 30-minute block can no longer fit a time and
+ *    a title on one line, which is the point at which the grid stops carrying
+ *    information a list wouldn't carry better
+ *  - a day column narrower than that is also narrower than the ~9mm comfort
+ *    target for a fingertip *plus* the drag engine's day-resolution step, so
+ *    below it a touch move-drag lands in the wrong column more often than not
+ *  - it is Tailwind's `sm` breakpoint, so a host's own layout usually changes
+ *    at the same place and the two don't fight
  */
 export const NARROW_BREAKPOINT = 640;
 
@@ -61,8 +76,8 @@ export interface ResponsiveConfig {
 }
 
 /**
- * `<Kloq responsive>` — `false`/omitted does nothing (the default), `true`
- * takes the defaults below, or an object tunes them.
+ * `<Kloq responsive>`. **On by default** — pass `false` to take full
+ * responsibility for narrow layouts yourself, or an object to retune it.
  */
 export type ResponsiveSetting = boolean | ResponsiveConfig | undefined;
 
@@ -72,24 +87,31 @@ export interface ResolvedResponsive {
   readonly collapseTo: KloqView;
 }
 
-export const RESPONSIVE_OFF: ResolvedResponsive = {
-  enabled: false,
+/** The defaults: collapse to the day view under 640px. */
+export const RESPONSIVE_DEFAULT: ResolvedResponsive = {
+  enabled: true,
   breakpoint: NARROW_BREAKPOINT,
   collapseTo: "day",
+};
+
+/** `responsive={false}` — the component never overrides the view. */
+export const RESPONSIVE_OFF: ResolvedResponsive = {
+  ...RESPONSIVE_DEFAULT,
+  enabled: false,
 };
 
 export function resolveResponsive(
   setting: ResponsiveSetting,
 ): ResolvedResponsive {
-  if (!setting) return RESPONSIVE_OFF;
-  const cfg = setting === true ? {} : setting;
-  const bp = Number.isFinite(cfg.breakpoint)
-    ? Math.max(1, cfg.breakpoint as number)
+  if (setting === false) return RESPONSIVE_OFF;
+  if (setting === undefined || setting === true) return RESPONSIVE_DEFAULT;
+  const bp = Number.isFinite(setting.breakpoint)
+    ? Math.max(1, setting.breakpoint as number)
     : NARROW_BREAKPOINT;
   return {
     enabled: true,
     breakpoint: bp,
-    collapseTo: isNarrowSafe(cfg.collapseTo) ? cfg.collapseTo! : "day",
+    collapseTo: isNarrowSafe(setting.collapseTo) ? setting.collapseTo! : "day",
   };
 }
 
@@ -97,8 +119,8 @@ export function resolveResponsive(
  * Does this view already read well in a narrow box?
  *
  * A single day column and the agenda list do; everything else (week, n-day,
- * month) puts 7 columns side by side. `1` as a number is the day view spelled
- * differently and `resolveView` clamps it there, so it counts too.
+ * month) puts seven columns side by side. `1` as a number is the day view
+ * spelled differently and `resolveView` clamps it there, so it counts too.
  */
 export function isNarrowSafe(view: KloqView | undefined): boolean {
   if (view === undefined) return false;
@@ -106,30 +128,10 @@ export function isNarrowSafe(view: KloqView | undefined): boolean {
   return NARROW_SAFE_VIEWS.includes(view);
 }
 
-/**
- * The view a box of `width` should show — or `null` for "no opinion".
- *
- * `null`, not "the same view", on purpose: the caller has to distinguish
- * "collapse to this" from "I have nothing to say", because un-collapsing is
- * NOT this function's job. Restoring the previous view requires remembering
- * what it was before the collapse, which is state, which is the hook's
- * problem (`useResponsiveView`). A pure function that returned `"week"` when
- * wide would stomp a host that had genuinely switched to Day on a big screen.
- */
-export function collapseView(
-  width: number,
-  view: KloqView,
-  cfg: ResolvedResponsive,
-): KloqView | null {
-  if (!cfg.enabled) return null;
-  if (!Number.isFinite(width) || width <= 0) return null;
-  if (width >= cfg.breakpoint) return null;
-  if (isNarrowSafe(view)) return null;
-  // month is a grid of 7 columns too, but collapsing it loses a whole month
-  // of context for a host that deliberately asked for the overview; the
-  // agenda is the honest narrow equivalent, so respect an explicit
-  // `collapseTo` and otherwise take the day
-  return cfg.collapseTo;
+/** Kinds that mean "many columns at once" — what narrow can't hold. */
+export function isMultiColumn(view: KloqView): boolean {
+  const kind = viewKind(view);
+  return kind === "week" || kind === "days" || kind === "month";
 }
 
 /** Is this box narrow enough that touch-sized chrome is warranted? */
@@ -137,30 +139,62 @@ export function isNarrow(width: number, cfg: ResolvedResponsive): boolean {
   return Number.isFinite(width) && width > 0 && width < cfg.breakpoint;
 }
 
+export interface EffectiveView {
+  /** what the consumer asked for — never rewritten by this module */
+  readonly intent: KloqView;
+  /** what is actually rendered, and what navigation must step by */
+  readonly effective: KloqView;
+  /** true when the two differ because the box is narrow */
+  readonly collapsed: boolean;
+}
+
 /**
- * Should a collapse be undone at this width?
+ * Resolve intent + width into the view that renders.
  *
- * Only ever true for a view WE collapsed away from (`from`), and only once
- * the box is wide enough again. Anything the user chose while narrow wins:
- * `current` having drifted off `to` means they picked something themselves,
- * and quietly yanking them back to Week when the sidebar reopens would be the
- * automatic-override problem all over again, just delayed.
+ * A pure function of its inputs, deliberately: rendering must be right for a
+ * host that ignores `onViewChange` entirely, and it must give the same answer
+ * every render rather than depending on the order callbacks happened to fire.
+ *
+ * An unmeasured box (0, NaN — SSR, a `display: none` tab panel, the frame
+ * before the first `ResizeObserver` callback) is "no opinion", not "narrow".
+ * Collapsing on it would flip the view of a calendar inside a closed panel
+ * and make the server disagree with the client on every render.
  */
-export function restoreView(
+export function effectiveView(
   width: number,
-  current: KloqView,
+  intent: KloqView,
+  cfg: ResolvedResponsive,
+): EffectiveView {
+  const same = { intent, effective: intent, collapsed: false } as const;
+  if (!cfg.enabled) return same;
+  if (!Number.isFinite(width) || width <= 0) return same;
+  if (width >= cfg.breakpoint) return same;
+  if (isNarrowSafe(intent)) return same;
+  return { intent, effective: cfg.collapseTo, collapsed: true };
+}
+
+/**
+ * The view to hand back to the consumer when the box widens again.
+ *
+ * `null` for "nothing to restore". Only ever the view WE collapsed away from,
+ * and only while the consumer's intent is still the one we collapsed *to* —
+ * i.e. only when they took our report and adopted it. If they ignored the
+ * report (intent is still `"week"`) there is nothing to hand back:
+ * `effectiveView` already returns them to a week the moment the box is wide.
+ * And if they picked something else while narrow, that wins — yanking them
+ * back to Week when a sidebar reopens is the silent-override problem again,
+ * just delayed by a resize.
+ */
+export function restoreIntent(
+  width: number,
+  intent: KloqView,
   collapsedFrom: KloqView | null,
   collapsedTo: KloqView | null,
   cfg: ResolvedResponsive,
 ): KloqView | null {
   if (!cfg.enabled || collapsedFrom === null) return null;
   if (!Number.isFinite(width) || width < cfg.breakpoint) return null;
-  if (collapsedTo !== null && current !== collapsedTo) return null;
+  if (collapsedTo !== null && intent !== collapsedTo) return null;
+  if (intent === collapsedFrom) return null;
   return collapsedFrom;
-}
-
-/** Kinds that mean "many columns at once" — what narrow can't hold. */
-export function isMultiColumn(view: KloqView): boolean {
-  const kind = viewKind(view);
-  return kind === "week" || kind === "days" || kind === "month";
 }

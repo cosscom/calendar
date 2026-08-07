@@ -1,33 +1,39 @@
 import { describe, expect, it } from "vitest";
 import {
-  collapseView,
+  effectiveView,
   isMultiColumn,
   isNarrow,
   isNarrowSafe,
   NARROW_BREAKPOINT,
   resolveResponsive,
+  RESPONSIVE_DEFAULT,
   RESPONSIVE_OFF,
-  restoreView,
+  restoreIntent,
 } from "./responsive";
 
-const on = resolveResponsive(true);
+const on = RESPONSIVE_DEFAULT;
 
 describe("resolveResponsive", () => {
-  /* The default is OFF, and that is the whole design: an embedded component
-     silently overriding a controlled `view` prop is a hazard, not a feature. */
-  it("is off unless asked for", () => {
-    expect(resolveResponsive(undefined)).toBe(RESPONSIVE_OFF);
-    expect(resolveResponsive(false)).toBe(RESPONSIVE_OFF);
-    expect(resolveResponsive(true).enabled).toBe(true);
+  /* The collapse is FORCED: a host opts out, it does not opt in. */
+  it("is on by default", () => {
+    expect(resolveResponsive(undefined)).toBe(RESPONSIVE_DEFAULT);
+    expect(resolveResponsive(true)).toBe(RESPONSIVE_DEFAULT);
+    expect(resolveResponsive(undefined).enabled).toBe(true);
   });
 
-  it("takes sensible defaults from `true`", () => {
+  it("can be opted out of", () => {
+    expect(resolveResponsive(false)).toBe(RESPONSIVE_OFF);
+    expect(resolveResponsive(false).enabled).toBe(false);
+  });
+
+  it("defaults to a day view under 640px", () => {
     expect(on.breakpoint).toBe(NARROW_BREAKPOINT);
     expect(on.collapseTo).toBe("day");
   });
 
   it("accepts a tuned config", () => {
     const cfg = resolveResponsive({ breakpoint: 420, collapseTo: "agenda" });
+    expect(cfg.enabled).toBe(true);
     expect(cfg.breakpoint).toBe(420);
     expect(cfg.collapseTo).toBe("agenda");
   });
@@ -66,63 +72,122 @@ describe("isMultiColumn", () => {
   });
 });
 
-describe("collapseView", () => {
-  it("says nothing when responsiveness is off", () => {
-    expect(collapseView(320, "week", RESPONSIVE_OFF)).toBeNull();
+describe("effectiveView", () => {
+  it("renders the intent when opted out", () => {
+    const r = effectiveView(320, "week", RESPONSIVE_OFF);
+    expect(r.effective).toBe("week");
+    expect(r.collapsed).toBe(false);
   });
 
-  it("says nothing at or above the breakpoint", () => {
-    expect(collapseView(NARROW_BREAKPOINT, "week", on)).toBeNull();
-    expect(collapseView(1200, "week", on)).toBeNull();
+  it("renders the intent at or above the breakpoint", () => {
+    expect(effectiveView(NARROW_BREAKPOINT, "week", on).effective).toBe("week");
+    expect(effectiveView(1200, "week", on).effective).toBe("week");
   });
 
-  it("collapses a multi-column view when narrow", () => {
-    expect(collapseView(360, "week", on)).toBe("day");
-    expect(collapseView(360, 5, on)).toBe("day");
-    expect(collapseView(360, "month", on)).toBe("day");
+  it("forces a day view when narrow", () => {
+    for (const intent of ["week", "month", 5] as const) {
+      const r = effectiveView(360, intent, on);
+      expect(r.effective).toBe("day");
+      expect(r.collapsed).toBe(true);
+      // the consumer's intent is never rewritten
+      expect(r.intent).toBe(intent);
+    }
   });
 
   it("honours an explicit collapse target", () => {
     const cfg = resolveResponsive({ collapseTo: "agenda" });
-    expect(collapseView(360, "week", cfg)).toBe("agenda");
+    expect(effectiveView(360, "week", cfg).effective).toBe("agenda");
   });
 
   it("leaves an already-narrow view alone", () => {
-    expect(collapseView(360, "day", on)).toBeNull();
-    expect(collapseView(360, "agenda", on)).toBeNull();
+    expect(effectiveView(360, "day", on).collapsed).toBe(false);
+    expect(effectiveView(360, "agenda", on).collapsed).toBe(false);
   });
 
-  /* 0 is what a ResizeObserver reports before its first real observation and
-     what a display:none box reports forever; collapsing on it would flip the
-     view of a calendar inside a closed tab panel. */
-  it("says nothing for an unmeasured box", () => {
-    expect(collapseView(0, "week", on)).toBeNull();
-    expect(collapseView(NaN, "week", on)).toBeNull();
+  /* 0 is SSR, a `display: none` tab panel, and the frame before the first
+     ResizeObserver callback. Collapsing on it would flip the view of a
+     calendar inside a closed panel and make the server disagree with the
+     client on every render. */
+  it("treats an unmeasured box as no opinion, not narrow", () => {
+    expect(effectiveView(0, "week", on).effective).toBe("week");
+    expect(effectiveView(NaN, "week", on).effective).toBe("week");
+  });
+
+  /* The whole reason this is a pure function: rendering must be correct for a
+     host that ignores every callback we fire. */
+  it("is correct without any callback ever landing", () => {
+    let intent: "week" = "week"; // host never adopts our report
+    expect(effectiveView(360, intent, on).effective).toBe("day");
+    expect(effectiveView(900, intent, on).effective).toBe("week");
+    expect(intent).toBe("week");
+  });
+
+  it("is idempotent — collapsing an already-collapsed view is a no-op", () => {
+    const once = effectiveView(360, "week", on);
+    const twice = effectiveView(360, once.effective, on);
+    expect(twice.effective).toBe("day");
+    expect(twice.collapsed).toBe(false);
   });
 });
 
-describe("restoreView", () => {
+describe("restoreIntent", () => {
   it("says nothing if we never collapsed", () => {
-    expect(restoreView(1200, "day", null, null, on)).toBeNull();
+    expect(restoreIntent(1200, "day", null, null, on)).toBeNull();
   });
 
-  it("restores the pre-collapse view once wide again", () => {
-    expect(restoreView(1200, "day", "week", "day", on)).toBe("week");
+  /* The host adopted our report, so their intent IS "day" — without this they
+     are stranded in day view forever once the sidebar reopens. */
+  it("hands back the pre-collapse view to a host that adopted the report", () => {
+    expect(restoreIntent(1200, "day", "week", "day", on)).toBe("week");
+  });
+
+  /* A host that ignored the report still has intent "week"; `effectiveView`
+     already returns them to a week the moment the box is wide, so there is
+     nothing to hand back and firing would be noise. */
+  it("says nothing to a host that ignored the report", () => {
+    expect(restoreIntent(1200, "week", "week", "day", on)).toBeNull();
   });
 
   it("waits until the box is actually wide", () => {
-    expect(restoreView(400, "day", "week", "day", on)).toBeNull();
+    expect(restoreIntent(400, "day", "week", "day", on)).toBeNull();
   });
 
-  /* A view the user picked themselves while narrow wins. Yanking them back to
-     Week when the sidebar reopens is the automatic-override problem again,
-     just delayed by a resize. */
   it("stands down once the user has picked something else", () => {
-    expect(restoreView(1200, "agenda", "week", "day", on)).toBeNull();
+    expect(restoreIntent(1200, "agenda", "week", "day", on)).toBeNull();
   });
 
-  it("says nothing when responsiveness is off", () => {
-    expect(restoreView(1200, "day", "week", "day", RESPONSIVE_OFF)).toBeNull();
+  it("says nothing when opted out", () => {
+    expect(restoreIntent(1200, "day", "week", "day", RESPONSIVE_OFF)).toBeNull();
+  });
+});
+
+describe("the round trip", () => {
+  /* Narrow → collapse → host adopts → widen → restore, with the host echoing
+     every report into its own state. It must land back exactly where it
+     started. */
+  it("returns an echoing host to its original view", () => {
+    let intent: import("./calendar-types").KloqView = "week";
+    const report = (v: import("./calendar-types").KloqView) => {
+      intent = v;
+    };
+
+    // narrow
+    const narrowed = effectiveView(360, intent, on);
+    expect(narrowed.effective).toBe("day");
+    const memo = { from: intent, to: narrowed.effective };
+    report(narrowed.effective);
+    expect(intent).toBe("day");
+
+    // still narrow — no further reports, and nothing changes
+    expect(effectiveView(360, intent, on).collapsed).toBe(false);
+    expect(restoreIntent(360, intent, memo.from, memo.to, on)).toBeNull();
+
+    // wide again
+    const back = restoreIntent(1200, intent, memo.from, memo.to, on);
+    expect(back).toBe("week");
+    report(back!);
+    expect(intent).toBe("week");
+    expect(effectiveView(1200, intent, on).effective).toBe("week");
   });
 });
 

@@ -57,10 +57,24 @@ import { CalendarNav } from "./nav";
 
 /** Everything the chrome parts — and a host's own bar — need. */
 export interface KloqChrome {
-  /** the resolved view: columns, dates, today's index */
+  /**
+   * The resolved EFFECTIVE view: columns, dates, today's index.
+   *
+   * "Effective" because a narrow box forces the day view
+   * (`lib/responsive.ts`). Everything that reads the current view for
+   * navigation — stepping, the range title, the switcher's active state —
+   * reads this one, or `›` steps by a week while showing a day.
+   */
   view: ViewDescriptor;
-  /** the view SETTING (`"week"`, `3`, `"month"`…), not the resolved shape */
+  /** the effective view SETTING (`"week"`, `3`, `"month"`…), not the shape */
   viewSetting: KloqView;
+  /**
+   * What the consumer asked for, when it differs from `viewSetting` because
+   * the box is too narrow to honour it. `undefined` when the two agree.
+   */
+  intentView?: KloqView;
+  /** true when a narrow box is overriding the consumer's view */
+  collapsed?: boolean;
   /** anchor date the view is resolved around */
   date: Date;
   /** true when today is inside the visible range */
@@ -156,6 +170,7 @@ export function KloqNav({ className }: { className?: string }) {
       date={k.date}
       onGoToDate={k.goToDate}
       lastStep={k.lastStep}
+      collapsed={k.collapsed}
     />
   );
 }

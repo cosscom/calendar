@@ -24,6 +24,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
 import type { KloqView, ViewDescriptor } from "../lib/calendar-types";
 import { formatViewTitle, stepLabel, type StepDirection } from "../lib/navigation";
+import { isMultiColumn } from "../lib/responsive";
 import { MonthYearPicker } from "./month-year-picker";
 import { cn } from "../lib/utils";
 import { Button } from "../ui/button";
@@ -44,8 +45,25 @@ const reducedMotion = () =>
   matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export interface CalendarNavProps {
+  /** the EFFECTIVE view descriptor — what is on screen, not what was asked for */
   view: ViewDescriptor;
+  /**
+   * The EFFECTIVE view setting.
+   *
+   * When a narrow box has forced the calendar into a day view
+   * (`lib/responsive.ts`), this is `"day"` — not the consumer's `"week"`. The
+   * switcher highlights what you are looking at, and `stepLabel` says
+   * "Previous day", because a `›` that steps by a week while showing a day is
+   * the exact bug the effective/intent split exists to prevent.
+   */
   viewSetting: KloqView;
+  /**
+   * The view is being forced narrow. Multi-column presets are shown disabled
+   * rather than hidden: a control that vanishes as you resize is disorienting,
+   * and a disabled one with a reason attached explains *why* Week is not
+   * available — which "clicking Week does nothing visible" never would.
+   */
+  collapsed?: boolean;
   /** step the range by one of the current view's units */
   onStep: (dir: StepDirection) => void;
   /** jump the range back onto today */
@@ -72,6 +90,7 @@ export function CalendarNav({
   date,
   onGoToDate,
   lastStep,
+  collapsed = false,
   className,
 }: CalendarNavProps) {
   const title = formatViewTitle(view);
@@ -150,13 +169,17 @@ export function CalendarNav({
             viewSetting === opt.key ||
             // any numeric view lights the n-day preset, relabelled with its n
             (typeof viewSetting === "number" && typeof opt.key === "number");
-          return (
+          // a forced-narrow calendar cannot show seven columns; saying so
+          // beats accepting the press and silently rendering a day
+          const unavailable = collapsed && isMultiColumn(opt.key);
+          const button = (
             <Button
               key={String(opt.key)}
               variant="ghost"
               size="xs"
               aria-pressed={active}
               data-active={active || undefined}
+              disabled={unavailable}
               className={cn(
                 "h-6 rounded-[5px] px-2 text-xs text-muted-foreground",
                 "data-active:bg-accent data-active:text-foreground",
@@ -167,6 +190,17 @@ export function CalendarNav({
                 ? `${viewSetting} days`
                 : opt.label}
             </Button>
+          );
+          if (!unavailable) return button;
+          return (
+            <Tooltip key={String(opt.key)}>
+              {/* a disabled button fires no pointer events, so the tooltip
+                  trigger wraps it in a span that still can */}
+              <TooltipTrigger render={<span className="inline-flex" />}>
+                {button}
+              </TooltipTrigger>
+              <TooltipPopup>Too narrow for {opt.label.toLowerCase()}</TooltipPopup>
+            </Tooltip>
           );
         })}
       </div>

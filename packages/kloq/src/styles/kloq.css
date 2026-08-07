@@ -1175,22 +1175,77 @@ html.dark[data-kloq-theme="one"] {
 }
 
 /* ── touch target sizes (WCAG 2.2 §2.5.8, 24×24 minimum) ───────────────────
-   The block and chip resize handles already grow to 24px on `pointer-coarse`
-   (`event-block.tsx`, `all-day-chip.tsx`) — this covers what was left:
+   A general sweep, not just the resize handles. Two mechanisms, and which
+   one applies is decided by whether the target can grow without moving
+   anything else:
 
-    - an event block short enough that its own box is under 24px tall is not
-      a 24px target no matter how big its handles are. On a coarse pointer a
-      block gets a 24px minimum height, which at the default zoom is a
-      22-minute event: shorter ones overlap slightly, which is the same thing
-      the grid already does for overlapping events and is far better than a
-      target you cannot hit.
-    - the `+N more` overflow buttons and the day headers are coss `Button`s
-      and already carry its `pointer-coarse:after:min-h-11` pseudo-target.
+    1. **Grow the box** where it is free-floating or sits in a row with slack.
+       `min-height`/`min-width` rather than `height`/`width`, so it beats a
+       Tailwind `h-*`/`size-*` utility without a specificity fight.
+    2. **Grow the hit area only**, with an absolutely-positioned `::before`,
+       where growing the box would wreck the layout. This is the mechanism
+       `ui/button.tsx` already uses (`pointer-coarse:after:min-h-11`) — the
+       same precedent, extended to the calendar's own surfaces rather than a
+       second invented one. `::before`, not `::after`: the duplicate-drag "+"
+       tell already owns `[data-cal-event]::after`.
+
+   The pseudo-elements are `pointer-events: none`-free on purpose (they must
+   catch the touch) but carry no paint, and they live inside the target's own
+   stacking context, so a chip at `z-20` still wins over the day-number
+   button's expanded area beneath it.
    ──────────────────────────────────────────────────────────────────────── */
 @media (pointer: coarse) {
+  /* An event block or all-day chip shorter than 24px is not a 24px target no
+     matter how big its resize handles are — a 15-minute event is 16px at the
+     default zoom. Blocks are absolutely positioned, so a taller minimum
+     overlaps its neighbour exactly the way the grid already handles
+     overlapping events; a chip lands flush in its 24px lane row, trading the
+     2px inter-row gap for a reachable target. */
   [data-cal-event] {
     min-height: 24px;
   }
+
+  /* The month grid's day-number button is `size-5` (20px) inside a 24px
+     header row — it has the room, so it grows.
+     `> div > button` is the header row specifically: the chips and the
+     `+N more` trigger are direct children of the cell, and neither wants a
+     square minimum. */
+  [data-month-day] > div > button {
+    min-width: 24px;
+    min-height: 24px;
+  }
+
+  /* `+N more` in the month grid and the all-day lane: an ~11px text button
+     whose height is an inline style computed from the chip row. It cannot
+     grow visually without pushing a chip out of the cell, so it gets hit
+     area instead. */
+  [data-cal-more] {
+    position: relative;
+  }
+  [data-cal-more]::before {
+    content: "";
+    position: absolute;
+    inset-block: -7px;
+    inset-inline: -8px;
+    min-height: 24px;
+  }
+
+  /* Menu rows. Both already clear 24px (`min-h-8`, and `sm:min-h-7` = 28px),
+     but these are primary targets in a list you scan with a thumb, so they
+     go to the 44px comfort size rather than the bare minimum. */
+  [data-slot="context-menu-item"],
+  [data-slot="context-menu-link-item"],
+  [data-slot="context-menu-checkbox-item"],
+  [data-slot="context-menu-radio-item"],
+  [data-slot="context-menu-sub-trigger"],
+  [data-slot="command-item"] {
+    min-height: 44px;
+  }
+
+  /* The jump-to-now pill, the nav chevrons, Today, the view switcher and the
+     zoom group are all coss `Button`s and already carry its
+     `pointer-coarse:after:min-h-11 min-w-11` pseudo-target — nothing to do,
+     recorded here so the next sweep does not re-check them. */
 }
 
 /* ── density: the type + padding half ──────────────────────────────────────
