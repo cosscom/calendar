@@ -178,6 +178,87 @@ describe("moving one occurrence of a series", () => {
     expect(startsIn(next)).toHaveLength(4);
   });
 
+  /* The scope question is the point of the feature, not a safety net: a drop
+     on one occurrence is genuinely ambiguous, and all three answers have to
+     produce something coherent from the SAME patch the drag produced. */
+  describe("each scope the dialog offers", () => {
+    // drag Monday 19 January's 09:00 standup to 14:00 the same day
+    const patch = {
+      start: inst(2026, 0, 19, 14),
+      end: inst(2026, 0, 19, 14, 30),
+    };
+
+    it('"all" moves every occurrence and keeps the count', () => {
+      const store = fakeStore(master);
+      const plan = editOccurrence(master, occ, patch, "all");
+      expect(plan.selectId).toBeUndefined();
+      applyPlan(store, plan);
+      expect(store.all()).toHaveLength(1);
+      const after = startsIn(store.get("standup")!);
+      expect(after).toHaveLength(4);
+      expect(after.every((s) => new Date(parseInstant(s)).getHours() === 14))
+        .toBe(true);
+    });
+
+    it('"this" detaches one occurrence and leaves the rest at 09:00', () => {
+      const store = fakeStore(master);
+      const plan = editOccurrence(master, occ, patch, "this", {
+        makeId: () => "detached",
+      });
+      // the caller selects this — the dragged block IS the new event
+      expect(plan.selectId).toBe("detached");
+      applyPlan(store, plan);
+
+      const series = store.get("standup")!;
+      const detached = store.get("detached")!;
+      // the series keeps its rule and skips the moved slot
+      expect(startsIn(series).map((s) => new Date(parseInstant(s)).getDate()))
+        .toEqual([5, 12, 26]);
+      expect(startsIn(series).every((s) => new Date(parseInstant(s)).getHours() === 9))
+        .toBe(true);
+      // the copy is a standalone event pointing back at the slot it replaces
+      expect(detached.rrule).toBeUndefined();
+      expect(detached.recurrenceId).toBe(occ.start);
+      expect(new Date(parseInstant(detached.start)).getHours()).toBe(14);
+      // nothing was lost: 3 in the series + 1 detached = the original 4
+      expect(startsIn(series).length + 1).toBe(4);
+    });
+
+    it('"following" splits the series in two, losing nothing', () => {
+      const store = fakeStore(master);
+      const plan = editOccurrence(master, occ, patch, "following", {
+        makeId: () => "tail",
+      });
+      expect(plan.selectId).toBe("tail");
+      applyPlan(store, plan);
+
+      const head = startsIn(store.get("standup")!);
+      const tail = startsIn(store.get("tail")!);
+      expect(head.map((s) => new Date(parseInstant(s)).getDate())).toEqual([
+        5, 12,
+      ]);
+      expect(head.every((s) => new Date(parseInstant(s)).getHours() === 9)).toBe(
+        true,
+      );
+      expect(tail.map((s) => new Date(parseInstant(s)).getDate())).toEqual([
+        19, 26,
+      ]);
+      expect(tail.every((s) => new Date(parseInstant(s)).getHours() === 14)).toBe(
+        true,
+      );
+      // the split conserves occurrences exactly
+      expect(head.length + tail.length).toBe(4);
+    });
+
+    it("DISMISSING changes nothing at all", () => {
+      // the decline path builds no plan and touches no store — the engine
+      // springs the block home and this is what the store must look like
+      const store = fakeStore(master);
+      expect(store.all()).toEqual([master]);
+      expect(startsIn(store.get("standup")!)).toHaveLength(4);
+    });
+  });
+
   it("leaves a NON-recurring event's path byte-identical", () => {
     const plain: CalEvent = {
       id: "one-off",

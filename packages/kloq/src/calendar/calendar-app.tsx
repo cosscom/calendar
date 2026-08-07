@@ -66,15 +66,16 @@ import { attendeeStatus, findAttendee } from "../lib/attendees";
 import { projectEvents, type Projection } from "../lib/projection";
 import {
   applyPlan,
+  deleteOccurrence,
   editOccurrence,
   masterIdOf,
   nodeFor,
   type Occurrence,
   type RecurrenceFields,
+  type RecurrencePlan,
   type RecurrenceScope,
 } from "../lib/recurrence";
 import { flushSync } from "react-dom";
-import { useRecurrenceScope } from "./use-recurrence-scope";
 import {
   SelectionProvider,
   useSelectionController,
@@ -96,9 +97,16 @@ import { AllDayLane } from "./all-day-lane";
 import { KloqCommandMenu, DEFAULT_QUICK_ADD_MIN } from "./kloq-command";
 import { ShortcutsOverlay } from "./shortcuts-overlay";
 import { useCalendarKeys } from "./use-calendar-keys";
-import { RecurrenceScopeProvider } from "./use-recurrence-scope";
+import {
+  RecurrenceScopeProvider,
+  useRecurrenceScope,
+} from "./use-recurrence-scope";
 import { useHistory } from "./use-history";
-import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS } from "./use-drag-engine";
+import {
+  KEYBOARD_SPRING,
+  KEYBOARD_SPRING_MS,
+  type CommitResult,
+} from "./use-drag-engine";
 import {
   DEFAULT_COMPONENTS,
   SlotsProvider,
@@ -1168,34 +1176,53 @@ function CalendarAppInner({
   const askScope = useRecurrenceScope();
 
   const commitPlacement = useCallback(
-    (placementId: string, patch: CalEventPatch): void | Promise<boolean> => {
+    (
+      placementId: string,
+      patch: CalEventPatch,
+      /**
+       * What to say once the change actually LANDS. Passed in rather than
+       * announced by the caller, because a deferred commit may never land:
+       * announcing "moved to Tuesday" at drop time and then letting the user
+       * dismiss the dialog tells a screen-reader user the opposite of what
+       * happened, and it is the only account of it they get.
+       */
+      say?: string,
+    ): CommitResult => {
       const masterId = masterIdOf(placementId);
       const master = calendarStore.get(masterId);
       const occurrence: Occurrence | undefined = projectedRef.current.all.find(
         (e) => e.id === placementId,
       )?.occurrence;
-      if (!master || !occurrence) {
+      /* A patch that moves nothing in time is not ambiguous — the 1–5 colour
+         keys reach this function too, and a modal asking which Wednesdays you
+         meant to recolour is worse than the thing the modal exists to
+         prevent. Colour belongs to the event; it goes straight through. */
+      const movesInTime = patch.start !== undefined || patch.end !== undefined;
+
+      if (!master || !occurrence || !movesInTime) {
         calendarStore.update(masterId, patch);
+        if (say) announce(say);
         return;
       }
 
-      const apply = (scope: RecurrenceScope) =>
-        applyPlan(
-          calendarStore,
-          editOccurrence(
-            master,
-            occurrence,
-            patch as CalEventPatch & RecurrenceFields,
-            scope,
-            { makeId: newEventId },
-          ),
+      const apply = (scope: RecurrenceScope) => {
+        const plan = editOccurrence(
+          master,
+          occurrence,
+          patch as CalEventPatch & RecurrenceFields,
+          scope,
+          { makeId: newEventId },
         );
+        applyPlan(calendarStore, plan);
+        return plan;
+      };
 
       // No asker mounted (a host rendering the grid without the dialog):
       // fall back to the lossless whole-series shift rather than guessing
       // something destructive.
       if (!askScope) {
         apply("all");
+        if (say) announce(say);
         return;
       }
 
@@ -1204,12 +1231,22 @@ function CalendarAppInner({
           if (!scope) return false; // dismissed — decline the drop
           // flush before resolving: the engine clears its transform on `true`,
           // so React must already own the block's new position
-          flushSync(() => apply(scope));
+          let plan: RecurrencePlan | undefined;
+          flushSync(() => {
+            plan = apply(scope);
+          });
+          /* "This event" and "this and following" both mint a NEW event — a
+             detached occurrence, or the second half of a split series. It is
+             the one that was just dragged, so it is the one that should be
+             selected; without this the panel and the roving index are both
+             pointing at a placement id that no longer exists. */
+          if (plan?.selectId) selection.setLead(plan.selectId);
+          if (say) announce(say);
           return true;
         },
       );
     },
-    [calendarStore, askScope],
+    [calendarStore, askScope, announce, selection],
   );
 
   const { onCanvasPointerDown, onEventPointerDown, onLanePointerDown } =
@@ -1280,11 +1317,15 @@ function CalendarAppInner({
         // cross-midnight event keeps its real length.
         const duration = wallMinutesBetween(ev.start, ev.end, g.displayZone);
         const start = instantAt(view, patch.dayIndex, patch.startMin, g.displayZone);
-        commitPlacement(id, {
-          start,
-          end: instantPlus(start, duration, g.displayZone),
-        });
-        announce(
+        /* RETURNED, not called and dropped. The engine reads this: a promise
+           means "keep the block welded, I have to ask first". Swallowing it
+           made the engine treat a deferred commit as a finished one — it
+           cleared the weld immediately, so a recurring event snapped back to
+           where it started the instant you let go and only moved later, if at
+           all. From the outside: "I can't move it." */
+        return commitPlacement(
+          id,
+          { start, end: instantPlus(start, duration, g.displayZone) },
           announceMoved(
             ev,
             whenOf({
@@ -1302,24 +1343,26 @@ function CalendarAppInner({
         // For a series instance this becomes "keep the master's start, take
         // this length" — a resize changes how long the meeting is, not when
         // the series began
-        commitPlacement(id, {
-          start: instantAt(view, placed.dayIndex, patch.startMin, g.displayZone),
-          end: instantAt(view, placed.dayIndex, patch.endMin, g.displayZone),
-        });
-        // a resize never changes the day, so the day is not what changed and
-        // is left out of the sentence
-        announce(
+        return commitPlacement(
+          id,
+          {
+            start: instantAt(view, placed.dayIndex, patch.startMin, g.displayZone),
+            end: instantAt(view, placed.dayIndex, patch.endMin, g.displayZone),
+          },
+          // a resize never changes the day, so the day is not what changed and
+          // is left out of the sentence
           announceResized(eventOf(id), {
             time: g.formatRange(patch.startMin, patch.endMin),
           }),
         );
       },
       commitSpan: (id, patch) => {
-        commitPlacement(id, {
-          start: dateOnlyAt(view, patch.dayIndex),
-          end: dateOnlyAfter(view, patch.endDayIndex),
-        });
-        announce(
+        return commitPlacement(
+          id,
+          {
+            start: dateOnlyAt(view, patch.dayIndex),
+            end: dateOnlyAfter(view, patch.endDayIndex),
+          },
           announceSpanned(
             eventOf(id),
             whenOf({
@@ -1402,7 +1445,47 @@ function CalendarAppInner({
     () => ({
       ...selection,
       remove: (ids) => {
-        const targets = (ids ? [...ids] : [...selection.ids])
+        const requested = ids ? [...ids] : [...selection.ids];
+
+        /* ── a single recurring instance asks which occurrences ────────
+           ⌫ on one occurrence of a series went through `selection.remove`,
+           which resolves its ids with `store.get(id)` — and a placement id for
+           an instance is `master#occurrenceStart`, which the store has never
+           heard of. So it resolved to nothing and the keypress silently did
+           nothing at all. Handled here, the same way the context menu's
+           Delete is, rather than by teaching `resolve` to use `masterIdOf` —
+           that alone would turn a silent no-op into a silent whole-series
+           delete. (The same defect still mutes ⌘C/⌘X/⌘D on an instance; see
+           the report.) */
+        if (requested.length === 1) {
+          const placed = projectedRef.current.all.find(
+            (e) => e.id === requested[0],
+          );
+          const occurrence = placed?.occurrence;
+          const master = placed?.source;
+          if (occurrence && master && !master.readOnly && askScope) {
+            // computed before the delete, while the reading order still
+            // contains the event we are about to remove
+            const next = focusAfterRemoval(order, [requested[0]]);
+            void askScope({
+              action: "delete",
+              event: master,
+              occurrence,
+            }).then((scope) => {
+              if (!scope) return;
+              applyPlan(
+                calendarStore,
+                deleteOccurrence(master, occurrence, scope),
+              );
+              selection.clear();
+              announce(announceDeleted([master]));
+              requestAnimationFrame(() => focusEvent(next));
+            });
+            return;
+          }
+        }
+
+        const targets = requested
           .map((id) => calendarStore.get(id))
           .filter((e): e is CalEvent => e !== undefined && !e.readOnly);
         if (targets.length === 0) return;
@@ -1429,7 +1512,7 @@ function CalendarAppInner({
           announce(`${events.length} events duplicated`);
       },
     }),
-    [selection, order, calendarStore, announce, focusEvent],
+    [selection, order, calendarStore, announce, focusEvent, askScope],
   );
 
   const [commandOpen, setCommandOpen] = useState(false);
@@ -1513,12 +1596,13 @@ function CalendarAppInner({
       const id = placed.id;
       if (placed.source.readOnly) return;
       if (allDay) {
-        commitPlacement(id, {
-          allDay: true,
-          start: dateOnlyAt(view, placed.dayIndex),
-          end: dateOnlyAfter(view, placed.endDayIndex),
-        } as CalEventPatch);
-        announce(
+        void commitPlacement(
+          id,
+          {
+            allDay: true,
+            start: dateOnlyAt(view, placed.dayIndex),
+            end: dateOnlyAfter(view, placed.endDayIndex),
+          } as CalEventPatch,
           announceAllDay(placed.source, true, {
             day: view.namesLong[placed.dayIndex],
           }),
@@ -1530,12 +1614,13 @@ function CalendarAppInner({
         g.dayEndMin,
         startMin + Math.max(g.minEventMinutes, DEFAULT_QUICK_ADD_MIN),
       );
-      commitPlacement(id, {
-        allDay: false,
-        start: instantAt(view, placed.dayIndex, startMin, g.displayZone),
-        end: instantAt(view, placed.dayIndex, endMin, g.displayZone),
-      } as CalEventPatch);
-      announce(
+      void commitPlacement(
+        id,
+        {
+          allDay: false,
+          start: instantAt(view, placed.dayIndex, startMin, g.displayZone),
+          end: instantAt(view, placed.dayIndex, endMin, g.displayZone),
+        } as CalEventPatch,
         announceAllDay(placed.source, false, {
           day: view.namesLong[placed.dayIndex],
           time: g.formatRange(startMin, endMin),
@@ -1607,52 +1692,49 @@ function CalendarAppInner({
           next.end = instantAt(view, col, patch.endMin ?? placed.endMin, g.displayZone);
         }
       }
+      /* What the keystroke did, worked out BEFORE the commit and handed to it
+         — a nudge on a recurring instance asks the scope question, and a
+         sentence announced at keypress time would be describing a change the
+         user may still dismiss. `movesInTime` already separates the cases: a
+         nudge changes the start, a resize only the end. */
+      const col = patch.dayIndex ?? placed.dayIndex;
+      const resizeOnly =
+        patch.startMin === undefined &&
+        patch.endMin !== undefined &&
+        patch.dayIndex === undefined;
+      const say =
+        patch.color !== undefined
+          ? announceColor([placed.source], patch.color)
+          : !movesInTime
+            ? undefined
+            : placed.allDay
+              ? announceMoved(
+                  placed.source,
+                  whenOf({
+                    dayIndex: col,
+                    endDayIndex: patch.endDayIndex ?? placed.endDayIndex,
+                    allDay: true,
+                  }),
+                )
+              : resizeOnly
+                ? announceResized(placed.source, {
+                    time: g.formatRange(placed.startMin, patch.endMin!),
+                  })
+                : announceMoved(
+                    placed.source,
+                    whenOf({
+                      dayIndex: col,
+                      startMin: patch.startMin ?? placed.startMin,
+                      endMin: patch.endMin ?? placed.endMin,
+                    }),
+                  );
+
       /* `id` is a PLACEMENT — for a recurring instance that's
          `master#occurrenceStart`. Routed through `commitPlacement` for the
          same reason the drag path is: an ⌥-arrow nudge on one occurrence that
          wrote its absolute position onto the master destroyed every earlier
-         occurrence exactly as a drag did. */
-      commitPlacement(id, next);
-
-      /* Say what the keystroke did. `movesInTime` already distinguishes the
-         two cases: a nudge changes the start, a resize only the end. */
-      if (patch.color !== undefined) {
-        announce(announceColor([placed.source], patch.color));
-      } else if (movesInTime) {
-        const col = patch.dayIndex ?? placed.dayIndex;
-        const resizeOnly =
-          patch.startMin === undefined &&
-          patch.endMin !== undefined &&
-          patch.dayIndex === undefined;
-        if (placed.allDay)
-          announce(
-            announceMoved(
-              placed.source,
-              whenOf({
-                dayIndex: col,
-                endDayIndex: patch.endDayIndex ?? placed.endDayIndex,
-                allDay: true,
-              }),
-            ),
-          );
-        else if (resizeOnly)
-          announce(
-            announceResized(placed.source, {
-              time: g.formatRange(placed.startMin, patch.endMin!),
-            }),
-          );
-        else
-          announce(
-            announceMoved(
-              placed.source,
-              whenOf({
-                dayIndex: col,
-                startMin: patch.startMin ?? placed.startMin,
-                endMin: patch.endMin ?? placed.endMin,
-              }),
-            ),
-          );
-      }
+         occurrence exactly as a drag did. A colour-only patch never asks. */
+      void commitPlacement(id, next, say);
     },
     quickCreate: () => quickCreate(),
     undo,

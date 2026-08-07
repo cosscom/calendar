@@ -684,9 +684,25 @@ store.update(placed.id, { color: "rose" });               // ✗ silently no-ops
 ```
 
 Editing or deleting an occurrence asks the scope question — this event / this
-and following / all events — through `RecurrenceScopeDialog`, and
-`editOccurrence`/`deleteOccurrence` return a plan of ordinary store commits, so
-undo/redo and `onCommit` cover series edits for free.
+and following / all events — and `editOccurrence`/`deleteOccurrence` return a
+plan of ordinary store commits, so undo/redo and `onCommit` cover series edits
+for free.
+
+**Gestures ask too.** Dragging, resizing or ⌥-nudging one occurrence of a
+series is ambiguous — this Wednesday, or every Wednesday? — so the commit is
+*deferred*: the engine leaves the block welded exactly where you dropped it (a
+dialog about a drop has to describe something still on screen), the dialog
+asks, and the plan lands on your answer. Dismissing declines the drop and the
+block springs home on the same physics Escape uses. That contract is the
+engine's `CommitResult`:
+
+```ts
+type CommitResult = void | Promise<boolean>;
+```
+
+`void` commits synchronously, as a non-recurring event always has. A promise
+means "not yet" — resolve `true` once the store is updated *and flushed*,
+`false` to decline. A colour change never asks: colour belongs to the event.
 
 ## Reminders, conflicts and RSVP
 
