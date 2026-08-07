@@ -27,10 +27,13 @@ import {
   CalendarDays,
   CalendarPlus,
   CalendarRange,
+  Clipboard,
+  ClipboardPaste,
   Columns3,
   CopyPlus,
   LocateFixed,
   Pencil,
+  Scissors,
   Trash2,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -61,6 +64,7 @@ import {
 import { Kbd } from "../ui/kbd";
 import { EVENT_COLORS } from "./event-block";
 import { useKloqStore } from "./store-context";
+import { useKloqSelection } from "./use-selection";
 import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS } from "./use-drag-engine";
 
 /** Menu-created events match the double-click quick-create length. */
@@ -339,8 +343,19 @@ export function EventContextMenu({
 }: EventContextMenuProps) {
   const store = useKloqStore();
   const g = useKloqSettings();
+  const selection = useKloqSelection();
   const restore = useRef<(() => void) | null>(null);
   const [active, setActive] = useState<CalEvent["color"]>(event.color);
+
+  /* A multi-selection only claims the menu when the right-clicked block is
+     PART of it. Right-clicking outside the selection is a normal single-event
+     menu — silently operating on three events you weren't pointing at is the
+     one way a bulk menu goes wrong. */
+  const bulk =
+    selection && selection.count > 1 && selection.has(event.id)
+      ? selection
+      : null;
+  const n = bulk?.count ?? 0;
 
   const clearPreview = () => {
     restore.current?.();
@@ -365,19 +380,36 @@ export function EventContextMenu({
   const commitColor = (color: CalEvent["color"]) => {
     // keep the painted classes: the re-render owns className from here
     restore.current = null;
-    if (color !== event.color) store.update(event.id, { color });
+    // The live preview only paints the block under the pointer; a bulk
+    // recolour repaints the rest on the next render. Previewing five blocks
+    // at once would mean five class swaps per hovered swatch, and the answer
+    // to "which colour is this" is legible from one.
+    if (bulk) bulk.recolor(color);
+    else if (color !== event.color)
+      store.update(event.source.id, { color });
     close();
   };
 
   const duplicate = () => {
+    if (bulk) {
+      bulk.duplicate();
+      close();
+      return;
+    }
     const id = newEventId();
     // the STORE event is what gets cloned — a placement carries view-only
     // fields (`segment`, `source`) that have no business in the store
     const src = event.source;
+    // Duplicating one occurrence of a series copies THAT occurrence, not the
+    // series — otherwise ⌥-drag on a weekly standup silently clones every
+    // future instance too.
+    const detach = src.rrule
+      ? { rrule: undefined, exdates: undefined, recurrenceId: undefined }
+      : {};
     if (src.allDay) {
       // an all-day copy lands on the same days; the stored span already is
       // the answer, exclusive end and all
-      store.add({ ...src, id });
+      store.add({ ...src, id, ...detach });
     } else {
       // wall-clock duration off the store copy, never elapsed ms
       const duration = wallMinutesBetween(src.start, src.end);
@@ -388,7 +420,13 @@ export function EventContextMenu({
           ? event.endMin
           : event.startMin;
       const start = instantAt({ days }, event.dayIndex, startMin);
-      store.add({ ...src, id, start, end: instantPlus(start, duration) });
+      store.add({
+        ...src,
+        id,
+        start,
+        end: instantPlus(start, duration),
+        ...detach,
+      });
     }
     popIn(host.current, id);
     onSelect?.(id);
@@ -400,11 +438,33 @@ export function EventContextMenu({
     void navigator.clipboard?.writeText(ics).catch(() => {});
   };
 
+  /* ⌘C / ⌘X routed through the selection so the system clipboard gets both
+     flavours (see lib/clipboard). With nothing multi-selected the menu acts
+     on the block you right-clicked, which means selecting it first. */
+  /** What the clipboard items act on: the selection if we're in it, else
+      just the block that was right-clicked. */
+  const targets = bulk ? undefined : [event.id];
+
+  const copy = () => {
+    selection?.copy(targets);
+    close();
+  };
+
+  const cut = () => {
+    selection?.cut(targets);
+    close();
+  };
+
   const remove = () => {
+    if (bulk) {
+      bulk.remove();
+      close();
+      return;
+    }
     const node = findNode(host.current, event.id);
     const drop = () => {
       if (selected) onSelect?.(null);
-      store.remove(event.id);
+      store.remove(event.source.id);
     };
     if (!node || reducedMotion()) {
       drop();
@@ -422,17 +482,39 @@ export function EventContextMenu({
 
   return (
     <ContextMenuPopup className={POPUP_MOTION}>
-      <ContextMenuItem
-        onClick={() => onSelect?.(event.id)}
-        disabled={!onSelect}
-      >
-        <Pencil />
-        Edit
-      </ContextMenuItem>
+      {bulk ? (
+        /* Not `ContextMenuGroupLabel`: base-ui's label reads MenuGroupContext
+           for its id and throws outside a Group. This is a plain caption. */
+        <div className="px-2 py-1.5 text-xs text-muted-foreground">
+          {n} events selected
+        </div>
+      ) : (
+        <ContextMenuItem
+          onClick={() => onSelect?.(event.id)}
+          disabled={!onSelect}
+        >
+          <Pencil />
+          Edit
+        </ContextMenuItem>
+      )}
       <ContextMenuItem onClick={duplicate}>
         <CopyPlus />
-        Duplicate
-        <Hint keys={["⌥", "drag"]} />
+        {bulk ? `Duplicate ${n} events` : "Duplicate"}
+        <Hint keys={bulk ? ["⌘", "D"] : ["⌥", "drag"]} />
+      </ContextMenuItem>
+
+      <ContextMenuSeparator />
+
+      {/* clipboard — the system one, `text/calendar` + a plain-text summary */}
+      <ContextMenuItem onClick={copy} disabled={!selection}>
+        <Clipboard />
+        {bulk ? `Copy ${n} events` : "Copy"}
+        <Hint keys={["⌘", "C"]} />
+      </ContextMenuItem>
+      <ContextMenuItem onClick={cut} disabled={!selection}>
+        <Scissors />
+        {bulk ? `Cut ${n} events` : "Cut"}
+        <Hint keys={["⌘", "X"]} />
       </ContextMenuItem>
 
       <ContextMenuSeparator />
@@ -510,7 +592,8 @@ export function EventContextMenu({
 
       <ContextMenuItem variant="destructive" onClick={remove}>
         <Trash2 />
-        Delete
+        {bulk ? `Delete ${n} events` : "Delete"}
+        <Hint keys={["⌫"]} />
       </ContextMenuItem>
     </ContextMenuPopup>
   );
@@ -547,6 +630,21 @@ export function GridContextMenu({
 }: GridContextMenuProps) {
   const store = useKloqStore();
   const g = useKloqSettings();
+  const selection = useKloqSelection();
+
+  /**
+   * Paste HERE. The right-clicked slot is written into the same hover ref the
+   * pointer normally maintains, so the paste rule needs no special case: the
+   * hovered slot always wins, and this *is* the hovered slot.
+   */
+  const paste = () => {
+    if (!selection) return;
+    selection.hover.current = slot.allDay
+      ? null
+      : { col: slot.col, startMin: slot.startMin };
+    selection.paste();
+    close();
+  };
 
   const create = () => {
     const id = newEventId();
@@ -587,6 +685,12 @@ export function GridContextMenu({
         <CalendarPlus />
         {slot.allDay ? "New all-day event here" : "New event here"}
         {slot.allDay ? null : <Hint keys={["dbl-click"]} />}
+      </ContextMenuItem>
+
+      <ContextMenuItem onClick={paste} disabled={!selection}>
+        <ClipboardPaste />
+        Paste
+        <Hint keys={["⌘", "V"]} />
       </ContextMenuItem>
 
       {slot.allDay ? null : (

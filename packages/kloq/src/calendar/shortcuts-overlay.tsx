@@ -35,6 +35,26 @@ const SECTIONS: { title: string; rows: Row[] }[] = [
     ],
   },
   {
+    title: "Select",
+    rows: [
+      { keys: ["⌘", "drag"], label: "Marquee-select (⇧ adds to the selection)" },
+      { keys: ["⌘", "click"], label: "Add / remove one event" },
+      { keys: ["⇧", "click"], label: "Extend the selection to this event" },
+      { keys: ["⇧", "arrows"], label: "Extend as the arrows walk" },
+      { keys: ["⌘", "A"], label: "Select all visible events" },
+    ],
+  },
+  {
+    title: "Clipboard",
+    rows: [
+      { keys: ["⌘", "C"], label: "Copy the selection (.ics + text)" },
+      { keys: ["⌘", "X"], label: "Cut the selection" },
+      { keys: ["⌘", "V"], label: "Paste at the hovered slot" },
+      { keys: ["⌘", "D"], label: "Duplicate in place" },
+      { keys: ["⌫"], label: "Delete the selection" },
+    ],
+  },
+  {
     title: "Pointer",
     rows: [
       { keys: ["⌥", "drag"], label: "Move → duplicate (ghost solidifies)" },
