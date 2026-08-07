@@ -14,6 +14,11 @@ Run `npm run dev`.
 
 ## 1. Recurrence — the highest-risk area
 
+> **Automated** in `e2e/recurrence.spec.ts` (5 tests): the block staying put
+> while the dialog is open, dismissal writing nothing, all three scopes
+> conserving occurrences, and right-click Delete asking. Re-check by hand only
+> if you change that flow.
+
 This flow has produced **six bugs**, five of them silent and one that destroyed
 data. It has never once been driven in a browser.
 
