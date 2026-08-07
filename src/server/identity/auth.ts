@@ -52,10 +52,31 @@ function googleProvider(): Pick<SocialProviders, "google"> | Record<string, neve
   };
 }
 
+/**
+ * Trust the www/apex twin of the base URL. Better Auth's CSRF check rejects
+ * any cookie-bearing POST whose Origin isn't trusted, and "the env var says
+ * apex while the site serves www" would otherwise 403 everything after the
+ * first request.
+ */
+function trustedOrigins(): string[] | undefined {
+  const base = process.env.BETTER_AUTH_URL;
+  if (!base) return undefined;
+  try {
+    const url = new URL(base);
+    const twin = url.hostname.startsWith("www.")
+      ? url.hostname.slice(4)
+      : `www.${url.hostname}`;
+    return [base, `${url.protocol}//${twin}`];
+  } catch {
+    return undefined;
+  }
+}
+
 export const auth = betterAuth({
   appName: "kloq",
   baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
+  trustedOrigins: trustedOrigins(),
 
   database: drizzleAdapter(db, {
     provider: "pg",
