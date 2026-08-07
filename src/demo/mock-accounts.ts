@@ -23,7 +23,6 @@ import {
 } from "kloq";
 import {
   registerCalendarAccount,
-  resolveEventColor,
   type CalendarAccount,
   type CalendarSource,
 } from "kloq";
@@ -124,11 +123,12 @@ const SEED_CALENDARS: Record<string, string> = {
  * show what a *feed* looks like: a bank holiday on the read-only holidays
  * calendar and a teammate's absence on "Who is out", which starts hidden.
  *
- * Colours are resolved through `resolveEventColor`, so every seed is drawn in
- * its calendar's colour. That's the inheritance rule made visible: the events
- * are recoloured here only because `calendar-app` doesn't resolve source
- * colours yet — once it does, this map collapses to assigning `calendarId`
- * and nothing else.
+ * Seeds get a `calendarId` and LOSE their own colour, which is the whole
+ * inheritance rule made visible: an event with no colour of its own is drawn
+ * in its calendar's (`resolveEventColor`, resolved by `calendar-app` before
+ * projection), so moving one between calendars in the sidebar retints it. An
+ * event that kept a hand-picked colour would keep it across that move — which
+ * is correct, and would demonstrate nothing here.
  */
 export function mockSeedEvents(now: Date = new Date()): CalEvent[] {
   const week = resolveView("week", 1, now);
@@ -136,8 +136,7 @@ export function mockSeedEvents(now: Date = new Date()): CalEvent[] {
   const assigned = buildSeedEvents(now).map((event) => {
     const calendarId = SEED_CALENDARS[event.id];
     if (!calendarId) return event;
-    const withCalendar = { ...event, calendarId } as CalEvent;
-    return { ...withCalendar, color: resolveEventColor(withCalendar, MOCK_CALENDARS) };
+    return { ...event, calendarId, color: undefined } as CalEvent;
   });
 
   const feeds: CalEvent[] = [
@@ -148,7 +147,6 @@ export function mockSeedEvents(now: Date = new Date()): CalEvent[] {
       // exclusive end: a one-day banner ends the following morning
       start: dateOnlyAt(week, 0),
       end: dateOnlyAt(week, 1),
-      color: "emerald",
       calendarId: "personal-holidays",
       busy: false,
       readOnly: true,
@@ -159,7 +157,6 @@ export function mockSeedEvents(now: Date = new Date()): CalEvent[] {
       allDay: true,
       start: dateOnlyAt(week, 2),
       end: dateOnlyAt(week, 5),
-      color: "rose",
       calendarId: "work-ooo",
       busy: false,
       readOnly: true,
@@ -169,7 +166,6 @@ export function mockSeedEvents(now: Date = new Date()): CalEvent[] {
       title: "Team sync",
       start: instantAt(week, 3, 16 * 60),
       end: instantAt(week, 3, 16 * 60 + 30),
-      color: "amber",
       calendarId: "work-team",
     },
   ];

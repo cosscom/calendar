@@ -14,6 +14,9 @@ import {
   type KloqChange,
 } from "kloq";
 import { registerNetworkSim } from "kloq/design-mode";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 import { KloqWordmark } from "@/components/kloq-wordmark";
 import { ToastProvider, toastManager } from "@/components/ui/toast";
 import { OnboardingDemo } from "./onboarding";
@@ -53,7 +56,17 @@ const setSyncing = (id: string, on: boolean) => {
     );
 };
 
-export function DemoCalendar() {
+export interface DemoCalendarProps {
+  /**
+   * Whether the visitor already has a session, which decides whether the
+   * toolbar offers them the app or the sign-up. Resolved by the route (a
+   * Server Component) and passed down — the demo itself has no business
+   * calling an auth client.
+   */
+  signedIn?: boolean;
+}
+
+export function DemoCalendar({ signedIn = false }: DemoCalendarProps) {
   const server = useRef<FakeServer | null>(null);
   if (server.current === null) server.current = new FakeServer();
   /* Zones you can actually pick, rather than a hardcoded UTC column.
@@ -191,6 +204,28 @@ export function DemoCalendar() {
               <div className="flex items-center gap-2">
                 <Kloq.Nav />
                 <Kloq.Reset />
+                {/* The one line that says this is a product and not only a
+                    package: everything above this point is the demo store in
+                    localStorage, everything past it is a real account. */}
+                <Separator orientation="vertical" className="mx-1 h-5" />
+                {signedIn ? (
+                  <Button size="sm" render={<Link href="/calendar" />}>
+                    Open my calendar
+                  </Button>
+                ) : (
+                  <>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      render={<Link href="/sign-in" />}
+                    >
+                      Sign in
+                    </Button>
+                    <Button size="sm" render={<Link href="/sign-up" />}>
+                      Get started
+                    </Button>
+                  </>
+                )}
               </div>
             </Kloq.Toolbar>
 
