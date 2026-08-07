@@ -1,0 +1,182 @@
+import {
+  type ConnectionId,
+  type Result,
+  type UserId,
+  err,
+  ok,
+} from "@/server/shared";
+
+import {
+  type CalendarConnection,
+  type ConnectionCalendar,
+  type ExternalCalendar,
+  type SyncError,
+  type WatchChannel,
+} from "../../domain";
+import {
+  type AccessTokenPort,
+  type CalendarProviderPort,
+  type ConnectionRepository,
+  type SyncPage,
+  type SyncPorts,
+} from "../ports";
+
+export class FakeConnectionRepository implements ConnectionRepository {
+  readonly connections = new Map<string, CalendarConnection>();
+  readonly calendars = new Map<string, ConnectionCalendar>();
+
+  async findById(id: ConnectionId): Promise<CalendarConnection | null> {
+    return this.connections.get(id) ?? null;
+  }
+
+  async findByAccountId(accountId: string): Promise<CalendarConnection | null> {
+    return (
+      [...this.connections.values()].find((c) => c.accountId === accountId) ??
+      null
+    );
+  }
+
+  async listByUser(userId: UserId): Promise<CalendarConnection[]> {
+    return [...this.connections.values()].filter((c) => c.userId === userId);
+  }
+
+  async listActive(): Promise<CalendarConnection[]> {
+    return [...this.connections.values()].filter((c) => c.status !== "revoked");
+  }
+
+  async save(connection: CalendarConnection): Promise<void> {
+    this.connections.set(connection.id, connection);
+  }
+
+  async delete(id: ConnectionId): Promise<void> {
+    this.connections.delete(id);
+    for (const [key, cc] of this.calendars) {
+      if (cc.connectionId === id) this.calendars.delete(key);
+    }
+  }
+
+  async listCalendars(connectionId: ConnectionId): Promise<ConnectionCalendar[]> {
+    return [...this.calendars.values()].filter(
+      (cc) => cc.connectionId === connectionId,
+    );
+  }
+
+  async findCalendarByWatchChannel(
+    channelId: string,
+  ): Promise<ConnectionCalendar | null> {
+    return (
+      [...this.calendars.values()].find(
+        (cc) => cc.watchChannelId === channelId,
+      ) ?? null
+    );
+  }
+
+  async saveCalendar(calendar: ConnectionCalendar): Promise<void> {
+    this.calendars.set(calendar.id, calendar);
+  }
+
+  async deleteCalendar(id: string): Promise<void> {
+    this.calendars.delete(id);
+  }
+}
+
+/** Scripted provider: queue results per method, record calls. */
+export class FakeProvider implements CalendarProviderPort {
+  readonly provider = "google";
+
+  calendars: ExternalCalendar[] = [];
+  fullSyncResults: Array<Result<SyncPage, SyncError>> = [];
+  deltaSyncResults: Array<Result<SyncPage, SyncError>> = [];
+  watchResult: Result<WatchChannel, SyncError> | null = null;
+  readonly calls: string[] = [];
+
+  async listCalendars(): Promise<Result<ExternalCalendar[], SyncError>> {
+    this.calls.push("listCalendars");
+    return ok(this.calendars);
+  }
+
+  async fullSync(
+    _token: string,
+    externalCalendarId: string,
+  ): Promise<Result<SyncPage, SyncError>> {
+    this.calls.push(`fullSync:${externalCalendarId}`);
+    const next = this.fullSyncResults.shift();
+    if (!next) throw new Error("FakeProvider: no fullSync result queued");
+    return next;
+  }
+
+  async deltaSync(
+    _token: string,
+    externalCalendarId: string,
+    syncToken: string,
+  ): Promise<Result<SyncPage, SyncError>> {
+    this.calls.push(`deltaSync:${externalCalendarId}:${syncToken}`);
+    const next = this.deltaSyncResults.shift();
+    if (!next) throw new Error("FakeProvider: no deltaSync result queued");
+    return next;
+  }
+
+  async watch(
+    _token: string,
+    externalCalendarId: string,
+    input: { channelId: string; token: string; address: string },
+  ): Promise<Result<WatchChannel, SyncError>> {
+    this.calls.push(`watch:${externalCalendarId}`);
+    return (
+      this.watchResult ??
+      ok({
+        channelId: input.channelId,
+        resourceId: `resource-${externalCalendarId}`,
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+        token: input.token,
+      })
+    );
+  }
+
+  async unwatch(
+    _token: string,
+    channelId: string,
+  ): Promise<Result<null, SyncError>> {
+    this.calls.push(`unwatch:${channelId}`);
+    return ok(null);
+  }
+}
+
+export class FakeAccessTokens implements AccessTokenPort {
+  /** accountId → token; missing means the grant is gone. */
+  readonly tokens = new Map<string, string>();
+
+  async getAccessToken({
+    accountId,
+  }: {
+    provider: string;
+    accountId: string;
+  }): Promise<string | null> {
+    return this.tokens.get(accountId) ?? null;
+  }
+}
+
+export interface FakeSyncPorts extends SyncPorts {
+  readonly connections: FakeConnectionRepository;
+  readonly provider: FakeProvider;
+  readonly accessTokens: FakeAccessTokens;
+}
+
+export function makeFakeSyncPorts(now = new Date("2026-08-07T12:00:00Z")): FakeSyncPorts {
+  let n = 0;
+  return {
+    connections: new FakeConnectionRepository(),
+    provider: new FakeProvider(),
+    accessTokens: new FakeAccessTokens(),
+    newId: () => `sync_${++n}`,
+    now: () => now,
+  };
+}
+
+export const unavailable = (): Result<SyncPage, SyncError> =>
+  err({
+    type: "ProviderUnavailable",
+    provider: "google",
+    detail: "boom",
+    message: "google could not be reached: boom",
+  });

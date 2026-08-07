@@ -115,6 +115,10 @@ export class DrizzleCalendarRepository implements CalendarRepository {
         set: { name: row.name, color: row.color, kind: row.kind },
       });
   }
+
+  async delete(id: CalendarId): Promise<void> {
+    await this.db.delete(calendars).where(eq(calendars.id, id));
+  }
 }
 
 export class DrizzleEventRepository implements EventRepository {
@@ -127,6 +131,33 @@ export class DrizzleEventRepository implements EventRepository {
       .where(and(eq(events.id, id), isNull(events.deletedAt)))
       .limit(1);
     return row ? toEvent(row) : null;
+  }
+
+  async findByOrigin(
+    provider: string,
+    externalId: string,
+  ): Promise<Event | null> {
+    const [row] = await this.db
+      .select()
+      .from(events)
+      .where(
+        and(
+          eq(events.provider, provider),
+          eq(events.externalId, externalId),
+          isNull(events.deletedAt),
+        ),
+      )
+      .limit(1);
+    return row ? toEvent(row) : null;
+  }
+
+  async listByCalendar(calendarId: CalendarId): Promise<Event[]> {
+    const rows = await this.db
+      .select()
+      .from(events)
+      .where(and(eq(events.calendarId, calendarId), isNull(events.deletedAt)))
+      .orderBy(asc(events.startAt), asc(events.id));
+    return rows.map(toEvent);
   }
 
   async listInRange(
@@ -208,7 +239,10 @@ export class DrizzlePreferencesRepository implements PreferencesRepository {
       .values(row)
       .onConflictDoUpdate({
         target: userPreferences.userId,
-        set: { defaultCalendarId: row.defaultCalendarId },
+        set: {
+          defaultCalendarId: row.defaultCalendarId,
+          onboardedAt: row.onboardedAt,
+        },
       });
   }
 }

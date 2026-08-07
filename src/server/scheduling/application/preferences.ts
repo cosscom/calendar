@@ -17,6 +17,7 @@ import {
   emptyPreferences,
   noDefaultCalendar,
   withDefaultCalendar,
+  withOnboarded,
 } from "../domain";
 import { loadOwnedCalendar } from "./calendars";
 import { type SchedulingPorts } from "./ports";
@@ -47,6 +48,18 @@ export async function setDefaultCalendar(
     current ?? emptyPreferences(callerId),
     calendarId,
   );
+  await ports.preferences.save(next);
+  return ok(next);
+}
+
+/** Stamp first-run onboarding as done (or skipped). Idempotent. */
+export async function markOnboarded(
+  ports: SchedulingPorts,
+  callerId: UserId,
+  at: Date = new Date(),
+): Promise<Result<UserPreferences, DomainError>> {
+  const current = await ports.preferences.find(callerId);
+  const next = withOnboarded(current ?? emptyPreferences(callerId), at);
   await ports.preferences.save(next);
   return ok(next);
 }

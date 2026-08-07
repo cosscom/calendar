@@ -8,5 +8,6 @@
 export * from "./ports";
 export * from "./calendars";
 export * from "./events";
+export * from "./external";
 export * from "./preferences";
 export * from "./provisioning";

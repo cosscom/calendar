@@ -21,7 +21,9 @@ async function ready(page: Page) {
   await page.addInitScript(() => {
     localStorage.setItem("kloq-demo-onboarded", "1");
   });
-  await page.goto("/");
+  // The FULL demo. "/" is the marketing page now, whose scroll-driven Kloq
+  // is only intermittently in a draggable scene — these specs predate that.
+  await page.goto("/demo");
   // the event layer waits for the client on purpose (hydration), so the
   // blocks are the real "ready" signal, not networkidle
   await page.locator(STANDUP).first().waitFor({ state: "visible" });

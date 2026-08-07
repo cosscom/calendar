@@ -241,8 +241,65 @@ still open, below). All work was done by parallel agents, then gated.
   2860 kloq + 118 server tests, 14/14 Playwright, `next build` +
   `build:lib`. **Milestone 2 verdict: GO — shippable standalone calendar.**
 
-Next: milestone 3 (Google inbound sync) — needs real Google OAuth
-credentials to start.
+### Milestone 3 — built, machine-verified (2026-08-07)
+
+Google OAuth credentials are configured (`.env.local`); the Google Cloud
+project has the Calendar API enabled and both calendar scopes on the consent
+screen (testing mode).
+
+- **Sync context** — `CalendarConnection` + per-calendar `ConnectionCalendar`
+  (sync token and watch channel are calendar-scoped, matching Google's model);
+  Drizzle repos (migration 0003); status machine
+  `active | expired | revoked | error` with pure transitions.
+- **GoogleCalendarAdapter** — REST v3 over `fetch` (no `googleapis` dep).
+  `singleEvents=true` expansion (no inbound RRULE machinery), bounded initial
+  window (−1y/+2y; the sync token carries it forward), paging, 410 → full
+  re-sync, 403 split by reason (rate limit retries, scope problems revoke).
+- **applyExternalChanges** — writes Scheduling only through
+  `scheduling/application/external.ts` (upsert by `(provider, externalId)`,
+  etag echo suppression, stable mirrored ids); full-sync reconcile deletes
+  remote ghosts but never local events.
+- **Connect flow** — `linkSocial` with calendar scopes (`calendar.readonly` +
+  `calendar.events` so milestone 4 needs no re-consent), `accessType:
+  "offline"` + `prompt: "consent"`; real `AccessTokenPort` over Better Auth's
+  get-access-token with auto-refresh; calendar picker (primary pre-checked,
+  reselect idempotent, deselect unmirrors); first sync runs inline on connect.
+- **Inngest** — v4 API. `calendar/sync.requested` (per-connection concurrency
+  1, 5s debounce), 15-min fallback poll, 6-hourly watch renewal; webhook route
+  answers 200 fast, authenticates pings by channel token, emits the event.
+- **App** — connections dialog in the toolbar (status, Sync now, reconnect on
+  revoked, disconnect), mirrored calendars registered as a Google account in
+  the component's calendar list, synced events carry `readOnly` (domain
+  enforces it; the UI now says it).
+- **Verified** — 140 server tests (22 new: sync engine, adapter over stubbed
+  fetch, ACL mapping), 2860 kloq tests, 15/15 Playwright including a live
+  connect-flow smoke (signup → dialog → real Google consent URL with the
+  right scopes), typecheck, `next build` + `build:lib`.
+
+**Follow-up pass (same day):**
+
+- **App onboarding is live and server-tracked** (PLAN § Onboarding, was
+  unbuilt): `/welcome` — connect Google or skip → calendar picker → "where
+  should new events go?" (kloq vs mirrored, sets `defaultCalendarId`).
+  Completion is `user_preferences.onboarded_at` (migration 0004), so it
+  follows the account; `/calendar` routes un-onboarded users there once.
+  Existing accounts see it exactly once (Skip is one click). The demo's
+  localStorage tour at `/demo` is unchanged and unrelated.
+- **Edit calendars** on each connection row — the mirror selection is now
+  editable after connect (add/remove; idempotent, deselect unmirrors).
+- **e2e drift fixed:** calendar/recurrence specs still drove `/`, which
+  became the marketing page (scroll-driven Kloq) when the demo moved to
+  `/demo` — that made drags intermittently land in a non-interactive scene.
+  Now target `/demo`; suite is 17/17 and ~6× faster.
+
+**Still needs a human (Sean):** the actual consent click and first real sync
+against a Google account — everything after the consent screen is untested
+against live data. Local notes: webhook pushes need `KLOQ_PUBLIC_URL` (public
+HTTPS); Inngest functions need `npx inngest-cli dev` locally — without it the
+"Sync now" button and connect-time sync still work inline.
+
+Next: live-verify milestone 3 with a real Google account, then milestone 4
+(outbound push).
 
 ## Milestones
 

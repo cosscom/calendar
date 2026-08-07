@@ -21,7 +21,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "kloq — a calendar obsessed with micro-perfection",
   description:
-    "Hand-tuned drag interactions, swappable coss-ui components, and a Figma-style design mode. Ships as an npm package.",
+    "Hand-tuned drag physics, optimistic sync that reverts honestly, and a command palette that reaches everything.",
   applicationName: "kloq",
 };
 

@@ -16,5 +16,5 @@ export * from "../server/identity/infra/schema";
 // Scheduling — calendars, events, preferences. (milestone 2)
 export * from "../server/scheduling/infra/schema";
 
-// Sync — connections, sync state, outbox. (milestone 3)
-// export * from "../server/sync/infra/schema";
+// Sync — connections and per-calendar sync state. (milestone 3)
+export * from "../server/sync/infra/schema";

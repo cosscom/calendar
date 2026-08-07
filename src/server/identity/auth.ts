@@ -41,8 +41,13 @@ function googleProvider(): Pick<SocialProviders, "google"> | Record<string, neve
     google: {
       clientId,
       clientSecret,
-      // Login-time scopes only. Calendar scopes belong to the connect flow.
+      // Login-time scopes only. Calendar scopes belong to the connect flow
+      // (`linkSocial` passes them per-request).
       scope: ["openid", "email", "profile"],
+      // A refresh token only arrives on first consent with these set; sync
+      // cannot run without one.
+      accessType: "offline",
+      prompt: "consent",
     },
   };
 }
@@ -91,6 +96,10 @@ export const auth = betterAuth({
       // A user who signed up with email/password and then connects Google
       // should end up with one account, not two.
       enabled: true,
+      trustedProviders: ["google"],
+      // The Google account being connected for calendars need not share the
+      // kloq login email.
+      allowDifferentEmails: true,
     },
   },
 

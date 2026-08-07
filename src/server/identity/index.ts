@@ -1,8 +1,12 @@
 import "server-only";
 
+import { and, eq } from "drizzle-orm";
 import { headers } from "next/headers";
 
+import { db } from "@/db/client";
+
 import { auth } from "./auth";
+import { account } from "./infra/schema";
 
 /**
  * Public surface of the Identity & Access context.
@@ -16,7 +20,7 @@ export { auth } from "./auth";
 export type { Auth, Session, User } from "./auth";
 
 export type { AccessTokenPort } from "./access-token";
-export { notImplementedAccessTokenPort } from "./access-token";
+export { accessTokenPort } from "./access-token";
 
 export type { EmailPort, EmailMessage } from "./email";
 
@@ -42,4 +46,34 @@ export async function requireUser() {
   const user = await currentUser();
   if (!user) throw new Error("Not authenticated");
   return user;
+}
+
+/**
+ * The user's linked accounts for one provider, labeled for the connect UI.
+ * The label comes from the id token's email claim when there is one.
+ */
+export async function listProviderAccounts(
+  userId: string,
+  provider: string,
+): Promise<Array<{ id: string; label: string }>> {
+  const rows = await db
+    .select({ id: account.id, idToken: account.idToken })
+    .from(account)
+    .where(and(eq(account.userId, userId), eq(account.providerId, provider)));
+
+  return rows.map((row) => ({
+    id: row.id,
+    label: emailFromIdToken(row.idToken) ?? provider,
+  }));
+}
+
+function emailFromIdToken(idToken: string | null): string | null {
+  if (!idToken) return null;
+  try {
+    const payload = idToken.split(".")[1];
+    const claims = JSON.parse(Buffer.from(payload, "base64url").toString());
+    return typeof claims.email === "string" ? claims.email : null;
+  } catch {
+    return null;
+  }
 }

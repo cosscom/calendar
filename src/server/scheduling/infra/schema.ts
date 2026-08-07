@@ -176,6 +176,8 @@ export const userPreferences = pgTable("user_preferences", {
     () => calendars.id,
     { onDelete: "set null" },
   ),
+  /** When the user finished (or skipped) first-run onboarding. */
+  onboardedAt: timestamp("onboarded_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
     .notNull(),

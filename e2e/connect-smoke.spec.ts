@@ -1,0 +1,73 @@
+import { expect, test, type Page } from "@playwright/test";
+
+/**
+ * As far as a machine can drive onboarding + the Google connect flow without
+ * a Google login. Google-dependent assertions skip themselves when the server
+ * has no client configured (the buttons don't render then).
+ */
+
+async function signUp(page: Page) {
+  await page.goto("/sign-up");
+  await page.getByLabel(/name/i).fill("Probe");
+  await page.getByLabel(/email/i).fill(`probe+${Date.now()}@kloq.test`);
+  await page.getByLabel(/password/i).first().fill("probe-password-1");
+  await page.getByRole("button", { name: /sign up|create/i }).click();
+  await page.waitForURL(/\/welcome/);
+}
+
+test("signup lands on onboarding; skipping completes it durably", async ({
+  page,
+}) => {
+  await signUp(page);
+  await expect(page.getByRole("heading", { name: /welcome/i })).toBeVisible();
+
+  await page
+    .getByRole("button", { name: /skip for now|get started/i })
+    .click();
+  await page.waitForURL(/\/calendar/);
+
+  // Completion is server-side: revisiting /welcome bounces straight back.
+  await page.goto("/welcome");
+  await page.waitForURL(/\/calendar/);
+});
+
+test("onboarding connect redirects to Google consent with calendar scopes", async ({
+  page,
+}) => {
+  await signUp(page);
+
+  const connect = page.getByRole("button", { name: "Connect Google Calendar" });
+  test.skip(
+    (await connect.count()) === 0,
+    "Google client not configured on this machine",
+  );
+  await connect.click();
+
+  await page.waitForURL(/accounts\.google\.com/, { timeout: 15_000 });
+  const url = new URL(page.url());
+  const scope = url.searchParams.get("scope") ?? "";
+  expect(scope).toContain("calendar.readonly");
+  expect(scope).toContain("calendar.events");
+  expect(url.searchParams.get("access_type")).toBe("offline");
+  expect(url.searchParams.get("prompt")).toContain("consent");
+});
+
+test("the connections dialog is reachable from the calendar", async ({
+  page,
+}) => {
+  await signUp(page);
+  await page.getByRole("button", { name: /skip for now|get started/i }).click();
+  await page.waitForURL(/\/calendar/);
+
+  const trigger = page.getByRole("button", { name: "Calendar connections" });
+  test.skip(
+    (await trigger.count()) === 0,
+    "Google client not configured on this machine",
+  );
+  await trigger.click();
+
+  await expect(page.getByText("No calendars connected")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Connect Google Calendar" }),
+  ).toBeVisible();
+});

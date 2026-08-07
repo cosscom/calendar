@@ -67,6 +67,10 @@ export class FakeCalendarRepository implements CalendarRepository {
   async save(calendar: Calendar): Promise<void> {
     this.rows.set(calendar.id, calendar);
   }
+
+  async delete(id: CalendarId): Promise<void> {
+    this.rows.delete(id);
+  }
 }
 
 export class FakeEventRepository implements EventRepository {
@@ -74,6 +78,24 @@ export class FakeEventRepository implements EventRepository {
 
   async findById(id: EventId): Promise<Event | null> {
     return this.rows.get(id) ?? null;
+  }
+
+  async findByOrigin(
+    provider: string,
+    externalId: string,
+  ): Promise<Event | null> {
+    return (
+      [...this.rows.values()].find(
+        (e) =>
+          e.origin.type === "synced" &&
+          e.origin.provider === provider &&
+          e.origin.externalId === externalId,
+      ) ?? null
+    );
+  }
+
+  async listByCalendar(calendarId: CalendarId): Promise<Event[]> {
+    return [...this.rows.values()].filter((e) => e.calendarId === calendarId);
   }
 
   async listInRange(

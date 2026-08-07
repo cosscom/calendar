@@ -50,6 +50,8 @@ export interface CalendarRepository {
   insertPrimaryIfAbsent(calendar: Calendar): Promise<Calendar>;
   /** Insert or replace by id. */
   save(calendar: Calendar): Promise<void>;
+  /** Hard delete; events cascade. Used when a mirror is disconnected. */
+  delete(id: CalendarId): Promise<void>;
 }
 
 export interface ListEventsOptions {
@@ -59,6 +61,10 @@ export interface ListEventsOptions {
 
 export interface EventRepository {
   findById(id: EventId): Promise<Event | null>;
+  /** Lookup by synced origin — how inbound sync finds the row to upsert. */
+  findByOrigin(provider: string, externalId: string): Promise<Event | null>;
+  /** Every event in one calendar — inbound sync's full-resync reconcile. */
+  listByCalendar(calendarId: CalendarId): Promise<Event[]>;
   /**
    * Events belonging to `ownerId` that overlap the half-open range.
    *

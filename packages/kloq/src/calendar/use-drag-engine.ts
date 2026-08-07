@@ -73,6 +73,16 @@ export function springLinear(stiffness = 380, damping = 30, samples = 40): strin
 }
 
 const SPRING = springLinear();
+
+/* capture throws for a pointer that is already gone — or one a script
+   synthesized, which is how the landing page auto-plays a drag */
+const capturePointer = (el: Element, pointerId: number) => {
+  try {
+    el.setPointerCapture(pointerId);
+  } catch {
+    /* uncapturable pointer */
+  }
+};
 const SPRING_MS = 320;
 
 /**
@@ -1657,7 +1667,7 @@ export function useDragEngine(opts: DragEngineOpts) {
        released the instant the element is removed and the canvas IS removed
        and rebuilt on a view switch. It also makes `releasePointerCapture` in
        `cleanup` correct on every pointer type instead of only on mouse. */
-    el.setPointerCapture(e.pointerId);
+    capturePointer(el, e.pointerId);
     s.reduced = prefersReducedMotion();
     s.velocity = 0;
     s.lastPointer = { x: e.clientX, y: e.clientY, t: 0 };
@@ -1697,7 +1707,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     if ((e.target as HTMLElement).closest("[data-cal-event]")) return;
     const { rect, colWidth } = laneGeom();
     const el = e.currentTarget;
-    el.setPointerCapture(e.pointerId);
+    capturePointer(el, e.pointerId);
     s.reduced = prefersReducedMotion();
     s.velocity = 0;
     s.lastPointer = { x: e.clientX, y: e.clientY, t: 0 };
@@ -1754,7 +1764,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     }
     e.stopPropagation();
     const node = e.currentTarget as HTMLElement;
-    node.setPointerCapture(e.pointerId);
+    capturePointer(node, e.pointerId);
     const { rect } = geom();
     s.reduced = prefersReducedMotion();
     s.velocity = 0;

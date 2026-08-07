@@ -96,6 +96,29 @@ export function makeCalendar(
   });
 }
 
+/**
+ * Only `sync`'s application service constructs these — `createCalendar`
+ * refuses the kind so users cannot.
+ */
+export function makeMirroredCalendar(input: {
+  readonly id: CalendarId;
+  readonly ownerId: UserId;
+  readonly name: string;
+  readonly color: CalendarColor;
+}): Result<Calendar, DomainError> {
+  const name = input.name.trim();
+  if (name.length === 0) return err(invalidTitle());
+
+  return ok({
+    id: input.id,
+    ownerId: input.ownerId,
+    name,
+    color: input.color,
+    kind: "mirrored",
+    isPrimary: false,
+  });
+}
+
 export function renameCalendar(
   calendar: Calendar,
   name: string,

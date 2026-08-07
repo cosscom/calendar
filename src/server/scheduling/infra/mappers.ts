@@ -159,6 +159,7 @@ export function toPreferences(row: UserPreferencesRow): UserPreferences {
     defaultCalendarId: row.defaultCalendarId
       ? asCalendarId(row.defaultCalendarId)
       : null,
+    onboardedAt: row.onboardedAt,
   };
 }
 
@@ -168,5 +169,6 @@ export function toPreferencesRow(
   return {
     userId: preferences.userId,
     defaultCalendarId: preferences.defaultCalendarId,
+    onboardedAt: preferences.onboardedAt,
   };
 }

@@ -20,6 +20,7 @@ import type { CalEvent } from "kloq";
 
 import {
   isCalendarColor,
+  isSyncedOrigin,
   type CalendarColor,
   type Event,
   type EventWhen,
@@ -43,6 +44,9 @@ export function toCalEvent(event: Event): CalEvent {
     description: event.description,
     color: event.color,
     calendarId: event.calendarId as string,
+    // Mirrored events are read-only until outbound sync ships (milestone 4);
+    // the domain enforces it, this makes the UI say so instead of reverting.
+    ...(isSyncedOrigin(event.origin) ? { readOnly: true } : {}),
   };
 
   return event.allDay

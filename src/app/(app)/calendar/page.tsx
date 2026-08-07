@@ -4,6 +4,9 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/server/identity";
 import { scheduling } from "@/server/scheduling";
 import { asUserId } from "@/server/shared";
+import { sync } from "@/server/sync";
+
+import { googleSignInEnabled } from "../../(auth)/google-enabled";
 
 import { CalendarClient } from "./calendar-client";
 import { toCalEvent } from "./mapping";
@@ -59,17 +62,32 @@ export default async function CalendarPage() {
 
   const { start, end } = initialWindow();
 
-  const [calendars, preferences, events] = await Promise.all([
+  const [calendars, preferences, events, connections] = await Promise.all([
     scheduling.listCalendars(userId),
     scheduling.getPreferences(userId),
     scheduling.listEventsInRange(userId, { range: { start, end } }),
+    sync.listConnections(userId),
   ]);
+
+  const connectionGroups = await Promise.all(
+    connections.map(async (c) => ({
+      id: c.id as string,
+      label: c.accountLabel,
+      calendarIds: (await sync.listConnectionCalendars(c.id)).map(
+        (cc) => cc.calendarId as string,
+      ),
+    })),
+  );
 
   // `ensureUserProvisioned` just succeeded, so a failure in any of these is a
   // fault rather than a case to render — let the error boundary have it.
   if (!calendars.ok) throw new Error(calendars.error.message);
   if (!preferences.ok) throw new Error(preferences.error.message);
   if (!events.ok) throw new Error(events.error.message);
+
+  // First run goes through onboarding once; completion is a preferences row,
+  // so it follows the account rather than the browser.
+  if (!preferences.value.onboardedAt) redirect("/welcome");
 
   return (
     <CalendarClient
@@ -84,6 +102,8 @@ export default async function CalendarPage() {
       }
       initialEvents={events.value.map(toCalEvent)}
       initialWindow={{ start: start.toISOString(), end: end.toISOString() }}
+      connections={connectionGroups}
+      googleEnabled={googleSignInEnabled()}
     />
   );
 }

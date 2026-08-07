@@ -31,6 +31,7 @@ import {
   getPreferences,
   listCalendars,
   listEventsInRange,
+  markOnboarded,
   renameCalendar,
   setDefaultCalendar,
   updateEvent,
@@ -110,6 +111,7 @@ export function makeSchedulingService(ports: SchedulingPorts) {
     getPreferences: (callerId: UserId) => getPreferences(ports, callerId),
     setDefaultCalendar: (callerId: UserId, calendarId: CalendarId) =>
       setDefaultCalendar(ports, callerId, calendarId),
+    markOnboarded: (callerId: UserId) => markOnboarded(ports, callerId),
     ensureUserProvisioned: (callerId: UserId) =>
       ensureUserProvisioned(ports, callerId),
 

@@ -1,35 +1,49 @@
-import type { ConnectionId } from "@/server/shared";
+import { eq } from "drizzle-orm";
+
+import { db } from "@/db/client";
+
+import { auth } from "./auth";
+import { account } from "./infra/schema";
 
 /**
- * AccessTokenPort — the identity context's contract with `sync`.
+ * The identity context's contract with `sync`: a currently-valid provider
+ * access token, refreshed if needed. Null when the grant is gone — a product
+ * state (reconnect UI), not an error. Token mechanics stay behind this port.
  *
- * `sync` needs a usable provider access token; it must never learn how refresh
- * tokens are stored, when they expire, or that Better Auth exists. That is the
- * whole point of this port: token mechanics stay behind it.
+ * `accountId` is our `account.id` row id; Better Auth's endpoint wants the
+ * provider-side account id plus the user, so we resolve the row first.
  */
 export interface AccessTokenPort {
-  /**
-   * A currently-valid access token for the provider account behind
-   * `connectionId`, refreshing it first if needed.
-   *
-   * Returns `null` when the grant is gone — revoked, or consent withdrawn.
-   * That is a product state (the UI shows a reconnect prompt), not an error.
-   */
-  getAccessToken(connectionId: ConnectionId): Promise<string | null>;
+  getAccessToken(input: {
+    provider: string;
+    accountId: string;
+  }): Promise<string | null>;
 }
 
-/**
- * Placeholder until milestone 3 (Google sync, inbound).
- *
- * The real implementation calls Better Auth's `getAccessToken` for the
- * `account` row that the `CalendarConnection` points at. It can't be written
- * yet because no connection table exists — but the port can, so `sync`'s
- * application layer is writable against a stable contract from day one.
- */
-export const notImplementedAccessTokenPort: AccessTokenPort = {
-  async getAccessToken(connectionId) {
-    throw new Error(
-      `AccessTokenPort is not implemented yet (milestone 3); asked for connection ${connectionId}`,
-    );
+export const accessTokenPort: AccessTokenPort = {
+  async getAccessToken({ provider, accountId }) {
+    const [row] = await db
+      .select({
+        userId: account.userId,
+        providerAccountId: account.accountId,
+      })
+      .from(account)
+      .where(eq(account.id, accountId))
+      .limit(1);
+    if (!row) return null;
+
+    try {
+      const { accessToken } = await auth.api.getAccessToken({
+        body: {
+          providerId: provider,
+          accountId: row.providerAccountId,
+          userId: row.userId,
+        },
+      });
+      return accessToken ?? null;
+    } catch {
+      // Refresh failed or the grant is gone — either way, reconnect territory.
+      return null;
+    }
   },
 };

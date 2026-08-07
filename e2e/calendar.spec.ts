@@ -16,7 +16,8 @@ async function ready(page: Page) {
   await page.addInitScript(() => {
     localStorage.setItem("kloq-demo-onboarded", "1");
   });
-  await page.goto("/");
+  // The FULL demo — "/" is the marketing page now (see recurrence.spec.ts).
+  await page.goto("/demo");
   await page.locator("[data-cal-event]").first().waitFor({ state: "visible" });
 }
 

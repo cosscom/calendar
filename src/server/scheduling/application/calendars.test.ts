@@ -105,7 +105,7 @@ describe("preferences", () => {
   it("reads as empty for an unprovisioned user rather than missing", async () => {
     const r = await getPreferences(ports, alice);
     if (!r.ok) throw new Error(r.error.type);
-    expect(r.value).toEqual({ userId: alice, defaultCalendarId: null });
+    expect(r.value).toEqual({ userId: alice, defaultCalendarId: null, onboardedAt: null });
   });
 
   it("sets the default calendar", async () => {
@@ -188,6 +188,7 @@ describe("ensureUserProvisioned", () => {
     await ports.preferences.save({
       userId: alice,
       defaultCalendarId: asCalendarId("cal_gone"),
+      onboardedAt: null,
     });
 
     const again = await ensureUserProvisioned(ports, alice);
