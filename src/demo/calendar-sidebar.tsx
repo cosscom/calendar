@@ -27,7 +27,7 @@ import {
   parseICS,
   useCalendarSources,
   type ICSImportResult,
-} from "./kloq-sources";
+} from "kloq";
 
 export function CalendarSidebar(): React.ReactElement {
   return (

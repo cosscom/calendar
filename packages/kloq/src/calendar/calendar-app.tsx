@@ -57,6 +57,13 @@ import {
   type StepDirection,
 } from "../lib/navigation";
 import { projectEvents, type Projection } from "../lib/projection";
+import {
+  defaultCalendarId,
+  filterVisibleEvents,
+  getCalendarSources,
+  resolveEventColor,
+  useCalendarSources,
+} from "../lib/calendar-sources";
 import { useIsClient } from "../lib/use-is-client";
 import { AgendaView } from "./agenda-view";
 import { MonthView } from "./month-view";
@@ -168,6 +175,13 @@ export interface KloqProps extends KloqConfig {
    * regardless of this flag.
    */
   globalShortcuts?: boolean;
+  /**
+   * Who "you" are, as an email address. Enables the RSVP control in the event
+   * panel (shown only when that address is actually on the invite) and makes
+   * conflict detection answer "does this clash for *me*" rather than "do
+   * these two overlap".
+   */
+  currentUserEmail?: string;
 }
 
 /* ────────────────────────────────────────────────────────────────────
@@ -341,6 +355,7 @@ interface InnerProps
   designMode: boolean | { hint?: boolean };
   workingHours: WorkingHours | false;
   globalShortcuts: boolean;
+  currentUserEmail?: string;
 }
 
 function CalendarAppInner({
@@ -360,6 +375,7 @@ function CalendarAppInner({
   designMode,
   workingHours,
   globalShortcuts,
+  currentUserEmail,
   onUndo,
   onRedo,
   children,
@@ -465,17 +481,41 @@ function CalendarAppInner({
    * is never actually visible; the entrance stagger covers the rest.
    */
   const isClient = useIsClient();
+  /* Registered calendars decide what is on screen and what colour it is.
+     `filterVisibleEvents` returns the SAME array when nothing is hidden, so
+     with no sources registered this costs one pass over an empty list and
+     re-projects nothing. Colour resolves here rather than inside
+     `projectEvents` so the projection stays free of registry reads. */
+  const { sources } = useCalendarSources();
+  const visibleEvents = useMemo(
+    () => filterVisibleEvents(events, sources),
+    [events, sources],
+  );
+  /* Calendar colour wins over the event's own — `CalEvent.color` is required
+     and can never be "unset", so an event-first rule would mean a source
+     colour never applied. Resolved here, not inside `projectEvents`, so the
+     projection stays pure of registry reads. */
+  const coloured = useMemo(
+    () =>
+      sources.length === 0
+        ? visibleEvents
+        : visibleEvents.map((e) => {
+            const color = resolveEventColor(e, sources);
+            return color === e.color ? e : { ...e, color };
+          }),
+    [visibleEvents, sources],
+  );
   const projected = useMemo(
     () =>
       isClient
         ? // the clipped day range is a PROJECTION concern: an event outside
           // 7am–8pm isn't placed at all, rather than drawn off-canvas
-          projectEvents(events, view, {
+          projectEvents(coloured, view, {
             dayStartMin: g.dayStartMin,
             dayEndMin: g.dayEndMin,
           })
         : EMPTY_PROJECTION,
-    [events, view, isClient, g.dayStartMin, g.dayEndMin],
+    [coloured, view, isClient, g.dayStartMin, g.dayEndMin],
   );
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -1042,6 +1082,7 @@ function CalendarAppInner({
         {selectedEvent ? (
           <C.EventPanel
             event={selectedEvent}
+            currentUserEmail={currentUserEmail}
             dayNamesLong={view.namesLong}
             dayNamesShort={view.namesShort}
             isNew={selectedEvent.id === newId}

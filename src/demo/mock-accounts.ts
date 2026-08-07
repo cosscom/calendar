@@ -26,7 +26,7 @@ import {
   resolveEventColor,
   type CalendarAccount,
   type CalendarSource,
-} from "./kloq-sources";
+} from "kloq";
 
 export const PERSONAL_ACCOUNT: CalendarAccount = {
   id: "personal",

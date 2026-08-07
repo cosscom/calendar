@@ -18,7 +18,14 @@
  * folded per RFC 5545.
  */
 
-import { addDays, parseInstant, type PlacedEvent } from "./calendar-types";
+import {
+  addDays,
+  isBusy,
+  parseInstant,
+  type AttendeeStatus,
+  type PlacedEvent,
+} from "./calendar-types";
+import { attendeeStatus } from "./attendees";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -101,6 +108,21 @@ export interface ToICSOptions {
   prodId?: string;
 }
 
+/**
+ * A parameter value must be quoted when it contains `,`, `;` or `:`
+ * (RFC 5545 §3.1); an embedded double quote has no escape, so it is dropped
+ * rather than producing a line no parser can read.
+ */
+const quoteParam = (v: string) =>
+  /[,;:]/.test(v) ? `"${v.replace(/"/g, "")}"` : v.replace(/"/g, "");
+
+const PARTSTAT: Record<AttendeeStatus, string> = {
+  accepted: "ACCEPTED",
+  declined: "DECLINED",
+  tentative: "TENTATIVE",
+  pending: "NEEDS-ACTION",
+};
+
 export function toICS(
   event: PlacedEvent,
   { prodId }: ToICSOptions = {},
@@ -136,6 +158,29 @@ export function toICS(
   lines.push(`SUMMARY:${escapeText(event.title || "Untitled")}`);
   if (event.description)
     lines.push(`DESCRIPTION:${escapeText(event.description)}`);
+
+  /* The rest of the model. `lib/ics-import` already reads every one of these,
+     so omitting them here made export→import lossy in one direction only —
+     you could bring a calendar in richer than you could take it out. */
+  if (src.location) lines.push(`LOCATION:${escapeText(src.location)}`);
+  if (src.meetingUrl) lines.push(`URL:${escapeText(src.meetingUrl)}`);
+  if (src.rrule) lines.push(`RRULE:${src.rrule.replace(/^RRULE:/i, "")}`);
+  // TRANSP is exactly the free/busy question: TRANSPARENT means "does not
+  // block time", which is what busy:false means. OPAQUE is the RFC default,
+  // so only the non-default is worth a line.
+  if (!isBusy(src)) lines.push("TRANSP:TRANSPARENT");
+  if (src.organizer)
+    lines.push(`ORGANIZER:mailto:${src.organizer}`);
+  for (const a of src.attendees ?? []) {
+    const params = [
+      a.name ? `CN=${quoteParam(a.name)}` : null,
+      `ROLE=${a.optional ? "OPT-PARTICIPANT" : "REQ-PARTICIPANT"}`,
+      `PARTSTAT=${PARTSTAT[attendeeStatus(a)]}`,
+      "RSVP=TRUE",
+    ].filter(Boolean);
+    lines.push(`ATTENDEE;${params.join(";")}:mailto:${a.email}`);
+  }
+
   lines.push("END:VEVENT", "END:VCALENDAR");
   return lines.map(foldLine).join("\r\n") + "\r\n";
 }

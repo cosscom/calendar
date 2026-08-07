@@ -142,9 +142,13 @@ flashes the default theme.
 1. **Real date model** — `CalEvent.start`/`end` as real instants; `dayIndex`
    becomes a derived view concern. Touches engine, store, lane, ICS, history,
    persistence (needs a migration for the localStorage v1 shape).
-2. **Embeddable split** — `<Kloq />` fills its container and renders no
-   chrome; the app bar becomes opt-in composable parts (`<Kloq.Toolbar />`).
-   The demo app owns the wordmark and page shell.
+2. ~~**Embeddable split**~~ ✅ Done. `<Kloq />` is `h-full` and renders no
+   chrome. The app bar is `<Kloq.Toolbar>` / `<Kloq.Nav>` / `<Kloq.Reset>`,
+   passed as CHILDREN of `<Kloq>` (so the keyboard-scope ownership test and
+   design mode still cover it) and reading a `ChromeProvider` context —
+   `useKloq()` is public, nothing is prop-drilled. Breaking: the built-in
+   header and the `h-dvh` root are gone; a host now supplies the height box
+   and the wordmark.
 2b. ~~**Scope the keyboard layer to the component.**~~ ✅ Done.
    `lib/keyboard-scope.ts` holds the shared ownership predicate; both the
    calendar and design mode listen on `document` and act only when the
@@ -155,9 +159,17 @@ flashes the default theme.
    landed inside the root. ⌘K/⌘Z/⌥D are opt-in globals via
    `KloqProps.globalShortcuts` (default `false`).
 
-3. **Config props** — `hourHeight`, `dayStartHour`/`dayEndHour` (clipped day
-   range, e.g. 7am–8pm), `snapMinutes`, `minEventMinutes`, `locale`, `hour12`.
-   Kill the inline `"en-US"` calls and hardcoded AM/PM in `formatMinutes`.
+3. ~~**Config props**~~ ✅ Done. `hourHeight`, `dayStartHour`/`dayEndHour`,
+   `snapMinutes`, `snapFineMinutes`, `minEventMinutes`, `locale`, `hour12`
+   resolve into one `KloqSettings` (`lib/calendar-config.ts`), shared by
+   context and read by the drag engine out of its existing options ref — no
+   per-frame work. The clipped range lives entirely in that object:
+   `minutesToPx` is window-relative, `durationToPx` is not, and the split is
+   invisible at the 0–24 default (which is how it stays easy to get wrong).
+   `formatMinutes`/`formatRange`/`resolveView` take an optional trailing
+   options argument; with it omitted the en-US output is byte-identical.
+   Still on the module defaults: `use-calendar-keys.ts` and
+   `event-panel.tsx` (owned elsewhere).
 4. **Navigation** — prev/next day/week, `←`/`→` keys, `onDateChange`,
    mini-month picker (`@daypicker/react` is already a dep, unused), and
    auto-advance when a drag hits the edge of the range.

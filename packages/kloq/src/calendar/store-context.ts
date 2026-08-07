@@ -8,9 +8,9 @@ const StoreContext = createContext<KloqStore | null>(null);
 export const StoreProvider = StoreContext.Provider;
 
 /** The active event store — slot components mutate through this. */
-export function useChronoStore(): KloqStore {
+export function useKloqStore(): KloqStore {
   const store = useContext(StoreContext);
   if (!store)
-    throw new Error("useChronoStore must be used inside <Kloq>");
+    throw new Error("useKloqStore must be used inside <Kloq>");
   return store;
 }

@@ -25,7 +25,7 @@ import { useEffect, useRef } from "react";
 import { flushSync } from "react-dom";
 import type { CalEvent, KloqView, PlacedEvent } from "../lib/calendar-types";
 import { isTypingEvent, watchKeyboardScope } from "../lib/keyboard-scope";
-import { DAY_END_HOUR, MIN_EVENT_MIN, SNAP_MIN } from "../lib/calendar-types";
+import { useKloqSettings } from "./settings-context";
 import type { ViewDescriptor } from "../lib/calendar-types";
 import { EVENT_COLORS } from "./event-block";
 import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS } from "./use-drag-engine";
@@ -105,6 +105,11 @@ function isTyping(e: KeyboardEvent): boolean {
 }
 
 export function useCalendarKeys(opts: CalendarKeysOpts) {
+  /* Keyboard nudges have to respect the SAME clipped day window the
+     projection uses. With `dayStartHour: 7`, clamping to 0–1440 lets a nudge
+     push an event outside the window, where `projectEvents` then drops it —
+     the block simply vanishes. */
+  const g = useKloqSettings();
   const o = useRef(opts);
   useEffect(() => {
     o.current = opts;
@@ -275,7 +280,7 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
       // ⌥arrows — nudge; ⌥⇧↑/↓ — resize the end edge
       if (e.altKey && selected) {
         e.preventDefault();
-        const step = SNAP_MIN;
+        const step = g.snapMinutes;
         if (selected.allDay) {
           // shift the whole span a day at a time
           if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
@@ -295,18 +300,18 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
         const duration = selected.endMin - selected.startMin;
         if (e.shiftKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
           const endMin = Math.max(
-            selected.startMin + MIN_EVENT_MIN,
+            selected.startMin + g.minEventMinutes,
             Math.min(
-              DAY_END_HOUR * 60,
+              g.dayEndMin,
               selected.endMin + (e.key === "ArrowDown" ? step : -step),
             ),
           );
           applyAnimated(selected.id, { endMin });
         } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
           const startMin = Math.max(
-            0,
+            g.dayStartMin,
             Math.min(
-              DAY_END_HOUR * 60 - duration,
+              g.dayEndMin - duration,
               selected.startMin + (e.key === "ArrowDown" ? step : -step),
             ),
           );

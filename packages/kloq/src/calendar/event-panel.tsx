@@ -50,7 +50,8 @@ import { Textarea } from "../ui/textarea";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { craftBus } from "../lib/craft-bus";
 import { downloadICS } from "../lib/ics";
-import { useChronoStore } from "./store-context";
+import { useKloqStore } from "./store-context";
+import { useKloqSettings } from "./settings-context";
 import {
   addAttendees,
   attendeeLabel,
@@ -359,7 +360,9 @@ export function EventPanel({
   onClose,
   onCancel,
 }: EventPanelProps) {
-  const calendarStore = useChronoStore();
+  const calendarStore = useKloqStore();
+  // locale/hour12 come from the settings, not the module defaults
+  const g = useKloqSettings();
   const spanLabel = (a: number, b: number) =>
     a === b ? (dayNamesShort[a] ?? "") : `${dayNamesShort[a] ?? ""} – ${dayNamesShort[b] ?? ""}`;
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -611,7 +614,7 @@ export function EventPanel({
           if (timeRef.current) timeRef.current.textContent = "All day";
         } else {
           if (timeRef.current)
-            timeRef.current.textContent = formatRange(e.frame.startMin, e.frame.endMin);
+            timeRef.current.textContent = g.formatRange(e.frame.startMin, e.frame.endMin);
           if (durRef.current)
             durRef.current.textContent = formatDuration(
               e.frame.endMin - e.frame.startMin,
@@ -757,7 +760,7 @@ export function EventPanel({
               ) : (
                 <>
                   <span ref={timeRef} className="text-foreground">
-                    {formatRange(event.startMin, event.endMin)}
+                    {g.formatRange(event.startMin, event.endMin)}
                   </span>
                   <span ref={dayRef} className="text-muted-foreground">
                     {dayNamesLong[event.dayIndex] ?? ""}

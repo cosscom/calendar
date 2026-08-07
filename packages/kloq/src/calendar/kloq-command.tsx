@@ -20,7 +20,7 @@
  * - **nested pickers** — Go to date… and Set theme…, because a flat list of
  *   14 themes stopped scaling the moment there were 14 of them.
  *
- * Everything mutating goes through `useChronoStore()`, so quick add is undoable
+ * Everything mutating goes through `useKloqStore()`, so quick add is undoable
  * and hits the optimistic seam exactly like a drag does.
  */
 
@@ -86,7 +86,7 @@ import {
 } from "../ui/command";
 import { Kbd } from "../ui/kbd";
 import { QuickAddInput } from "./quick-add-input";
-import { useChronoStore } from "./store-context";
+import { useKloqStore } from "./store-context";
 
 /** Default length of an event created from ⌘K, matching quick-create. */
 export const DEFAULT_QUICK_ADD_MIN = 30;
@@ -167,7 +167,7 @@ export function KloqCommandMenu({
   defaultDurationMin = DEFAULT_QUICK_ADD_MIN,
 }: KloqCommandMenuProps) {
   const { toggle: toggleDesignMode } = useDesignMode();
-  const store = useChronoStore();
+  const store = useKloqStore();
 
   const [mode, setMode] = useState<MenuMode>("commands");
   const [query, setQuery] = useState("");

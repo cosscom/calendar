@@ -490,9 +490,12 @@ describe("parseICS — skip, don't guess", () => {
       ),
     );
     expect(events).toHaveLength(1);
+    // ORGANIZER is now read into CalEvent.organizer, so it is no longer a skip
+    expect(events[0].organizer).toBe("boss@example.com");
     expect(skipped.map((s) => s.what)).toEqual(
-      expect.arrayContaining(["ORGANIZER", "CLASS", "X-APPLE-TRAVEL-DURATION"]),
+      expect.arrayContaining(["CLASS", "X-APPLE-TRAVEL-DURATION"]),
     );
+    expect(skipped.map((s) => s.what)).not.toContain("ORGANIZER");
   });
 
   it("stays quiet about bookkeeping properties", () => {
@@ -648,9 +651,10 @@ describe("round trip: toICS → parseICS", () => {
     expect(roundTrip(source)).toMatchObject({ start, end: instantAt(WEEK, 5, 60) });
   });
 
-  it("does NOT round-trip fields toICS never writes", () => {
-    // documented gap, not an accident: the exporter emits no LOCATION, URL,
-    // ATTENDEE, RRULE or TRANSP yet, so the importer can't recover them
+  it("round-trips the whole model, not just the times", () => {
+    // the exporter used to emit only UID/DTSTAMP/DTSTART/DTEND/SUMMARY/
+    // DESCRIPTION, so a calendar could come IN richer than it could go OUT.
+    // toICS now writes LOCATION, URL, RRULE, TRANSP, ORGANIZER and ATTENDEE.
     const source: CalEvent = {
       id: "ev-rich",
       title: "Interview",
@@ -659,15 +663,30 @@ describe("round trip: toICS → parseICS", () => {
       meetingUrl: "https://meet.example.com/x",
       rrule: "FREQ=WEEKLY;BYDAY=MO",
       busy: false,
+      organizer: "lead@example.com",
       attendees: [{ email: "a@b.com", status: "accepted" }],
       start: instantAt(WEEK, 3, 15 * 60),
       end: instantAt(WEEK, 3, 15 * 60 + 45),
     };
     const back = roundTrip(source);
-    expect(back.location).toBeUndefined();
-    expect(back.meetingUrl).toBeUndefined();
-    expect(back.rrule).toBeUndefined();
-    expect(back.attendees).toBeUndefined();
-    expect(back.busy).toBeUndefined();
+    expect(back.location).toBe("Room 4");
+    expect(back.meetingUrl).toBe("https://meet.example.com/x");
+    expect(back.rrule).toBe("FREQ=WEEKLY;BYDAY=MO");
+    expect(back.busy).toBe(false);
+    expect(back.attendees).toEqual([
+      expect.objectContaining({ email: "a@b.com", status: "accepted" }),
+    ]);
+  });
+
+  it("round-trips the organiser too", () => {
+    const back = roundTrip({
+      id: "ev-org",
+      title: "Sync",
+      color: "blue",
+      organizer: "lead@example.com",
+      start: instantAt(WEEK, 1, 10 * 60),
+      end: instantAt(WEEK, 1, 11 * 60),
+    } as CalEvent);
+    expect(back.organizer).toBe("lead@example.com");
   });
 });

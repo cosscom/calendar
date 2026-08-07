@@ -17,7 +17,7 @@
  *    classes directly — the same "live DOM, commit to React on drop" discipline
  *    the drag engine uses. Leaving the row restores; clicking commits through
  *    the store, and the re-render owns the classes from there.
- *  - **Everything routes through `useChronoStore()`** — create, duplicate,
+ *  - **Everything routes through `useKloqStore()`** — create, duplicate,
  *    recolour, delete — so undo/redo, persistence and the optimistic `onCommit`
  *    seam cover the menu for free. Nothing here mutates an event by hand.
  */
@@ -60,7 +60,7 @@ import {
 } from "../ui/context-menu";
 import { Kbd } from "../ui/kbd";
 import { EVENT_COLORS } from "./event-block";
-import { useChronoStore } from "./store-context";
+import { useKloqStore } from "./store-context";
 import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS } from "./use-drag-engine";
 
 /** Menu-created events match the double-click quick-create length. */
@@ -337,7 +337,7 @@ export function EventContextMenu({
   onSelect,
   close,
 }: EventContextMenuProps) {
-  const store = useChronoStore();
+  const store = useKloqStore();
   const g = useKloqSettings();
   const restore = useRef<(() => void) | null>(null);
   const [active, setActive] = useState<CalEvent["color"]>(event.color);
@@ -545,7 +545,7 @@ export function GridContextMenu({
   onSelect,
   close,
 }: GridContextMenuProps) {
-  const store = useChronoStore();
+  const store = useKloqStore();
   const g = useKloqSettings();
 
   const create = () => {

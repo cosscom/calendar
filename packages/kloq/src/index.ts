@@ -36,7 +36,7 @@ export {
   type NowIndicatorProps,
   type TimeGutterProps,
 } from "./calendar/slots";
-export { useChronoStore } from "./calendar/store-context";
+export { useKloqStore } from "./calendar/store-context";
 
 // store — controlled/uncontrolled + persistence + optimistic seam
 export {
@@ -266,3 +266,108 @@ export {
 /* recurrence builder UI (the pure rrule layer is exported above) */
 export { RRuleBuilder, type RRuleBuilderProps } from "./calendar/rrule-builder";
 
+
+/* reminders — computed fire times. NOTHING here delivers a notification;
+   the host arms its own timer off `nextReminderAt`, same shape as onCommit. */
+export {
+  REMINDER_PRESETS,
+  REMINDER_UNITS,
+  DEFAULT_REMINDER,
+  MAX_REMINDERS,
+  MAX_MINUTES_BEFORE,
+  normalizeReminder,
+  normalizeReminders,
+  addReminder,
+  removeReminder,
+  replaceReminder,
+  describeReminder,
+  describeReminders,
+  formatReminderOffset,
+  splitReminderUnit,
+  parseReminderAmount,
+  reminderBaseTime,
+  reminderTimes,
+  nextReminderAt,
+  nextReminderAcross,
+  type ReminderPreset,
+  type ReminderOccurrence,
+  type ReminderUnit,
+} from "./lib/reminders";
+export type { Reminder, ReminderMethod } from "./lib/calendar-types";
+export { ReminderField, type ReminderFieldProps } from "./calendar/reminder-field";
+
+/* conflicts — busy-time collisions, attendee-aware. Distinct from
+   lib/overlap.ts, which answers the visual layout question. */
+export {
+  eventInterval,
+  intervalsOverlap,
+  overlapMs,
+  isBlocking,
+  participantsOf,
+  sharedParticipants,
+  conflictBetween,
+  isConflicting,
+  findConflicts,
+  conflictsFor,
+  conflictClusters,
+  describeConflicts,
+  type ConflictOptions,
+  type ConflictPair,
+  type EventInterval,
+} from "./lib/conflicts";
+
+/* attendee mutations */
+export {
+  findAttendee,
+  setAttendeeStatus,
+  setAttendeeOptional,
+  toggleAttendeeOptional,
+  organizerOf,
+  isOrganizer,
+  RSVP_CHOICES,
+} from "./lib/attendees";
+
+/* multi-calendar — the component never owns provider auth; a host registers
+   whatever it has connected, real or mock. */
+export {
+  registerCalendarSources,
+  registerCalendarAccounts,
+  registerCalendarAccount,
+  getCalendarSources,
+  getCalendarAccounts,
+  subscribeCalendarSources,
+  clearCalendarSources,
+  setCalendarVisible,
+  toggleCalendarVisible,
+  setDefaultCalendar,
+  useCalendarSources,
+  isVisible,
+  findCalendar,
+  resolveEventColor,
+  visibleCalendarIds,
+  isEventVisible,
+  filterVisibleEvents,
+  defaultCalendar,
+  defaultCalendarId,
+  groupByAccount,
+  type CalendarAccount,
+  type CalendarAccountGroup,
+  type CalendarColor,
+  type CalendarSource,
+} from "./lib/calendar-sources";
+export { CalendarList, type CalendarListProps } from "./calendar/calendar-list";
+
+/* ICS import — the inverse of toICS; pure, never throws, reports every drop */
+export {
+  parseICS,
+  unfoldICS,
+  parseContentLine,
+  unescapeText,
+  parseICSDateValue,
+  parseICSDuration,
+  type ICSContentLine,
+  type ICSDate,
+  type ICSImportOptions,
+  type ICSImportResult,
+  type ICSSkip,
+} from "./lib/ics-import";

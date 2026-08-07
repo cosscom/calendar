@@ -26,7 +26,7 @@ import {
   isVisible,
   subscribeCalendarSources,
   toggleCalendarVisible,
-} from "./kloq-sources";
+} from "kloq";
 import { mockSeedEvents, registerMockAccounts } from "./mock-accounts";
 
 /** ids whose blocks are on the wire for a given change */
@@ -172,7 +172,7 @@ export function DemoCalendar() {
 
       <div className="flex h-dvh">
         {sidebar && <CalendarSidebar />}
-        <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 flex-1 flex-col">
           <Kloq
             // switching persistence needs a fresh internal store — remount
             key={asyncMode ? "async" : "local"}
@@ -180,7 +180,21 @@ export function DemoCalendar() {
             persistence={asyncMode ? server.current.adapter : undefined}
             onCommit={onCommit}
             components={components}
-          />
+            currentUserEmail="sam@example.com"
+          >
+            {/* <Kloq> renders no chrome of its own — the app bar is composed
+                here, in consumer-land, which is the whole point of the
+                embeddable split. The parts read shared state via useKloq(). */}
+            <Kloq.Toolbar>
+              <h1 className="font-heading shrink-0 text-sm font-semibold tracking-tight">
+                Kloq
+              </h1>
+              <div className="flex items-center gap-2">
+                <Kloq.Nav />
+                <Kloq.Reset />
+              </div>
+            </Kloq.Toolbar>
+          </Kloq>
         </div>
       </div>
     </ToastProvider>

@@ -33,6 +33,12 @@ const event = ({
   id?: string;
   title?: string;
   description?: string;
+  location?: string;
+  meetingUrl?: string;
+  rrule?: string;
+  busy?: boolean;
+  organizer?: string;
+  attendees?: CalEvent["attendees"];
 } = {}): PlacedEvent => {
   const source = {
     id: "ev-1",
@@ -380,5 +386,59 @@ describe("foldLine", () => {
     const parts = foldLine(line).split("\r\n");
     expect(parts[0]).toBe("S".repeat(74)); // 74, not 75 — the pair moved down
     expect(parts[1]!.startsWith(" \\,")).toBe(true);
+  });
+});
+
+describe("toICS — the rest of the model", () => {
+  const rich = (over: Record<string, unknown> = {}) =>
+    event({
+      id: "rich",
+      title: "Design review",
+      location: "Room 4, Blackfriars",
+      meetingUrl: "https://meet.example.com/abc-defg",
+      rrule: "FREQ=WEEKLY;BYDAY=MO",
+      organizer: "jules@example.com",
+      attendees: [
+        { email: "ryan@example.com", name: "Ryan Patel", status: "accepted" },
+        { email: "dana@example.com", name: "Ito, Dana", status: "declined" },
+        { email: "notes@example.com", optional: true },
+      ],
+      ...over,
+    });
+
+  it("emits LOCATION, URL and RRULE", () => {
+    const ics = toICS(rich());
+    expect(ics).toContain("LOCATION:Room 4\\, Blackfriars");
+    expect(unfold(ics)).toContain("URL:https://meet.example.com/abc-defg");
+    expect(ics).toContain("RRULE:FREQ=WEEKLY;BYDAY=MO");
+  });
+
+  it("does not double the RRULE prefix if the value carries one", () => {
+    const ics = toICS(rich({ rrule: "RRULE:FREQ=DAILY" }));
+    expect(ics).toContain("RRULE:FREQ=DAILY");
+    expect(ics).not.toContain("RRULE:RRULE:");
+  });
+
+  it("marks free time TRANSPARENT and stays silent for the default", () => {
+    // OPAQUE is the RFC default — emitting it on every event is noise
+    expect(toICS(rich())).not.toContain("TRANSP:");
+    expect(toICS(rich({ busy: false }))).toContain("TRANSP:TRANSPARENT");
+  });
+
+  it("emits one ATTENDEE line each, with role and status", () => {
+    const ics = unfold(toICS(rich()));
+    expect(ics).toContain("ORGANIZER:mailto:jules@example.com");
+    expect(ics).toContain(
+      "ATTENDEE;CN=Ryan Patel;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;RSVP=TRUE:mailto:ryan@example.com",
+    );
+    expect(ics).toContain('CN="Ito, Dana"');
+    expect(ics).toContain("PARTSTAT=DECLINED");
+    expect(ics).toContain("ROLE=OPT-PARTICIPANT;PARTSTAT=NEEDS-ACTION");
+  });
+
+  it("omits what the event doesn't carry", () => {
+    const bare = toICS(event({ id: "bare", title: "Standup" }));
+    for (const f of ["LOCATION:", "URL:", "RRULE:", "ATTENDEE", "ORGANIZER"])
+      expect(bare).not.toContain(f);
   });
 });

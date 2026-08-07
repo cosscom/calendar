@@ -328,6 +328,7 @@ const HANDLED = new Set([
   "LOCATION",
   "URL",
   "ATTENDEE",
+  "ORGANIZER",
   "RRULE",
   "TRANSP",
   "STATUS",
@@ -645,6 +646,12 @@ function buildEvent(
     })
     .filter((a): a is NonNullable<typeof a> => a !== null);
 
+  // ORGANIZER is a CAL-ADDRESS like ATTENDEE — same mailto: handling.
+  // `CalEvent.organizer` is a bare address, so CN is dropped rather than
+  // invented into a name field that doesn't exist for organisers.
+  const organizerLine = first("ORGANIZER");
+  const organizer = organizerLine ? emailOf(organizerLine.value) : undefined;
+
   const transp = first("TRANSP")?.value.trim().toUpperCase();
   const rrule = first("RRULE")?.value.trim();
   // URL is a URI value, not TEXT — it is never backslash-escaped
@@ -670,6 +677,7 @@ function buildEvent(
     ...(text("LOCATION") ? { location: text("LOCATION") } : {}),
     ...(url ? { meetingUrl: url } : {}),
     ...(attendees.length ? { attendees } : {}),
+    ...(organizer ? { organizer } : {}),
     ...(transp === "TRANSPARENT" ? { busy: false } : {}),
     ...(rrule ? { rrule } : {}),
     ...(ctx.calendarId ? { calendarId: ctx.calendarId } : {}),
