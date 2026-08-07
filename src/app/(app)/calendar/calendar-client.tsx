@@ -53,6 +53,7 @@ import {
   updateEventAction,
 } from "./actions";
 import { ConnectionsDialog } from "./connections-dialog";
+import { requestSyncAction } from "./connections-actions";
 import type {
   ActionResult,
   CreateEventPayload,
@@ -293,6 +294,18 @@ function applyChangeToEvents(
 
 const HISTORY_LIMIT = 100;
 
+/**
+ * Monotonically increasing mutation stamp (module scope — one calendar per
+ * page). A fetch snapshots it at start; if it moved by the time the response
+ * arrives, the response predates a local change and MUST NOT be merged —
+ * merging would "delete" an event created mid-flight or snap a moved one
+ * back. The next freshen pass re-reads instead.
+ */
+let mutationEpoch = 0;
+const bumpEpoch = () => {
+  mutationEpoch += 1;
+};
+
 /** Ids inside a stacked change may be pre-reconciliation temp ids. */
 function resolveChangeIds(
   change: KloqChange,
@@ -526,6 +539,7 @@ export function CalendarClient({
 
   const onCommit = useCallback(
     async (change: KloqChange) => {
+      bumpEpoch();
       let result: ActionResult<unknown>;
       try {
         result = await applyChange(change);
@@ -604,14 +618,14 @@ export function CalendarClient({
     [applyChange],
   );
 
-  const onUndo = useCallback(
-    () => void applyHistory(undoStack.current, redoStack.current),
-    [applyHistory],
-  );
-  const onRedo = useCallback(
-    () => void applyHistory(redoStack.current, undoStack.current),
-    [applyHistory],
-  );
+  const onUndo = useCallback(() => {
+    bumpEpoch();
+    void applyHistory(undoStack.current, redoStack.current);
+  }, [applyHistory]);
+  const onRedo = useCallback(() => {
+    bumpEpoch();
+    void applyHistory(redoStack.current, undoStack.current);
+  }, [applyHistory]);
 
   /* ── reads ───────────────────────────────────────────────────────── */
 
@@ -638,6 +652,27 @@ export function CalendarClient({
     [],
   );
 
+  /**
+   * Fetch a window and merge it — unless a mutation raced the fetch, in
+   * which case the stale response is DISCARDED (merging it would "delete" an
+   * event created mid-flight, or snap a moved one back). Whatever external
+   * change that response carried arrives with the next freshen pass.
+   */
+  const fetchAndMerge = useCallback(
+    (window: { start: Date; end: Date }): Promise<boolean> => {
+      const startedAt = mutationEpoch;
+      return listEventsAction(
+        window.start.toISOString(),
+        window.end.toISOString(),
+      ).then((result) => {
+        if (!result.ok) return false;
+        if (mutationEpoch === startedAt) mergeEvents(result.data, window);
+        return true;
+      });
+    },
+    [mergeEvents],
+  );
+
   /** The range the user is looking at right now — what a focus refetch reloads. */
   const visible = useRef<{ start: Date; end: Date } | null>(null);
 
@@ -656,47 +691,55 @@ export function CalendarClient({
       // un-widened window would queue a fetch per arrow press.
       loaded.current = { start: nextStart, end: nextEnd };
 
-      void listEventsAction(nextStart.toISOString(), nextEnd.toISOString())
-        .then((result) => {
-          if (result.ok) {
-            mergeEvents(result.data, { start: nextStart, end: nextEnd });
-            return;
+      void fetchAndMerge({ start: nextStart, end: nextEnd })
+        .then((ok) => {
+          if (!ok) {
+            loaded.current = have; // let the next navigation retry
+            toastManager.add({ title: "Couldn't load events" });
           }
-          loaded.current = have; // let the next navigation retry
-          toastManager.add({
-            title: "Couldn't load events",
-            description: result.error.message,
-          });
         })
         .catch(() => {
           loaded.current = have;
         });
     },
-    [mergeEvents],
+    [fetchAndMerge],
   );
 
-  /* Coming back to the tab revalidates what's on screen, so deletes and
-     edits made elsewhere (another tab, an inbound sync) reconcile without
-     waiting for a navigation. */
+  /* Freshness loop: nudge the server-side sync (drain + inbound, debounced
+     per connection), then revalidate what's on screen shortly after so the
+     synced rows appear. Runs on focus and on a slow interval while visible —
+     this is what makes Google → kloq flow in without webhooks or a manual
+     "Sync now", locally and in production alike. */
   useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+
     const revalidate = () => {
-      if (document.visibilityState !== "visible") return;
       const range = visible.current;
-      if (!range) return;
-      void listEventsAction(
-        range.start.toISOString(),
-        range.end.toISOString(),
-      ).then((result) => {
-        if (result.ok) mergeEvents(result.data, range);
-      });
+      if (range) void fetchAndMerge(range);
     };
-    window.addEventListener("focus", revalidate);
-    document.addEventListener("visibilitychange", revalidate);
+
+    const freshen = () => {
+      if (document.visibilityState !== "visible") return;
+      void requestSyncAction()
+        .then(() => {
+          // the sync is async server-side; give it a beat before re-reading
+          timer = setTimeout(revalidate, 4_000);
+        })
+        .catch(() => {});
+      revalidate();
+    };
+
+    freshen();
+    const interval = setInterval(freshen, 60_000);
+    window.addEventListener("focus", freshen);
+    document.addEventListener("visibilitychange", freshen);
     return () => {
-      window.removeEventListener("focus", revalidate);
-      document.removeEventListener("visibilitychange", revalidate);
+      clearInterval(interval);
+      if (timer) clearTimeout(timer);
+      window.removeEventListener("focus", freshen);
+      document.removeEventListener("visibilitychange", freshen);
     };
-  }, [mergeEvents]);
+  }, [fetchAndMerge]);
 
   /* ── chrome ──────────────────────────────────────────────────────── */
 

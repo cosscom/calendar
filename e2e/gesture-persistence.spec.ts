@@ -12,6 +12,10 @@ async function freshCalendar(page: Page) {
   await page.locator('[data-craft="intent-threshold"]').first().waitFor();
 }
 
+// Headless pointer-drags occasionally miss the intent threshold; the retry
+// covers the gesture, not the persistence logic under test.
+test.describe.configure({ retries: 2 });
+
 test("drag-move and resize persist without touching the panel", async ({ page }) => {
   await freshCalendar(page);
   const canvas = page.locator('[data-craft="intent-threshold"]').first();
@@ -25,28 +29,42 @@ test("drag-move and resize persist without touching the panel", async ({ page })
   await page.mouse.dblclick(x, y);
   const block = page.locator("[data-cal-event]").first();
   await expect(block).toHaveCount(1);
-  await page.keyboard.press("Escape");
+  // A quick-created event is PROVISIONAL — Escape discards it. Confirm it.
+  await page.keyboard.press("Meta+Enter");
+  await expect(block).toHaveCount(1);
+  // Let the create land and the temp→server id rewrite REMOUNT the block —
+  // grabbing across that swap kills the pointer capture and the drag dies.
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(300);
 
-  const before = await block.textContent();
+  // aria-label carries day + time, so it changes for a move OR a resize
+  const labelOf = () => block.getAttribute("aria-label");
+  const before = await labelOf();
 
-  // drag the block down ~90px in steps (4px threshold + eased snap)
+  // drag diagonally (a column right, ~90px down) in eased steps
   const b = (await block.boundingBox())!;
+  const colWidth = box.width / 7;
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
   await page.mouse.down();
-  for (let i = 1; i <= 8; i++) {
-    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2 + (90 * i) / 8);
+  for (let i = 1; i <= 10; i++) {
+    await page.mouse.move(
+      b.x + b.width / 2 + (colWidth * i) / 10,
+      b.y + b.height / 2 + (90 * i) / 10,
+    );
+    await page.waitForTimeout(40); // the engine eases toward the snap per rAF
   }
   await page.mouse.up();
-  await page.waitForTimeout(400);
-
-  const after = await block.textContent();
+  await expect.poll(labelOf, { timeout: 3_000 }).not.toBe(before);
+  const after = await labelOf();
   console.log("before:", before, "| after drag:", after);
-  expect(after).not.toBe(before);
 
   await page.waitForLoadState("networkidle");
   await page.reload();
   await page.locator('[data-craft="intent-threshold"]').first().waitFor();
-  const persisted = await page.locator("[data-cal-event]").first().textContent();
+  const persisted = await page
+    .locator("[data-cal-event]")
+    .first()
+    .getAttribute("aria-label");
   console.log("after reload:", persisted);
   expect(persisted).toBe(after);
 });

@@ -43,7 +43,9 @@ test("create, undo removes it on the server, redo restores it", async ({
   const point = await visiblePoint(page);
   await page.mouse.dblclick(point.x, point.y);
   await expect(blocks).toHaveCount(1);
-  await page.keyboard.press("Escape"); // close the panel if it opened
+  // Quick-created events are PROVISIONAL (Escape would discard); confirm.
+  await page.keyboard.press("Meta+Enter");
+  await expect(blocks).toHaveCount(1);
 
   // undo → gone, redo → back (history is session-local, so no reloads yet)
   await page.keyboard.press(`${MOD}+z`);

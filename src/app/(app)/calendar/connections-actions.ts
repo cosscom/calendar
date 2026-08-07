@@ -181,6 +181,17 @@ export async function disconnectConnectionAction(
   return result.ok ? { ok: true, data: null } : failure(result.error);
 }
 
+/**
+ * Ask Inngest to sync all of the caller's connections (debounced
+ * per-connection server-side). The client's freshness loop calls this on
+ * focus and on an interval; with no connections it is a no-op.
+ */
+export async function requestSyncAction(): Promise<void> {
+  const caller = await callerId();
+  if (!caller) return;
+  await sync.requestSync(caller);
+}
+
 export async function syncNowAction(
   connectionId: string,
 ): Promise<ActionResult<null>> {

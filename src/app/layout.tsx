@@ -19,6 +19,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://kloq.dev"),
   title: "kloq — a calendar obsessed with micro-perfection",
   description:
     "Hand-tuned drag physics, optimistic sync that reverts honestly, and a command palette that reaches everything.",
