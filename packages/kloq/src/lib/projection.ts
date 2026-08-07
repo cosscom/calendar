@@ -42,6 +42,8 @@
  */
 
 import {
+  displayDate,
+  isDateOnly,
   DAY_END_HOUR,
   daysBetween,
   minutesOfDate,
@@ -111,6 +113,12 @@ export interface DayBounds {
    * PRE-EXPANDED instances wants.
    */
   expand?: ExpandRecurrenceFn | false;
+  /**
+   * The zone the columns are drawn in. Omit for the browser's own — which is
+   * the only case where a `Date`'s local getters already read the right
+   * clock, and why the default path constructs no proxy at all.
+   */
+  timeZone?: string;
 }
 
 /** One day of slack each side, so a span that starts off-screen still shows. */
@@ -133,6 +141,7 @@ export function projectEvents(
   const columnOf = (d: Date) => daysBetween(first, d);
 
   const expand = bounds.expand ?? getRecurrenceEngine();
+  const tz = bounds.timeZone;
   /* The window the expansion is asked about, one day wider than the view at
      both ends. The placement math below still decides what is actually drawn,
      so the slack only ever ADDS candidates it then drops — but without it a
@@ -160,7 +169,12 @@ export function projectEvents(
     const startMs = parseInstant(start);
     const endMs = parseInstant(end);
     if (Number.isNaN(startMs) || Number.isNaN(endMs)) return;
-    const startDate = new Date(startMs);
+    // A date-only instant IS a calendar day: it has no clock reading to
+    // re-express, so a display zone must not shift it. Only timed events are
+    // projected through the zone.
+    const startDate = isDateOnly(start)
+      ? new Date(startMs)
+      : displayDate(startMs, tz);
     // An instance's identity is its own — see the header. A rule-free event
     // keeps its bare id, so nothing about today's calendar changes.
     const id = occurrence ? occurrenceKey(e.id, occurrence.start) : e.id;
@@ -194,7 +208,10 @@ export function projectEvents(
       const col = columnOf(startDate);
       if (col < 0 || col >= view.dayCount) return;
       const rawStart = minutesOfDate(startDate);
-      const rawEnd = Math.max(rawStart, rawStart + wallMinutesBetween(start, end));
+      const rawEnd = Math.max(
+        rawStart,
+        rawStart + wallMinutesBetween(start, end, tz),
+      );
       // A CLIPPED day range (7am–8pm) drops what it can't draw rather than
       // placing it off-canvas: an event wholly before or after the window
       // isn't in this view at all. A zero-length event exactly at the top

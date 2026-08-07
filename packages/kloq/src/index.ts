@@ -435,3 +435,73 @@ export {
   type ICSImportResult,
   type ICSSkip,
 } from "./lib/ics-import";
+
+/* recurrence — expansion is a SEAM. `registerRecurrenceEngine` swaps in
+   `rrule` or a backend; the built-in covers what the builder emits. */
+export {
+  expandRecurrence,
+  registerRecurrenceEngine,
+  getRecurrenceEngine,
+  canExpand,
+  occurrenceKey,
+  masterIdOf,
+  occurrenceStartOf,
+  isOccurrenceKey,
+  nodesFor,
+  nodeFor,
+  exdatesOf,
+  recurrenceIdOf,
+  nextOccurrence,
+  previousOccurrence,
+  occurrenceAt,
+  deleteOccurrence,
+  editOccurrence,
+  applyPlan,
+  type Occurrence,
+  type ExpandRecurrenceFn,
+  type RecurrencePlan,
+  type RecurrenceScope,
+} from "./lib/recurrence";
+export {
+  RecurrenceScopeDialog,
+  type RecurrenceScopeDialogProps,
+} from "./calendar/recurrence-scope-dialog";
+export type { PlacedOccurrence } from "./lib/projection";
+
+/* selection & clipboard */
+export {
+  selectionFrom,
+  selectOnly,
+  replaceSelection,
+  clearSelection,
+  addToSelection,
+  removeFromSelection,
+  toggleSelection,
+  extendSelection,
+  applySelectionClick,
+  selectAll,
+  retainSelection,
+  isSelected,
+  selectionSize,
+  selectionIndex,
+  isMultiSelection,
+  selectionOrder,
+  eventsInMarquee,
+  type SelectionState,
+} from "./lib/selection";
+export {
+  eventsToICS,
+  eventsToText,
+  looksLikeICS,
+  parseClipboardEvents,
+  rebaseEvents,
+  buildClipboardPayload,
+  writeEventsToClipboard,
+  readEventsFromClipboard,
+} from "./lib/clipboard";
+export type { KloqBatchOp } from "./lib/calendar-store";
+
+
+
+/* move-to — relocate the selected event in plain language */
+export { parseMoveTarget, describeMove, type MoveTarget, type MoveToOptions } from "./lib/move-to";

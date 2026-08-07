@@ -13,6 +13,7 @@
  * engine uses.
  */
 
+import { nodeFor } from "../lib/recurrence";
 import { useCallback, useEffect, useRef } from "react";
 import { flushSync } from "react-dom";
 import {
@@ -80,14 +81,14 @@ export function useHistory(
       const beforeRects = new Map<string, DOMRect>();
       if (!reduced)
         for (const id of entry.ids) {
-          const node = registry.get(id);
+          const node = nodeFor(registry, id);
           if (node) beforeRects.set(id, node.getBoundingClientRect());
         }
       flushSync(() => store.replaceAll(events));
       if (reduced) return;
       // …and spring them from there to where the snapshot put them
       for (const id of entry.ids) {
-        const node = registry.get(id);
+        const node = nodeFor(registry, id);
         if (!node) continue;
         const old = beforeRects.get(id);
         const now = node.getBoundingClientRect();

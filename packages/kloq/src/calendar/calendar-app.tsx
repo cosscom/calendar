@@ -57,6 +57,8 @@ import {
   type StepDirection,
 } from "../lib/navigation";
 import { projectEvents, type Projection } from "../lib/projection";
+import { masterIdOf, nodeFor } from "../lib/recurrence";
+import { SelectionProvider, useSelectionController } from "./use-selection";
 import {
   defaultCalendarId,
   filterVisibleEvents,
@@ -441,7 +443,7 @@ function CalendarAppInner({
     ? controlledStore(eventsProp, onEventsChange ?? (() => {}), seam)
     : internalRef.current!;
   const events = useStoreEvents(calendarStore);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  /* selection lives in the controller — see `selection` below */
   /** id of the event created by the most recent drag-create — the panel
       autofocuses its title only for this one */
   const [newId, setNewId] = useState<string | null>(null);
@@ -577,22 +579,15 @@ function CalendarAppInner({
         ? // the clipped day range is a PROJECTION concern: an event outside
           // 7am–8pm isn't placed at all, rather than drawn off-canvas
           //
-          // DISPLAY ZONE — NOT WIRED HERE YET. `projectEvents` reads each
-          // instant on the BROWSER's clock (`new Date(startMs)` +
-          // `minutesOfDate`), so with `displayTimeZone` set the axis, the
-          // headers and the now-line move but the blocks do not. Closing that
-          // needs one option on the projection:
-          //   projectEvents(coloured, view, { …, timeZone: g.displayZone })
-          // with `new Date(startMs)` → `displayDate(startMs, timeZone)` for
-          // TIMED events only (a date-only instant is already a calendar day)
-          // and `wallMinutesBetween(e.start, e.end, timeZone)`. `lib/projection`
-          // is owned elsewhere; see the timezone report.
           projectEvents(coloured, view, {
             dayStartMin: g.dayStartMin,
             dayEndMin: g.dayEndMin,
+            // undefined when the display zone IS the browser's, which is the
+            // path that constructs no proxy Date at all
+            timeZone: g.displayZone,
           })
         : EMPTY_PROJECTION,
-    [coloured, view, isClient, g.dayStartMin, g.dayEndMin],
+    [coloured, view, isClient, g.dayStartMin, g.dayEndMin, g.displayZone],
   );
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -604,6 +599,16 @@ function CalendarAppInner({
   const laneRef = useRef<HTMLDivElement>(null);
   const laneDraftRef = useRef<HTMLDivElement>(null);
   const registry = useRef(new Map<string, HTMLElement>()).current;
+
+  /* Multi-selection. `lead` is the panel target — the old `selectedId` — so
+     every existing single-selection call site keeps working unchanged. */
+  const selection = useSelectionController({
+    store: calendarStore,
+    view,
+    projected: projected.all,
+    registry,
+  });
+  const selectedId = selection.lead;
   const pendingMorph = useRef<Snapshot | null>(null);
 
   // optimistic revert: called pre-revert, so we can FLIP — the block
@@ -613,14 +618,14 @@ function CalendarAppInner({
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const pre = new Map<string, DOMRect>();
     for (const id of ids) {
-      const node = registry.get(id);
+      const node = nodeFor(registry, id);
       if (node) pre.set(id, node.getBoundingClientRect());
     }
     // double rAF: the revert has re-rendered by the second frame
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
         for (const id of ids) {
-          const node = registry.get(id);
+          const node = nodeFor(registry, id);
           const old = pre.get(id);
           if (!node) continue;
           const shake = () =>
@@ -666,7 +671,7 @@ function CalendarAppInner({
     (next: KloqView) => {
       if (next === viewSetting) return;
       pendingMorph.current = captureSnapshot(rootRef.current);
-      setSelectedId(null);
+      selection.clear();
       setNewId(null);
       applyView(next);
     },
@@ -677,7 +682,7 @@ function CalendarAppInner({
   const jumpToDay = useCallback(
     (d: Date) => {
       pendingMorph.current = captureSnapshot(rootRef.current);
-      setSelectedId(null);
+      selection.clear();
       setNewId(null);
       applyDate(d);
       applyView("day");
@@ -700,7 +705,7 @@ function CalendarAppInner({
     (dir: StepDirection) => {
       setLastStep(dir);
       pendingSlide.current = dir;
-      setSelectedId(null);
+      selection.clear();
       setNewId(null);
       applyDate(stepAnchor(viewSetting, anchorDate, dir));
     },
@@ -771,11 +776,11 @@ function CalendarAppInner({
       openEditor: (id) => {
         // selecting a different event ends the "just created" affordance
         setNewId((cur) => (cur === id ? cur : null));
-        setSelectedId(id);
+        selection.setLead(id);
       },
       onCanvasClick: () => {
         setNewId(null);
-        setSelectedId(null);
+        selection.clear();
       },
       commitCreate: (draft) => {
         const id = newEventId();
@@ -803,7 +808,7 @@ function CalendarAppInner({
         return id;
       },
       commitMove: (id, patch) => {
-        const ev = calendarStore.get(id);
+        const ev = calendarStore.get(masterIdOf(id));
         if (!ev || ev.allDay) return;
         // Duration in WALL-CLOCK minutes off the store copy, re-materialised
         // at the target — never `end - start` in ms. A 1h meeting dragged
@@ -813,7 +818,7 @@ function CalendarAppInner({
         // cross-midnight event keeps its real length.
         const duration = wallMinutesBetween(ev.start, ev.end, g.displayZone);
         const start = instantAt(view, patch.dayIndex, patch.startMin, g.displayZone);
-        calendarStore.update(id, {
+        calendarStore.update(masterIdOf(id), {
           start,
           end: instantPlus(start, duration, g.displayZone),
         });
@@ -822,19 +827,19 @@ function CalendarAppInner({
         // resize never changes the day: reuse the placement's column
         const placed = projectedRef.current.timed.find((e) => e.id === id);
         if (!placed) return;
-        calendarStore.update(id, {
+        calendarStore.update(masterIdOf(id), {
           start: instantAt(view, placed.dayIndex, patch.startMin, g.displayZone),
           end: instantAt(view, placed.dayIndex, patch.endMin, g.displayZone),
         });
       },
       commitSpan: (id, patch) => {
-        calendarStore.update(id, {
+        calendarStore.update(masterIdOf(id), {
           start: dateOnlyAt(view, patch.dayIndex),
           end: dateOnlyAfter(view, patch.endDayIndex),
         });
       },
       commitDuplicate: (sourceId, patch) => {
-        const src = calendarStore.get(sourceId);
+        const src = calendarStore.get(masterIdOf(sourceId));
         const id = newEventId();
         // ⌥-duplicate only fires on a grid block; an all-day chip has no
         // move-drag path into here
@@ -892,10 +897,10 @@ function CalendarAppInner({
         end: instantAt(view, day, start + DEFAULT_QUICK_ADD_MIN, g.displayZone),
       });
       setNewId(id);
-      setSelectedId(id);
+      selection.setLead(id);
       requestAnimationFrame(() =>
         requestAnimationFrame(() => {
-          const node = registry.get(id);
+          const node = nodeFor(registry, id);
           if (!node) return;
           node.scrollIntoView({ block: "center", behavior: "smooth" });
           if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
@@ -947,7 +952,7 @@ function CalendarAppInner({
     registry,
     select: (id) => {
       setNewId(null);
-      setSelectedId(id);
+      selection.setLead(id);
     },
     updateEvent: (id, patch) => {
       // The keyboard patch is PARTIAL column space — `{ endMin }` alone has
@@ -974,7 +979,9 @@ function CalendarAppInner({
           next.end = instantAt(view, col, patch.endMin ?? placed.endMin, g.displayZone);
         }
       }
-      calendarStore.update(id, next);
+      // `id` is a PLACEMENT — for a recurring instance that's
+      // `master#occurrenceStart`, which the store knows nothing about.
+      calendarStore.update(placed.source.id, next);
     },
     quickCreate: () => quickCreate(),
     undo,
@@ -984,6 +991,7 @@ function CalendarAppInner({
     stepRange: step,
     goToday,
     switchView,
+    selection,
   });
 
   // "Match system appearance" is only honoured while the OS is being watched.
@@ -1045,7 +1053,7 @@ function CalendarAppInner({
 
   const select = (id: string | null, opts?: { isNew?: boolean }) => {
     setNewId(opts?.isNew ? id : null);
-    setSelectedId(id);
+    selection.setLead(id);
   };
 
   /* What the chrome parts (and a host's `useKloq()`) see. Rebuilt whenever
@@ -1063,7 +1071,7 @@ function CalendarAppInner({
     jumpToDay,
     goToDate: applyDate,
     reset: () => {
-      setSelectedId(null);
+      selection.clear();
       calendarStore.reset();
     },
     openCommand: () => setCommandOpen((v) => !v),
@@ -1073,6 +1081,7 @@ function CalendarAppInner({
   return (
     <DesignModeProvider scopeRef={rootRef} globalToggle={globalShortcuts}>
     <StoreProvider value={calendarStore}>
+    <SelectionProvider value={selection}>
     <ChromeProvider value={chrome}>
       {/* `h-full`, never `h-dvh`: the component fills whatever box the host
           gives it. The hour-line period rides along as a custom property so
@@ -1157,6 +1166,7 @@ function CalendarAppInner({
                     dayNamesShort={view.namesShort}
                     todayIndex={view.todayIndex}
                     canvasRef={canvasRef}
+                    scrollRef={scrollRef}
                     draftRef={draftRef}
                     registerNode={registerNode}
                     onCanvasPointerDown={onCanvasPointerDown}
@@ -1183,10 +1193,10 @@ function CalendarAppInner({
             dayNamesLong={view.namesLong}
             dayNamesShort={view.namesShort}
             isNew={selectedEvent.id === newId}
-            getAnchor={(id) => registry.get(id) ?? null}
+            getAnchor={(id) => nodeFor(registry, id) ?? null}
             onClose={() => {
               setNewId(null);
-              setSelectedId(null);
+              selection.clear();
             }}
             onCancel={() => {
               // Escape on a just-created event throws the draft away; on an
@@ -1195,7 +1205,7 @@ function CalendarAppInner({
               // other change.
               if (selectedEvent.id === newId) calendarStore.remove(newId);
               setNewId(null);
-              setSelectedId(null);
+              selection.clear();
             }}
           />
         ) : null}
@@ -1211,7 +1221,7 @@ function CalendarAppInner({
           onToday={goToday}
           onQuickCreate={() => quickCreate()}
           onReset={() => {
-            setSelectedId(null);
+            selection.clear();
             calendarStore.reset();
           }}
           onShortcuts={() => setShortcutsOpen(true)}
@@ -1225,7 +1235,7 @@ function CalendarAppInner({
             setNewId(null);
             // move the anchor to the result's day, keeping the current view
             applyDate(new Date(parseInstant(e.start)));
-            setSelectedId(e.id);
+            selection.setLead(e.id);
             requestAnimationFrame(() =>
               requestAnimationFrame(() =>
                 registry
@@ -1241,6 +1251,7 @@ function CalendarAppInner({
         {dmHint ? <DesignModeHint /> : null}
       </div>
     </ChromeProvider>
+    </SelectionProvider>
     </StoreProvider>
     </DesignModeProvider>
   );

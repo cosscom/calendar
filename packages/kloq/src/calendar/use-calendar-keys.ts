@@ -30,6 +30,7 @@ import { flushSync } from "react-dom";
 import type { CalEvent, KloqView, PlacedEvent } from "../lib/calendar-types";
 import { isTypingEvent, watchKeyboardScope } from "../lib/keyboard-scope";
 import { useKloqSettings } from "./settings-context";
+import { nodeFor } from "../lib/recurrence";
 import type { ViewDescriptor } from "../lib/calendar-types";
 import { EVENT_COLORS } from "./event-block";
 import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS } from "./use-drag-engine";
@@ -132,10 +133,10 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
     /** FLIP a store update on the keyboard spring — never teleport. */
     const applyAnimated = (id: string, patch: PlacedEventPatch) => {
       const { registry, updateEvent } = o.current;
-      const node = registry.get(id);
+      const node = nodeFor(registry, id);
       const old = node?.getBoundingClientRect();
       flushSync(() => updateEvent(id, patch));
-      const after = registry.get(id);
+      const after = nodeFor(registry, id);
       if (
         !old ||
         !after ||

@@ -757,8 +757,11 @@ describe("wallMinutesBetween", () => {
       expect(wallMinutesBetween(start, end)).toBe(1440);
       // …and this is the number a naive `end - start` would have produced
       const elapsed = (parseInstant(end) - parseInstant(start)) / 60_000;
+      // sanity: a real transition. Almost every zone shifts a full hour, but
+      // Lord Howe Island shifts THIRTY minutes — the only such zone on earth,
+      // and the reason this list can't just be [1380, 1500].
       if (elapsed !== 1440)
-        expect([1380, 1500]).toContain(elapsed); // sanity: a real transition
+        expect([1380, 1410, 1470, 1500]).toContain(elapsed);
     }
   });
 
@@ -787,8 +790,9 @@ describe("wallMinutesBetween", () => {
         instantAt(v, 0, 120),
       );
       // 60 with no transition here; 120 where 02:00 is skipped; 0 where
-      // 01:00 is (Europe/London springs forward at 01:00, so both land 02:00)
-      expect([0, 60, 120]).toContain(measured);
+      // 01:00 is (Europe/London springs forward at 01:00, so both land 02:00).
+      // 90 is Lord Howe's 30-minute spring-forward.
+      expect([0, 60, 90, 120]).toContain(measured);
     }
   });
 });

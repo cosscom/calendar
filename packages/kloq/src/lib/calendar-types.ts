@@ -128,13 +128,26 @@ interface CalEventCore {
    * `"FREQ=WEEKLY;BYDAY=MO,WE"`. Authored by the recurrence builder
    * (`calendar/rrule-builder.tsx`) and parsed by `lib/rrule.ts`.
    *
-   * The rule *field* only: nothing expands it yet, so a recurring event still
-   * renders exactly once, on its own start day. Expansion is PLAN.md item 11b
-   * and lands as a seam (`expandRecurrence`), not as behaviour hidden here.
-   * A rule the builder can't express round-trips untouched and shows as a
-   * read-only chip.
+   * Expansion happens through the `expandRecurrence` seam, so a host can
+   * substitute its own engine or hand us pre-expanded instances. A rule the
+   * builder can't express round-trips untouched and shows as a read-only chip.
    */
   rrule?: string;
+  /**
+   * Occurrences excluded from {@link rrule} — RFC 5545 `EXDATE`.
+   *
+   * This is how "delete just this one" works without detaching the series:
+   * the master keeps its rule and simply skips that start.
+   */
+  exdates?: Instant[];
+  /**
+   * For a **detached** occurrence: the start of the instance in the original
+   * series that this event replaces (RFC 5545 `RECURRENCE-ID`).
+   *
+   * Written by "edit this event only", which adds an `exdates` entry to the
+   * master and creates a standalone event carrying this back-reference.
+   */
+  recurrenceId?: Instant;
   /**
    * The IANA zone this event's wall-clock time was **authored** in —
    * `"Europe/London"` for a meeting someone in London put at 9am.
