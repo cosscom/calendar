@@ -41,8 +41,10 @@ export const accessTokenPort: AccessTokenPort = {
         },
       });
       return accessToken ?? null;
-    } catch {
-      // Refresh failed or the grant is gone — either way, reconnect territory.
+    } catch (error) {
+      // Refresh failed or the grant is gone — either way, reconnect
+      // territory. Logged because "null" also swallows config mistakes.
+      console.error("[identity] getAccessToken failed:", error);
       return null;
     }
   },

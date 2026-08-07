@@ -26,6 +26,7 @@ import {
   withSyncToken,
 } from "../domain";
 import { type SyncPage, type SyncPorts } from "./ports";
+import { drainOutbox } from "./push";
 
 export interface AppliedCounts {
   upserted: number;
@@ -34,6 +35,7 @@ export interface AppliedCounts {
 }
 
 export async function applyExternalChanges(
+  sync: SyncPorts,
   scheduling: SchedulingPorts,
   target: {
     readonly ownerId: UserId;
@@ -46,6 +48,14 @@ export async function applyExternalChanges(
 
   for (const change of changes) {
     if (change.kind === "delete") {
+      // Provider delete vs pending local edit: the provider wins (LWW,
+      // provider wins ties) — cancel the push so it can't resurrect.
+      const existing = await scheduling.events.findByOrigin(
+        target.provider,
+        change.externalId,
+      );
+      if (existing) await sync.outbox.deleteByEventId(existing.id);
+
       const result = await applyExternalDelete(
         scheduling,
         target.provider,
@@ -57,6 +67,27 @@ export async function applyExternalChanges(
       continue;
     }
 
+    // LWW against a pending local edit: whoever wrote LAST wins, provider
+    // winning ties. A provider win cancels the pending push.
+    const existing = await scheduling.events.findByOrigin(
+      target.provider,
+      change.event.externalId,
+    );
+    if (existing && (await sync.outbox.hasEvent(existing.id))) {
+      const localStamp = await scheduling.events.getUpdatedAt(existing.id);
+      const remoteStamp = change.event.updatedAt
+        ? new Date(change.event.updatedAt)
+        : null;
+      const providerWins =
+        remoteStamp !== null &&
+        (localStamp === null || remoteStamp.getTime() >= localStamp.getTime());
+      if (!providerWins) {
+        counts.skipped++;
+        continue;
+      }
+      await sync.outbox.deleteByEventId(existing.id);
+    }
+
     const result = await applyExternalUpsert(scheduling, {
       ownerId: target.ownerId,
       calendarId: target.calendarId,
@@ -65,6 +96,7 @@ export async function applyExternalChanges(
       etag: change.event.etag,
       title: change.event.title,
       description: change.event.description,
+      location: change.event.location,
       when: change.event.when,
     });
     if (result.ok) counts.upserted++;
@@ -81,9 +113,9 @@ export interface ConnectionSyncReport {
 }
 
 /**
- * Sync every mirrored calendar of one connection. The single entry point for
- * the Inngest functions, the webhook path, and the "Sync now" action — all
- * three are thin wrappers over this.
+ * Sync every mirrored calendar of one connection: outbound drain first, then
+ * inbound delta. The single entry point for the Inngest functions, the
+ * webhook path, and the "Sync now" action — all three are thin wrappers.
  */
 export async function runConnectionSync(
   sync: SyncPorts,
@@ -95,6 +127,11 @@ export async function runConnectionSync(
   if (!isSyncable(connection)) {
     return ok({ connectionId, status: connection.status, calendars: [] });
   }
+
+  // Push before pull: our edits reach the provider first, and the delta that
+  // follows sees the fresh etags (echo suppression) rather than a conflict.
+  const drained = await drainOutbox(sync, scheduling, connectionId);
+  if (!drained.ok) return drained;
 
   const accessToken = await sync.accessTokens.getAccessToken({
     provider: connection.provider,
@@ -123,6 +160,7 @@ export async function runConnectionSync(
     }
 
     const counts = await applyExternalChanges(
+      sync,
       scheduling,
       {
         ownerId: connection.userId,

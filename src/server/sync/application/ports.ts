@@ -5,6 +5,7 @@ import type {
   ConnectionCalendar,
   ExternalCalendar,
   ExternalChange,
+  PushPayload,
   SyncError,
   WatchChannel,
 } from "../domain";
@@ -43,6 +44,42 @@ export interface CalendarProviderPort {
     channelId: string,
     resourceId: string,
   ): Promise<Result<null, SyncError>>;
+
+  /* outbound */
+  createEvent(
+    accessToken: string,
+    externalCalendarId: string,
+    payload: PushPayload,
+  ): Promise<Result<{ externalId: string; etag: string | null }, SyncError>>;
+  patchEvent(
+    accessToken: string,
+    externalCalendarId: string,
+    externalId: string,
+    payload: PushPayload,
+  ): Promise<Result<{ etag: string | null }, SyncError>>;
+  /** Already-gone (404/410) counts as success — the goal state holds. */
+  deleteEvent(
+    accessToken: string,
+    externalCalendarId: string,
+    externalId: string,
+  ): Promise<Result<null, SyncError>>;
+}
+
+export interface OutboxEntry {
+  readonly id: string;
+  readonly eventId: string;
+  readonly attempts: number;
+  readonly lastError: string | null;
+}
+
+export interface OutboxRepository {
+  /** Oldest first — pushes happen in the order the edits were made. */
+  listAll(): Promise<OutboxEntry[]>;
+  hasEvent(eventId: string): Promise<boolean>;
+  delete(id: string): Promise<void>;
+  /** LWW cancel: the provider won, the pending push must not fire. */
+  deleteByEventId(eventId: string): Promise<void>;
+  recordFailure(id: string, error: string): Promise<void>;
 }
 
 export interface ConnectionRepository {
@@ -57,6 +94,8 @@ export interface ConnectionRepository {
   findCalendarByWatchChannel(
     channelId: string,
   ): Promise<ConnectionCalendar | null>;
+  /** The mirror relationship for a Scheduling calendar, if it has one. */
+  findCalendarByCalendarId(calendarId: string): Promise<ConnectionCalendar | null>;
   saveCalendar(calendar: ConnectionCalendar): Promise<void>;
   deleteCalendar(id: string): Promise<void>;
 }
@@ -71,6 +110,7 @@ export interface AccessTokenPort {
 
 export interface SyncPorts {
   readonly connections: ConnectionRepository;
+  readonly outbox: OutboxRepository;
   readonly provider: CalendarProviderPort;
   readonly accessTokens: AccessTokenPort;
   readonly newId: () => string;

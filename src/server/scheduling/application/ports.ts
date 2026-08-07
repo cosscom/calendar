@@ -61,6 +61,8 @@ export interface ListEventsOptions {
 
 export interface EventRepository {
   findById(id: EventId): Promise<Event | null>;
+  /** Like `findById` but including tombstoned rows — the drain's read. */
+  findAnyById(id: EventId): Promise<{ event: Event; deleted: boolean } | null>;
   /** Lookup by synced origin — how inbound sync finds the row to upsert. */
   findByOrigin(provider: string, externalId: string): Promise<Event | null>;
   /** Every event in one calendar — inbound sync's full-resync reconcile. */
@@ -81,10 +83,21 @@ export interface EventRepository {
   /** Insert or replace by id. */
   save(event: Event): Promise<void>;
   /**
-   * Hard delete. Milestone 4 replaces this with a tombstone write (the column
-   * already exists) once a delete has to be pushed to a provider first.
+   * Save AND mark the event as needing an outbound push, atomically — the
+   * contract behind PLAN.app.md's "the change and the outbox row in the same
+   * transaction". Enqueueing is idempotent per event (bursts coalesce).
    */
+  saveWithOutbox(event: Event): Promise<void>;
+  /**
+   * Tombstone (set `deletedAt`) and enqueue the push, atomically. The row is
+   * hard-deleted by the drain once the provider acks, so a failed push can't
+   * resurrect the event — reads already exclude tombstones.
+   */
+  tombstoneWithOutbox(id: EventId): Promise<void>;
+  /** Hard delete — local events, and the drain's post-ack cleanup. */
   delete(id: EventId): Promise<void>;
+  /** Row `updated_at` — the local half of the LWW conflict comparison. */
+  getUpdatedAt(id: EventId): Promise<Date | null>;
 }
 
 export interface PreferencesRepository {

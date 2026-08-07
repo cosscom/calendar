@@ -22,6 +22,17 @@ export interface ExternalEvent {
   readonly etag: string | null;
   readonly title: string;
   readonly description: string | null;
+  readonly location?: string | null;
+  readonly when: ExternalWhen;
+  /** Provider modification stamp (ISO) — the remote half of LWW conflicts. */
+  readonly updatedAt: string | null;
+}
+
+/** What an outbound push sends — the fields kloq owns upstream. */
+export interface PushPayload {
+  readonly title: string;
+  readonly description: string | null;
+  readonly location?: string | null;
   readonly when: ExternalWhen;
 }
 

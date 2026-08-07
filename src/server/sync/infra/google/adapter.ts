@@ -21,11 +21,13 @@ import {
   syncTokenInvalid,
 } from "../../domain";
 import type { CalendarProviderPort, SyncPage } from "../../application";
+import type { PushPayload } from "../../domain";
 import {
   type GoogleCalendarListEntry,
   type GoogleEvent,
   toExternalCalendar,
   toExternalChange,
+  toGoogleEventBody,
 } from "./mapping";
 
 const API = "https://www.googleapis.com/calendar/v3";
@@ -135,6 +137,52 @@ export class GoogleCalendarAdapter implements CalendarProviderPort {
     return ok(null);
   }
 
+  async createEvent(
+    accessToken: string,
+    externalCalendarId: string,
+    payload: PushPayload,
+  ): Promise<Result<{ externalId: string; etag: string | null }, SyncError>> {
+    const result = await this.post<GoogleEvent>(
+      accessToken,
+      `/calendars/${encodeURIComponent(externalCalendarId)}/events`,
+      toGoogleEventBody(payload),
+    );
+    if (!result.ok) return result;
+    return ok({ externalId: result.value.id, etag: result.value.etag ?? null });
+  }
+
+  async patchEvent(
+    accessToken: string,
+    externalCalendarId: string,
+    externalId: string,
+    payload: PushPayload,
+  ): Promise<Result<{ etag: string | null }, SyncError>> {
+    const result = await this.request<GoogleEvent>(
+      accessToken,
+      `${API}/calendars/${encodeURIComponent(externalCalendarId)}/events/${encodeURIComponent(externalId)}`,
+      { method: "PATCH", body: toGoogleEventBody(payload) },
+    );
+    if (!result.ok) return result;
+    return ok({ etag: result.value.etag ?? null });
+  }
+
+  async deleteEvent(
+    accessToken: string,
+    externalCalendarId: string,
+    externalId: string,
+  ): Promise<Result<null, SyncError>> {
+    const result = await this.request<null>(
+      accessToken,
+      `${API}/calendars/${encodeURIComponent(externalCalendarId)}/events/${encodeURIComponent(externalId)}`,
+      { method: "DELETE" },
+    );
+    if (result.ok) return ok(null);
+    // Already gone — 404, or 410 for previously-deleted — is the goal state.
+    if (/^(404|410)\b/.test(errorStatusOf(result.error))) return ok(null);
+    if (result.error.type === "SyncTokenInvalid") return ok(null);
+    return result;
+  }
+
   private async syncEvents(
     accessToken: string,
     externalCalendarId: string,
@@ -222,11 +270,15 @@ export class GoogleCalendarAdapter implements CalendarProviderPort {
     if (response.status === 410) return err(syncTokenInvalid(this.provider));
     if (response.status === 401) return err(providerUnauthorized(this.provider));
     if (response.status === 403) {
-      // 403 is both "insufficient scopes" (a grant problem) and "rate limited"
-      // (a retry problem) — the reason string is the only way to tell.
-      return /ratelimit|quota/i.test(detail)
-        ? err(providerUnavailable(this.provider, `403: ${truncate(detail)}`))
-        : err(providerUnauthorized(this.provider));
+      // 403 covers grant problems (missing scopes), rate limits, AND project
+      // configuration (Calendar API not enabled). Only the first means
+      // "reconnect" — everything else must surface its real message, or a
+      // disabled API reads as a revoked grant.
+      return /insufficientPermissions|ACCESS_TOKEN_SCOPE_INSUFFICIENT|"forbidden"/i.test(
+        detail,
+      )
+        ? err(providerUnauthorized(this.provider))
+        : err(providerUnavailable(this.provider, `403: ${truncate(detail)}`));
     }
 
     return err(
@@ -237,3 +289,7 @@ export class GoogleCalendarAdapter implements CalendarProviderPort {
 
 const truncate = (s: string, max = 200): string =>
   s.length > max ? `${s.slice(0, max)}…` : s;
+
+/** The `"<status>: …"` detail a failed request carries, or `""`. */
+const errorStatusOf = (e: SyncError): string =>
+  e.type === "ProviderUnavailable" ? e.detail : "";

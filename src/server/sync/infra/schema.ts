@@ -4,7 +4,14 @@
  * channel are scoped to a calendarId, not the account.
  */
 
-import { index, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import {
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+} from "drizzle-orm/pg-core";
 
 // Table-definition imports for foreign keys only — no query joins these.
 import { account, user } from "../../identity/infra/schema";
@@ -75,5 +82,31 @@ export const connectionCalendars = pgTable(
   ],
 );
 
+/**
+ * Outbound push queue. A row means "this event needs pushing"; the drain
+ * derives the operation from the event's current state (tombstoned → delete,
+ * no externalId → create, else patch), so bursts of edits coalesce via the
+ * unique index. Scheduling's repositories write here in the same transaction
+ * as the event row (infra may cross contexts; see the dependency rule).
+ */
+export const outbox = pgTable(
+  "outbox",
+  {
+    id: text("id").primaryKey(),
+    eventId: text("event_id").notNull(),
+    attempts: integer("attempts").notNull().default(0),
+    lastError: text("last_error"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [uniqueIndex("outbox_event_idx").on(table.eventId)],
+);
+
 export type CalendarConnectionRow = typeof calendarConnections.$inferSelect;
 export type ConnectionCalendarRow = typeof connectionCalendars.$inferSelect;
+export type OutboxRow = typeof outbox.$inferSelect;

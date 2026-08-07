@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 
 import { db as defaultDb, type Db } from "@/db/client";
 import {
@@ -9,7 +9,11 @@ import {
   asUserId,
 } from "@/server/shared";
 
-import { type ConnectionRepository } from "../application";
+import {
+  type ConnectionRepository,
+  type OutboxEntry,
+  type OutboxRepository,
+} from "../application";
 import {
   type CalendarConnection,
   type ConnectionCalendar,
@@ -20,6 +24,7 @@ import {
   type ConnectionCalendarRow,
   calendarConnections,
   connectionCalendars,
+  outbox,
 } from "./schema";
 
 function toConnection(row: CalendarConnectionRow): CalendarConnection {
@@ -138,6 +143,17 @@ export class DrizzleConnectionRepository implements ConnectionRepository {
     return row ? toConnectionCalendar(row) : null;
   }
 
+  async findCalendarByCalendarId(
+    calendarId: string,
+  ): Promise<ConnectionCalendar | null> {
+    const [row] = await this.db
+      .select()
+      .from(connectionCalendars)
+      .where(eq(connectionCalendars.calendarId, calendarId))
+      .limit(1);
+    return row ? toConnectionCalendar(row) : null;
+  }
+
   async saveCalendar(calendar: ConnectionCalendar): Promise<void> {
     await this.db
       .insert(connectionCalendars)
@@ -170,5 +186,46 @@ export class DrizzleConnectionRepository implements ConnectionRepository {
     await this.db
       .delete(connectionCalendars)
       .where(eq(connectionCalendars.id, id));
+  }
+}
+
+export class DrizzleOutboxRepository implements OutboxRepository {
+  constructor(private readonly db: Db = defaultDb) {}
+
+  async listAll(): Promise<OutboxEntry[]> {
+    const rows = await this.db
+      .select()
+      .from(outbox)
+      .orderBy(asc(outbox.createdAt), asc(outbox.id));
+    return rows.map((row) => ({
+      id: row.id,
+      eventId: row.eventId,
+      attempts: row.attempts,
+      lastError: row.lastError,
+    }));
+  }
+
+  async hasEvent(eventId: string): Promise<boolean> {
+    const [row] = await this.db
+      .select({ id: outbox.id })
+      .from(outbox)
+      .where(eq(outbox.eventId, eventId))
+      .limit(1);
+    return Boolean(row);
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.db.delete(outbox).where(eq(outbox.id, id));
+  }
+
+  async deleteByEventId(eventId: string): Promise<void> {
+    await this.db.delete(outbox).where(eq(outbox.eventId, eventId));
+  }
+
+  async recordFailure(id: string, error: string): Promise<void> {
+    await this.db
+      .update(outbox)
+      .set({ attempts: sql`${outbox.attempts} + 1`, lastError: error })
+      .where(eq(outbox.id, id));
   }
 }

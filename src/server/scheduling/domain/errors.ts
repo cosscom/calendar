@@ -37,16 +37,11 @@ export interface InvalidTitle {
 }
 
 /**
- * A write was attempted against an event whose origin is a provider.
- *
- * TEMPORARY (milestone 2/3 guard, removed in milestone 4). The design says
- * synced events ARE editable: an edit marks the event dirty and enqueues an
- * outbound push. Until the outbox ships, rejecting the write is the honest
- * behaviour — silently accepting an edit that never reaches Google would be
- * worse. See PLAN.app.md § Sync design → Outbound.
+ * A synced event was asked to change calendars — the one write the outbox
+ * can't propagate yet (a provider-side `move` with its own semantics).
  */
-export interface SyncedEventReadOnly {
-  readonly type: "SyncedEventReadOnly";
+export interface SyncedEventMoveUnsupported {
+  readonly type: "SyncedEventMoveUnsupported";
   readonly eventId: string;
   readonly provider: string;
   readonly message: string;
@@ -91,7 +86,7 @@ export type DomainError =
   | MixedInstantKinds
   | MalformedInstant
   | InvalidTitle
-  | SyncedEventReadOnly
+  | SyncedEventMoveUnsupported
   | CalendarNotOwned
   | CalendarNotFound
   | EventNotFound
@@ -128,14 +123,14 @@ export const invalidTitle = (): InvalidTitle => ({
   message: "An event needs a title.",
 });
 
-export const syncedEventReadOnly = (
+export const syncedEventMoveUnsupported = (
   eventId: string,
   provider: string,
-): SyncedEventReadOnly => ({
-  type: "SyncedEventReadOnly",
+): SyncedEventMoveUnsupported => ({
+  type: "SyncedEventMoveUnsupported",
   eventId,
   provider,
-  message: `Events mirrored from ${provider} are read-only until outbound sync ships.`,
+  message: `Events synced from ${provider} can't move between calendars yet.`,
 });
 
 export const calendarNotOwned = (calendarId: string): CalendarNotOwned => ({

@@ -23,6 +23,7 @@ import {
   eventNotFound,
   makeEvent,
   makeMirroredCalendar,
+  normalizeExtras,
 } from "../domain";
 import { type SchedulingPorts } from "./ports";
 
@@ -61,6 +62,7 @@ export interface ExternalUpsertInput {
   readonly etag: string | null;
   readonly title: string;
   readonly description: string | null;
+  readonly location?: string | null;
   readonly when: EventWhen;
 }
 
@@ -78,12 +80,22 @@ export async function applyExternalUpsert(
     if (existing.origin.etag === input.etag) return ok(existing);
   }
 
+  // Merge, don't replace: locally-authored extras (attendees, reminders…)
+  // survive an inbound refresh that only knows about the provider's fields.
+  const extras = normalizeExtras({
+    ...existing?.extras,
+    ...(input.location !== undefined
+      ? { location: input.location ?? undefined }
+      : {}),
+  });
+
   const event = makeEvent({
     id: existing?.id ?? asEventId(ports.newId()),
     calendarId: input.calendarId,
     ownerId: input.ownerId,
     title: input.title.trim() === "" ? "(No title)" : input.title,
     description: input.description ?? undefined,
+    extras,
     when: input.when,
     origin: {
       type: "synced",
@@ -96,6 +108,26 @@ export async function applyExternalUpsert(
 
   await ports.events.save(event.value);
   return ok(event.value);
+}
+
+/**
+ * A push ack: stamp the provider's identity (or just its fresh etag) onto a
+ * local event. The etag write is what makes the next inbound delta replaying
+ * our own edit a no-op.
+ */
+export async function adoptExternalIdentity(
+  ports: SchedulingPorts,
+  eventId: string,
+  origin: { provider: string; externalId: string; etag: string | null },
+): Promise<Result<null, DomainError>> {
+  const found = await ports.events.findAnyById(asEventId(eventId));
+  if (!found || found.deleted) return err(eventNotFound(eventId));
+
+  await ports.events.save({
+    ...found.event,
+    origin: { type: "synced", ...origin },
+  });
+  return ok(null);
 }
 
 export async function applyExternalDelete(

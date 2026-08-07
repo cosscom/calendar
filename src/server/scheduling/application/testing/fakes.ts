@@ -12,6 +12,7 @@ import {
   type EventId,
   type Interval,
   type UserId,
+  parseInstant,
 } from "@/server/shared";
 
 import {
@@ -75,9 +76,41 @@ export class FakeCalendarRepository implements CalendarRepository {
 
 export class FakeEventRepository implements EventRepository {
   readonly rows = new Map<string, Event>();
+  /** Event ids marked for outbound push — the fake's outbox. */
+  readonly outbox = new Set<string>();
+  readonly tombstoned = new Set<string>();
+  private readonly updatedAt = new Map<string, Date>();
+  private tick = 0;
+
+  private touch(id: string) {
+    this.updatedAt.set(id, new Date(1_700_000_000_000 + ++this.tick * 1000));
+  }
 
   async findById(id: EventId): Promise<Event | null> {
+    if (this.tombstoned.has(id)) return null;
     return this.rows.get(id) ?? null;
+  }
+
+  async findAnyById(
+    id: EventId,
+  ): Promise<{ event: Event; deleted: boolean } | null> {
+    const event = this.rows.get(id);
+    return event ? { event, deleted: this.tombstoned.has(id) } : null;
+  }
+
+  async saveWithOutbox(event: Event): Promise<void> {
+    await this.save(event);
+    this.outbox.add(event.id);
+  }
+
+  async tombstoneWithOutbox(id: EventId): Promise<void> {
+    this.tombstoned.add(id);
+    this.outbox.add(id);
+    this.touch(id);
+  }
+
+  async getUpdatedAt(id: EventId): Promise<Date | null> {
+    return this.updatedAt.get(id) ?? null;
   }
 
   async findByOrigin(
@@ -95,7 +128,9 @@ export class FakeEventRepository implements EventRepository {
   }
 
   async listByCalendar(calendarId: CalendarId): Promise<Event[]> {
-    return [...this.rows.values()].filter((e) => e.calendarId === calendarId);
+    return [...this.rows.values()].filter(
+      (e) => e.calendarId === calendarId && !this.tombstoned.has(e.id),
+    );
   }
 
   async listInRange(
@@ -106,7 +141,11 @@ export class FakeEventRepository implements EventRepository {
     return [...this.rows.values()].filter(
       (e) =>
         e.ownerId === ownerId &&
-        overlapsRange(e, range) &&
+        !this.tombstoned.has(e.id) &&
+        (overlapsRange(e, range) ||
+          // recurring masters are right-unbounded, same as the SQL query
+          (e.extras?.rrule !== undefined &&
+            parseInstant(e.start) < range.end)) &&
         (!options?.calendarIds ||
           options.calendarIds.includes(e.calendarId)),
     );
@@ -114,10 +153,12 @@ export class FakeEventRepository implements EventRepository {
 
   async save(event: Event): Promise<void> {
     this.rows.set(event.id, event);
+    this.touch(event.id);
   }
 
   async delete(id: EventId): Promise<void> {
     this.rows.delete(id);
+    this.tombstoned.delete(id);
   }
 }
 

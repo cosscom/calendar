@@ -40,11 +40,30 @@ export type EventWhenDTO =
   | { allDay: false; start: string; end: string }
   | { allDay: true; start: string; end: string };
 
+/**
+ * The optional event-model fields (location, attendees, recurrence, …),
+ * mirroring the component's `CalEvent` optionals and the domain's
+ * `EventExtras`. Sent as one bag, replaced as a unit — the client merges.
+ */
+export interface EventExtrasDTO {
+  location?: string;
+  meetingUrl?: string;
+  organizer?: string;
+  attendees?: CalEvent["attendees"];
+  reminders?: CalEvent["reminders"];
+  busy?: boolean;
+  rrule?: string;
+  exdates?: string[];
+  recurrenceId?: string;
+  timeZone?: string;
+}
+
 export interface CreateEventPayload {
   title: string;
   when: EventWhenDTO;
   description?: string;
   color?: CalEvent["color"];
+  extras?: EventExtrasDTO;
   /** Omitted means "the user's default calendar" — the server decides. */
   calendarId?: string;
 }
@@ -58,6 +77,8 @@ export interface UpdateEventPayload {
   title?: string;
   description?: string | null;
   color?: CalEvent["color"] | null;
+  /** The merged bag whenever any extra changed; `null` clears them all. */
+  extras?: EventExtrasDTO | null;
   calendarId?: string;
   when?: EventWhenDTO;
 }

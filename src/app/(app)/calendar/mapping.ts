@@ -20,13 +20,13 @@ import type { CalEvent } from "kloq";
 
 import {
   isCalendarColor,
-  isSyncedOrigin,
   type CalendarColor,
   type Event,
   type EventWhen,
 } from "@/server/scheduling";
+import type { EventExtras } from "@/server/scheduling";
 
-import type { EventWhenDTO } from "./types";
+import type { EventExtrasDTO, EventWhenDTO } from "./types";
 
 /**
  * A stored event, as the component wants it.
@@ -44,14 +44,22 @@ export function toCalEvent(event: Event): CalEvent {
     description: event.description,
     color: event.color,
     calendarId: event.calendarId as string,
-    // Mirrored events are read-only until outbound sync ships (milestone 4);
-    // the domain enforces it, this makes the UI say so instead of reverting.
-    ...(isSyncedOrigin(event.origin) ? { readOnly: true } : {}),
+    // The extras bag was authored by the component, so its fields already
+    // ARE `CalEvent`'s optionals (attendee status, reminder method, …).
+    ...((event.extras ?? {}) as Partial<CalEvent>),
   };
 
   return event.allDay
     ? { ...core, allDay: true, start: event.start, end: event.end }
     : { ...core, allDay: false, start: event.start, end: event.end };
+}
+
+/** DTO → domain: the same fields under the same names; a copy, not a translation. */
+export function toEventExtras(
+  dto: EventExtrasDTO | undefined | null,
+): EventExtras | undefined {
+  if (!dto) return undefined;
+  return dto as EventExtras;
 }
 
 /**

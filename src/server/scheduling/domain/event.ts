@@ -43,9 +43,42 @@ import {
   invalidTitle,
   malformedInstant,
   mixedInstantKinds,
-  syncedEventReadOnly,
+  syncedEventMoveUnsupported,
 } from "./errors";
 import { type EventOrigin, isSyncedOrigin, localOrigin } from "./origin";
+
+export interface EventAttendee {
+  readonly email: string;
+  readonly name?: string;
+  readonly status?: string;
+  readonly optional?: boolean;
+}
+
+export interface EventReminder {
+  readonly minutesBefore: number;
+  readonly method?: string;
+}
+
+/**
+ * Everything an event carries beyond title/when/colour, mirroring the
+ * component's optional `CalEvent` fields. One bag, replaced as a unit by a
+ * patch: the client merges, the server stores — no per-field null dance.
+ * `exdates` and `recurrenceId` are how recurrence edits survive a reload
+ * ("delete this occurrence" is an exdate on the master; a detached
+ * occurrence carries `recurrenceId`).
+ */
+export interface EventExtras {
+  readonly location?: string;
+  readonly meetingUrl?: string;
+  readonly organizer?: string;
+  readonly attendees?: readonly EventAttendee[];
+  readonly reminders?: readonly EventReminder[];
+  readonly busy?: boolean;
+  readonly rrule?: string;
+  readonly exdates?: readonly string[];
+  readonly recurrenceId?: string;
+  readonly timeZone?: string;
+}
 
 interface EventCore {
   readonly id: EventId;
@@ -55,6 +88,7 @@ interface EventCore {
   readonly description?: string;
   /** Absent means "inherit the calendar's colour" — the component's rule. */
   readonly color?: CalendarColor;
+  readonly extras?: EventExtras;
   readonly origin: EventOrigin;
 }
 
@@ -85,6 +119,7 @@ export interface NewEventInput {
   readonly title: string;
   readonly description?: string;
   readonly color?: CalendarColor;
+  readonly extras?: EventExtras;
   readonly when: EventWhen;
   readonly origin?: EventOrigin;
 }
@@ -100,6 +135,8 @@ export interface EventPatch {
   readonly description?: string | null;
   /** `null` clears the colour (back to inheriting the calendar's). */
   readonly color?: CalendarColor | null;
+  /** Replaced as a unit (the client merges); `null` clears everything. */
+  readonly extras?: EventExtras | null;
   readonly calendarId?: CalendarId;
   readonly when?: EventWhen;
 }
@@ -151,18 +188,21 @@ export function validateWhen(when: EventWhen): Result<EventWhen, DomainError> {
 }
 
 /**
- * Is this event writable by its owner right now?
- *
- * TEMPORARY GUARD (milestone 2/3), removed in milestone 4. PLAN.app.md is
- * explicit that synced events are *meant* to be editable — an edit will mark
- * the event dirty and enqueue an outbound push. Until that outbox exists,
- * accepting an edit we cannot propagate would quietly desync the user's
- * Google calendar, so the domain refuses it. Delete this function (and its
- * error) when the outbox ships; nothing else here assumes read-only.
+ * The one edit a synced event still refuses: moving it to a different
+ * calendar. Upstream that's a Google `move` call with its own semantics —
+ * until an adapter supports it, accepting the move would strand the event
+ * (edits pushed to the OLD calendar). Everything else is editable; the
+ * outbox propagates it.
  */
-export function assertEditable(event: Event): Result<Event, DomainError> {
-  if (isSyncedOrigin(event.origin)) {
-    return err(syncedEventReadOnly(event.id, event.origin.provider));
+export function assertCalendarMoveAllowed(
+  event: Event,
+  targetCalendarId: CalendarId,
+): Result<Event, DomainError> {
+  if (
+    isSyncedOrigin(event.origin) &&
+    targetCalendarId !== event.calendarId
+  ) {
+    return err(syncedEventMoveUnsupported(event.id, event.origin.provider));
   }
   return ok(event);
 }
@@ -175,6 +215,22 @@ export function assertOwnsEvent(
   // Deliberately "not found" rather than "not yours": a caller who does not
   // own an event must not learn that it exists.
   return event.ownerId === callerId ? ok(event) : err(eventNotFound(event.id));
+}
+
+/** Empty-of-content bags collapse to "no extras" so absence stays meaningful. */
+export function normalizeExtras(
+  extras: EventExtras | undefined,
+): EventExtras | undefined {
+  if (!extras) return undefined;
+  const cleaned = Object.fromEntries(
+    Object.entries(extras).filter(
+      ([, value]) =>
+        value !== undefined &&
+        value !== "" &&
+        !(Array.isArray(value) && value.length === 0),
+    ),
+  ) as EventExtras;
+  return Object.keys(cleaned).length > 0 ? cleaned : undefined;
 }
 
 function validateTitle(title: string): Result<string, DomainError> {
@@ -200,6 +256,7 @@ export function makeEvent(input: NewEventInput): Result<Event, DomainError> {
       ? { description: input.description }
       : {}),
     ...(input.color !== undefined ? { color: input.color } : {}),
+    ...(normalizeExtras(input.extras) ? { extras: normalizeExtras(input.extras) } : {}),
     origin: input.origin ?? localOrigin(),
   };
 
@@ -218,8 +275,10 @@ export function applyPatch(
   event: Event,
   patch: EventPatch,
 ): Result<Event, DomainError> {
-  const editable = assertEditable(event);
-  if (!editable.ok) return editable;
+  if (patch.calendarId !== undefined) {
+    const move = assertCalendarMoveAllowed(event, patch.calendarId);
+    if (!move.ok) return move;
+  }
 
   let title = event.title;
   if (patch.title !== undefined) {
@@ -251,6 +310,13 @@ export function applyPatch(
         ? undefined
         : patch.color;
 
+  const extras =
+    patch.extras === undefined
+      ? event.extras
+      : patch.extras === null
+        ? undefined
+        : normalizeExtras(patch.extras);
+
   const core = {
     id: event.id,
     calendarId: patch.calendarId ?? event.calendarId,
@@ -258,6 +324,7 @@ export function applyPatch(
     title,
     ...(description !== undefined ? { description } : {}),
     ...(color !== undefined ? { color } : {}),
+    ...(extras !== undefined ? { extras } : {}),
     origin: event.origin,
   };
 
@@ -268,12 +335,9 @@ export function applyPatch(
   );
 }
 
-/**
- * Deletion is a domain decision, not just a repository call — same temporary
- * synced-origin guard as an edit.
- */
+/** Deletion is unrestricted since the outbox shipped — the push handles it. */
 export function assertDeletable(event: Event): Result<Event, DomainError> {
-  return assertEditable(event);
+  return ok(event);
 }
 
 /* ─────────────────────────────── queries ─────────────────────────────── */

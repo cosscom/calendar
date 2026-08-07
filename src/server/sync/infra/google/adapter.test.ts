@@ -94,6 +94,27 @@ describe("GoogleCalendarAdapter", () => {
     );
   });
 
+  it("surfaces a disabled Calendar API as unavailable, with Google's message", async () => {
+    const adapter = new GoogleCalendarAdapter(
+      stubFetch([
+        {
+          status: 403,
+          body: {
+            error: {
+              message:
+                "Google Calendar API has not been used in project 123 before or it is disabled.",
+              errors: [{ reason: "accessNotConfigured" }],
+            },
+          },
+        },
+      ]).fetch,
+      NOW,
+    );
+    const result = await adapter.listCalendars("tok");
+    expect(!result.ok && result.error.type).toBe("ProviderUnavailable");
+    expect(!result.ok && result.error.message).toContain("Calendar API");
+  });
+
   it("splits 403 by reason: rate limits retry, scope problems revoke", async () => {
     const rateLimited = new GoogleCalendarAdapter(
       stubFetch([

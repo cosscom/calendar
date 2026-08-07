@@ -35,6 +35,7 @@ import { relations, sql } from "drizzle-orm";
 import {
   boolean,
   index,
+  jsonb,
   pgTable,
   text,
   timestamp,
@@ -111,6 +112,13 @@ export const events = pgTable(
     description: text("description"),
     /** Null means "inherit the calendar's colour" — the component's rule. */
     color: text("color"),
+    /**
+     * The optional event-model bag (location, attendees, rrule, …) as one
+     * jsonb value — see `domain/event.ts` `EventExtras`. `rrule` inside it
+     * makes an event a recurring MASTER, which the range query must treat as
+     * unbounded on the right.
+     */
+    extras: jsonb("extras"),
 
     allDay: boolean("all_day").notNull().default(false),
     /** See the file header: UTC midnight when `all_day`. */

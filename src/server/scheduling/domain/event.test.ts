@@ -13,7 +13,7 @@ import {
   allDayEndFor,
   applyPatch,
   assertDeletable,
-  assertEditable,
+  assertCalendarMoveAllowed,
   assertOwnsEvent,
   eventInterval,
   isAllDay,
@@ -267,31 +267,35 @@ describe("applyPatch", () => {
   });
 });
 
-describe("synced-origin guard (TEMPORARY — removed in milestone 4)", () => {
+describe("synced events are editable (milestone 4); only calendar moves refuse", () => {
   const mirrored = build(timed(), { origin: synced });
 
-  it("rejects edits", () => {
-    const r = assertEditable(mirrored);
+  it("accepts edits and deletes", () => {
+    const r = applyPatch(mirrored, { title: "Renamed" });
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.value.origin).toEqual(synced);
+    expect(assertDeletable(mirrored).ok).toBe(true);
+  });
+
+  it("refuses moving a synced event to a different calendar", () => {
+    const r = applyPatch(mirrored, { calendarId: asCalendarId("cal_other") });
     expect(r.ok).toBe(false);
-    if (!r.ok) {
-      expect(r.error.type).toBe("SyncedEventReadOnly");
-      expect(r.error.message).toContain("google");
-    }
+    if (!r.ok) expect(r.error.type).toBe("SyncedEventMoveUnsupported");
   });
 
-  it("rejects deletes", () => {
-    expect(assertDeletable(mirrored).ok).toBe(false);
+  it("a same-calendar `calendarId` in the patch is not a move", () => {
+    expect(applyPatch(mirrored, { calendarId: mirrored.calendarId }).ok).toBe(
+      true,
+    );
+    expect(
+      assertCalendarMoveAllowed(mirrored, mirrored.calendarId).ok,
+    ).toBe(true);
   });
 
-  it("rejects patches before it even validates them", () => {
-    const r = applyPatch(mirrored, { title: "" });
-    expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.error.type).toBe("SyncedEventReadOnly");
-  });
-
-  it("allows local events through", () => {
-    expect(assertEditable(build(timed())).ok).toBe(true);
-    expect(assertDeletable(build(timed())).ok).toBe(true);
+  it("local events move freely", () => {
+    expect(
+      assertCalendarMoveAllowed(build(timed()), asCalendarId("cal_other")).ok,
+    ).toBe(true);
   });
 });
 

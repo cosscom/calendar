@@ -20,6 +20,8 @@ describe("toExternalChange", () => {
         etag: '"e1"',
         title: "Standup",
         description: "daily",
+        location: null,
+        updatedAt: null,
         when: {
           allDay: false,
           start: "2026-08-07T09:00:00+01:00",

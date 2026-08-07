@@ -24,9 +24,33 @@ export interface GoogleEvent {
   status?: string;
   summary?: string;
   description?: string;
+  location?: string;
+  updated?: string;
   start?: { date?: string; dateTime?: string };
   end?: { date?: string; dateTime?: string };
   eventType?: string;
+}
+
+/** Our push payload as a Google event body. */
+export function toGoogleEventBody(payload: {
+  title: string;
+  description: string | null;
+  location?: string | null;
+  when:
+    | { allDay: true; start: string; end: string }
+    | { allDay: false; start: string; end: string };
+}): Record<string, unknown> {
+  return {
+    summary: payload.title,
+    description: payload.description ?? "",
+    location: payload.location ?? "",
+    start: payload.when.allDay
+      ? { date: payload.when.start, dateTime: null }
+      : { dateTime: payload.when.start, date: null },
+    end: payload.when.allDay
+      ? { date: payload.when.end, dateTime: null }
+      : { dateTime: payload.when.end, date: null },
+  };
 }
 
 export function toExternalCalendar(
@@ -68,7 +92,9 @@ export function toExternalChange(event: GoogleEvent): ExternalChange | null {
       etag: event.etag ?? null,
       title: event.summary ?? "(No title)",
       description: event.description ?? null,
+      location: event.location ?? null,
       when,
+      updatedAt: event.updated ?? null,
     },
   };
 }

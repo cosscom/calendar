@@ -19,7 +19,11 @@ import {
   runConnectionSync,
 } from "./application";
 import { GoogleCalendarAdapter } from "./infra/google/adapter";
-import { DrizzleConnectionRepository } from "./infra/repositories";
+import { inngest, syncRequested } from "./inngest/client";
+import {
+  DrizzleConnectionRepository,
+  DrizzleOutboxRepository,
+} from "./infra/repositories";
 
 export type {
   CalendarConnection,
@@ -44,6 +48,22 @@ export function makeSyncService(ports: SyncPorts) {
     ensureWatches: (connectionId: ConnectionId, address: string) =>
       ensureWatches(ports, connectionId, address),
 
+    /**
+     * Best-effort nudge after a local mutation: ask Inngest to run the
+     * connection sync (drain + inbound). Unreachable Inngest (local dev
+     * without the dev server) is fine — the fallback poll drains later.
+     */
+    requestSync: async (userId: UserId) => {
+      const connections = await ports.connections.listByUser(userId);
+      await Promise.all(
+        connections.map((c) =>
+          inngest
+            .send(syncRequested.create({ connectionId: c.id }))
+            .catch(() => {}),
+        ),
+      );
+    },
+
     listConnections: (userId: UserId) => ports.connections.listByUser(userId),
     listActiveConnections: () => ports.connections.listActive(),
     listConnectionCalendars: (connectionId: ConnectionId) =>
@@ -61,6 +81,7 @@ export type SyncService = ReturnType<typeof makeSyncService>;
 
 export const sync: SyncService = makeSyncService({
   connections: new DrizzleConnectionRepository(),
+  outbox: new DrizzleOutboxRepository(),
   provider: new GoogleCalendarAdapter(),
   accessTokens: accessTokenPort,
   newId,

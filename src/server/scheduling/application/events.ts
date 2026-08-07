@@ -23,6 +23,7 @@ import {
   type DomainError,
   type Event,
   type EventPatch,
+  type EventExtras,
   type EventWhen,
   applyPatch,
   assertDeletable,
@@ -40,6 +41,7 @@ export interface CreateEventInput {
   readonly when: EventWhen;
   readonly description?: string;
   readonly color?: CalendarColor;
+  readonly extras?: EventExtras;
   /** Omitted → the user's default calendar, then their native one. */
   readonly calendarId?: CalendarId;
 }
@@ -63,14 +65,37 @@ export async function createEvent(
     title: input.title,
     description: input.description,
     color: input.color,
+    extras: input.extras,
     when: input.when,
     // Origin is not an input: only `sync` creates synced events, and it does
     // so through its own application service, never this use case.
   });
   if (!event.ok) return event;
 
-  await ports.events.save(event.value);
+  await saveMaybePushed(ports, event.value);
   return ok(event.value);
+}
+
+/**
+ * A write lands with an outbox mark when the provider needs to hear about it:
+ * the event is already synced, or it lives in a mirrored calendar (a local
+ * create there pushes upstream and adopts the provider's id on ack).
+ */
+async function saveMaybePushed(
+  ports: SchedulingPorts,
+  event: Event,
+): Promise<void> {
+  if (await needsPush(ports, event)) await ports.events.saveWithOutbox(event);
+  else await ports.events.save(event);
+}
+
+async function needsPush(
+  ports: SchedulingPorts,
+  event: Event,
+): Promise<boolean> {
+  if (event.origin.type === "synced") return true;
+  const calendar = await ports.calendars.findById(event.calendarId);
+  return calendar?.kind === "mirrored";
 }
 
 export async function updateEvent(
@@ -92,7 +117,7 @@ export async function updateEvent(
   const patched = applyPatch(existing.value, patch);
   if (!patched.ok) return patched;
 
-  await ports.events.save(patched.value);
+  await saveMaybePushed(ports, patched.value);
   return ok(patched.value);
 }
 
@@ -107,9 +132,13 @@ export async function deleteEvent(
   const deletable = assertDeletable(existing.value);
   if (!deletable.ok) return deletable;
 
-  // Hard delete for now. Milestone 4 tombstones instead (`deleted_at` is
-  // already on the table) so a failed outbound push cannot resurrect a row.
-  await ports.events.delete(eventId);
+  // A delete the provider must hear about is a tombstone until the push
+  // acks — a failed push must not resurrect the event in the UI.
+  if (await needsPush(ports, existing.value)) {
+    await ports.events.tombstoneWithOutbox(eventId);
+  } else {
+    await ports.events.delete(eventId);
+  }
   return ok(eventId);
 }
 

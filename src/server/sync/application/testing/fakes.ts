@@ -10,6 +10,7 @@ import {
   type CalendarConnection,
   type ConnectionCalendar,
   type ExternalCalendar,
+  type PushPayload,
   type SyncError,
   type WatchChannel,
 } from "../../domain";
@@ -17,6 +18,8 @@ import {
   type AccessTokenPort,
   type CalendarProviderPort,
   type ConnectionRepository,
+  type OutboxEntry,
+  type OutboxRepository,
   type SyncPage,
   type SyncPorts,
 } from "../ports";
@@ -71,6 +74,15 @@ export class FakeConnectionRepository implements ConnectionRepository {
     );
   }
 
+  async findCalendarByCalendarId(
+    calendarId: string,
+  ): Promise<ConnectionCalendar | null> {
+    return (
+      [...this.calendars.values()].find((cc) => cc.calendarId === calendarId) ??
+      null
+    );
+  }
+
   async saveCalendar(calendar: ConnectionCalendar): Promise<void> {
     this.calendars.set(calendar.id, calendar);
   }
@@ -88,7 +100,13 @@ export class FakeProvider implements CalendarProviderPort {
   fullSyncResults: Array<Result<SyncPage, SyncError>> = [];
   deltaSyncResults: Array<Result<SyncPage, SyncError>> = [];
   watchResult: Result<WatchChannel, SyncError> | null = null;
+  createResults: Array<
+    Result<{ externalId: string; etag: string | null }, SyncError>
+  > = [];
+  patchResults: Array<Result<{ etag: string | null }, SyncError>> = [];
+  deleteResults: Array<Result<null, SyncError>> = [];
   readonly calls: string[] = [];
+  readonly pushedPayloads: PushPayload[] = [];
 
   async listCalendars(): Promise<Result<ExternalCalendar[], SyncError>> {
     this.calls.push("listCalendars");
@@ -140,6 +158,80 @@ export class FakeProvider implements CalendarProviderPort {
     this.calls.push(`unwatch:${channelId}`);
     return ok(null);
   }
+
+  async createEvent(
+    _token: string,
+    externalCalendarId: string,
+    payload: PushPayload,
+  ): Promise<Result<{ externalId: string; etag: string | null }, SyncError>> {
+    this.calls.push(`createEvent:${externalCalendarId}`);
+    this.pushedPayloads.push(payload);
+    return (
+      this.createResults.shift() ??
+      ok({ externalId: `gnew_${this.calls.length}`, etag: "epush" })
+    );
+  }
+
+  async patchEvent(
+    _token: string,
+    externalCalendarId: string,
+    externalId: string,
+    payload: PushPayload,
+  ): Promise<Result<{ etag: string | null }, SyncError>> {
+    this.calls.push(`patchEvent:${externalCalendarId}:${externalId}`);
+    this.pushedPayloads.push(payload);
+    return this.patchResults.shift() ?? ok({ etag: "epush" });
+  }
+
+  async deleteEvent(
+    _token: string,
+    externalCalendarId: string,
+    externalId: string,
+  ): Promise<Result<null, SyncError>> {
+    this.calls.push(`deleteEvent:${externalCalendarId}:${externalId}`);
+    return this.deleteResults.shift() ?? ok(null);
+  }
+}
+
+export class FakeOutboxRepository implements OutboxRepository {
+  readonly rows = new Map<string, OutboxEntry>();
+  private n = 0;
+
+  /** Test helper mirroring the real enqueue: idempotent per event. */
+  enqueue(eventId: string): void {
+    const existing = [...this.rows.values()].find((r) => r.eventId === eventId);
+    if (existing) {
+      this.rows.set(existing.id, { ...existing, attempts: 0, lastError: null });
+      return;
+    }
+    const id = `ob_${++this.n}`;
+    this.rows.set(id, { id, eventId, attempts: 0, lastError: null });
+  }
+
+  async listAll(): Promise<OutboxEntry[]> {
+    return [...this.rows.values()];
+  }
+
+  async hasEvent(eventId: string): Promise<boolean> {
+    return [...this.rows.values()].some((r) => r.eventId === eventId);
+  }
+
+  async delete(id: string): Promise<void> {
+    this.rows.delete(id);
+  }
+
+  async deleteByEventId(eventId: string): Promise<void> {
+    for (const [id, row] of this.rows) {
+      if (row.eventId === eventId) this.rows.delete(id);
+    }
+  }
+
+  async recordFailure(id: string, error: string): Promise<void> {
+    const row = this.rows.get(id);
+    if (row) {
+      this.rows.set(id, { ...row, attempts: row.attempts + 1, lastError: error });
+    }
+  }
 }
 
 export class FakeAccessTokens implements AccessTokenPort {
@@ -158,6 +250,7 @@ export class FakeAccessTokens implements AccessTokenPort {
 
 export interface FakeSyncPorts extends SyncPorts {
   readonly connections: FakeConnectionRepository;
+  readonly outbox: FakeOutboxRepository;
   readonly provider: FakeProvider;
   readonly accessTokens: FakeAccessTokens;
 }
@@ -166,6 +259,7 @@ export function makeFakeSyncPorts(now = new Date("2026-08-07T12:00:00Z")): FakeS
   let n = 0;
   return {
     connections: new FakeConnectionRepository(),
+    outbox: new FakeOutboxRepository(),
     provider: new FakeProvider(),
     accessTokens: new FakeAccessTokens(),
     newId: () => `sync_${++n}`,

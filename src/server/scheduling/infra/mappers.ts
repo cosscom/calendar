@@ -20,9 +20,11 @@ import {
   type CalendarColor,
   type CalendarKind,
   type Event,
+  type EventExtras,
   type EventOrigin,
   type UserPreferences,
   isCalendarColor,
+  normalizeExtras,
 } from "../domain";
 import {
   type CalendarRow,
@@ -100,6 +102,7 @@ function toOrigin(row: EventRow): EventOrigin {
 
 export function toEvent(row: EventRow): Event {
   const color = toColor(row.color);
+  const extras = normalizeExtras((row.extras as EventExtras | null) ?? undefined);
   const core = {
     id: asEventId(row.id),
     calendarId: asCalendarId(row.calendarId),
@@ -107,6 +110,7 @@ export function toEvent(row: EventRow): Event {
     title: row.title,
     ...(row.description ? { description: row.description } : {}),
     ...(color ? { color } : {}),
+    ...(extras ? { extras } : {}),
     origin: toOrigin(row),
   };
 
@@ -137,6 +141,7 @@ export function toEventRow(event: Event): typeof events.$inferInsert {
     title: event.title,
     description: event.description ?? null,
     color: event.color ?? null,
+    extras: event.extras ?? null,
     allDay: event.allDay,
     startAt: new Date(
       event.allDay ? `${event.start}T00:00:00Z` : event.start,

@@ -185,7 +185,7 @@ describe("updateEvent", () => {
     if (!r.ok) expect(r.error.type).toBe("EventNotFound");
   });
 
-  it("rejects a synced event (temporary milestone-2 guard)", async () => {
+  it("edits a synced event and enqueues the push", async () => {
     await provision();
     const event = await create();
     const mirrored: Event = {
@@ -199,9 +199,32 @@ describe("updateEvent", () => {
     };
     await ports.events.save(mirrored);
 
-    const r = await updateEvent(ports, alice, event.id, { title: "Nope" });
+    const r = await updateEvent(ports, alice, event.id, { title: "Renamed" });
+    expect(r.ok).toBe(true);
+    expect(ports.events.rows.get(event.id)?.title).toBe("Renamed");
+    expect(ports.events.outbox.has(event.id)).toBe(true);
+  });
+
+  it("refuses moving a synced event between calendars", async () => {
+    await provision();
+    const event = await create();
+    await ports.events.save({
+      ...event,
+      origin: {
+        type: "synced",
+        provider: "google",
+        externalId: "g_1",
+        etag: null,
+      },
+    });
+    const second = await createCalendar(ports, alice, { name: "Second" });
+    if (!second.ok) throw new Error("calendar");
+
+    const r = await updateEvent(ports, alice, event.id, {
+      calendarId: second.value.id,
+    });
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.error.type).toBe("SyncedEventReadOnly");
+    if (!r.ok) expect(r.error.type).toBe("SyncedEventMoveUnsupported");
   });
 
   it("does not persist an invalid patch", async () => {
@@ -233,7 +256,7 @@ describe("deleteEvent", () => {
     expect(ports.events.rows.size).toBe(1);
   });
 
-  it("refuses a synced event", async () => {
+  it("tombstones a synced event and enqueues the push", async () => {
     await provision();
     const event = await create();
     await ports.events.save({
@@ -246,9 +269,11 @@ describe("deleteEvent", () => {
       },
     });
     const r = await deleteEvent(ports, alice, event.id);
-    expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.error.type).toBe("SyncedEventReadOnly");
-    expect(ports.events.rows.size).toBe(1);
+    expect(r.ok).toBe(true);
+    // invisible to reads, but the row survives until the provider acks
+    expect(await ports.events.findById(event.id)).toBeNull();
+    expect(ports.events.tombstoned.has(event.id)).toBe(true);
+    expect(ports.events.outbox.has(event.id)).toBe(true);
   });
 });
 
@@ -350,5 +375,56 @@ describe("listEventsInRange", () => {
     });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.error.type).toBe("InvalidInterval");
+  });
+});
+
+describe("event extras", () => {
+  it("round-trips the bag and replaces it as a unit", async () => {
+    await provision();
+    const event = await create(alice, timed(), {
+      extras: {
+        location: "Room 4",
+        attendees: [{ email: "sam@example.com", status: "accepted" }],
+        rrule: "FREQ=WEEKLY;BYDAY=FR",
+      },
+    });
+    expect(event.extras?.location).toBe("Room 4");
+
+    const read = await getEvent(ports, alice, event.id);
+    expect(read.ok && read.value.extras?.attendees?.[0].email).toBe(
+      "sam@example.com",
+    );
+
+    const patched = await updateEvent(ports, alice, event.id, {
+      extras: { location: "Room 5" },
+    });
+    expect(patched.ok && patched.value.extras).toEqual({ location: "Room 5" });
+
+    const cleared = await updateEvent(ports, alice, event.id, { extras: null });
+    expect(cleared.ok && cleared.value.extras).toBeUndefined();
+  });
+
+  it("an empty bag collapses to no extras", async () => {
+    await provision();
+    const event = await create(alice, timed(), {
+      extras: { location: "", exdates: [] },
+    });
+    expect(event.extras).toBeUndefined();
+  });
+
+  it("a recurring master is returned for ranges past its own end", async () => {
+    await provision();
+    await create(alice, timed(), { extras: { rrule: "FREQ=DAILY" } });
+
+    const later = await listEventsInRange(ports, alice, {
+      range: range("2026-09-01T00:00:00Z", "2026-09-08T00:00:00Z"),
+    });
+    expect(later.ok && later.value).toHaveLength(1);
+
+    // but not for ranges BEFORE it starts
+    const earlier = await listEventsInRange(ports, alice, {
+      range: range("2026-07-01T00:00:00Z", "2026-07-08T00:00:00Z"),
+    });
+    expect(earlier.ok && earlier.value).toHaveLength(0);
   });
 });

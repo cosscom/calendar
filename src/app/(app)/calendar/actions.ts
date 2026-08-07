@@ -27,8 +27,9 @@
 import { currentUser } from "@/server/identity";
 import { scheduling, type DomainError } from "@/server/scheduling";
 import { asCalendarId, asEventId, asUserId, type UserId } from "@/server/shared";
+import { sync } from "@/server/sync";
 
-import { toCalEvent, toCalendarColor, toEventWhen } from "./mapping";
+import { toCalEvent, toCalendarColor, toEventExtras, toEventWhen } from "./mapping";
 import type {
   ActionResult,
   CreateEventPayload,
@@ -73,11 +74,13 @@ export async function createEventAction(
     when: toEventWhen(input.when),
     description: input.description,
     color: toCalendarColor(input.color),
+    extras: toEventExtras(input.extras),
     // Absent is meaningful: the use case falls back to the user's default
     // calendar, which is the only place that decision belongs.
     calendarId: input.calendarId ? asCalendarId(input.calendarId) : undefined,
   });
 
+  if (result.ok) await sync.requestSync(caller);
   return result.ok
     ? { ok: true, data: toCalEvent(result.value) }
     : failure(result.error);
@@ -101,12 +104,16 @@ export async function updateEventAction(
     ...("color" in patch
       ? { color: patch.color === null ? null : toCalendarColor(patch.color) }
       : {}),
+    ...("extras" in patch
+      ? { extras: patch.extras === null ? null : toEventExtras(patch.extras) }
+      : {}),
     ...(patch.calendarId
       ? { calendarId: asCalendarId(patch.calendarId) }
       : {}),
     ...(patch.when ? { when: toEventWhen(patch.when) } : {}),
   });
 
+  if (result.ok) await sync.requestSync(caller);
   return result.ok
     ? { ok: true, data: toCalEvent(result.value) }
     : failure(result.error);
@@ -119,6 +126,7 @@ export async function deleteEventAction(
   if (!caller) return unauthenticated();
 
   const result = await scheduling.deleteEvent(caller, asEventId(eventId));
+  if (result.ok) await sync.requestSync(caller);
   return result.ok ? { ok: true, data: result.value } : failure(result.error);
 }
 
