@@ -56,6 +56,7 @@ import { ConnectionsDialog } from "./connections-dialog";
 import type {
   ActionResult,
   CreateEventPayload,
+  EventExtrasDTO,
   EventWhenDTO,
   UpdateEventPayload,
 } from "./types";
@@ -120,6 +121,32 @@ function whenOf(event: CalEvent): EventWhenDTO {
     : { allDay: false, start: event.start, end: event.end };
 }
 
+/** The optional event-model fields the server now persists, as one bag. */
+const EXTRA_KEYS = [
+  "location",
+  "meetingUrl",
+  "organizer",
+  "attendees",
+  "reminders",
+  "busy",
+  "rrule",
+  "exdates",
+  "recurrenceId",
+  "timeZone",
+] as const;
+
+function extrasOf(event: CalEvent): EventExtrasDTO | undefined {
+  const extras: Record<string, unknown> = {};
+  for (const key of EXTRA_KEYS) {
+    const value = event[key];
+    if (value !== undefined) extras[key] = value;
+  }
+  return Object.keys(extras).length > 0 ? (extras as EventExtrasDTO) : undefined;
+}
+
+const touchesExtras = (patch: CalEventPatch): boolean =>
+  EXTRA_KEYS.some((key) => key in patch);
+
 /**
  * The component's `CalEventPatch` folded into the server's `UpdateEventPayload`.
  *
@@ -130,9 +157,8 @@ function whenOf(event: CalEvent): EventWhenDTO {
  * the patch: a resize sends only `end`, but the domain takes a `when` as an
  * indivisible pair, and the pre-patch `start` is the correct other half.
  *
- * Fields the component has and the store does not yet (attendees, reminders,
- * rrule, location…) fall off here. That is deliberate — see the header of
- * `server/scheduling/domain/event.ts`.
+ * The optional event-model fields (attendees, reminders, rrule, location…)
+ * ride along as one `extras` bag whenever any of them changed.
  */
 function toUpdatePayload(
   patch: CalEventPatch,
@@ -150,6 +176,8 @@ function toUpdatePayload(
   if ("start" in patch || "end" in patch || "allDay" in patch) {
     payload.when = whenOf(merged);
   }
+  // Any touched extra sends the MERGED bag — the server replaces it whole.
+  if (touchesExtras(patch)) payload.extras = extrasOf(merged) ?? null;
 
   return payload;
 }
@@ -203,6 +231,101 @@ async function applyChangeWith(
       // keystroke away from.
       return { ok: true, data: null };
   }
+}
+
+/* ── undo/redo (controlled mode = host-owned history) ──────────────── */
+
+/**
+ * The inverse of a committed change: undoing means COMMITTING the inverse
+ * through the same pipeline (locally and to the server), so history stays a
+ * plain stack of changes rather than snapshots.
+ */
+function invertChange(change: KloqChange): KloqChange | null {
+  switch (change.type) {
+    case "add":
+      return { type: "remove", event: change.event };
+    case "remove":
+      return { type: "add", event: change.event };
+    case "update": {
+      const inverse: Record<string, unknown> = {};
+      for (const key of Object.keys(change.patch)) {
+        inverse[key] = change.prev[key as keyof CalEvent];
+      }
+      return {
+        type: "update",
+        id: change.id,
+        patch: inverse as CalEventPatch,
+        prev: { ...change.prev, ...change.patch } as CalEvent,
+      };
+    }
+    case "batch": {
+      const inverses = change.changes
+        .map(invertChange)
+        .filter((c): c is KloqChange => c !== null)
+        .reverse();
+      return inverses.length > 0 ? { type: "batch", changes: inverses } : null;
+    }
+    case "reset":
+      return null;
+  }
+}
+
+/** Apply a change to the local array — the optimistic half of an undo/redo. */
+function applyChangeToEvents(
+  events: CalEvent[],
+  change: KloqChange,
+): CalEvent[] {
+  switch (change.type) {
+    case "add":
+      return [...events.filter((e) => e.id !== change.event.id), change.event];
+    case "remove":
+      return events.filter((e) => e.id !== change.event.id);
+    case "update":
+      return events.map((e) =>
+        e.id === change.id ? ({ ...e, ...change.patch } as CalEvent) : e,
+      );
+    case "batch":
+      return change.changes.reduce(applyChangeToEvents, events);
+    case "reset":
+      return events;
+  }
+}
+
+const HISTORY_LIMIT = 100;
+
+/** Ids inside a stacked change may be pre-reconciliation temp ids. */
+function resolveChangeIds(
+  change: KloqChange,
+  idOf: (id: string) => string,
+): KloqChange {
+  switch (change.type) {
+    case "add":
+    case "remove":
+      return { ...change, event: { ...change.event, id: idOf(change.event.id) } };
+    case "update":
+      return { ...change, id: idOf(change.id) };
+    case "batch":
+      return {
+        ...change,
+        changes: change.changes.map((c) => resolveChangeIds(c, idOf)),
+      };
+    case "reset":
+      return change;
+  }
+}
+
+/** Does the event's own interval touch `[start, end)`? Recurring masters
+ * recur past their row interval, so they count whenever they've started. */
+function overlapsWindow(
+  event: CalEvent,
+  window: { start: Date; end: Date },
+): boolean {
+  const start = new Date(
+    event.allDay ? `${event.start}T00:00:00Z` : event.start,
+  );
+  if (event.rrule) return start < window.end;
+  const end = new Date(event.allDay ? `${event.end}T00:00:00Z` : event.end);
+  return start < window.end && end > window.start;
 }
 
 /* ── component ─────────────────────────────────────────────────────── */
@@ -334,6 +457,7 @@ export function CalendarClient({
         when: whenOf(event),
         description: event.description,
         color: event.color,
+        extras: extrasOf(event),
         calendarId: event.calendarId,
       };
 
@@ -396,6 +520,10 @@ export function CalendarClient({
     [applyAdd, applyUpdate, applyRemove],
   );
 
+  /* Inverse-change stacks; refs because pushing must not re-render. */
+  const undoStack = useRef<KloqChange[]>([]);
+  const redoStack = useRef<KloqChange[]>([]);
+
   const onCommit = useCallback(
     async (change: KloqChange) => {
       let result: ActionResult<unknown>;
@@ -420,31 +548,102 @@ export function CalendarClient({
         // change the store already applied.
         throw new Error(result.error.message);
       }
+
+      const inverse = invertChange(change);
+      if (inverse) {
+        undoStack.current.push(inverse);
+        if (undoStack.current.length > HISTORY_LIMIT) undoStack.current.shift();
+        redoStack.current = [];
+      }
     },
     [applyChange],
+  );
+
+  /* ── undo/redo ───────────────────────────────────────────────────── */
+
+  /**
+   * Undo = optimistically apply the stored inverse, then commit it through
+   * the same server ops. A failed commit re-applies the inverse's inverse
+   * (the original change), so the UI never drifts from the database.
+   */
+  const applyHistory = useCallback(
+    async (from: KloqChange[], to: KloqChange[]) => {
+      const raw = from.pop();
+      if (!raw) return;
+      const change = resolveChangeIds(raw, (id) => aliases.current.get(id) ?? id);
+      const inverse = invertChange(change);
+
+      // Optimistic on both fronts: the array AND the opposite stack move
+      // now, so ⌘Z immediately followed by ⇧⌘Z works. A failed server
+      // commit retracts both.
+      setEvents((prev) => applyChangeToEvents(prev, change));
+      if (inverse) to.push(inverse);
+
+      let result: ActionResult<unknown>;
+      try {
+        result = await applyChange(change);
+      } catch {
+        result = {
+          ok: false,
+          error: { type: "NetworkError", message: "Couldn't reach the server." },
+        };
+      }
+
+      if (!result.ok) {
+        if (inverse) {
+          const at = to.lastIndexOf(inverse);
+          if (at !== -1) to.splice(at, 1);
+          setEvents((prev) => applyChangeToEvents(prev, inverse));
+        }
+        toastManager.add({
+          title: "Couldn't undo",
+          description: result.error.message,
+        });
+      }
+    },
+    [applyChange],
+  );
+
+  const onUndo = useCallback(
+    () => void applyHistory(undoStack.current, redoStack.current),
+    [applyHistory],
+  );
+  const onRedo = useCallback(
+    () => void applyHistory(redoStack.current, undoStack.current),
+    [applyHistory],
   );
 
   /* ── reads ───────────────────────────────────────────────────────── */
 
   /**
-   * Merge a fetched window in, letting the server win on any id it returned.
-   *
-   * Events outside the fetched window are kept rather than dropped: they are
-   * the rest of the calendar, and a fetch for August says nothing about
-   * September. The cost is that an event deleted in another tab lingers until
-   * a fetch covers it — the right trade for v1, where the alternative is
-   * blanking events the user can still see.
+   * Merge a fetched window in. The server wins on any id it returned — and
+   * on any id it DIDN'T: an event we hold that overlaps the fetched window
+   * but is absent from the response was deleted elsewhere (another tab, an
+   * inbound sync), so it goes. Events outside the window are kept (a fetch
+   * for August says nothing about September), as are in-flight creates the
+   * server can't know about yet.
    */
-  const mergeEvents = useCallback((fetched: CalEvent[]) => {
-    setEvents((prev) => {
-      const byId = new Map(prev.map((e) => [e.id, e]));
-      for (const e of fetched) byId.set(e.id, e);
-      return [...byId.values()];
-    });
-  }, []);
+  const mergeEvents = useCallback(
+    (fetched: CalEvent[], window: { start: Date; end: Date }) => {
+      setEvents((prev) => {
+        const fetchedIds = new Set(fetched.map((e) => e.id));
+        const kept = prev.filter((e) => {
+          if (fetchedIds.has(e.id)) return false; // replaced by the fresh copy
+          if (pending.current.has(e.id)) return true; // create still in flight
+          return !overlapsWindow(e, window); // absent + inside = deleted
+        });
+        return [...kept, ...fetched];
+      });
+    },
+    [],
+  );
+
+  /** The range the user is looking at right now — what a focus refetch reloads. */
+  const visible = useRef<{ start: Date; end: Date } | null>(null);
 
   const onRangeChange = useCallback(
     (start: Date, end: Date) => {
+      visible.current = { start, end };
       const have = loaded.current;
       if (start >= have.start && end <= have.end) return;
 
@@ -460,7 +659,7 @@ export function CalendarClient({
       void listEventsAction(nextStart.toISOString(), nextEnd.toISOString())
         .then((result) => {
           if (result.ok) {
-            mergeEvents(result.data);
+            mergeEvents(result.data, { start: nextStart, end: nextEnd });
             return;
           }
           loaded.current = have; // let the next navigation retry
@@ -475,6 +674,29 @@ export function CalendarClient({
     },
     [mergeEvents],
   );
+
+  /* Coming back to the tab revalidates what's on screen, so deletes and
+     edits made elsewhere (another tab, an inbound sync) reconcile without
+     waiting for a navigation. */
+  useEffect(() => {
+    const revalidate = () => {
+      if (document.visibilityState !== "visible") return;
+      const range = visible.current;
+      if (!range) return;
+      void listEventsAction(
+        range.start.toISOString(),
+        range.end.toISOString(),
+      ).then((result) => {
+        if (result.ok) mergeEvents(result.data, range);
+      });
+    };
+    window.addEventListener("focus", revalidate);
+    document.addEventListener("visibilitychange", revalidate);
+    return () => {
+      window.removeEventListener("focus", revalidate);
+      document.removeEventListener("visibilitychange", revalidate);
+    };
+  }, [mergeEvents]);
 
   /* ── chrome ──────────────────────────────────────────────────────── */
 
@@ -492,6 +714,8 @@ export function CalendarClient({
           events={events}
           onEventsChange={setEvents}
           onCommit={onCommit}
+          onUndo={onUndo}
+          onRedo={onRedo}
           onRangeChange={onRangeChange}
           currentUserEmail={accountLabel}
           className="min-h-0 flex-1"

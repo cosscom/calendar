@@ -292,14 +292,67 @@ screen (testing mode).
   `/demo` — that made drags intermittently land in a non-interactive scene.
   Now target `/demo`; suite is 17/17 and ~6× faster.
 
-**Still needs a human (Sean):** the actual consent click and first real sync
-against a Google account — everything after the consent screen is untested
-against live data. Local notes: webhook pushes need `KLOQ_PUBLIC_URL` (public
-HTTPS); Inngest functions need `npx inngest-cli dev` locally — without it the
-"Sync now" button and connect-time sync still work inline.
+### Milestone 4 — built, machine-verified (2026-08-07)
 
-Next: live-verify milestone 3 with a real Google account, then milestone 4
-(outbound push).
+Outbound push, per the outbox design — synced events are now editable:
+
+- **Outbox** (migration 0005): a row means "event X needs pushing"; the drain
+  derives the op from the event's CURRENT state (tombstoned → delete, no
+  external identity → create + adopt Google's id on ack, else patch), so
+  bursts coalesce via a unique index on `event_id`. Enqueued **atomically**
+  with the event write (`saveWithOutbox`/`tombstoneWithOutbox`, one Drizzle
+  transaction). Deletes tombstone until the provider acks — a failed push
+  can't resurrect the event.
+- **Push** — `createEvent`/`patchEvent`/`deleteEvent` on the provider port +
+  Google impl (already-gone 404/410 counts as success). Push acks store the
+  fresh etag, which is the echo suppressor for the delta that replays it.
+  Failures record attempts/lastError and retry until a budget (5); a fresh
+  edit resets the counter. `runConnectionSync` drains BEFORE inbound under
+  the same per-connection concurrency key.
+- **LWW conflicts** — inbound change vs pending outbox row: compare Google's
+  `updated` stamp with the row's `updated_at`; provider wins ties and a
+  provider win cancels the pending push. Provider deletes always win.
+- **Guard that remains:** moving a synced event between calendars is refused
+  (`SyncedEventMoveUnsupported`) until an adapter supports provider `move`.
+- **App** — `readOnly` removed from the mapping; mutations nudge Inngest
+  (best-effort `requestSync`) so pushes are near-instant when Inngest runs.
+
+### Milestone-2 limitations closed (same day)
+
+- **Panel fields persist** (migration 0006): one `extras` jsonb bag —
+  location, meetingUrl, organizer, attendees, reminders, busy, rrule,
+  exdates, recurrenceId, timeZone — replaced as a unit by patches. Recurring
+  masters are right-unbounded in the range query (`rrule` present ⇒ returned
+  for any range after their start). Location round-trips with Google both
+  directions; other extras are local-only and survive inbound refreshes (the
+  upsert merges rather than replaces).
+- **Undo/redo works on /calendar**: host-side inverse-change stacks wired to
+  controlled-mode `onUndo`/`onRedo`; undo/redo commits through the same
+  server ops, with optimistic stack movement (⌘Z→⇧⌘Z in quick succession
+  works) and rollback + toast on a failed commit. History is session-local.
+- **Cross-tab deletes reconcile**: a range fetch now REMOVES events that
+  overlap the fetched window but weren't returned (guarding in-flight
+  creates), and returning to the tab revalidates the visible range.
+
+Verified: 153 server tests, 2860 kloq tests, 18/18 Playwright (including an
+app-level create → undo → redo → reload round-trip against the real DB),
+typecheck, `next build`.
+
+**Live-verification note (2026-08-07):** first connect attempt surfaced
+"grant revoked" — root cause was the **Google Calendar API not being enabled
+in the Cloud project** (403 `accessNotConfigured`, which the adapter
+mislabeled; now surfaced as unavailable with Google's message). Grant itself
+verified healthy: both calendar scopes, refresh token present, token refresh
+working end-to-end against the real account row. Enable the API at the
+console link Google's error gives, wait a few minutes, reconnect.
+
+Local notes: webhook pushes need `KLOQ_PUBLIC_URL` (public HTTPS); Inngest
+functions need `npx inngest-cli dev` locally — without it, connect-time sync
+and "Sync now" still run inline (both directions).
+
+Next: finish the live Google round-trip (API now enabled → connect → edit a
+synced event → see it in Google Calendar), then milestone 5 (hardening,
+Google verification submission).
 
 ## Milestones
 
@@ -333,16 +386,10 @@ Next: live-verify milestone 3 with a real Google account, then milestone 4
   pre-change array, so an edit committed *while* another commit is failing
   can be lost from the UI (server state stays correct). Single-user,
   single-tab happy paths are unaffected.
-- **Cross-tab deletes linger:** range merges never remove events, so an event
-  deleted in another tab stays visible until a fetch covers its window.
-  Real-time/cross-tab invalidation is future work (pairs naturally with the
-  sync milestone's change feed).
-- **Undo/redo inert on /calendar:** controlled mode requires the host to
-  supply history (`onUndo`/`onRedo`); not wired yet. ⌘Z works in the demo,
-  not the app.
-- **Unpersisted panel fields:** attendees, recurrence, location, meeting URL
-  edit locally but are dropped by the persistence mapping (the Scheduling
-  schema doesn't model them yet); they vanish on reload. Schema follow-up.
+- ~~**Cross-tab deletes linger**~~ ✅ fixed — range fetches remove absent
+  events in-window; the visible range revalidates on tab focus.
+- ~~**Undo/redo inert on /calendar**~~ ✅ fixed — host-side history.
+- ~~**Unpersisted panel fields**~~ ✅ fixed — the `extras` jsonb bag.
 - **No clear-color affordance:** the model supports "no own color = inherit
   from calendar" (`color: undefined`), but the panel's swatches only set —
   nothing clears back to inherit.
