@@ -12,18 +12,16 @@ import {
   Kloq,
   registerCommands,
   type KloqChange,
-  type KloqComponents,
 } from "kloq";
 import { registerNetworkSim } from "kloq/design-mode";
 import { KloqWordmark } from "@/components/kloq-wordmark";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { ToastProvider, toastManager } from "@/components/ui/toast";
-import { ZonePicker } from "./zone-picker";
+import { OnboardingDemo } from "./onboarding";
 import { FakeServer } from "./fake-server";
 import {
   loadPreferences,
   preferencesToKloqProps,
+  savePreferences,
   SettingsDemo,
 } from "./settings-demo";
 import type { KloqPreferences } from "kloq/settings";
@@ -58,8 +56,6 @@ const setSyncing = (id: string, on: boolean) => {
 export function DemoCalendar() {
   const server = useRef<FakeServer | null>(null);
   if (server.current === null) server.current = new FakeServer();
-  const [asyncMode, setAsyncMode] = useState(false);
-  const [failureRate, setFailureRate] = useState(0.25);
   /* Zones you can actually pick, rather than a hardcoded UTC column.
      `displayZone` redraws the whole grid; `gutterZones` adds columns beside
      the local one. Empty string = "off" / "local". */
@@ -78,6 +74,10 @@ export function DemoCalendar() {
   const [prefs, setPrefs] = useState<KloqPreferences>(loadPreferences);
   useEffect(() => setPrefs(loadPreferences()), []);
   const prefProps = preferencesToKloqProps(prefs);
+  const changePrefs = (next: KloqPreferences) => {
+    setPrefs(next);
+    savePreferences(next);
+  };
 
   /*
    * The mock accounts. This is the entire "integration": two fake accounts
@@ -118,104 +118,66 @@ export function DemoCalendar() {
     };
   }, []);
 
-  // the Network section exists only while the async demo is on
+  /* Registered from mount and left registered. The sim starts disabled and
+     design mode's Network section switches it — which is the whole reason
+     `setEnabled` exists: registering on a toggle meant the panel only showed
+     up after you'd already turned the thing on somewhere else. */
   useEffect(() => {
-    if (!asyncMode) return;
-    server.current?.handle.setFailureRate(failureRate);
     registerNetworkSim(server.current!.handle);
     return () => registerNetworkSim(null);
-  }, [asyncMode, failureRate]);
+  }, []);
 
-  const onCommit = asyncMode
-    ? (change: KloqChange) => {
-        const ids = idsOf(change);
-        ids.forEach((id) => setSyncing(id, true));
-        return server
-          .current!.commit(change)
-          .catch((err) => {
-            toastManager.add({
-              title: "Couldn't save",
-              description: "The change was reverted.",
-            });
-            throw err; // rejection is what triggers the revert spring
-          })
-          .finally(() => ids.forEach((id) => setSyncing(id, false)));
-      }
-    : undefined;
+  /* Always wired. The server is inert while the sim is disabled — no delay,
+     no failure — so this is the local path until design mode says otherwise. */
+  const onCommit = (change: KloqChange) => {
+    const ids = idsOf(change);
+    ids.forEach((id) => setSyncing(id, true));
+    return server
+      .current!.commit(change)
+      .catch((err) => {
+        toastManager.add({
+          title: "Couldn't save",
+          description: "The change was reverted.",
+        });
+        throw err; // rejection is what triggers the revert spring
+      })
+      .finally(() => ids.forEach((id) => setSyncing(id, false)));
+  };
 
   return (
     <ToastProvider position="bottom-center">
-      {/* demo controls — floating, consumer-land */}
-      <div
-        data-craft="optimistic-revert"
-        className="fixed right-4 top-14 z-50 flex items-center gap-4 rounded-full border bg-card/90 px-3.5 py-1.5 text-xs shadow-sm backdrop-blur"
-      >
-        <span className="flex items-center gap-1.5">
-          <Switch
-            id="demo-async"
-            checked={asyncMode}
-            onCheckedChange={(v) => setAsyncMode(v === true)}
-          />
-          <Label htmlFor="demo-async" className="text-xs">
-            Async server
-          </Label>
-        </span>
-        {/* Async mode was invisible before: 400ms latency and a 0% failure
-            rate mean a commit succeeds quietly. The failure rate is the whole
-            point of the seam, so it belongs next to the switch rather than
-            buried in the design-mode Network panel. */}
-        {asyncMode ? (
-          <span className="flex items-center gap-1.5">
-            <Label htmlFor="demo-fail" className="text-xs whitespace-nowrap">
-              Fail
-            </Label>
-            <select
-              id="demo-fail"
-              value={String(failureRate)}
-              onChange={(e) => {
-                const rate = Number(e.target.value);
-                setFailureRate(rate);
-                server.current?.handle.setFailureRate(rate);
-              }}
-              className="cursor-pointer rounded-md border bg-background px-1.5 py-0.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <option value="0">0%</option>
-              <option value="0.25">25%</option>
-              <option value="0.5">50%</option>
-              <option value="1">always</option>
-            </select>
-          </span>
-        ) : null}
-        <ZonePicker
-          id="demo-display-zone"
-          label="Show in"
-          value={displayZone}
-          offLabel="Local"
-          onChange={setDisplayZone}
-        />
-        <ZonePicker
-          id="demo-gutter-zone"
-          label="2nd column"
-          value={gutterZones[0] ?? ""}
-          offLabel="None"
-          onChange={(z) => setGutterZones(z ? [z] : [])}
-        />
-      </div>
+      <OnboardingDemo
+        prefs={prefs}
+        onPrefsChange={changePrefs}
+        displayZone={displayZone}
+        onDisplayZoneChange={setDisplayZone}
+        gutterZone={gutterZones[0] ?? ""}
+        onGutterZoneChange={(z) => setGutterZones(z ? [z] : [])}
+      />
 
       <div className="flex h-dvh">
         <div className="flex min-w-0 flex-1 flex-col">
           <Kloq
-            // switching persistence needs a fresh internal store — remount
-            key={asyncMode ? "async" : "local"}
             defaultEvents={seedEvents}
             displayTimeZone={displayZone || undefined}
             timeZones={gutterZones}
             // the half of the preferences the component has props for today;
             // see `preferencesToKloqProps` for the half it doesn't
-            view={prefProps.view}
+            /* `defaultView`, not `view`: passing `view` makes the calendar
+               CONTROLLED, and this demo has nowhere to put an `onViewChange`
+               — so the switcher reported every press and nothing ever moved.
+               A preference seeds the view; the switcher owns it after that. */
+            defaultView={prefProps.view}
+            onViewChange={(v) => {
+              // keep the weekends preference honest when the user picks a
+              // 7-day week (or leaves one) from the switcher
+              if (v === "week" && !prefs.showWeekends)
+                changePrefs({ ...prefs, showWeekends: true });
+              else if (v === 5 && prefs.showWeekends)
+                changePrefs({ ...prefs, showWeekends: false });
+            }}
             weekStartsOn={prefProps.weekStartsOn}
             locale={prefProps.locale}
-            persistence={asyncMode ? server.current.adapter : undefined}
             onCommit={onCommit}
             currentUserEmail="sam@example.com"
           >

@@ -19,8 +19,10 @@ import type {
 import type { NetworkSimHandle } from "kloq/design-mode";
 
 export class FakeServer {
+  /** Off by default: registered from mount, but inert until switched on. */
+  private enabled = false;
   private latency = 400;
-  private failureRate = 0;
+  private failureRate = 0.25;
   private inFlight = 0;
   private lastResult: "ok" | "fail" | null = null;
   private db: CalEvent[] | null = null;
@@ -32,6 +34,9 @@ export class FakeServer {
 
   /** One simulated round-trip; throws on an injected failure. */
   private async roundTrip(canFail: boolean): Promise<void> {
+    // Disabled means "behave like a local store": no delay, no failure, and
+    // no stat churn — not "a round trip with the knobs at zero".
+    if (!this.enabled) return;
     this.inFlight += 1;
     this.notify();
     await new Promise((r) => setTimeout(r, this.latency));
@@ -64,6 +69,17 @@ export class FakeServer {
 
   /** Design-mode Network section drives these knobs. */
   readonly handle: NetworkSimHandle = {
+    getEnabled: () => this.enabled,
+    setEnabled: (on) => {
+      this.enabled = on;
+      // dropping in-flight state on the way out, so the readout doesn't
+      // freeze showing a request that will never settle
+      if (!on) {
+        this.inFlight = 0;
+        this.lastResult = null;
+      }
+      this.notify();
+    },
     getLatency: () => this.latency,
     setLatency: (ms) => {
       this.latency = Math.max(0, ms);

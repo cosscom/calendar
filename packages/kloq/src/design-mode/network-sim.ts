@@ -11,6 +11,17 @@
  */
 
 export interface NetworkSimHandle {
+  /**
+   * Whether the simulation is actually doing anything. Optional so an older
+   * handle still satisfies the type; when absent the sim is always on.
+   *
+   * This exists so a host can register its sim ONCE at mount and let design
+   * mode switch it, rather than registering and unregistering — which meant
+   * the Network section only appeared after you had already turned the thing
+   * on somewhere else.
+   */
+  getEnabled?(): boolean;
+  setEnabled?(on: boolean): void;
   /** round-trip latency in ms */
   getLatency(): number;
   setLatency(ms: number): void;

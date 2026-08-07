@@ -362,7 +362,11 @@ export interface DragEngineOpts {
   /** select an event id (click, or right after create) */
   openEditor: (id: string) => void;
   /** a true click (never crossed the threshold) landed on empty grid */
-  onCanvasClick?: () => void;
+  /**
+   * A true click on empty grid — the gesture never crossed the threshold.
+   * Carries the pointer position so a host can resolve which slot was hit.
+   */
+  onCanvasClick?: (at?: { clientX: number; clientY: number }) => void;
   commitCreate: (draft: {
     dayIndex: number;
     startMin: number;
@@ -1994,7 +1998,11 @@ export function useDragEngine(opts: DragEngineOpts) {
       draft?.setAttribute("hidden", "");
       endPublish(frame, true);
       // a true click on empty grid — let the app deselect
-      if (!d.moved) optsRef.current.onCanvasClick?.();
+      if (!d.moved)
+        optsRef.current.onCanvasClick?.({
+          clientX: s.pointer.x,
+          clientY: s.pointer.y,
+        });
       return;
     }
     const id = optsRef.current.commitCreate({
@@ -2026,7 +2034,11 @@ export function useDragEngine(opts: DragEngineOpts) {
     if (!commit || !d.moved) {
       laneDraft?.setAttribute("hidden", "");
       endPublish(frame, true);
-      if (!d.moved) optsRef.current.onCanvasClick?.();
+      if (!d.moved)
+        optsRef.current.onCanvasClick?.({
+          clientX: s.pointer.x,
+          clientY: s.pointer.y,
+        });
       return;
     }
     const id = optsRef.current.commitCreate({

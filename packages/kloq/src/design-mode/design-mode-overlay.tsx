@@ -428,16 +428,36 @@ function NetworkSection(): React.ReactElement | null {
   }, []);
 
   if (!sim) return null;
+  // `getEnabled` is optional on the handle — an older sim is always on
+  const enabled = sim.getEnabled?.() ?? true;
 
   return (
     <div className="mt-1 flex flex-col gap-2 border-t pt-2.5">
       <div className="flex items-center justify-between">
         <span className="font-sans text-xs font-semibold">Network</span>
-        <span className="text-muted-foreground">
-          <span ref={inFlightRef}>{sim.getInFlight()}</span> in flight ·{" "}
-          <span ref={lastRef}>{sim.getLastResult() ?? "—"}</span>
-        </span>
+        {/* A sim that can be switched here is registered from mount, so the
+            readout only means something while it's on. */}
+        {enabled ? (
+          <span className="text-muted-foreground">
+            <span ref={inFlightRef}>{sim.getInFlight()}</span> in flight ·{" "}
+            <span ref={lastRef}>{sim.getLastResult() ?? "—"}</span>
+          </span>
+        ) : (
+          <span className="text-muted-foreground/60">off</span>
+        )}
       </div>
+      {sim.setEnabled ? (
+        <div className="flex items-center justify-between">
+          <Label className="font-sans text-xs" htmlFor="dm-async">
+            Async server
+          </Label>
+          <Switch
+            id="dm-async"
+            checked={enabled}
+            onCheckedChange={(checked) => sim.setEnabled?.(checked === true)}
+          />
+        </div>
+      ) : null}
       <div className="flex items-center gap-2">
         <span className="w-14 shrink-0 font-sans text-[11px] text-muted-foreground">
           latency

@@ -245,6 +245,21 @@ export interface KloqProps extends KloqConfig {
    * is derived, reported through `onViewChange`, and undone on widening.
    */
   responsive?: ResponsiveSetting;
+  /**
+   * An event was clicked. Fires with the event and the placement id — for a
+   * recurring instance those differ, and the placement is what was clicked.
+   * Does not fire for a drag; a drag is not a click.
+   */
+  onEventClick?: (event: CalEvent, placementId: string) => void;
+  /** Double-click on an event. Fires after `onEventClick`, as the DOM does. */
+  onEventDoubleClick?: (event: CalEvent, placementId: string) => void;
+  /**
+   * An empty slot was clicked, already snapped exactly like drag-create.
+   * `end` is the slot's default length, not a selection.
+   */
+  onSlotClick?: (slot: { start: Date; end: Date; allDay: boolean }) => void;
+  /** The selection changed. Fires with every selected event, in reading order. */
+  onSelectionChange?: (events: CalEvent[]) => void;
   globalShortcuts?: boolean;
   /**
    * Who "you" are, as an email address. Enables the RSVP control in the event
@@ -390,6 +405,7 @@ export function CalendarApp({
   components,
   designMode = true,
   workingHours = { start: 9, end: 17 },
+  onEventClick,
   globalShortcuts = false,
   hourHeight,
   dayStartHour,
@@ -499,6 +515,10 @@ interface InnerProps
   weekStartsOn: number;
   designMode: boolean | { hint?: boolean };
   workingHours: WorkingHours | false;
+  onEventClick?: KloqProps["onEventClick"];
+  onEventDoubleClick?: KloqProps["onEventDoubleClick"];
+  onSlotClick?: KloqProps["onSlotClick"];
+  onSelectionChange?: KloqProps["onSelectionChange"];
   globalShortcuts: boolean;
   responsive?: ResponsiveSetting;
   currentUserEmail?: string;
@@ -526,6 +546,10 @@ function CalendarAppInner({
   onCommit,
   designMode,
   workingHours,
+  onEventClick,
+  onEventDoubleClick,
+  onSlotClick,
+  onSelectionChange,
   globalShortcuts,
   responsive,
   currentUserEmail,
@@ -1262,10 +1286,19 @@ function CalendarAppInner({
         // selecting a different event ends the "just created" affordance
         setNewId((cur) => (cur === id ? cur : null));
         selection.setLead(id);
+        // the engine only reaches here on a TRUE click — a drag that crossed
+        // the threshold never does, which is exactly the semantics a consumer
+        // means by "clicked"
+        const ev = calendarStore.get(masterIdOf(id));
+        if (ev) onEventClick?.(ev, id);
       },
-      onCanvasClick: () => {
+      onCanvasClick: (e) => {
         setNewId(null);
         selection.clear();
+        if (onSlotClick && e) {
+          const slot = slotAtPointer(e);
+          if (slot) onSlotClick(slot);
+        }
       },
       commitCreate: (draft) => {
         const id = newEventId();
@@ -1631,6 +1664,36 @@ function CalendarAppInner({
   );
 
   /** Double-click on empty grid — quick-create at the snapped slot. */
+  /** Snap a pointer position on the canvas to a slot, exactly as drag-create does. */
+  const slotAtPointer = useCallback(
+    (e: { clientX: number; clientY: number }) => {
+      const canvas = canvasRef.current;
+      if (!canvas) return null;
+      const rect = canvas.getBoundingClientRect();
+      const col = Math.max(
+        0,
+        Math.min(
+          view.dayCount - 1,
+          Math.floor(((e.clientX - rect.left) / rect.width) * view.dayCount),
+        ),
+      );
+      const min = Math.min(
+        g.dayEndMin - DEFAULT_QUICK_ADD_MIN,
+        Math.max(
+          g.dayStartMin,
+          snapMinutes(g.pxToMinutes(e.clientY - rect.top) + g.dayStartMin, g.snapMinutes),
+        ),
+      );
+      const start = instantAt(view, col, min, g.displayZone);
+      return {
+        start: new Date(parseInstant(start)),
+        end: new Date(parseInstant(instantPlus(start, DEFAULT_QUICK_ADD_MIN, g.displayZone))),
+        allDay: false,
+      };
+    },
+    [view, g],
+  );
+
   const onCanvasDoubleClick = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
       const canvas = canvasRef.current;
