@@ -46,94 +46,68 @@ Two things have to be true at once, and today only the first is:
   switching, slots (`EventBlock` `AllDayChip` `EventPanel` `TimeGutter`
   `DayHeader` `NowIndicator`), ICS export
 
-### Landed since `d36f114` (not yet committed)
+### Landed since `d36f114`
 
-- **Tests** — vitest, 194 passing: `resolveView`/px↔time/formatters, ICS,
-  store + optimistic seam + `localStorageAdapter`, overlap clustering,
-  keyboard scope, attendee helpers
-- **`lib/overlap.ts`** — clustering extracted from `week-grid.tsx`, testable
-- **ICS fixes** — RFC 5545 line folding (UTF-8 octet safe), `T240000` →
-  next-day `000000`, `DTSTAMP` now a real UTC stamp, and `toICS` takes an
-  explicit `column` instead of silently mis-indexing `days` with a canonical
-  `dayIndex` (breaking: `ToICSOptions.column` is required)
-- **Keyboard scoping** (Tier 1 2b ✅) — `lib/keyboard-scope.ts`, listeners on
-  `document` gated by a three-state ownership rule, ⌥D typing guard,
-  `KloqProps.globalShortcuts` (default `false`)
-- **Event model** — `location`, `meetingUrl`, `attendees` + RSVP, `busy`,
-  `readOnly`, `calendarId`; `lib/attendees.ts` helpers; panel UI for all of
-  it; seeds exercise every field
-- **Context menus** (Tier 4 19 ✅) — event + grid menus, pointer-origin
-  scale, live colour preview on the real block, all via store commits
-- **Themes** — 7 editor ports (Dracula/Alucard, Nord, Tokyo Night/Day,
-  Catppuccin, Gruvbox, Solarized, One) each with real upstream light+dark
-- **Light/dark/system scheme** — didn't exist at all before; persisted,
-  pre-paint restore, OS listener, ⌘K entries, design-mode segmented control
-- **Panel redesign** — ghost fields, time promoted under the title with a
-  live-bound duration readout
-- **Fixes** — Escape discards an unconfirmed draft; macOS ctrl+click no
-  longer arms a drag while opening the context menu; design-mode tint is
-  off by default (it made themes impossible to judge) and the overlay is no
-  longer `aria-hidden` over focusable controls
+Committed locally, not pushed. `npm test` is 2657 across ~40 files;
+typecheck, `next build` and `build:lib` are all clean.
 
-## The gap, honestly
+**Foundations** — real ISO instants on `CalEvent` (a discriminated union on
+`allDay`, exclusive all-day end) with a versioned localStorage migration;
+`PlacedEvent` split from the store type so the engine stays numeric;
+`<Kloq>` renders no chrome and is `h-full`, with composable
+`Kloq.Toolbar/Nav/Reset`; config props (`hourHeight`, clipped
+`dayStartHour`/`dayEndHour`, snap sizes, `locale`, `hour12`); keyboard layer
+scoped to the component; `view`/`date` genuinely controlled with
+`onViewChange`/`onDateChange`/`onRangeChange`.
 
-Two structural problems sit under most of the todo list.
+**Views & time** — month and agenda views, real prev/next navigation
+stepping by the current view's unit, a month/year picker on the range title,
+n-day lifted to 2–14, display time zone, multi-zone gutter columns,
+per-event authored zone.
 
-**A. Events aren't anchored to real dates.** `CalEvent` is
-`{ dayIndex: 0–6, startMin, endMin }` — week-relative minutes-from-midnight
-(`lib/calendar-types.ts`). So: no event can exist outside the rendered week,
-there is nothing to navigate *to*, persistence stores positions that mean
-something different next week, and timezone/DST are unrepresentable. Every
-tier-1 item below depends on fixing this.
+**Calendar features** — recurrence (RRULE builder, bounded expansion behind
+a `registerRecurrenceEngine` seam, this/following/all scope semantics),
+reminders (compute-only, `nextReminderAt` is the seam), attendee-aware
+conflict detection, RSVP, multi-calendar sources + multi-account grouping,
+ICS import *and* a full-fidelity export, a settings dialog.
 
-**B. It's an app, not a component.** `CalendarApp` renders its own `<header>`,
-`h-dvh`, the "Kloq" wordmark, theme picker and view switcher. You can't drop
-it into a page. Geometry is constants, not props (`HOUR_HEIGHT`,
-`DAY_START_HOUR`/`DAY_END_HOUR` = 0–24, `SNAP_MIN`, `MIN_EVENT_MIN`).
+**Interaction** — context menus, multi-select (⌘/⇧-click, ⌘-drag marquee,
+⌘A), system-clipboard copy/paste/cut as one undo step, whole-store search,
+natural-language quick add with live token underlining, natural-language
+"move to", density + zoom, long-press create on touch, forced day view on a
+narrow container.
 
-## Rebrand: kloq → kloq
+**Quality** — 14 themes with light/dark, a light/dark/system scheme layer,
+accessibility (live regions, per-column list semantics, roving tabindex,
+focus management, a measured 4.5:1 contrast floor across 14 themes × 2
+schemes × 5 colours), WCAG 2.2 touch targets, and a documented README.
 
-Domains bought 2026-08-07: **`kloq.dev`** (primary) and **`trykloq.com`**
-(marketing). npm `kloq`, the `@kloq` scope, and `github.com/kloqhq` were all
-verified free; `github.com/kloq` is taken.
+**Removed deliberately** — scheduling links and the availability engine
+(2026-08-07): not competing with Cal.com. Recoverable from history.
 
-Surface: ~205 `Kloq`, ~354 `kloq`, 36 `kloq` across 30
-files. Do it as **one atomic commit** — a half-renamed tree is worse than
-either end state.
+## What's actually left
 
-### Decisions
+Both structural problems this plan was built around are fixed: events carry
+real instants, and `<Kloq>` is an embeddable component rather than an app.
 
-| Thing | From | To |
-| --- | --- | --- |
-| npm package | `kloq` | **`kloq`** (bare name is free — take it) |
-| GitHub org | — | `kloqhq` (`kloq` is taken) |
-| Component | `Kloq` | `Kloq` |
-| Types | `KloqProps`, `KloqView`, `KloqStore`, `KloqTheme`, `KloqScheme`, `KloqCommand`, `KloqChange`, `KloqComponents` | `Kloq*` |
-| Theme attribute | `data-kloq-theme` | `data-kloq-theme` |
-| Stylesheet | `styles/kloq.css` | `styles/kloq.css` |
-| Command menu file | `calendar/kloq-command.tsx` | `calendar/kloq-command.tsx` |
-| Design-mode wrapper | `KloqDesignMode` | `KloqDesignMode` |
-| Repo directory | `~/personal/kloq` | Sean's call — rename or leave |
+Remaining, in rough order:
 
-### Storage keys need a migration, not a swap
-
-`kloq-theme` and `kloq:events:v2` both become `kloq-*`. The v1→v2
-migration landed in `cd7a3a6` with a `LEGACY_STORAGE_KEY` mechanism — reuse
-it so an existing localStorage copy survives the rename rather than silently
-resetting to seeds. Same for the theme key: fall back to reading
-`kloq-theme` once, then write `kloq-theme`.
-
-`THEME_RESTORE_SCRIPT` is inlined pre-paint and reads the theme key directly,
-so it needs the legacy fallback too or the first paint after the rename
-flashes the default theme.
-
-### Also
-
-- `craftBus` / `data-craft` / `PINS` are internal design-mode vocabulary, not
-  brand — leave them alone.
-- The README's opening pitch, the demo's `<h1>`, and the `<title>` all say
-  Kloq.
-- `docs`: package README, root README, and the `exports` map paths.
+1. **Year view** — the last unbuilt view.
+2. **Virtualization** — nothing has been measured against thousands of
+   events in one range. Measure before optimising; a change that doesn't move
+   a number shouldn't ship.
+3. **Three settings with UI but no prop** — `showWeekNumbers`,
+   `showDeclinedEvents`, `navigationKeys`.
+4. **Drop constraints** — `isSlotDisabled` / `canDrop` / min-max date. The
+   grid still can't express "no meetings here".
+5. **Cross-midnight events are clamped, not split.** `PlacedEvent.segment` is
+   reserved for the fix; it needs the node registry, the FLIP snapshot and
+   history's id set to accept one event rendering as several nodes.
+6. **Discrete callbacks and an imperative handle** — `onEventClick`,
+   `onSlotClick`, `onSelectionChange`, `createEvent`, `scrollTo`.
+7. **Verification a machine can't do here** — screen-reader passes, real
+   touch devices, the clipboard across browsers. Listed per-feature below.
+8. **Publish** — gated on Sean saying go.
 
 ## Roadmap
 
