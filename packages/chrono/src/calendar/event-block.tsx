@@ -74,6 +74,8 @@ const CRAFT_PINS: Record<string, string> = {
   "seed-design": "snap-ease",
   "seed-deep": "resize-handle",
   "seed-oneone": "ghost",
+  "seed-lunch": "align-guides",
+  "seed-interview": "keyboard-spring",
 };
 
 export function EventBlock({ event, dayCount, layout, selected, registerNode, onPointerDown }: EventBlockProps) {

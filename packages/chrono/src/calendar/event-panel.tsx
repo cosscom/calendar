@@ -360,6 +360,7 @@ export function EventPanel({
                 role="radio"
                 aria-checked={event.color === key}
                 aria-label={key}
+                data-color-swatch={key}
                 onClick={() => calendarStore.update(eventId, { color: key })}
                 className={cn(
                   "size-3.5 rounded-full transition-[transform,box-shadow] duration-150 hover:scale-110",

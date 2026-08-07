@@ -64,6 +64,7 @@ interface WeekGridProps {
   draftRef: React.RefObject<HTMLDivElement | null>;
   registerNode: (id: string, node: HTMLElement | null) => void;
   onCanvasPointerDown: (e: React.PointerEvent<HTMLDivElement>) => void;
+  onCanvasDoubleClick?: (e: React.MouseEvent<HTMLDivElement>) => void;
   onEventPointerDown: (e: React.PointerEvent<HTMLElement>, event: CalEvent) => void;
   selectedId: string | null;
   /** past-dim + off-hours tint config (false = no working-hours tint) */
@@ -78,6 +79,7 @@ export function WeekGrid({
   draftRef,
   registerNode,
   onCanvasPointerDown,
+  onCanvasDoubleClick,
   onEventPointerDown,
   selectedId,
   workingHours,
@@ -105,6 +107,7 @@ export function WeekGrid({
       <div
         ref={canvasRef}
         onPointerDown={onCanvasPointerDown}
+        onDoubleClick={onCanvasDoubleClick}
         data-craft="intent-threshold"
         className="relative min-w-0 flex-1 touch-none select-none cal-hour-lines"
         style={{ height: CANVAS_HEIGHT }}

@@ -44,6 +44,14 @@ export const PINS: Record<string, PinNote> = {
     title: "Failure has physics",
     note: "Commits are optimistic; when the server rejects one, the event doesn't snap back — it springs back the way Escape does. The same physics that placed it un-places it.",
   },
+  "align-guides": {
+    title: "Magnetic alignment",
+    note: "When a dragged edge comes within 4px of another event's edge — any column — a hairline flashes across the grid and the snap bends toward the alignment. The grid suggests; other events insist.",
+  },
+  "keyboard-spring": {
+    title: "The keyboard spring",
+    note: "⌥-arrow nudges settle on a shorter spring than pointer drags — 180ms, stiffer. A keypress carries no momentum, so the motion doesn't pretend it does.",
+  },
 };
 
 /** Stable display order → pin numbers (1-based). */
