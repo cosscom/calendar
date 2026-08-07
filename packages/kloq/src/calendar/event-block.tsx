@@ -73,6 +73,10 @@ const CRAFT_PINS: Record<string, string> = {
   "seed-oneone": "ghost",
   "seed-lunch": "align-guides",
   "seed-interview": "keyboard-spring",
+  // It used to hang off the demo's floating control pill, which was the wrong
+  // anchor twice over: the pill is consumer-land, and the pin describes what
+  // happens to a BLOCK when a commit is rejected. Now it points at one.
+  "seed-vendor": "optimistic-revert",
 };
 
 export function EventBlock({ event, dayCount, dayNamesShort, layout, selected, selection, tabIndex, registerNode, onPointerDown }: EventBlockProps) {
