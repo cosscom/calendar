@@ -56,6 +56,7 @@ import {
   type KloqView,
 } from "../lib/calendar-types";
 import { newEventId } from "../lib/calendar-store";
+import { newEventCalendarId } from "../lib/calendar-sources";
 import {
   getCommands,
   subscribeCommands,
@@ -223,10 +224,14 @@ export function KloqCommandMenu({
     const r = parsed;
     if (!r.start || !r.end) return;
     const preview = quickAddPreview(r, now);
+    // the default ACCOUNT's calendar, off the live registry — same rule the
+    // drag-create and grid-menu paths follow
+    const calendarId = newEventCalendarId();
     const base = {
       id: newEventId(),
       title: preview.title,
       color: "blue" as const,
+      ...(calendarId ? { calendarId } : {}),
       ...(r.location ? { location: r.location } : {}),
       ...(r.attendees.length
         ? { attendees: r.attendees.map((email) => ({ email })) }
@@ -428,6 +433,7 @@ export function KloqCommandMenu({
         [3, "3-day view", undefined],
         ["week", "Week view", "w"],
         ["month", "Month view", "m"],
+        ["year", "Year view", "y"],
         ["agenda", "Schedule view", "a"],
       ] as [KloqView, string, string | undefined][]
     ).forEach(([key, label, hint], order) => {
@@ -437,7 +443,9 @@ export function KloqCommandMenu({
         label,
         hint,
         icon:
-          key === "week" || key === "month" ? <Columns3 /> : key === "agenda" ? (
+          key === "week" || key === "month" ? (
+            <Columns3 />
+          ) : key === "agenda" || key === "year" ? (
             <CalendarDays />
           ) : (
             <Square />

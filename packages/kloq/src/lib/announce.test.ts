@@ -6,6 +6,7 @@ import {
   announceDeleted,
   announceDuplicated,
   announceMoved,
+  announceRefused,
   announceResized,
   announceReverted,
   announceSelection,
@@ -14,6 +15,7 @@ import {
   announceView,
   count,
   describeRange,
+  describeUnavailable,
   describeWhen,
   eventName,
 } from "./announce";
@@ -165,5 +167,42 @@ describe("the assertive channel", () => {
   });
   it("still says something when the events are already gone", () => {
     expect(announceReverted([])).toBe("Change could not be saved and was undone");
+  });
+});
+
+describe("refusals", () => {
+  it("says what did not happen, per gesture", () => {
+    const e = { title: "Design review" };
+    expect(announceRefused("move", e)).toBe("Design review cannot be moved there");
+    expect(announceRefused("resize", e)).toBe(
+      "Design review cannot be resized that far",
+    );
+    expect(announceRefused("span", e)).toBe("Design review cannot span those days");
+    expect(announceRefused("duplicate", e)).toBe(
+      "Design review cannot be duplicated there",
+    );
+    expect(announceRefused("paste", e)).toBe("Design review cannot be pasted there");
+  });
+  it("has no event to name on a create", () => {
+    expect(announceRefused("create")).toBe("Cannot create an event there");
+    // and passing one anyway does not change it
+    expect(announceRefused("create", { title: "x" })).toBe(
+      "Cannot create an event there",
+    );
+  });
+  it("falls back to the untitled name like every other builder", () => {
+    expect(announceRefused("move", {})).toBe("Untitled event cannot be moved there");
+    expect(announceRefused("move")).toBe("Untitled event cannot be moved there");
+  });
+});
+
+describe("describeUnavailable", () => {
+  it("names the day and the range", () => {
+    expect(
+      describeUnavailable({ day: "Monday, August 10", time: "12:00 PM – 1:00 PM" }),
+    ).toBe("Unavailable, Monday, August 10, 12:00 PM – 1:00 PM");
+  });
+  it("still says something with nothing to qualify it", () => {
+    expect(describeUnavailable({})).toBe("Unavailable");
   });
 });

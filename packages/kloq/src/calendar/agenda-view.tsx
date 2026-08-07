@@ -34,6 +34,7 @@ import {
 } from "../lib/calendar-types";
 import { cn } from "../lib/utils";
 import { useKloqSettings } from "./settings-context";
+import { formatDate } from "../lib/date-format";
 import { ContextMenu, ContextMenuTrigger } from "../ui/context-menu";
 import { EVENT_COLORS } from "../lib/event-palette";
 import {
@@ -131,77 +132,80 @@ export function AgendaView({
           </p>
         ) : (
           <div role="list" aria-label="Schedule">
-            {agenda.days.map((day) => (
-              <section
-                key={day.dayIndex}
-                data-agenda-day={day.dayIndex}
-                role="listitem"
-                aria-label={dayLabel(day.date, day.entries.length, g.locale)}
-                className="border-b last:border-b-0"
-              >
-                <h3 className="sticky top-0 z-10 flex items-baseline gap-2 border-b bg-background/90 px-4 py-1.5 backdrop-blur">
-                  <button
-                    type="button"
-                    onClick={() => onOpenDay(day.date)}
-                    suppressHydrationWarning
-                    aria-label={`Open ${fullDate(day.date, g.locale)}`}
-                    className={cn(
-                      "cursor-pointer rounded-md px-1 text-sm font-medium outline-none transition-colors duration-150 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
-                      day.isToday ? "text-foreground" : "text-foreground/80",
-                    )}
-                  >
-                    {day.date.toLocaleDateString(g.locale, {
-                      weekday: "long",
-                      month: "long",
-                      day: "numeric",
-                    })}
-                  </button>
-                  {day.isToday ? (
-                    <span className="rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-medium text-primary-foreground">
-                      Today
+            {agenda.days.map((day) => {
+              /* Every row's accessible name repeats this day's full date, and
+                 a day can hold hundreds of rows. Formatted once here rather
+                 than once per row — the string is identical by construction,
+                 so this is pure deduplication. */
+              const dateLabel = fullDate(day.date, g.locale);
+              return (
+                <section
+                  key={day.dayIndex}
+                  data-agenda-day={day.dayIndex}
+                  role="listitem"
+                  aria-label={`${dateLabel}, ${day.entries.length} event${day.entries.length === 1 ? "" : "s"}`}
+                  className="border-b last:border-b-0"
+                >
+                  <h3 className="sticky top-0 z-10 flex items-baseline gap-2 border-b bg-background/90 px-4 py-1.5 backdrop-blur">
+                    <button
+                      type="button"
+                      onClick={() => onOpenDay(day.date)}
+                      suppressHydrationWarning
+                      aria-label={`Open ${dateLabel}`}
+                      className={cn(
+                        "cursor-pointer rounded-md px-1 text-sm font-medium outline-none transition-colors duration-150 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
+                        day.isToday ? "text-foreground" : "text-foreground/80",
+                      )}
+                    >
+                      {formatDate(day.date, g.locale, HEADING_DATE)}
+                    </button>
+                    {day.isToday ? (
+                      <span className="rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-medium text-primary-foreground">
+                        Today
+                      </span>
+                    ) : null}
+                    <span
+                      className="ms-auto text-[11px] text-muted-foreground"
+                      suppressHydrationWarning
+                    >
+                      {day.date.getFullYear()}
                     </span>
-                  ) : null}
-                  <span
-                    className="ms-auto text-[11px] text-muted-foreground"
-                    suppressHydrationWarning
-                  >
-                    {day.date.getFullYear()}
-                  </span>
-                </h3>
+                  </h3>
 
-                <ul className="flex flex-col py-1">
-                  {day.entries.map((entry) => (
-                    <li key={`${entry.event.id}:${day.dayIndex}`}>
-                      <AgendaRow
-                        entry={entry}
-                        date={day.date}
-                        selected={entry.event.id === selectedId}
-                        // A continuation row is the SAME event in the DOM
-                        // twice. Both carry `data-cal-event` so the context
-                        // menu resolves either one, but only the first day
-                        // registers the node — otherwise the registry (and
-                        // every FLIP and scroll-into-view that reads it) would
-                        // point at whichever row happened to render last.
-                        registerNode={
-                          entry.continuesBefore ? undefined : registerNode
-                        }
-                        // Only the FIRST day of a multi-day event can be the
-                        // roving target: the continuation rows are the same id
-                        // and would put two tab stops on one event.
-                        tabIndex={
-                          rovingId === undefined || entry.continuesBefore
-                            ? undefined
-                            : rovingId === entry.event.id
-                              ? 0
-                              : -1
-                        }
-                        onSelect={onSelect}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
+                  <ul className="flex flex-col py-1">
+                    {day.entries.map((entry) => (
+                      <li key={`${entry.event.id}:${day.dayIndex}`}>
+                        <AgendaRow
+                          entry={entry}
+                          dateLabel={dateLabel}
+                          selected={entry.event.id === selectedId}
+                          // A continuation row is the SAME event in the DOM
+                          // twice. Both carry `data-cal-event` so the context
+                          // menu resolves either one, but only the first day
+                          // registers the node — otherwise the registry (and
+                          // every FLIP and scroll-into-view that reads it) would
+                          // point at whichever row happened to render last.
+                          registerNode={
+                            entry.continuesBefore ? undefined : registerNode
+                          }
+                          // Only the FIRST day of a multi-day event can be the
+                          // roving target: the continuation rows are the same id
+                          // and would put two tab stops on one event.
+                          tabIndex={
+                            rovingId === undefined || entry.continuesBefore
+                              ? undefined
+                              : rovingId === entry.event.id
+                                ? 0
+                                : -1
+                          }
+                          onSelect={onSelect}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              );
+            })}
 
             {agenda.emptyDays > 0 ? (
               <p className="px-4 py-3 text-center text-[11px] text-muted-foreground">
@@ -239,20 +243,33 @@ export function AgendaView({
   );
 }
 
-const fullDate = (d: Date, locale?: string) =>
-  d.toLocaleDateString(locale, {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
+/**
+ * Module-level literals, so they are stable cache keys for the shared
+ * formatter (`lib/date-format`). `toLocaleDateString` builds a fresh
+ * `Intl.DateTimeFormat` per call, and an agenda builds one full date string
+ * per ROW — the accessible name — so at a few thousand rows the formatter
+ * construction was costing more than the projection, the grouping and the
+ * layout put together.
+ */
+const FULL_DATE: Intl.DateTimeFormatOptions = {
+  weekday: "long",
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+};
+const HEADING_DATE: Intl.DateTimeFormatOptions = {
+  weekday: "long",
+  month: "long",
+  day: "numeric",
+};
 
-const dayLabel = (d: Date, n: number, locale?: string) =>
-  `${fullDate(d, locale)}, ${n} event${n === 1 ? "" : "s"}`;
+const fullDate = (d: Date, locale?: string) =>
+  formatDate(d, locale, FULL_DATE);
 
 interface AgendaRowProps {
   entry: AgendaEntry;
-  date: Date;
+  /** the row's day, already formatted — see the hoist at the call site */
+  dateLabel: string;
   selected: boolean;
   /** roving tabindex from the owning view; `undefined` leaves the button native */
   tabIndex?: number;
@@ -273,7 +290,7 @@ export function agendaTimeLabel(
 
 function AgendaRow({
   entry,
-  date,
+  dateLabel,
   selected,
   tabIndex,
   registerNode,
@@ -292,7 +309,7 @@ function AgendaRow({
       onClick={() => onSelect(event.id)}
       aria-pressed={selected}
       tabIndex={tabIndex}
-      aria-label={rowLabel(event, date, time, entry.continuesAfter, g.locale)}
+      aria-label={rowLabel(event, dateLabel, time, entry.continuesAfter)}
       className={cn(
         "flex w-full cursor-pointer items-center gap-3 px-4 py-1.5 text-left outline-none transition-[background-color,box-shadow] duration-150",
         "hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
@@ -323,12 +340,11 @@ function AgendaRow({
 
 function rowLabel(
   event: PlacedEvent,
-  date: Date,
+  dateLabel: string,
   time: string,
   continuesAfter: boolean,
-  locale?: string,
 ): string {
   const title = event.title || "Untitled";
   const tail = continuesAfter ? ", continues" : "";
-  return `${title}, ${fullDate(date, locale)}, ${time}${tail}`;
+  return `${title}, ${dateLabel}, ${time}${tail}`;
 }

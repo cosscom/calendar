@@ -35,7 +35,8 @@ import {
   type PlacedEvent,
   type ViewDescriptor,
 } from "../lib/calendar-types";
-import { hiddenOn, layoutMonth, type MonthChip } from "../lib/month-grid";
+import { hiddenOn, layoutMonth, type MonthLayout, type MonthChip } from "../lib/month-grid";
+import { formatDate } from "../lib/date-format";
 import { useKloqSettings } from "./settings-context";
 import { cn } from "../lib/utils";
 import { ContextMenu, ContextMenuTrigger } from "../ui/context-menu";
@@ -317,7 +318,7 @@ function MonthWeekRow({
               <MoreButton
                 day={day}
                 view={view}
-                hidden={hiddenOn(layout, day)}
+                layout={layout}
                 slots={slots}
                 onSelect={onSelect}
               />
@@ -344,13 +345,21 @@ function MonthWeekRow({
   );
 }
 
+/**
+ * A module-level literal, not an inline object: it is the cache key for the
+ * shared formatter (`lib/date-format`), and `toLocaleDateString` would build a
+ * new `Intl.DateTimeFormat` on every one of the hundreds of calls a dense
+ * month makes.
+ */
+const FULL_DATE: Intl.DateTimeFormatOptions = {
+  weekday: "long",
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+};
+
 const fullDate = (d: Date, locale?: string) =>
-  d.toLocaleDateString(locale, {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
+  formatDate(d, locale, FULL_DATE);
 
 function cellLabel(
   date: Date,
@@ -454,7 +463,8 @@ function MonthChipBar({
 interface MoreButtonProps {
   day: number;
   view: ViewDescriptor;
-  hidden: PlacedEvent[];
+  /** the whole layout — the hidden list is derived on OPEN, see below */
+  layout: MonthLayout;
   slots: number;
   onSelect: (id: string | null, opts?: { isNew?: boolean }) => void;
 }
@@ -463,13 +473,29 @@ interface MoreButtonProps {
  * The overflow control. A real button with a real accessible name, opening a
  * real popover — the all-day lane's `pointer-events-none` count is the exact
  * mistake this exists not to repeat.
+ *
+ * ## The hidden list is built on open, not on render
+ *
+ * The popover's contents are portalled and are NOT mounted while it is closed
+ * — but React still evaluates the children you hand it, and building them
+ * means `hiddenOn` plus one `chipLabel` (a full localised date) per hidden
+ * event. Every cell in a dense month overflows, so that was the entire store
+ * formatted into accessible names, on every render, for a popup nobody opened.
+ * Measured at 5,764 hidden events: **340ms per render**, the largest single
+ * cost anywhere in the calendar — more than the projection that produced them.
+ *
+ * The count is the only thing the closed state needs, and `layout.overflow`
+ * already has it. So the closed control costs one array read, and the list is
+ * derived the moment it is actually asked for. Nothing about the rendered
+ * markup, the accessible name, or the popover's contents changes.
  */
-function MoreButton({ day, view, hidden, slots, onSelect }: MoreButtonProps) {
+function MoreButton({ day, view, layout, slots, onSelect }: MoreButtonProps) {
   const g = useKloqSettings();
   const [open, setOpen] = useState(false);
   const date = view.days[day];
-  const n = hidden.length;
+  const n = layout.overflow[day] ?? 0;
   if (n === 0) return null;
+  const hidden = open ? hiddenOn(layout, day) : [];
 
   return (
     <Popover open={open} onOpenChange={setOpen}>

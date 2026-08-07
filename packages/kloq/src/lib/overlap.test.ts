@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { layoutDay, type OverlapInput, type OverlapLayout } from "./overlap";
+import {
+  bucketByDay,
+  layoutDay,
+  type OverlapInput,
+  type OverlapLayout,
+} from "./overlap";
 
 /** Terse event factory — only the three fields the layout reads. */
 const ev = (id: string, startMin: number, endMin: number): OverlapInput => ({
@@ -357,5 +362,43 @@ describe("layoutDay — realistic day", () => {
       retro: { col: 1, cols: 3 },
       demo: { col: 2, cols: 3 },
     });
+  });
+});
+
+describe("bucketByDay", () => {
+  const at = (id: string, dayIndex: number) => ({ id, dayIndex });
+
+  it("splits into one array per column, preserving input order", () => {
+    const out = bucketByDay(
+      [at("a", 1), at("b", 0), at("c", 1), at("d", 2)],
+      3,
+    );
+    expect(out.map((b) => b.map((e) => e.id))).toEqual([
+      ["b"],
+      ["a", "c"],
+      ["d"],
+    ]);
+  });
+
+  it("returns an empty array per column when nothing lands there", () => {
+    expect(bucketByDay([], 4)).toEqual([[], [], [], []]);
+  });
+
+  it("drops out-of-range columns rather than clamping them onto column 0", () => {
+    // clamping would pile every off-screen event onto the first day, which is
+    // exactly the bug the old per-column `filter` could not have
+    const out = bucketByDay([at("before", -1), at("in", 0), at("after", 9)], 2);
+    expect(out.map((b) => b.map((e) => e.id))).toEqual([["in"], []]);
+  });
+
+  it("is agnostic about dayCount 0", () => {
+    expect(bucketByDay([at("a", 0)], 0)).toEqual([]);
+  });
+
+  it("agrees with the per-column filter it replaced", () => {
+    const events = Array.from({ length: 200 }, (_, i) => at(`e${i}`, i % 7));
+    const bucketed = bucketByDay(events, 7);
+    for (let d = 0; d < 7; d++)
+      expect(bucketed[d]).toEqual(events.filter((e) => e.dayIndex === d));
   });
 });

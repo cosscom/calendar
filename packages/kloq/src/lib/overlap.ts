@@ -26,6 +26,31 @@
  * in the same column never overlap.
  */
 
+/**
+ * Split a week's placements into one bucket per visible column.
+ *
+ * `week-grid` needs each column's events three times over — to lay out the
+ * overlap, to count for the column's accessible name, and to render — and used
+ * to recompute `events.filter(e => e.dayIndex === day)` for each, which is
+ * `2 × dayCount` full passes over every placed event (fifteen, for a week).
+ * One pass, `dayCount` arrays, same order.
+ *
+ * Out-of-range `dayIndex` values are dropped rather than clamped: a placement
+ * outside the view is not in any column, and clamping would pile a week's
+ * worth of off-screen events onto column 0.
+ */
+export function bucketByDay<T extends { dayIndex: number }>(
+  events: readonly T[],
+  dayCount: number,
+): T[][] {
+  const buckets: T[][] = Array.from({ length: Math.max(0, dayCount) }, () => []);
+  for (const e of events) {
+    const bucket = buckets[e.dayIndex];
+    if (bucket) bucket.push(e);
+  }
+  return buckets;
+}
+
 /** Placement of one event inside its overlap cluster. */
 export interface OverlapLayout {
   /** column within an overlap cluster */

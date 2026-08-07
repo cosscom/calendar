@@ -24,7 +24,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
 import type { KloqView, ViewDescriptor } from "../lib/calendar-types";
 import { formatViewTitle, stepLabel, type StepDirection } from "../lib/navigation";
-import { isMultiColumn } from "../lib/responsive";
+import { isNarrowSafe } from "../lib/responsive";
 import { MonthYearPicker } from "./month-year-picker";
 import { cn } from "../lib/utils";
 import { Button } from "../ui/button";
@@ -37,6 +37,7 @@ export const VIEW_OPTIONS: { key: KloqView; label: string; hint: string }[] = [
   { key: 3, label: "3 days", hint: "3" },
   { key: "week", label: "Week", hint: "w" },
   { key: "month", label: "Month", hint: "m" },
+  { key: "year", label: "Year", hint: "y" },
   { key: "agenda", label: "Schedule", hint: "a" },
 ];
 
@@ -169,9 +170,17 @@ export function CalendarNav({
             viewSetting === opt.key ||
             // any numeric view lights the n-day preset, relabelled with its n
             (typeof viewSetting === "number" && typeof opt.key === "number");
-          // a forced-narrow calendar cannot show seven columns; saying so
-          // beats accepting the press and silently rendering a day
-          const unavailable = collapsed && isMultiColumn(opt.key);
+          /* A forced-narrow calendar cannot show seven columns; saying so
+             beats accepting the press and silently rendering a day.
+
+             Asked as "is this view narrow-safe" rather than "is it
+             multi-column", because those are the same question and only the
+             first one is closed: `isMultiColumn` enumerates week/n-day/month
+             and therefore answers *false* for the year view, which is the one
+             view here least able to survive 360px. `isNarrowSafe` is the
+             predicate `effectiveView` itself collapses on, so the disabled
+             state and the collapse can't disagree. */
+          const unavailable = collapsed && !isNarrowSafe(opt.key);
           const button = (
             <Button
               key={String(opt.key)}

@@ -14,7 +14,7 @@ import {
   useKloqSelection,
 } from "./use-selection";
 // overlap clustering + column assignment lives in a pure module (lib/overlap)
-import { layoutDay } from "../lib/overlap";
+import { bucketByDay, layoutDay } from "../lib/overlap";
 import { ContextMenu, ContextMenuTrigger } from "../ui/context-menu";
 import {
   EventContextMenu,
@@ -119,9 +119,14 @@ export function WeekGrid({
   const selection = useKloqSelection();
   // all-day events render in the lane, not the grid
   const timed = events.filter((e) => !e.allDay);
+  /* One pass instead of `2 × dayCount` filters. The columns are needed three
+     times below — overlap layout, the column's accessible name, and the render
+     — and re-deriving them each time made this render O(events × dayCount).
+     See `bucketByDay`. */
+  const columnEvents = bucketByDay(timed, dayCount);
   const layouts = new Map<string, EventLayout>();
   for (let day = 0; day < dayCount; day++) {
-    const dayLayout = layoutDay(timed.filter((e) => e.dayIndex === day));
+    const dayLayout = layoutDay(columnEvents[day]);
     for (const [id, l] of dayLayout) layouts.set(id, l);
   }
 
@@ -213,8 +218,20 @@ export function WeekGrid({
     [selection, onEventPointerDown],
   );
 
+  /* ── the selection index ──────────────────────────────────────────
+     `selection.has` and `selection.indexOf` are `Array.includes` /
+     `Array.indexOf` over the selected ids. Called once per rendered block,
+     that is O(blocks × selected) — and ⌘A makes those the same number, so a
+     select-all over a dense week was a quadratic render. One Map, built once,
+     answers both in O(1). Falls back to `selectedId` when no selection
+     controller is mounted, exactly as before. */
+  const selectedIndex = new Map<string, number>();
+  if (selection) {
+    for (let i = 0; i < selection.ids.length; i++)
+      selectedIndex.set(selection.ids[i], i + 1);
+  }
   const isSelected = (id: string) =>
-    selection ? selection.has(id) : id === selectedId;
+    selection ? selectedIndex.has(id) : id === selectedId;
 
   return (
     <div className="flex min-w-0 flex-1">
@@ -283,7 +300,7 @@ export function WeekGrid({
             it never intercepts a drag, and the `listitem` wrappers are
             `display: contents` so they add no box at all. */}
         {Array.from({ length: dayCount }, (_, day) => {
-          const column = timed.filter((e) => e.dayIndex === day);
+          const column = columnEvents[day];
           return (
             <div
               key={day}
@@ -303,7 +320,7 @@ export function WeekGrid({
                     selection={
                       selection && selection.count > 1
                         ? {
-                            index: selection.indexOf(event.id),
+                            index: selectedIndex.get(event.id) ?? 0,
                             count: selection.count,
                           }
                         : undefined

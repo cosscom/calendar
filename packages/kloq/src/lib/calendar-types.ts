@@ -352,7 +352,7 @@ export function formatDaySpan(
    (`canonical` / `columnOf`) is gone with it.
    ──────────────────────────────────────────────────────────────────── */
 
-export type KloqView = "week" | "day" | "month" | "agenda" | number;
+export type KloqView = "week" | "day" | "month" | "agenda" | "year" | number;
 
 /**
  * What *shape* a view is, independent of how many days it happens to show.
@@ -364,7 +364,13 @@ export type KloqView = "week" | "day" | "month" | "agenda" | number;
  *
  * `"days"` is the n-day view; its `dayCount` carries the n.
  */
-export type KloqViewKind = "day" | "days" | "week" | "month" | "agenda";
+export type KloqViewKind =
+  | "day"
+  | "days"
+  | "week"
+  | "month"
+  | "agenda"
+  | "year";
 
 /**
  * n-day bounds. Notion's own menu goes to 9 with an "Other…" escape hatch,
@@ -381,9 +387,18 @@ export const MONTH_DAYS = MONTH_WEEKS * 7;
 /** How many days one page of the agenda covers, and what ‹ › step by there. */
 export const AGENDA_DAYS = 30;
 
+/** Months in a year view. Not a tuning knob — it names the 12 in the grid. */
+export const YEAR_MONTHS = 12;
+
 /** The shape of a view. `2` and `9` are both `"days"`; their `n` is `dayCount`. */
 export function viewKind(view: KloqView): KloqViewKind {
-  if (view === "week" || view === "day" || view === "month" || view === "agenda")
+  if (
+    view === "week" ||
+    view === "day" ||
+    view === "month" ||
+    view === "agenda" ||
+    view === "year"
+  )
     return view;
   return "days";
 }
@@ -414,6 +429,16 @@ export interface ViewDescriptor {
    * after, so the month itself can't be read off `days[0]`.
    */
   month?: Date;
+  /**
+   * Year views only: local midnight on 1 January of the year being shown.
+   *
+   * Unlike `month`, this one IS `days[0]` — a year view's columns are exactly
+   * its own year, with no week alignment either side, because the twelve
+   * mini-month grids do their own padding (`lib/year-grid.ts`). It exists as
+   * its own field anyway so `formatViewTitle` and a host reading the
+   * descriptor never have to infer "the year" from a 365-element array.
+   */
+  year?: Date;
 }
 
 /**
@@ -445,10 +470,31 @@ export function startOfWeek(d: Date, weekStartsOn: number = 1): Date {
  * - `"month"`:  the 6×7 grid covering `date`'s month, week-aligned, so the
  *               first and last rows carry adjacent-month days (42 columns)
  * - `"agenda"`: a rolling 30-day page starting at `date`
+ * - `"year"`:   1 January to 31 December of `date`'s year (365 or 366 columns)
  *
  * Month and agenda return a *wide* descriptor on purpose: `projectEvents`
  * takes columns, so the same projection feeds every surface and nothing has
  * to grow a second placement path.
+ *
+ * ## Why a year is columns too, and why it is NOT projected
+ *
+ * A year descriptor keeps the same contract — real, consecutive, local-midnight
+ * days — so `rangeOfView`, `columnOfDate`, `describeRange`, `onRangeChange` and
+ * ⌘K's per-day jumps all keep working with no special case anywhere. Building
+ * 365 `Date`s is cheap.
+ *
+ * What is NOT cheap is running them through `projectEvents`: that is 365
+ * columns of placement, a year-wide recurrence expansion (a daily rule becomes
+ * 365 occurrences per master), and a `PlacedEvent` object per instance — all to
+ * produce, in the end, one small integer per day. Worse, everything keyed on
+ * the projection (`selectionOrder`, the roving index, the keyboard walk, the
+ * FLIP snapshot, the engine's per-frame `getTimedEvents`) would silently become
+ * O(year) instead of O(week).
+ *
+ * So `calendar-app` skips the projection for a year view entirely and
+ * aggregates day loads straight off the store — see `lib/year-grid.ts`. The
+ * descriptor stays honest; the placement pass is simply not the right tool at
+ * this scale.
  *
  * ## `date` is a calendar day, not a moment
  *
@@ -479,7 +525,14 @@ export function resolveView(
   let start: Date;
   let count: number;
   let month: Date | undefined;
-  if (kind === "week") {
+  let year: Date | undefined;
+  if (kind === "year") {
+    year = new Date(anchor.getFullYear(), 0, 1);
+    start = year;
+    // 365 or 366, counted in calendar days rather than branched on a leap-year
+    // rule — the same arithmetic every other length in this file uses
+    count = daysBetween(year, new Date(anchor.getFullYear() + 1, 0, 1));
+  } else if (kind === "week") {
     start = startOfWeek(anchor, weekStartsOn);
     count = 7;
   } else if (kind === "day") {
@@ -512,14 +565,36 @@ export function resolveView(
     dayCount: count,
     days,
     month,
+    year,
     todayIndex: days.findIndex((d) => sameDay(d, today)),
-    namesShort: days.map((d) =>
-      d.toLocaleDateString(opts?.locale ?? "en-US", { weekday: "short" }),
-    ),
-    namesLong: days.map((d) =>
-      d.toLocaleDateString(opts?.locale ?? "en-US", { weekday: "long" }),
-    ),
+    namesShort: weekdayNames(days, opts?.locale, "short"),
+    namesLong: weekdayNames(days, opts?.locale, "long"),
   };
+}
+
+/**
+ * Per-column weekday names, formatted at most seven times.
+ *
+ * A weekday name depends only on `getDay()`, so the naive
+ * `days.map(d => d.toLocaleDateString(…))` formats the same seven strings over
+ * and over: 84 `Intl` calls for a month, 730 for a year. Memoising on the
+ * weekday index gives byte-identical output for 14 calls at most, and the
+ * saving is the difference between a year descriptor being free and being a
+ * frame.
+ *
+ * The `?? "en-US"` default is load-bearing: it is the historical output of
+ * every caller that passes no locale.
+ */
+function weekdayNames(
+  days: readonly Date[],
+  locale: string | undefined,
+  weekday: "short" | "long",
+): string[] {
+  const table = new Array<string | undefined>(7);
+  return days.map((d) => {
+    const i = d.getDay();
+    return (table[i] ??= d.toLocaleDateString(locale ?? "en-US", { weekday }));
+  });
 }
 
 /* ────────────────────────────────────────────────────────────────────

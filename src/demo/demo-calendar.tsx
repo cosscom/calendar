@@ -15,6 +15,7 @@ import {
   type KloqComponents,
 } from "kloq";
 import { registerNetworkSim } from "kloq/design-mode";
+import { KloqWordmark } from "@/components/kloq-wordmark";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { ToastProvider, toastManager } from "@/components/ui/toast";
@@ -222,8 +223,8 @@ export function DemoCalendar() {
                 here, in consumer-land, which is the whole point of the
                 embeddable split. The parts read shared state via useKloq(). */}
             <Kloq.Toolbar>
-              <h1 className="font-heading shrink-0 text-sm font-semibold tracking-tight">
-                Kloq
+              <h1 className="shrink-0">
+                <KloqWordmark className="h-5" />
               </h1>
               <div className="flex items-center gap-2">
                 <Kloq.Nav />

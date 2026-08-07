@@ -1089,6 +1089,49 @@ html.dark[data-kloq-theme="one"] {
   background: color-mix(in oklab, var(--foreground) 2.5%, transparent);
 }
 
+/* ── unavailable: minDate/maxDate, isSlotDisabled ──────────────────────────
+   The other two washes are moods; this one is a rule, so it is the only band
+   that carries a TEXTURE and an EDGE. The hatch is what does the work — the
+   region still reads as refused with the colour channel removed, in a
+   high-contrast or forced-colours mode, and to anyone who cannot tell the
+   off-hours tint from the disabled one. The tint underneath is muted-token
+   only, never a hardcoded grey, so it composes with all 14 themes × 2 schemes
+   and never lands on top of event text (it sits below every block at z-10).
+   Screen readers get the same information as a visually-hidden list — see
+   `time-shade.tsx`.
+   ───────────────────────────────────────────────────────────────────────── */
+.cal-blocked {
+  position: absolute;
+  pointer-events: none;
+  z-index: 2; /* above the off-hours tint, below every event block */
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--muted-foreground) 20%, transparent) 0 1.5px,
+    transparent 1.5px 7px
+  );
+  background-color: color-mix(in oklab, var(--muted) 45%, transparent);
+  border-block: 1px solid color-mix(in oklab, var(--muted-foreground) 26%, transparent);
+}
+
+/* Forced colours strips color-mix entirely — keep the boundary, at least. */
+@media (forced-colors: active) {
+  .cal-blocked {
+    border-block: 1px solid GrayText;
+    background-image: repeating-linear-gradient(
+      135deg,
+      GrayText 0 1px,
+      transparent 1px 7px
+    );
+  }
+}
+
+/* A refused drag: the block is already visibly not moving, and the cursor
+   says why. Declared after the grab/copy cursors so refusal wins over both. */
+body[data-cal-refused],
+body[data-cal-refused] [data-cal-event] {
+  cursor: not-allowed;
+}
+
 /* ------------------------------------------------------------------------ */
 /* in-flight sync pulse — an app marks a block data-syncing while its       */
 /* commit is on the wire (see the demo's fake server). Quiet by design.     */

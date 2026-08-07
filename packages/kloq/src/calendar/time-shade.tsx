@@ -9,12 +9,20 @@
  *   past and future never drifts from the red line.
  * - Working-hours tint: a barely-there wash outside `workingHours`
  *   (default 9–17), across every column.
+ * - **Unavailable hatch:** the regions `minDate`/`maxDate`/`isSlotDisabled`
+ *   refuse. This one is not a mood — it is a statement about what the grid
+ *   will and won't accept, and it has to read as such BEFORE you drag into it.
+ *   So it is the only band with a texture (a diagonal hatch) and an edge: the
+ *   other two are conveyed by tint, and tint alone is colour alone.
  *
- * Both are theme-derived (color-mix on coss tokens), pointer-transparent,
+ * All three are theme-derived (color-mix on coss tokens), pointer-transparent,
  * and sit above the hour lines but below every event block.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { describeUnavailable } from "../lib/announce";
+import { disabledBands } from "../lib/constraints";
+import { useConstraints } from "./constraints-context";
 import { useKloqSettings } from "./settings-context";
 
 export interface WorkingHours {
@@ -49,11 +57,45 @@ interface TimeShadeProps {
   workingHours: WorkingHours | false;
 }
 
+/**
+ * Visually hidden, but not hidden from assistive tech. Same clip-rect idiom
+ * and the same reasoning as `live-region.tsx`: written inline so it survives a
+ * host that never loads the stylesheet.
+ */
+const SR_ONLY = {
+  position: "absolute",
+  width: "1px",
+  height: "1px",
+  margin: "-1px",
+  padding: 0,
+  border: 0,
+  overflow: "hidden",
+  clip: "rect(0 0 0 0)",
+  clipPath: "inset(50%)",
+  whiteSpace: "nowrap",
+} as const;
+
 export function TimeShade({ todayIndex, dayCount, workingHours }: TimeShadeProps) {
   const g = useKloqSettings();
+  const { constraints, days } = useConstraints();
   const minutes = useNowMinutes();
   const colPct = 100 / dayCount;
   const bottom = g.canvasHeight;
+
+  /* Sampled across the visible range at the SNAP resolution, so the hatch's
+     edge is exactly where a drag will stop. Memoised on the things that can
+     move it — never computed in the drag loop, which reads the same
+     `Constraints` object directly and probes only the one slot it needs. */
+  const bands = useMemo(
+    () =>
+      disabledBands({ days: days as Date[] }, constraints, {
+        dayStartMin: g.dayStartMin,
+        dayEndMin: g.dayEndMin,
+        stepMinutes: g.snapMinutes,
+        toInstant: g.fromDisplay,
+      }),
+    [days, constraints, g],
+  );
   // every band is clamped into the visible window first: with a clipped day
   // range (7am-8pm) the 9-17 tint has nothing to draw above 7am, and an
   // unclamped `minutesToPx` would hand it a negative offset
@@ -86,6 +128,42 @@ export function TimeShade({ todayIndex, dayCount, workingHours }: TimeShadeProps
             }}
           />
         </>
+      ) : null}
+
+      {/* unavailable regions — hatched, edged, and spoken (below) */}
+      {bands.map((b) => (
+        <div
+          key={`${b.dayIndex}:${b.startMin}`}
+          aria-hidden
+          className="cal-blocked"
+          data-cal-blocked=""
+          style={{
+            top: y(b.startMin),
+            height: y(b.endMin) - y(b.startMin),
+            left: `${b.dayIndex * colPct}%`,
+            width: `${colPct}%`,
+          }}
+        />
+      ))}
+      {/* …and the same information without pixels. The hatch says "not here"
+          to anyone who can see it; this says it to everyone else. A list
+          rather than one sentence, so a screen reader can step through the
+          unavailable periods the way it steps through the events. */}
+      {bands.length > 0 ? (
+        <ul style={SR_ONLY} data-kloq-unavailable="">
+          {bands.map((b) => (
+            <li key={`${b.dayIndex}:${b.startMin}`}>
+              {describeUnavailable({
+                day: days[b.dayIndex]?.toLocaleDateString(g.locale, {
+                  weekday: "long",
+                  month: "long",
+                  day: "numeric",
+                }),
+                time: g.formatRange(b.startMin, b.endMin),
+              })}
+            </li>
+          ))}
+        </ul>
       ) : null}
 
       {/* past wash — client-only (now is unknowable on the server) */}

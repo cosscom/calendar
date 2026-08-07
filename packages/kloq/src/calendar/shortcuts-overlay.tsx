@@ -71,6 +71,7 @@ const SECTIONS: { title: string; rows: Row[] }[] = [
       { keys: ["d"], label: "Day view" },
       { keys: ["w"], label: "Week view" },
       { keys: ["m"], label: "Month view" },
+      { keys: ["y"], label: "Year view" },
       { keys: ["a"], label: "Schedule view" },
     ],
   },

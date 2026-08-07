@@ -23,6 +23,16 @@ import {
   type ViewDescriptor,
 } from "../lib/calendar-types";
 import type { KloqSettings } from "../lib/calendar-config";
+import { announceRefused, type RefusedGesture } from "../lib/announce";
+import {
+  allDaySlot,
+  allows,
+  NO_CONSTRAINTS,
+  timedSlot,
+  type Constraints,
+  type ConstraintGesture,
+  type DropRequest,
+} from "../lib/constraints";
 import {
   beginLongPress,
   longPressMove,
@@ -127,6 +137,10 @@ interface CreateDrag {
   // visual state (eased) — lane chip, used while mode === "allday"
   vLeft: number;
   vWidth: number;
+  /** last span the constraints accepted — the draft never grows past it */
+  okStart: number;
+  okEnd: number;
+  everOk: boolean;
 }
 
 interface LaneCreateDrag {
@@ -139,6 +153,8 @@ interface LaneCreateDrag {
   anchorDay: number;
   curDay: number;
   moved: boolean;
+  /** has any candidate span been accepted by the constraints? */
+  everOk: boolean;
   // eased px within the lane
   vLeft: number;
   vWidth: number;
@@ -265,6 +281,10 @@ interface Shared {
   holdSpan: number;
   /** `hourHeight` the live drag's origin geometry was computed against */
   scale: number;
+  /** is the CURRENT frame's candidate target refused? drives the cursor */
+  refused: boolean;
+  /** has this gesture already said so out loud? at most once per drag */
+  refusedSaid: boolean;
 }
 
 export interface DragEngineOpts {
@@ -319,6 +339,24 @@ export interface DragEngineOpts {
    * of every move and resize.
    */
   getTimedEvents: () => PlacedEvent[];
+  /**
+   * Resolved drop constraints. Read out of the options ref inside the rAF
+   * loop for exactly the same reason `settings` is — a hook read would be a
+   * render-time value the loop could not see change.
+   *
+   * Omit it (or pass `NO_CONSTRAINTS`) and the engine behaves precisely as it
+   * did before constraints existed: `active` is false and every guard
+   * short-circuits on one boolean read.
+   */
+  constraints?: Constraints;
+  /**
+   * The calendar's live region, for refusals only. The engine announces at
+   * most one polite "cannot be moved there" per gesture — on the frame the
+   * target first fails to advance — and one assertive sentence if the release
+   * itself is refused and the block springs home. Nothing else in here
+   * speaks; commits are announced by the commit callbacks.
+   */
+  announce?: (message: string, politeness?: "polite" | "assertive") => void;
 }
 
 export function useDragEngine(opts: DragEngineOpts) {
@@ -335,6 +373,8 @@ export function useDragEngine(opts: DragEngineOpts) {
     pressMode: null,
     holdSpan: 0,
     scale: 0,
+    refused: false,
+    refusedSaid: false,
   }).current;
 
   const optsRef = useRef(opts);
@@ -383,6 +423,101 @@ export function useDragEngine(opts: DragEngineOpts) {
     left: `calc(${(startDay / vc()) * 100}% + 2px)`,
     width: `calc(${((endDay - startDay + 1) / vc()) * 100}% - 5px)`,
   });
+
+  /* ── constraints ────────────────────────────────────────────────────────
+     The engine's whole contribution to drop constraints is this block plus
+     one `if` inside each `*Targets` function. Three rules hold it together:
+
+      1. **Refuse during the drag, not on drop.** A refused candidate is
+         simply not written to `d.target*` — the target keeps the last value
+         the constraints accepted, and the existing eased-snap machinery
+         carries the block there. That is bit-for-bit how the day-range clamp
+         (`dayEndMin - duration`) already behaves: nothing special-cases a
+         "blocked" state, the target just stops advancing.
+      2. **Cheap.** `active` is false for every host that passes nothing, so
+         the per-frame cost is a property read. When it IS active, the probe
+         is memoised on the SNAPPED column-space target — which changes a few
+         times a second, not sixty — so a host's predicate is called on
+         boundary crossings only, and the `Date` pair is allocated with it.
+      3. **Quiet.** The refusal is announced once per gesture, on the flip
+         into refusal, never per frame.
+     ─────────────────────────────────────────────────────────────────────── */
+
+  /** Live constraints — a property read off the options ref, like `g()`. */
+  const cs = () => optsRef.current.constraints ?? NO_CONSTRAINTS;
+
+  /** Memoised probe. Key is the snapped target; a drag re-asks only on a
+   *  boundary crossing, so `isSlotDisabled`/`canDrop` see ~4 calls a second. */
+  const probe = useRef({ key: "", ok: true }).current;
+
+  function askAllowed(
+    key: string,
+    gesture: ConstraintGesture,
+    target: () => { start: Date; end: Date; allDay: boolean },
+    origin?: () => { start: Date; end: Date; allDay: boolean },
+    event?: PlacedEvent,
+  ): boolean {
+    if (probe.key === key) return probe.ok;
+    probe.key = key;
+    probe.ok = allows(cs(), {
+      gesture,
+      target: target(),
+      origin: origin?.(),
+      event: event?.source,
+    });
+    return probe.ok;
+  }
+
+  /** A timed slot in the display zone, from the engine's column space. */
+  const tSlot = (col: number, startMin: number, endMin: number) =>
+    timedSlot(optsRef.current.view, col, startMin, endMin, g().fromDisplay);
+
+  /** An all-day slot over an INCLUSIVE column span, as the lane speaks it. */
+  const aSlot = (startCol: number, endCol: number) =>
+    allDaySlot(optsRef.current.view, startCol, endCol);
+
+  /**
+   * Flip the refusal state. The cursor changes on every flip; the sentence is
+   * said once — wiggling across a disabled boundary is one refusal, not
+   * fifteen, and a polite region asked to speak fifteen times says nothing.
+   */
+  function setRefused(on: boolean, gesture: RefusedGesture, e?: PlacedEvent) {
+    if (s.refused === on) return;
+    s.refused = on;
+    if (!on) {
+      document.body.removeAttribute("data-cal-refused");
+      return;
+    }
+    document.body.setAttribute("data-cal-refused", "");
+    if (s.refusedSaid) return;
+    s.refusedSaid = true;
+    optsRef.current.announce?.(announceRefused(gesture, e));
+  }
+
+  /**
+   * The release was refused — nothing the clamp could have anticipated (a
+   * `canDrop` that says no everywhere, or a gesture that never found a legal
+   * target at all). Assertive, because the gesture is over, nothing
+   * committed, and the only other signal is a block that sprang home.
+   */
+  function refuseRelease(gesture: RefusedGesture, e?: PlacedEvent) {
+    optsRef.current.announce?.(announceRefused(gesture, e), "assertive");
+  }
+
+  /**
+   * The authoritative check, run once at release against the exact slot about
+   * to be committed.
+   *
+   * The per-frame guard is a CLAMP — it decides where the block may travel —
+   * and a clamp cannot see everything: `canDrop` may refuse the whole gesture,
+   * ⌥ may have turned a legal move into an illegal duplicate on the last
+   * frame, or the host may have changed its rules mid-drag. This is the
+   * backstop, and it runs off the memo so it can never be answered by a stale
+   * probe from a different gesture.
+   */
+  function releaseRefused(req: DropRequest): boolean {
+    return cs().active && !allows(cs(), req);
+  }
 
   const snapStep = () => (s.altHeld ? g().snapFineMinutes : g().snapMinutes);
 
@@ -511,7 +646,60 @@ export function useDragEngine(opts: DragEngineOpts) {
       if (curMin < anchorMin) startMin = endMin - floor;
       else endMin = startMin + floor;
     }
-    return { startMin: g().clampMinutes(startMin), endMin: g().clampMinutes(endMin), inverted: curMin < anchorMin };
+    const inverted = curMin < anchorMin;
+    startMin = g().clampMinutes(startMin);
+    endMin = g().clampMinutes(endMin);
+
+    /* A create occupies its WHOLE body — there is no prior occupancy to be
+       exempt — so the growing edge stops at the first refused minute and the
+       draft simply does not extend past it. Same shape as the `clampMinutes`
+       above, one rule further out. */
+    if (cs().active) {
+      const ok = askAllowed(
+        `create|${d.dayIndex}|${startMin}|${endMin}`,
+        "create",
+        () => tSlot(d.dayIndex, startMin, endMin),
+      );
+      if (ok) {
+        d.okStart = startMin;
+        d.okEnd = endMin;
+        d.everOk = true;
+        setRefused(false, "create");
+      } else {
+        setRefused(true, "create");
+        if (d.everOk) return { startMin: d.okStart, endMin: d.okEnd, inverted };
+      }
+    }
+    return { startMin, endMin, inverted };
+  }
+
+  /**
+   * A drag-create in the all-day lane — lane-born, or a promoted grid draft.
+   * Whole-body rule at day granularity: the span stops growing at the first
+   * refused column and the chip simply does not reach further.
+   */
+  function laneCreateAllowed(
+    d: CreateDrag | LaneCreateDrag,
+    anchor: number,
+    cand: number,
+  ): boolean {
+    if (!cs().active) return true;
+    const lo = Math.min(anchor, cand);
+    const hi = Math.max(anchor, cand);
+    const ok = askAllowed(`lane-create|${lo}|${hi}`, "create", () => aSlot(lo, hi));
+    if (ok) d.everOk = true;
+    setRefused(!ok, "create");
+    return ok;
+  }
+
+  /** The accepted `curDay`: the candidate, or the last one that was allowed. */
+  function guardLaneCreate(
+    d: CreateDrag | LaneCreateDrag,
+    anchor: number,
+    cand: number,
+  ): number {
+    if (laneCreateAllowed(d, anchor, cand)) return cand;
+    return d.everOk ? d.curDay : cand;
   }
 
   function renderDraft(d: CreateDrag) {
@@ -521,9 +709,17 @@ export function useDragEngine(opts: DragEngineOpts) {
     // which day column is the pointer over? crossing out of the anchor
     // column promotes the draft to an all-day span; crossing back demotes it
     const { rect: canvasRect, colWidth } = geom();
-    d.curDay = dayFromX(s.pointer.x, canvasRect, colWidth);
-    if (d.mode === "timed" && d.curDay !== d.dayIndex) promoteDraft(d);
-    else if (d.mode === "allday" && d.curDay === d.dayIndex) demoteDraft(d);
+    const overDay = dayFromX(s.pointer.x, canvasRect, colWidth);
+    d.curDay =
+      d.mode === "allday" ? guardLaneCreate(d, d.dayIndex, overDay) : overDay;
+    /* A promotion is a new all-day event over a span of days, so it has to be
+       allowed as one. Refuse it and the draft simply stays timed in its own
+       column — the gesture doesn't half-promote into something that can't
+       commit. */
+    if (d.mode === "timed" && d.curDay !== d.dayIndex) {
+      if (laneCreateAllowed(d, d.dayIndex, d.curDay)) promoteDraft(d);
+      else d.curDay = d.dayIndex;
+    } else if (d.mode === "allday" && d.curDay === d.dayIndex) demoteDraft(d);
 
     if (d.mode === "allday") {
       renderLaneDraft(d);
@@ -712,13 +908,30 @@ export function useDragEngine(opts: DragEngineOpts) {
     if (d.kind === "create") {
       const canvas = optsRef.current.canvasRef.current;
       if (!canvas) return;
-      el = pressEl(canvas);
       const { colWidth } = geom();
       const step = snapStep();
       const startMin = g().clampMinutes(
         snapMinutes(g().pxToMinutes(d.anchorRawY), step),
       );
       const span = Math.max(g().minEventMinutes, TOUCH_CREATE_MIN);
+      /* The outline is a PROMISE of the event that is about to appear, so it
+         must not be drawn over a slot that will refuse it — `engage` would
+         stand the gesture down half a second later and the promise would have
+         been a lie. Probed once: the anchor doesn't move during a hold, so the
+         memo answers every subsequent frame. Deliberately does NOT touch
+         `everOk` or the refusal state — nothing has been engaged yet. */
+      if (
+        cs().active &&
+        !askAllowed(
+          `press|${d.dayIndex}|${startMin}|${span}`,
+          "create",
+          () => tSlot(d.dayIndex, startMin, startMin + span),
+        )
+      ) {
+        hidePress();
+        return;
+      }
+      el = pressEl(canvas);
       el.style.left = `${d.dayIndex * colWidth + 1}px`;
       el.style.width = `${colWidth - 5}px`;
       el.style.top = `${g().minutesToPx(startMin)}px`;
@@ -726,6 +939,15 @@ export function useDragEngine(opts: DragEngineOpts) {
     } else if (d.kind === "lane-create") {
       const lane = optsRef.current.laneRef.current;
       if (!lane) return;
+      if (
+        cs().active &&
+        !askAllowed(`press-lane|${d.anchorDay}`, "create", () =>
+          aSlot(d.anchorDay, d.anchorDay),
+        )
+      ) {
+        hidePress();
+        return;
+      }
       el = pressEl(lane);
       const { colWidth } = laneGeom();
       const t = spanPx(d.anchorDay, d.anchorDay, colWidth);
@@ -935,11 +1157,38 @@ export function useDragEngine(opts: DragEngineOpts) {
       const aligned = dStart <= dEnd ? aStart! : aEnd! - duration;
       startMin = Math.max(g().dayStartMin, Math.min(g().dayEndMin - duration, aligned));
     }
+    let dayIndex = Math.max(0, Math.min(vc() - 1, Math.floor(pointerX / colWidth)));
+
+    /* A move relocates the whole event, so the whole destination is checked —
+       except for whatever the event already covered, which keeps an event
+       that is already inside a disabled region from being frozen there (it
+       can slide out, just not deeper). ⌥ mid-move changes the gesture to
+       `duplicate`, which drops that exemption: the copy occupies the target
+       on its own account. */
+    if (cs().active) {
+      const gesture: ConstraintGesture = d.dup ? "duplicate" : "move";
+      const ok = askAllowed(
+        `${gesture}|${dayIndex}|${startMin}|${duration}|${d.event.id}`,
+        gesture,
+        () => tSlot(dayIndex, startMin, startMin + duration),
+        () => tSlot(d.event.dayIndex, d.event.startMin, d.event.endMin),
+        d.event,
+      );
+      if (ok) {
+        setRefused(false, d.dup ? "duplicate" : "move", d.event);
+      } else {
+        setRefused(true, d.dup ? "duplicate" : "move", d.event);
+        // don't advance: the target keeps the last accepted cell, and the
+        // eased snap carries the block to it exactly as the day clamp does
+        startMin = d.targetStartMin;
+        dayIndex = d.targetDayIndex;
+      }
+    }
+
     const guides: number[] = [];
     if (candidates.includes(startMin)) guides.push(startMin);
     if (candidates.includes(startMin + duration)) guides.push(startMin + duration);
     showGuides(guides);
-    const dayIndex = Math.max(0, Math.min(vc() - 1, Math.floor(pointerX / colWidth)));
     d.targetStartMin = startMin;
     d.targetDayIndex = dayIndex;
     return {
@@ -996,13 +1245,42 @@ export function useDragEngine(opts: DragEngineOpts) {
     // the dragged edge magnetically aligns to other events' edges
     const aligned = nearestAligned(raw, alignCandidates(d.event.id));
     if (aligned !== null) min = g().clampMinutes(aligned);
+    let nextStart: number;
+    let nextEnd: number;
     if (d.edge === "start") {
-      d.targetStartMin = Math.min(min, d.event.endMin - g().minEventMinutes);
-      d.targetEndMin = d.event.endMin;
+      nextStart = Math.min(min, d.event.endMin - g().minEventMinutes);
+      nextEnd = d.event.endMin;
     } else {
-      d.targetStartMin = d.event.startMin;
-      d.targetEndMin = Math.max(min, d.event.startMin + g().minEventMinutes);
+      nextStart = d.event.startMin;
+      nextEnd = Math.max(min, d.event.startMin + g().minEventMinutes);
     }
+
+    /* A resize is judged on the SWEPT delta, not the resulting body: growing
+       across a disabled boundary is refused at the boundary, shrinking is
+       always allowed because it occupies nothing new. Judging the body
+       instead would freeze an event that already overlaps a disabled region —
+       it could not even be made smaller — and a constraint that traps an
+       event is a bug, not a rule. `newlyOccupied` in `lib/constraints` is
+       what actually computes the sweep; here it is just an origin. */
+    if (cs().active) {
+      const ok = askAllowed(
+        `resize|${d.event.id}|${nextStart}|${nextEnd}`,
+        "resize",
+        () => tSlot(d.event.dayIndex, nextStart, nextEnd),
+        () => tSlot(d.event.dayIndex, d.event.startMin, d.event.endMin),
+        d.event,
+      );
+      if (ok) {
+        setRefused(false, "resize", d.event);
+      } else {
+        setRefused(true, "resize", d.event);
+        nextStart = d.targetStartMin;
+        nextEnd = d.targetEndMin;
+      }
+    }
+    d.targetStartMin = nextStart;
+    d.targetEndMin = nextEnd;
+
     const movingEdge = d.edge === "start" ? d.targetStartMin : d.targetEndMin;
     showGuides(aligned !== null && aligned === movingEdge ? [movingEdge] : []);
     return {
@@ -1081,10 +1359,28 @@ export function useDragEngine(opts: DragEngineOpts) {
     const { rect, colWidth } = laneGeom();
     const span = d.event.endDayIndex - d.event.dayIndex;
     const pointerDay = dayFromX(s.pointer.x, rect, colWidth);
-    d.targetStartDay = Math.max(
+    let startDay = Math.max(
       0,
       Math.min(vc() - 1 - span, pointerDay - d.grabOffsetDays),
     );
+    // whole-body rule, at day granularity — the chip stops at the last
+    // accepted column exactly as the 0..vc-1-span clamp above stops it
+    if (cs().active) {
+      const ok = askAllowed(
+        `lane-move|${d.event.id}|${startDay}`,
+        "lane-move",
+        () => aSlot(startDay, startDay + span),
+        () => aSlot(d.event.dayIndex, d.event.endDayIndex),
+        d.event,
+      );
+      if (ok) {
+        setRefused(false, "span", d.event);
+      } else {
+        setRefused(true, "span", d.event);
+        startDay = d.targetStartDay;
+      }
+    }
+    d.targetStartDay = startDay;
     const dx = (d.targetStartDay - d.event.dayIndex) * colWidth;
     if (s.reduced) d.vDx = dx;
     else {
@@ -1097,13 +1393,35 @@ export function useDragEngine(opts: DragEngineOpts) {
   function renderLaneResize(d: LaneResizeDrag) {
     const { rect, colWidth } = laneGeom();
     const pointerDay = dayFromX(s.pointer.x, rect, colWidth);
+    let nextStart: number;
+    let nextEnd: number;
     if (d.edge === "left") {
-      d.targetStartDay = Math.min(pointerDay, d.event.endDayIndex);
-      d.targetEndDay = d.event.endDayIndex;
+      nextStart = Math.min(pointerDay, d.event.endDayIndex);
+      nextEnd = d.event.endDayIndex;
     } else {
-      d.targetStartDay = d.event.dayIndex;
-      d.targetEndDay = Math.max(pointerDay, d.event.dayIndex);
+      nextStart = d.event.dayIndex;
+      nextEnd = Math.max(pointerDay, d.event.dayIndex);
     }
+    // swept-days rule, the day-granularity twin of the grid resize: growing
+    // the span onto a refused day stops there, shrinking is always allowed
+    if (cs().active) {
+      const ok = askAllowed(
+        `lane-resize|${d.event.id}|${nextStart}|${nextEnd}`,
+        "lane-resize",
+        () => aSlot(nextStart, nextEnd),
+        () => aSlot(d.event.dayIndex, d.event.endDayIndex),
+        d.event,
+      );
+      if (ok) {
+        setRefused(false, "span", d.event);
+      } else {
+        setRefused(true, "span", d.event);
+        nextStart = d.targetStartDay;
+        nextEnd = d.targetEndDay;
+      }
+    }
+    d.targetStartDay = nextStart;
+    d.targetEndDay = nextEnd;
     const t = spanPx(d.targetStartDay, d.targetEndDay, colWidth);
     if (s.reduced) {
       d.vLeft = t.left;
@@ -1173,7 +1491,11 @@ export function useDragEngine(opts: DragEngineOpts) {
         publish("drag:frame", resizeFrame(d));
       } else if (d.kind === "lane-create") {
         const { rect, colWidth } = laneGeom();
-        d.curDay = dayFromX(s.pointer.x, rect, colWidth);
+        d.curDay = guardLaneCreate(
+          d,
+          d.anchorDay,
+          dayFromX(s.pointer.x, rect, colWidth),
+        );
         renderLaneDraft(d);
         publish("drag:frame", laneCreateFrame(d));
       } else if (d.kind === "lane-move") {
@@ -1237,6 +1559,9 @@ export function useDragEngine(opts: DragEngineOpts) {
       vHeight: 0,
       vLeft: 0,
       vWidth: 0,
+      okStart: 0,
+      okEnd: 0,
+      everOk: false,
     };
     s.drag = d;
     startLoop();
@@ -1267,6 +1592,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       anchorDay: day,
       curDay: day,
       moved: false,
+      everOk: false,
       vLeft: 0,
       vWidth: 0,
     };
@@ -1417,18 +1743,44 @@ export function useDragEngine(opts: DragEngineOpts) {
 
   // -- engage (threshold crossed) -----------------------------------------
 
+  /**
+   * A create that cannot legally exist anywhere it could start.
+   *
+   * Refused at the THRESHOLD rather than at release, which is the only place
+   * it can be refused without lying: a draft that appears and then declines to
+   * commit has already promised an event. Nothing has been written yet (that
+   * is what pre-threshold means), so standing down is just forgetting the
+   * gesture — no draft, no `drag:start`, and therefore no `drag:end`.
+   */
+  function standDownCreate(d: CreateDrag | LaneCreateDrag) {
+    // the guard that refused it has usually already said so — one refusal is
+    // one sentence, whichever of the two noticed it first
+    if (!s.refusedSaid) optsRef.current.announce?.(announceRefused("create"));
+    cleanup(d);
+    optsRef.current.draftRef.current?.setAttribute("hidden", "");
+    optsRef.current.laneDraftRef.current?.setAttribute("hidden", "");
+  }
+
   function engage(d: Drag) {
     d.moved = true;
     if (d.kind === "create") {
+      const t = createTargets(d);
+      if (cs().active && !d.everOk) {
+        standDownCreate(d);
+        return;
+      }
       const draft = optsRef.current.draftRef.current;
       if (draft) {
-        const t = createTargets(d);
         d.vTop = g().minutesToPx(t.startMin);
         d.vHeight = g().durationToPx(t.endMin - t.startMin);
         draft.removeAttribute("hidden");
       }
       publish("drag:start", createFrame(d));
     } else if (d.kind === "lane-create") {
+      if (!laneCreateAllowed(d, d.anchorDay, d.anchorDay)) {
+        standDownCreate(d);
+        return;
+      }
       const laneDraft = optsRef.current.laneDraftRef.current;
       if (laneDraft) {
         const { colWidth } = laneGeom();
@@ -1517,11 +1869,17 @@ export function useDragEngine(opts: DragEngineOpts) {
     s.pressMode = null;
     s.holdSpan = 0;
     s.scale = 0;
+    s.refused = false;
+    s.refusedSaid = false;
+    /* The probe cache is per-gesture: a new drag may run against different
+       constraints, a different view, or the same key with a different origin. */
+    probe.key = "";
     hidePress();
     showGuides([]);
     document.body.removeAttribute("data-cal-grabbing");
     document.body.removeAttribute("data-cal-resizing");
     document.body.removeAttribute("data-cal-duplicating");
+    document.body.removeAttribute("data-cal-refused");
     try {
       d.captureEl.releasePointerCapture(d.pointerId);
     } catch {
@@ -1529,7 +1887,13 @@ export function useDragEngine(opts: DragEngineOpts) {
     }
   }
 
-  function finishCreate(d: CreateDrag, commit: boolean) {
+  function finishCreate(d: CreateDrag, commitIn: boolean) {
+    /* Defence in depth. A create is normally refused at the THRESHOLD (see
+       `engage`) and clamped as it grows, so the only way to reach a release
+       with an illegal draft is for the host's rules to have changed under the
+       drag — but "usually unreachable" is not "unreachable", and the one
+       thing that must never happen is a committed event in a refused slot. */
+    let commit = commitIn;
     const draft = optsRef.current.draftRef.current;
     const laneDraft = optsRef.current.laneDraftRef.current;
 
@@ -1539,6 +1903,10 @@ export function useDragEngine(opts: DragEngineOpts) {
       const lo = Math.min(d.dayIndex, d.curDay);
       const hi = Math.max(d.dayIndex, d.curDay);
       cleanup(d);
+      if (commit && releaseRefused({ gesture: "create", target: aSlot(lo, hi) })) {
+        refuseRelease("create");
+        commit = false;
+      }
       if (!commit) {
         laneDraft?.setAttribute("hidden", "");
         draft?.setAttribute("hidden", "");
@@ -1565,6 +1933,16 @@ export function useDragEngine(opts: DragEngineOpts) {
     const t = createTargets(d);
     const frame = createFrame(d);
     cleanup(d);
+    if (
+      commit &&
+      releaseRefused({
+        gesture: "create",
+        target: tSlot(d.dayIndex, t.startMin, t.endMin),
+      })
+    ) {
+      refuseRelease("create");
+      commit = false;
+    }
     if (!commit || t.endMin - t.startMin < g().minEventMinutes) {
       draft?.setAttribute("hidden", "");
       endPublish(frame, true);
@@ -1587,12 +1965,17 @@ export function useDragEngine(opts: DragEngineOpts) {
     );
   }
 
-  function finishLaneCreate(d: LaneCreateDrag, commit: boolean) {
+  function finishLaneCreate(d: LaneCreateDrag, commitIn: boolean) {
+    let commit = commitIn;
     const laneDraft = optsRef.current.laneDraftRef.current;
     const frame = laneCreateFrame(d);
     const lo = Math.min(d.anchorDay, d.curDay);
     const hi = Math.max(d.anchorDay, d.curDay);
     cleanup(d);
+    if (commit && releaseRefused({ gesture: "create", target: aSlot(lo, hi) })) {
+      refuseRelease("create");
+      commit = false;
+    }
     if (!commit || !d.moved) {
       laneDraft?.setAttribute("hidden", "");
       endPublish(frame, true);
@@ -1615,7 +1998,28 @@ export function useDragEngine(opts: DragEngineOpts) {
     );
   }
 
-  function finishLaneMove(d: LaneMoveDrag, cancelled: boolean) {
+  function finishLaneMove(d: LaneMoveDrag, cancelledIn: boolean) {
+    let cancelled = cancelledIn;
+  /* A release the clamp could not anticipate — a `canDrop` that refuses
+     everywhere, or a gesture that never found a legal target at all. Spring
+     home on the same cancel spring Escape and the optimistic revert use;
+     never teleport, never silently commit. */
+    if (
+      !cancelled &&
+      d.moved &&
+      releaseRefused({
+        gesture: "lane-move",
+        target: aSlot(
+          d.targetStartDay,
+          d.targetStartDay + (d.event.endDayIndex - d.event.dayIndex),
+        ),
+        origin: aSlot(d.event.dayIndex, d.event.endDayIndex),
+        event: d.event.source,
+      })
+    ) {
+      refuseRelease("span", d.event);
+      cancelled = true;
+    }
     const node = d.node;
     const frame = laneMoveFrame(d);
     cleanup(d);
@@ -1667,7 +2071,25 @@ export function useDragEngine(opts: DragEngineOpts) {
     anim.onfinish = commit;
   }
 
-  function finishLaneResize(d: LaneResizeDrag, cancelled: boolean) {
+  function finishLaneResize(d: LaneResizeDrag, cancelledIn: boolean) {
+    let cancelled = cancelledIn;
+  /* A release the clamp could not anticipate — a `canDrop` that refuses
+     everywhere, or a gesture that never found a legal target at all. Spring
+     home on the same cancel spring Escape and the optimistic revert use;
+     never teleport, never silently commit. */
+    if (
+      !cancelled &&
+      d.moved &&
+      releaseRefused({
+        gesture: "lane-resize",
+        target: aSlot(d.targetStartDay, d.targetEndDay),
+        origin: aSlot(d.event.dayIndex, d.event.endDayIndex),
+        event: d.event.source,
+      })
+    ) {
+      refuseRelease("span", d.event);
+      cancelled = true;
+    }
     const node = d.node;
     const frame = laneResizeFrame(d);
     cleanup(d);
@@ -1737,7 +2159,31 @@ export function useDragEngine(opts: DragEngineOpts) {
     anim.onfinish = commit;
   }
 
-  function finishMove(d: MoveDrag, cancelled: boolean) {
+  function finishMove(d: MoveDrag, cancelledIn: boolean) {
+    let cancelled = cancelledIn;
+    const moveGesture: ConstraintGesture = d.dup ? "duplicate" : "move";
+    const moveDuration = d.event.endMin - d.event.startMin;
+  /* A release the clamp could not anticipate — a `canDrop` that refuses
+     everywhere, or a gesture that never found a legal target at all. Spring
+     home on the same cancel spring Escape and the optimistic revert use;
+     never teleport, never silently commit. */
+    if (
+      !cancelled &&
+      d.moved &&
+      releaseRefused({
+        gesture: moveGesture,
+        target: tSlot(
+          d.targetDayIndex,
+          d.targetStartMin,
+          d.targetStartMin + moveDuration,
+        ),
+        origin: tSlot(d.event.dayIndex, d.event.startMin, d.event.endMin),
+        event: d.event.source,
+      })
+    ) {
+      refuseRelease(d.dup ? "duplicate" : "move", d.event);
+      cancelled = true;
+    }
     const node = d.node;
     const frame = moveFrame(d);
     cleanup(d);
@@ -1840,7 +2286,25 @@ export function useDragEngine(opts: DragEngineOpts) {
     anim.onfinish = commit;
   }
 
-  function finishResize(d: ResizeDrag, cancelled: boolean) {
+  function finishResize(d: ResizeDrag, cancelledIn: boolean) {
+    let cancelled = cancelledIn;
+  /* A release the clamp could not anticipate — a `canDrop` that refuses
+     everywhere, or a gesture that never found a legal target at all. Spring
+     home on the same cancel spring Escape and the optimistic revert use;
+     never teleport, never silently commit. */
+    if (
+      !cancelled &&
+      d.moved &&
+      releaseRefused({
+        gesture: "resize",
+        target: tSlot(d.event.dayIndex, d.targetStartMin, d.targetEndMin),
+        origin: tSlot(d.event.dayIndex, d.event.startMin, d.event.endMin),
+        event: d.event.source,
+      })
+    ) {
+      refuseRelease("resize", d.event);
+      cancelled = true;
+    }
     const node = d.node;
     const frame = resizeFrame(d);
     cleanup(d);

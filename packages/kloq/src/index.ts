@@ -223,6 +223,7 @@ export {
   MONTH_WEEKS,
   MONTH_DAYS,
   AGENDA_DAYS,
+  YEAR_MONTHS,
 } from "./lib/calendar-types";
 export {
   stepAnchor,
@@ -230,6 +231,9 @@ export {
   rangeOfView,
   formatViewTitle,
   stepLabel,
+  isoWeek,
+  isoWeekYear,
+  type NavigationKeys,
   type StepDirection,
 } from "./lib/navigation";
 export {
@@ -245,6 +249,29 @@ export {
   type AgendaDay,
   type AgendaEntry,
 } from "./lib/agenda";
+
+/* year view — twelve mini-months and the density behind their heat map.
+   Pure and exported whole, because the aggregation is the interesting half:
+   a host with its own year surface wants `densityByDay` far more than it
+   wants ours. */
+export {
+  buildYearGrid,
+  weekdayColumns,
+  densityByDay,
+  densityBucket,
+  densityFill,
+  describeLoad,
+  loadOn,
+  DENSITY_LEVELS,
+  DENSITY_MIX,
+  EMPTY_DAY,
+  FULL_DAY_MINUTES,
+  type DayLoad,
+  type DensityBucket,
+  type YearCell,
+  type YearDensityOptions,
+  type YearMonth,
+} from "./lib/year-grid";
 
 /* projection — placing store events into the visible columns */
 export { projectEvents, type Projection, type DayBounds } from "./lib/projection";
@@ -413,6 +440,7 @@ export {
   filterVisibleEvents,
   defaultCalendar,
   defaultCalendarId,
+  newEventCalendarId,
   groupByAccount,
   type CalendarAccount,
   type CalendarAccountGroup,
@@ -420,6 +448,7 @@ export {
   type CalendarSource,
 } from "./lib/calendar-sources";
 export { CalendarList, type CalendarListProps } from "./calendar/calendar-list";
+export { YearView, type YearViewProps } from "./calendar/year-view";
 
 /* ICS import — the inverse of toICS; pure, never throws, reports every drop */
 export {

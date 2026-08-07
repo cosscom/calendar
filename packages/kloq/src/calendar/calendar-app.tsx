@@ -27,6 +27,7 @@ import {
 import { watchSystemScheme } from "../lib/themes";
 import { StoreProvider } from "./store-context";
 import {
+  addDays,
   dateOnlyAfter,
   dateOnlyAt,
   instantAt,
@@ -52,13 +53,25 @@ import {
   type KloqChrome,
 } from "./chrome";
 import {
+  formatViewTitle,
+  isoWeek,
   rangeOfView,
   stepAnchor,
   todayAnchor,
+  type NavigationKeys,
   type StepDirection,
 } from "../lib/navigation";
+import { densityByDay, type DayLoad } from "../lib/year-grid";
+import { attendeeStatus, findAttendee } from "../lib/attendees";
 import { projectEvents, type Projection } from "../lib/projection";
-import { masterIdOf, nodeFor } from "../lib/recurrence";
+import {
+  applyPlan,
+  editOccurrence,
+  masterIdOf,
+  nodeFor,
+  type Occurrence,
+  type RecurrenceFields,
+} from "../lib/recurrence";
 import {
   SelectionProvider,
   useSelectionController,
@@ -67,19 +80,20 @@ import {
 import { useResponsiveView } from "./use-responsive";
 import type { ResponsiveSetting } from "../lib/responsive";
 import {
-  defaultCalendarId,
   filterVisibleEvents,
-  getCalendarSources,
+  resolveDefaultCalendar,
   resolveEventColor,
   useCalendarSources,
 } from "../lib/calendar-sources";
 import { useIsClient } from "../lib/use-is-client";
 import { AgendaView } from "./agenda-view";
 import { MonthView } from "./month-view";
+import { YearView } from "./year-view";
 import { AllDayLane } from "./all-day-lane";
 import { KloqCommandMenu, DEFAULT_QUICK_ADD_MIN } from "./kloq-command";
 import { ShortcutsOverlay } from "./shortcuts-overlay";
 import { useCalendarKeys } from "./use-calendar-keys";
+import { RecurrenceScopeProvider } from "./use-recurrence-scope";
 import { useHistory } from "./use-history";
 import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS } from "./use-drag-engine";
 import {
@@ -138,8 +152,8 @@ export interface KloqProps extends KloqConfig {
   /** Merged onto the root element's classes. The root is `h-full`. */
   className?: string;
   /**
-   * The current view — `"day"`, `"week"`, `"month"`, `"agenda"`, or an n-day
-   * span (2–14).
+   * The current view — `"day"`, `"week"`, `"month"`, `"agenda"`, `"year"`, or
+   * an n-day span (2–14).
    *
    * CONTROLLED when provided: the prop is authoritative, the in-app switcher
    * and ⌘K only *request* a change through `onViewChange`, and nothing moves
@@ -223,11 +237,53 @@ export interface KloqProps extends KloqConfig {
   globalShortcuts?: boolean;
   /**
    * Who "you" are, as an email address. Enables the RSVP control in the event
-   * panel (shown only when that address is actually on the invite) and makes
+   * panel (shown only when that address is actually on the invite), makes
    * conflict detection answer "does this clash for *me*" rather than "do
-   * these two overlap".
+   * these two overlap", and is what {@link showDeclinedEvents} filters against.
    */
   currentUserEmail?: string;
+  /**
+   * ISO 8601 week numbers in the time grid's gutter corner. Off by default.
+   *
+   * ISO, not "the nth week since 1 January" — see `isoWeek` in
+   * `lib/navigation.ts` for why the two disagree, and why every European
+   * calendar means the former.
+   *
+   * Only the time-grid views draw it today. Month and year have their own
+   * natural homes for it (a leading column per week row, a leading column per
+   * mini-month) and neither is wired yet.
+   */
+  showWeekNumbers?: boolean;
+  /**
+   * Draw events you have declined. **On by default** — hiding data is never
+   * the safe default, and a host that has not told us who "you" are cannot
+   * have declined anything.
+   *
+   * With `false` AND a {@link currentUserEmail} that appears on an event's
+   * attendee list with `status: "declined"`, that event is filtered out
+   * everywhere: the grid, the lane, the month cells, the year heat map. It is
+   * still in the store and still reachable through ⌘K search, because it has
+   * not been deleted — it is just not on your calendar.
+   */
+  showDeclinedEvents?: boolean;
+  /**
+   * What `←`/`→` move by: the whole visible range (default) or one day.
+   * `PageUp`/`PageDown` always step the range. See `NavigationKeys`.
+   */
+  navigationKeys?: NavigationKeys;
+}
+
+/**
+ * Has `email` declined this event?
+ *
+ * Only a real RSVP counts: an event with no attendees, an attendee list you
+ * are not on, or a `pending`/`tentative` status are all "not declined". An
+ * absent `currentUserEmail` can never match, which is why the filter is inert
+ * until a host says who is looking.
+ */
+function hasDeclined(e: CalEvent, email: string): boolean {
+  const me = findAttendee(e.attendees, email);
+  return me !== undefined && attendeeStatus(me) === "declined";
 }
 
 /* ────────────────────────────────────────────────────────────────────
@@ -429,7 +485,13 @@ interface InnerProps
   globalShortcuts: boolean;
   responsive?: ResponsiveSetting;
   currentUserEmail?: string;
+  showWeekNumbers?: boolean;
+  showDeclinedEvents?: boolean;
+  navigationKeys?: NavigationKeys;
 }
+
+/** Stable empty density for every view that is not a year. */
+const EMPTY_DENSITY: ReadonlyMap<string, DayLoad> = new Map();
 
 function CalendarAppInner({
   weekStartsOn,
@@ -450,6 +512,9 @@ function CalendarAppInner({
   globalShortcuts,
   responsive,
   currentUserEmail,
+  showWeekNumbers = false,
+  showDeclinedEvents = true,
+  navigationKeys = "range",
   onUndo,
   onRedo,
   children,
@@ -616,10 +681,35 @@ function CalendarAppInner({
      with no sources registered this costs one pass over an empty list and
      re-projects nothing. Colour resolves here rather than inside
      `projectEvents` so the projection stays free of registry reads. */
-  const { sources } = useCalendarSources();
-  const visibleEvents = useMemo(
-    () => filterVisibleEvents(events, sources),
-    [events, sources],
+  const { accounts, sources } = useCalendarSources();
+  /* Two filters, one pass each, in this order: a hidden CALENDAR is a
+     statement about the whole source and a declined INVITE is a statement
+     about one event, and the cheap set-membership test goes first.
+     `filterVisibleEvents` returns its input array untouched when nothing is
+     hidden, and the declined pass does the same, so the common case (no
+     sources, no `currentUserEmail`) still allocates nothing and nothing
+     downstream re-projects. */
+  const visibleEvents = useMemo(() => {
+    const onVisibleCalendars = filterVisibleEvents(events, sources);
+    if (showDeclinedEvents || !currentUserEmail) return onVisibleCalendars;
+    const kept = onVisibleCalendars.filter(
+      (e) => !hasDeclined(e, currentUserEmail),
+    );
+    return kept.length === onVisibleCalendars.length
+      ? onVisibleCalendars
+      : kept;
+  }, [events, sources, showDeclinedEvents, currentUserEmail]);
+  /** Where a newly created event lands — the default ACCOUNT's calendar. */
+  const newEventCalendar = useMemo(
+    () => resolveDefaultCalendar(accounts, sources)?.id,
+    [accounts, sources],
+  );
+  /* Spread into every create path. `undefined` would write the key with an
+     undefined value, which persistence then serialises as an explicit null. */
+  const onDefaultCalendar = useMemo(
+    () =>
+      newEventCalendar ? ({ calendarId: newEventCalendar } as const) : undefined,
+    [newEventCalendar],
   );
   /* Calendar colour wins over the event's own — `CalEvent.color` is required
      and can never be "unset", so an event-first rule would mean a source
@@ -635,9 +725,16 @@ function CalendarAppInner({
           }),
     [visibleEvents, sources],
   );
+  /* A year view is NOT projected. 365 columns of placement, a year-wide
+     recurrence expansion and a `PlacedEvent` per instance — all to produce one
+     integer per day, and all of it then handed to `selectionOrder`, the roving
+     index, the keyboard walk and the FLIP snapshot, none of which are written
+     for that scale. The year aggregates off the store instead; see
+     `lib/year-grid.ts` and the `resolveView` header. */
+  const isYear = view.kind === "year";
   const projected = useMemo(
     () =>
-      isClient
+      isClient && !isYear
         ? // the clipped day range is a PROJECTION concern: an event outside
           // 7am–8pm isn't placed at all, rather than drawn off-canvas
           //
@@ -649,7 +746,7 @@ function CalendarAppInner({
             timeZone: g.displayZone,
           })
         : EMPTY_PROJECTION,
-    [coloured, view, isClient, g.dayStartMin, g.dayEndMin, g.displayZone],
+    [coloured, view, isClient, isYear, g.dayStartMin, g.dayEndMin, g.displayZone],
   );
 
   /** everything below the app bar — the element a range step slides */
@@ -875,6 +972,20 @@ function CalendarAppInner({
     [applyDate, applyView],
   );
 
+  /** A year view's month heading — the other half of drilling in. */
+  const openMonth = useCallback(
+    (month: Date) => {
+      pendingMorph.current = captureSnapshot(rootRef.current);
+      selection.clear();
+      setNewId(null);
+      // normalised to the 1st, exactly as a month step is: `resolveView` only
+      // reads the anchor's month, so a day-of-month here is dead state
+      applyDate(new Date(month.getFullYear(), month.getMonth(), 1));
+      applyView("month");
+    },
+    [applyDate, applyView],
+  );
+
   /* ── stepping the range ───────────────────────────────────────────
      A view switch FLIPs shared events between layouts; a *range* step is a
      different set of events entirely, so it gets a directional slide of the
@@ -895,6 +1006,24 @@ function CalendarAppInner({
       applyDate(stepAnchor(effectiveView, anchorDate, dir));
     },
     [effectiveView, anchorDate, applyDate],
+  );
+
+  /**
+   * One day, whatever the view — `navigationKeys: "day"`.
+   *
+   * Its own function rather than `stepAnchor(…, "day")` so the range slide and
+   * the selection clear stay identical to a range step: the two settings differ
+   * in how far the arrows go, and in nothing else.
+   */
+  const stepDay = useCallback(
+    (dir: StepDirection) => {
+      setLastStep(dir);
+      pendingSlide.current = dir;
+      selection.clear();
+      setNewId(null);
+      applyDate(addDays(startOfLocalDay(anchorDate), dir));
+    },
+    [anchorDate, applyDate],
   );
 
   const goToday = useCallback(() => {
@@ -925,6 +1054,36 @@ function CalendarAppInner({
      refetching on every render would be a worse bug than not firing at all.
      Fires on mount too — the first range is the one you have to fetch. */
   const range = useMemo(() => rangeOfView(view), [view]);
+
+  /* The year view's whole data need: one `DayLoad` per calendar day, counted
+     off the same filtered + coloured store list every other surface renders,
+     over exactly the visible range. Gated on `isYear` so a week view never
+     pays for it, and on `isClient` for the same reason the projection is —
+     "today" and a persisted store are both things the server cannot know. */
+  const density = useMemo(
+    () =>
+      isClient && isYear
+        ? densityByDay(coloured, {
+            start: range.start,
+            end: range.end,
+            timeZone: g.displayZone,
+          })
+        : EMPTY_DENSITY,
+    [isClient, isYear, coloured, range, g.displayZone],
+  );
+
+  /* "Where am I" — the surface's accessible name and the live-region sentence,
+     built once so the two can never drift. A year says its year: reading
+     "January 1 to December 31" out loud is 365 days of nothing. */
+  const rangeLabel = useMemo(
+    () =>
+      view.kind === "year"
+        ? formatViewTitle(view, g.locale)
+        : describeRange(view.days, (d) =>
+            d.toLocaleDateString(g.locale, { month: "long", day: "numeric" }),
+          ),
+    [view, g.locale],
+  );
   const rangeCb = useRef(onRangeChange);
   // kept fresh in an effect declared BEFORE the one that reads it, so the
   // mount fire already sees the real callback
@@ -952,14 +1111,7 @@ function CalendarAppInner({
     }
     if (lastWhere.current === key) return;
     lastWhere.current = key;
-    announce(
-      announceView(
-        viewLabel(effectiveView),
-        describeRange(view.days, (d) =>
-          d.toLocaleDateString(g.locale, { month: "long", day: "numeric" }),
-        ),
-      ),
-    );
+    announce(announceView(viewLabel(effectiveView), rangeLabel));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [effectiveView, rangeKey]);
 
@@ -974,6 +1126,56 @@ function CalendarAppInner({
   // engine reads events per-frame through a ref — no engine re-wiring on render
   const projectedRef = useRef(projected);
   projectedRef.current = projected;
+
+  /* ── committing a PLACEMENT ───────────────────────────────────────
+     Every gesture that moves, resizes or re-spans an event lands here, and it
+     exists because of a data-loss bug worth spelling out.
+
+     A placement id for a recurring instance is `master#occurrenceStart`.
+     `masterIdOf(id)` correctly finds the event in the store — but the VALUE a
+     gesture produces is the dragged instance's absolute position, and writing
+     that onto the master moves the SERIES START there. Dragging Wednesday's
+     standup back to Monday rewrote the series to start on Monday, and every
+     occurrence before that simply stopped existing. Moving an event earlier
+     deleted history, silently, with no way back but ⌘Z.
+
+     So an absolute write to a master is never correct for an instance. What is
+     correct is a DELTA: dragging one occurrence a day later shifts the whole
+     series a day later, which is coherent, lossless and undoable.
+     `editOccurrence(…, "all")` is exactly that transform (`shiftAll` in
+     `lib/recurrence.ts`) and it already existed — it had only ever been wired
+     to the panel.
+
+     A non-recurring event takes the same path it always took, byte for byte:
+     no expansion, no plan, one `store.update`.
+
+     NOTE (Part 2, not done here): routing through `"all"` makes a drag an
+     implicit "all events" edit. The right answer is to ask — see the report
+     for the single hook `use-drag-engine.ts` needs to defer its commit. */
+  const commitPlacement = useCallback(
+    (placementId: string, patch: CalEventPatch) => {
+      const masterId = masterIdOf(placementId);
+      const master = calendarStore.get(masterId);
+      const occurrence: Occurrence | undefined = projectedRef.current.all.find(
+        (e) => e.id === placementId,
+      )?.occurrence;
+      if (!master || !occurrence) {
+        calendarStore.update(masterId, patch);
+        return;
+      }
+      applyPlan(
+        calendarStore,
+        editOccurrence(
+          master,
+          occurrence,
+          patch as CalEventPatch & RecurrenceFields,
+          "all",
+          { makeId: newEventId },
+        ),
+      );
+    },
+    [calendarStore],
+  );
 
   const { onCanvasPointerDown, onEventPointerDown, onLanePointerDown } =
     useDragEngine({
@@ -1001,6 +1203,7 @@ function CalendarAppInner({
                 id,
                 title: "",
                 color: "blue",
+                ...onDefaultCalendar,
                 allDay: true,
                 start: dateOnlyAt(view, draft.dayIndex),
                 // inclusive last column → exclusive end
@@ -1010,6 +1213,7 @@ function CalendarAppInner({
                 id,
                 title: "",
                 color: "blue",
+                ...onDefaultCalendar,
                 ...authoredZone,
                 start: instantAt(view, draft.dayIndex, draft.startMin, g.displayZone),
                 end: instantAt(view, draft.dayIndex, draft.endMin, g.displayZone),
@@ -1041,7 +1245,7 @@ function CalendarAppInner({
         // cross-midnight event keeps its real length.
         const duration = wallMinutesBetween(ev.start, ev.end, g.displayZone);
         const start = instantAt(view, patch.dayIndex, patch.startMin, g.displayZone);
-        calendarStore.update(masterIdOf(id), {
+        commitPlacement(id, {
           start,
           end: instantPlus(start, duration, g.displayZone),
         });
@@ -1060,7 +1264,10 @@ function CalendarAppInner({
         // resize never changes the day: reuse the placement's column
         const placed = projectedRef.current.timed.find((e) => e.id === id);
         if (!placed) return;
-        calendarStore.update(masterIdOf(id), {
+        // For a series instance this becomes "keep the master's start, take
+        // this length" — a resize changes how long the meeting is, not when
+        // the series began
+        commitPlacement(id, {
           start: instantAt(view, placed.dayIndex, patch.startMin, g.displayZone),
           end: instantAt(view, placed.dayIndex, patch.endMin, g.displayZone),
         });
@@ -1073,7 +1280,7 @@ function CalendarAppInner({
         );
       },
       commitSpan: (id, patch) => {
-        calendarStore.update(masterIdOf(id), {
+        commitPlacement(id, {
           start: dateOnlyAt(view, patch.dayIndex),
           end: dateOnlyAfter(view, patch.endDayIndex),
         });
@@ -1097,10 +1304,19 @@ function CalendarAppInner({
         // same wall-clock duration rule as commitMove
         const duration = wallMinutesBetween(src.start, src.end, g.displayZone);
         const start = instantAt(view, patch.dayIndex, patch.startMin, g.displayZone);
+        /* ⌥-dragging one occurrence of a series copies THAT occurrence, not
+           the series. Without the detach, `...src` carries the master's
+           `rrule` and the "duplicate" silently clones every instance —
+           anchored, worse, at wherever the pointer let go. The context menu's
+           Duplicate has always done this; the drag path never did. */
+        const detach = src.rrule
+          ? ({ rrule: undefined, exdates: undefined, recurrenceId: undefined } as const)
+          : null;
         // `...src` carries the ORIGINAL's authored `timeZone`: a duplicate is
         // the same meeting, and moving it does not move whoever booked it
         calendarStore.add({
           ...src,
+          ...detach,
           id,
           start,
           end: instantPlus(start, duration, g.displayZone),
@@ -1206,6 +1422,7 @@ function CalendarAppInner({
         id,
         title: "",
         color: "blue",
+        ...onDefaultCalendar,
         ...authoredZone,
         start: instantAt(view, day, start, g.displayZone),
         end: instantAt(view, day, start + DEFAULT_QUICK_ADD_MIN, g.displayZone),
@@ -1238,7 +1455,7 @@ function CalendarAppInner({
         }),
       );
     },
-    [view, calendarStore, registry, g, announce, whenOf],
+    [view, calendarStore, registry, g, announce, whenOf, onDefaultCalendar],
   );
 
   /**
@@ -1256,10 +1473,12 @@ function CalendarAppInner({
    */
   const toggleAllDay = useCallback(
     (placed: PlacedEvent, allDay: boolean) => {
-      const id = placed.source.id;
+      // the PLACEMENT id, not `source.id`: `commitPlacement` needs it to know
+      // which occurrence of a series this is
+      const id = placed.id;
       if (placed.source.readOnly) return;
       if (allDay) {
-        calendarStore.update(id, {
+        commitPlacement(id, {
           allDay: true,
           start: dateOnlyAt(view, placed.dayIndex),
           end: dateOnlyAfter(view, placed.endDayIndex),
@@ -1276,7 +1495,7 @@ function CalendarAppInner({
         g.dayEndMin,
         startMin + Math.max(g.minEventMinutes, DEFAULT_QUICK_ADD_MIN),
       );
-      calendarStore.update(id, {
+      commitPlacement(id, {
         allDay: false,
         start: instantAt(view, placed.dayIndex, startMin, g.displayZone),
         end: instantAt(view, placed.dayIndex, endMin, g.displayZone),
@@ -1288,7 +1507,7 @@ function CalendarAppInner({
         }),
       );
     },
-    [calendarStore, view, g, announce],
+    [commitPlacement, view, g, announce],
   );
 
   /** Double-click on empty grid — quick-create at the snapped slot. */
@@ -1353,9 +1572,12 @@ function CalendarAppInner({
           next.end = instantAt(view, col, patch.endMin ?? placed.endMin, g.displayZone);
         }
       }
-      // `id` is a PLACEMENT — for a recurring instance that's
-      // `master#occurrenceStart`, which the store knows nothing about.
-      calendarStore.update(placed.source.id, next);
+      /* `id` is a PLACEMENT — for a recurring instance that's
+         `master#occurrenceStart`. Routed through `commitPlacement` for the
+         same reason the drag path is: an ⌥-arrow nudge on one occurrence that
+         wrote its absolute position onto the master destroyed every earlier
+         occurrence exactly as a drag did. */
+      commitPlacement(id, next);
 
       /* Say what the keystroke did. `movesInTime` already distinguishes the
          two cases: a nudge changes the start, a resize only the end. */
@@ -1403,6 +1625,8 @@ function CalendarAppInner({
     openCommand: () => setCommandOpen((v) => !v),
     openShortcuts: () => setShortcutsOpen(true),
     stepRange: step,
+    stepDay,
+    navigationKeys,
     goToday,
     switchView,
     selection: speakingSelection,
@@ -1499,6 +1723,10 @@ function CalendarAppInner({
     <AnnounceProvider value={announce}>
     <StoreProvider value={calendarStore}>
     <SelectionProvider value={speakingSelection}>
+    {/* One scope dialog for the whole calendar. Mounted here, above every
+        surface, because the surfaces that most need to ask the question
+        (a context menu) unmount the moment you answer it. */}
+    <RecurrenceScopeProvider>
     <ChromeProvider value={chrome}>
       {/* `h-full`, never `h-dvh`: the component fills whatever box the host
           gives it. The hour-line period rides along as a custom property so
@@ -1531,11 +1759,17 @@ function CalendarAppInner({
           role="region"
           tabIndex={-1}
           suppressHydrationWarning
-          aria-label={`${viewLabel(viewSetting)}, ${describeRange(view.days, (d) =>
-            d.toLocaleDateString(g.locale, { month: "long", day: "numeric" }),
-          )}`}
+          aria-label={`${viewLabel(viewSetting)}, ${rangeLabel}`}
           className="flex min-h-0 flex-1 flex-col outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
-          {view.kind === "month" ? (
+          {view.kind === "year" ? (
+            <YearView
+              view={view}
+              weekStartsOn={weekStartsOn}
+              density={density}
+              onOpenDay={jumpToDay}
+              onOpenMonth={openMonth}
+            />
+          ) : view.kind === "month" ? (
             <MonthView
               view={view}
               events={projected.all}
@@ -1563,9 +1797,26 @@ function CalendarAppInner({
             <GutterDateProvider value={gutterDate}>
               {/* day headers */}
               <div
-                className="grid shrink-0 border-b pl-[var(--kloq-gutter-width)]"
+                className="relative grid shrink-0 border-b pl-[var(--kloq-gutter-width)]"
                 style={{ gridTemplateColumns: `repeat(${view.dayCount}, 1fr)` }}
               >
+                {/* The week number lives in the gutter CORNER — the one piece
+                    of chrome that is about the range rather than a column, and
+                    the only spot on the header row that isn't already a day.
+                    The ISO week of the FIRST visible day: an n-day view can
+                    straddle two, and the one you are reading from is the one
+                    that answers "which week is this". */}
+                {showWeekNumbers && view.days.length > 0 ? (
+                  <div className="absolute inset-y-0 left-0 flex w-[var(--kloq-gutter-width)] items-center justify-center">
+                    <abbr
+                      suppressHydrationWarning
+                      title={`ISO week ${isoWeek(view.days[0])}`}
+                      className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground/70 no-underline"
+                    >
+                      W{isoWeek(view.days[0])}
+                    </abbr>
+                  </div>
+                ) : null}
                 {view.days.map((d, i) => (
                   <C.DayHeader
                     key={d.toDateString()}
@@ -1692,6 +1943,7 @@ function CalendarAppInner({
         {dmHint ? <DesignModeHint /> : null}
       </div>
     </ChromeProvider>
+    </RecurrenceScopeProvider>
     </SelectionProvider>
     </StoreProvider>
     </AnnounceProvider>

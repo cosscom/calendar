@@ -6,7 +6,7 @@
  * - arrows walk selection between events (←/→ columns, ↑/↓ chronological)
  * - with NOTHING selected, ←/→ step the visible range instead; PageUp/PageDown
  *   always do, and `t` returns to today
- * - d / w / m / a switch to day / week / month / agenda
+ * - d / w / m / a / y switch to day / week / month / agenda / year
  * - ⌥arrows nudge the selected event by a snap step; ⌥⇧↑/↓ resize its end
  * - 1–5 set the color of the selected event
  * - c quick-creates at the next round hour, ⌘Z/⇧⌘Z undo/redo, ⌘K commands,
@@ -28,6 +28,7 @@ import type { RefObject } from "react";
 import { useEffect, useRef } from "react";
 import { flushSync } from "react-dom";
 import type { CalEvent, KloqView, PlacedEvent } from "../lib/calendar-types";
+import type { NavigationKeys } from "../lib/navigation";
 import { isTypingEvent, watchKeyboardScope } from "../lib/keyboard-scope";
 import { useKloqSettings } from "./settings-context";
 import { nodeFor } from "../lib/recurrence";
@@ -87,9 +88,20 @@ export interface CalendarKeysOpts {
    * the more specific thing to want while you're holding one.
    */
   stepRange: (dir: -1 | 1) => void;
+  /**
+   * Move the anchor by exactly one day. What `←`/`→` do under
+   * `navigationKeys: "day"`; nothing else is bound to it.
+   */
+  stepDay?: (dir: -1 | 1) => void;
+  /**
+   * What `←`/`→` step by when nothing is selected. Default `"range"`, which is
+   * what these keys have always done. `PageUp`/`PageDown` ignore this
+   * entirely — see `NavigationKeys`.
+   */
+  navigationKeys?: NavigationKeys;
   /** `t` — put the range back on today. */
   goToday: () => void;
-  /** `d` / `w` / `m` / `a` — switch view without reaching for the mouse. */
+  /** `d` / `w` / `m` / `a` / `y` — switch view without reaching for the mouse. */
   switchView: (view: KloqView) => void;
   /**
    * The multi-selection layer. Omit it and every key below behaves exactly
@@ -99,12 +111,18 @@ export interface CalendarKeysOpts {
   selection?: KloqSelectionHandle | null;
 }
 
-/** Single-key view switches. Digits stay with the colour palette. */
+/**
+ * Single-key view switches. Digits stay with the colour palette.
+ *
+ * `y` for year was free — `d`/`w`/`m`/`a` and `t` (today) and `c` (create) are
+ * the only other unmodified letters bound anywhere, and `?` is the sheet.
+ */
 const VIEW_KEYS: Record<string, KloqView> = {
   d: "day",
   w: "week",
   m: "month",
   a: "agenda",
+  y: "year",
 };
 
 /**
@@ -430,7 +448,14 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
         // calendar. ↑/↓ still drop into the event layer, so there's a
         // keyboard route to a selection that doesn't move the range first.
         if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-          o.current.stepRange(e.key === "ArrowLeft" ? -1 : 1);
+          const dir = e.key === "ArrowLeft" ? -1 : 1;
+          /* `navigationKeys: "day"` makes these a cursor rather than a pager.
+             Only the arrows — PageUp/PageDown above are untouched, so the
+             setting takes nothing away. Falls back to a range step when a host
+             sets the mode without supplying `stepDay`. */
+          if (o.current.navigationKeys === "day" && o.current.stepDay)
+            o.current.stepDay(dir);
+          else o.current.stepRange(dir);
           return;
         }
         const timed = projected

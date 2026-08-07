@@ -208,11 +208,11 @@ All props are optional; `<Kloq />` renders with sample seed events.
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `view` | `"week" \| "day" \| "month" \| "agenda" \| number` | — | **Controlled** when provided. `number` is an n-day span, clamped to 2–14 and rounded. |
+| `view` | `"week" \| "day" \| "month" \| "agenda" \| "year" \| number` | — | **Controlled** when provided. `number` is an n-day span, clamped to 2–14 and rounded. |
 | `defaultView` | same as `view` | `"week"` | Uncontrolled starting view. Ignored when `view` is set. |
-| `onViewChange` | `(view: KloqView) => void` | `undefined` | Fired whenever anything asks to change the view — the switcher, `d`/`w`/`m`/`a`, ⌘K, the context menu. Fires in both modes. |
+| `onViewChange` | `(view: KloqView) => void` | `undefined` | Fired whenever anything asks to change the view — the switcher, `d`/`w`/`m`/`a`/`y`, ⌘K, the context menu. Fires in both modes. |
 | `weekStartsOn` | `number` | `1` (Monday) | `0` = Sunday … `6` = Saturday. Affects which week `view="week"` resolves to and which column a month grid starts on. |
-| `date` | `Date` | — | **Controlled** anchor date when provided. `"week"` = the week containing it; `"day"` = that day; n-day = n days starting there; `"month"` = its month; `"agenda"` = 30 days starting there. |
+| `date` | `Date` | — | **Controlled** anchor date when provided. `"week"` = the week containing it; `"day"` = that day; n-day = n days starting there; `"month"` = its month; `"year"` = its year; `"agenda"` = 30 days starting there. |
 | `defaultDate` | `Date` | today | Uncontrolled starting anchor. Ignored when `date` is set. |
 | `onDateChange` | `(date: Date) => void` | `undefined` | Fired by ‹ ›, **Today**, `←`/`→`, `PageUp`/`PageDown`, `t`, ⌘K jump-to-day and clicking a month/agenda date. Fires in both modes. |
 | `onRangeChange` | `(start: Date, end: Date) => void` | `undefined` | The visible range, `[start, end)` — `end` is midnight *after* the last visible day. Fires once on mount and then on every view or date change. This is the fetch signal. |
@@ -227,6 +227,11 @@ All props are optional; `<Kloq />` renders with sample seed events.
 | `onUndo` | `() => void` | `undefined` | Controlled mode only — ⌘Z calls this. Ignored when uncontrolled. |
 | `onRedo` | `() => void` | `undefined` | Controlled mode only — ⇧⌘Z calls this. Ignored when uncontrolled. |
 | `globalShortcuts` | `boolean` | `false` | Let ⌘K / ⌘Z / ⌥D fire while focus is outside the calendar. Everything else (arrows, `c`, `?`, `1`–`5`) is always scoped to the component, so an embedded `<Kloq />` never steals your page's keys. |
+| `currentUserEmail` | `string` | — | Who "you" are. Enables the panel's RSVP control, makes conflict detection personal, and is what `showDeclinedEvents` filters against. |
+| `showDeclinedEvents` | `boolean` | `true` | With `false` **and** a `currentUserEmail` that appears on an event's attendee list as `declined`, that event is drawn nowhere — grid, lane, month cells, year heat map. It stays in the store and stays findable through ⌘K search. |
+| `showWeekNumbers` | `boolean` | `false` | ISO 8601 week numbers in the time grid's gutter corner. ISO, not "the nth week since 1 January" — the two disagree at both ends of a year. Month and year views don't draw them yet. |
+| `navigationKeys` | `"range" \| "day"` | `"range"` | What `←`/`→` step by: the whole visible range, or exactly one day whatever the view. `PageUp`/`PageDown` always step the range. |
+| `responsive` | `boolean \| { breakpoint?: number; collapseTo?: KloqView }` | `true` | Collapse to a single day when the component's own box is narrower than 640px. The collapse is reported through `onViewChange` and undone on widening; your `view` is never rewritten. |
 
 ### Geometry and formatting
 
@@ -268,6 +273,7 @@ components through `useKloqSettings()`, and buildable outside React with
 <Kloq defaultView="day" />                     // one day, full width
 <Kloq defaultView={9} defaultDate={someDate} />// n-day (2–14) from a date
 <Kloq defaultView="month" />                   // 6×7 cells, +N more overflow
+<Kloq defaultView="year" />                    // 12 mini-months, density heat map
 <Kloq defaultView="agenda" />                  // 30-day list, empty days dropped
 ```
 
@@ -282,6 +288,28 @@ a multi-day event is one continuous bar rather than one chip per day, and the
 `+N more` overflow is a real focusable button opening a popover of the hidden
 events. **Agenda** groups chronologically by day and drops empty days, telling
 you how many it dropped.
+
+**Year** is twelve mini-months with a per-day density wash: click a day to
+open it, a month heading to open that month. It is the one view that does not
+run through `projectEvents` — 365 columns of placement to produce one integer
+per day would make the roving index, the keyboard walk and the FLIP snapshot
+all O(year) — so it aggregates straight off the store instead. That
+aggregation is exported and pure:
+
+```ts
+import { densityByDay, loadOn } from "kloq";
+
+const density = densityByDay(events, { start, end });
+loadOn(density, someDay); // { count: 3, minutes: 210, bucket: 2 }
+```
+
+Buckets are driven by booked **minutes**, not by event count — one eight-hour
+offsite is a full day and three fifteen-minute standups are not — and the
+ramp is `color-mix`ed from `--foreground`, so it holds in every theme. Colour
+is never the only channel: each day's accessible name carries the real count.
+Days outside their own mini-month are omitted rather than dimmed, because with
+twelve months on screen the same day would otherwise be drawn twice, wearing
+the same heat both times.
 
 ## Navigation
 
@@ -303,8 +331,13 @@ const [date, setDate] = useState(new Date());
 ```
 
 ‹ › step by the **current view's unit** — a day, n days, a week, a calendar
-month, or an agenda page. A month step normalises the anchor to the 1st, so
-stepping from Jan 31 lands on February rather than March 3.
+month, a year, or an agenda page. A month step normalises the anchor to the
+1st and a year step to 1 January, so stepping from Jan 31 lands on February
+rather than March 3, and stepping from 29 February can't drift to 1 March.
+
+`←`/`→` follow the same unit by default; `navigationKeys="day"` makes them
+move exactly one day whatever the view. `PageUp`/`PageDown` always step the
+range.
 
 ## Persistence (uncontrolled)
 
@@ -602,7 +635,7 @@ useEffect(() => {
 | `←` `→` | With a selection: walk to the nearest event in the next/previous column. With none: step the visible range |
 | `PgUp` `PgDn` | Step the visible range, selection or not |
 | `t` | Back to today |
-| `d` `w` `m` `a` | Day / week / month / agenda view |
+| `d` `w` `m` `y` `a` | Day / week / month / year / agenda view |
 | `⌥` + arrows | Nudge the selected event one snap step (all-day chips move a day at a time) |
 | `⌥⇧↑` / `⌥⇧↓` | Grow / shrink the selected event from its end edge |
 | `⌘Z` | Undo |

@@ -49,7 +49,6 @@ import {
   minutesOfDate,
   parseInstant,
   startOfLocalDay,
-  wallMinutesBetween,
   type CalEvent,
   type Instant,
   type PlacedEvent,
@@ -61,6 +60,11 @@ import {
   type ExpandRecurrenceFn,
   type Occurrence,
 } from "./recurrence";
+import {
+  eventWindow,
+  mayOverlapWindow,
+  seriesMayOverlapWindow,
+} from "./event-window";
 
 /**
  * A placement that knows which occurrence of a series it is.
@@ -137,8 +141,15 @@ export function projectEvents(
   if (!view.days.length) return { all, timed, allDay };
 
   const first = startOfLocalDay(view.days[0]);
+  /* `daysBetween(first, d)` re-derives `startOfLocalDay(first)` — a Date
+     allocation and a `setHours` — on every call, and it is called two to three
+     times per placed event. The left-hand side is a loop invariant, so hoist
+     it and keep only the right-hand `startOfLocalDay`. Same rounding, so DST
+     days still count as one day. */
+  const firstMs = first.getTime();
   /** Column an instant's local day falls in — may be outside the view. */
-  const columnOf = (d: Date) => daysBetween(first, d);
+  const columnOf = (d: Date) =>
+    Math.round((startOfLocalDay(d).getTime() - firstMs) / MS_PER_DAY);
 
   const expand = bounds.expand ?? getRecurrenceEngine();
   const tz = bounds.timeZone;
@@ -172,7 +183,8 @@ export function projectEvents(
     // A date-only instant IS a calendar day: it has no clock reading to
     // re-express, so a display zone must not shift it. Only timed events are
     // projected through the zone.
-    const startDate = isDateOnly(start)
+    const startIsDateOnly = isDateOnly(start);
+    const startDate = startIsDateOnly
       ? new Date(startMs)
       : displayDate(startMs, tz);
     // An instance's identity is its own — see the header. A rule-free event
@@ -208,9 +220,25 @@ export function projectEvents(
       const col = columnOf(startDate);
       if (col < 0 || col >= view.dayCount) return;
       const rawStart = minutesOfDate(startDate);
+      /* Inlined `wallMinutesBetween(start, end, tz)`. Identical arithmetic —
+         wall-clock days × 1440 plus the minute remainder, NOT elapsed ms, so a
+         1h meeting across a spring-forward boundary stays 1h — but it reuses
+         the two parses and the display-zone proxy we have already built. The
+         call would redo `parseInstant` twice and `displayDate(start)` once,
+         and with a display zone that proxy is an `Intl.formatToParts`, which
+         is the most expensive thing in this function by an order of magnitude.
+
+         `wallStart` is `startDate` in every case except a date-only instant on
+         a NON-all-day event (malformed, but reachable), where the two disagree
+         about the zone — so the rare branch keeps the old meaning exactly. */
+      const wallStart = startIsDateOnly ? displayDate(startMs, tz) : startDate;
+      const endDate = displayDate(endMs, tz);
       const rawEnd = Math.max(
         rawStart,
-        rawStart + wallMinutesBetween(start, end, tz),
+        rawStart +
+          daysBetween(wallStart, endDate) * 1440 +
+          minutesOfDate(endDate) -
+          minutesOfDate(wallStart),
       );
       // A CLIPPED day range (7am–8pm) drops what it can't draw rather than
       // placing it off-canvas: an event wholly before or after the window
@@ -244,13 +272,27 @@ export function projectEvents(
     all.push(placed);
   };
 
+  /* The window prefilter. A real store holds years of events and a view shows
+     days of them, so the common case for this loop is "not on screen" — and
+     `place` costs two `Date.parse`es, two proxy `Date`s and an object spread
+     before it works that out. `mayOverlapWindow` is two string comparisons and
+     is conservative: it never drops anything `place` would have kept.
+     See `lib/event-window.ts`. */
+  const visible = eventWindow(first, view.days[view.days.length - 1]);
+
   for (const e of events) {
     // No rule is the overwhelmingly common case and it must stay free: no
     // expansion call, no occurrence object, no compound id.
     if (!e.rrule || expand === false) {
+      if (!mayOverlapWindow(e, visible)) continue;
       place(e, e.start, e.end);
       continue;
     }
+    /* Expansion is the most expensive call in this loop — it walks candidate
+       periods from DTSTART — and a store full of series that ended, or that
+       have not begun, produces nothing for all of it. Two one-sided RFC 5545
+       facts skip those without expanding. See `seriesMayOverlapWindow`. */
+    if (!seriesMayOverlapWindow(e.rrule, e.start, visible)) continue;
     const { occurrences, truncated } = expand(e, range);
     for (const occ of occurrences) place(e, occ.start, occ.end, occ, truncated);
   }

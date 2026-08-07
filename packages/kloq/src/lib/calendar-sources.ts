@@ -571,6 +571,24 @@ export function resolveDefaultCalendar(
   );
 }
 
+/**
+ * The `calendarId` a newly created event should carry, read off the LIVE
+ * registry — `resolveDefaultCalendar(getCalendarAccounts(), …)` with the two
+ * lookups already done.
+ *
+ * Exists because create paths are scattered: the drag engine and quick-create
+ * live in `calendar-app` (which has the hook), but the grid context menu and
+ * ⌘K's quick add commit straight to the store from components that are handed
+ * neither. Threading accounts and sources down to both would be prop-drilling
+ * around a module-level registry that either of them can simply read.
+ *
+ * `undefined` when nothing is registered, which is the no-multi-calendar case
+ * and means the event carries no `calendarId` at all.
+ */
+export function newEventCalendarId(): string | undefined {
+  return resolveDefaultCalendar(getCalendarAccounts(), getCalendarSources())?.id;
+}
+
 /** What to show for an account's provider. Never empty. */
 export function providerLabel(account: CalendarAccount): string {
   return account.providerLabel || account.provider || "Calendar";

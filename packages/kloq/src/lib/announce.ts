@@ -139,6 +139,57 @@ export function announceAllDay(e: EventRef, allDay: boolean, when?: WhenRef): st
   return tail ? `${name} is now all day, ${tail}` : `${name} is now all day`;
 }
 
+/* ── refusals ──────────────────────────────────────────────────────── */
+
+/**
+ * The gestures a constraint can refuse, named the way the SENTENCE needs them
+ * rather than the way the engine does — a lane move and a lane resize are both
+ * "span" to a listener, because what changed is the run of days.
+ */
+export type RefusedGesture =
+  | "create"
+  | "move"
+  | "resize"
+  | "span"
+  | "duplicate"
+  | "paste";
+
+const REFUSED_VERB: Record<Exclude<RefusedGesture, "create">, string> = {
+  move: "cannot be moved there",
+  resize: "cannot be resized that far",
+  span: "cannot span those days",
+  duplicate: "cannot be duplicated there",
+  paste: "cannot be pasted there",
+};
+
+/**
+ * A drop the calendar refused — `isSlotDisabled`, `canDrop`, or the
+ * `minDate`/`maxDate` window.
+ *
+ * Said once per gesture, not per frame: the engine announces when the target
+ * first fails to advance past a boundary, and again (assertively) if the
+ * release itself is refused and the block springs home. A polite region asked
+ * to speak on every frame of a drag along a disabled edge says nothing at all.
+ *
+ * "cannot be moved there" rather than "invalid drop target": the listener is
+ * holding an event and pushing it somewhere, and what they need to know is
+ * that it did not go, not that a predicate returned false.
+ */
+export function announceRefused(gesture: RefusedGesture, e?: EventRef): string {
+  if (gesture === "create") return "Cannot create an event there";
+  return `${eventName(e)} ${REFUSED_VERB[gesture]}`;
+}
+
+/**
+ * One hatched region, for the visually-hidden list the grid renders beside the
+ * paint. The shade is a texture over a tint; without this, "you may not
+ * schedule between noon and one" is conveyed by pixels alone.
+ */
+export function describeUnavailable(when: WhenRef): string {
+  const tail = describeWhen(when);
+  return tail ? `Unavailable, ${tail}` : "Unavailable";
+}
+
 /* ── history, selection, navigation ────────────────────────────────── */
 
 /**

@@ -39,6 +39,10 @@ import {
 import { useEffect, useRef, useState } from "react";
 import type React from "react";
 import { newEventId } from "../lib/calendar-store";
+import { newEventCalendarId } from "../lib/calendar-sources";
+import { applyPlan, deleteOccurrence } from "../lib/recurrence";
+import type { PlacedOccurrence } from "../lib/projection";
+import { useRecurrenceScope } from "./use-recurrence-scope";
 import {
   dateOnlyAfter,
   dateOnlyAt,
@@ -344,6 +348,7 @@ export function EventContextMenu({
   const store = useKloqStore();
   const g = useKloqSettings();
   const selection = useKloqSelection();
+  const askScope = useRecurrenceScope();
   const restore = useRef<(() => void) | null>(null);
   const [active, setActive] = useState<CalEvent["color"]>(event.color);
 
@@ -466,6 +471,29 @@ export function EventContextMenu({
       if (selected) onSelect?.(null);
       store.remove(event.source.id);
     };
+
+    /* ── a recurring instance asks first ─────────────────────────────
+       This used to be `store.remove(master.id)` unconditionally: right-click →
+       Delete on one occurrence of a weekly standup removed the ENTIRE series,
+       with no prompt, while the panel two inches away asked properly. The
+       question is mounted at the calendar root (`use-recurrence-scope`)
+       precisely because this menu closes before it could be answered. */
+    const occurrence = (event as Partial<PlacedOccurrence>).occurrence;
+    if (occurrence && askScope) {
+      const master = event.source;
+      close();
+      void askScope({ action: "delete", event: master, occurrence }).then(
+        (scope) => {
+          if (!scope) return;
+          if (selected) onSelect?.(null);
+          // a plan is a list of ordinary store ops, so undo/redo, persistence
+          // and the optimistic seam cover this exactly like any other change
+          applyPlan(store, deleteOccurrence(master, occurrence, scope));
+        },
+      );
+      return;
+    }
+
     if (!node || reducedMotion()) {
       drop();
       return;
@@ -648,12 +676,17 @@ export function GridContextMenu({
 
   const create = () => {
     const id = newEventId();
+    // where new events land — the default ACCOUNT's calendar, read off the
+    // live registry rather than prop-drilled into a context menu
+    const calendarId = newEventCalendarId();
+    const on = calendarId ? { calendarId } : undefined;
     store.add(
       slot.allDay
         ? {
             id,
             title: "",
             color: "blue",
+            ...on,
             allDay: true,
             start: dateOnlyAt({ days }, slot.col),
             // one day, exclusive end — the same +1 the projection undoes
@@ -663,6 +696,7 @@ export function GridContextMenu({
             id,
             title: "",
             color: "blue",
+            ...on,
             start: instantAt({ days }, slot.col, slot.startMin),
             end: instantAt({ days }, slot.col, slot.startMin + NEW_EVENT_MIN),
           },

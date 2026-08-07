@@ -299,3 +299,51 @@ describe("hiddenOn", () => {
     expect(hiddenOn(out, 99)).toEqual([]);
   });
 });
+
+/**
+ * `month-view` reads the `+N more` COUNT off `overflow[day]` and only derives
+ * the LIST (`hiddenOn`) when the popover actually opens — building it eagerly
+ * meant formatting an accessible name for every hidden event in the month on
+ * every render, which measured as the single largest cost in the calendar.
+ *
+ * That split is only sound if the two agree. Pinned here, because a future
+ * change to either could make the button say "+3 more" and then list five.
+ */
+describe("overflow count and hidden list agree", () => {
+  const cases: [string, PlacedEvent[], number][] = [
+    [
+      "a dense single day",
+      Array.from({ length: 12 }, (_, i) =>
+        placed(`e${i}`, 3, { startMin: 540 + i * 30, endMin: 600 + i * 30 }),
+      ),
+      3,
+    ],
+    [
+      "spans crossing a week boundary",
+      [
+        placed("wide", 4, { endDayIndex: 12, allDay: true }),
+        placed("wide2", 5, { endDayIndex: 9, allDay: true }),
+        ...Array.from({ length: 6 }, (_, i) =>
+          placed(`d${i}`, 6, { startMin: 540 + i * 30, endMin: 600 }),
+        ),
+      ],
+      2,
+    ],
+    [
+      "one slot, so almost everything overflows",
+      Array.from({ length: 20 }, (_, i) =>
+        placed(`s${i}`, i % 7, { startMin: 540, endMin: 600 }),
+      ),
+      1,
+    ],
+  ];
+
+  for (const [name, events, slots] of cases) {
+    it(name, () => {
+      const layout = layoutMonth(events, { dayCount: 42, slots });
+      for (let d = 0; d < 42; d++) {
+        expect(hiddenOn(layout, d).length, `day ${d}`).toBe(layout.overflow[d]);
+      }
+    });
+  }
+});
