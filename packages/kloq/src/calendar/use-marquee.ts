@@ -49,6 +49,7 @@ import type React from "react";
 import { DRAG_THRESHOLD_PX, type PlacedEvent } from "../lib/calendar-types";
 import { eventsInMarquee, type MarqueeRect } from "../lib/selection";
 import { useKloqSettings } from "./settings-context";
+import { isToggleModifier } from "./use-selection";
 
 /** px from the scroll edge where auto-scroll engages (engine constants). */
 const EDGE_ZONE = 56;
@@ -226,8 +227,9 @@ export function useMarquee(opts: MarqueeOptions): MarqueeHandle {
   const tryStart = useCallback(
     (e: React.PointerEvent<HTMLElement>): boolean => {
       if (e.button !== 0) return false;
-      // ⌘ or Ctrl arms the marquee; ⇧ alone does not (it extends a click)
-      if (!(e.metaKey || e.ctrlKey)) return false;
+      // ⌘ (Ctrl off Apple) arms the marquee; ⇧ alone does not — it extends a
+      // click, and a bare ⇧-drag on empty grid must keep creating an event
+      if (!isToggleModifier(e)) return false;
       if (s.current) return false;
       const canvas = o.current.canvasRef.current;
       if (!canvas) return false;

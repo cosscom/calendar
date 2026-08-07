@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  GUTTER_WIDTH,
   formatZoneTime,
   hasFractionalOffset,
+  multiZoneGutterWidth,
   zoneAbbr,
   zoneTimeAt,
 } from "./multi-tz-gutter";
+import { gutterDateFor } from "./time-gutter";
 
 /**
  * These assertions pin absolute UTC instants against named IANA zones, so
@@ -118,5 +121,105 @@ describe("formatZoneTime", () => {
   it("zero-pads 24-hour labels", () => {
     expect(formatZoneTime(0, 0, false)).toBe("00");
     expect(formatZoneTime(7, 5, false)).toBe("07:05");
+  });
+});
+
+/* ── the gutter's represented day, and its width ────────────────────────
+   One hour axis serves every visible column, so a second time zone has to
+   pick ONE day's offsets. These two helpers are that choice and its
+   consequence, and they are pure so the week-of-a-changeover case can be
+   asserted without rendering. */
+
+describe("gutterDateFor", () => {
+  const week = Array.from({ length: 7 }, (_, i) => new Date(2026, 7, 3 + i));
+
+  it("speaks for today when today is on screen", () => {
+    expect(gutterDateFor(week, 4)).toBe(week[4]);
+  });
+
+  it("falls back to the first column when today is elsewhere", () => {
+    expect(gutterDateFor(week, -1)).toBe(week[0]);
+  });
+
+  it("ignores a today index the view cannot contain", () => {
+    expect(gutterDateFor(week, 99)).toBe(week[0]);
+  });
+
+  it("has nothing to say about an empty view", () => {
+    expect(gutterDateFor([], 0)).toBeUndefined();
+    expect(gutterDateFor(undefined, 0)).toBeUndefined();
+  });
+});
+
+describe("hasFractionalOffset — relative to the axis", () => {
+  const t = utc("2026-08-07T12:00:00Z");
+
+  it("is about the offset from the axis, not from UTC", () => {
+    // against a UTC axis, Kolkata's rows land on :30
+    expect(hasFractionalOffset(t, "Asia/Kolkata", "UTC")).toBe(true);
+    // against a Kolkata axis they land on the hour, and Tokyo's don't
+    expect(hasFractionalOffset(t, "Asia/Kolkata", "Asia/Kolkata")).toBe(false);
+    expect(hasFractionalOffset(t, "Asia/Tokyo", "Asia/Kolkata")).toBe(true);
+  });
+
+  it("is false for whole-hour neighbours", () => {
+    expect(hasFractionalOffset(t, "Europe/London", "UTC")).toBe(false);
+    expect(hasFractionalOffset(t, "America/Los_Angeles", "Asia/Tokyo")).toBe(false);
+  });
+
+  it("catches the quarter-hour zones", () => {
+    expect(hasFractionalOffset(t, "Asia/Kathmandu", "UTC")).toBe(true);
+    expect(hasFractionalOffset(t, "Pacific/Chatham", "UTC")).toBe(true);
+  });
+
+  it("defaults to the browser's own zone", () => {
+    const localOffset = -new Date(t).getTimezoneOffset();
+    expect(hasFractionalOffset(t, "UTC")).toBe(localOffset % 60 !== 0);
+  });
+});
+
+describe("multiZoneGutterWidth", () => {
+  const t = utc("2026-08-07T12:00:00Z");
+
+  it("is the plain gutter with no extra columns", () => {
+    expect(multiZoneGutterWidth([], t, "UTC")).toBe(GUTTER_WIDTH);
+  });
+
+  it("gives a whole-hour column the narrow slot", () => {
+    expect(multiZoneGutterWidth([{ timeZone: "Asia/Tokyo" }], t, "UTC")).toBe(
+      GUTTER_WIDTH + 46,
+    );
+  });
+
+  it("gives a fractional column room for '12:45 AM'", () => {
+    expect(multiZoneGutterWidth([{ timeZone: "Asia/Kathmandu" }], t, "UTC")).toBe(
+      GUTTER_WIDTH + 62,
+    );
+  });
+
+  it("adds up across columns", () => {
+    expect(
+      multiZoneGutterWidth(
+        [{ timeZone: "Asia/Tokyo" }, { timeZone: "Asia/Kolkata" }],
+        t,
+        "UTC",
+      ),
+    ).toBe(GUTTER_WIDTH + 46 + 62);
+  });
+});
+
+describe("the represented day is what makes a changeover week right", () => {
+  /* London springs forward on 2026-03-29. A week view Mon 23 – Sun 29 March
+     contains the change: measured on the Monday, 09:00 UTC-axis reads 09:00
+     in London; measured on the Sunday it reads 10:00. Before the gutter
+     carried a date it used *today* for both. */
+  const londonHourAt = (dayIso: string, hour: number) => {
+    const instant = Date.parse(`${dayIso}T${String(hour).padStart(2, "0")}:00:00Z`);
+    return zoneTimeAt(instant, "Europe/London").hour;
+  };
+
+  it("reads GMT before the change and BST after it", () => {
+    expect(londonHourAt("2026-03-23", 9)).toBe(9);
+    expect(londonHourAt("2026-03-29", 9)).toBe(10);
   });
 });

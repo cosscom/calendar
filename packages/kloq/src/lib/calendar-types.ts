@@ -1,7 +1,9 @@
 /** Shared calendar domain types + grid constants. */
 
 import {
+  describeAuthoredZone,
   formatInstantInZone,
+  isForeignZone,
   toMs,
   unzonedInstant,
   zonedDate,
@@ -134,9 +136,39 @@ interface CalEventCore {
    */
   rrule?: string;
   /**
-   * IANA zone the event is authored in (`"Europe/London"`). RESERVED: the
-   * grid still draws in the viewer's local zone and nothing converts yet —
-   * this exists so payloads written today survive the timezone work.
+   * The IANA zone this event's wall-clock time was **authored** in —
+   * `"Europe/London"` for a meeting someone in London put at 9am.
+   *
+   * ## It is provenance, not placement
+   *
+   * `start`/`end` are offset-qualified instants and they alone decide where
+   * the block draws. Nothing here moves an event: change `displayTimeZone`
+   * and every event slides to its new column and minute because the instants
+   * say so, not because of this field. Delete this field and the calendar
+   * renders identically.
+   *
+   * What it buys is the sentence a calendar can otherwise never say: **"9:00
+   * AM Europe/London"** next to the 5:00 PM the Tokyo grid is showing. That
+   * matters because the authored time is the one the humans agreed on — it is
+   * what the invite said, what the recurring series will keep meaning if the
+   * UK changes its rules, and what someone means when they say "the 9am".
+   *
+   * ## The rules
+   *
+   *  - **Optional, and absent means "no opinion".** An event with no
+   *    `timeZone` is shown in the display zone and annotated with nothing.
+   *  - **Shown only when it disagrees** with the zone the grid is drawn in
+   *    (`isForeignZone`). A London event on a London grid needs no note.
+   *  - **Set on authoring, then left alone.** Dragging an event does not
+   *    rewrite it: moving a call from 9am to 10am does not move the caller to
+   *    another country. `<Kloq displayTimeZone="Asia/Tokyo">` stamps
+   *    newly-created events with `"Asia/Tokyo"`; an ICS import stamps whatever
+   *    `TZID` the file carried (`lib/ics-import`).
+   *  - **An unknown id is inert**, never fatal — `isForeignZone` returns
+   *    false and no annotation renders.
+   *
+   * See `describeAuthoredZone` (`lib/timezone`) for the rendered string, and
+   * `eventZoneNote` below for the `CalEvent`-shaped wrapper.
    */
   timeZone?: string;
 }
@@ -183,6 +215,41 @@ export type CalEventPatch = Partial<Omit<CalEvent, "id">>;
 
 /** Busy unless explicitly marked free — absent `busy` is busy. */
 export const isBusy = (e: Pick<CalEvent, "busy">) => e.busy !== false;
+
+/** The shape the zone helpers need — a `CalEvent` or a `PlacedEvent.source`. */
+type ZonedEvent = Pick<CalEvent, "start" | "end" | "timeZone" | "allDay">;
+
+/**
+ * Does this event's authored zone disagree with the zone the grid is drawn
+ * in? The one predicate the panel and the block's accessible name should
+ * gate the authored-time annotation on.
+ *
+ * All-day events never qualify: a date-only instant is a calendar day, not a
+ * moment, and a calendar day is the same day everywhere.
+ */
+export function hasForeignZone(e: ZonedEvent, displayZone: string): boolean {
+  return !e.allDay && isForeignZone(e.timeZone, displayZone);
+}
+
+/**
+ * `"9:00 AM – 10:00 AM GMT+1 · London"`, or `""` when there is nothing to
+ * say — see {@link CalEventCore.timeZone}. This is the string the event panel
+ * renders under the display-zone time.
+ */
+export function eventZoneNote(
+  e: ZonedEvent,
+  displayZone: string,
+  opts: TimeFormatOptions = {},
+): string {
+  if (e.allDay) return "";
+  return describeAuthoredZone(
+    parseInstant(e.start),
+    parseInstant(e.end),
+    e.timeZone,
+    displayZone,
+    opts,
+  );
+}
 
 /* ────────────────────────────────────────────────────────────────────
    PlacedEvent — what the renderer and the engine actually consume.

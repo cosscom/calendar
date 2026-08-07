@@ -1,11 +1,18 @@
 "use client";
 
+import { useCallback, useRef } from "react";
 import type React from "react";
 import type { EventLayout } from "./event-block";
 import { useSlots } from "./slots";
 import { TimeShade, type WorkingHours } from "./time-shade";
-import type { KloqView, PlacedEvent } from "../lib/calendar-types";
+import { snapMinutes, type KloqView, type PlacedEvent } from "../lib/calendar-types";
 import { useKloqSettings } from "./settings-context";
+import { useMarquee } from "./use-marquee";
+import {
+  hasSelectionModifier,
+  selectionModifiers,
+  useKloqSelection,
+} from "./use-selection";
 // overlap clustering + column assignment lives in a pure module (lib/overlap)
 import { layoutDay } from "../lib/overlap";
 import { ContextMenu, ContextMenuTrigger } from "../ui/context-menu";
@@ -49,6 +56,11 @@ interface WeekGridProps {
   viewSetting?: KloqView;
   /** switch views from the menu; omit and those items don't render */
   onSwitchView?: (view: KloqView) => void;
+  /**
+   * The grid's scroll container. Only used to auto-scroll a marquee that is
+   * dragged past the edge; omit it and the marquee simply stops at the fold.
+   */
+  scrollRef?: React.RefObject<HTMLDivElement | null>;
 }
 
 export function WeekGrid({
@@ -68,9 +80,11 @@ export function WeekGrid({
   onSelect,
   viewSetting,
   onSwitchView,
+  scrollRef,
 }: WeekGridProps) {
   const C = useSlots();
   const g = useKloqSettings();
+  const selection = useKloqSelection();
   // all-day events render in the lane, not the grid
   const timed = events.filter((e) => !e.allDay);
   const layouts = new Map<string, EventLayout>();
@@ -87,6 +101,88 @@ export function WeekGrid({
     events: timed,
     dayCount,
   });
+
+  /* ── marquee ──────────────────────────────────────────────────────
+     Read per rAF frame, so the hit test must not allocate: a ref, not the
+     render-time array. */
+  const timedRef = useRef(timed);
+  timedRef.current = timed;
+  const boxRef = useRef<HTMLDivElement>(null);
+  const marquee = useMarquee({
+    canvasRef,
+    boxRef,
+    scrollRef,
+    dayCount,
+    getEvents: () => timedRef.current,
+    onCommit: (ids, additive) => selection?.applyMarquee(ids, additive),
+  });
+
+  /* The one place the marquee and the drag engine meet: the canvas offers
+     the pointerdown to the marquee first, and only arms a create-drag if it
+     declines. Two gestures, one pointer, no shared state. */
+  const onPointerDown = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (selection && marquee.tryStart(e)) return;
+      onCanvasPointerDown(e);
+    },
+    [selection, marquee, onCanvasPointerDown],
+  );
+
+  /* Where a paste lands. A ref write per pointermove — it is a paste input,
+     never a render input, so this costs nothing and re-renders nothing. */
+  const onPointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      // only while nothing is pressed: mid-drag this would be one forced
+      // layout per pointermove, competing with the engine's own rect math —
+      // and "where would a paste land" is a question only a resting pointer
+      // is asking
+      if (e.buttons !== 0) return;
+      const hover = selection?.hover;
+      const canvas = canvasRef.current;
+      if (!hover || !canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const col = Math.max(
+        0,
+        Math.min(
+          dayCount - 1,
+          Math.floor(((e.clientX - rect.left) / rect.width) * dayCount),
+        ),
+      );
+      const startMin = Math.max(
+        g.dayStartMin,
+        Math.min(
+          g.dayEndMin - g.snapMinutes,
+          snapMinutes(g.pxToMinutes(e.clientY - rect.top), g.snapMinutes),
+        ),
+      );
+      hover.current = { col, startMin };
+    },
+    [selection, canvasRef, dayCount, g],
+  );
+
+  const onPointerLeave = useCallback(() => {
+    if (selection) selection.hover.current = null;
+  }, [selection]);
+
+  /* ⌘-click toggles, ⇧-click extends — and neither may arm a drag, or the
+     block would move under a gesture that was only ever about selection.
+     Intercepted here rather than in the engine: the engine has no notion of
+     a selection set and shouldn't grow one. */
+  const onBlockPointerDown = useCallback(
+    (e: React.PointerEvent<HTMLElement>, event: PlacedEvent) => {
+      if (selection && e.button === 0 && hasSelectionModifier(e)) {
+        e.preventDefault();
+        e.stopPropagation();
+        selection.click(event.id, selectionModifiers(e));
+        return;
+      }
+      onEventPointerDown(e, event);
+    },
+    [selection, onEventPointerDown],
+  );
+
+  const isSelected = (id: string) =>
+    selection ? selection.has(id) : id === selectedId;
 
   return (
     <div className="flex min-w-0 flex-1">
@@ -111,7 +207,9 @@ export function WeekGrid({
         render={
           <div
             ref={canvasRef}
-            onPointerDown={onCanvasPointerDown}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerLeave={onPointerLeave}
             onDoubleClick={onCanvasDoubleClick}
             data-craft="intent-threshold"
             className="relative min-w-0 flex-1 touch-none select-none cal-hour-lines"
@@ -143,9 +241,14 @@ export function WeekGrid({
             dayCount={dayCount}
             dayNamesShort={dayNamesShort}
             layout={layouts.get(event.id) ?? { col: 0, cols: 1 }}
-            selected={event.id === selectedId}
+            selected={isSelected(event.id)}
+            selection={
+              selection && selection.count > 1
+                ? { index: selection.indexOf(event.id), count: selection.count }
+                : undefined
+            }
             registerNode={registerNode}
-            onPointerDown={onEventPointerDown}
+            onPointerDown={onBlockPointerDown}
           />
         ))}
 
@@ -155,13 +258,24 @@ export function WeekGrid({
           <span data-slot="draft-label" />
         </div>
 
+        {/* marquee box — position/size written straight to this node by
+            `use-marquee`; React never re-renders during the drag */}
+        <div
+          ref={boxRef}
+          hidden
+          aria-hidden
+          data-cal-marquee
+          data-craft="intent-threshold"
+          className="pointer-events-none absolute left-0 top-0 z-40 rounded-xs border border-primary/70 bg-primary/10"
+        />
+
         <C.NowIndicator todayIndex={todayIndex} dayCount={dayCount} />
       </ContextMenuTrigger>
 
       {menu.target?.kind === "event" ? (
         <EventContextMenu
           event={menu.target.event}
-          selected={menu.target.event.id === selectedId}
+          selected={isSelected(menu.target.event.id)}
           host={canvasRef}
           days={columns}
           onSelect={onSelect}

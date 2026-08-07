@@ -186,6 +186,30 @@ export function masterIdOf(key: string): string {
   return occurrenceStartOf(key) === null ? key : key.slice(0, at);
 }
 
+/**
+ * Every registered node belonging to a store id — the master's own, plus one
+ * per instance.
+ *
+ * The node registry (`calendar-app.tsx`) is keyed by PLACEMENT id, but every
+ * caller that reaches into it — the optimistic-revert FLIP, the undo flash,
+ * scroll-into-view after a create — is holding a STORE id. Rather than teach
+ * each of them about the key format, they ask here.
+ */
+export function nodesFor<T>(registry: Map<string, T>, id: string): T[] {
+  const exact = registry.get(id);
+  if (exact !== undefined) return [exact];
+  const out: T[] = [];
+  for (const [key, node] of registry) {
+    if (masterIdOf(key) === id) out.push(node);
+  }
+  return out;
+}
+
+/** The first node for a store id — what a single-target animation wants. */
+export function nodeFor<T>(registry: Map<string, T>, id: string): T | undefined {
+  return nodesFor(registry, id)[0];
+}
+
 /** The excluded occurrence starts on an event. Always an array. */
 export const exdatesOf = (event: CalEvent): Instant[] =>
   (event as RecurringEvent).exdates ?? [];

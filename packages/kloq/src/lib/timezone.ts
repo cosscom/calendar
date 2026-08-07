@@ -649,6 +649,32 @@ export function zoneLongName(
   return zoneCityLabel(timeZone);
 }
 
+/**
+ * A gutter row's label — `"9 AM"`, `"12:45 AM"`, `"09"`, `"17:45"`.
+ *
+ * Minutes are dropped when the row is on the hour, which is what makes a
+ * whole-hour column read as an axis rather than a table. A zone offset by a
+ * fraction of an hour keeps them, because that IS the answer: 5:30 PM in
+ * Kolkata sits against the 12:00 rule and pretending otherwise is the bug
+ * this whole file exists to avoid.
+ *
+ * Hand-rolled rather than routed through `Intl` on purpose: it is called once
+ * per hour per zone per render, the two forms are fully specified, and the
+ * legacy 12-hour output has to stay byte-identical.
+ */
+export function hourLabel(
+  hour: number,
+  minute: number,
+  hour12: boolean,
+): string {
+  if (!hour12) {
+    return minute === 0 ? pad2(hour) : `${pad2(hour)}:${pad2(minute)}`;
+  }
+  const period = hour < 12 ? "AM" : "PM";
+  const h = hour % 12 === 0 ? 12 : hour % 12;
+  return minute === 0 ? `${h} ${period}` : `${h}:${pad2(minute)} ${period}`;
+}
+
 /** `"Europe/London"` → `"London"`, `"America/New_York"` → `"New York"`. */
 export function zoneCityLabel(timeZone: string): string {
   const tail = timeZone.split("/").pop() ?? timeZone;

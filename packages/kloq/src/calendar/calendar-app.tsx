@@ -80,6 +80,8 @@ import {
   type KloqComponents,
 } from "./slots";
 import { JumpToNow } from "./jump-to-now";
+import { GutterDateProvider, gutterDateFor } from "./time-gutter";
+import { GUTTER_WIDTH, multiZoneGutterWidth } from "./multi-tz-gutter";
 import type { WorkingHours } from "./time-shade";
 import { springLinear, useDragEngine } from "./use-drag-engine";
 import { WeekGrid } from "./week-grid";
@@ -262,6 +264,13 @@ function playRangeSlide(surface: HTMLElement | null, dir: StepDirection) {
 /** Stable empty projection for the pre-hydration render — see `isClient`. */
 const EMPTY_PROJECTION: Projection = { all: [], timed: [], allDay: [] };
 
+/** Midday on a day — a stable instant for reading a zone's offset off it. */
+function atNoon(day: Date | undefined): Date {
+  const d = day ? new Date(day) : new Date();
+  d.setHours(12, 0, 0, 0);
+  return d;
+}
+
 export function CalendarApp({
   weekStartsOn = 1,
   components,
@@ -276,6 +285,8 @@ export function CalendarApp({
   minEventMinutes,
   locale,
   hour12,
+  displayTimeZone,
+  timeZones,
   ...storeProps
 }: KloqProps = {}) {
   const slots = useMemo(
@@ -286,6 +297,15 @@ export function CalendarApp({
      including inside the drag engine's rAF loop, which is why the memo is
      keyed on the individual primitives rather than on an object identity a
      host would have to remember to stabilise. */
+  /* `timeZones` is the one config prop that is an ARRAY, so it would defeat
+     the primitive-keyed memo every time a host inlined it. Keying on its
+     content instead keeps `<Kloq timeZones={["Asia/Tokyo"]} />` — the way
+     everyone will write it — from rebuilding the settings each render. */
+  const zonesKey = timeZones
+    ? timeZones
+        .map((z) => (typeof z === "string" ? z : `${z.timeZone}|${z.label ?? ""}`))
+        .join(",")
+    : "";
   const settings = useMemo(
     () =>
       createSettings({
@@ -297,7 +317,10 @@ export function CalendarApp({
         minEventMinutes,
         locale,
         hour12,
+        displayTimeZone,
+        timeZones,
       }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [
       hourHeight,
       dayStartHour,
@@ -307,6 +330,8 @@ export function CalendarApp({
       minEventMinutes,
       locale,
       hour12,
+      displayTimeZone,
+      zonesKey,
     ],
   );
   return (
@@ -383,6 +408,14 @@ function CalendarAppInner({
 }: InnerProps) {
   const C = useSlots();
   const g = useKloqSettings();
+  /* What a NEWLY CREATED event records as the zone it was authored in — see
+     `CalEvent.timeZone`. Only stamped when the host actually asked for a
+     display zone: with none, the authoring zone is the viewer's own, and
+     writing it into the payload would turn "no opinion" into a claim, and
+     would make the same drag produce different data on different machines. */
+  const authoredZone = g.hasDisplayZone
+    ? ({ timeZone: g.timeZone } as const)
+    : undefined;
   const dmEnabled = designMode !== false;
   const dmHint =
     dmEnabled && (designMode === true || designMode.hint !== false);
@@ -425,8 +458,12 @@ function CalendarAppInner({
   const viewSetting = viewControlled ? viewProp : viewState;
 
   const dateControlled = dateProp !== undefined;
+  /* The uncontrolled anchor starts on the display zone's today, not the
+     browser's — on a Tokyo grid opened at 9pm in London, "today" is already
+     tomorrow, and starting on the browser's day would open the calendar on a
+     day the grid does not consider current. */
   const [dateState, setDateState] = useState<Date>(
-    () => defaultDate ?? new Date(),
+    () => defaultDate ?? g.displayNow(),
   );
   const anchorDate = dateControlled ? dateProp : dateState;
 
@@ -447,11 +484,40 @@ function CalendarAppInner({
 
   const dateKey = anchorDate.toDateString();
   const view = useMemo(
-    () => resolveView(viewSetting, weekStartsOn, anchorDate, { locale: g.locale }),
+    () =>
+      resolveView(viewSetting, weekStartsOn, anchorDate, {
+        locale: g.locale,
+        // decides which column is "today"; the columns themselves are
+        // calendar days and mean the same date in every zone
+        timeZone: g.displayZone,
+      }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [viewSetting, weekStartsOn, dateKey, g.locale],
+    [viewSetting, weekStartsOn, dateKey, g.locale, g.displayZone],
   );
   const isTimeGrid = isTimeGridView(view.kind);
+
+  /* ── the gutter's day, and how wide the gutter is ───────────────────
+     One axis serves every visible column, so a second time zone has to pick
+     ONE day's offsets — today's when today is on screen, else the first.
+     Before this the multi-zone gutter used *today* unconditionally, which is
+     an hour wrong for any week you navigate to across a changeover.
+
+     The width is published as a custom property because the day headers and
+     the all-day lane indent by exactly the gutter's width and neither of them
+     renders the gutter. */
+  const gutterDate = gutterDateFor(view.days, view.todayIndex);
+  const gutterWidth = useMemo(
+    () =>
+      g.timeZones.length === 0
+        ? GUTTER_WIDTH
+        : multiZoneGutterWidth(
+            g.timeZones,
+            g.fromDisplay(atNoon(gutterDate)),
+            g.timeZone,
+          ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [g, gutterDate?.getTime()],
+  );
 
   /* ── instant → column projection ────────────────────────────────────
      The one boundary between store space (real instants) and view space
@@ -510,6 +576,17 @@ function CalendarAppInner({
       isClient
         ? // the clipped day range is a PROJECTION concern: an event outside
           // 7am–8pm isn't placed at all, rather than drawn off-canvas
+          //
+          // DISPLAY ZONE — NOT WIRED HERE YET. `projectEvents` reads each
+          // instant on the BROWSER's clock (`new Date(startMs)` +
+          // `minutesOfDate`), so with `displayTimeZone` set the axis, the
+          // headers and the now-line move but the blocks do not. Closing that
+          // needs one option on the projection:
+          //   projectEvents(coloured, view, { …, timeZone: g.displayZone })
+          // with `new Date(startMs)` → `displayDate(startMs, timeZone)` for
+          // TIMED events only (a date-only instant is already a calendar day)
+          // and `wallMinutesBetween(e.start, e.end, timeZone)`. `lib/projection`
+          // is owned elsewhere; see the timezone report.
           projectEvents(coloured, view, {
             dayStartMin: g.dayStartMin,
             dayEndMin: g.dayEndMin,
@@ -717,8 +794,9 @@ function CalendarAppInner({
                 id,
                 title: "",
                 color: "blue",
-                start: instantAt(view, draft.dayIndex, draft.startMin),
-                end: instantAt(view, draft.dayIndex, draft.endMin),
+                ...authoredZone,
+                start: instantAt(view, draft.dayIndex, draft.startMin, g.displayZone),
+                end: instantAt(view, draft.dayIndex, draft.endMin, g.displayZone),
               },
         );
         setNewId(id);
@@ -733,17 +811,20 @@ function CalendarAppInner({
         // make it 0h or 2h. `instantPlus` steps from the materialised START,
         // so the gap is skipped once rather than swallowed twice, and a
         // cross-midnight event keeps its real length.
-        const duration = wallMinutesBetween(ev.start, ev.end);
-        const start = instantAt(view, patch.dayIndex, patch.startMin);
-        calendarStore.update(id, { start, end: instantPlus(start, duration) });
+        const duration = wallMinutesBetween(ev.start, ev.end, g.displayZone);
+        const start = instantAt(view, patch.dayIndex, patch.startMin, g.displayZone);
+        calendarStore.update(id, {
+          start,
+          end: instantPlus(start, duration, g.displayZone),
+        });
       },
       commitResize: (id, patch) => {
         // resize never changes the day: reuse the placement's column
         const placed = projectedRef.current.timed.find((e) => e.id === id);
         if (!placed) return;
         calendarStore.update(id, {
-          start: instantAt(view, placed.dayIndex, patch.startMin),
-          end: instantAt(view, placed.dayIndex, patch.endMin),
+          start: instantAt(view, placed.dayIndex, patch.startMin, g.displayZone),
+          end: instantAt(view, placed.dayIndex, patch.endMin, g.displayZone),
         });
       },
       commitSpan: (id, patch) => {
@@ -759,9 +840,16 @@ function CalendarAppInner({
         // move-drag path into here
         if (!src || src.allDay) return id;
         // same wall-clock duration rule as commitMove
-        const duration = wallMinutesBetween(src.start, src.end);
-        const start = instantAt(view, patch.dayIndex, patch.startMin);
-        calendarStore.add({ ...src, id, start, end: instantPlus(start, duration) });
+        const duration = wallMinutesBetween(src.start, src.end, g.displayZone);
+        const start = instantAt(view, patch.dayIndex, patch.startMin, g.displayZone);
+        // `...src` carries the ORIGINAL's authored `timeZone`: a duplicate is
+        // the same meeting, and moving it does not move whoever booked it
+        calendarStore.add({
+          ...src,
+          id,
+          start,
+          end: instantPlus(start, duration, g.displayZone),
+        });
         return id;
       },
       // stable per render — the engine reads this every rAF
@@ -788,7 +876,9 @@ function CalendarAppInner({
         Math.max(
           g.dayStartMin,
           Math.min(
-            (new Date().getHours() + 1) * 60,
+            // the DISPLAY zone's next whole hour: on a Tokyo grid, "now" is
+            // Tokyo's now
+            (g.displayNow().getHours() + 1) * 60,
             g.dayEndMin - DEFAULT_QUICK_ADD_MIN,
           ),
         );
@@ -797,8 +887,9 @@ function CalendarAppInner({
         id,
         title: "",
         color: "blue",
-        start: instantAt(view, day, start),
-        end: instantAt(view, day, start + DEFAULT_QUICK_ADD_MIN),
+        ...authoredZone,
+        start: instantAt(view, day, start, g.displayZone),
+        end: instantAt(view, day, start + DEFAULT_QUICK_ADD_MIN, g.displayZone),
       });
       setNewId(id);
       setSelectedId(id);
@@ -879,8 +970,8 @@ function CalendarAppInner({
           next.start = dateOnlyAt(view, col);
           next.end = dateOnlyAfter(view, endCol);
         } else {
-          next.start = instantAt(view, col, patch.startMin ?? placed.startMin);
-          next.end = instantAt(view, col, patch.endMin ?? placed.endMin);
+          next.start = instantAt(view, col, patch.startMin ?? placed.startMin, g.displayZone);
+          next.end = instantAt(view, col, patch.endMin ?? placed.endMin, g.displayZone);
         }
       }
       calendarStore.update(id, next);
@@ -989,7 +1080,12 @@ function CalendarAppInner({
       <div
         ref={rootRef}
         className={cn("flex h-full flex-col overflow-hidden", className)}
-        style={{ "--kloq-hour-height": `${g.hourHeight}px` } as React.CSSProperties}
+        style={
+          {
+            "--kloq-hour-height": `${g.hourHeight}px`,
+            "--kloq-gutter-width": `${gutterWidth}px`,
+          } as React.CSSProperties
+        }
       >
         {/* chrome slot — empty by default; `<Kloq.Toolbar>` goes here */}
         {children}
@@ -1018,10 +1114,10 @@ function CalendarAppInner({
               onSwitchView={switchView}
             />
           ) : (
-            <>
+            <GutterDateProvider value={gutterDate}>
               {/* day headers */}
               <div
-                className="grid shrink-0 border-b pl-14"
+                className="grid shrink-0 border-b pl-[var(--kloq-gutter-width)]"
                 style={{ gridTemplateColumns: `repeat(${view.dayCount}, 1fr)` }}
               >
                 {view.days.map((d, i) => (
@@ -1076,7 +1172,7 @@ function CalendarAppInner({
                 </div>
                 <JumpToNow scrollRef={scrollRef} todayIndex={view.todayIndex} />
               </div>
-            </>
+            </GutterDateProvider>
           )}
         </div>
 

@@ -673,3 +673,127 @@ describe("localStorageAdapter — pre-rename rescue", () => {
     vi.unstubAllGlobals();
   });
 })
+
+describe("store.batch — several mutations, one committed change", () => {
+  it("applies adds, updates and removes in order", () => {
+    const store = new InternalStore(seeds, false);
+    store.batch([
+      { type: "add", event: event({ id: "c", title: "C" }) },
+      { type: "update", id: "c", patch: { title: "C!" } },
+      { type: "remove", id: "a" },
+    ]);
+    expect(store.getSnapshot().map((e) => e.id)).toEqual(["b", "c"]);
+    expect(store.get("c")!.title).toBe("C!");
+  });
+
+  it("notifies subscribers ONCE, not once per op", () => {
+    const store = new InternalStore(seeds, false);
+    const listener = vi.fn();
+    store.subscribe(listener);
+    store.batch([
+      { type: "add", event: event({ id: "c" }) },
+      { type: "add", event: event({ id: "d" }) },
+      { type: "add", event: event({ id: "e" }) },
+    ]);
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it("records ONE history entry carrying every sub-change", () => {
+    const store = new InternalStore(seeds, false);
+    const calls = recorder(store);
+    store.batch([
+      { type: "add", event: event({ id: "c" }) },
+      { type: "remove", id: "a" },
+    ]);
+    expect(calls).toHaveLength(1);
+    const change = calls[0]!.change;
+    expect(change.type).toBe("batch");
+    if (change.type !== "batch") throw new Error("expected a batch");
+    expect(change.changes.map((c) => c.type)).toEqual(["add", "remove"]);
+    // before/after bracket the WHOLE batch, which is what undo replays
+    expect(calls[0]!.before.map((e) => e.id)).toEqual(["a", "b"]);
+    expect(calls[0]!.after.map((e) => e.id)).toEqual(["b", "c"]);
+  });
+
+  it("calls the optimistic seam once", async () => {
+    const onCommit = vi.fn();
+    const store = new InternalStore(seeds, false, { onCommit });
+    store.batch([
+      { type: "update", id: "a", patch: { color: "rose" } },
+      { type: "update", id: "b", patch: { color: "rose" } },
+    ]);
+    expect(onCommit).toHaveBeenCalledTimes(1);
+  });
+
+  it("reverts the WHOLE batch when the seam rejects", async () => {
+    const onReverted = vi.fn();
+    const store = new InternalStore(seeds, false, {
+      onCommit: () => Promise.reject(new Error("nope")),
+      onReverted,
+    });
+    store.batch([
+      { type: "add", event: event({ id: "c" }) },
+      { type: "add", event: event({ id: "d" }) },
+    ]);
+    expect(store.getSnapshot()).toHaveLength(4);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(store.getSnapshot().map((e) => e.id)).toEqual(["a", "b"]);
+    expect(onReverted).toHaveBeenCalledWith(["c", "d"]);
+  });
+
+  it("persists once", () => {
+    const save = vi.fn();
+    const adapter: PersistenceAdapter = { load: () => null, save };
+    const store = new InternalStore(seeds, adapter);
+    store.batch([
+      { type: "add", event: event({ id: "c" }) },
+      { type: "add", event: event({ id: "d" }) },
+    ]);
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save.mock.calls[0]![0]).toHaveLength(4);
+  });
+
+  it("skips ops naming an id that isn't there, keeping the rest", () => {
+    const store = new InternalStore(seeds, false);
+    const calls = recorder(store);
+    store.batch([
+      { type: "remove", id: "ghost" },
+      { type: "update", id: "a", patch: { title: "A!" } },
+    ]);
+    expect(store.get("a")!.title).toBe("A!");
+    const change = calls[0]!.change;
+    if (change.type !== "batch") throw new Error("expected a batch");
+    expect(change.changes).toHaveLength(1);
+  });
+
+  it("is a silent no-op when nothing applies", () => {
+    const store = new InternalStore(seeds, false);
+    const listener = vi.fn();
+    store.subscribe(listener);
+    const calls = recorder(store);
+    store.batch([]);
+    store.batch([{ type: "remove", id: "ghost" }]);
+    expect(listener).not.toHaveBeenCalled();
+    expect(calls).toHaveLength(0);
+    expect(store.getSnapshot()).toBe(seeds);
+  });
+
+  it("controlled mode reports the whole batch in ONE onEventsChange", () => {
+    const onEventsChange = vi.fn();
+    const store = controlledStore(seeds, onEventsChange);
+    store.batch([
+      { type: "add", event: event({ id: "c" }) },
+      { type: "add", event: event({ id: "d" }) },
+    ]);
+    expect(onEventsChange).toHaveBeenCalledTimes(1);
+    // the bug a loop of `add` calls has: the second would compute from the
+    // stale array and drop the first
+    expect(onEventsChange.mock.calls[0]![0].map((e: CalEvent) => e.id)).toEqual([
+      "a",
+      "b",
+      "c",
+      "d",
+    ]);
+  });
+});

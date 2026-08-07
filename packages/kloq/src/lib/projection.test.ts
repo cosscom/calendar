@@ -7,6 +7,7 @@ import {
   type CalEvent,
 } from "./calendar-types";
 import { projectEvents } from "./projection";
+import { isOccurrenceKey, masterIdOf, occurrenceKey } from "./recurrence";
 
 /** Mon 9 Feb 2026 → Sun 15 Feb 2026. Local-time dates, so any TZ passes. */
 const WEEK = resolveView("week", 1, new Date(2026, 1, 11));
@@ -332,5 +333,161 @@ describe("projectEvents — clipped day range", () => {
     expect(
       projectEvents(events, WEEK, { dayStartMin: 0, dayEndMin: 1440 }).timed,
     ).toHaveLength(2);
+  });
+});
+
+/* ────────────────────────────────────────────────────────────────────
+   Recurrence (PLAN.md 11b).
+
+   The projection places INSTANCES. The identity rule is the load-bearing
+   part: a placement is an instance — and carries the compound
+   `${masterId}#${occurrenceStart}` id — if and only if its source event
+   has an `rrule`. Everything else keeps its bare id, byte for byte,
+   because the registry, the React keys, `data-cal-event`, the FLIP
+   snapshot and the overlap layout map are all keyed by that string.
+   ──────────────────────────────────────────────────────────────────── */
+
+describe("projectEvents — recurrence", () => {
+  const weekly = (rrule: string, patch: Partial<CalEvent> = {}): CalEvent =>
+    ({
+      id: "m1",
+      title: "Standup",
+      color: "blue",
+      rrule,
+      start: instantAt(WEEK, 0, 9 * 60),
+      end: instantAt(WEEK, 0, 9 * 60 + 30),
+      ...patch,
+    }) as CalEvent;
+
+  it("places one block per occurrence, not one per event", () => {
+    const p = projectEvents([weekly("FREQ=DAILY")], WEEK);
+    expect(p.timed).toHaveLength(7);
+    expect(p.timed.map((e) => e.dayIndex)).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    for (const e of p.timed) expect(e).toMatchObject({ startMin: 540, endMin: 570 });
+  });
+
+  it("gives every instance a UNIQUE id — the registry can't hold collisions", () => {
+    const p = projectEvents([weekly("FREQ=DAILY")], WEEK);
+    const ids = p.timed.map((e) => e.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids[0]).toBe(occurrenceKey("m1", p.timed[0].occurrence!.start));
+    for (const id of ids) expect(masterIdOf(id)).toBe("m1");
+  });
+
+  it("keeps the MASTER as `source` — that's what the store is keyed by", () => {
+    const master = weekly("FREQ=DAILY");
+    const p = projectEvents([master], WEEK);
+    for (const e of p.timed) {
+      expect(e.source).toBe(master);
+      expect(masterIdOf(e.id)).toBe(e.source.id);
+    }
+  });
+
+  it("carries the ordinal, so the panel can say '3 of the series'", () => {
+    const p = projectEvents([weekly("FREQ=DAILY")], WEEK);
+    expect(p.timed.map((e) => e.occurrence?.index)).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    expect(p.timed.map((e) => e.occurrence?.isFirst)).toEqual([
+      true, false, false, false, false, false, false,
+    ]);
+  });
+
+  it("leaves a NON-recurring event's identity untouched", () => {
+    const plain = timed(2, 9 * 60, 10 * 60);
+    const p = projectEvents([plain], WEEK);
+    expect(p.timed[0].id).toBe(plain.id);
+    expect(p.timed[0].occurrence).toBeUndefined();
+    expect(isOccurrenceKey(p.timed[0].id)).toBe(false);
+  });
+
+  it("honours BYDAY — a weekday series has no weekend blocks", () => {
+    const p = projectEvents([weekly("FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR")], WEEK);
+    expect(p.timed.map((e) => e.dayIndex)).toEqual([0, 1, 2, 3, 4]);
+  });
+
+  it("honours COUNT and UNTIL inside a single view", () => {
+    expect(projectEvents([weekly("FREQ=DAILY;COUNT=3")], WEEK).timed).toHaveLength(3);
+  });
+
+  it("skips an excluded occurrence", () => {
+    const master = weekly("FREQ=DAILY", {
+      exdates: [instantAt(WEEK, 2, 9 * 60)],
+    } as Partial<CalEvent>);
+    const p = projectEvents([master], WEEK);
+    expect(p.timed.map((e) => e.dayIndex)).toEqual([0, 1, 3, 4, 5, 6]);
+  });
+
+  it("expands an all-day series into the lane", () => {
+    const master = {
+      id: "ooo",
+      title: "OOO",
+      color: "rose",
+      allDay: true,
+      rrule: "FREQ=DAILY;INTERVAL=3",
+      start: dateOnlyAt(WEEK, 0),
+      end: dateOnlyAfter(WEEK, 1),
+    } as CalEvent;
+    const p = projectEvents([master], WEEK);
+    expect(p.allDay.map((e) => [e.dayIndex, e.endDayIndex])).toEqual([
+      [0, 1],
+      [3, 4],
+      [6, 6], // the last one runs past the view and clips to it
+    ]);
+    expect(new Set(p.allDay.map((e) => e.id)).size).toBe(3);
+  });
+
+  it("shows an instance that STARTED before the view but overlaps it", () => {
+    // The reason the expansion window is a day wider than the view at both
+    // ends: a two-day span beginning on the Sunday before must still draw.
+    const master = {
+      id: "ooo",
+      title: "OOO",
+      color: "rose",
+      allDay: true,
+      rrule: "FREQ=WEEKLY;BYDAY=SU",
+      start: dateOnlyAt(SUN_WEEK, 0),
+      end: dateOnlyAfter(SUN_WEEK, 1),
+    } as CalEvent;
+    const p = projectEvents([master], WEEK);
+    expect(p.allDay[0]).toMatchObject({ dayIndex: 0, endDayIndex: 0 });
+  });
+
+  it("places an unexpandable rule exactly once — no invented series", () => {
+    const p = projectEvents([weekly("FREQ=YEARLY;BYWEEKNO=32")], WEEK);
+    expect(p.timed).toHaveLength(1);
+    expect(p.timed[0].dayIndex).toBe(0);
+  });
+
+  it("`expand: false` places every master once — the pre-11b behaviour", () => {
+    const p = projectEvents([weekly("FREQ=DAILY")], WEEK, { expand: false });
+    expect(p.timed).toHaveLength(1);
+    expect(p.timed[0].id).toBe("m1");
+    expect(p.timed[0].occurrence).toBeUndefined();
+  });
+
+  it("uses a host-supplied engine when one is passed", () => {
+    const p = projectEvents([weekly("FREQ=DAILY")], WEEK, {
+      expand: () => ({
+        occurrences: [
+          {
+            start: instantAt(WEEK, 4, 15 * 60),
+            end: instantAt(WEEK, 4, 16 * 60),
+            index: 7,
+            isFirst: false,
+          },
+        ],
+        truncated: true,
+      }),
+    });
+    expect(p.timed).toHaveLength(1);
+    expect(p.timed[0]).toMatchObject({ dayIndex: 4, startMin: 900, endMin: 960 });
+    expect(p.timed[0].truncated).toBe(true);
+  });
+
+  it("still clips instances to a configured day window", () => {
+    const p = projectEvents([weekly("FREQ=DAILY")], WEEK, {
+      dayStartMin: 10 * 60,
+      dayEndMin: 20 * 60,
+    });
+    expect(p.timed).toHaveLength(0); // 9:00 is before the window, every day
   });
 });

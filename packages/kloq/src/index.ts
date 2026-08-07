@@ -252,16 +252,80 @@ export { projectEvents, type Projection, type DayBounds } from "./lib/projection
 /* SSR seam: false on the server and the first client render */
 export { useIsClient } from "./lib/use-is-client";
 
-/* multi-timezone gutter slot */
+/* ── time zones ────────────────────────────────────────────────────────
+   The pure layer. No tz database ships with the component: every reading
+   here goes through `Intl`, which is DST-correct and correct for the half-
+   and quarter-hour zones that break naive offset arithmetic.
+
+   `instantFromWallClock` is the interesting one — a wall time can happen
+   zero times (the spring-forward gap) or twice (the fall-back overlap), and
+   `resolveWallClock` says which, with the resolution policy documented on
+   `Disambiguation`: gap → shift forward past it, overlap → the earlier. */
+export {
+  // instant ↔ wall clock
+  wallClockIn,
+  instantFromWallClock,
+  resolveWallClock,
+  zoneOffsetMinutes,
+  zoneOffsetLabel,
+  formatInstantInZone,
+  // the zoned proxy Date — how a display zone reaches the local-time helpers
+  zonedDate,
+  unzonedInstant,
+  // zone identity
+  localZone,
+  isValidTimeZone,
+  coerceTimeZone,
+  canonicalZone,
+  sameZone,
+  resetLocalZoneCache,
+  // labels + pickers
+  zoneAbbr,
+  zoneLongName,
+  zoneCityLabel,
+  formatInZone,
+  hourLabel,
+  COMMON_ZONES,
+  listCommonZones,
+  listAllZones,
+  searchZones,
+  // gutter columns
+  normalizeZoneColumn,
+  normalizeZoneColumns,
+  // per-event authored zone
+  isForeignZone,
+  formatAuthoredTime,
+  describeAuthoredZone,
+  toMs,
+  type Disambiguation,
+  type InstantLike,
+  type TimeZoneColumn,
+  type WallClockKind,
+  type WallClockResolution,
+  type ZoneOption,
+  type ZoneWallClock,
+} from "./lib/timezone";
+/* the display-zone bridge, and the CalEvent-shaped authored-zone helpers */
+export {
+  displayDate,
+  displayNow,
+  eventZoneNote,
+  hasForeignZone,
+} from "./lib/calendar-types";
+
+/* multi-timezone gutter — reached by `<Kloq timeZones={[...]} />`; the slot
+   form stays for anyone already wiring it by hand */
 export {
   MultiTimeZoneGutter,
   createMultiTimeZoneGutter,
+  multiZoneGutterWidth,
+  hasFractionalOffset,
   zoneTimeAt,
-  zoneAbbr,
   formatZoneTime,
+  GUTTER_WIDTH,
   type MultiTimeZoneGutterProps,
-  type TimeZoneColumn,
 } from "./calendar/multi-tz-gutter";
+export { GutterDateProvider, gutterDateFor, useGutterDate } from "./calendar/time-gutter";
 
 /* recurrence builder UI (the pure rrule layer is exported above) */
 export { RRuleBuilder, type RRuleBuilderProps } from "./calendar/rrule-builder";

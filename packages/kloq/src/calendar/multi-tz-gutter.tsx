@@ -1,134 +1,171 @@
 "use client";
 
 /**
- * multi-tz-gutter — a `TimeGutter` slot that shows the same axis in several
- * time zones at once.
+ * multi-tz-gutter — the hour axis in several zones at once.
  *
- * Two things make this different from the naive version:
+ * Reached two ways, and the first is now the normal one:
+ *
+ *  1. `<Kloq timeZones={["America/Los_Angeles", "Asia/Tokyo"]} />` — the
+ *     built-in `TimeGutter` delegates here as soon as the prop is set.
+ *  2. `components={{ TimeGutter: createMultiTimeZoneGutter([...]) }}` — the
+ *     original hand-wired slot, kept working for anyone already on it.
+ *
+ * Three things make this different from the naive version:
  *
  * 1. **Offsets come from `Intl`, not arithmetic.** Rounding
  *    `getTimezoneOffset() / 60` is wrong for every half- and quarter-hour
  *    zone — Asia/Kolkata (+5:30), Asia/Kathmandu (+5:45),
  *    Pacific/Chatham (+12:45) — and wrong for everyone twice a year at a DST
- *    boundary. We format a real instant in each zone instead.
+ *    boundary. Every reading here goes through `lib/timezone`.
  *
- * 2. **The local column stays the source of truth.** Label rows are
- *    positioned with the `minutesToPx` the grid hands in, so the local
- *    column always lines up with the hour rules. Foreign zones with a
- *    fractional offset legitimately read `:30`/`:45` against those lines —
- *    that's the correct answer, not a bug to round away.
+ * 2. **The main column stays the source of truth.** Label rows are
+ *    positioned with the `minutesToPx` the grid hands in, so that column
+ *    always lines up with the hour rules. Foreign zones with a fractional
+ *    offset legitimately read `:30`/`:45` against those lines — that's the
+ *    correct answer, not a bug to round away.
+ *
+ * 3. **Each row is resolved from a REAL INSTANT on the represented day.**
+ *    The axis is wall-clock, so "09:00 on the grid" is not a moment until you
+ *    say which day and which zone — `settings.fromDisplay` turns the row back
+ *    into an instant, and that instant is what each foreign zone formats.
+ *    This is what makes a week containing a changeover come out right; the
+ *    date arrives as `TimeGutterProps.date` or through `useGutterDate()`.
  */
 
 import { cn } from "../lib/utils";
-import type { TimeGutterProps } from "./slots";
+import { useKloqSettings } from "./settings-context";
+import {
+  hourLabel,
+  wallClockIn,
+  zoneAbbr as zoneAbbrOf,
+  zoneOffsetMinutes,
+  type TimeZoneColumn,
+} from "../lib/timezone";
+import { useGutterDate, type TimeGutterProps } from "./time-gutter";
 
-/** Wall-clock time of an instant in a given IANA zone. */
+export type { TimeZoneColumn };
+export { zoneAbbr } from "../lib/timezone";
+
+/**
+ * Wall-clock time of an instant in a given IANA zone.
+ * Kept as the package's original name for this; `wallClockIn` in
+ * `lib/timezone` is the same reading with the date attached.
+ */
 export function zoneTimeAt(
-  instant: Date,
+  instant: Date | number,
   timeZone: string,
 ): { hour: number; minute: number } {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    hour: "numeric",
-    minute: "numeric",
-    hour12: false,
-  }).formatToParts(instant);
-  const get = (type: string) =>
-    Number(parts.find((p) => p.type === type)?.value ?? "0");
-  // hourCycle h23 still emits "24" for midnight in some engines
-  return { hour: get("hour") % 24, minute: get("minute") };
+  const w = wallClockIn(instant, timeZone);
+  return { hour: w.hour, minute: w.minute };
 }
 
 /**
- * Short zone label for the column heading — "BST", "PDT", "GMT+5:30".
- * `Intl` already picks the DST-correct abbreviation for the instant.
+ * True when `timeZone` is offset from `relativeTo` by a non-whole hour — i.e.
+ * when its column will read `:30`/`:45` against hour rules drawn in
+ * `relativeTo`, and so needs the extra label width.
+ *
+ * `relativeTo` defaults to the browser's zone, which is what the axis was
+ * always drawn in; the gutter passes the DISPLAY zone, which is what it is
+ * drawn in now.
  */
-export function zoneAbbr(instant: Date, timeZone: string): string {
-  const part = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    timeZoneName: "short",
-  })
-    .formatToParts(instant)
-    .find((p) => p.type === "timeZoneName");
-  return part?.value ?? timeZone.split("/").pop()?.replace(/_/g, " ") ?? timeZone;
+export function hasFractionalOffset(
+  instant: Date | number,
+  timeZone: string,
+  relativeTo?: string,
+): boolean {
+  const base = relativeTo
+    ? zoneOffsetMinutes(instant, relativeTo)
+    : -new Date(instant).getTimezoneOffset();
+  return (zoneOffsetMinutes(instant, timeZone) - base) % 60 !== 0;
 }
-
-/** True when the zone is offset from local by a non-whole hour. */
-export function hasFractionalOffset(instant: Date, timeZone: string): boolean {
-  return zoneTimeAt(instant, timeZone).minute !== instant.getMinutes();
-}
-
-const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
- * Hour label. Minutes are shown only when the zone is offset fractionally —
- * a column of "9:00 10:00 11:00" is noise when every row is on the hour.
+ * Hour label. Minutes are shown only when the row is not on the hour — a
+ * column of "9:00 10:00 11:00" is noise when every row is whole.
  */
-export function formatZoneTime(
-  hour: number,
-  minute: number,
-  hour12: boolean,
-): string {
-  if (!hour12) return minute === 0 ? `${pad(hour)}` : `${pad(hour)}:${pad(minute)}`;
-  const period = hour < 12 ? "AM" : "PM";
-  const h = hour % 12 === 0 ? 12 : hour % 12;
-  return minute === 0 ? `${h} ${period}` : `${h}:${pad(minute)} ${period}`;
-}
+export const formatZoneTime = hourLabel;
 
-export interface TimeZoneColumn {
-  /** IANA zone id, e.g. "Asia/Tokyo" */
-  timeZone: string;
-  /** Override the auto-derived heading ("BST", "JST", …) */
-  label?: string;
+/** Width of the single-zone gutter, in px — Tailwind's `w-14`. */
+export const GUTTER_WIDTH = 56;
+
+/**
+ * How wide the gutter renders with these extra columns.
+ *
+ * Exported because the gutter is not the only thing that has to know: the day
+ * headers and the all-day lane indent by exactly this much, and they are
+ * rendered by surfaces that never see the gutter. `<Kloq>` publishes the
+ * answer as the `--kloq-gutter-width` custom property on its root.
+ *
+ * A column offset from the display zone by a whole hour reads `"9 AM"`; one
+ * offset fractionally reads `"12:45 AM"` and needs the wider slot.
+ */
+export function multiZoneGutterWidth(
+  columns: readonly TimeZoneColumn[],
+  instant: Date | number,
+  relativeTo?: string,
+): number {
+  let w = GUTTER_WIDTH;
+  for (const c of columns) {
+    w += hasFractionalOffset(instant, c.timeZone, relativeTo) ? 62 : 46;
+  }
+  return w;
 }
 
 export interface MultiTimeZoneGutterProps extends TimeGutterProps {
   /**
-   * Extra zones, rendered left of the local column in the order given.
-   * The local column is always rightmost and always the axis truth.
+   * Extra zones, rendered left of the main column in the order given. The
+   * main column is always rightmost and always the axis truth.
+   *
+   * Omit and the calendar's own `timeZones` prop is used, which is how the
+   * built-in gutter reaches this component.
    */
   zones?: (string | TimeZoneColumn)[];
-  /** 12- or 24-hour labels. Default 12-hour, matching the built-in gutter. */
-  hour12?: boolean;
   /**
-   * The day the axis represents. Offsets are DST-dependent, so this decides
-   * whether London reads GMT or BST. Defaults to today.
-   *
-   * The `TimeGutter` slot contract does not carry a date yet, so a gutter
-   * placed in a week view showing a DST changeover will use today's offset
-   * for every column until it does.
+   * 12- or 24-hour labels for the foreign columns. Omit and the calendar's
+   * `hour12` setting decides (defaulting, as everything else does, to 12).
    */
-  date?: Date;
+  hour12?: boolean;
 }
-
-const norm = (z: string | TimeZoneColumn): TimeZoneColumn =>
-  typeof z === "string" ? { timeZone: z } : z;
 
 export function MultiTimeZoneGutter({
   minutesToPx,
   startHour,
   endHour,
   height,
-  zones = [],
-  hour12 = true,
+  formatHour,
   date,
+  zones,
+  hour12,
 }: MultiTimeZoneGutterProps) {
-  const columns = zones.map(norm);
+  const g = useKloqSettings();
+  const contextDate = useGutterDate();
+  const columns = zones ? normalizeLocal(zones) : g.timeZones;
+  const use12 = hour12 ?? g.hour12 ?? true;
 
-  // local midnight of the represented day — every row is an offset from here
-  const midnight = new Date(date ?? new Date());
-  midnight.setHours(0, 0, 0, 0);
+  /* The represented day, as a DISPLAY-ZONE date — i.e. one of `view.days`.
+     Falling back to "now in the display zone" keeps a standalone render
+     (a story, a test) honest rather than silently using the browser's day. */
+  const day = date ?? contextDate ?? g.displayNow();
+
+  /** The real instant at which the grid's `h` o'clock rule falls, this day. */
+  const instantAtHour = (h: number) => {
+    const d = new Date(day);
+    // wall-clock addition, not `+ h * 3600e3`: on a day the display zone
+    // changes offset, ms arithmetic would slide every row by an hour
+    d.setHours(h, 0, 0, 0);
+    return g.fromDisplay(d);
+  };
 
   const hours: number[] = [];
   for (let h = Math.max(1, startHour); h < endHour; h++) hours.push(h);
-
-  const instantAtHour = (h: number) =>
-    new Date(midnight.getTime() + h * 60 * 60 * 1000);
   const noonish = instantAtHour(12); // a stable instant for the headings
 
-  const fractional = columns.map((c) => hasFractionalOffset(noonish, c.timeZone));
-  // each foreign column needs room for "12:45 AM"; local needs "12 PM"
-  const width = 56 + columns.reduce((w, _, i) => w + (fractional[i] ? 62 : 46), 0);
+  const width = multiZoneGutterWidth(columns, noonish, g.timeZone);
+
+  /* Only labelled when the host asked for a display zone: with none, the
+     value would be the server's zone on the server and the viewer's in the
+     browser, i.e. a hydration mismatch printed in the corner. */
+  const mainLabel = g.hasDisplayZone ? g.zoneLabel(noonish) : "local";
 
   return (
     <div
@@ -143,11 +180,11 @@ export function MultiTimeZoneGutter({
             key={c.timeZone}
             className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground/50"
           >
-            {c.label ?? zoneAbbr(noonish, c.timeZone)}
+            {c.label ?? zoneAbbrOf(noonish, c.timeZone)}
           </span>
         ))}
         <span className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground/50">
-          local
+          {mainLabel}
         </span>
       </div>
 
@@ -170,12 +207,12 @@ export function MultiTimeZoneGutter({
                     zh === 0 && "font-medium text-muted-foreground/70",
                   )}
                 >
-                  {formatZoneTime(zh, zm, hour12)}
+                  {hourLabel(zh, zm, use12)}
                 </span>
               );
             })}
             <span className="pr-0.5 text-muted-foreground/70">
-              {formatZoneTime(hour, 0, hour12)}
+              {formatHour ? formatHour(hour) : hourLabel(hour, 0, use12)}
             </span>
           </span>
         );
@@ -185,7 +222,20 @@ export function MultiTimeZoneGutter({
 }
 
 /**
- * Bind zones once and hand the result straight to `components.TimeGutter`:
+ * Local normalisation for the hand-wired path. Deliberately NOT
+ * `normalizeZoneColumns`: a slot author who passed a zone this runtime does
+ * not know should see an empty column and go looking, not have it silently
+ * disappear the way a config prop does.
+ */
+const normalizeLocal = (zones: (string | TimeZoneColumn)[]): TimeZoneColumn[] =>
+  zones.map((z) => (typeof z === "string" ? { timeZone: z } : z));
+
+/**
+ * Bind zones once and hand the result straight to `components.TimeGutter`.
+ *
+ * Prefer `<Kloq timeZones={[...]} />` — it needs no slot at all. This stays
+ * for a host that wants a *different* zone list in one instance than its
+ * config says, or that is already using it.
  *
  * ```tsx
  * <Kloq components={{

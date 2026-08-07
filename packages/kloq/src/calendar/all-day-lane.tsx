@@ -98,7 +98,10 @@ export function AllDayLane({
 
   return (
     <div className="flex shrink-0 border-b">
-      <div className="flex w-14 shrink-0 items-center justify-end pr-2.5 text-[10px] uppercase tracking-wide text-muted-foreground/70 select-none">
+      {/* indents by exactly the hour gutter's width — which grows when
+          `timeZones` adds columns, hence the custom property rather than
+          a hardcoded `w-14` (see `multiZoneGutterWidth`) */}
+      <div className="flex w-[var(--kloq-gutter-width,3.5rem)] shrink-0 items-center justify-end pr-2.5 text-[10px] uppercase tracking-wide text-muted-foreground/70 select-none">
         all-day
       </div>
       <ContextMenu open={menu.open} onOpenChange={menu.onOpenChange}>

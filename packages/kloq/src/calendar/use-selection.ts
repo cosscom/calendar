@@ -39,6 +39,7 @@ import {
   addToSelection,
   EMPTY_SELECTION,
   isSelected,
+  removeFromSelection,
   replaceSelection,
   retainSelection,
   selectAll as selectAllIds,
@@ -105,13 +106,18 @@ export interface KloqSelectionHandle {
    *  a paste input, not a render input) */
   hover: RefObject<PasteAnchor | null>;
 
-  copy(): void;
-  cut(): void;
+  /**
+   * The three of these act on the selection by default. Pass explicit ids to
+   * act on something else — which is what the context menu does when you
+   * right-click a block that isn't part of the current selection.
+   */
+  copy(ids?: readonly string[]): void;
+  cut(ids?: readonly string[]): void;
   paste(): void;
   /** ⌘D — a copy of the selection, in place */
   duplicate(): void;
   /** delete every selected event (read-only ones excepted) */
-  remove(): void;
+  remove(ids?: readonly string[]): void;
   recolor(color: CalEvent["color"]): void;
   /** bulk move; refuses rather than clamping, so the set keeps its shape */
   nudge(delta: NudgeDelta): void;
@@ -202,20 +208,26 @@ export function useSelectionController({
     );
   }, []);
 
-  /** Selected events as STORE events, in reading order, read-only ones kept. */
-  const selectedEvents = useCallback((): CalEvent[] => {
+  /**
+   * Store events for `ids` (default: the selection), in reading order.
+   * Ids the store doesn't know are dropped rather than throwing.
+   */
+  const resolve = useCallback((ids?: readonly string[]): CalEvent[] => {
     const { state: s, store: st, order: ord } = latest.current;
     const rank = new Map(ord.map((id, i) => [id, i]));
-    return s.ids
+    return (ids ?? s.ids)
       .map((id) => st.get(id))
       .filter((e): e is CalEvent => e !== undefined)
       .sort((a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0));
   }, []);
 
+  const selectedEvents = useCallback((): CalEvent[] => resolve(), [resolve]);
+
   /** Everything a bulk mutation is allowed to touch. */
   const editable = useCallback(
-    (): CalEvent[] => selectedEvents().filter((e) => !e.readOnly),
-    [selectedEvents],
+    (ids?: readonly string[]): CalEvent[] =>
+      resolve(ids).filter((e) => !e.readOnly),
+    [resolve],
   );
 
   /**
@@ -251,33 +263,39 @@ export function useSelectionController({
     [popIn],
   );
 
-  const copy = useCallback(() => {
-    const events = selectedEvents();
-    if (events.length === 0) return;
-    void writeEventsToClipboard(events, {
-      locale: latest.current.g.locale,
-      hour12: latest.current.g.hour12,
-    });
-  }, [selectedEvents]);
+  const copy = useCallback(
+    (ids?: readonly string[]) => {
+      const events = resolve(ids);
+      if (events.length === 0) return;
+      void writeEventsToClipboard(events, {
+        locale: latest.current.g.locale,
+        hour12: latest.current.g.hour12,
+      });
+    },
+    [resolve],
+  );
 
-  const removeSelection = useCallback(() => {
-    const events = editable();
-    if (events.length === 0) return;
-    latest.current.store.batch(
-      events.map((e): KloqBatchOp => ({ type: "remove", id: e.id })),
-    );
-    setState(EMPTY_SELECTION);
-  }, [editable]);
+  const removeSelection = useCallback(
+    (ids?: readonly string[]) => {
+      const events = editable(ids);
+      if (events.length === 0) return;
+      latest.current.store.batch(
+        events.map((e): KloqBatchOp => ({ type: "remove", id: e.id })),
+      );
+      setState((cur) =>
+        ids ? removeFromSelection(cur, ids) : EMPTY_SELECTION,
+      );
+    },
+    [editable],
+  );
 
-  const cut = useCallback(() => {
-    const events = selectedEvents();
-    if (events.length === 0) return;
-    void writeEventsToClipboard(events, {
-      locale: latest.current.g.locale,
-      hour12: latest.current.g.hour12,
-    });
-    removeSelection();
-  }, [selectedEvents, removeSelection]);
+  const cut = useCallback(
+    (ids?: readonly string[]) => {
+      copy(ids);
+      removeSelection(ids);
+    },
+    [copy, removeSelection],
+  );
 
   const paste = useCallback(() => {
     const target = pasteTarget();
@@ -405,18 +423,38 @@ export function useKloqSelection(): KloqSelectionHandle | null {
   return useContext(SelectionContext);
 }
 
-/** Normalise a pointer event's modifiers into the selection model's two. */
-export function selectionModifiers(e: {
+/* ── modifiers ─────────────────────────────────────────────────────── */
+
+interface ModifierEvent {
   metaKey: boolean;
   ctrlKey: boolean;
   shiftKey: boolean;
-}): SelectionModifiers {
-  return { toggle: e.metaKey || e.ctrlKey, range: e.shiftKey };
+}
+
+/**
+ * Apple platforms fire `contextmenu` on ctrl+click, and the drag engine
+ * already refuses to arm on `ctrlKey` for exactly that reason. So the toggle
+ * modifier is ⌘ there and Ctrl everywhere else — reading Ctrl as "toggle" on
+ * a Mac would put an event into the selection every time you opened its
+ * right-click menu the Apple way.
+ */
+export function isAppleLike(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const nav = navigator as Navigator & { userAgentData?: { platform?: string } };
+  return /mac|iphone|ipad|ipod/i.test(
+    nav.userAgentData?.platform || nav.platform || nav.userAgent || "",
+  );
+}
+
+/** ⌘ on Apple, Ctrl elsewhere — "toggle this one". */
+export const isToggleModifier = (e: ModifierEvent): boolean =>
+  e.metaKey || (e.ctrlKey && !isAppleLike());
+
+/** Normalise a pointer event's modifiers into the selection model's two. */
+export function selectionModifiers(e: ModifierEvent): SelectionModifiers {
+  return { toggle: isToggleModifier(e), range: e.shiftKey };
 }
 
 /** True when a click carries a selection modifier at all. */
-export const hasSelectionModifier = (e: {
-  metaKey: boolean;
-  ctrlKey: boolean;
-  shiftKey: boolean;
-}): boolean => e.metaKey || e.ctrlKey || e.shiftKey;
+export const hasSelectionModifier = (e: ModifierEvent): boolean =>
+  isToggleModifier(e) || e.shiftKey;

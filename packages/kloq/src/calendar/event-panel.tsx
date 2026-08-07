@@ -20,6 +20,8 @@ import {
   Asterisk,
   Bell,
   CalendarArrowDown,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   ExternalLink,
   Lock,
@@ -35,6 +37,7 @@ import {
 import {
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -71,6 +74,22 @@ import {
   toggleAttendeeOptional,
 } from "../lib/attendees";
 import { conflictsFor, describeConflicts } from "../lib/conflicts";
+import { describeRRule } from "../lib/rrule";
+import {
+  applyPlan,
+  deleteOccurrence,
+  editOccurrence,
+  nextOccurrence,
+  occurrenceKey,
+  previousOccurrence,
+  type Occurrence,
+  type RecurrenceScope,
+} from "../lib/recurrence";
+import type { PlacedOccurrence } from "../lib/projection";
+import {
+  RecurrenceScopeDialog,
+  type RecurrenceScopeAction,
+} from "./recurrence-scope-dialog";
 import { RRuleBuilder } from "./rrule-builder";
 import { ReminderField } from "./reminder-field";
 import {
@@ -80,7 +99,6 @@ import {
   type Attendee,
   type AttendeeStatus,
   type CalEvent,
-  type PlacedEvent,
 } from "../lib/calendar-types";
 import { cn } from "../lib/utils";
 import { EVENT_COLORS } from "./event-block";
@@ -323,7 +341,14 @@ function ReadOnlyRow({
 }
 
 export interface EventPanelProps {
-  event: PlacedEvent;
+  /**
+   * The selected placement. A `PlacedOccurrence` rather than a bare
+   * `PlacedEvent` because the panel is the surface that has to tell an
+   * INSTANCE from an event: `event.id` is the placement key, `event.source.id`
+   * is what the store is keyed by, and `event.occurrence` is which instance of
+   * the series this is. A custom slot typed `PlacedEvent` still fits.
+   */
+  event: PlacedOccurrence;
   /** per-column labels from the view descriptor (event indices are columns) */
   dayNamesLong: string[];
   dayNamesShort: string[];
@@ -348,6 +373,21 @@ export interface EventPanelProps {
    * the same as `onClose`. Falls back to `onClose` when not supplied.
    */
   onCancel?: () => void;
+  /**
+   * Move the selection to another placement — the ‹ › instance stepper, and
+   * the event a scope choice leaves behind (a detached occurrence, or the new
+   * master of a "this and following" split).
+   *
+   * `id` is a PLACEMENT id: `occurrenceKey(masterId, occurrenceStart)` for an
+   * instance, a bare store id for a detached single event. `date` is the day
+   * it lives on, so the host can move the anchor if it's outside the view —
+   * stepping to next month's occurrence has to navigate, not just select.
+   *
+   * Omit it and the stepper doesn't render (and a scope edit still applies,
+   * it just leaves the panel showing the master). `calendar-app.tsx` supplies
+   * it — see the report.
+   */
+  onSelectOccurrence?: (id: string, date: Date) => void;
 }
 
 export function EventPanel({
@@ -359,6 +399,7 @@ export function EventPanel({
   getAnchor,
   onClose,
   onCancel,
+  onSelectOccurrence,
 }: EventPanelProps) {
   const calendarStore = useKloqStore();
   // locale/hour12 come from the settings, not the module defaults
@@ -372,7 +413,20 @@ export function EventPanel({
   const durRef = useRef<HTMLSpanElement>(null);
   const posRef = useRef<Pos>({ x: 0, y: 0, side: "right" });
   const mountedRef = useRef(false);
+  /**
+   * TWO identities, and mixing them up is the whole bug class recurrence
+   * introduces.
+   *
+   *  - `eventId` is the PLACEMENT id — `${masterId}#${occurrenceStart}` for an
+   *    instance. It keys the node registry, `data-cal-event` and the craft-bus
+   *    drag frames, so anchoring, following a drag and the disclosure state
+   *    all use it.
+   *  - `storeId` is the store event's id. EVERY `calendarStore.*` call uses
+   *    it: writing to a placement key would silently no-op, because the store
+   *    has never heard of it.
+   */
   const eventId = event.id;
+  const storeId = event.source.id;
 
   // -- secondary-field disclosure ------------------------------------------
 
@@ -391,6 +445,77 @@ export function EventPanel({
   const rrule = event.source.rrule;
   const anchorMs = parseInstant(event.source.start);
   const anchorDate = new Date(Number.isNaN(anchorMs) ? Date.now() : anchorMs);
+
+  /* ── recurrence: which instance is this, and what can we do to it ──
+     `occurrence` is present iff the placement came out of an expansion, which
+     is exactly when the "this / following / all" question has an answer worth
+     asking for. Neighbours are computed for the ‹ › stepper — bounded walks,
+     memoised on the rule and this occurrence's start, never per keystroke. */
+  const occurrence: Occurrence | undefined = event.occurrence;
+  const master = event.source;
+  const series = Boolean(rrule) && occurrence !== undefined;
+  /** The ‹ › pair needs somewhere to send the selection. */
+  const stepper = series && Boolean(onSelectOccurrence);
+  const neighbours = useMemo(
+    () =>
+      occurrence
+        ? {
+            prev: previousOccurrence(master, occurrence.start),
+            next: nextOccurrence(master, occurrence.start),
+          }
+        : { prev: null, next: null },
+    // the master's identity + this occurrence is the whole input
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [master, occurrence?.start],
+  );
+
+  /** Walk to another occurrence without leaving the panel. */
+  const stepTo = (target: Occurrence | null) => {
+    if (!target || !onSelectOccurrence) return;
+    const ms = parseInstant(target.start);
+    onSelectOccurrence(
+      occurrenceKey(storeId, target.start),
+      new Date(Number.isNaN(ms) ? Date.now() : ms),
+    );
+  };
+
+  /**
+   * The scope dialog. `null` when closed; the pending action while open.
+   *
+   * An edit scope of "this" or "following" DETACHES or SPLITS with an empty
+   * patch, then selects what it produced — after which the panel is editing a
+   * plain event and every keystroke below can go on committing straight to the
+   * store, which is the only way a live-binding panel and a series can coexist.
+   */
+  const [scopeAsk, setScopeAsk] = useState<RecurrenceScopeAction | null>(null);
+
+  const runScope = (scope: RecurrenceScope) => {
+    if (!occurrence) return;
+    if (scopeAsk === "delete") {
+      applyPlan(calendarStore, deleteOccurrence(master, occurrence, scope));
+      onClose();
+      return;
+    }
+    const plan = editOccurrence(master, occurrence, {}, scope);
+    applyPlan(calendarStore, plan);
+    if (plan.selectId) {
+      const ms = parseInstant(occurrence.start);
+      onSelectOccurrence?.(
+        plan.selectId,
+        new Date(Number.isNaN(ms) ? Date.now() : ms),
+      );
+    }
+  };
+
+  /** Delete asks first when there's a series to disambiguate. */
+  const requestDelete = () => {
+    if (series) {
+      setScopeAsk("delete");
+      return;
+    }
+    calendarStore.remove(storeId);
+    onClose();
+  };
 
   /**
    * Reminders and the organiser live on the store event, like `rrule` —
@@ -461,7 +586,7 @@ export function EventPanel({
       setDisc({ ...d, invalid: raw.trim().length > 0 });
       return false;
     }
-    calendarStore.update(eventId, { attendees: next });
+    calendarStore.update(storeId, { attendees: next });
     setDisc({ ...d, draft: "", invalid: false });
     return true;
   };
@@ -664,12 +789,16 @@ export function EventPanel({
   const cancelRef = useRef(onCancel ?? onClose);
   cancelRef.current = onCancel ?? onClose;
   useEffect(() => {
+    /* The panel's Escape lives on `window`, so an Escape meant for the scope
+       dialog would close the panel underneath it too. While the dialog is up
+       the listener isn't attached at all — it owns the key. */
+    if (scopeAsk !== null) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") cancelRef.current();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [scopeAsk]);
 
   // ⌘⇧E exports the selected event as .ics. No dates are passed: `toICS`
   // reads them off `event.source`, the store event, which carries instants.
@@ -737,7 +866,7 @@ export function EventPanel({
                 placeholder="New event"
                 aria-label="Event title"
                 className="font-medium"
-                onChange={(e) => calendarStore.update(eventId, { title: e.target.value })}
+                onChange={(e) => calendarStore.update(storeId, { title: e.target.value })}
               />
             </InputGroup>
           )}
@@ -806,17 +935,70 @@ export function EventPanel({
                 />
               ) : null
             ) : (
-              <div ref={revealRow}>
-                <RRuleBuilder
-                  value={rrule}
-                  date={anchorDate}
-                  triggerRef={repeatRef}
-                  onChange={(next) =>
-                    calendarStore.update(eventId, { rrule: next })
-                  }
-                />
+              <div ref={revealRow} className="flex items-center gap-0.5">
+                {/* the Notion instance stepper — ‹ Every week on Mon ›. Only
+                    for a real instance, and only when the host can move the
+                    selection for us (the next occurrence is very often in a
+                    week this view isn't showing). */}
+                {stepper ? (
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    aria-label="Previous occurrence"
+                    className="shrink-0 text-muted-foreground"
+                    disabled={!neighbours.prev}
+                    onClick={() => stepTo(neighbours.prev)}
+                  >
+                    <ChevronLeft />
+                  </Button>
+                ) : null}
+                <div className="min-w-0 flex-1">
+                  <RRuleBuilder
+                    value={rrule}
+                    date={anchorDate}
+                    triggerRef={repeatRef}
+                    onChange={(next) =>
+                      calendarStore.update(storeId, { rrule: next })
+                    }
+                  />
+                </div>
+                {stepper ? (
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    aria-label="Next occurrence"
+                    className="shrink-0 text-muted-foreground"
+                    disabled={!neighbours.next}
+                    onClick={() => stepTo(neighbours.next)}
+                  >
+                    <ChevronRight />
+                  </Button>
+                ) : null}
               </div>
             )
+          ) : null}
+
+          {/* Which events an edit lands on. The panel commits per keystroke,
+              so it can't ask the scope question on save — it says what it is
+              about to do instead, and offers the other two scopes as an
+              explicit act. Picking one detaches or splits the series right
+              here, after which this is an ordinary single event. */}
+          {series && !readOnly ? (
+            <div className="flex items-center justify-between gap-2 px-2.5 text-[11px] text-muted-foreground">
+              <span className="min-w-0 flex-1 truncate">
+                Editing all events
+                {occurrence && !occurrence.isFirst
+                  ? ` · occurrence ${occurrence.index + 1}`
+                  : ""}
+              </span>
+              <button
+                type="button"
+                className="shrink-0 rounded-sm underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                onClick={() => setScopeAsk("edit")}
+              >
+                Change…
+              </button>
+            </div>
           ) : null}
 
           {/* reminders — data only. Nothing in the component delivers them;
@@ -832,7 +1014,7 @@ export function EventPanel({
                   value={reminders}
                   triggerRef={reminderRef}
                   onChange={(next) =>
-                    calendarStore.update(eventId, {
+                    calendarStore.update(storeId, {
                       reminders: next.length ? next : undefined,
                     })
                   }
@@ -862,7 +1044,7 @@ export function EventPanel({
                 aria-label="Event description"
                 className="text-sm"
                 onChange={(e) =>
-                  calendarStore.update(eventId, { description: e.target.value })
+                  calendarStore.update(storeId, { description: e.target.value })
                 }
               />
             </InputGroup>
@@ -887,7 +1069,7 @@ export function EventPanel({
                     aria-label="Location"
                     className="text-sm"
                     onChange={(e) =>
-                      calendarStore.update(eventId, { location: e.target.value })
+                      calendarStore.update(storeId, { location: e.target.value })
                     }
                   />
                 </InputGroup>
@@ -928,7 +1110,7 @@ export function EventPanel({
                     aria-label="Video call link"
                     className="text-sm"
                     onChange={(e) =>
-                      calendarStore.update(eventId, { meetingUrl: e.target.value })
+                      calendarStore.update(storeId, { meetingUrl: e.target.value })
                     }
                   />
                   {joinable ? (
@@ -997,7 +1179,7 @@ export function EventPanel({
                               me.email,
                               choice.status,
                             );
-                            if (next) calendarStore.update(eventId, { attendees: next });
+                            if (next) calendarStore.update(storeId, { attendees: next });
                           }}
                           className={cn(
                             "rounded-[calc(var(--radius-md)-2px)] px-2 py-0.5 text-[11px] transition-colors",
@@ -1024,12 +1206,12 @@ export function EventPanel({
                       organizer={isOrganizer(event.source, a.email)}
                       you={me?.email === a.email}
                       onRemove={() =>
-                        calendarStore.update(eventId, {
+                        calendarStore.update(storeId, {
                           attendees: removeAttendee(attendees, a.email),
                         })
                       }
                       onCycle={() =>
-                        calendarStore.update(eventId, {
+                        calendarStore.update(storeId, {
                           attendees: attendees.map((x) =>
                             x.email === a.email
                               ? { ...x, status: cycleStatus(x.status) }
@@ -1039,7 +1221,7 @@ export function EventPanel({
                       }
                       onToggleOptional={() => {
                         const next = toggleAttendeeOptional(attendees, a.email);
-                        if (next) calendarStore.update(eventId, { attendees: next });
+                        if (next) calendarStore.update(storeId, { attendees: next });
                       }}
                     />
                   ))}
@@ -1083,7 +1265,7 @@ export function EventPanel({
                         attendees.length
                       ) {
                         e.preventDefault();
-                        calendarStore.update(eventId, {
+                        calendarStore.update(storeId, {
                           attendees: attendees.slice(0, -1),
                         });
                       }
@@ -1115,7 +1297,7 @@ export function EventPanel({
                   aria-checked={event.color === key}
                   aria-label={key}
                   data-color-swatch={key}
-                  onClick={() => calendarStore.update(eventId, { color: key })}
+                  onClick={() => calendarStore.update(storeId, { color: key })}
                   className={cn(
                     "size-3.5 rounded-full transition-[transform,box-shadow] duration-150 hover:scale-110",
                     event.color === key && "ring-2 ring-ring/40 ring-offset-2 ring-offset-card",
@@ -1175,7 +1357,7 @@ export function EventPanel({
                     type="button"
                     role="radio"
                     aria-checked={busy === value}
-                    onClick={() => calendarStore.update(eventId, { busy: value })}
+                    onClick={() => calendarStore.update(storeId, { busy: value })}
                     className={cn(
                       "rounded-[calc(var(--radius-md)-2px)] px-2 py-0.5 text-[11px] transition-colors",
                       busy === value
@@ -1210,10 +1392,7 @@ export function EventPanel({
                       size="icon-xs"
                       aria-label="Delete event"
                       className="text-muted-foreground hover:text-destructive-foreground"
-                      onClick={() => {
-                        calendarStore.remove(eventId);
-                        onClose();
-                      }}
+                      onClick={requestDelete}
                     >
                       <Trash2 />
                     </Button>
@@ -1249,6 +1428,22 @@ export function EventPanel({
           </Button>
         </div>
       </Card>
+
+      {/* "this event / this and following / all events" — a chooser over the
+          pure transforms in `lib/recurrence.ts`, nothing more. */}
+      <RecurrenceScopeDialog
+        open={scopeAsk !== null}
+        onOpenChange={(next) => setScopeAsk(next ? scopeAsk : null)}
+        action={scopeAsk ?? "edit"}
+        title={event.title}
+        summary={rrule ? describeRRule(rrule) : undefined}
+        /* the first occurrence has no "and following" worth asking about: the
+           head of the split would be empty, so it means "all events" */
+        scopes={
+          occurrence?.isFirst ? (["this", "all"] as const) : undefined
+        }
+        onChoose={runScope}
+      />
     </div>
   );
 }

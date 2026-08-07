@@ -11,6 +11,10 @@
  * - 1–5 set the color of the selected event
  * - c quick-creates at the next round hour, ⌘Z/⇧⌘Z undo/redo, ⌘K commands,
  *   ? shortcuts help
+ * - ⇧arrows EXTEND the selection as the arrows walk; ⌘A selects everything
+ *   visible; ⌘C/⌘X/⌘V/⌘D copy / cut / paste / duplicate; ⌫ deletes it
+ * - with more than one event selected, ⌥arrows and 1–5 act on the WHOLE
+ *   selection, as one batched change (one undo step)
  *
  * Scope: these keys only fire when the calendar owns the keyboard (focus
  * inside `rootRef`, or nothing focused after a click inside it). ⌘K and ⌘Z can
@@ -29,6 +33,7 @@ import { useKloqSettings } from "./settings-context";
 import type { ViewDescriptor } from "../lib/calendar-types";
 import { EVENT_COLORS } from "./event-block";
 import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS } from "./use-drag-engine";
+import type { KloqSelectionHandle } from "./use-selection";
 
 const COLOR_ORDER = Object.keys(EVENT_COLORS) as CalEvent["color"][];
 
@@ -85,6 +90,12 @@ export interface CalendarKeysOpts {
   goToday: () => void;
   /** `d` / `w` / `m` / `a` — switch view without reaching for the mouse. */
   switchView: (view: KloqView) => void;
+  /**
+   * The multi-selection layer. Omit it and every key below behaves exactly
+   * as it did when selection was one id: ⌘A/⌘C/⌘X/⌘V/⌘D and ⇧arrows simply
+   * don't fire, and ⌥arrows / 1–5 act on `selectedId` alone.
+   */
+  selection?: KloqSelectionHandle | null;
 }
 
 /** Single-key view switches. Digits stay with the colour palette. */
@@ -217,7 +228,53 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
       // They are never global: preventDefault()ing arrows for a page that
       // isn't looking at the calendar is the whole bug this gate exists for.
       if (!owned) return;
+
+      /* ── selection + clipboard ────────────────────────────────────
+         Scoped, never global: ⌘C/⌘X/⌘V belong to whatever the user is
+         actually looking at, and an embedded calendar quietly eating the
+         host page's copy would be the same bug the scope gate exists for.
+         They also only fire when the calendar has something to say — with an
+         empty selection ⌘C falls through to the browser's own copy, so
+         selecting text in the grid still works. */
+      const sel = o.current.selection;
+      if (sel && (e.metaKey || e.ctrlKey)) {
+        const key = e.key.toLowerCase();
+        if (key === "a") {
+          e.preventDefault();
+          sel.selectAll();
+          return;
+        }
+        if (key === "v") {
+          e.preventDefault();
+          sel.paste();
+          return;
+        }
+        if (sel.count === 0) return;
+        if (key === "c") {
+          e.preventDefault();
+          sel.copy();
+          return;
+        }
+        if (key === "x") {
+          e.preventDefault();
+          sel.cut();
+          return;
+        }
+        if (key === "d") {
+          e.preventDefault();
+          sel.duplicate();
+          return;
+        }
+        return;
+      }
       if (e.metaKey || e.ctrlKey) return;
+
+      // ⌫ / ⌦ — delete the whole selection, as one undo step
+      if (sel && sel.count > 0 && (e.key === "Backspace" || e.key === "Delete")) {
+        e.preventDefault();
+        sel.remove();
+        return;
+      }
 
       if (e.key === "?") {
         e.preventDefault();
@@ -258,7 +315,10 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
       if (selected && /^[1-5]$/.test(e.key)) {
         e.preventDefault();
         const color = COLOR_ORDER[Number(e.key) - 1];
-        o.current.updateEvent(selected.id, { color });
+        // a multi-selection recolours in ONE batch — N updates would be N
+        // persistence writes and N ⌘Z presses to put back
+        if (sel && sel.count > 1) sel.recolor(color);
+        else o.current.updateEvent(selected.id, { color });
         // pulse the panel's matching swatch, if the panel is open
         requestAnimationFrame(() => {
           document
@@ -281,6 +341,17 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
       if (e.altKey && selected) {
         e.preventDefault();
         const step = g.snapMinutes;
+        /* Bulk move. Deliberately no resize path: resizing five events by the
+           same absolute amount turns a 15-minute standup negative long before
+           it turns a 2-hour workshop into anything useful. Moving preserves
+           the shape of a set; resizing destroys it. */
+        if (sel && sel.count > 1) {
+          if (e.key === "ArrowLeft" || e.key === "ArrowRight")
+            sel.nudge({ days: e.key === "ArrowRight" ? 1 : -1 });
+          else if (!e.shiftKey)
+            sel.nudge({ minutes: e.key === "ArrowDown" ? step : -step });
+          return;
+        }
         if (selected.allDay) {
           // shift the whole span a day at a time
           if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
@@ -357,7 +428,11 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
       }
       const next = walk(selected, e.key);
       if (next) {
-        o.current.select(next.id);
+        /* ⇧ turns the walk into an EXTEND: the arrows still move, but the
+           run between the anchor and wherever they land stays selected. Same
+           key, same motion, one modifier — the file-list convention. */
+        if (e.shiftKey && sel) sel.extendTo(next.id);
+        else o.current.select(next.id);
         reveal(next.id);
       }
     };

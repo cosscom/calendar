@@ -1,0 +1,362 @@
+import { describe, expect, it } from "vitest";
+import type { PlacedEvent } from "./calendar-types";
+import {
+  addToSelection,
+  applySelectionClick,
+  clearSelection,
+  EMPTY_SELECTION,
+  eventsInMarquee,
+  extendSelection,
+  isMultiSelection,
+  isSelected,
+  removeFromSelection,
+  replaceSelection,
+  retainSelection,
+  selectAll,
+  selectionFrom,
+  selectionIndex,
+  selectionOrder,
+  selectionSize,
+  selectOnly,
+  toggleSelection,
+  type MarqueeGeometry,
+  type SelectionState,
+} from "./selection";
+
+/** Reading order for the fixtures below — a, b, c, d, e. */
+const ORDER = ["a", "b", "c", "d", "e"];
+
+/** Terse placement factory — only the fields order + hit testing read. */
+const place = (
+  id: string,
+  dayIndex: number,
+  startMin: number,
+  endMin: number,
+  extra: Partial<PlacedEvent> = {},
+): PlacedEvent => ({
+  id,
+  title: id,
+  color: "blue",
+  allDay: false,
+  dayIndex,
+  endDayIndex: dayIndex,
+  startMin,
+  endMin,
+  segment: { i: 0, n: 1 },
+  source: {
+    id,
+    title: id,
+    color: "blue",
+    start: "2026-08-07T09:00:00Z",
+    end: "2026-08-07T10:00:00Z",
+  },
+  ...extra,
+});
+
+describe("selectionFrom / the empty state", () => {
+  it("has no ids and no cursors when empty", () => {
+    expect(EMPTY_SELECTION.ids).toEqual([]);
+    expect(EMPTY_SELECTION.anchor).toBeNull();
+    expect(EMPTY_SELECTION.lead).toBeNull();
+    expect(selectionSize(EMPTY_SELECTION)).toBe(0);
+  });
+
+  it("collapses to the empty state for an empty id list", () => {
+    expect(selectionFrom([])).toBe(EMPTY_SELECTION);
+    expect(replaceSelection([])).toBe(EMPTY_SELECTION);
+    expect(clearSelection()).toBe(EMPTY_SELECTION);
+  });
+
+  it("dedupes while preserving first-seen order", () => {
+    expect(selectionFrom(["b", "a", "b", "c", "a"]).ids).toEqual(["b", "a", "c"]);
+  });
+
+  it("puts both cursors on the last id by default", () => {
+    const s = selectionFrom(["a", "b", "c"]);
+    expect(s.anchor).toBe("c");
+    expect(s.lead).toBe("c");
+  });
+
+  it("honours supplied cursors, but only when they're still members", () => {
+    const s = selectionFrom(["a", "b"], { anchor: "a", lead: "b" });
+    expect([s.anchor, s.lead]).toEqual(["a", "b"]);
+    const dangling = selectionFrom(["a", "b"], { anchor: "zzz", lead: "zzz" });
+    expect([dangling.anchor, dangling.lead]).toEqual(["b", "b"]);
+  });
+});
+
+describe("selectOnly / membership", () => {
+  it("replaces everything with one id and moves both cursors", () => {
+    const s = selectOnly("c");
+    expect(s.ids).toEqual(["c"]);
+    expect([s.anchor, s.lead]).toEqual(["c", "c"]);
+  });
+
+  it("clears on null", () => {
+    expect(selectOnly(null)).toBe(EMPTY_SELECTION);
+  });
+
+  it("reports membership, size and 1-based position", () => {
+    const s = selectionFrom(["a", "b", "c"]);
+    expect(isSelected(s, "b")).toBe(true);
+    expect(isSelected(s, "z")).toBe(false);
+    expect(selectionIndex(s, "b")).toBe(2);
+    expect(selectionIndex(s, "z")).toBe(0);
+    expect(isMultiSelection(s)).toBe(true);
+    expect(isMultiSelection(selectOnly("a"))).toBe(false);
+  });
+});
+
+describe("addToSelection / removeFromSelection", () => {
+  it("appends without disturbing existing order", () => {
+    const s = addToSelection(selectionFrom(["a"]), ["c", "b"]);
+    expect(s.ids).toEqual(["a", "c", "b"]);
+    expect(s.lead).toBe("b");
+  });
+
+  it("keeps the original anchor when adding to a live selection", () => {
+    const s = addToSelection(selectionFrom(["a", "b"], { anchor: "a" }), ["c"]);
+    expect(s.anchor).toBe("a");
+  });
+
+  it("is a no-op for an empty add list", () => {
+    const s = selectionFrom(["a"]);
+    expect(addToSelection(s, [])).toBe(s);
+  });
+
+  it("drops ids and re-seats cursors that were removed", () => {
+    const s = removeFromSelection(selectionFrom(["a", "b", "c"]), ["c"]);
+    expect(s.ids).toEqual(["a", "b"]);
+    expect(s.anchor).toBe("b");
+    expect(s.lead).toBe("b");
+  });
+
+  it("returns the SAME object when nothing matched", () => {
+    const s = selectionFrom(["a", "b"]);
+    expect(removeFromSelection(s, ["zzz"])).toBe(s);
+  });
+
+  it("empties out when the last id goes", () => {
+    expect(removeFromSelection(selectionFrom(["a"]), ["a"])).toBe(EMPTY_SELECTION);
+  });
+});
+
+describe("toggleSelection — ⌘-click", () => {
+  it("adds an absent id", () => {
+    expect(toggleSelection(selectionFrom(["a"]), "b").ids).toEqual(["a", "b"]);
+  });
+
+  it("removes a present id", () => {
+    expect(toggleSelection(selectionFrom(["a", "b"]), "a").ids).toEqual(["b"]);
+  });
+
+  it("round-trips: toggle twice is the original set", () => {
+    const s = selectionFrom(["a", "b"]);
+    expect(toggleSelection(toggleSelection(s, "a"), "a").ids).toEqual(["b", "a"]);
+  });
+
+  it("empties out when the only id is toggled off", () => {
+    expect(toggleSelection(selectOnly("a"), "a")).toBe(EMPTY_SELECTION);
+  });
+});
+
+describe("extendSelection — ⇧-click", () => {
+  it("selects the inclusive run from the anchor, in reading order", () => {
+    const s = extendSelection(selectOnly("b"), "d", ORDER);
+    expect(s.ids).toEqual(["b", "c", "d"]);
+  });
+
+  it("extends backwards just as well", () => {
+    expect(extendSelection(selectOnly("d"), "b", ORDER).ids).toEqual([
+      "b",
+      "c",
+      "d",
+    ]);
+  });
+
+  it("keeps the ANCHOR so a second ⇧-click re-extends rather than ratchets", () => {
+    const first = extendSelection(selectOnly("b"), "d", ORDER);
+    expect(first.anchor).toBe("b");
+    const second = extendSelection(first, "c", ORDER);
+    expect(second.ids).toEqual(["b", "c"]);
+    expect(second.anchor).toBe("b");
+    expect(second.lead).toBe("c");
+  });
+
+  it("degrades to a plain click when nothing is selected yet", () => {
+    expect(extendSelection(EMPTY_SELECTION, "c", ORDER).ids).toEqual(["c"]);
+  });
+
+  it("degrades to a plain click when either end is off-screen", () => {
+    const offAnchor: SelectionState = selectOnly("zzz");
+    expect(extendSelection(offAnchor, "c", ORDER).ids).toEqual(["c"]);
+    expect(extendSelection(selectOnly("b"), "zzz", ORDER).ids).toEqual(["zzz"]);
+  });
+
+  it("a zero-length range is just the one id", () => {
+    expect(extendSelection(selectOnly("c"), "c", ORDER).ids).toEqual(["c"]);
+  });
+});
+
+describe("applySelectionClick — the dispatch", () => {
+  const base = selectionFrom(["b", "c"], { anchor: "b" });
+
+  it("plain click replaces", () => {
+    expect(applySelectionClick(base, "e", {}, ORDER).ids).toEqual(["e"]);
+  });
+
+  it("toggle click toggles", () => {
+    expect(applySelectionClick(base, "c", { toggle: true }, ORDER).ids).toEqual([
+      "b",
+    ]);
+  });
+
+  it("range click extends, and beats toggle when both are held", () => {
+    expect(
+      applySelectionClick(base, "d", { range: true, toggle: true }, ORDER).ids,
+    ).toEqual(["b", "c", "d"]);
+  });
+});
+
+describe("selectAll / retainSelection", () => {
+  it("⌘A takes everything visible, in order", () => {
+    expect(selectAll(ORDER).ids).toEqual(ORDER);
+  });
+
+  it("prunes ids that are no longer there", () => {
+    const s = retainSelection(selectionFrom(["a", "b", "c"]), new Set(["a", "c"]));
+    expect(s.ids).toEqual(["a", "c"]);
+  });
+
+  it("returns the SAME object when everything survived — safe per render", () => {
+    const s = selectionFrom(["a", "b"]);
+    expect(retainSelection(s, ["a", "b", "zzz"])).toBe(s);
+  });
+
+  it("empties out when nothing survived", () => {
+    expect(retainSelection(selectionFrom(["a"]), [])).toBe(EMPTY_SELECTION);
+  });
+
+  it("re-seats cursors onto a survivor", () => {
+    const s = retainSelection(
+      selectionFrom(["a", "b", "c"], { anchor: "c", lead: "c" }),
+      ["a", "b"],
+    );
+    expect(s.anchor).toBe("b");
+    expect(s.lead).toBe("b");
+  });
+});
+
+describe("selectionOrder — reading order", () => {
+  it("sorts by column, then start, then end, then id", () => {
+    expect(
+      selectionOrder([
+        place("late", 1, 600, 660),
+        place("early", 0, 540, 600),
+        place("same-b", 0, 540, 700),
+        place("same-a", 0, 540, 600),
+      ]),
+    ).toEqual(["early", "same-a", "same-b", "late"]);
+  });
+
+  it("puts all-day events first within their column", () => {
+    expect(
+      selectionOrder([
+        place("timed", 2, 60, 120),
+        place("banner", 2, 0, 0, { allDay: true }),
+      ]),
+    ).toEqual(["banner", "timed"]);
+  });
+
+  it("does not mutate its input", () => {
+    const input = [place("b", 1, 0, 60), place("a", 0, 0, 60)];
+    selectionOrder(input);
+    expect(input.map((e) => e.id)).toEqual(["b", "a"]);
+  });
+
+  it("is total and stable for identical placements", () => {
+    const ids = selectionOrder([place("z", 0, 0, 60), place("y", 0, 0, 60)]);
+    expect(ids).toEqual(["y", "z"]);
+  });
+});
+
+describe("eventsInMarquee", () => {
+  // 7 columns × 700px wide = 100px per column; 1px per minute
+  const geom: MarqueeGeometry = {
+    dayCount: 7,
+    width: 700,
+    minutesToPx: (min) => min,
+  };
+  const events = [
+    place("mon-am", 0, 540, 600), // x 0–100,   y 540–600
+    place("tue-am", 1, 540, 600), // x 100–200, y 540–600
+    place("tue-pm", 1, 780, 840), // x 100–200, y 780–840
+    place("sun-pm", 6, 780, 840), // x 600–700, y 780–840
+  ];
+
+  const hit = (r: { x1: number; y1: number; x2: number; y2: number }) =>
+    eventsInMarquee(r, events, geom);
+
+  it("selects on TOUCH, not containment", () => {
+    // a 1px-tall sliver through the middle of two morning blocks
+    expect(hit({ x1: 50, y1: 570, x2: 150, y2: 571 }).sort()).toEqual([
+      "mon-am",
+      "tue-am",
+    ]);
+  });
+
+  it("selects nothing for a zero-area rect", () => {
+    expect(hit({ x1: 50, y1: 570, x2: 50, y2: 570 })).toEqual([]);
+  });
+
+  it("normalises a rect dragged up and to the left", () => {
+    const down = hit({ x1: 50, y1: 500, x2: 150, y2: 650 });
+    const up = hit({ x1: 150, y1: 650, x2: 50, y2: 500 });
+    expect(up).toEqual(down);
+    expect(down.sort()).toEqual(["mon-am", "tue-am"]);
+  });
+
+  it("treats edges as exclusive — flush against a block is a miss", () => {
+    // right edge exactly at the column boundary, so mon-am only
+    expect(hit({ x1: 0, y1: 540, x2: 100, y2: 600 })).toEqual(["mon-am"]);
+    // bottom edge exactly at the block's top
+    expect(hit({ x1: 0, y1: 400, x2: 700, y2: 540 })).toEqual([]);
+  });
+
+  it("catches an event in a column whose empty half was dragged through", () => {
+    // the marquee only crosses the left 10px of Tuesday's column
+    expect(hit({ x1: 100, y1: 560, x2: 110, y2: 580 })).toEqual(["tue-am"]);
+  });
+
+  it("spans many columns and hours at once", () => {
+    expect(hit({ x1: 0, y1: 0, x2: 700, y2: 1440 }).sort()).toEqual([
+      "mon-am",
+      "sun-pm",
+      "tue-am",
+      "tue-pm",
+    ]);
+  });
+
+  it("ignores all-day placements — the lane is a different surface", () => {
+    const withBanner = [...events, place("banner", 0, 0, 0, { allDay: true })];
+    expect(
+      eventsInMarquee({ x1: 0, y1: 0, x2: 700, y2: 1440 }, withBanner, geom),
+    ).not.toContain("banner");
+  });
+
+  it("survives a zero-column geometry rather than dividing by it", () => {
+    expect(
+      eventsInMarquee({ x1: 0, y1: 0, x2: 10, y2: 10 }, events, {
+        ...geom,
+        dayCount: 0,
+      }),
+    ).toEqual([]);
+  });
+
+  it("covers a multi-column span through its whole width", () => {
+    const spanning = [place("span", 1, 540, 600, { endDayIndex: 3 })];
+    expect(
+      eventsInMarquee({ x1: 350, y1: 560, x2: 360, y2: 570 }, spanning, geom),
+    ).toEqual(["span"]);
+  });
+});
