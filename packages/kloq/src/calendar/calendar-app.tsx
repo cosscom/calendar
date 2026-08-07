@@ -71,7 +71,10 @@ import {
   nodeFor,
   type Occurrence,
   type RecurrenceFields,
+  type RecurrenceScope,
 } from "../lib/recurrence";
+import { flushSync } from "react-dom";
+import { useRecurrenceScope } from "./use-recurrence-scope";
 import {
   SelectionProvider,
   useSelectionController,
@@ -440,13 +443,19 @@ export function CalendarApp({
   return (
     <SettingsProvider value={settings}>
       <SlotsProvider value={slots}>
-        <CalendarAppInner
-          weekStartsOn={weekStartsOn}
-          designMode={designMode}
-          workingHours={workingHours}
-          globalShortcuts={globalShortcuts}
-          {...storeProps}
-        />
+        {/* Above the calendar, not inside it: `CalendarAppInner` itself has to
+            be able to ASK the scope question (a drag has to know which
+            occurrence you meant before it commits), so the provider has to sit
+            above the component that calls `useRecurrenceScope()`. */}
+        <RecurrenceScopeProvider>
+          <CalendarAppInner
+            weekStartsOn={weekStartsOn}
+            designMode={designMode}
+            workingHours={workingHours}
+            globalShortcuts={globalShortcuts}
+            {...storeProps}
+          />
+        </RecurrenceScopeProvider>
       </SlotsProvider>
     </SettingsProvider>
   );
@@ -1149,11 +1158,17 @@ function CalendarAppInner({
      A non-recurring event takes the same path it always took, byte for byte:
      no expansion, no plan, one `store.update`.
 
-     NOTE (Part 2, not done here): routing through `"all"` makes a drag an
-     implicit "all events" edit. The right answer is to ask — see the report
-     for the single hook `use-drag-engine.ts` needs to defer its commit. */
+     And it ASKS. A drag on one occurrence is ambiguous — did you mean this
+     Wednesday or every Wednesday? — so the commit returns a promise, the
+     engine keeps the block welded where you dropped it (a dialog about a drop
+     has to describe something still on screen), and the plan is applied once
+     you answer. Dismissing declines the drop and the block springs home on
+     the same physics Escape uses. */
+  /* `null` when no dialog is mounted — see the fallback inside. */
+  const askScope = useRecurrenceScope();
+
   const commitPlacement = useCallback(
-    (placementId: string, patch: CalEventPatch) => {
+    (placementId: string, patch: CalEventPatch): void | Promise<boolean> => {
       const masterId = masterIdOf(placementId);
       const master = calendarStore.get(masterId);
       const occurrence: Occurrence | undefined = projectedRef.current.all.find(
@@ -1163,18 +1178,38 @@ function CalendarAppInner({
         calendarStore.update(masterId, patch);
         return;
       }
-      applyPlan(
-        calendarStore,
-        editOccurrence(
-          master,
-          occurrence,
-          patch as CalEventPatch & RecurrenceFields,
-          "all",
-          { makeId: newEventId },
-        ),
+
+      const apply = (scope: RecurrenceScope) =>
+        applyPlan(
+          calendarStore,
+          editOccurrence(
+            master,
+            occurrence,
+            patch as CalEventPatch & RecurrenceFields,
+            scope,
+            { makeId: newEventId },
+          ),
+        );
+
+      // No asker mounted (a host rendering the grid without the dialog):
+      // fall back to the lossless whole-series shift rather than guessing
+      // something destructive.
+      if (!askScope) {
+        apply("all");
+        return;
+      }
+
+      return askScope({ action: "edit", event: master, occurrence }).then(
+        (scope) => {
+          if (!scope) return false; // dismissed — decline the drop
+          // flush before resolving: the engine clears its transform on `true`,
+          // so React must already own the block's new position
+          flushSync(() => apply(scope));
+          return true;
+        },
       );
     },
-    [calendarStore],
+    [calendarStore, askScope],
   );
 
   const { onCanvasPointerDown, onEventPointerDown, onLanePointerDown } =
@@ -1723,10 +1758,6 @@ function CalendarAppInner({
     <AnnounceProvider value={announce}>
     <StoreProvider value={calendarStore}>
     <SelectionProvider value={speakingSelection}>
-    {/* One scope dialog for the whole calendar. Mounted here, above every
-        surface, because the surfaces that most need to ask the question
-        (a context menu) unmount the moment you answer it. */}
-    <RecurrenceScopeProvider>
     <ChromeProvider value={chrome}>
       {/* `h-full`, never `h-dvh`: the component fills whatever box the host
           gives it. The hour-line period rides along as a custom property so
@@ -1943,7 +1974,6 @@ function CalendarAppInner({
         {dmHint ? <DesignModeHint /> : null}
       </div>
     </ChromeProvider>
-    </RecurrenceScopeProvider>
     </SelectionProvider>
     </StoreProvider>
     </AnnounceProvider>

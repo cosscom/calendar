@@ -287,6 +287,53 @@ interface Shared {
   refusedSaid: boolean;
 }
 
+/**
+ * What a commit callback may return.
+ *
+ * `void` is the ordinary case: the store was updated synchronously and the
+ * engine hands the node's position straight back to React.
+ *
+ * A **promise** means "not yet — I have to ask the user something first"
+ * (which occurrence of this series did you mean?). The engine then leaves the
+ * block welded exactly where it was dropped, because a dialog asking about a
+ * drop must describe something still on screen. Resolve `true` once the store
+ * has been updated AND flushed, `false` to decline — which plays the same
+ * cancel spring Escape and the optimistic revert use.
+ */
+export type CommitResult = void | Promise<boolean>;
+
+/**
+ * Land a commit that may have deferred. `settled` clears the engine's
+ * transform and finishes; `declined` springs the block home.
+ */
+function landCommit(
+  result: CommitResult,
+  settled: () => void,
+  declined: () => void,
+): void {
+  if (result && typeof (result as Promise<boolean>).then === "function") {
+    void (result as Promise<boolean>).then(
+      (ok) => (ok ? settled() : declined()),
+      // a thrown asker is a declined drop, never a stranded block
+      () => declined(),
+    );
+    return;
+  }
+  settled();
+}
+
+/** Spring a node from its dropped offset back to rest, then finish. */
+function springHomeFrom(node: HTMLElement, from: string, done: () => void): void {
+  const anim = node.animate(
+    [{ transform: from }, { transform: "none" }],
+    { duration: SPRING_MS, easing: SPRING },
+  );
+  anim.onfinish = () => {
+    node.style.transform = "";
+    done();
+  };
+}
+
 export interface DragEngineOpts {
   /**
    * Live view descriptor. The engine (and every day index it produces —
@@ -323,10 +370,10 @@ export interface DragEngineOpts {
     allDay?: boolean;
     endDayIndex?: number;
   }) => string;
-  commitMove: (id: string, patch: { dayIndex: number; startMin: number }) => void;
-  commitResize: (id: string, patch: { startMin: number; endMin: number }) => void;
+  commitMove: (id: string, patch: { dayIndex: number; startMin: number }) => CommitResult;
+  commitResize: (id: string, patch: { startMin: number; endMin: number }) => CommitResult;
   /** all-day chip moved or resized to a new day span */
-  commitSpan: (id: string, patch: { dayIndex: number; endDayIndex: number }) => void;
+  commitSpan: (id: string, patch: { dayIndex: number; endDayIndex: number }) => CommitResult;
   /** ⌥-drag: clone `sourceId` at the drop target; the original never moves */
   commitDuplicate: (
     sourceId: string,
@@ -2050,14 +2097,18 @@ export function useDragEngine(opts: DragEngineOpts) {
     const span = d.event.endDayIndex - d.event.dayIndex;
     const finalDx = (d.targetStartDay - d.event.dayIndex) * colWidth;
     const commit = () => {
-      flushSync(() =>
-        optsRef.current.commitSpan(d.event.id, {
-          dayIndex: d.targetStartDay,
-          endDayIndex: d.targetStartDay + span,
-        }),
+      const result = optsRef.current.commitSpan(d.event.id, {
+        dayIndex: d.targetStartDay,
+        endDayIndex: d.targetStartDay + span,
+      });
+      landCommit(
+        result,
+        () => {
+          node.style.transform = "";
+          done();
+        },
+        () => springHomeFrom(node, `translate(${d.vDx}px, 0)`, done),
       );
-      node.style.transform = "";
-      done();
     };
     endPublish(frame, false);
     if (s.reduced || Math.abs(finalDx - d.vDx) < 1) {
@@ -2135,14 +2186,21 @@ export function useDragEngine(opts: DragEngineOpts) {
     const { colWidth } = laneGeom();
     const final = spanPx(d.targetStartDay, d.targetEndDay, colWidth);
     const commit = () => {
-      flushSync(() =>
-        optsRef.current.commitSpan(d.event.id, {
-          dayIndex: d.targetStartDay,
-          endDayIndex: d.targetEndDay,
-        }),
+      const result = optsRef.current.commitSpan(d.event.id, {
+        dayIndex: d.targetStartDay,
+        endDayIndex: d.targetEndDay,
+      });
+      landCommit(
+        result,
+        () => {
+          restore(d.targetStartDay, d.targetEndDay);
+          done();
+        },
+        () => {
+          restore(d.event.dayIndex, d.event.endDayIndex);
+          done();
+        },
       );
-      restore(d.targetStartDay, d.targetEndDay);
-      done();
     };
     endPublish(frame, false);
     if (s.reduced || (Math.abs(final.left - d.vLeft) < 1 && Math.abs(final.width - d.vWidth) < 1)) {
@@ -2261,15 +2319,21 @@ export function useDragEngine(opts: DragEngineOpts) {
     const finalDx = d.targetDayIndex * colWidth - d.originLeft;
     const finalDy = g().minutesToPx(d.targetStartMin) - d.originTop;
     const commit = () => {
-      // synchronous re-render + transform clear in the same frame → no flicker
-      flushSync(() =>
-        optsRef.current.commitMove(d.event.id, {
-          dayIndex: d.targetDayIndex,
-          startMin: d.targetStartMin,
-        }),
+      // A synchronous commit re-renders and clears the transform in the same
+      // frame, so there's no flicker. A DEFERRED one (promise) has to ask
+      // first — leave the block welded where it landed until it answers.
+      const result = optsRef.current.commitMove(d.event.id, {
+        dayIndex: d.targetDayIndex,
+        startMin: d.targetStartMin,
+      });
+      landCommit(
+        result,
+        () => {
+          node.style.transform = "";
+          done();
+        },
+        () => springHomeFrom(node, `translate(${d.vDx}px, ${d.vDy}px)`, done),
       );
-      node.style.transform = "";
-      done();
     };
     endPublish(frame, false);
     if (s.reduced || (Math.abs(finalDx - d.vDx) < 1 && Math.abs(finalDy - d.vDy) < 1)) {
@@ -2354,14 +2418,22 @@ export function useDragEngine(opts: DragEngineOpts) {
     const finalTop = g().minutesToPx(d.targetStartMin);
     const finalH = Math.max(g().durationToPx(d.targetEndMin - d.targetStartMin) - 2, 14);
     const commit = () => {
-      flushSync(() =>
-        optsRef.current.commitResize(d.event.id, {
-          startMin: d.targetStartMin,
-          endMin: d.targetEndMin,
-        }),
+      const result = optsRef.current.commitResize(d.event.id, {
+        startMin: d.targetStartMin,
+        endMin: d.targetEndMin,
+      });
+      landCommit(
+        result,
+        () => {
+          restore(d.targetStartMin, d.targetEndMin);
+          done();
+        },
+        // declined: put the edges back where they started
+        () => {
+          restore(d.event.startMin, d.event.endMin);
+          done();
+        },
       );
-      restore(d.targetStartMin, d.targetEndMin);
-      done();
     };
     endPublish(frame, false);
     if (s.reduced || (Math.abs(finalTop - d.vTop) < 1 && Math.abs(finalH - (d.vHeight - 2)) < 1)) {
