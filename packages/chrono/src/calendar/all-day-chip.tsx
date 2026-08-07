@@ -2,15 +2,14 @@
 
 import type React from "react";
 import {
-  eventEndDay,
   formatDaySpan,
-  type CalEvent,
+  type PlacedEvent,
 } from "../lib/calendar-types";
 import { cn } from "../lib/utils";
 import { EVENT_COLORS } from "./event-block";
 
 export interface AllDayChipProps {
-  event: CalEvent;
+  event: PlacedEvent;
   /** visible column count from the view descriptor */
   dayCount: number;
   /** stacking row within the lane */
@@ -31,7 +30,7 @@ export interface AllDayChipProps {
    *  - position itself with the same left/width calc so engine px math holds
    */
   registerNode: (id: string, node: HTMLElement | null) => void;
-  onPointerDown: (e: React.PointerEvent<HTMLElement>, event: CalEvent) => void;
+  onPointerDown: (e: React.PointerEvent<HTMLElement>, event: PlacedEvent) => void;
 }
 
 export function AllDayChip({
@@ -46,7 +45,7 @@ export function AllDayChip({
 }: AllDayChipProps) {
   const c = EVENT_COLORS[event.color];
   const startDay = event.dayIndex;
-  const endDay = eventEndDay(event);
+  const endDay = event.endDayIndex;
   const title = event.title || "Untitled";
   // day indices are visible-column space here (calendar-app projects canonical
   // → column before render), so names are exact for a Monday-start week.

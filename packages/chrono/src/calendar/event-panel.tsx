@@ -60,12 +60,12 @@ import {
   summaryLabel,
 } from "../lib/attendees";
 import {
-  eventEndDay,
   formatRange,
   isBusy,
   type Attendee,
   type AttendeeStatus,
   type CalEvent,
+  type PlacedEvent,
 } from "../lib/calendar-types";
 import { cn } from "../lib/utils";
 import { EVENT_COLORS } from "./event-block";
@@ -279,7 +279,7 @@ function ReadOnlyRow({
 }
 
 export interface EventPanelProps {
-  event: CalEvent;
+  event: PlacedEvent;
   /** per-column labels from the view descriptor (event indices are columns) */
   dayNamesLong: string[];
   dayNamesShort: string[];
@@ -658,7 +658,7 @@ export function EventPanel({
               {event.allDay ? (
                 <>
                   <span ref={dayRef} className="text-foreground">
-                    {spanLabel(event.dayIndex, eventEndDay(event))}
+                    {spanLabel(event.dayIndex, event.endDayIndex)}
                   </span>
                   <span ref={timeRef} className="text-muted-foreground">
                     All day

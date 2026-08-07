@@ -54,6 +54,54 @@ export const isBusy = (e: Pick<CalEvent, "busy">) => e.busy !== false;
 export const eventEndDay = (e: Pick<CalEvent, "dayIndex" | "endDayIndex">) =>
   Math.max(e.dayIndex, e.endDayIndex ?? e.dayIndex);
 
+/* ────────────────────────────────────────────────────────────────────
+   PlacedEvent — what the renderer and the engine actually consume.
+
+   `CalEvent` is the STORE type: whatever the host handed us, in whatever
+   space the store keeps. `PlacedEvent` is that event *placed into the
+   current view* — visible column, minutes from midnight, one contiguous
+   piece. The projection between them is a single `useMemo` in
+   `calendar-app`; nothing below it ever sees a store event.
+
+   Two rules make the split worth having:
+
+    - `dayIndex` here is a VISIBLE COLUMN, never a canonical weekday.
+      Every commit path converts back at the projection boundary.
+    - `source` is the store event this came from. Commits read duration
+      and identity from it, so a placement can never be mistaken for the
+      thing it was placed from.
+   ──────────────────────────────────────────────────────────────────── */
+
+export interface PlacedEvent {
+  id: string;
+  title: string;
+  description?: string;
+  color: CalEvent["color"];
+
+  location?: string;
+  meetingUrl?: string;
+  attendees?: Attendee[];
+  busy?: boolean;
+  readOnly?: boolean;
+  calendarId?: string;
+
+  allDay: boolean;
+  /** VISIBLE COLUMN, not a canonical weekday */
+  dayIndex: number;
+  /** inclusive last column; always `=== dayIndex` for a timed event */
+  endDayIndex: number;
+  startMin: number;
+  endMin: number;
+  /**
+   * Which piece of a split event this is. Reserved for cross-midnight
+   * splitting, which arrives with real instants — until then a placement
+   * is always the whole event, so this is always `{ i: 0, n: 1 }`.
+   */
+  segment: { i: number; n: number };
+  /** the store event this placement came from */
+  source: CalEvent;
+}
+
 export const DAY_NAMES_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 /** "Thu – Fri" for a span, "Thursday"-style left to callers for single days. */

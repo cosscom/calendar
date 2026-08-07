@@ -7,6 +7,7 @@ import {
   formatRange,
   minutesToPx,
   type CalEvent,
+  type PlacedEvent,
 } from "../lib/calendar-types";
 
 /** Event tint palette — tailwind scale colors, tuned per scheme. */
@@ -60,7 +61,7 @@ export interface EventLayout {
 }
 
 export interface EventBlockProps {
-  event: CalEvent;
+  event: PlacedEvent;
   /** visible column count from the view descriptor */
   dayCount: number;
   layout: EventLayout;
@@ -72,7 +73,7 @@ export interface EventBlockProps {
    */
   tabIndex?: number;
   registerNode: (id: string, node: HTMLElement | null) => void;
-  onPointerDown: (e: React.PointerEvent<HTMLElement>, event: CalEvent) => void;
+  onPointerDown: (e: React.PointerEvent<HTMLElement>, event: PlacedEvent) => void;
 }
 
 // design-mode annotation anchors — pins attach to these seed events

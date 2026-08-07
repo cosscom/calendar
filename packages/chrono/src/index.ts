@@ -34,6 +34,9 @@ export type {
   AttendeeStatus,
   CalEvent,
   ChronoView,
+  // what the slots receive: a CalEvent placed into the current view's
+  // column/minute space. `dayIndex` is a visible column, not a weekday.
+  PlacedEvent,
   ViewDescriptor,
 } from "./lib/calendar-types";
 export { isBusy } from "./lib/calendar-types";

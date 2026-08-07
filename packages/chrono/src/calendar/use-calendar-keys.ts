@@ -20,19 +20,23 @@
 import type { RefObject } from "react";
 import { useEffect, useRef } from "react";
 import { flushSync } from "react-dom";
-import type { CalEvent } from "../lib/calendar-types";
+import type { CalEvent, PlacedEvent } from "../lib/calendar-types";
 import { isTypingEvent, watchKeyboardScope } from "../lib/keyboard-scope";
-import {
-  DAY_END_HOUR,
-  eventEndDay,
-  MIN_EVENT_MIN,
-  SNAP_MIN,
-} from "../lib/calendar-types";
+import { DAY_END_HOUR, MIN_EVENT_MIN, SNAP_MIN } from "../lib/calendar-types";
 import type { ViewDescriptor } from "../lib/calendar-types";
 import { EVENT_COLORS } from "./event-block";
 import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS } from "./use-drag-engine";
 
 const COLOR_ORDER = Object.keys(EVENT_COLORS) as CalEvent["color"][];
+
+/**
+ * What a keystroke may change about a placed event. Column space, like
+ * everything the keyboard layer touches — `updateEvent`'s implementer
+ * converts to store space at the projection boundary.
+ */
+export type PlacedEventPatch = Partial<
+  Pick<PlacedEvent, "dayIndex" | "endDayIndex" | "startMin" | "endMin" | "color">
+>;
 
 export interface CalendarKeysOpts {
   /**
@@ -50,14 +54,14 @@ export interface CalendarKeysOpts {
    * work either way and are unaffected by this flag.
    */
   globalShortcuts?: boolean;
-  /** visible events in column space */
-  projected: CalEvent[];
+  /** visible events, placed in column space */
+  projected: PlacedEvent[];
   view: ViewDescriptor;
   selectedId: string | null;
   registry: Map<string, HTMLElement>;
   select: (id: string) => void;
   /** column-space patch; the app converts to canonical at the boundary */
-  updateEvent: (id: string, patch: Partial<Omit<CalEvent, "id">>) => void;
+  updateEvent: (id: string, patch: PlacedEventPatch) => void;
   quickCreate: () => void;
   undo: () => void;
   redo: () => void;
@@ -84,7 +88,7 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
     const scope = watchKeyboardScope(() => o.current.rootRef.current);
 
     /** FLIP a store update on the keyboard spring — never teleport. */
-    const applyAnimated = (id: string, patch: Partial<Omit<CalEvent, "id">>) => {
+    const applyAnimated = (id: string, patch: PlacedEventPatch) => {
       const { registry, updateEvent } = o.current;
       const node = registry.get(id);
       const old = node?.getBoundingClientRect();
@@ -127,7 +131,7 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
     };
 
     /** Arrow walk: ↑/↓ chronological within the column, ←/→ nearest across. */
-    const walk = (cur: CalEvent, key: string): CalEvent | null => {
+    const walk = (cur: PlacedEvent, key: string): PlacedEvent | null => {
       const timed = o.current.projected
         .filter((e) => !e.allDay)
         .sort((a, b) => a.dayIndex - b.dayIndex || a.startMin - b.startMin);
@@ -230,7 +234,7 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
           // shift the whole span a day at a time
           if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
             const delta = e.key === "ArrowRight" ? 1 : -1;
-            const span = eventEndDay(selected) - selected.dayIndex;
+            const span = selected.endDayIndex - selected.dayIndex;
             const lo = Math.max(
               0,
               Math.min(view.dayCount - 1 - span, selected.dayIndex + delta),

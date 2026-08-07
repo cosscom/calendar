@@ -1,18 +1,19 @@
 /**
  * Minimal, correct iCalendar export for a single event.
  *
- * `CalEvent.dayIndex` is *canonical* (0 = Monday) while a view's `days` array
- * is indexed by *visible column* — in a `weekStartsOn: 0` week or an n-day
- * view those are different spaces. So `toICS` never guesses: the caller hands
- * in both the column dates and the column the event occupies
- * (`view.columnOf(event.dayIndex)` for a canonical event, or `event.dayIndex`
- * for one already projected into column space).
+ * Takes a `PlacedEvent` — an event already projected into the view's column
+ * space — because that is what every caller (panel, context menu) is holding.
+ * `toICS` still never guesses which column that is: the caller hands in both
+ * the column dates and the column index, so a caller starting from a *store*
+ * event can map it itself (`view.columnOf(event.dayIndex)`) rather than
+ * hoping the two spaces line up. In a `weekStartsOn: 0` week or an n-day view
+ * they do not.
  *
  * All-day events use date-only values with the exclusive DTEND the spec
  * requires. Output is CRLF-joined, text-escaped, and folded per RFC 5545.
  */
 
-import type { CalEvent } from "./calendar-types";
+import type { PlacedEvent } from "./calendar-types";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -106,10 +107,8 @@ export interface ToICSOptions {
   /** real date per visible column, in render order */
   days: Date[];
   /**
-   * Column the event starts in. `CalEvent.dayIndex` is canonical (0 = Monday)
-   * and `days` is column-indexed, so the caller resolves the mapping:
-   * `view.columnOf(event.dayIndex)`, or `event.dayIndex` when the event has
-   * already been projected into column space.
+   * Column the event starts in — `event.dayIndex` for a placed event, or
+   * `view.columnOf(storeEvent.dayIndex)` when starting from the store.
    */
   column: number;
   /** inclusive last column of an all-day span; defaults to `column` */
@@ -119,7 +118,7 @@ export interface ToICSOptions {
 }
 
 export function toICS(
-  event: CalEvent,
+  event: PlacedEvent,
   { days, column, endColumn, prodId }: ToICSOptions,
 ): string {
   const start = days[column] ?? days[0] ?? new Date();
@@ -155,7 +154,7 @@ export function toICS(
 }
 
 /** Browser download helper for a single event. */
-export function downloadICS(event: CalEvent, opts: ToICSOptions): void {
+export function downloadICS(event: PlacedEvent, opts: ToICSOptions): void {
   const blob = new Blob([toICS(event, opts)], {
     type: "text/calendar;charset=utf-8",
   });

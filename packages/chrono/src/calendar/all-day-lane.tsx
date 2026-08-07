@@ -7,7 +7,7 @@
  */
 
 import type React from "react";
-import { eventEndDay, type CalEvent } from "../lib/calendar-types";
+import type { PlacedEvent } from "../lib/calendar-types";
 import { useSlots } from "./slots";
 import { ContextMenu, ContextMenuTrigger } from "../ui/context-menu";
 import {
@@ -22,19 +22,19 @@ const ROW_H = 24; // chip height (22) + 2px gap
 const MAX_ROWS = 3;
 
 /** Greedy row assignment — first row whose last chip ends before this one starts. */
-function layoutRows(events: CalEvent[]): Map<string, number> {
+function layoutRows(events: PlacedEvent[]): Map<string, number> {
   const rows: number[] = []; // last occupied day per row
   const out = new Map<string, number>();
   const sorted = [...events].sort(
-    (a, b) => a.dayIndex - b.dayIndex || eventEndDay(b) - eventEndDay(a),
+    (a, b) => a.dayIndex - b.dayIndex || b.endDayIndex - a.endDayIndex,
   );
   for (const e of sorted) {
     let row = rows.findIndex((last) => last < e.dayIndex);
     if (row === -1) {
       row = rows.length;
-      rows.push(eventEndDay(e));
+      rows.push(e.endDayIndex);
     } else {
-      rows[row] = eventEndDay(e);
+      rows[row] = e.endDayIndex;
     }
     out.set(e.id, row);
   }
@@ -42,7 +42,7 @@ function layoutRows(events: CalEvent[]): Map<string, number> {
 }
 
 interface AllDayLaneProps {
-  events: CalEvent[];
+  events: PlacedEvent[];
   /** visible column count from the view descriptor */
   dayCount: number;
   laneRef: React.RefObject<HTMLDivElement | null>;
@@ -50,7 +50,7 @@ interface AllDayLaneProps {
   selectedId: string | null;
   registerNode: (id: string, node: HTMLElement | null) => void;
   onLanePointerDown: (e: React.PointerEvent<HTMLDivElement>) => void;
-  onEventPointerDown: (e: React.PointerEvent<HTMLElement>, event: CalEvent) => void;
+  onEventPointerDown: (e: React.PointerEvent<HTMLElement>, event: PlacedEvent) => void;
   /**
    * Real date per visible column (`view.days`) — the context menu needs it for
    * ICS export and column → canonical day mapping. See `fallbackDays`.

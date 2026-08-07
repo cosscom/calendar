@@ -38,13 +38,13 @@ import type React from "react";
 import { newEventId } from "../lib/calendar-store";
 import {
   DAY_END_HOUR,
-  eventEndDay,
   minutesToPx,
   pxToMinutes,
   snapMinutes,
   SNAP_MIN,
   type CalEvent,
   type ChronoView,
+  type PlacedEvent,
 } from "../lib/calendar-types";
 import { toICS } from "../lib/ics";
 import { cn } from "../lib/utils";
@@ -77,7 +77,7 @@ const POPUP_MOTION =
 /* ── target resolution ─────────────────────────────────────────────── */
 
 export type CalendarMenuTarget =
-  | { kind: "event"; event: CalEvent }
+  | { kind: "event"; event: PlacedEvent }
   /** empty surface — column + snapped minute, ready for a store `add` */
   | { kind: "slot"; col: number; startMin: number; allDay: boolean };
 
@@ -110,8 +110,8 @@ const canonicalOf = (days: Date[], col: number) => {
 export interface CalendarContextMenuOptions {
   /** the surface the menu opens over — canvas or lane */
   hostRef: React.RefObject<HTMLElement | null>;
-  /** events in visible-column space */
-  events: CalEvent[];
+  /** events placed in visible-column space */
+  events: PlacedEvent[];
   dayCount: number;
   /** lane hosts have no time axis: every slot is an all-day slot */
   allDay?: boolean;
@@ -322,8 +322,8 @@ function Hint({ keys }: { keys: string[] }) {
 /* ── event menu ────────────────────────────────────────────────────── */
 
 export interface EventContextMenuProps extends CalendarMenuHostProps {
-  /** the right-clicked event, in visible-column space */
-  event: CalEvent;
+  /** the right-clicked event, placed in visible-column space */
+  event: PlacedEvent;
   /** the 1–5 colour keys act on the *selected* event — only hint when it's this one */
   selected: boolean;
 }
@@ -377,12 +377,14 @@ export function EventContextMenu({
         ? event.endMin
         : event.startMin;
     const day = canonicalOf(days, event.dayIndex);
+    // the STORE event is what gets cloned — a placement carries view-only
+    // fields (`segment`, `source`) that have no business in the store
     store.add({
-      ...event,
+      ...event.source,
       id,
       dayIndex: day,
       ...(event.allDay
-        ? { endDayIndex: canonicalOf(days, eventEndDay(event)) }
+        ? { endDayIndex: canonicalOf(days, event.endDayIndex) }
         : { endDayIndex: undefined, startMin, endMin: startMin + duration }),
     });
     popIn(host.current, id);
@@ -393,7 +395,7 @@ export function EventContextMenu({
     const ics = toICS(event, {
       days,
       column: event.dayIndex,
-      endColumn: eventEndDay(event),
+      endColumn: event.endDayIndex,
     });
     void navigator.clipboard?.writeText(ics).catch(() => {});
   };

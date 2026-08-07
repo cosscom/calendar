@@ -7,8 +7,8 @@ import { TimeShade, type WorkingHours } from "./time-shade";
 import {
   DAY_END_HOUR,
   minutesToPx,
-  type CalEvent,
   type ChronoView,
+  type PlacedEvent,
 } from "../lib/calendar-types";
 // overlap clustering + column assignment lives in a pure module (lib/overlap)
 import { layoutDay } from "../lib/overlap";
@@ -24,7 +24,7 @@ import {
 const CANVAS_HEIGHT = minutesToPx(DAY_END_HOUR * 60);
 
 interface WeekGridProps {
-  events: CalEvent[];
+  events: PlacedEvent[];
   /** visible column count from the view descriptor */
   dayCount: number;
   todayIndex: number;
@@ -33,7 +33,7 @@ interface WeekGridProps {
   registerNode: (id: string, node: HTMLElement | null) => void;
   onCanvasPointerDown: (e: React.PointerEvent<HTMLDivElement>) => void;
   onCanvasDoubleClick?: (e: React.MouseEvent<HTMLDivElement>) => void;
-  onEventPointerDown: (e: React.PointerEvent<HTMLElement>, event: CalEvent) => void;
+  onEventPointerDown: (e: React.PointerEvent<HTMLElement>, event: PlacedEvent) => void;
   selectedId: string | null;
   /** past-dim + off-hours tint config (false = no working-hours tint) */
   workingHours: WorkingHours | false;

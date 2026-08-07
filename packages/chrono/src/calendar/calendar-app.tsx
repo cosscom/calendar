@@ -38,6 +38,7 @@ import {
   snapMinutes,
   type CalEvent,
   type ChronoView,
+  type PlacedEvent,
 } from "../lib/calendar-types";
 import { cn } from "../lib/utils";
 import { AllDayLane } from "./all-day-lane";
@@ -276,28 +277,52 @@ function CalendarAppInner({
   /* ── canonical ↔ column projection ──────────────────────────────────
      The store keeps events in canonical space (0 = Monday … 6 = Sunday);
      the engine and every component below work in visible-column space.
-     Events project in on render; commits convert back at this boundary. */
+     Events project in on render as `PlacedEvent`s; commits convert back
+     at this boundary, reading identity and duration off `source`.
+
+     The split into { all, timed, allDay } is not cosmetic: the engine's
+     alignment guides call `getTimedEvents()` inside the rAF loop, so that
+     array has to be a stable reference rather than a fresh filter each
+     frame. */
   const projected = useMemo(() => {
-    const out: CalEvent[] = [];
+    const all: PlacedEvent[] = [];
+    const timed: PlacedEvent[] = [];
+    const allDay: PlacedEvent[] = [];
     for (const e of events) {
+      let placed: PlacedEvent;
       if (e.allDay) {
         const cols = view.canonical
           .map((c, col) => ({ c, col }))
           .filter(({ c }) => c >= e.dayIndex && c <= eventEndDay(e))
           .map(({ col }) => col);
         if (!cols.length) continue;
-        out.push({
+        placed = {
           ...e,
+          allDay: true,
           dayIndex: Math.min(...cols),
           endDayIndex: Math.max(...cols),
-        });
+          segment: { i: 0, n: 1 },
+          source: e,
+        };
+        allDay.push(placed);
       } else {
         const col = view.columnOf(e.dayIndex);
         if (col === -1) continue;
-        out.push({ ...e, dayIndex: col, endDayIndex: undefined });
+        placed = {
+          ...e,
+          allDay: false,
+          dayIndex: col,
+          // required, and equal to dayIndex: a timed event occupies one
+          // column, so nothing downstream has to ask whether it's set
+          endDayIndex: col,
+          segment: { i: 0, n: 1 },
+          source: e,
+        };
+        timed.push(placed);
       }
+      all.push(placed);
     }
-    return out;
+    return { all, timed, allDay };
   }, [events, view]);
 
   const toCanonical = useCallback(
@@ -476,7 +501,8 @@ function CalendarAppInner({
         });
         return id;
       },
-      getTimedEvents: () => projectedRef.current.filter((e) => !e.allDay),
+      // stable per render — the engine reads this every rAF
+      getTimedEvents: () => projectedRef.current.timed,
     });
 
   /* ── history + keyboard layer ─────────────────────────────────────── */
@@ -551,7 +577,7 @@ function CalendarAppInner({
   useCalendarKeys({
     rootRef,
     globalShortcuts,
-    projected,
+    projected: projected.all,
     view,
     selectedId,
     registry,
@@ -611,7 +637,7 @@ function CalendarAppInner({
   }, []);
 
   const selectedEvent = selectedId
-    ? (projected.find((e) => e.id === selectedId) ?? null)
+    ? (projected.all.find((e) => e.id === selectedId) ?? null)
     : null;
 
   const VIEW_OPTIONS: { key: ChronoView; label: string }[] = [
@@ -706,7 +732,7 @@ function CalendarAppInner({
         </div>
 
         <AllDayLane
-          events={projected}
+          events={projected.allDay}
           dayCount={view.dayCount}
           laneRef={laneRef}
           laneDraftRef={laneDraftRef}
@@ -728,7 +754,7 @@ function CalendarAppInner({
             className="min-h-0 flex-1 overflow-y-auto overscroll-none"
           >
             <WeekGrid
-              events={projected}
+              events={projected.timed}
               dayCount={view.dayCount}
               todayIndex={view.todayIndex}
               canvasRef={canvasRef}

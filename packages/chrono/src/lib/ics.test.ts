@@ -1,20 +1,45 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { CalEvent } from "./calendar-types";
+import type { CalEvent, PlacedEvent } from "./calendar-types";
 import { resolveView } from "./calendar-types";
 import { foldLine, toICS } from "./ics";
 
 /** Mon 9 Feb 2026 → Sun 15 Feb 2026, in local time (what `toICS` reads). */
 const WEEK = Array.from({ length: 7 }, (_, i) => new Date(2026, 1, 9 + i));
 
-const event = (patch: Partial<CalEvent> = {}): CalEvent => ({
-  id: "ev-1",
-  title: "Standup",
-  startMin: 9 * 60,
-  endMin: 9 * 60 + 30,
-  dayIndex: 0,
-  color: "blue",
-  ...patch,
-});
+/**
+ * A placed event — what `toICS` consumes. `dayIndex` here is a visible
+ * column; the `column` option is still passed explicitly by every test, so
+ * the canonical → column cases below stay expressible.
+ */
+const event = (patch: Partial<PlacedEvent> = {}): PlacedEvent => {
+  const base = {
+    id: "ev-1",
+    title: "Standup",
+    startMin: 9 * 60,
+    endMin: 9 * 60 + 30,
+    dayIndex: 0,
+    color: "blue" as const,
+    allDay: false,
+    ...patch,
+  };
+  const source: CalEvent = {
+    id: base.id,
+    title: base.title,
+    description: base.description,
+    startMin: base.startMin,
+    endMin: base.endMin,
+    dayIndex: base.dayIndex,
+    endDayIndex: base.endDayIndex,
+    allDay: base.allDay,
+    color: base.color,
+  };
+  return {
+    endDayIndex: base.dayIndex,
+    segment: { i: 0, n: 1 },
+    ...base,
+    source,
+  };
+};
 
 const lines = (ics: string) => ics.split("\r\n");
 /** Undo RFC 5545 folding so a field can be read as one logical line. */

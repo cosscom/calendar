@@ -28,7 +28,7 @@ import {
   formatRange,
   formatDaySpan,
   eventEndDay,
-  type CalEvent,
+  type PlacedEvent,
   type ViewDescriptor,
 } from "../lib/calendar-types";
 
@@ -122,7 +122,7 @@ interface LaneMoveDrag {
   captureEl: HTMLElement;
   downX: number;
   downY: number;
-  event: CalEvent;
+  event: PlacedEvent;
   node: HTMLElement;
   ghost: HTMLElement | null;
   /** pointer's day minus the chip's start day at grab time — the weld */
@@ -140,7 +140,7 @@ interface LaneResizeDrag {
   captureEl: HTMLElement;
   downX: number;
   downY: number;
-  event: CalEvent;
+  event: PlacedEvent;
   node: HTMLElement;
   moved: boolean;
   cancelled: boolean;
@@ -157,7 +157,7 @@ interface MoveDrag {
   captureEl: HTMLElement;
   downX: number;
   downY: number;
-  event: CalEvent;
+  event: PlacedEvent;
   node: HTMLElement;
   ghost: HTMLElement;
   timeEl: HTMLElement | null;
@@ -184,7 +184,7 @@ interface ResizeDrag {
   captureEl: HTMLElement;
   downX: number;
   downY: number;
-  event: CalEvent;
+  event: PlacedEvent;
   node: HTMLElement;
   timeEl: HTMLElement | null;
   moved: boolean;
@@ -243,8 +243,13 @@ export interface DragEngineOpts {
     sourceId: string,
     patch: { dayIndex: number; startMin: number },
   ) => string;
-  /** timed events currently visible (column space) — alignment-guide candidates */
-  getTimedEvents: () => CalEvent[];
+  /**
+   * Timed events currently placed in the view — the alignment-guide
+   * candidates. Called from inside the rAF loop, so it must return a
+   * STABLE array: allocating a fresh filter here allocates one per frame
+   * of every move and resize.
+   */
+  getTimedEvents: () => PlacedEvent[];
 }
 
 export function useDragEngine(opts: DragEngineOpts) {
@@ -954,7 +959,7 @@ export function useDragEngine(opts: DragEngineOpts) {
 
   // -- lifecycle: move -----------------------------------------------------
 
-  const onEventPointerDown = useCallback((e: React.PointerEvent<HTMLElement>, event: CalEvent) => {
+  const onEventPointerDown = useCallback((e: React.PointerEvent<HTMLElement>, event: PlacedEvent) => {
     if (e.button !== 0 || e.ctrlKey || s.drag) return;
     e.stopPropagation();
     const node = e.currentTarget as HTMLElement;
