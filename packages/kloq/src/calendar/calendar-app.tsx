@@ -40,6 +40,7 @@ import {
   type CalEvent,
   type CalEventPatch,
   type KloqView,
+  type PlacedEvent,
 } from "../lib/calendar-types";
 import { createSettings, type KloqConfig } from "../lib/calendar-config";
 import { SettingsProvider, useKloqSettings } from "./settings-context";
@@ -58,7 +59,11 @@ import {
 } from "../lib/navigation";
 import { projectEvents, type Projection } from "../lib/projection";
 import { masterIdOf, nodeFor } from "../lib/recurrence";
-import { SelectionProvider, useSelectionController } from "./use-selection";
+import {
+  SelectionProvider,
+  useSelectionController,
+  type KloqSelectionHandle,
+} from "./use-selection";
 import {
   defaultCalendarId,
   filterVisibleEvents,
@@ -289,6 +294,9 @@ function playRangeSlide(surface: HTMLElement | null, dir: StepDirection) {
     { duration: 220, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
   );
 }
+
+/** Where a demoted all-day event lands, clamped into the drawn day window. */
+const DEMOTED_START_MIN = 9 * 60;
 
 /** Stable empty projection for the pre-hydration render — see `isClient`. */
 const EMPTY_PROJECTION: Projection = { all: [], timed: [], allDay: [] };
@@ -690,9 +698,6 @@ function CalendarAppInner({
   const order = useMemo(() => selectionOrder(projected.all), [projected.all]);
   const rovingId = rovingTarget(order, selectedId);
 
-  /** The programmatic focus target when no single event deserves it. */
-  const surfaceFocusRef = useRef<HTMLDivElement>(null);
-
   /**
    * Move focus to an event, or to the surface when there isn't one.
    *
@@ -715,7 +720,11 @@ function CalendarAppInner({
         document.body.hasAttribute("data-cal-resizing");
       if (!shouldFollowFocus({ ownsFocus, widgetHasFocus, dragging })) return;
       const node = id ? nodeFor(registry, id) : null;
-      (node ?? surfaceFocusRef.current)?.focus();
+      /* `preventScroll`: the keyboard layer already reveals the target with
+         `scrollIntoView({ block: "nearest", behavior: "smooth" })`, and the
+         browser's own focus scroll is instant — the two together produce a
+         jump followed by a glide to the same place. */
+      (node ?? surfaceRef.current)?.focus({ preventScroll: true });
     },
     [registry],
   );
@@ -1203,6 +1212,56 @@ function CalendarAppInner({
     [view, calendarStore, registry, g, announce, whenOf],
   );
 
+  /**
+   * Promote to / demote from the all-day lane — the keyboard's only route in.
+   *
+   * Promotion was a mid-drag gesture and nothing else: you had to pick a block
+   * up, carry it into the lane and let the morph land. Beautiful, and it made
+   * every all-day event in the calendar unreachable without a pointer.
+   *
+   * The conversion is view-space arithmetic, so it lives here with every other
+   * commit rather than in the panel: a promoted event becomes its start
+   * column's whole day, and a demoted one lands at the top of the working day
+   * — `dayStartMin` clamped to 9am, so a 7am–8pm calendar gets 9am and a
+   * 10am–6pm one gets 10am rather than an hour it does not draw.
+   */
+  const toggleAllDay = useCallback(
+    (placed: PlacedEvent, allDay: boolean) => {
+      const id = placed.source.id;
+      if (placed.source.readOnly) return;
+      if (allDay) {
+        calendarStore.update(id, {
+          allDay: true,
+          start: dateOnlyAt(view, placed.dayIndex),
+          end: dateOnlyAfter(view, placed.endDayIndex),
+        } as CalEventPatch);
+        announce(
+          announceAllDay(placed.source, true, {
+            day: view.namesLong[placed.dayIndex],
+          }),
+        );
+        return;
+      }
+      const startMin = g.clampMinutes(DEMOTED_START_MIN);
+      const endMin = Math.min(
+        g.dayEndMin,
+        startMin + Math.max(g.minEventMinutes, DEFAULT_QUICK_ADD_MIN),
+      );
+      calendarStore.update(id, {
+        allDay: false,
+        start: instantAt(view, placed.dayIndex, startMin, g.displayZone),
+        end: instantAt(view, placed.dayIndex, endMin, g.displayZone),
+      } as CalEventPatch);
+      announce(
+        announceAllDay(placed.source, false, {
+          day: view.namesLong[placed.dayIndex],
+          time: g.formatRange(startMin, endMin),
+        }),
+      );
+    },
+    [calendarStore, view, g, announce],
+  );
+
   /** Double-click on empty grid — quick-create at the snapped slot. */
   const onCanvasDoubleClick = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
@@ -1268,6 +1327,46 @@ function CalendarAppInner({
       // `id` is a PLACEMENT — for a recurring instance that's
       // `master#occurrenceStart`, which the store knows nothing about.
       calendarStore.update(placed.source.id, next);
+
+      /* Say what the keystroke did. `movesInTime` already distinguishes the
+         two cases: a nudge changes the start, a resize only the end. */
+      if (patch.color !== undefined) {
+        announce(announceColor([placed.source], patch.color));
+      } else if (movesInTime) {
+        const col = patch.dayIndex ?? placed.dayIndex;
+        const resizeOnly =
+          patch.startMin === undefined &&
+          patch.endMin !== undefined &&
+          patch.dayIndex === undefined;
+        if (placed.allDay)
+          announce(
+            announceMoved(
+              placed.source,
+              whenOf({
+                dayIndex: col,
+                endDayIndex: patch.endDayIndex ?? placed.endDayIndex,
+                allDay: true,
+              }),
+            ),
+          );
+        else if (resizeOnly)
+          announce(
+            announceResized(placed.source, {
+              time: g.formatRange(placed.startMin, patch.endMin!),
+            }),
+          );
+        else
+          announce(
+            announceMoved(
+              placed.source,
+              whenOf({
+                dayIndex: col,
+                startMin: patch.startMin ?? placed.startMin,
+                endMin: patch.endMin ?? placed.endMin,
+              }),
+            ),
+          );
+      }
     },
     quickCreate: () => quickCreate(),
     undo,
@@ -1277,7 +1376,7 @@ function CalendarAppInner({
     stepRange: step,
     goToday,
     switchView,
-    selection,
+    selection: speakingSelection,
   });
 
   // "Match system appearance" is only honoured while the OS is being watched.
@@ -1366,8 +1465,9 @@ function CalendarAppInner({
 
   return (
     <DesignModeProvider scopeRef={rootRef} globalToggle={globalShortcuts}>
+    <AnnounceProvider value={announce}>
     <StoreProvider value={calendarStore}>
-    <SelectionProvider value={selection}>
+    <SelectionProvider value={speakingSelection}>
     <ChromeProvider value={chrome}>
       {/* `h-full`, never `h-dvh`: the component fills whatever box the host
           gives it. The hour-line period rides along as a custom property so
@@ -1385,7 +1485,25 @@ function CalendarAppInner({
         {/* chrome slot — empty by default; `<Kloq.Toolbar>` goes here */}
         {children}
 
-        <div ref={surfaceRef} className="flex min-h-0 flex-1 flex-col">
+        {/* The two live regions. Mounted once, for the life of the calendar:
+            a region created at the same moment its text arrives is a region
+            most screen readers never announce. */}
+        <LiveRegions politeRef={politeRef} assertiveRef={assertiveRef} />
+
+        {/* The surface is a named landmark AND the programmatic focus target
+            of last resort — after a view switch, or a delete that emptied the
+            column, focus lands here instead of on `<body>`. `tabIndex={-1}`,
+            not 0: it is somewhere focus can be PUT, not an extra tab stop in
+            front of the roving event. */}
+        <div
+          ref={surfaceRef}
+          role="region"
+          tabIndex={-1}
+          suppressHydrationWarning
+          aria-label={`${viewLabel(viewSetting)}, ${describeRange(view.days, (d) =>
+            d.toLocaleDateString(g.locale, { month: "long", day: "numeric" }),
+          )}`}
+          className="flex min-h-0 flex-1 flex-col outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
           {view.kind === "month" ? (
             <MonthView
               view={view}
@@ -1396,6 +1514,7 @@ function CalendarAppInner({
               onOpenDay={jumpToDay}
               viewSetting={viewSetting}
               onSwitchView={switchView}
+              rovingId={rovingId}
             />
           ) : view.kind === "agenda" ? (
             <AgendaView
@@ -1407,6 +1526,7 @@ function CalendarAppInner({
               onOpenDay={jumpToDay}
               viewSetting={viewSetting}
               onSwitchView={switchView}
+              rovingId={rovingId}
             />
           ) : (
             <GutterDateProvider value={gutterDate}>
@@ -1438,6 +1558,7 @@ function CalendarAppInner({
                 onEventPointerDown={onEventPointerDown}
                 days={view.days}
                 onSelect={select}
+                rovingId={rovingId}
               />
 
               <div className="relative flex min-h-0 flex-1 flex-col">
@@ -1464,6 +1585,7 @@ function CalendarAppInner({
                     viewSetting={viewSetting}
                     onSwitchView={switchView}
                     onSelect={select}
+                    rovingId={rovingId}
                   />
                 </div>
                 <JumpToNow scrollRef={scrollRef} todayIndex={view.todayIndex} />
@@ -1480,6 +1602,7 @@ function CalendarAppInner({
             dayNamesShort={view.namesShort}
             isNew={selectedEvent.id === newId}
             getAnchor={(id) => nodeFor(registry, id) ?? null}
+            onToggleAllDay={(allDay) => toggleAllDay(selectedEvent, allDay)}
             onClose={() => {
               setNewId(null);
               selection.clear();
@@ -1540,6 +1663,7 @@ function CalendarAppInner({
     </ChromeProvider>
     </SelectionProvider>
     </StoreProvider>
+    </AnnounceProvider>
     </DesignModeProvider>
   );
 }

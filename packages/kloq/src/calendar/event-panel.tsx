@@ -520,6 +520,7 @@ export function EventPanel({
     if (!occurrence) return;
     if (scopeAsk === "delete") {
       applyPlan(calendarStore, deleteOccurrence(master, occurrence, scope));
+      announce(announceDeleted([event]));
       onClose();
       return;
     }
@@ -803,34 +804,37 @@ export function EventPanel({
   // -- focus + keys --------------------------------------------------------
 
   /**
-   * Focus IN on open, and BACK OUT on close.
+   * Focus, and the one thing this panel must NOT do with it.
    *
-   * The panel is a dialog that opened without ever moving focus, so a screen
-   * reader user selecting an event was told a panel existed and left standing
-   * in the grid; closing it dropped focus on `<body>`, which is the end of
-   * keyboard navigation until you Tab from the top of the document again.
+   * A brand-new event goes straight to the title field — you asked for an
+   * event so you can name it, and that was already true.
    *
-   * A brand-new event goes straight to the title field (that was already
-   * true). An existing one focuses the panel itself rather than its first
-   * control: the panel is a *reading* surface as much as an editing one, and
-   * landing in a text input means the first thing a screen reader says is
-   * "edit text" rather than what the event is.
+   * An existing event does **not** pull focus, and that is deliberate. The
+   * panel is *non-modal*: it opens on every selection, including every arrow
+   * key press, while the grid keeps its own roving tabindex. A panel that
+   * grabbed focus on open would fight that roving index on literally every
+   * arrow — focus to the block, focus to the panel, focus to the next block —
+   * and the newly selected event would never be the thing announced. So the
+   * block keeps focus, and the panel is one Tab away (it renders after the
+   * grid, is labelled, and is a `dialog` you can reach and leave).
+   *
+   * What it does owe a listener is the fact that it exists, which is what the
+   * announcement is for. Once per open, not once per re-anchor.
    */
   useEffect(() => {
+    if (!isNew || readOnly) return;
     const t = requestAnimationFrame(() => {
-      if (isNew && !readOnly) {
-        inputRef.current?.focus();
-        inputRef.current?.select();
-        return;
-      }
-      // don't yank focus out of something the user is already using — a
-      // re-select while a field is focused is a re-anchor, not a fresh open
-      const active = document.activeElement;
-      if (active && wrapRef.current?.contains(active)) return;
-      wrapRef.current?.focus();
+      inputRef.current?.focus();
+      inputRef.current?.select();
     });
     return () => cancelAnimationFrame(t);
   }, [isNew, eventId, readOnly]);
+
+  useEffect(() => {
+    if (isNew) return; // the title field taking focus says it plainly enough
+    announce("Event details open, press Tab to edit");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   /* On unmount, hand focus back to the block the panel was describing — and
      only if the panel still had it, so closing by clicking somewhere else

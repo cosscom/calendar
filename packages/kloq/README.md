@@ -428,7 +428,7 @@ interaction model; skip them and the physics break.
 | --- | --- | --- |
 | `EventBlock` | `event, dayCount, dayNamesShort, layout {col, cols}, selected, registerNode, onPointerDown` | `data-cal-event={id}` on the root, `registerNode(id, node)`, forward `onPointerDown(e, event)`, a `[data-slot="event-time"]` node for live label writes, `[data-resize-edge="start"\|"end"]` zones |
 | `AllDayChip` | `event, dayCount, dayNamesShort, row, rowHeight, selected, registerNode, onPointerDown` | same, but `[data-lane-edge="left"\|"right"]` for horizontal resize; must use the same left/width math |
-| `EventPanel` | `event, dayNamesLong, dayNamesShort, isNew, getAnchor, onClose` | `getAnchor(id)` returns the live block node to anchor against |
+| `EventPanel` | `event, dayNamesLong, dayNamesShort, isNew, getAnchor, onClose, onToggleAllDay` | `getAnchor(id)` returns the live block node to anchor against; `onToggleAllDay(allDay)` promotes to / demotes from the all-day lane — the keyboard's only route in, since the drag gesture needs a pointer |
 | `TimeGutter` | `minutesToPx, startHour, endHour, height` | position labels with the provided `minutesToPx` — never a re-derived scale |
 | `DayHeader` | `date, index, isToday, nameShort` | `data-cal-day-header` on the root (used by the view-switch FLIP) |
 | `NowIndicator` | `todayIndex, dayCount` | none |
@@ -814,7 +814,15 @@ This is 0.1.0. Known gaps, so nothing surprises you:
 - **Not virtualized.** Nothing here has been measured against thousands of
   events in one range.
 - **Accessibility is improving but incomplete** — see `PLAN.md` for the
-  audit and what remains.
+  audit and what remains. What is in place: a polite and an assertive live
+  region announcing every commit (drag, keyboard, create, delete, undo/redo,
+  colour, view and range changes, and — assertively — an optimistic commit
+  that came back rejected); a shared roving tabindex so the whole calendar is
+  one tab stop; per-column `role="list"` structure with real day names; focus
+  management across create, delete, undo, view switch and panel close; and a
+  contrast guarantee for event text derived from the theme's own
+  `--foreground`, checked across every colour × theme × scheme in the test
+  suite. Not yet verified with a real screen reader.
 
 `CalEvent.timeZone` is *provenance, not placement*: delete it and the calendar
 renders identically, because the instants alone place the block. It records

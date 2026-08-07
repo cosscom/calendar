@@ -25,7 +25,6 @@
       "kloq/design-mode": [
         "./packages/kloq/src/design-mode/index.ts"
       ],
-      "kloq/scheduling": ["./packages/kloq/src/scheduling/index.ts"],
       "kloq/settings": ["./packages/kloq/src/settings.ts"]
     }
   },

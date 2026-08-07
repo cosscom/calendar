@@ -21,7 +21,6 @@ import { ToastProvider, toastManager } from "@/components/ui/toast";
 import { CalendarSidebar } from "./calendar-sidebar";
 import { DualTZGutter } from "./dual-tz-gutter";
 import { FakeServer } from "./fake-server";
-import { SchedulingDemo } from "./scheduling-demo";
 import {
   loadPreferences,
   preferencesToKloqProps,
@@ -220,12 +219,10 @@ export function DemoCalendar() {
               </div>
             </Kloq.Toolbar>
 
-            {/* Both are dialogs, so they portal and take no layout space —
-                but they're children of <Kloq> on purpose: the scheduling
-                panel reads the LIVE event store through useKloqStore(), which
-                is what makes its availability real rather than illustrative. */}
+            {/* A dialog, so it portals and takes no layout space — but it's
+                a child of <Kloq> on purpose, so it can read the live store
+                and settings through context. */}
             <SettingsDemo value={prefs} onChange={setPrefs} />
-            <SchedulingDemo />
           </Kloq>
         </div>
       </div>
