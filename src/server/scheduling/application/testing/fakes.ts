@@ -1,0 +1,129 @@
+/**
+ * In-memory port implementations for the use-case tests.
+ *
+ * Test-only by placement: nothing under `testing/` is exported from
+ * `application/index.ts` or `scheduling/index.ts`, so it cannot reach
+ * production code. They are deliberately dumb — a Map and a filter — because
+ * a fake clever enough to have bugs stops being a test double.
+ */
+
+import {
+  type CalendarId,
+  type EventId,
+  type Interval,
+  type UserId,
+} from "@/server/shared";
+
+import {
+  type Calendar,
+  type Event,
+  type UserPreferences,
+  overlapsRange,
+} from "../../domain";
+import {
+  type CalendarRepository,
+  type EventRepository,
+  type ListEventsOptions,
+  type PreferencesRepository,
+  type SchedulingPorts,
+} from "../ports";
+
+export class FakeCalendarRepository implements CalendarRepository {
+  readonly rows = new Map<string, Calendar>();
+
+  async findById(id: CalendarId): Promise<Calendar | null> {
+    return this.rows.get(id) ?? null;
+  }
+
+  async listByOwner(ownerId: UserId): Promise<Calendar[]> {
+    return [...this.rows.values()].filter((c) => c.ownerId === ownerId);
+  }
+
+  async findPrimaryByOwner(ownerId: UserId): Promise<Calendar | null> {
+    return (
+      [...this.rows.values()].find(
+        (c) => c.ownerId === ownerId && c.isPrimary,
+      ) ?? null
+    );
+  }
+
+  /**
+   * The fake's version of the partial unique index. The check and the write
+   * are in one synchronous block on purpose: JavaScript cannot interleave
+   * another `await`ing caller between them, which is exactly the atomicity the
+   * real index buys, so a concurrency test over these fakes asks a real
+   * question. (What it cannot model is two *processes* — that is what the
+   * Drizzle-backed test in `infra/` is for.)
+   */
+  async insertPrimaryIfAbsent(calendar: Calendar): Promise<Calendar> {
+    const existing = [...this.rows.values()].find(
+      (c) => c.ownerId === calendar.ownerId && c.isPrimary,
+    );
+    if (existing) return existing;
+    this.rows.set(calendar.id, calendar);
+    return calendar;
+  }
+
+  async save(calendar: Calendar): Promise<void> {
+    this.rows.set(calendar.id, calendar);
+  }
+}
+
+export class FakeEventRepository implements EventRepository {
+  readonly rows = new Map<string, Event>();
+
+  async findById(id: EventId): Promise<Event | null> {
+    return this.rows.get(id) ?? null;
+  }
+
+  async listInRange(
+    ownerId: UserId,
+    range: Interval,
+    options?: ListEventsOptions,
+  ): Promise<Event[]> {
+    return [...this.rows.values()].filter(
+      (e) =>
+        e.ownerId === ownerId &&
+        overlapsRange(e, range) &&
+        (!options?.calendarIds ||
+          options.calendarIds.includes(e.calendarId)),
+    );
+  }
+
+  async save(event: Event): Promise<void> {
+    this.rows.set(event.id, event);
+  }
+
+  async delete(id: EventId): Promise<void> {
+    this.rows.delete(id);
+  }
+}
+
+export class FakePreferencesRepository implements PreferencesRepository {
+  readonly rows = new Map<string, UserPreferences>();
+
+  async find(userId: UserId): Promise<UserPreferences | null> {
+    return this.rows.get(userId) ?? null;
+  }
+
+  async save(preferences: UserPreferences): Promise<void> {
+    this.rows.set(preferences.userId, preferences);
+  }
+}
+
+export interface FakePorts extends SchedulingPorts {
+  readonly calendars: FakeCalendarRepository;
+  readonly events: FakeEventRepository;
+  readonly preferences: FakePreferencesRepository;
+}
+
+/** Ids are sequential so assertions can name them. */
+export function makeFakePorts(): FakePorts {
+  let n = 0;
+  return {
+    calendars: new FakeCalendarRepository(),
+    events: new FakeEventRepository(),
+    preferences: new FakePreferencesRepository(),
+    newId: () => `id_${++n}`,
+  };
+}

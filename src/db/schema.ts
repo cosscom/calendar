@@ -1,0 +1,20 @@
+/**
+ * Schema barrel.
+ *
+ * Tables are owned by the context that owns the concept — this file only
+ * re-exports them so Drizzle Kit (and the Drizzle client's relational query
+ * builder) see one schema. Never define a table here; add a context's
+ * `infra/schema.ts` to the list instead.
+ *
+ * No context reads another context's tables. The barrel is a build-time
+ * convenience, not a licence to cross boundaries.
+ */
+
+// Identity & Access — Better Auth's user/session/account/verification tables.
+export * from "../server/identity/infra/schema";
+
+// Scheduling — calendars, events, preferences. (milestone 2)
+export * from "../server/scheduling/infra/schema";
+
+// Sync — connections, sync state, outbox. (milestone 3)
+// export * from "../server/sync/infra/schema";

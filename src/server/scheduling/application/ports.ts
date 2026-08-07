@@ -1,0 +1,99 @@
+/**
+ * The ports the scheduling use cases depend on.
+ *
+ * Declared here, in the application layer, and implemented in `infra/` — the
+ * dependency arrow points inward. Nothing in this file knows Drizzle exists;
+ * the tests substitute in-memory fakes (`application/testing/fakes.ts`) and
+ * exercise the same contract.
+ *
+ * Repositories speak in **domain types only**. Row shapes stop at the mapper
+ * inside `infra/`.
+ */
+
+import {
+  type CalendarId,
+  type EventId,
+  type Interval,
+  type UserId,
+} from "@/server/shared";
+
+import {
+  type Calendar,
+  type Event,
+  type UserPreferences,
+} from "../domain";
+
+export interface CalendarRepository {
+  findById(id: CalendarId): Promise<Calendar | null>;
+  /** Every calendar the user owns, in a stable order (creation order). */
+  listByOwner(ownerId: UserId): Promise<Calendar[]>;
+  /**
+   * The user's primary (provisioned) calendar — the fallback when preferences
+   * name no default. There is at most one after `ensureUserProvisioned`, and
+   * the storage layer enforces it; if several somehow exist, the oldest wins
+   * so the answer is stable.
+   */
+  findPrimaryByOwner(ownerId: UserId): Promise<Calendar | null>;
+  /**
+   * Insert `calendar` as the owner's primary calendar, or — if one already
+   * exists — leave it alone. Returns whichever calendar is now the owner's
+   * primary one, so the caller never has to re-read to find out who won.
+   *
+   * This is a port method rather than a read-then-`save` in the use case
+   * because "at most one primary calendar per owner" is a *storage-level*
+   * guarantee: any check the application makes can be overtaken between its
+   * read and its write by a concurrent first page load. The Drizzle
+   * implementation leans on a partial unique index and `ON CONFLICT DO
+   * NOTHING`; the contract every implementation owes is that N concurrent
+   * calls for one owner produce exactly one calendar and all N return it.
+   */
+  insertPrimaryIfAbsent(calendar: Calendar): Promise<Calendar>;
+  /** Insert or replace by id. */
+  save(calendar: Calendar): Promise<void>;
+}
+
+export interface ListEventsOptions {
+  /** Restrict to these calendars. Absent means every calendar the user owns. */
+  readonly calendarIds?: readonly CalendarId[];
+}
+
+export interface EventRepository {
+  findById(id: EventId): Promise<Event | null>;
+  /**
+   * Events belonging to `ownerId` that overlap the half-open range.
+   *
+   * Overlap, not containment: an event that starts before the range and ends
+   * inside it is visible in that range and must come back. All-day events are
+   * compared with their exclusive end, so a one-day banner on the 7th does not
+   * appear in a range that starts on the 8th.
+   */
+  listInRange(
+    ownerId: UserId,
+    range: Interval,
+    options?: ListEventsOptions,
+  ): Promise<Event[]>;
+  /** Insert or replace by id. */
+  save(event: Event): Promise<void>;
+  /**
+   * Hard delete. Milestone 4 replaces this with a tombstone write (the column
+   * already exists) once a delete has to be pushed to a provider first.
+   */
+  delete(id: EventId): Promise<void>;
+}
+
+export interface PreferencesRepository {
+  find(userId: UserId): Promise<UserPreferences | null>;
+  save(preferences: UserPreferences): Promise<void>;
+}
+
+/**
+ * Everything a use case needs, in one bag: the three repositories plus the
+ * two ambient effects (`newId`, `clock`) that would otherwise make the layer
+ * impure. Injected rather than imported so a test can make ids deterministic.
+ */
+export interface SchedulingPorts {
+  readonly calendars: CalendarRepository;
+  readonly events: EventRepository;
+  readonly preferences: PreferencesRepository;
+  readonly newId: () => string;
+}

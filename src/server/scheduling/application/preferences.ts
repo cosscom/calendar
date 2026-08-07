@@ -1,0 +1,82 @@
+/**
+ * Preferences use cases + the default-calendar resolution every create path
+ * runs through.
+ */
+
+import {
+  type CalendarId,
+  type Result,
+  type UserId,
+  err,
+  ok,
+} from "@/server/shared";
+
+import {
+  type DomainError,
+  type UserPreferences,
+  emptyPreferences,
+  noDefaultCalendar,
+  withDefaultCalendar,
+} from "../domain";
+import { loadOwnedCalendar } from "./calendars";
+import { type SchedulingPorts } from "./ports";
+
+/**
+ * Preferences for the caller. A user with no row yet reads as empty rather
+ * than missing — the app should never have to handle "not provisioned".
+ */
+export async function getPreferences(
+  ports: SchedulingPorts,
+  callerId: UserId,
+): Promise<Result<UserPreferences, DomainError>> {
+  const stored = await ports.preferences.find(callerId);
+  return ok(stored ?? emptyPreferences(callerId));
+}
+
+/** Sets the default calendar, after checking it is one of the caller's. */
+export async function setDefaultCalendar(
+  ports: SchedulingPorts,
+  callerId: UserId,
+  calendarId: CalendarId,
+): Promise<Result<UserPreferences, DomainError>> {
+  const owned = await loadOwnedCalendar(ports, callerId, calendarId);
+  if (!owned.ok) return owned;
+
+  const current = await ports.preferences.find(callerId);
+  const next = withDefaultCalendar(
+    current ?? emptyPreferences(callerId),
+    calendarId,
+  );
+  await ports.preferences.save(next);
+  return ok(next);
+}
+
+/**
+ * Where an event with no explicit calendar lands.
+ *
+ * Preferences first; the user's primary calendar as the fallback (PLAN.app.md
+ * § Preferences). A stale `defaultCalendarId` — pointing at a deleted
+ * calendar, or at someone else's — falls through to the primary calendar
+ * rather than failing: the user asked to create an event, not to audit their
+ * settings.
+ */
+export async function resolveDefaultCalendar(
+  ports: SchedulingPorts,
+  callerId: UserId,
+): Promise<Result<CalendarId, DomainError>> {
+  const prefs = await ports.preferences.find(callerId);
+
+  if (prefs?.defaultCalendarId) {
+    const owned = await loadOwnedCalendar(
+      ports,
+      callerId,
+      prefs.defaultCalendarId,
+    );
+    if (owned.ok) return ok(owned.value.id);
+  }
+
+  const primary = await ports.calendars.findPrimaryByOwner(callerId);
+  if (primary) return ok(primary.id);
+
+  return err(noDefaultCalendar());
+}
