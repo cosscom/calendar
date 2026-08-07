@@ -6,9 +6,8 @@ event panel, fourteen themes (including ports of Dracula, Nord, Tokyo Night,
 Catppuccin, Gruvbox, Solarized and One), and a Figma-style design mode — all
 swappable through typed component slots.
 
-> **0.1.0 — read [Not yet supported](#not-yet-supported) first.** Events are
-> week-relative today, and `<Kloq />` renders its own app chrome. Both are
-> being fixed; neither is hidden.
+> **0.1.0 — read [Not yet supported](#not-yet-supported) first.** The API is
+> unstable until 1.0; what's missing is listed, not hidden.
 
 ## Install
 
@@ -42,14 +41,42 @@ call `setScheme` — see [Light / dark](#light--dark).
 import { Kloq } from "kloq";
 
 export default function Page() {
-  return <Kloq view="week" />;
+  return (
+    <div className="h-dvh">
+      <Kloq view="week" />
+    </div>
+  );
 }
 ```
 
 `<Kloq />` is a client component (`"use client"` is baked into every built
-chunk, so it works in a Next.js server component tree without a wrapper). It
-lays itself out at `h-dvh` and renders its own header — see
-[Not yet supported](#not-yet-supported).
+chunk, so it works in a Next.js server component tree without a wrapper).
+
+**It renders no chrome and fills its container** (`h-full`), so give it a box
+with a height. The app bar is opt-in, composed from parts that read the same
+state the grid does:
+
+```tsx
+<div className="h-dvh">
+  <Kloq>
+    <Kloq.Toolbar>
+      <h1 className="text-sm font-semibold">My calendar</h1>
+      <div className="flex items-center gap-2">
+        <Kloq.Nav />
+        <Kloq.Reset />
+      </div>
+    </Kloq.Toolbar>
+  </Kloq>
+</div>
+```
+
+`<Kloq.Toolbar>` with no children gives you `<Kloq.Nav />` on the left and
+`<Kloq.Reset />` on the right. The parts are children of `<Kloq>` rather than
+siblings so the keyboard layer still counts a click on **Today** as landing
+inside the calendar (and so design mode covers the bar). They're also exported
+as `KloqToolbar` / `KloqNav` / `KloqReset`, and anything you build yourself can
+read `useKloq()` for the live view, anchor date, `step`, `goToday`,
+`switchView`, `jumpToDay` and `reset`.
 
 ## The event model
 
@@ -201,9 +228,38 @@ All props are optional; `<Kloq />` renders with sample seed events.
 | `onRedo` | `() => void` | `undefined` | Controlled mode only — ⇧⌘Z calls this. Ignored when uncontrolled. |
 | `globalShortcuts` | `boolean` | `false` | Let ⌘K / ⌘Z / ⌥D fire while focus is outside the calendar. Everything else (arrows, `c`, `?`, `1`–`5`) is always scoped to the component, so an embedded `<Kloq />` never steals your page's keys. |
 
-Geometry is **not** props yet: `HOUR_HEIGHT` (64px/hour), the 0–24h day range,
-`SNAP_MIN` (15), `SNAP_FINE_MIN` (5) and `MIN_EVENT_MIN` (15) are module
-constants. They're exported so you can do the same math, not change it.
+### Geometry and formatting
+
+Every one of these is a prop; the old module constants (`HOUR_HEIGHT`,
+`SNAP_MIN`, …) remain exported as the defaults.
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | — | The chrome slot, rendered above the surface. See [Quick start](#quick-start). |
+| `className` | `string` | — | Merged onto the root, which is `h-full`. |
+| `hourHeight` | `number` | `64` | px per hour. Clamped to 8–480. Also drives the painted hour rules (`--kloq-hour-height`). |
+| `dayStartHour` | `number` | `0` | First hour drawn, 0–23. |
+| `dayEndHour` | `number` | `24` | Last hour drawn, exclusive, 1–24. Forced above `dayStartHour`. |
+| `snapMinutes` | `number` | `15` | Drag/keyboard snap step. |
+| `snapFineMinutes` | `number` | `5` | Snap with ⌥ held. |
+| `minEventMinutes` | `number` | `15` | Shortest event a drag can produce. |
+| `locale` | `string` | — | BCP 47 tag for every date and time label. Omit for `en-US`. |
+| `hour12` | `boolean` | — | Force a 12- or 24-hour clock; omit and the locale decides. |
+
+`dayStartHour`/`dayEndHour` **clip** the day: `<Kloq dayStartHour={7}
+dayEndHour={20} />` draws 7am–8pm, the canvas is 13 hours tall, drags clamp to
+the window, and events outside it are not placed at all. Everything above the
+rendering layer still speaks in absolute minutes from midnight — 9am is `540`
+in every configuration.
+
+```tsx
+<Kloq hourHeight={48} dayStartHour={7} dayEndHour={20} locale="en-GB" />
+```
+
+The resolved object (`KloqSettings`: `minutesToPx`, `durationToPx`,
+`pxToMinutes`, `canvasHeight`, `formatRange`, …) is available to slot
+components through `useKloqSettings()`, and buildable outside React with
+`createSettings(config)`.
 
 ## Views
 
@@ -591,13 +647,15 @@ From `kloq`:
 | --- | --- |
 | `Kloq`, `KloqProps` | The component and its props |
 | `CalEvent`, `TimedCalEvent`, `AllDayCalEvent`, `CalEventPatch`, `Instant`, `PlacedEvent`, `KloqView`, `ViewDescriptor` | Core types |
-| `resolveView(view?, weekStartsOn?, date?)` | View → `{ dayCount, days, todayIndex, namesShort, namesLong }` |
+| `resolveView(view?, weekStartsOn?, date?, { locale }?)` | View → `{ dayCount, days, todayIndex, namesShort, namesLong }` |
 | `instantAt(view, col, min)` / `dateOnlyAt(view, col)` / `dateOnlyAfter(view, col)` | Build an instant from a visible column. `dateOnlyAfter` is the exclusive all-day end |
 | `instantPlus(instant, min)` / `wallMinutesBetween(a, b)` / `daysBetween(a, b)` | Wall-clock duration arithmetic — DST-safe by construction |
 | `parseInstant(s)` / `isDateOnly(s)` / `toDateOnlyString(d)` / `minutesOfDate(d)` | Instant ↔ `Date` |
-| `minutesToPx(min)` / `pxToMinutes(px)` | The grid's px↔time mapping |
-| `formatMinutes(min)` / `formatRange(start, end)` | `"9:30 AM"` / `"9 AM – 10 AM"` — 12-hour, `en-US`, not localizable yet |
-| `HOUR_HEIGHT` `SNAP_MIN` `SNAP_FINE_MIN` `MIN_EVENT_MIN` | `64` `15` `5` `15` |
+| `minutesToPx(min)` / `pxToMinutes(px)` | The DEFAULT px↔time mapping (64px/hour, 0–24). Configured geometry lives on `KloqSettings` |
+| `formatMinutes(min, opts?)` / `formatRange(start, end, opts?)` | `"9:30 AM"` / `"9 AM – 10 AM"`. `opts` is `{ locale?, hour12? }`; omit it for the legacy en-US 12-hour output |
+| `HOUR_HEIGHT` `SNAP_MIN` `SNAP_FINE_MIN` `MIN_EVENT_MIN` | `64` `15` `5` `15` — the defaults behind the config props |
+| `KloqConfig`, `KloqSettings`, `createSettings(config?)`, `DEFAULT_CONFIG`, `DEFAULT_SETTINGS`, `useKloqSettings()` | Geometry + formatting configuration |
+| `KloqToolbar`, `KloqNav`, `KloqReset`, `useKloq()`, `KloqChrome` | The composable app bar (also `Kloq.Toolbar` / `.Nav` / `.Reset`) |
 | `EVENT_COLORS` | Per-color class/token map (`tint`, `bar`, `text`, `solid`, `ring`) |
 | `springLinear(stiffness?, damping?, samples?)` | Damped spring sampled into a CSS `linear()` easing — defaults `380, 30, 40` |
 | `useChronoStore()` | The commit surface, inside `<Kloq>` |
@@ -642,10 +700,6 @@ area is not. Known gaps, so nothing surprises you:
   per-operation create/update/delete callbacks, no imperative handle.
 - **No drop constraints** — nothing can refuse a drop (`isSlotDisabled` /
   `canDrop` / min-max date).
-- **Not embeddable yet.** `<Kloq />` renders its own `<header>` (wordmark,
-  Today, view switcher, Reset) at `h-dvh`. There is no headless/chrome-free
-  mode, and geometry (hour height, day range, snap step) is constants rather
-  than props.
 - **No copy/paste, multi-select, or cross-store search.** Context menus and
   ⌘K exist; a marquee selection and clipboard do not.
 - **No RRULE builder, reminders, conferencing providers, rooms, scheduling

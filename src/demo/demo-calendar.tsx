@@ -10,6 +10,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Kloq,
+  registerCommands,
   type KloqChange,
   type KloqComponents,
 } from "kloq";
@@ -17,8 +18,16 @@ import { registerNetworkSim } from "kloq/design-mode";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { ToastProvider, toastManager } from "@/components/ui/toast";
+import { CalendarSidebar } from "./calendar-sidebar";
 import { DualTZGutter } from "./dual-tz-gutter";
 import { FakeServer } from "./fake-server";
+import {
+  getCalendarSources,
+  isVisible,
+  subscribeCalendarSources,
+  toggleCalendarVisible,
+} from "./kloq-sources";
+import { mockSeedEvents, registerMockAccounts } from "./mock-accounts";
 
 /** ids whose blocks are on the wire for a given change */
 const idsOf = (change: KloqChange): string[] => {
@@ -45,6 +54,53 @@ export function DemoCalendar() {
   if (server.current === null) server.current = new FakeServer();
   const [asyncMode, setAsyncMode] = useState(false);
   const [dualTz, setDualTz] = useState(false);
+  const [sidebar, setSidebar] = useState(true);
+
+  /*
+   * The mock accounts. This is the entire "integration": two fake accounts
+   * with five calendars, registered from an effect, unregistered on unmount.
+   * A real Google/Outlook integration is the same call with different data —
+   * the component never learns which it got.
+   */
+  useEffect(() => registerMockAccounts(), []);
+
+  // Seeds carrying calendarIds, resolved once so a remount doesn't reshuffle.
+  const seedEvents = useMemo(() => mockSeedEvents(), []);
+
+  /*
+   * ⌘K completeness, the teardown's strongest rule: every calendar's
+   * visibility is an action, so every calendar is in ⌘K. Re-registered on
+   * every registry change so the checkmarks track the sidebar.
+   */
+  useEffect(() => {
+    let off = () => {};
+    const sync = () => {
+      off();
+      off = registerCommands(
+        {
+          id: "demo:sidebar",
+          label: "Show calendar sidebar",
+          group: "Demo",
+          checked: sidebar,
+          run: () => setSidebar((v) => !v),
+        },
+        ...getCalendarSources().map((cal) => ({
+          id: `demo:calendar:${cal.id}`,
+          label: `Show "${cal.name}" calendar`,
+          keywords: "calendar visibility hide show",
+          group: "Calendars",
+          checked: isVisible(cal),
+          run: () => toggleCalendarVisible(cal.id),
+        })),
+      );
+    };
+    sync();
+    const unsub = subscribeCalendarSources(sync);
+    return () => {
+      unsub();
+      off();
+    };
+  }, [sidebar]);
 
   // the Network section exists only while the async demo is on
   useEffect(() => {
@@ -94,6 +150,16 @@ export function DemoCalendar() {
         </span>
         <span className="flex items-center gap-1.5">
           <Switch
+            id="demo-sidebar"
+            checked={sidebar}
+            onCheckedChange={(v) => setSidebar(v === true)}
+          />
+          <Label htmlFor="demo-sidebar" className="text-xs">
+            Calendars
+          </Label>
+        </span>
+        <span className="flex items-center gap-1.5">
+          <Switch
             id="demo-tz"
             checked={dualTz}
             onCheckedChange={(v) => setDualTz(v === true)}
@@ -104,13 +170,19 @@ export function DemoCalendar() {
         </span>
       </div>
 
-      <Kloq
-        // switching persistence needs a fresh internal store — remount
-        key={asyncMode ? "async" : "local"}
-        persistence={asyncMode ? server.current.adapter : undefined}
-        onCommit={onCommit}
-        components={components}
-      />
+      <div className="flex h-dvh">
+        {sidebar && <CalendarSidebar />}
+        <div className="min-w-0 flex-1">
+          <Kloq
+            // switching persistence needs a fresh internal store — remount
+            key={asyncMode ? "async" : "local"}
+            defaultEvents={seedEvents}
+            persistence={asyncMode ? server.current.adapter : undefined}
+            onCommit={onCommit}
+            components={components}
+          />
+        </div>
+      </div>
     </ToastProvider>
   );
 }

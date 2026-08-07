@@ -1,1 +1,1 @@
-[{"name":"next-build","duration":32007,"timestamp":3275950169882,"id":1,"tags":{"buildMode":"default","version":"16.3.0","bundler":"turbopack","failed":true},"startTime":1786090049137,"traceId":"4ccc2eca578d15a0"}]
+[{"name":"next-build","duration":33067,"timestamp":3277685432636,"id":1,"tags":{"buildMode":"default","version":"16.3.0","bundler":"turbopack","failed":true},"startTime":1786091784400,"traceId":"1ca144bbad4c960b"}]

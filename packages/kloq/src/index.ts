@@ -1,6 +1,27 @@
 // kloq — public API
 
 export { CalendarApp as Kloq, type KloqProps } from "./calendar/calendar-app";
+
+/* chrome — the app bar as opt-in parts. Also reachable as `Kloq.Toolbar`,
+   `Kloq.Nav` and `Kloq.Reset`; `<Kloq>` itself renders none of it. */
+export {
+  KloqToolbar,
+  KloqNav,
+  KloqReset,
+  useKloq,
+  type KloqChrome,
+  type KloqToolbarProps,
+} from "./calendar/chrome";
+
+/* configuration — geometry + formatting, as props on <Kloq> */
+export {
+  createSettings,
+  DEFAULT_CONFIG,
+  DEFAULT_SETTINGS,
+  type KloqConfig,
+  type KloqSettings,
+} from "./lib/calendar-config";
+export { useKloqSettings } from "./calendar/settings-context";
 export { EVENT_COLORS } from "./calendar/event-block";
 export { springLinear } from "./calendar/use-drag-engine";
 
@@ -77,6 +98,7 @@ export {
 export {
   formatMinutes,
   formatRange,
+  type TimeFormatOptions,
   minutesToPx,
   pxToMinutes,
   resolveView,
@@ -225,7 +247,7 @@ export {
 } from "./lib/agenda";
 
 /* projection — placing store events into the visible columns */
-export { projectEvents, type Projection } from "./lib/projection";
+export { projectEvents, type Projection, type DayBounds } from "./lib/projection";
 
 /* SSR seam: false on the server and the first client render */
 export { useIsClient } from "./lib/use-is-client";

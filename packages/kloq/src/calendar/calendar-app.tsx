@@ -1,6 +1,5 @@
 "use client";
 
-import { RotateCcw } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -8,9 +7,8 @@ import {
   useMemo,
   useRef,
   useState,
+  type ReactNode,
 } from "react";
-import { Button } from "../ui/button";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import {
   DesignModeHint,
   DesignModeOverlay,
@@ -29,17 +27,13 @@ import {
 import { watchSystemScheme } from "../lib/themes";
 import { StoreProvider } from "./store-context";
 import {
-  DAY_END_HOUR,
   dateOnlyAfter,
   dateOnlyAt,
-  HOUR_HEIGHT,
   instantAt,
   instantPlus,
   parseInstant,
   isTimeGridView,
-  pxToMinutes,
   resolveView,
-  SNAP_MIN,
   snapMinutes,
   startOfLocalDay,
   wallMinutesBetween,
@@ -47,6 +41,15 @@ import {
   type CalEventPatch,
   type KloqView,
 } from "../lib/calendar-types";
+import { createSettings, type KloqConfig } from "../lib/calendar-config";
+import { SettingsProvider, useKloqSettings } from "./settings-context";
+import {
+  ChromeProvider,
+  KloqNav,
+  KloqReset,
+  KloqToolbar,
+  type KloqChrome,
+} from "./chrome";
 import {
   rangeOfView,
   stepAnchor,
@@ -57,7 +60,6 @@ import { projectEvents, type Projection } from "../lib/projection";
 import { useIsClient } from "../lib/use-is-client";
 import { AgendaView } from "./agenda-view";
 import { MonthView } from "./month-view";
-import { CalendarNav } from "./nav";
 import { AllDayLane } from "./all-day-lane";
 import { KloqCommandMenu, DEFAULT_QUICK_ADD_MIN } from "./kloq-command";
 import { ShortcutsOverlay } from "./shortcuts-overlay";
@@ -74,8 +76,22 @@ import { JumpToNow } from "./jump-to-now";
 import type { WorkingHours } from "./time-shade";
 import { springLinear, useDragEngine } from "./use-drag-engine";
 import { WeekGrid } from "./week-grid";
+import { cn } from "../lib/utils";
+import type React from "react";
 
-export interface KloqProps {
+export interface KloqProps extends KloqConfig {
+  /**
+   * The calendar's own chrome, composed by you.
+   *
+   * `<Kloq>` renders NO app bar of its own and fills its container; anything
+   * you pass here renders above the surface, inside the component's root, and
+   * can read the live view state through `useKloq()` — which is how
+   * `<Kloq.Toolbar>` / `<Kloq.Nav>` / `<Kloq.Reset>` work. See `chrome.tsx`
+   * for why they're children rather than siblings.
+   */
+  children?: ReactNode;
+  /** Merged onto the root element's classes. The root is `h-full`. */
+  className?: string;
   /**
    * The current view — `"day"`, `"week"`, `"month"`, `"agenda"`, or an n-day
    * span (2–14).
@@ -238,24 +254,68 @@ export function CalendarApp({
   designMode = true,
   workingHours = { start: 9, end: 17 },
   globalShortcuts = false,
+  hourHeight,
+  dayStartHour,
+  dayEndHour,
+  snapMinutes: snapMin,
+  snapFineMinutes,
+  minEventMinutes,
+  locale,
+  hour12,
   ...storeProps
 }: KloqProps = {}) {
   const slots = useMemo(
     () => ({ ...DEFAULT_COMPONENTS, ...components }),
     [components],
   );
+  /* The resolved config: built here, once, and read everywhere else —
+     including inside the drag engine's rAF loop, which is why the memo is
+     keyed on the individual primitives rather than on an object identity a
+     host would have to remember to stabilise. */
+  const settings = useMemo(
+    () =>
+      createSettings({
+        hourHeight,
+        dayStartHour,
+        dayEndHour,
+        snapMinutes: snapMin,
+        snapFineMinutes,
+        minEventMinutes,
+        locale,
+        hour12,
+      }),
+    [
+      hourHeight,
+      dayStartHour,
+      dayEndHour,
+      snapMin,
+      snapFineMinutes,
+      minEventMinutes,
+      locale,
+      hour12,
+    ],
+  );
   return (
-    <SlotsProvider value={slots}>
-      <CalendarAppInner
-        weekStartsOn={weekStartsOn}
-        designMode={designMode}
-        workingHours={workingHours}
-        globalShortcuts={globalShortcuts}
-        {...storeProps}
-      />
-    </SlotsProvider>
+    <SettingsProvider value={settings}>
+      <SlotsProvider value={slots}>
+        <CalendarAppInner
+          weekStartsOn={weekStartsOn}
+          designMode={designMode}
+          workingHours={workingHours}
+          globalShortcuts={globalShortcuts}
+          {...storeProps}
+        />
+      </SlotsProvider>
+    </SettingsProvider>
   );
 }
+
+/* The composable app bar. Attached to the component so the whole chrome API
+   is reachable from the one import a host already has — and exported
+   individually from the package root for anyone who prefers named imports. */
+CalendarApp.Toolbar = KloqToolbar;
+CalendarApp.Nav = KloqNav;
+CalendarApp.Reset = KloqReset;
 
 interface InnerProps
   extends Pick<
@@ -274,6 +334,8 @@ interface InnerProps
     | "defaultDate"
     | "onDateChange"
     | "onRangeChange"
+    | "children"
+    | "className"
   > {
   weekStartsOn: number;
   designMode: boolean | { hint?: boolean };
@@ -300,8 +362,11 @@ function CalendarAppInner({
   globalShortcuts,
   onUndo,
   onRedo,
+  children,
+  className,
 }: InnerProps) {
   const C = useSlots();
+  const g = useKloqSettings();
   const dmEnabled = designMode !== false;
   const dmHint =
     dmEnabled && (designMode === true || designMode.hint !== false);
@@ -366,9 +431,9 @@ function CalendarAppInner({
 
   const dateKey = anchorDate.toDateString();
   const view = useMemo(
-    () => resolveView(viewSetting, weekStartsOn, anchorDate),
+    () => resolveView(viewSetting, weekStartsOn, anchorDate, { locale: g.locale }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [viewSetting, weekStartsOn, dateKey],
+    [viewSetting, weekStartsOn, dateKey, g.locale],
   );
   const isTimeGrid = isTimeGridView(view.kind);
 
@@ -401,8 +466,16 @@ function CalendarAppInner({
    */
   const isClient = useIsClient();
   const projected = useMemo(
-    () => (isClient ? projectEvents(events, view) : EMPTY_PROJECTION),
-    [events, view, isClient],
+    () =>
+      isClient
+        ? // the clipped day range is a PROJECTION concern: an event outside
+          // 7am–8pm isn't placed at all, rather than drawn off-canvas
+          projectEvents(events, view, {
+            dayStartMin: g.dayStartMin,
+            dayEndMin: g.dayEndMin,
+          })
+        : EMPTY_PROJECTION,
+    [events, view, isClient, g.dayStartMin, g.dayEndMin],
   );
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -572,6 +645,7 @@ function CalendarAppInner({
   const { onCanvasPointerDown, onEventPointerDown, onLanePointerDown } =
     useDragEngine({
       view,
+      settings: g,
       scrollRef,
       canvasRef,
       draftRef,
@@ -667,11 +741,16 @@ function CalendarAppInner({
   const quickCreate = useCallback(
     (col?: number, startMin?: number) => {
       const day = col ?? (view.todayIndex >= 0 ? view.todayIndex : 0);
+      // the next whole hour, kept inside the configured day range at both
+      // ends — a 7am–8pm calendar has no 6am and no 11pm slot to create in
       const start =
         startMin ??
-        Math.min(
-          (new Date().getHours() + 1) * 60,
-          DAY_END_HOUR * 60 - DEFAULT_QUICK_ADD_MIN,
+        Math.max(
+          g.dayStartMin,
+          Math.min(
+            (new Date().getHours() + 1) * 60,
+            g.dayEndMin - DEFAULT_QUICK_ADD_MIN,
+          ),
         );
       const id = newEventId();
       calendarStore.add({
@@ -699,7 +778,7 @@ function CalendarAppInner({
         }),
       );
     },
-    [view, calendarStore, registry],
+    [view, calendarStore, registry, g],
   );
 
   /** Double-click on empty grid — quick-create at the snapped slot. */
@@ -717,12 +796,15 @@ function CalendarAppInner({
         ),
       );
       const min = Math.min(
-        DAY_END_HOUR * 60 - DEFAULT_QUICK_ADD_MIN,
-        Math.max(0, snapMinutes(pxToMinutes(e.clientY - rect.top), SNAP_MIN)),
+        g.dayEndMin - DEFAULT_QUICK_ADD_MIN,
+        Math.max(
+          g.dayStartMin,
+          snapMinutes(g.pxToMinutes(e.clientY - rect.top), g.snapMinutes),
+        ),
       );
       quickCreate(col, min);
     },
-    [view, quickCreate],
+    [view, quickCreate, g],
   );
 
   useCalendarKeys({
@@ -776,12 +858,17 @@ function CalendarAppInner({
   // "Match system appearance" is only honoured while the OS is being watched.
   useEffect(() => watchSystemScheme(), []);
 
+  /** Where the grid opens: 7:30am, or the top of a day range that starts
+      later. `minutesToPx` is window-relative, so this is 480px at the 0-24
+      default and 0 on a 7am-8pm calendar. */
+  const initialScrollTop = () => Math.max(0, g.minutesToPx(7.5 * 60));
+
   // First paint must be flawless: swap in persisted events and set the scroll
   // position BEFORE the browser paints, then stagger the blocks in (once).
   useLayoutEffect(() => {
     calendarStore.hydrate();
     const scroll = scrollRef.current;
-    if (scroll) scroll.scrollTop = HOUR_HEIGHT * 7.5;
+    if (scroll) scroll.scrollTop = initialScrollTop();
 
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     // month and agenda have no lane or canvas; fall back to the whole root so
@@ -818,7 +905,7 @@ function CalendarAppInner({
   // which lands you at midnight. Put it back where the first paint puts it.
   useLayoutEffect(() => {
     const scroll = scrollRef.current;
-    if (scroll && scroll.scrollTop === 0) scroll.scrollTop = HOUR_HEIGHT * 7.5;
+    if (scroll && scroll.scrollTop === 0) scroll.scrollTop = initialScrollTop();
   }, [isTimeGrid]);
 
   const selectedEvent = selectedId
@@ -830,46 +917,41 @@ function CalendarAppInner({
     setSelectedId(id);
   };
 
+  /* What the chrome parts (and a host's `useKloq()`) see. Rebuilt whenever
+     any of it changes — it's render-time state for a handful of buttons, not
+     something the drag loop reads. */
+  const chrome: KloqChrome = {
+    view,
+    viewSetting,
+    date: anchorDate,
+    atToday: view.todayIndex >= 0,
+    lastStep,
+    step,
+    goToday,
+    switchView,
+    jumpToDay,
+    reset: () => {
+      setSelectedId(null);
+      calendarStore.reset();
+    },
+    openCommand: () => setCommandOpen((v) => !v),
+    openShortcuts: () => setShortcutsOpen(true),
+  };
+
   return (
     <DesignModeProvider scopeRef={rootRef} globalToggle={globalShortcuts}>
     <StoreProvider value={calendarStore}>
-      <div ref={rootRef} className="flex h-dvh flex-col overflow-hidden">
-        {/* app bar */}
-        <header className="flex items-center justify-between gap-4 border-b px-4 py-2.5">
-          <h1 className="font-heading shrink-0 text-sm font-semibold tracking-tight">
-            Kloq
-          </h1>
-          <div className="flex items-center gap-2">
-            <CalendarNav
-              view={view}
-              viewSetting={viewSetting}
-              onStep={step}
-              onToday={goToday}
-              onSwitchView={switchView}
-              atToday={view.todayIndex >= 0}
-              lastStep={lastStep}
-            />
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="xs"
-                    className="text-muted-foreground"
-                    onClick={() => {
-                      setSelectedId(null);
-                      calendarStore.reset();
-                    }}
-                  >
-                    <RotateCcw />
-                    Reset
-                  </Button>
-                }
-              />
-              <TooltipPopup>Restore sample events</TooltipPopup>
-            </Tooltip>
-          </div>
-        </header>
+    <ChromeProvider value={chrome}>
+      {/* `h-full`, never `h-dvh`: the component fills whatever box the host
+          gives it. The hour-line period rides along as a custom property so
+          the painted gradient tracks `hourHeight`. */}
+      <div
+        ref={rootRef}
+        className={cn("flex h-full flex-col overflow-hidden", className)}
+        style={{ "--kloq-hour-height": `${g.hourHeight}px` } as React.CSSProperties}
+      >
+        {/* chrome slot — empty by default; `<Kloq.Toolbar>` goes here */}
+        {children}
 
         <div ref={surfaceRef} className="flex min-h-0 flex-1 flex-col">
           {view.kind === "month" ? (
@@ -1020,6 +1102,7 @@ function CalendarAppInner({
         {dmEnabled ? <DesignModeOverlay /> : null}
         {dmHint ? <DesignModeHint /> : null}
       </div>
+    </ChromeProvider>
     </StoreProvider>
     </DesignModeProvider>
   );

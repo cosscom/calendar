@@ -10,7 +10,7 @@
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../ui/button";
-import { minutesToPx } from "../lib/calendar-types";
+import { useKloqSettings } from "./settings-context";
 import { useNowMinutes } from "./time-shade";
 
 interface JumpToNowProps {
@@ -20,6 +20,7 @@ interface JumpToNowProps {
 }
 
 export function JumpToNow({ scrollRef, todayIndex }: JumpToNowProps) {
+  const g = useKloqSettings();
   const minutes = useNowMinutes();
   const [dir, setDir] = useState<"up" | "down" | null>(null);
   const animRaf = useRef(0);
@@ -27,7 +28,11 @@ export function JumpToNow({ scrollRef, todayIndex }: JumpToNowProps) {
   // visibility: rAF-coalesced scroll math against the live now px
   useEffect(() => {
     const scroll = scrollRef.current;
-    if (!scroll || minutes === null || todayIndex < 0) {
+    // a clipped day range can exclude "now" from the canvas; there is then no
+    // line to point at, so the pill stays away
+    const off =
+      minutes !== null && (minutes < g.dayStartMin || minutes > g.dayEndMin);
+    if (!scroll || minutes === null || todayIndex < 0 || off) {
       setDir(null);
       return;
     }
@@ -35,7 +40,7 @@ export function JumpToNow({ scrollRef, todayIndex }: JumpToNowProps) {
     const check = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
-        const nowPx = minutesToPx(minutes);
+        const nowPx = g.minutesToPx(minutes);
         const margin = 24; // the line must be comfortably inside, not clipped
         if (nowPx < scroll.scrollTop + margin) setDir("up");
         else if (nowPx > scroll.scrollTop + scroll.clientHeight - margin)
@@ -51,7 +56,7 @@ export function JumpToNow({ scrollRef, todayIndex }: JumpToNowProps) {
       scroll.removeEventListener("scroll", check);
       window.removeEventListener("resize", check);
     };
-  }, [scrollRef, minutes, todayIndex]);
+  }, [scrollRef, minutes, todayIndex, g]);
 
   useEffect(() => () => cancelAnimationFrame(animRaf.current), []);
 
@@ -63,7 +68,7 @@ export function JumpToNow({ scrollRef, todayIndex }: JumpToNowProps) {
     const target = Math.max(
       0,
       Math.min(
-        minutesToPx(minutes) - scroll.clientHeight / 2,
+        g.minutesToPx(minutes) - scroll.clientHeight / 2,
         scroll.scrollHeight - scroll.clientHeight,
       ),
     );

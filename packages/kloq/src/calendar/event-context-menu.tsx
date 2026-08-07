@@ -37,21 +37,18 @@ import { useEffect, useRef, useState } from "react";
 import type React from "react";
 import { newEventId } from "../lib/calendar-store";
 import {
-  DAY_END_HOUR,
   dateOnlyAfter,
   dateOnlyAt,
   instantAt,
   instantPlus,
-  minutesToPx,
-  pxToMinutes,
   snapMinutes,
-  SNAP_MIN,
   wallMinutesBetween,
   type CalEvent,
   type KloqView,
   type PlacedEvent,
 } from "../lib/calendar-types";
 import { toICS } from "../lib/ics";
+import { useKloqSettings } from "./settings-context";
 import { cn } from "../lib/utils";
 import {
   ContextMenuGroupLabel,
@@ -139,6 +136,7 @@ export function useCalendarContextMenu({
   dayCount,
   allDay = false,
 }: CalendarContextMenuOptions): CalendarContextMenuState {
+  const g = useKloqSettings();
   const pending = useRef<CalendarMenuTarget | null>(null);
   const [target, setTarget] = useState<CalendarMenuTarget | null>(null);
   const [open, setOpen] = useState(false);
@@ -170,9 +168,9 @@ export function useCalendarContextMenu({
       return;
     }
     const startMin = clamp(
-      snapMinutes(pxToMinutes(e.clientY - rect.top), SNAP_MIN),
-      0,
-      DAY_END_HOUR * 60 - NEW_EVENT_MIN,
+      snapMinutes(g.pxToMinutes(e.clientY - rect.top), g.snapMinutes),
+      g.dayStartMin,
+      g.dayEndMin - NEW_EVENT_MIN,
     );
     pending.current = { kind: "slot", col, startMin, allDay: false };
   };
@@ -340,6 +338,7 @@ export function EventContextMenu({
   close,
 }: EventContextMenuProps) {
   const store = useChronoStore();
+  const g = useKloqSettings();
   const restore = useRef<(() => void) | null>(null);
   const [active, setActive] = useState<CalEvent["color"]>(event.color);
 
@@ -385,7 +384,7 @@ export function EventContextMenu({
       // land the copy directly under the original, or on top of it if the
       // day has no room left below
       const startMin =
-        event.endMin + duration <= DAY_END_HOUR * 60
+        event.endMin + duration <= g.dayEndMin
           ? event.endMin
           : event.startMin;
       const start = instantAt({ days }, event.dayIndex, startMin);
@@ -547,6 +546,7 @@ export function GridContextMenu({
   close,
 }: GridContextMenuProps) {
   const store = useChronoStore();
+  const g = useKloqSettings();
 
   const create = () => {
     const id = newEventId();
@@ -577,7 +577,7 @@ export function GridContextMenu({
     const scroller = scrollParent(host.current);
     if (!scroller) return;
     const now = new Date();
-    const nowPx = minutesToPx(now.getHours() * 60 + now.getMinutes());
+    const nowPx = g.minutesToPx(now.getHours() * 60 + now.getMinutes());
     springScrollTo(scroller, nowPx - scroller.clientHeight / 2);
   };
 

@@ -17,12 +17,15 @@
 
 import {
   AlignLeft,
+  Asterisk,
+  Bell,
   CalendarArrowDown,
   Clock,
   ExternalLink,
   Lock,
   MapPin,
   Repeat,
+  TriangleAlert,
   Trash2,
   UserPlus,
   Users,
@@ -34,6 +37,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import { Button } from "../ui/button";
@@ -53,14 +57,21 @@ import {
   attendeeStatus,
   avatarHue,
   cycleStatus,
+  findAttendee,
   initialsFor,
   isJoinableUrl,
+  isOrganizer,
   removeAttendee,
+  RSVP_CHOICES,
+  setAttendeeStatus,
   shortUrl,
   STATUS_LABEL,
   summaryLabel,
+  toggleAttendeeOptional,
 } from "../lib/attendees";
+import { conflictsFor, describeConflicts } from "../lib/conflicts";
 import { RRuleBuilder } from "./rrule-builder";
+import { ReminderField } from "./reminder-field";
 import {
   formatRange,
   isBusy,
@@ -125,7 +136,7 @@ function formatDuration(minutes: number): string {
    a block, so a permanent five-row form would push it off-screen.
    ──────────────────────────────────────────────────────────────────── */
 
-type Field = "rrule" | "location" | "meetingUrl" | "attendees";
+type Field = "rrule" | "reminders" | "location" | "meetingUrl" | "attendees";
 
 interface Disclosure {
   /** the event this state belongs to */
@@ -146,6 +157,7 @@ const freshDisclosure = (id: string): Disclosure => ({
 /** Add-a-field affordances, in the order they appear in the panel. */
 const ADDABLE: readonly [Field, typeof MapPin, string][] = [
   ["rrule", Repeat, "Add recurrence"],
+  ["reminders", Bell, "Add reminder"],
   ["location", MapPin, "Add location"],
   ["meetingUrl", Video, "Add video call"],
   ["attendees", UserPlus, "Add guests"],
@@ -179,13 +191,21 @@ const STATUS_RING: Record<AttendeeStatus, string> = {
 function AttendeeChip({
   attendee,
   readOnly,
+  organizer,
+  you,
   onRemove,
   onCycle,
+  onToggleOptional,
 }: {
   attendee: Attendee;
   readOnly: boolean;
+  /** owns the invite — RFC 5545 ORGANIZER, not "whoever is listed first" */
+  organizer: boolean;
+  /** this is the current user, per `currentUserEmail` */
+  you: boolean;
   onRemove: () => void;
   onCycle: () => void;
+  onToggleOptional: () => void;
 }) {
   const hue = avatarHue(attendee.email);
   const status = attendeeStatus(attendee);
@@ -226,17 +246,36 @@ function AttendeeChip({
           )}
         >
           {label}
-          {attendee.optional ? (
-            <span className="ml-1 text-[10px] text-muted-foreground">optional</span>
+          {you ? (
+            <span className="ml-1 text-[10px] text-muted-foreground">you</span>
           ) : null}
         </span>
         <span className="block truncate text-[10px] text-muted-foreground">
           {STATUS_LABEL[status]}
+          {organizer ? " · Organiser" : ""}
+          {attendee.optional ? " · Optional" : ""}
         </span>
       </span>
 
       {readOnly ? null : (
         <span className="flex items-center opacity-0 transition-opacity group-hover/att:opacity-100 focus-within:opacity-100">
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label={
+              attendee.optional
+                ? `Mark ${label} as required`
+                : `Mark ${label} as optional`
+            }
+            aria-pressed={attendee.optional === true}
+            className={cn(
+              "text-muted-foreground",
+              attendee.optional && "text-foreground",
+            )}
+            onClick={onToggleOptional}
+          >
+            <Asterisk />
+          </Button>
           <Button
             variant="ghost"
             size="icon-xs"
@@ -289,6 +328,17 @@ export interface EventPanelProps {
   dayNamesShort: string[];
   /** true right after drag-create — focus + select the title */
   isNew: boolean;
+  /**
+   * Who's looking — the address the RSVP control answers *as*, and the person
+   * "does this conflict?" is asked about.
+   *
+   * The component has no notion of an account, so this is the host's job to
+   * supply; absent, the panel still shows the guest list, the organiser badge
+   * and the tally, it just can't offer a Yes/Maybe/No for anyone in
+   * particular. Plumb it from `KloqProps.currentUserEmail` through
+   * `calendar-app.tsx`.
+   */
+  currentUserEmail?: string;
   getAnchor: (id: string) => HTMLElement | null;
   onClose: () => void;
   /**
@@ -304,6 +354,7 @@ export function EventPanel({
   dayNamesLong,
   dayNamesShort,
   isNew,
+  currentUserEmail,
   getAnchor,
   onClose,
   onCancel,
@@ -339,6 +390,37 @@ export function EventPanel({
   const anchorDate = new Date(Number.isNaN(anchorMs) ? Date.now() : anchorMs);
 
   /**
+   * Reminders and the organiser live on the store event, like `rrule` —
+   * `PlacedEvent` carries only what the grid draws, and an alert offset isn't
+   * geometry.
+   */
+  const reminders = event.source.reminders;
+  const reminderRef = useRef<HTMLButtonElement>(null);
+
+  /** You, if the host said who you are and you're on this invite. */
+  const me = findAttendee(attendees, currentUserEmail);
+
+  /**
+   * Conflicts are a whole-calendar question, so the panel subscribes to the
+   * store rather than reading the projection it was handed — an event two
+   * weeks away can still double-book this one, and it isn't on screen.
+   */
+  const allEvents = useSyncExternalStore(
+    calendarStore.subscribe,
+    calendarStore.getSnapshot,
+    calendarStore.getServerSnapshot,
+  );
+  /**
+   * Attendee-aware on purpose: two meetings at 3pm that share nobody aren't a
+   * double-booking. `viewer` lets a solo block of yours collide with a
+   * meeting you're invited to. See `lib/conflicts.ts`.
+   */
+  const conflicts = conflictsFor(event.source, allEvents, {
+    requireSharedAttendee: true,
+    viewer: currentUserEmail,
+  });
+
+  /**
    * Disclosure + the guest draft are per-event, so the state carries the id it
    * belongs to and is read through it — selecting a different event while the
    * panel is open falls back to the fresh state without a reset effect (and
@@ -350,6 +432,7 @@ export function EventPanel({
 
   const hasValue: Record<Field, boolean> = {
     rrule: Boolean(rrule),
+    reminders: (reminders?.length ?? 0) > 0,
     location: Boolean(event.location),
     meetingUrl: Boolean(event.meetingUrl),
     attendees: attendees.length > 0,
@@ -358,6 +441,7 @@ export function EventPanel({
 
   const focusField = (f: Field) => {
     if (f === "rrule") repeatRef.current?.focus();
+    else if (f === "reminders") reminderRef.current?.focus();
     else if (f === "location") locationRef.current?.focus();
     else if (f === "meetingUrl") urlRef.current?.focus();
     else guestRef.current?.focus();
@@ -686,6 +770,24 @@ export function EventPanel({
             </span>
           </div>
 
+          {/* Double-booking. Quiet, never blocking: sometimes you mean it.
+              It sits directly under the time row because it's a fact about
+              *when*, and it names the other event so the warning is
+              actionable rather than ambient. */}
+          {conflicts.length ? (
+            <div
+              role="status"
+              className="flex items-start gap-2 px-2.5 text-[11px] text-muted-foreground"
+              title={conflicts.map((c) => c.title || "Untitled").join("\n")}
+            >
+              <TriangleAlert
+                aria-hidden
+                className="mt-px size-3.5 shrink-0 text-amber-500"
+              />
+              <span className="min-w-0 flex-1">{describeConflicts(conflicts)}</span>
+            </div>
+          ) : null}
+
           {/* recurrence — sits with the time row because it's part of "when".
               Collapsed it's the describeRRule summary; expanded it's presets
               first, custom builder second. */}
@@ -708,6 +810,28 @@ export function EventPanel({
                   triggerRef={repeatRef}
                   onChange={(next) =>
                     calendarStore.update(eventId, { rrule: next })
+                  }
+                />
+              </div>
+            )
+          ) : null}
+
+          {/* reminders — data only. Nothing in the component delivers them;
+              a host reads `nextReminderAt(event)` and owns the scheduling,
+              the same shape as the `onCommit` and `registerNetworkSim` seams.
+              See `lib/reminders.ts`. */}
+          {shows("reminders") ? (
+            readOnly ? (
+              <ReminderField value={reminders} readOnly onChange={() => {}} className="-mx-0.5" />
+            ) : (
+              <div ref={revealRow}>
+                <ReminderField
+                  value={reminders}
+                  triggerRef={reminderRef}
+                  onChange={(next) =>
+                    calendarStore.update(eventId, {
+                      reminders: next.length ? next : undefined,
+                    })
                   }
                 />
               </div>
@@ -839,6 +963,54 @@ export function EventPanel({
                 <Users aria-hidden className="size-3.5" />
                 <span>{summaryLabel(attendees)}</span>
               </div>
+              {/* Your own RSVP. Only shown when the host has told us who you
+                  are AND you're actually on the invite — an RSVP control on
+                  an event you're not invited to answers a question nobody
+                  asked. Read-only events show the answer, not the control. */}
+              {me ? (
+                readOnly ? (
+                  <span className="px-0.5 text-[11px] text-muted-foreground">
+                    Going? {STATUS_LABEL[attendeeStatus(me)]}
+                  </span>
+                ) : (
+                  <div className="flex items-center gap-2 py-0.5">
+                    <span className="shrink-0 text-[11px] text-muted-foreground">
+                      Going?
+                    </span>
+                    <div
+                      role="radiogroup"
+                      aria-label="Your RSVP"
+                      className="flex items-center gap-0.5 rounded-md bg-muted p-0.5"
+                    >
+                      {RSVP_CHOICES.map((choice) => (
+                        <button
+                          key={choice.status}
+                          type="button"
+                          role="radio"
+                          aria-checked={attendeeStatus(me) === choice.status}
+                          onClick={() => {
+                            const next = setAttendeeStatus(
+                              attendees,
+                              me.email,
+                              choice.status,
+                            );
+                            if (next) calendarStore.update(eventId, { attendees: next });
+                          }}
+                          className={cn(
+                            "rounded-[calc(var(--radius-md)-2px)] px-2 py-0.5 text-[11px] transition-colors",
+                            attendeeStatus(me) === choice.status
+                              ? "bg-background text-foreground shadow-xs/5"
+                              : "text-muted-foreground hover:text-foreground",
+                          )}
+                        >
+                          {choice.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )
+              ) : null}
+
               {attendees.length ? (
                 <ul className="-mx-1 flex max-h-36 flex-col overflow-y-auto px-1">
                   {attendees.map((a) => (
@@ -846,6 +1018,8 @@ export function EventPanel({
                       key={a.email.toLowerCase()}
                       attendee={a}
                       readOnly={readOnly}
+                      organizer={isOrganizer(event.source, a.email)}
+                      you={me?.email === a.email}
                       onRemove={() =>
                         calendarStore.update(eventId, {
                           attendees: removeAttendee(attendees, a.email),
@@ -860,6 +1034,10 @@ export function EventPanel({
                           ),
                         })
                       }
+                      onToggleOptional={() => {
+                        const next = toggleAttendeeOptional(attendees, a.email);
+                        if (next) calendarStore.update(eventId, { attendees: next });
+                      }}
                     />
                   ))}
                 </ul>

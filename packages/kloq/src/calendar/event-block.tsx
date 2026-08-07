@@ -4,11 +4,10 @@ import type React from "react";
 import { cn } from "../lib/utils";
 import {
   isBusy,
-  formatRange,
-  minutesToPx,
   type CalEvent,
   type PlacedEvent,
 } from "../lib/calendar-types";
+import { useKloqSettings } from "./settings-context";
 
 /** Event tint palette — tailwind scale colors, tuned per scheme. */
 export const EVENT_COLORS: Record<
@@ -94,14 +93,15 @@ const CRAFT_PINS: Record<string, string> = {
 };
 
 export function EventBlock({ event, dayCount, dayNamesShort, layout, selected, tabIndex, registerNode, onPointerDown }: EventBlockProps) {
+  const g = useKloqSettings();
   const c = EVENT_COLORS[event.color];
   const title = event.title || "Untitled";
   // `dayIndex` is a visible column, and `dayNamesShort` is per-column, so the
   // announced day is the real one in every view and week start.
   const dayName = dayNamesShort[event.dayIndex] ?? `Day ${event.dayIndex + 1}`;
-  const label = `${title}, ${dayName}, ${formatRange(event.startMin, event.endMin)}`;
-  const top = minutesToPx(event.startMin);
-  const height = minutesToPx(event.endMin - event.startMin);
+  const label = `${title}, ${dayName}, ${g.formatRange(event.startMin, event.endMin)}`;
+  const top = g.minutesToPx(event.startMin);
+  const height = g.durationToPx(event.endMin - event.startMin);
   const dayPct = 100 / dayCount;
   const slice = dayPct / layout.cols;
   const left = event.dayIndex * dayPct + layout.col * slice;
@@ -158,7 +158,7 @@ export function EventBlock({ event, dayCount, dayNamesShort, layout, selected, t
           <span className="truncate text-xs font-medium leading-none">
             {title}
             <span className="ml-1.5 opacity-60" data-slot="event-time">
-              {formatRange(event.startMin, event.endMin)}
+              {g.formatRange(event.startMin, event.endMin)}
             </span>
           </span>
         ) : (
@@ -167,7 +167,7 @@ export function EventBlock({ event, dayCount, dayNamesShort, layout, selected, t
               {title}
             </span>
             <span className="truncate text-[11px] leading-tight opacity-60" data-slot="event-time">
-              {formatRange(event.startMin, event.endMin)}
+              {g.formatRange(event.startMin, event.endMin)}
             </span>
           </>
         )}

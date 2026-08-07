@@ -15,7 +15,7 @@
  */
 
 import { useEffect, useState } from "react";
-import { DAY_END_HOUR, minutesToPx } from "../lib/calendar-types";
+import { useKloqSettings } from "./settings-context";
 
 export interface WorkingHours {
   /** first working hour, inclusive (e.g. 9) */
@@ -50,9 +50,14 @@ interface TimeShadeProps {
 }
 
 export function TimeShade({ todayIndex, dayCount, workingHours }: TimeShadeProps) {
+  const g = useKloqSettings();
   const minutes = useNowMinutes();
   const colPct = 100 / dayCount;
-  const bottom = minutesToPx(DAY_END_HOUR * 60);
+  const bottom = g.canvasHeight;
+  // every band is clamped into the visible window first: with a clipped day
+  // range (7am-8pm) the 9-17 tint has nothing to draw above 7am, and an
+  // unclamped `minutesToPx` would hand it a negative offset
+  const y = (min: number) => g.minutesToPx(g.clampMinutes(min));
 
   return (
     <>
@@ -64,7 +69,7 @@ export function TimeShade({ todayIndex, dayCount, workingHours }: TimeShadeProps
             className="cal-offhours"
             style={{
               top: 0,
-              height: minutesToPx(workingHours.start * 60),
+              height: y(workingHours.start * 60),
               left: 0,
               width: "100%",
             }}
@@ -74,8 +79,8 @@ export function TimeShade({ todayIndex, dayCount, workingHours }: TimeShadeProps
             aria-hidden
             className="cal-offhours"
             style={{
-              top: minutesToPx(workingHours.end * 60),
-              height: bottom - minutesToPx(workingHours.end * 60),
+              top: y(workingHours.end * 60),
+              height: bottom - y(workingHours.end * 60),
               left: 0,
               width: "100%",
             }}
@@ -103,7 +108,7 @@ export function TimeShade({ todayIndex, dayCount, workingHours }: TimeShadeProps
             className="cal-past-shade"
             style={{
               top: 0,
-              height: minutesToPx(minutes),
+              height: y(minutes),
               left: `${todayIndex * colPct}%`,
               width: `${colPct}%`,
             }}

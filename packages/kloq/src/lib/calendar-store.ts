@@ -48,6 +48,8 @@ export function buildSeedEvents(now: Date = new Date()): CalEvent[] {
       id: "seed-standup", title: "Standup",
       // every weekday — the preset the builder recognises by name
       rrule: "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR",
+      organizer: "ryan@example.com",
+      reminders: [{ minutesBefore: 10 }],
       start: at(0, 9 * 60), end: at(0, 9 * 60 + 30), color: "blue",
       meetingUrl: "https://meet.google.com/eni-hyci-wma",
       attendees: [
@@ -60,6 +62,8 @@ export function buildSeedEvents(now: Date = new Date()): CalEvent[] {
       id: "seed-design", title: "Design review",
       start: at(1, 13 * 60), end: at(1, 14 * 60), color: "violet",
       description: "Walk the drag engine's settle springs frame by frame.",
+      organizer: "jules@example.com",
+      reminders: [{ minutesBefore: 30 }, { minutesBefore: 0 }],
       meetingUrl: "https://meet.google.com/qtr-bxfm-pod",
       attendees: [
         { email: "ryan@example.com", name: "Ryan Patel", status: "accepted" },
@@ -77,9 +81,22 @@ export function buildSeedEvents(now: Date = new Date()): CalEvent[] {
       id: "seed-interview", title: "Interview — staff eng",
       start: at(2, 15 * 60), end: at(2, 15 * 60 + 45), color: "rose",
       location: "Room 4 — Blackfriars",
+      organizer: "sam@example.com",
+      reminders: [{ minutesBefore: 15 }, { minutesBefore: 60 * 24, method: "email" }],
       attendees: [
         { email: "candidate@example.com", name: "Alex Moreau", status: "accepted" },
         { email: "ryan@example.com", name: "Ryan Patel", status: "accepted" },
+      ],
+    },
+    {
+      // deliberately overlaps the interview and shares a guest with it, so the
+      // attendee-aware conflict warning is visible on first load rather than
+      // only after you drag something on top of something else
+      id: "seed-vendor", title: "Vendor call",
+      start: at(2, 15 * 60 + 30), end: at(2, 16 * 60 + 15), color: "amber",
+      attendees: [
+        { email: "ryan@example.com", name: "Ryan Patel", status: "accepted" },
+        { email: "vendor@example.com", name: "Priya Raman", status: "pending" },
       ],
     },
     {

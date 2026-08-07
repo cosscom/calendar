@@ -245,11 +245,15 @@
 /* ------------------------------------------------------------------------ */
 
 /* hour lines: one crisp 1px line per hour, painted not DOM'd */
+/* Hour rules are painted, not elements — one gradient instead of 24 divs.
+   The period is the configured `hourHeight`: <Kloq> writes
+   `--kloq-hour-height` on its root, and the fallback keeps a bare stylesheet
+   (or a canvas rendered outside the component) on the historical 64px. */
 .cal-hour-lines {
   background-image: repeating-linear-gradient(
     to bottom,
     var(--border) 0 1px,
-    transparent 1px 64px
+    transparent 1px var(--kloq-hour-height, 64px)
   );
 }
 

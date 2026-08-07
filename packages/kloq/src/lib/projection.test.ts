@@ -278,3 +278,59 @@ describe("projectEvents — DST", () => {
     }
   });
 });
+
+/* ────────────────────────────────────────────────────────────────────
+   Clipped day range — `dayStartHour`/`dayEndHour` reach the projection as
+   `{ dayStartMin, dayEndMin }`. The rule: an event with no overlap at all
+   is DROPPED, a partial overlap is CLAMPED, and absolute minutes never
+   become window-relative here (that conversion is `minutesToPx`'s job).
+   ──────────────────────────────────────────────────────────────────── */
+
+describe("projectEvents — clipped day range", () => {
+  const WINDOW = { dayStartMin: 7 * 60, dayEndMin: 20 * 60 };
+
+  it("places an event wholly inside the window untouched", () => {
+    const p = projectEvents([timed(0, 9 * 60, 10 * 60)], WEEK, WINDOW);
+    expect(p.timed).toHaveLength(1);
+    // still absolute minutes from MIDNIGHT, not from the window start
+    expect(p.timed[0]).toMatchObject({ startMin: 540, endMin: 600 });
+  });
+
+  it("drops an event that ends before the window opens", () => {
+    const p = projectEvents([timed(0, 5 * 60, 6 * 60)], WEEK, WINDOW);
+    expect(p.timed).toHaveLength(0);
+  });
+
+  it("drops an event that starts after the window closes", () => {
+    const p = projectEvents([timed(0, 21 * 60, 22 * 60)], WEEK, WINDOW);
+    expect(p.timed).toHaveLength(0);
+  });
+
+  it("clamps an event that straddles the opening edge", () => {
+    const p = projectEvents([timed(0, 6 * 60, 8 * 60)], WEEK, WINDOW);
+    expect(p.timed[0]).toMatchObject({ startMin: 7 * 60, endMin: 8 * 60 });
+  });
+
+  it("clamps an event that straddles the closing edge", () => {
+    const p = projectEvents([timed(0, 19 * 60, 23 * 60)], WEEK, WINDOW);
+    expect(p.timed[0]).toMatchObject({ startMin: 19 * 60, endMin: 20 * 60 });
+  });
+
+  it("keeps an event that spans the whole window as the whole window", () => {
+    const p = projectEvents([timed(0, 60, 23 * 60)], WEEK, WINDOW);
+    expect(p.timed[0]).toMatchObject({ startMin: 7 * 60, endMin: 20 * 60 });
+  });
+
+  it("keeps all-day events, which the window has nothing to say about", () => {
+    const p = projectEvents([span(1, 2)], WEEK, WINDOW);
+    expect(p.allDay).toHaveLength(1);
+  });
+
+  it("defaults to the whole day, matching every pre-config caller", () => {
+    const events = [timed(0, 0, 60), timed(0, 23 * 60, 24 * 60)];
+    expect(projectEvents(events, WEEK).timed).toHaveLength(2);
+    expect(
+      projectEvents(events, WEEK, { dayStartMin: 0, dayEndMin: 1440 }).timed,
+    ).toHaveLength(2);
+  });
+});

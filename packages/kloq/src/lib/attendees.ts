@@ -7,7 +7,7 @@
  * be unit-tested without mounting anything.
  */
 
-import type { Attendee, AttendeeStatus } from "./calendar-types";
+import type { Attendee, AttendeeStatus, CalEvent } from "./calendar-types";
 
 /**
  * Deliberately permissive: one `@`, a dot-bearing domain, no whitespace or
@@ -179,6 +179,113 @@ export const STATUS_LABEL: Record<AttendeeStatus, string> = {
   tentative: "Maybe",
   pending: "Awaiting reply",
 };
+
+/* ── RSVP & roles ─────────────────────────────────────────────────────
+   Everything the panel needs to answer two questions: "am I on this?" and
+   "whose invite is it?". Both are answered against an email the host tells
+   us is the current user — the component has no notion of an account.
+   ──────────────────────────────────────────────────────────────────── */
+
+/** Find someone on the list by address, case-insensitively. */
+export function findAttendee(
+  list: readonly Attendee[] | undefined,
+  email: string | undefined,
+): Attendee | undefined {
+  if (!email) return undefined;
+  const key = emailKey(email);
+  return (list ?? []).find((a) => emailKey(a.email) === key);
+}
+
+/**
+ * Set one person's RSVP. Returns `null` when nothing would change — they're
+ * not on the invite, or they already answered that — so the caller can skip
+ * a store commit that would otherwise land in undo history as a no-op.
+ */
+export function setAttendeeStatus(
+  list: readonly Attendee[] | undefined,
+  email: string,
+  status: AttendeeStatus,
+): Attendee[] | null {
+  const key = emailKey(email);
+  let changed = false;
+  const next = (list ?? []).map((a) => {
+    if (emailKey(a.email) !== key || attendeeStatus(a) === status) return a;
+    changed = true;
+    return { ...a, status };
+  });
+  return changed ? next : null;
+}
+
+/**
+ * Flip one person between required and optional (RFC 5545
+ * `ROLE=OPT-PARTICIPANT`). `null` when they're not on the invite.
+ *
+ * `optional: false` is written as an absent key, not as `false` — required is
+ * the default, and a payload full of `optional: false` is noise in the
+ * persisted JSON and in every diff of it.
+ */
+export function setAttendeeOptional(
+  list: readonly Attendee[] | undefined,
+  email: string,
+  optional: boolean,
+): Attendee[] | null {
+  const key = emailKey(email);
+  let changed = false;
+  const next = (list ?? []).map((a) => {
+    if (emailKey(a.email) !== key || Boolean(a.optional) === optional) return a;
+    changed = true;
+    if (optional) return { ...a, optional: true };
+    const { optional: _drop, ...rest } = a;
+    return rest;
+  });
+  return changed ? next : null;
+}
+
+/** Toggle helper for the panel's optional control. */
+export function toggleAttendeeOptional(
+  list: readonly Attendee[] | undefined,
+  email: string,
+): Attendee[] | null {
+  const current = findAttendee(list, email);
+  if (!current) return null;
+  return setAttendeeOptional(list, email, !current.optional);
+}
+
+/**
+ * Whose invite this is, normalised — or `undefined` for an event that names
+ * no organiser. Deliberately NOT "the first attendee": see the doc on
+ * `CalEvent.organizer` for why a positional reading of a deduped, removable
+ * list is the wrong place to keep a role.
+ */
+export function organizerOf(
+  event: Pick<CalEvent, "organizer">,
+): string | undefined {
+  const email = event.organizer?.trim();
+  return email ? emailKey(email) : undefined;
+}
+
+/** Is this address the organiser of that event? */
+export function isOrganizer(
+  event: Pick<CalEvent, "organizer">,
+  email: string | undefined,
+): boolean {
+  if (!email) return false;
+  return organizerOf(event) === emailKey(email);
+}
+
+/**
+ * The RSVP control's three answers, in the order Notion (and everyone else)
+ * shows them. `pending` isn't offered: "no answer" is a state you leave, not
+ * one you choose.
+ */
+export const RSVP_CHOICES: readonly {
+  status: Extract<AttendeeStatus, "accepted" | "tentative" | "declined">;
+  label: string;
+}[] = [
+  { status: "accepted", label: "Yes" },
+  { status: "tentative", label: "Maybe" },
+  { status: "declined", label: "No" },
+];
 
 /**
  * A meeting URL is worth surfacing as a Join button only when it's an

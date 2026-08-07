@@ -336,6 +336,11 @@ export function resolveView(
   view: KloqView = "week",
   weekStartsOn: number = 1,
   date: Date = new Date(),
+  /**
+   * Locale for the per-column weekday names. Optional and last, so the
+   * existing three-argument calls keep their en-US output.
+   */
+  opts?: { locale?: string },
 ): ViewDescriptor {
   const anchor = startOfLocalDay(date);
   const kind = viewKind(view);
@@ -378,10 +383,10 @@ export function resolveView(
     month,
     todayIndex: days.findIndex((d) => sameDay(d, today)),
     namesShort: days.map((d) =>
-      d.toLocaleDateString("en-US", { weekday: "short" }),
+      d.toLocaleDateString(opts?.locale ?? "en-US", { weekday: "short" }),
     ),
     namesLong: days.map((d) =>
-      d.toLocaleDateString("en-US", { weekday: "long" }),
+      d.toLocaleDateString(opts?.locale ?? "en-US", { weekday: "long" }),
     ),
   };
 }

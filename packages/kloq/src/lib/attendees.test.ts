@@ -6,6 +6,13 @@ import {
   avatarHue,
   cycleStatus,
   emailKey,
+  findAttendee,
+  isOrganizer,
+  organizerOf,
+  RSVP_CHOICES,
+  setAttendeeOptional,
+  setAttendeeStatus,
+  toggleAttendeeOptional,
   initialsFor,
   isJoinableUrl,
   isValidEmail,
@@ -236,5 +243,105 @@ describe("isJoinableUrl / shortUrl", () => {
     expect(shortUrl("https://meet.google.com/abc-defg")).toBe("meet.google.com/abc-defg");
     expect(shortUrl("https://zoom.us/")).toBe("zoom.us");
     expect(shortUrl("not a url")).toBe("not a url");
+  });
+});
+
+/* ── RSVP & roles ─────────────────────────────────────────────────────── */
+
+describe("findAttendee", () => {
+  const list: Attendee[] = [
+    { email: "Sam@Acme.com", name: "Sam" },
+    { email: "mo@acme.com" },
+  ];
+
+  it("matches case-insensitively", () => {
+    expect(findAttendee(list, "sam@ACME.com")?.name).toBe("Sam");
+  });
+
+  it("is undefined for a stranger, an absent list, or no email", () => {
+    expect(findAttendee(list, "jo@acme.com")).toBeUndefined();
+    expect(findAttendee(undefined, "sam@acme.com")).toBeUndefined();
+    expect(findAttendee(list, undefined)).toBeUndefined();
+  });
+});
+
+describe("setAttendeeStatus", () => {
+  const list: Attendee[] = [
+    { email: "sam@acme.com", status: "pending" },
+    { email: "mo@acme.com", status: "accepted" },
+  ];
+
+  it("sets one person's RSVP and leaves the rest identical", () => {
+    const next = setAttendeeStatus(list, "SAM@acme.com", "declined")!;
+    expect(next[0]).toEqual({ email: "sam@acme.com", status: "declined" });
+    expect(next[1]).toBe(list[1]); // untouched entries keep identity
+  });
+
+  it("returns null when nothing would change", () => {
+    expect(setAttendeeStatus(list, "mo@acme.com", "accepted")).toBeNull();
+    expect(setAttendeeStatus(list, "jo@acme.com", "accepted")).toBeNull();
+    expect(setAttendeeStatus(undefined, "sam@acme.com", "accepted")).toBeNull();
+  });
+
+  it("treats an absent status as pending", () => {
+    expect(setAttendeeStatus([{ email: "a@b.co" }], "a@b.co", "pending")).toBeNull();
+    expect(setAttendeeStatus([{ email: "a@b.co" }], "a@b.co", "accepted")).toEqual([
+      { email: "a@b.co", status: "accepted" },
+    ]);
+  });
+
+  it("does not mutate the input", () => {
+    const input: Attendee[] = [{ email: "a@b.co", status: "pending" }];
+    setAttendeeStatus(input, "a@b.co", "accepted");
+    expect(input[0].status).toBe("pending");
+  });
+});
+
+describe("setAttendeeOptional / toggleAttendeeOptional", () => {
+  it("marks optional and drops the key rather than writing false", () => {
+    const on = setAttendeeOptional([{ email: "a@b.co" }], "a@b.co", true)!;
+    expect(on).toEqual([{ email: "a@b.co", optional: true }]);
+    const off = setAttendeeOptional(on, "a@b.co", false)!;
+    expect(off).toEqual([{ email: "a@b.co" }]);
+    expect("optional" in off[0]).toBe(false);
+  });
+
+  it("returns null when already in that state or absent", () => {
+    expect(setAttendeeOptional([{ email: "a@b.co" }], "a@b.co", false)).toBeNull();
+    expect(setAttendeeOptional([{ email: "a@b.co" }], "x@b.co", true)).toBeNull();
+  });
+
+  it("toggles", () => {
+    const list: Attendee[] = [{ email: "a@b.co" }];
+    const on = toggleAttendeeOptional(list, "A@B.co")!;
+    expect(on[0].optional).toBe(true);
+    expect(toggleAttendeeOptional(on, "a@b.co")![0].optional).toBeUndefined();
+    expect(toggleAttendeeOptional(list, "nobody@b.co")).toBeNull();
+  });
+});
+
+describe("organizerOf / isOrganizer", () => {
+  it("normalises the address", () => {
+    expect(organizerOf({ organizer: "  Sam@Acme.com " })).toBe("sam@acme.com");
+  });
+
+  it("is undefined without one — never the first attendee", () => {
+    expect(organizerOf({})).toBeUndefined();
+    expect(organizerOf({ organizer: "   " })).toBeUndefined();
+  });
+
+  it("compares case-insensitively and is false for nobody", () => {
+    const e = { organizer: "sam@acme.com" };
+    expect(isOrganizer(e, "SAM@acme.com")).toBe(true);
+    expect(isOrganizer(e, "mo@acme.com")).toBe(false);
+    expect(isOrganizer(e, undefined)).toBe(false);
+    expect(isOrganizer({}, "sam@acme.com")).toBe(false);
+  });
+});
+
+describe("RSVP_CHOICES", () => {
+  it("offers yes / maybe / no and never pending", () => {
+    expect(RSVP_CHOICES.map((c) => c.label)).toEqual(["Yes", "Maybe", "No"]);
+    expect(RSVP_CHOICES.map((c) => c.status)).not.toContain("pending");
   });
 });

@@ -27,11 +27,13 @@ import type React from "react";
 import { groupAgenda, type AgendaEntry } from "../lib/agenda";
 import {
   formatRange,
+  type TimeFormatOptions,
   type KloqView,
   type PlacedEvent,
   type ViewDescriptor,
 } from "../lib/calendar-types";
 import { cn } from "../lib/utils";
+import { useKloqSettings } from "./settings-context";
 import { ContextMenu, ContextMenuTrigger } from "../ui/context-menu";
 import { EVENT_COLORS } from "./event-block";
 import {
@@ -65,6 +67,7 @@ export function AgendaView({
   viewSetting,
   onSwitchView,
 }: AgendaViewProps) {
+  const g = useKloqSettings();
   const hostRef = useRef<HTMLDivElement>(null);
   const agenda = groupAgenda(events, view);
 
@@ -89,11 +92,13 @@ export function AgendaView({
       pending.current = {
         kind: "slot",
         col,
-        startMin: AGENDA_NEW_EVENT_MIN,
+        // clamped into the configured day range: with a 10am start, 9am is
+        // not a slot this calendar has
+        startMin: g.clampMinutes(AGENDA_NEW_EVENT_MIN),
         allDay: false,
       };
     },
-    [events],
+    [events, g],
   );
 
   const onOpenChange = (next: boolean) => {
@@ -124,7 +129,7 @@ export function AgendaView({
                 key={day.dayIndex}
                 data-agenda-day={day.dayIndex}
                 role="listitem"
-                aria-label={dayLabel(day.date, day.entries.length)}
+                aria-label={dayLabel(day.date, day.entries.length, g.locale)}
                 className="border-b last:border-b-0"
               >
                 <h3 className="sticky top-0 z-10 flex items-baseline gap-2 border-b bg-background/90 px-4 py-1.5 backdrop-blur">
@@ -132,13 +137,13 @@ export function AgendaView({
                     type="button"
                     onClick={() => onOpenDay(day.date)}
                     suppressHydrationWarning
-                    aria-label={`Open ${fullDate(day.date)}`}
+                    aria-label={`Open ${fullDate(day.date, g.locale)}`}
                     className={cn(
                       "cursor-pointer rounded-md px-1 text-sm font-medium outline-none transition-colors duration-150 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
                       day.isToday ? "text-foreground" : "text-foreground/80",
                     )}
                   >
-                    {day.date.toLocaleDateString("en-US", {
+                    {day.date.toLocaleDateString(g.locale, {
                       weekday: "long",
                       month: "long",
                       day: "numeric",
@@ -217,16 +222,16 @@ export function AgendaView({
   );
 }
 
-const fullDate = (d: Date) =>
-  d.toLocaleDateString("en-US", {
+const fullDate = (d: Date, locale?: string) =>
+  d.toLocaleDateString(locale, {
     weekday: "long",
     month: "long",
     day: "numeric",
     year: "numeric",
   });
 
-const dayLabel = (d: Date, n: number) =>
-  `${fullDate(d)}, ${n} event${n === 1 ? "" : "s"}`;
+const dayLabel = (d: Date, n: number, locale?: string) =>
+  `${fullDate(d, locale)}, ${n} event${n === 1 ? "" : "s"}`;
 
 interface AgendaRowProps {
   entry: AgendaEntry;
@@ -237,11 +242,14 @@ interface AgendaRowProps {
 }
 
 /** The time column: a range for a timed event, "All day" otherwise. */
-export function agendaTimeLabel(entry: AgendaEntry): string {
+export function agendaTimeLabel(
+  entry: AgendaEntry,
+  opts?: TimeFormatOptions,
+): string {
   const { event, continuesBefore } = entry;
   if (continuesBefore) return "Continues";
   if (event.allDay) return "All day";
-  return formatRange(event.startMin, event.endMin);
+  return formatRange(event.startMin, event.endMin, opts);
 }
 
 function AgendaRow({
@@ -251,9 +259,10 @@ function AgendaRow({
   registerNode,
   onSelect,
 }: AgendaRowProps) {
+  const g = useKloqSettings();
   const { event } = entry;
   const c = EVENT_COLORS[event.color];
-  const time = agendaTimeLabel(entry);
+  const time = agendaTimeLabel(entry, g.timeFormat);
 
   return (
     <button
@@ -262,7 +271,7 @@ function AgendaRow({
       ref={registerNode ? (node) => registerNode(event.id, node) : undefined}
       onClick={() => onSelect(event.id)}
       aria-pressed={selected}
-      aria-label={rowLabel(event, date, time, entry.continuesAfter)}
+      aria-label={rowLabel(event, date, time, entry.continuesAfter, g.locale)}
       className={cn(
         "flex w-full cursor-pointer items-center gap-3 px-4 py-1.5 text-left outline-none transition-[background-color,box-shadow] duration-150",
         "hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
@@ -296,8 +305,9 @@ function rowLabel(
   date: Date,
   time: string,
   continuesAfter: boolean,
+  locale?: string,
 ): string {
   const title = event.title || "Untitled";
   const tail = continuesAfter ? ", continues" : "";
-  return `${title}, ${fullDate(date)}, ${time}${tail}`;
+  return `${title}, ${fullDate(date, locale)}, ${time}${tail}`;
 }

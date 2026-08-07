@@ -30,11 +30,13 @@ import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import type React from "react";
 import {
   formatRange,
+  type TimeFormatOptions,
   type KloqView,
   type PlacedEvent,
   type ViewDescriptor,
 } from "../lib/calendar-types";
 import { hiddenOn, layoutMonth, type MonthChip } from "../lib/month-grid";
+import { useKloqSettings } from "./settings-context";
 import { cn } from "../lib/utils";
 import { ContextMenu, ContextMenuTrigger } from "../ui/context-menu";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
@@ -78,6 +80,7 @@ export function MonthView({
   viewSetting,
   onSwitchView,
 }: MonthViewProps) {
+  const g = useKloqSettings();
   const gridRef = useRef<HTMLDivElement>(null);
   const [slots, setSlots] = useState(DEFAULT_SLOTS);
 
@@ -151,7 +154,7 @@ export function MonthView({
           <div
             ref={gridRef}
             role="table"
-            aria-label={`Month of ${view.month?.toLocaleDateString("en-US", { month: "long", year: "numeric" }) ?? ""}`}
+            aria-label={`Month of ${view.month?.toLocaleDateString(g.locale, { month: "long", year: "numeric" }) ?? ""}`}
             className="flex min-h-0 min-w-0 flex-1 flex-col"
           />
         }
@@ -251,6 +254,7 @@ function MonthWeekRow({
   onSelect,
   onOpenDay,
 }: WeekRowProps) {
+  const g = useKloqSettings();
   const first = week * 7;
   const cols = Array.from({ length: 7 }, (_, i) => first + i).filter(
     (d) => d < view.dayCount,
@@ -268,7 +272,7 @@ function MonthWeekRow({
             key={day}
             role="cell"
             data-month-day={day}
-            aria-label={cellLabel(date, view.namesLong[day], count)}
+            aria-label={cellLabel(date, view.namesLong[day], count, g.locale)}
             className={cn(
               "relative min-w-0 border-l border-border/70 first:border-l-0",
               !inMonth(date) && "bg-muted/25",
@@ -279,7 +283,7 @@ function MonthWeekRow({
                 type="button"
                 onClick={() => onOpenDay(date)}
                 suppressHydrationWarning
-                aria-label={`Open ${fullDate(date)}`}
+                aria-label={`Open ${fullDate(date, g.locale)}`}
                 className={cn(
                   "flex size-5 cursor-pointer items-center justify-center rounded-full text-[11px] tabular-nums outline-none transition-[background-color,color] duration-150",
                   "hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
@@ -324,31 +328,40 @@ function MonthWeekRow({
   );
 }
 
-const fullDate = (d: Date) =>
-  d.toLocaleDateString("en-US", {
+const fullDate = (d: Date, locale?: string) =>
+  d.toLocaleDateString(locale, {
     weekday: "long",
     month: "long",
     day: "numeric",
     year: "numeric",
   });
 
-function cellLabel(date: Date, nameLong: string, count: number): string {
-  const when = fullDate(date) || nameLong;
+function cellLabel(
+  date: Date,
+  nameLong: string,
+  count: number,
+  locale?: string,
+): string {
+  const when = fullDate(date, locale) || nameLong;
   if (count === 0) return `${when}, no events`;
   return `${when}, ${count} event${count === 1 ? "" : "s"}`;
 }
 
 /** Accessible name for a chip: what, when, and — for a bar — how long. */
-export function chipLabel(event: PlacedEvent, date: Date): string {
+export function chipLabel(
+  event: PlacedEvent,
+  date: Date,
+  opts?: TimeFormatOptions,
+): string {
   const title = event.title || "Untitled";
-  const when = fullDate(date);
+  const when = fullDate(date, opts?.locale);
   if (event.allDay) {
     const span = event.endDayIndex - event.dayIndex + 1;
     return span > 1
       ? `${title}, all day, ${span} days from ${when}`
       : `${title}, all day, ${when}`;
   }
-  return `${title}, ${when}, ${formatRange(event.startMin, event.endMin)}`;
+  return `${title}, ${when}, ${formatRange(event.startMin, event.endMin, opts)}`;
 }
 
 interface ChipBarProps {
@@ -366,6 +379,7 @@ function MonthChipBar({
   registerNode,
   onSelect,
 }: ChipBarProps) {
+  const g = useKloqSettings();
   const { event } = chip;
   const c = EVENT_COLORS[event.color];
   const span = chip.endCol - chip.startCol + 1;
@@ -378,7 +392,7 @@ function MonthChipBar({
       ref={(node) => registerNode(event.id, node)}
       onClick={() => onSelect(event.id)}
       aria-pressed={selected}
-      aria-label={chipLabel(event, view.days[chip.startDay])}
+      aria-label={chipLabel(event, view.days[chip.startDay], g.timeFormat)}
       className={cn(
         "absolute z-10 flex cursor-pointer items-center gap-1 overflow-hidden rounded-[4px] px-1 text-left text-[11px] leading-none outline-none transition-[background-color,box-shadow] duration-150",
         "focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
@@ -407,7 +421,7 @@ function MonthChipBar({
       </span>
       {banner ? null : (
         <span className="shrink-0 truncate text-muted-foreground">
-          {formatRange(event.startMin, event.endMin).split(" – ")[0]}
+          {g.formatMinutes(event.startMin)}
         </span>
       )}
     </button>
@@ -428,6 +442,7 @@ interface MoreButtonProps {
  * mistake this exists not to repeat.
  */
 function MoreButton({ day, view, hidden, slots, onSelect }: MoreButtonProps) {
+  const g = useKloqSettings();
   const [open, setOpen] = useState(false);
   const date = view.days[day];
   const n = hidden.length;
@@ -438,7 +453,7 @@ function MoreButton({ day, view, hidden, slots, onSelect }: MoreButtonProps) {
       <PopoverTrigger
         className="absolute right-1 z-20 cursor-pointer truncate rounded-[4px] px-1 text-[11px] leading-none text-muted-foreground outline-none transition-colors duration-150 hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
         style={{ top: CELL_HEAD + (slots - 1) * CHIP_H, height: CHIP_H - 2 }}
-        aria-label={`Show ${n} more event${n === 1 ? "" : "s"} on ${fullDate(date)}`}
+        aria-label={`Show ${n} more event${n === 1 ? "" : "s"} on ${fullDate(date, g.locale)}`}
       >
         +{n} more
       </PopoverTrigger>
@@ -448,7 +463,7 @@ function MoreButton({ day, view, hidden, slots, onSelect }: MoreButtonProps) {
             className="px-1 pb-1 text-xs font-medium text-muted-foreground"
             suppressHydrationWarning
           >
-            {fullDate(date)}
+            {fullDate(date, g.locale)}
           </div>
           {hidden.map((event) => {
             const c = EVENT_COLORS[event.color];
@@ -456,7 +471,7 @@ function MoreButton({ day, view, hidden, slots, onSelect }: MoreButtonProps) {
               <button
                 key={event.id}
                 type="button"
-                aria-label={chipLabel(event, date)}
+                aria-label={chipLabel(event, date, g.timeFormat)}
                 onClick={() => {
                   setOpen(false);
                   onSelect(event.id);
@@ -472,7 +487,7 @@ function MoreButton({ day, view, hidden, slots, onSelect }: MoreButtonProps) {
                 </span>
                 {event.allDay ? null : (
                   <span className="ms-auto shrink-0 text-muted-foreground">
-                    {formatRange(event.startMin, event.endMin).split(" – ")[0]}
+                    {g.formatMinutes(event.startMin)}
                   </span>
                 )}
               </button>
