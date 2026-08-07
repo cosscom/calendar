@@ -3,9 +3,10 @@ import { getSession } from "@/server/identity";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import { KloqWordmark } from "@/components/kloq-wordmark";
-import { ScrollDemo } from "@/components/landing/scroll-demo";
+import { HeroCalendar } from "@/components/landing/hero-calendar";
 import { DayScrub } from "@/components/landing/day-scrub";
 import { MiniEvent } from "@/components/landing/mini-event";
+import { SiteHeader, SiteFooter } from "@/components/landing/site-chrome";
 
 /** The wordmark's clock-for-an-"o" trick, at headline scale, minute hand sweeping. */
 function ClockO() {
@@ -264,37 +265,7 @@ export default async function Home() {
         }
       `}</style>
 
-      <header className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur">
-        <div className="flex h-14 w-full items-center justify-between px-6">
-          <Link href="/" className="text-foreground">
-            <KloqWordmark className="h-5" />
-          </Link>
-          <nav className="flex items-center gap-2">
-            <Button
-              size="sm"
-              variant="ghost"
-              render={<Link href="/demo" />}
-              className="max-sm:hidden"
-            >
-              Demo
-            </Button>
-            {!signedIn && (
-              <Button size="sm" variant="ghost" render={<Link href="/sign-in" />}>
-                Sign in
-              </Button>
-            )}
-            {signedIn ? (
-              <Button size="sm" render={<Link href="/calendar" />}>
-                Open my calendar
-              </Button>
-            ) : (
-              <Button size="sm" render={<Link href="/sign-up" />}>
-                Get started
-              </Button>
-            )}
-          </nav>
-        </div>
-      </header>
+      <SiteHeader signedIn={signedIn} />
 
       <main className="flex flex-1 flex-col">
         {/* Hero */}
@@ -329,10 +300,34 @@ export default async function Home() {
             </div>
           </div>
 
+          <div className="mx-auto mt-14 max-w-6xl px-6">
+            <div className="landing-rise overflow-hidden rounded-2xl border bg-card shadow-lg [animation-delay:320ms]">
+              <div className="flex items-center gap-1.5 border-b bg-muted/40 px-4 py-2.5">
+                <span className="size-2.5 rounded-full bg-red-400" />
+                <span className="size-2.5 rounded-full bg-amber-400" />
+                <span className="size-2.5 rounded-full bg-emerald-400" />
+                <span className="mx-auto rounded-md border bg-background px-8 py-0.5 text-xs text-muted-foreground">
+                  kloq.dev
+                </span>
+                <span className="text-xs font-medium text-muted-foreground max-sm:hidden">
+                  100% live
+                </span>
+              </div>
+              <HeroCalendar />
+            </div>
+            <p className="landing-rise mt-4 text-center text-sm text-muted-foreground [animation-delay:400ms]">
+              This is the real component, not a screenshot — drag an event
+              around, or{" "}
+              <Link
+                href="/demo"
+                className="font-medium text-foreground underline-offset-4 hover:underline"
+              >
+                open the full demo
+              </Link>
+              .
+            </p>
+          </div>
         </section>
-
-        {/* Pinned scroll tour of the live component */}
-        <ScrollDemo />
 
         {/* Features */}
         <section className="py-24 sm:py-32">
@@ -387,22 +382,7 @@ export default async function Home() {
         </section>
       </main>
 
-      <footer className="border-t">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-8">
-          <Link href="/" className="text-foreground">
-            <KloqWordmark className="h-4.5" />
-          </Link>
-          <nav className="flex items-center gap-6 text-sm text-muted-foreground">
-            <Link href="/demo" className="hover:text-foreground">
-              Demo
-            </Link>
-            <Link href="/sign-in" className="hover:text-foreground">
-              Sign in
-            </Link>
-          </nav>
-          <p className="text-sm text-muted-foreground">© 2026 kloq.</p>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

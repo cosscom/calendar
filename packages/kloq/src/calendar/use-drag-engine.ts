@@ -74,8 +74,8 @@ export function springLinear(stiffness = 380, damping = 30, samples = 40): strin
 
 const SPRING = springLinear();
 
-/* capture throws for a pointer that is already gone — or one a script
-   synthesized, which is how the landing page auto-plays a drag */
+/* capture throws for a pointer that is already gone by the time the
+   handler runs — mirror of the guarded releasePointerCapture in cleanup */
 const capturePointer = (el: Element, pointerId: number) => {
   try {
     el.setPointerCapture(pointerId);
