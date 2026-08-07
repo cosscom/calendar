@@ -24,6 +24,7 @@ import {
   type CalEvent,
   type CalEventPatch,
 } from "./calendar-types";
+import { PAYLOAD_VERSION, readPayload, type PayloadV2 } from "./migrate";
 
 /**
  * Sample week, anchored on the Monday-start week containing *today* so the
@@ -114,30 +115,64 @@ export interface PersistenceAdapter {
 }
 
 /**
- * Default key. Bumped from `:v1` when `CalEvent` moved to real instants — a
- * v1 payload's `dayIndex`/`startMin` mean nothing to the v2 model, and a
- * silently-reinterpreted event is worse than a lost one. Anything that is not
- * a v2 payload loads as `null`, i.e. the seeds stay.
+ * Default key, bumped when `CalEvent` moved to real instants. The payload is
+ * versioned too (`{ v: 2, events }`) so the next change doesn't need a third
+ * key — this one exists because v1 shipped an unversioned bare array.
  */
 export const STORAGE_KEY = "chrono:events:v2";
 
+/** The key v1 wrote to. Read once, migrated, then left alone. */
+export const LEGACY_STORAGE_KEY = "chrono:events:v1";
+
+const read = (key: string): unknown => {
+  const raw = localStorage.getItem(key);
+  return raw ? JSON.parse(raw) : undefined;
+};
+
+/**
+ * localStorage persistence with a one-way v1 → v2 migration.
+ *
+ * `load()` runs from `hydrate()` in a layout effect and never on the server,
+ * so `new Date()` here is safe — and it is the whole input to the migration:
+ * a v1 payload has no dates, only week-relative offsets, so its events land
+ * on the week containing today. See `lib/migrate`.
+ *
+ * A migrated payload is written back as v2 immediately, so the reinterpret
+ * happens once rather than sliding forward a week at a time.
+ */
 export function localStorageAdapter(
   key = STORAGE_KEY,
+  legacyKey: string | false = key === STORAGE_KEY ? LEGACY_STORAGE_KEY : false,
 ): PersistenceAdapter {
+  const write = (events: CalEvent[]) => {
+    const payload: PayloadV2 = { v: PAYLOAD_VERSION, events };
+    localStorage.setItem(key, JSON.stringify(payload));
+  };
   return {
     load() {
       try {
-        const raw = localStorage.getItem(key);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw) as CalEvent[];
-        return Array.isArray(parsed) ? parsed : null;
+        let result = readPayload(read(key));
+        // nothing under our key — is there a v1 payload to rescue?
+        if (result === null && legacyKey) {
+          const legacy = read(legacyKey);
+          if (legacy !== undefined) result = readPayload(legacy);
+        }
+        if (result === null) return null;
+        if (result.migrated) {
+          try {
+            write(result.events);
+          } catch {
+            // quota / private mode — the migration still applies in memory
+          }
+        }
+        return result.events;
       } catch {
         return null; // corrupted / private mode — keep seeds
       }
     },
     save(events) {
       try {
-        localStorage.setItem(key, JSON.stringify(events));
+        write(events);
       } catch {
         // quota / private mode — non-fatal
       }

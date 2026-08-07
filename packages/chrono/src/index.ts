@@ -20,6 +20,7 @@ export { useChronoStore } from "./calendar/store-context";
 // store — controlled/uncontrolled + persistence + optimistic seam
 export {
   buildSeedEvents,
+  LEGACY_STORAGE_KEY,
   localStorageAdapter,
   newEventId,
   SEED_EVENTS,
@@ -84,6 +85,14 @@ export {
   SNAP_FINE_MIN,
   MIN_EVENT_MIN,
 } from "./lib/calendar-types";
+
+export {
+  isV2Event,
+  migrateV1,
+  PAYLOAD_VERSION,
+  readPayload,
+  type PayloadV2,
+} from "./lib/migrate";
 
 export { downloadICS, toICS, type ToICSOptions } from "./lib/ics";
 export { craftBus } from "./lib/craft-bus";

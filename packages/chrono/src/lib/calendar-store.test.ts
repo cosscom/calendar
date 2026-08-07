@@ -3,6 +3,7 @@ import type { CalEvent, TimedCalEvent } from "./calendar-types";
 import { parseInstant, wallMinutesBetween } from "./calendar-types";
 import {
   InternalStore,
+  LEGACY_STORAGE_KEY,
   SEED_EVENTS,
   STORAGE_KEY,
   buildSeedEvents,
@@ -437,10 +438,10 @@ describe("localStorageAdapter", () => {
     expect(localStorageAdapter().load()).toBeNull();
   });
 
-  it("round-trips a saved array under the default key", () => {
+  it("round-trips a saved array under the default key, versioned", () => {
     const adapter = localStorageAdapter();
     adapter.save(seeds);
-    expect(backing[STORAGE_KEY]).toBe(JSON.stringify(seeds));
+    expect(JSON.parse(backing[STORAGE_KEY])).toEqual({ v: 2, events: seeds });
     expect(adapter.load()).toEqual(seeds);
   });
 
@@ -456,16 +457,91 @@ describe("localStorageAdapter", () => {
     expect(localStorageAdapter().load()).toBeNull();
   });
 
-  it("falls back to seeds when the payload is not an array", () => {
-    backing[STORAGE_KEY] = JSON.stringify({ events: [] });
-    expect(localStorageAdapter().load()).toBeNull();
-    backing[STORAGE_KEY] = "null";
+  it("falls back to seeds when the payload is the wrong shape", () => {
+    for (const raw of ["null", '"a string"', "42", '{"events": []}']) {
+      backing[STORAGE_KEY] = raw;
+      expect(localStorageAdapter().load()).toBeNull();
+    }
+  });
+
+  it("refuses a payload from a NEWER version rather than half-reading it", () => {
+    backing[STORAGE_KEY] = JSON.stringify({ v: 3, events: seeds });
     expect(localStorageAdapter().load()).toBeNull();
   });
 
-  it("accepts an empty array as a real stored copy", () => {
-    backing[STORAGE_KEY] = "[]";
+  it("accepts an empty event list as a real stored copy", () => {
+    backing[STORAGE_KEY] = JSON.stringify({ v: 2, events: [] });
     expect(localStorageAdapter().load()).toEqual([]);
+  });
+
+  it("drops individual malformed events but keeps the good ones", () => {
+    backing[STORAGE_KEY] = JSON.stringify({
+      v: 2,
+      events: [seeds[0], { id: "bad" }, null, { ...seeds[1], start: "nope" }],
+    });
+    expect(localStorageAdapter().load()).toEqual([seeds[0]]);
+  });
+
+  /* ── v1 migration ────────────────────────────────────────────────── */
+
+  it("migrates a v1 payload from the legacy key and writes v2 back", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 1, 11, 12)); // Wed 11 Feb 2026
+    backing[LEGACY_STORAGE_KEY] = JSON.stringify([
+      { id: "a", title: "A", color: "blue", dayIndex: 0, startMin: 540, endMin: 600 },
+    ]);
+
+    const loaded = localStorageAdapter().load() as CalEvent[];
+    expect(loaded).toHaveLength(1);
+    const start = new Date(parseInstant(loaded[0].start));
+    expect(start.getDate()).toBe(9); // Monday of that week
+    expect(start.getHours()).toBe(9);
+
+    // written back under the v2 key, so the reinterpret happens once
+    expect(JSON.parse(backing[STORAGE_KEY])).toEqual({ v: 2, events: loaded });
+    // …and the v1 copy is left alone rather than destroyed
+    expect(backing[LEGACY_STORAGE_KEY]).toBeDefined();
+    vi.useRealTimers();
+  });
+
+  it("prefers an existing v2 payload over the legacy one", () => {
+    backing[STORAGE_KEY] = JSON.stringify({ v: 2, events: [seeds[0]] });
+    backing[LEGACY_STORAGE_KEY] = JSON.stringify([
+      { id: "old", title: "Old", color: "blue", dayIndex: 0, startMin: 0, endMin: 60 },
+    ]);
+    expect(localStorageAdapter().load()).toEqual([seeds[0]]);
+  });
+
+  it("migrates a bare array found under the v2 key too", () => {
+    // Defensive: a v1 build writing to a v2 key shouldn't be possible, but
+    // an unversioned array is unambiguously v1 whatever key it's under.
+    backing[STORAGE_KEY] = JSON.stringify([
+      { id: "a", title: "A", color: "blue", dayIndex: 1, startMin: 60, endMin: 120 },
+    ]);
+    const loaded = localStorageAdapter().load() as CalEvent[];
+    expect(loaded).toHaveLength(1);
+    expect(loaded[0].start).toMatch(/T01:00:00/);
+  });
+
+  it("does not look at the legacy key under a custom key", () => {
+    backing[LEGACY_STORAGE_KEY] = JSON.stringify([
+      { id: "a", title: "A", color: "blue", dayIndex: 0, startMin: 0, endMin: 60 },
+    ]);
+    expect(localStorageAdapter("custom:key").load()).toBeNull();
+  });
+
+  it("still applies the migration in memory when the write-back fails", () => {
+    backing[LEGACY_STORAGE_KEY] = JSON.stringify([
+      { id: "a", title: "A", color: "blue", dayIndex: 0, startMin: 0, endMin: 60 },
+    ]);
+    vi.stubGlobal("localStorage", {
+      getItem: (k: string) => backing[k] ?? null,
+      setItem: () => {
+        throw new Error("quota");
+      },
+      removeItem: () => {},
+    });
+    expect(localStorageAdapter().load()).toHaveLength(1);
   });
 
   it("survives a throwing localStorage (private mode / quota)", () => {

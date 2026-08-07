@@ -242,6 +242,34 @@ on drop.
 `localStorageAdapter` swallows quota/private-mode errors and treats corrupt JSON
 as "no stored copy".
 
+### Payload versioning
+
+The stored payload is versioned:
+
+```json
+{ "v": 2, "events": [ /* CalEvent[] */ ] }
+```
+
+`load()` accepts that, and also a **bare array**, which is what v1 wrote before
+events carried dates. A v1 event was `{ dayIndex, startMin, endMin }` — there
+is no date in it, so it can't be read literally. `migrateV1(events, now)` maps
+each `dayIndex` (canonical, Monday-based) onto the **Monday-start week
+containing `now`**, using the same `resolveView` arithmetic everything else
+uses, converts the minutes to instants, and turns v1's *inclusive*
+`endDayIndex` into the *exclusive* all-day `end`. The result is written back
+as v2 immediately, so the reinterpret happens once rather than sliding forward
+a week at a time.
+
+That is lossy on purpose — the alternative is discarding a user's events on
+upgrade. The v1 key (`chrono:events:v1`) is read, not deleted.
+
+Anything else — corrupt JSON, a version this build doesn't know, an object of
+the wrong shape — loads as `null`, so the seeds stay. Individual malformed
+events inside an otherwise valid payload are dropped rather than rendered.
+
+`migrateV1`, `readPayload` and `isV2Event` are exported and pure, so a custom
+adapter (a backend, IndexedDB) can reuse the same versioning.
+
 ## The optimistic `onCommit` seam
 
 Every committed change is applied to the store immediately, then handed to
@@ -524,7 +552,8 @@ From `@sean-brydon/chrono`:
 | `springLinear(stiffness?, damping?, samples?)` | Damped spring sampled into a CSS `linear()` easing — defaults `380, 30, 40` |
 | `useChronoStore()` | The commit surface, inside `<Chrono>` |
 | `ChronoStore`, `ChronoChange`, `OnCommit`, `PersistenceAdapter` | Store types |
-| `localStorageAdapter(key?)` | Default persistence adapter |
+| `localStorageAdapter(key?, legacyKey?)` | Default persistence adapter; reads `{ v: 2, events }` and migrates a v1 payload |
+| `migrateV1(raw, now?)`, `readPayload(raw, now?)`, `isV2Event(x)`, `PAYLOAD_VERSION`, `PayloadV2` | Payload versioning |
 | `SEED_EVENTS`, `buildSeedEvents(now?)`, `newEventId()` | The sample data (anchored on the week containing `now`) and the id generator |
 | `STORAGE_KEY` | `"chrono:events:v2"` — the default localStorage key |
 | `DEFAULT_COMPONENTS` + the six `*Props` types | Slot defaults and contracts |
