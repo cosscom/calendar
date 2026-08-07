@@ -106,7 +106,9 @@ Remaining, in rough order:
 6. **Discrete callbacks and an imperative handle** — `onEventClick`,
    `onSlotClick`, `onSelectionChange`, `createEvent`, `scrollTo`.
 7. **Verification a machine can't do here** — screen-reader passes, real
-   touch devices, the clipboard across browsers. Listed per-feature below.
+   touch devices, the clipboard across browsers. The full ordered checklist is
+   [`VERIFY.md`](./VERIFY.md), risk-first: recurrence, then constraints, then
+   touch. Nothing in it is answerable by the test suite.
 8. **Publish** — gated on Sean saying go.
 
 ## Roadmap
