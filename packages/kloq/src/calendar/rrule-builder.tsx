@@ -30,6 +30,7 @@ import {
   type RefObject,
 } from "react";
 import { Input } from "../ui/input";
+import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { Separator } from "../ui/separator";
 import { cn } from "../lib/utils";
 import {
@@ -228,12 +229,6 @@ export const dateFromInputValue = (value: string): Date | null => {
  * Chrome
  * ---------------------------------------------------------------------- */
 
-const EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
-
-const reduced = () =>
-  typeof matchMedia === "function" &&
-  matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 /**
  * The panel's ghost-field treatment, in its button form: a plain icon + text
  * row until you hover or focus it. `event-panel.tsx` keeps the input-group
@@ -266,18 +261,6 @@ const WEEKDAY_NAMES = [
 ] as const;
 
 /** Grows the disclosure in place rather than snapping the panel taller. */
-function revealBody(el: HTMLElement | null) {
-  if (!el || reduced() || el.dataset.revealed !== undefined) return;
-  el.dataset.revealed = "";
-  el.animate(
-    [
-      { opacity: 0, transform: "translateY(-4px)" },
-      { opacity: 1, transform: "none" },
-    ],
-    { duration: 160, easing: EASE },
-  );
-}
-
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-2">
@@ -379,8 +362,6 @@ export function RRuleBuilder({
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      const root = rootRef.current;
-      if (!root || !root.contains(e.target as Node)) return;
       e.preventDefault();
       e.stopPropagation();
       setOpen(false);
@@ -450,36 +431,33 @@ export function RRuleBuilder({
 
   return (
     <div ref={rootRef} className={cn("flex flex-col gap-1", className)}>
-      <button
-        ref={triggerRef}
-        type="button"
-        aria-expanded={open}
-        aria-label={`Recurrence — ${summary}`}
-        className={cn(GHOST_ROW, "group")}
-        onClick={() => {
-          setOpen((v) => !v);
-          setPage(activeId === "custom" ? "custom" : "presets");
+      <Popover
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next);
+          if (next) setPage(activeId === "custom" ? "custom" : "presets");
         }}
       >
-        <Repeat aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
-        <span className="min-w-0 flex-1 truncate text-foreground">{summary}</span>
-        <ChevronDown
-          aria-hidden
-          className={cn(
-            "size-3 shrink-0 text-muted-foreground transition-transform duration-150 motion-reduce:transition-none",
-            open && "rotate-180",
-          )}
-        />
-      </button>
-
-      {open ? (
-        <div
-          ref={revealBody}
-          // The panel is hand-positioned and `computePos` clamps y against the
-          // card's height — a builder that could grow past the viewport would
-          // hang off the bottom. It scrolls internally instead.
-          className="max-h-[min(20rem,45vh)] overflow-y-auto rounded-lg border bg-background/40 p-1.5 dark:bg-input/16"
+        <PopoverTrigger
+          ref={triggerRef}
+          aria-label={`Recurrence — ${summary}`}
+          className={cn(GHOST_ROW, "group w-full")}
         >
+          <Repeat aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+          <span className="min-w-0 flex-1 truncate text-foreground">{summary}</span>
+          <ChevronDown
+            aria-hidden
+            className={cn(
+              "size-3 shrink-0 text-muted-foreground transition-transform duration-150 motion-reduce:transition-none",
+              open && "rotate-180",
+            )}
+          />
+        </PopoverTrigger>
+
+        {/* A portaled popover, like the calendar picker — growing the panel
+            inline shoved everything below out from under the pointer. */}
+        <PopoverPopup side="bottom" align="start" className="w-72">
+          <div className="-m-2 flex max-h-[min(20rem,45vh)] flex-col overflow-y-auto">
           {page === "presets" ? (
             <div role="radiogroup" aria-label="Repeat" className="flex flex-col">
               {presets.map((p) => (
@@ -751,8 +729,9 @@ export function RRuleBuilder({
               </button>
             </div>
           )}
-        </div>
-      ) : null}
+          </div>
+        </PopoverPopup>
+      </Popover>
     </div>
   );
 }

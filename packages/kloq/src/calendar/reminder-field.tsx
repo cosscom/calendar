@@ -25,6 +25,7 @@ import {
   type RefObject,
 } from "react";
 import { Input } from "../ui/input";
+import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { cn } from "../lib/utils";
 import {
   addReminder,
@@ -40,12 +41,6 @@ import {
 } from "../lib/reminders";
 import type { Reminder } from "../lib/calendar-types";
 
-const EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
-
-const reduced = () =>
-  typeof matchMedia === "function" &&
-  matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 /** Same ghost-row treatment as `rrule-builder`; they're deliberately twins. */
 const GHOST_ROW = cn(
   "flex w-full items-center gap-2 rounded-lg border border-transparent bg-transparent",
@@ -53,18 +48,6 @@ const GHOST_ROW = cn(
   "hover:border-input hover:bg-background dark:hover:bg-input/32",
   "focus-visible:border-input focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/24",
 );
-
-function revealBody(el: HTMLElement | null) {
-  if (!el || reduced() || el.dataset.revealed !== undefined) return;
-  el.dataset.revealed = "";
-  el.animate(
-    [
-      { opacity: 0, transform: "translateY(-4px)" },
-      { opacity: 1, transform: "none" },
-    ],
-    { duration: 160, easing: EASE },
-  );
-}
 
 const UNIT_LABEL: Record<ReminderUnit, string> = {
   minutes: "min",
@@ -108,8 +91,6 @@ export function ReminderField({
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      const root = rootRef.current;
-      if (!root || !root.contains(e.target as Node)) return;
       e.preventDefault();
       e.stopPropagation();
       setOpen(false);
@@ -154,40 +135,34 @@ export function ReminderField({
 
   return (
     <div ref={rootRef} className={cn("flex flex-col gap-1", className)}>
-      <button
-        ref={triggerRef}
-        type="button"
-        aria-expanded={open}
-        aria-label={`Reminders — ${summary}`}
-        className={cn(GHOST_ROW, "group")}
-        onClick={() => setOpen((v) => !v)}
-      >
-        <Bell aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
-        <span
-          className={cn(
-            "min-w-0 flex-1 truncate",
-            reminders.length ? "text-foreground" : "text-muted-foreground",
-          )}
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger
+          ref={triggerRef}
+          aria-label={`Reminders — ${summary}`}
+          className={cn(GHOST_ROW, "group w-full")}
         >
-          {summary}
-        </span>
-        <ChevronDown
-          aria-hidden
-          className={cn(
-            "size-3 shrink-0 text-muted-foreground transition-transform duration-150 motion-reduce:transition-none",
-            open && "rotate-180",
-          )}
-        />
-      </button>
+          <Bell aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+          <span
+            className={cn(
+              "min-w-0 flex-1 truncate",
+              reminders.length ? "text-foreground" : "text-muted-foreground",
+            )}
+          >
+            {summary}
+          </span>
+          <ChevronDown
+            aria-hidden
+            className={cn(
+              "size-3 shrink-0 text-muted-foreground transition-transform duration-150 motion-reduce:transition-none",
+              open && "rotate-180",
+            )}
+          />
+        </PopoverTrigger>
 
-      {open ? (
-        <div
-          ref={revealBody}
-          // The panel is hand-positioned and clamps its y against the card's
-          // measured height, so this scrolls internally rather than growing
-          // the card off the bottom of the viewport.
-          className="max-h-[min(18rem,40vh)] overflow-y-auto rounded-lg border bg-background/40 p-1.5 dark:bg-input/16"
-        >
+        {/* A portaled popover, like the calendar picker — growing the panel
+            inline shoved everything below out from under the pointer. */}
+        <PopoverPopup side="bottom" align="start" className="w-64">
+          <div className="-m-2 flex max-h-[min(18rem,40vh)] flex-col overflow-y-auto">
           {/* what's already on the event — including custom offsets, which
               have no preset row to un-toggle */}
           {reminders.length ? (
@@ -297,8 +272,9 @@ export function ReminderField({
               {MAX_REMINDERS} reminders is the limit — remove one to add another.
             </p>
           ) : null}
-        </div>
-      ) : null}
+          </div>
+        </PopoverPopup>
+      </Popover>
     </div>
   );
 }
