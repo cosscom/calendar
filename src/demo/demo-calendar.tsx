@@ -18,8 +18,7 @@ import { registerNetworkSim } from "kloq/design-mode";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { ToastProvider, toastManager } from "@/components/ui/toast";
-import { CalendarSidebar } from "./calendar-sidebar";
-import { DualTZGutter } from "./dual-tz-gutter";
+import { ZonePicker } from "./zone-picker";
 import { FakeServer } from "./fake-server";
 import {
   loadPreferences,
@@ -59,10 +58,14 @@ export function DemoCalendar() {
   const server = useRef<FakeServer | null>(null);
   if (server.current === null) server.current = new FakeServer();
   const [asyncMode, setAsyncMode] = useState(false);
-  const [dualTz, setDualTz] = useState(false);
+  const [failureRate, setFailureRate] = useState(0.25);
+  /* Zones you can actually pick, rather than a hardcoded UTC column.
+     `displayZone` redraws the whole grid; `gutterZones` adds columns beside
+     the local one. Empty string = "off" / "local". */
+  const [displayZone, setDisplayZone] = useState("");
+  const [gutterZones, setGutterZones] = useState<string[]>([]);
   // The calendar sidebar is built and wired, but off by default for now —
   // flip this (or use ⌘K → "Show calendar sidebar") to bring it back.
-  const [sidebar, setSidebar] = useState(false);
 
   /*
    * Preferences live HERE, not in the dialog: "show weekends" and "start week
@@ -96,13 +99,6 @@ export function DemoCalendar() {
     const sync = () => {
       off();
       off = registerCommands(
-        {
-          id: "demo:sidebar",
-          label: "Show calendar sidebar",
-          group: "Demo",
-          checked: sidebar,
-          run: () => setSidebar((v) => !v),
-        },
         ...getCalendarSources().map((cal) => ({
           id: `demo:calendar:${cal.id}`,
           label: `Show "${cal.name}" calendar`,
@@ -119,19 +115,15 @@ export function DemoCalendar() {
       unsub();
       off();
     };
-  }, [sidebar]);
+  }, []);
 
   // the Network section exists only while the async demo is on
   useEffect(() => {
     if (!asyncMode) return;
+    server.current?.handle.setFailureRate(failureRate);
     registerNetworkSim(server.current!.handle);
     return () => registerNetworkSim(null);
-  }, [asyncMode]);
-
-  const components = useMemo<Partial<KloqComponents> | undefined>(
-    () => (dualTz ? { TimeGutter: DualTZGutter } : undefined),
-    [dualTz],
-  );
+  }, [asyncMode, failureRate]);
 
   const onCommit = asyncMode
     ? (change: KloqChange) => {
@@ -167,35 +159,56 @@ export function DemoCalendar() {
             Async server
           </Label>
         </span>
-        <span className="flex items-center gap-1.5">
-          <Switch
-            id="demo-sidebar"
-            checked={sidebar}
-            onCheckedChange={(v) => setSidebar(v === true)}
-          />
-          <Label htmlFor="demo-sidebar" className="text-xs">
-            Calendars
-          </Label>
-        </span>
-        <span className="flex items-center gap-1.5">
-          <Switch
-            id="demo-tz"
-            checked={dualTz}
-            onCheckedChange={(v) => setDualTz(v === true)}
-          />
-          <Label htmlFor="demo-tz" className="text-xs">
-            Dual TZ
-          </Label>
-        </span>
+        {/* Async mode was invisible before: 400ms latency and a 0% failure
+            rate mean a commit succeeds quietly. The failure rate is the whole
+            point of the seam, so it belongs next to the switch rather than
+            buried in the design-mode Network panel. */}
+        {asyncMode ? (
+          <span className="flex items-center gap-1.5">
+            <Label htmlFor="demo-fail" className="text-xs whitespace-nowrap">
+              Fail
+            </Label>
+            <select
+              id="demo-fail"
+              value={String(failureRate)}
+              onChange={(e) => {
+                const rate = Number(e.target.value);
+                setFailureRate(rate);
+                server.current?.handle.setFailureRate(rate);
+              }}
+              className="cursor-pointer rounded-md border bg-background px-1.5 py-0.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <option value="0">0%</option>
+              <option value="0.25">25%</option>
+              <option value="0.5">50%</option>
+              <option value="1">always</option>
+            </select>
+          </span>
+        ) : null}
+        <ZonePicker
+          id="demo-display-zone"
+          label="Show in"
+          value={displayZone}
+          offLabel="Local"
+          onChange={setDisplayZone}
+        />
+        <ZonePicker
+          id="demo-gutter-zone"
+          label="2nd column"
+          value={gutterZones[0] ?? ""}
+          offLabel="None"
+          onChange={(z) => setGutterZones(z ? [z] : [])}
+        />
       </div>
 
       <div className="flex h-dvh">
-        {sidebar && <CalendarSidebar />}
         <div className="flex min-w-0 flex-1 flex-col">
           <Kloq
             // switching persistence needs a fresh internal store — remount
             key={asyncMode ? "async" : "local"}
             defaultEvents={seedEvents}
+            displayTimeZone={displayZone || undefined}
+            timeZones={gutterZones}
             // the half of the preferences the component has props for today;
             // see `preferencesToKloqProps` for the half it doesn't
             view={prefProps.view}
@@ -203,7 +216,6 @@ export function DemoCalendar() {
             locale={prefProps.locale}
             persistence={asyncMode ? server.current.adapter : undefined}
             onCommit={onCommit}
-            components={components}
             currentUserEmail="sam@example.com"
           >
             {/* <Kloq> renders no chrome of its own — the app bar is composed
