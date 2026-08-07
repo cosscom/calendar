@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { asConnectionId } from "@/server/shared";
 import { sync } from "@/server/sync";
-import { inngest, syncRequested } from "@/server/sync/inngest/client";
 
 /**
  * Google push-notification receiver. Pings carry no event data — just
@@ -20,9 +20,7 @@ export async function POST(request: NextRequest) {
   if (channelId && channelToken) {
     const calendar = await sync.findCalendarByWatchChannel(channelId);
     if (calendar && calendar.watchToken === channelToken) {
-      await inngest.send(
-        syncRequested.create({ connectionId: calendar.connectionId }),
-      );
+      await sync.requestConnectionSync(asConnectionId(calendar.connectionId));
     }
   }
 

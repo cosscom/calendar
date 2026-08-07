@@ -5,6 +5,8 @@
 
 import "server-only";
 
+import { after } from "next/server";
+
 import { accessTokenPort } from "@/server/identity";
 import { scheduling } from "@/server/scheduling";
 import { type ConnectionId, type UserId, newId } from "@/server/shared";
@@ -34,8 +36,32 @@ export type {
 } from "./domain";
 export type { ConnectInput, ConnectionSyncReport } from "./application";
 
+/** Per-connection in-flight inline syncs, so fallbacks coalesce per instance. */
+const inflightInline = new Map<string, Promise<unknown>>();
+
 export function makeSyncService(ports: SyncPorts) {
   const schedulingPorts = scheduling.ports;
+
+  const runInline = (connectionId: ConnectionId): Promise<unknown> => {
+    const existing = inflightInline.get(connectionId);
+    if (existing) return existing;
+    const run = runConnectionSync(ports, schedulingPorts, connectionId)
+      .catch(() => {})
+      .finally(() => inflightInline.delete(connectionId));
+    inflightInline.set(connectionId, run);
+    return run;
+  };
+
+  /** After the response when possible; inline await otherwise. */
+  const scheduleInline = (connectionId: ConnectionId): Promise<unknown> => {
+    try {
+      after(() => runInline(connectionId));
+      return Promise.resolve();
+    } catch {
+      return runInline(connectionId);
+    }
+  };
+
   return {
     listConnectableCalendars: (accountId: string) =>
       listConnectableCalendars(ports, accountId),
@@ -49,9 +75,10 @@ export function makeSyncService(ports: SyncPorts) {
       ensureWatches(ports, connectionId, address),
 
     /**
-     * Best-effort nudge after a local mutation: ask Inngest to run the
-     * connection sync (drain + inbound). Unreachable Inngest (local dev
-     * without the dev server) is fine — the fallback poll drains later.
+     * Nudge after a local mutation: ask Inngest to run the connection sync
+     * (drain + inbound). When Inngest is unreachable or unconfigured — no
+     * event key in prod, no dev server locally — fall back to running the
+     * sync inline after the response, so pushes never depend on Inngest.
      */
     requestSync: async (userId: UserId) => {
       const connections = await ports.connections.listByUser(userId);
@@ -59,10 +86,17 @@ export function makeSyncService(ports: SyncPorts) {
         connections.map((c) =>
           inngest
             .send(syncRequested.create({ connectionId: c.id }))
-            .catch(() => {}),
+            .catch(() => scheduleInline(c.id)),
         ),
       );
     },
+
+    /** Same nudge for one known connection — the webhook receiver's path. */
+    requestConnectionSync: (connectionId: ConnectionId) =>
+      inngest
+        .send(syncRequested.create({ connectionId }))
+        .then(() => undefined)
+        .catch(() => scheduleInline(connectionId).then(() => undefined)),
 
     listConnections: (userId: UserId) => ports.connections.listByUser(userId),
     listActiveConnections: () => ports.connections.listActive(),

@@ -37,6 +37,8 @@ import {
   type ConnectableCalendarDTO,
   type ConnectionDTO,
 } from "./connections-actions";
+import { setDefaultCalendarAction } from "../welcome/actions";
+import { Radio, RadioGroup } from "@/components/ui/radio-group";
 
 const CALENDAR_SCOPES = [
   "https://www.googleapis.com/auth/calendar.readonly",
@@ -57,6 +59,11 @@ export function ConnectionsDialog({ googleEnabled }: { googleEnabled: boolean })
     ConnectableCalendarDTO[] | null
   >(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  /* post-connect: offer moving the default into a mirrored calendar */
+  const [defaultChoices, setDefaultChoices] = useState<
+    Array<{ calendarId: string; label: string }> | null
+  >(null);
+  const [defaultChoice, setDefaultChoice] = useState<string>("keep");
 
   const refresh = useCallback(async () => {
     const result = await listConnectionsAction();
@@ -67,6 +74,7 @@ export function ConnectionsDialog({ googleEnabled }: { googleEnabled: boolean })
     (next: boolean) => {
       setOpen(next);
       if (next) void refresh();
+      else setDefaultChoices(null);
     },
     [refresh],
   );
@@ -126,12 +134,10 @@ export function ConnectionsDialog({ googleEnabled }: { googleEnabled: boolean })
   const confirmSelection = useCallback(async () => {
     if (!pickerAccount || !pickerCalendars) return;
     setBusy("connect");
-    const result = await connectCalendarsAction(
-      pickerAccount,
-      pickerCalendars
-        .filter((c) => selected.has(c.externalId))
-        .map((c) => ({ externalId: c.externalId, name: c.name })),
-    );
+    const selections = pickerCalendars
+      .filter((c) => selected.has(c.externalId))
+      .map((c) => ({ externalId: c.externalId, name: c.name }));
+    const result = await connectCalendarsAction(pickerAccount, selections);
     setBusy(null);
     if (!result.ok) {
       toastManager.add({
@@ -145,7 +151,40 @@ export function ConnectionsDialog({ googleEnabled }: { googleEnabled: boolean })
     toastManager.add({ title: "Google Calendar connected" });
     await refresh();
     router.refresh();
+
+    // New events land in the DEFAULT calendar, and only mirrored calendars
+    // push to Google — so offer moving the default now, like onboarding does.
+    const connections = await listConnectionsAction();
+    const mirrored = connections.ok
+      ? (connections.data
+          .find((c) => c.id === result.data.connectionId)
+          ?.calendars.map((cc) => ({
+            calendarId: cc.calendarId,
+            label:
+              selections.find((s) => s.externalId === cc.externalCalendarId)
+                ?.name ?? cc.externalCalendarId,
+          })) ?? [])
+      : [];
+    if (mirrored.length > 0) {
+      setDefaultChoice("keep");
+      setDefaultChoices(mirrored);
+    }
   }, [pickerAccount, pickerCalendars, selected, refresh, router]);
+
+  const confirmDefault = useCallback(async () => {
+    if (defaultChoice !== "keep") {
+      const result = await setDefaultCalendarAction(defaultChoice);
+      if (!result.ok) {
+        toastManager.add({
+          title: "Couldn't set the default calendar",
+          description: result.error.message,
+        });
+        return;
+      }
+      router.refresh();
+    }
+    setDefaultChoices(null);
+  }, [defaultChoice, router]);
 
   const syncNow = useCallback(
     async (connectionId: string) => {
@@ -198,7 +237,33 @@ export function ConnectionsDialog({ googleEnabled }: { googleEnabled: boolean })
         </DialogHeader>
 
         <div className="flex flex-col gap-4 px-6 pb-6">
-          {pickerAccount ? (
+          {defaultChoices ? (
+            <>
+              <p className="text-sm font-medium">Where should new events go?</p>
+              <p className="text-sm text-muted-foreground">
+                Only events in a Google calendar sync to Google. Your current
+                default is the kloq calendar, which stays local.
+              </p>
+              <RadioGroup
+                aria-label="Default calendar"
+                value={defaultChoice}
+                onValueChange={(v) => setDefaultChoice(String(v))}
+              >
+                <Label className="flex items-center gap-2">
+                  <Radio value="keep" />
+                  <span className="text-sm">Keep the kloq calendar (local only)</span>
+                </Label>
+                {defaultChoices.map((c) => (
+                  <Label key={c.calendarId} className="flex items-center gap-2">
+                    <Radio value={c.calendarId} />
+                    <span className="truncate text-sm">{c.label}</span>
+                    <Badge variant="secondary">Google</Badge>
+                  </Label>
+                ))}
+              </RadioGroup>
+              <Button onClick={confirmDefault}>Done</Button>
+            </>
+          ) : pickerAccount ? (
             <PickerStep
               calendars={pickerCalendars}
               selected={selected}
