@@ -344,11 +344,63 @@ describe("durations", () => {
     expect(r.durationMin).toBe(60);
   });
 
-  it("does not read a bare `30 min` as an instruction", () => {
+  it("reads a bare duration adjectivally — nobody types `for`", () => {
     const r = parse("30 min standup");
-    expect(r.durationMin).toBe(30); // the default, not the parsed one
-    expect(r.tokens).toEqual([]);
-    expect(r.title).toBe("30 min standup");
+    expect(r.durationMin).toBe(30);
+    expect(r.tokens).toEqual([
+      { text: "30 min", start: 0, end: 6, kind: "duration" },
+    ]);
+    expect(r.title).toBe("standup");
+  });
+
+  it.each([
+    ["1 hour meeting", 60],
+    ["90 minutes", 90],
+    ["2 hrs offsite", 120],
+    ["1.5 hours planning", 90],
+    ["45 minute sync", 45],
+    ["an hour with sam", 60],
+    ["half an hour retro", 30],
+  ])("parses %s as %i minutes", (input, minutes) => {
+    expect(parse(input).durationMin).toBe(minutes);
+  });
+
+  it.each(["90m standup", "1h review", "45min sync"])(
+    "takes short units when attached to the number (%s)",
+    (input) => {
+      expect(parse(input).durationMin).toBeGreaterThan(0);
+      expect(parse(input).tokens.some((t) => t.kind === "duration")).toBe(true);
+    },
+  );
+
+  it("leaves a spaced short unit alone — `3 m` is title text", () => {
+    // only the attached form (`3m`) is unambiguously a duration
+    const r = parse("plan 3 m");
+    expect(r.tokens.some((t) => t.kind === "duration")).toBe(false);
+  });
+
+  it("does not mistake a version or quarter for a duration", () => {
+    // no word boundary before the digit, so `Q1 hours` can't match
+    expect(parse("Q1 hours review").tokens.some((t) => t.kind === "duration"))
+      .toBe(false);
+    expect(parse("v2 hours").tokens.some((t) => t.kind === "duration"))
+      .toBe(false);
+  });
+
+  it("rejects an implausible duration rather than booking it", () => {
+    expect(parse("48 hours").durationMin).not.toBe(48 * 60);
+  });
+
+  it("lets an explicit `for` win over a bare number elsewhere", () => {
+    const r = parse("2 hour drive for 30 minutes");
+    expect(r.durationMin).toBe(30);
+  });
+
+  it("combines a bare duration with a start time", () => {
+    const r = parse("1 hour sync at 2pm");
+    expect(r.durationMin).toBe(60);
+    expect(r.start!.getHours()).toBe(14);
+    expect(r.end!.getHours()).toBe(15);
   });
 });
 

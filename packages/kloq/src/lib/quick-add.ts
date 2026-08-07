@@ -412,6 +412,40 @@ export function parseQuickAdd(
     },
   );
 
+  // Bare durations — "1 hour meeting", "90 minutes", "30min standup", "1h".
+  //
+  // The `for`-anchored form above is unambiguous, but almost nobody types it.
+  // People write the duration adjectivally, so this pass accepts it without
+  // the preposition — carefully, because the failure mode is eating part of a
+  // title:
+  //   - a SPACED number only counts with a spelled-out unit ("90 minutes",
+  //     "2 hrs"). "3 m" and "4 h" stay title text.
+  //   - an ATTACHED number takes the short units too ("90m", "1h", "45min"),
+  //     because that form is only ever written as a duration.
+  //   - `\b` before the number keeps "Q1 hours" and "v2 hours" out of it.
+  // The `for` pass has already claimed its span, so an explicit "for 1h"
+  // still wins and this can't double-count it.
+  if (found.durationMin === null) {
+    scan(
+      /\b(?:(half\s+an?|an?|a\s+half)\s+(hours?|hrs?)|(\d+(?:\.\d+)?)\s+(hours?|hrs?|minutes?|mins?)|(\d+(?:\.\d+)?)(hours?|hrs?|h|minutes?|mins?|m))\b/gi,
+      (m) => {
+        const worded = m[1]?.toLowerCase();
+        const qty = worded
+          ? worded.startsWith("half") || worded.endsWith("half")
+            ? 0.5
+            : 1
+          : Number(m[3] ?? m[5]);
+        const unit = (m[2] ?? m[4] ?? m[6] ?? "").toLowerCase();
+        if (!Number.isFinite(qty) || qty <= 0 || !unit) return;
+        const minutes = Math.round(unit.startsWith("h") ? qty * 60 : qty);
+        // a "duration" longer than a day is a date range someone mistyped
+        if (minutes <= 0 || minutes > 24 * 60) return;
+        if (claims.claim(m.index, m.index + m[0].length, "duration"))
+          found.durationMin = minutes;
+      },
+    );
+  }
+
   /* --- 4. explicit dates ------------------------------------------------ */
   // Numeric first (`12/08`), then month-name forms in both orders.
   scan(/\b(?:on\s+)?(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/gi, (m) => {

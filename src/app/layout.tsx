@@ -32,11 +32,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={cn("h-full", "antialiased", geistSans.variable, geistMono.variable, "font-sans", inter.variable, interHeading.variable)}
     >
-      <body className="min-h-full flex flex-col">
-        {/* pre-paint theme restore — no flash of the default theme */}
+      <head>
+        {/*
+          Pre-paint theme restore — no flash of the default theme.
+
+          It lives in <head>, not <body>: it has to run before the first
+          paint, and React 19 warns about <script> rendered inside a
+          component tree (those never execute on a client render). In <head>
+          it is a blocking inline script in the SSR HTML, which is exactly
+          what a theme restore needs to be.
+        */}
         <script dangerouslySetInnerHTML={{ __html: THEME_RESTORE_SCRIPT }} />
-        {children}
-      </body>
+      </head>
+      <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
 }
