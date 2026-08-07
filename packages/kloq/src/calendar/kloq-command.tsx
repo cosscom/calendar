@@ -230,7 +230,6 @@ export function KloqCommandMenu({
     const base = {
       id: newEventId(),
       title: preview.title,
-      color: "blue" as const,
       ...(calendarId ? { calendarId } : {}),
       ...(r.location ? { location: r.location } : {}),
       ...(r.attendees.length

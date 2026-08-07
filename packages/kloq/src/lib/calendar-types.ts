@@ -56,6 +56,20 @@ export interface Attendee {
 }
 
 /**
+ * The palette an event can be drawn in — keys, not hexes, so every event is
+ * tinted through the same table and stays correct in all 14 themes and both
+ * schemes.
+ */
+export type EventColor = "blue" | "violet" | "emerald" | "amber" | "rose";
+
+/**
+ * The colour anything drawn falls back to when neither the event nor its
+ * calendar names one. The single answer to "what colour is a bare event",
+ * which used to be spelled `color: "blue"` in five create paths.
+ */
+export const DEFAULT_EVENT_COLOR: EventColor = "blue";
+
+/**
  * How a reminder wants to reach you. The component NEVER delivers either —
  * see {@link Reminder}.
  */
@@ -87,8 +101,16 @@ interface CalEventCore {
   id: string;
   title: string;
   description?: string;
-  /** palette key, resolved to coss theme tokens */
-  color: "blue" | "violet" | "emerald" | "amber" | "rose";
+  /**
+   * Palette key, resolved to coss theme tokens.
+   *
+   * OPTIONAL, and the absence is the point: an event with no colour of its own
+   * takes its calendar's (see `resolveEventColor`). An event that names one
+   * keeps it wherever it moves. Required, this could not be expressed — every
+   * event would carry a colour it never chose, and a calendar's colour could
+   * only apply by overriding the user's pick.
+   */
+  color?: EventColor;
 
   /* ── event model (all optional + additive) ── */
 
@@ -336,7 +358,13 @@ export interface PlacedEvent {
   id: PlacementId;
   title: string;
   description?: string;
-  color: CalEvent["color"];
+  /**
+   * RESOLVED, and therefore required: a placement is what gets drawn, and by
+   * the time it exists the event's own colour, its calendar's and the default
+   * have already been reconciled (`resolveEventColor`). `source.color` is the
+   * event's own — that is the one a colour picker writes.
+   */
+  color: EventColor;
 
   location?: string;
   meetingUrl?: string;

@@ -27,7 +27,12 @@
 import type { RefObject } from "react";
 import { useEffect, useRef } from "react";
 import { flushSync } from "react-dom";
-import type { CalEvent, KloqView, PlacedEvent } from "../lib/calendar-types";
+import type {
+  CalEvent,
+  EventColor,
+  KloqView,
+  PlacedEvent,
+} from "../lib/calendar-types";
 import type { NavigationKeys } from "../lib/navigation";
 import { isTypingEvent, watchKeyboardScope } from "../lib/keyboard-scope";
 import { useKloqSettings } from "./settings-context";
@@ -37,7 +42,7 @@ import { EVENT_COLORS } from "./event-block";
 import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS } from "./use-drag-engine";
 import type { KloqSelectionHandle } from "./use-selection";
 
-const COLOR_ORDER = Object.keys(EVENT_COLORS) as CalEvent["color"][];
+const COLOR_ORDER = Object.keys(EVENT_COLORS) as EventColor[];
 
 /**
  * What a keystroke may change about a placed event. Column space, like

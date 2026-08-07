@@ -46,6 +46,7 @@
 
 import {
   asPlacementId,
+  DEFAULT_EVENT_COLOR,
   displayDate,
   isDateOnly,
   DAY_END_HOUR,
@@ -209,6 +210,11 @@ export function projectEvents(
       const placed: PlacedOccurrence = {
         ...e,
         id: baseId,
+        // A placement's colour is RESOLVED (`PlacedEvent.color` is required).
+        // The calendar's colour is folded in before this by the caller, which
+        // is the only layer that may read the source registry — so all that is
+        // left here is the last resort for an event nobody coloured.
+        color: e.color ?? DEFAULT_EVENT_COLOR,
         start,
         end,
         allDay: true,
@@ -301,6 +307,8 @@ export function projectEvents(
         const placed: PlacedOccurrence = {
           ...e,
           id: segmentKey(baseId, i, n),
+          // resolved — see the all-day arm above
+          color: e.color ?? DEFAULT_EVENT_COLOR,
           start,
           end,
           allDay: false,

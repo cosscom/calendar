@@ -756,10 +756,12 @@ function CalendarAppInner({
       newEventCalendar ? ({ calendarId: newEventCalendar } as const) : undefined,
     [newEventCalendar],
   );
-  /* Calendar colour wins over the event's own — `CalEvent.color` is required
-     and can never be "unset", so an event-first rule would mean a source
-     colour never applied. Resolved here, not inside `projectEvents`, so the
-     projection stays pure of registry reads. */
+  /* An event's own colour wins; its calendar's fills in for the events that
+     have none (`CalEvent.color` is optional precisely so "none" exists). The
+     resolved colour is folded onto the event HERE rather than inside
+     `projectEvents`, so the projection stays pure of registry reads — and
+     because it lands on a derived copy, an event that inherits never acquires
+     a stored colour it did not choose. */
   const coloured = useMemo(
     () =>
       sources.length === 0
@@ -1319,7 +1321,6 @@ function CalendarAppInner({
             ? {
                 id,
                 title: "",
-                color: "blue",
                 ...onDefaultCalendar,
                 allDay: true,
                 start: dateOnlyAt(view, draft.dayIndex),
@@ -1329,7 +1330,6 @@ function CalendarAppInner({
             : {
                 id,
                 title: "",
-                color: "blue",
                 ...onDefaultCalendar,
                 ...authoredZone,
                 start: instantAt(view, draft.dayIndex, draft.startMin, g.displayZone),
@@ -1644,7 +1644,6 @@ function CalendarAppInner({
       calendarStore.add({
         id,
         title: "",
-        color: "blue",
         ...onDefaultCalendar,
         ...authoredZone,
         start: instantAt(view, day, start, g.displayZone),

@@ -575,6 +575,9 @@ const WEEK = resolveView("week", 1, new Date(2026, 1, 11));
 const placed = (source: CalEvent): PlacedEvent => ({
   ...source,
   id: asPlacementId(source.id),
+  // a placement's colour is resolved, so it is required where the event's own
+  // is optional
+  color: source.color ?? "blue",
   allDay: source.allDay === true,
   dayIndex: 0,
   endDayIndex: 0,

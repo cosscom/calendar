@@ -50,6 +50,7 @@ import {
   instantPlus,
   snapMinutes,
   wallMinutesBetween,
+  type EventColor,
   type CalEvent,
   type KloqView,
   type PlacedEvent,
@@ -74,7 +75,7 @@ import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS } from "./use-drag-engine";
 /** Menu-created events match the double-click quick-create length. */
 const NEW_EVENT_MIN = 30;
 
-const COLOR_KEYS = Object.keys(EVENT_COLORS) as CalEvent["color"][];
+const COLOR_KEYS = Object.keys(EVENT_COLORS) as EventColor[];
 
 /**
  * Grows out of the click point. `origin-(--transform-origin)` is already on the
@@ -229,8 +230,8 @@ function popIn(host: HTMLElement | null, id: string) {
  */
 function paintColor(
   node: HTMLElement,
-  from: CalEvent["color"],
-  to: CalEvent["color"],
+  from: EventColor,
+  to: EventColor,
 ): () => void {
   if (from === to) return () => {};
   const f = EVENT_COLORS[from];
@@ -350,7 +351,7 @@ export function EventContextMenu({
   const selection = useKloqSelection();
   const askScope = useRecurrenceScope();
   const restore = useRef<(() => void) | null>(null);
-  const [active, setActive] = useState<CalEvent["color"]>(event.color);
+  const [active, setActive] = useState<EventColor>(event.color);
 
   /* A multi-selection only claims the menu when the right-clicked block is
      PART of it. Right-clicking outside the selection is a normal single-event
@@ -375,14 +376,14 @@ export function EventContextMenu({
     [],
   );
 
-  const preview = (color: CalEvent["color"]) => {
+  const preview = (color: EventColor) => {
     setActive(color);
     clearPreview();
     const node = findNode(host.current, event.id);
     if (node) restore.current = paintColor(node, event.color, color);
   };
 
-  const commitColor = (color: CalEvent["color"]) => {
+  const commitColor = (color: EventColor) => {
     // keep the painted classes: the re-render owns className from here
     restore.current = null;
     // The live preview only paints the block under the pointer; a bulk
@@ -685,7 +686,6 @@ export function GridContextMenu({
         ? {
             id,
             title: "",
-            color: "blue",
             ...on,
             allDay: true,
             start: dateOnlyAt({ days }, slot.col),
@@ -695,7 +695,6 @@ export function GridContextMenu({
         : {
             id,
             title: "",
-            color: "blue",
             ...on,
             start: instantAt({ days }, slot.col, slot.startMin),
             end: instantAt({ days }, slot.col, slot.startMin + NEW_EVENT_MIN),

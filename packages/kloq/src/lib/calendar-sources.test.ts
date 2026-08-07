@@ -42,11 +42,11 @@ const cal = (id: string, over: Partial<CalendarSource> = {}): CalendarSource => 
   ...over,
 });
 
+/** No `color` by default: an event that never picked one is the common case. */
 const event = (over: Partial<CalEvent> = {}): CalEvent =>
   ({
     id: "e",
     title: "e",
-    color: "blue",
     start: "2026-08-07T09:00:00+01:00",
     end: "2026-08-07T10:00:00+01:00",
     ...over,
@@ -160,24 +160,37 @@ describe("registry", () => {
 describe("resolveEventColor", () => {
   const sources = [cal("work", { color: "violet" })];
 
-  it("takes the calendar's colour when the event resolves to one", () => {
+  it("takes the calendar's colour when the event has none of its own", () => {
     expect(resolveEventColor(event({ calendarId: "work" }), sources)).toBe("violet");
   });
 
-  it("falls back to the event's own colour with no calendarId", () => {
+  it("keeps the event's OWN colour over its calendar's", () => {
+    // the rule the panel's five swatches depend on: a colour you picked is a
+    // colour you keep, even on a calendar that tints everything else
+    expect(
+      resolveEventColor(event({ color: "rose", calendarId: "work" }), sources),
+    ).toBe("rose");
+  });
+
+  it("keeps the event's own colour with no calendarId", () => {
     expect(resolveEventColor(event({ color: "rose" }), sources)).toBe("rose");
   });
 
-  it("falls back when the calendarId points at nothing registered", () => {
+  it("keeps the event's own colour when the calendarId points at nothing", () => {
     expect(resolveEventColor(event({ color: "amber", calendarId: "ghost" }), sources)).toBe(
       "amber",
     );
   });
 
-  it("falls back when no sources are registered at all", () => {
+  it("keeps the event's own colour when no sources are registered at all", () => {
     expect(resolveEventColor(event({ color: "emerald", calendarId: "work" }), [])).toBe(
       "emerald",
     );
+  });
+
+  it("falls back to the default when nobody names a colour", () => {
+    expect(resolveEventColor(event({ calendarId: "ghost" }), sources)).toBe("blue");
+    expect(resolveEventColor(event(), [])).toBe("blue");
   });
 });
 

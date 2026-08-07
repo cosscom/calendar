@@ -92,6 +92,7 @@ import {
 } from "./recurrence-scope-dialog";
 import { RRuleBuilder } from "./rrule-builder";
 import { ReminderField } from "./reminder-field";
+import { CalendarField } from "./calendar-field";
 import {
   formatRange,
   isBusy,
@@ -100,11 +101,12 @@ import {
   wallMinutesBetween,
   type Attendee,
   type AttendeeStatus,
+  type EventColor,
   type CalEvent,
 } from "../lib/calendar-types";
 import { cn } from "../lib/utils";
 import { EVENT_COLORS } from "../lib/event-palette";
-import { announceColor, announceDeleted } from "../lib/announce";
+import { announceCalendar, announceColor, announceDeleted } from "../lib/announce";
 import { useAnnounce } from "./live-region";
 
 // day labels come from the view descriptor (column space)
@@ -576,6 +578,7 @@ export function EventPanel({
    */
   const reminders = event.source.reminders;
   const reminderRef = useRef<HTMLButtonElement>(null);
+  const calendarRef = useRef<HTMLButtonElement>(null);
 
   /** You, if the host said who you are and you're on this invite. */
   const me = findAttendee(attendees, currentUserEmail);
@@ -928,6 +931,12 @@ export function EventPanel({
   // -- render --------------------------------------------------------------
 
   const c = EVENT_COLORS[event.color];
+  /* The colour the event actually IS: its own when it has one, its calendar's
+     otherwise (`resolveEventColor`, folded in before projection). The swatch
+     row checks this and writes an own colour, so what is checked is always
+     what is on the grid — and picking a swatch pins that colour to the event,
+     which is what an explicit pick means. */
+  const own = event.color;
   const joinable = isJoinableUrl(event.meetingUrl);
   const busy = isBusy(event);
   /** secondary fields not yet on screen — offered as one-tap add buttons */
@@ -1159,6 +1168,27 @@ export function EventPanel({
               </div>
             )
           ) : null}
+
+          {/* Which calendar this event lives on. Not behind the add-a-field
+              disclosure like location or guests: a calendar isn't an optional
+              extra you attach, it's where the event already IS, and hiding
+              that behind a chevron is how an event ends up quietly in the
+              wrong account. It renders nothing at all when no sources are
+              registered, so the zero-config calendar is unchanged.
+
+              Read off the STORE event, not the placement: `calendar-app`
+              resolves the calendar's colour onto the projection, and the
+              `calendarId` it resolved from is the one the store holds. */}
+          <CalendarField
+            value={event.source.calendarId}
+            readOnly={readOnly}
+            triggerRef={calendarRef}
+            className={readOnly ? "-mx-0.5" : undefined}
+            onChange={(calendar) => {
+              calendarStore.update(storeId, { calendarId: calendar.id });
+              announce(announceCalendar(event, calendar.name));
+            }}
+          />
 
           {readOnly ? (
             event.description ? (
@@ -1426,12 +1456,12 @@ export function EventPanel({
           <span className="text-xs text-muted-foreground">Colour</span>
           {readOnly ? null : (
             <div className="flex items-center gap-1.5" role="radiogroup" aria-label="Event color">
-              {(Object.keys(EVENT_COLORS) as CalEvent["color"][]).map((key) => (
+              {(Object.keys(EVENT_COLORS) as EventColor[]).map((key) => (
                 <button
                   key={key}
                   type="button"
                   role="radio"
-                  aria-checked={event.color === key}
+                  aria-checked={own === key}
                   aria-label={key}
                   data-color-swatch={key}
                   onClick={() => {
@@ -1440,7 +1470,7 @@ export function EventPanel({
                   }}
                   className={cn(
                     "size-3.5 rounded-full transition-[transform,box-shadow] duration-150 hover:scale-110",
-                    event.color === key && "ring-2 ring-ring/40 ring-offset-2 ring-offset-card",
+                    own === key && "ring-2 ring-ring/40 ring-offset-2 ring-offset-card",
                   )}
                   style={{ backgroundColor: EVENT_COLORS[key].solid }}
                 />

@@ -105,7 +105,8 @@ interface CalEventCore {
   id: string;
   title: string;
   description?: string;
-  color: "blue" | "violet" | "emerald" | "amber" | "rose";
+  /** absent = take the calendar's colour (see Calendar sources) */
+  color?: "blue" | "violet" | "emerald" | "amber" | "rose";
   /** IANA zone. RESERVED — stored, never converted; see the limits section. */
   timeZone?: string;
 
@@ -764,9 +765,11 @@ registerCalendarAccount(
 );
 ```
 
-Events carry `calendarId`; the calendar's colour wins over the event's own
-(`CalEvent.color` is required and can never be "unset", so event-first would
-mean a source colour never applied). Hidden calendars filter out of the grid.
+Events carry `calendarId`; an event's own colour wins and its calendar's fills
+in for the events that have none (`CalEvent.color` is **optional** — absent
+means "take my calendar's", which is what lets a source colour tint a whole
+calendar while a colour you picked by hand stays picked). Hidden calendars
+filter out of the grid.
 An event whose `calendarId` is unknown stays **visible** — a half-loaded
 account must never blank someone's week.
 

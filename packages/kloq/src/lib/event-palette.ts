@@ -42,7 +42,7 @@
  * at the 950/100 end is what lets event text clear AA even there.
  */
 
-import type { CalEvent } from "./calendar-types";
+import type { EventColor } from "./calendar-types";
 
 /**
  * Event tint palette — Tailwind scale colours, tuned per scheme.
@@ -57,7 +57,7 @@ import type { CalEvent } from "./calendar-types";
  * text and would never see a template literal.
  */
 export const EVENT_COLORS: Record<
-  CalEvent["color"],
+  EventColor,
   {
     tint: string;
     bar: string;
@@ -112,7 +112,7 @@ export const EVENT_COLORS: Record<
 
 export const EVENT_COLOR_KEYS = Object.keys(
   EVENT_COLORS,
-) as CalEvent["color"][];
+) as EventColor[];
 
 /* ── the derived text colours ──────────────────────────────────────── */
 

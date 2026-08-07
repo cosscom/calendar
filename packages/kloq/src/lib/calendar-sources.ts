@@ -22,7 +22,11 @@
  */
 
 import { useCallback, useSyncExternalStore } from "react";
-import type { CalEvent } from "./calendar-types";
+import {
+  DEFAULT_EVENT_COLOR,
+  type CalEvent,
+  type EventColor,
+} from "./calendar-types";
 
 /**
  * A calendar's colour is a palette key, not a free hex string.
@@ -33,7 +37,7 @@ import type { CalEvent } from "./calendar-types";
  * schemes. A raw `#rrggbb` would have to be re-derived for tint/bar/text/ring
  * and would be the one hardcoded colour in the codebase.
  */
-export type CalendarColor = CalEvent["color"];
+export type CalendarColor = EventColor;
 
 /**
  * One connected account — an identity, not a calendar. The teardown's
@@ -393,10 +397,18 @@ export function findCalendar(
 /**
  * The colour an event should be drawn in.
  *
- * The calendar wins when the event resolves to one, and `event.color` is the
- * fallback. That direction is forced by the model: `CalEvent.color` is
- * required, so it can never be "unset" — if the event's own colour won, a
- * source colour would never apply to anything.
+ * **The event's own colour wins; its calendar's is the fallback; the default
+ * is the last resort.** That order is the one a user can predict: a colour you
+ * picked on an event stays picked, and a calendar tints everything you did not
+ * pick a colour for.
+ *
+ * It used to be the other way round, because `CalEvent.color` was required and
+ * therefore never "unset" — under which a calendar-last rule would have meant
+ * a source colour applied to nothing. `color` is optional now (see
+ * `CalEventCore`), so absence is expressible and the natural order is the
+ * correct one. The cost of the old order was real: with every event on a
+ * registered calendar, the panel's five swatches wrote to the store and
+ * changed nothing on the grid.
  *
  * An event with no `calendarId`, or one pointing at a calendar nobody
  * registered, keeps its own colour. Never returns `undefined`, so a caller
@@ -406,7 +418,11 @@ export function resolveEventColor(
   event: Pick<CalEvent, "color" | "calendarId">,
   sources: readonly CalendarSource[],
 ): CalendarColor {
-  return findCalendar(sources, event.calendarId)?.color ?? event.color;
+  return (
+    event.color ??
+    findCalendar(sources, event.calendarId)?.color ??
+    DEFAULT_EVENT_COLOR
+  );
 }
 
 /** Ids of every visible calendar. */

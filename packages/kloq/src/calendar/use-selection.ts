@@ -28,6 +28,7 @@ import {
   parseInstant,
   wallMinutesBetween,
   type CalEvent,
+  type EventColor,
   type Instant,
   type PlacedEvent,
   type ViewDescriptor,
@@ -120,7 +121,7 @@ export interface KloqSelectionHandle {
   duplicate(): void;
   /** delete every selected event (read-only ones excepted) */
   remove(ids?: readonly string[]): void;
-  recolor(color: CalEvent["color"]): void;
+  recolor(color: EventColor): void;
   /** bulk move; refuses rather than clamping, so the set keeps its shape */
   nudge(delta: NudgeDelta): void;
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   announceAllDay,
+  announceCalendar,
   announceColor,
   announceCreated,
   announceDeleted,
@@ -110,6 +111,11 @@ describe("event announcements", () => {
     expect(announceColor([ev], "violet")).toBe("Design review is now violet");
     expect(announceColor([ev, {}], "violet")).toBe("2 events are now violet");
     expect(announceColor([], "violet")).toBe("");
+  });
+
+  it("names the calendar an event moved to, never the id", () => {
+    expect(announceCalendar(ev, "Work")).toBe("Design review moved to Work");
+    expect(announceCalendar({}, "Work")).toBe("Untitled event moved to Work");
   });
 
   it("promotes to and demotes from the all-day lane", () => {

@@ -60,6 +60,27 @@ const span = (from: number, to: number, patch: Partial<CalEvent> = {}): CalEvent
     ...patch,
   }) as CalEvent;
 
+describe("projectEvents — colour", () => {
+  /* `CalEvent.color` is optional (absent = "take my calendar's"), but
+     `PlacedEvent.color` is what gets drawn and is required. The registry is
+     read by the caller, so all the projection owes is a defined colour — an
+     `undefined` here would reach `EVENT_COLORS[...]` and paint nothing. */
+  it("gives an uncoloured timed event the default colour", () => {
+    const p = projectEvents([timed(2, 9 * 60, 10 * 60, { color: undefined })], WEEK);
+    expect(p.timed[0].color).toBe("blue");
+  });
+
+  it("gives an uncoloured all-day event the default colour", () => {
+    const p = projectEvents([span(1, 2, { color: undefined })], WEEK);
+    expect(p.allDay[0].color).toBe("blue");
+  });
+
+  it("leaves an event's own colour alone", () => {
+    const p = projectEvents([timed(2, 9 * 60, 10 * 60, { color: "amber" })], WEEK);
+    expect(p.timed[0].color).toBe("amber");
+  });
+});
+
 describe("projectEvents — timed", () => {
   it("places an event in the column holding its start date", () => {
     const p = projectEvents([timed(2, 9 * 60, 10 * 60)], WEEK);

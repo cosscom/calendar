@@ -63,6 +63,10 @@ export type {
   CalEventPatch,
   TimedCalEvent,
   AllDayCalEvent,
+  // the five palette keys. OPTIONAL on an event: absent means "take my
+  // calendar's colour" (`resolveEventColor`), which is how a source colour
+  // tints everything nobody coloured by hand.
+  EventColor,
   Instant,
   KloqView,
   // what the slots receive: a CalEvent placed into the current view's
@@ -75,6 +79,8 @@ export type {
   ViewDescriptor,
 } from "./lib/calendar-types";
 export {
+  // what an event with no colour, on no calendar, is drawn in
+  DEFAULT_EVENT_COLOR,
   asPlacementId,
   // `segment` predicates — a custom EventBlock slot squares off the cut edge
   // of a cross-midnight event with these
@@ -453,12 +459,28 @@ export {
   defaultCalendarId,
   newEventCalendarId,
   groupByAccount,
+  /* Accounts, from the root as well as `kloq/settings`. The subpath owns the
+     SETTINGS surface; these four answer "where does a new event land", which
+     is a question the host's create path and its server persistence adapter
+     ask long before it renders a preferences dialog. */
+  accountDefaultCalendar,
+  defaultAccount,
+  findAccount,
+  resolveDefaultCalendar,
   type CalendarAccount,
   type CalendarAccountGroup,
   type CalendarColor,
   type CalendarSource,
 } from "./lib/calendar-sources";
 export { CalendarList, type CalendarListProps } from "./calendar/calendar-list";
+/* The panel's calendar picker, standalone — a host with its own event editor
+   gets the same control without reimplementing the grouping rules. */
+export {
+  CalendarField,
+  calendarChoices,
+  calendarSummary,
+  type CalendarFieldProps,
+} from "./calendar/calendar-field";
 export { YearView, type YearViewProps } from "./calendar/year-view";
 
 /* ICS import — the inverse of toICS; pure, never throws, reports every drop */

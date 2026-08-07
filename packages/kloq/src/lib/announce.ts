@@ -129,6 +129,15 @@ export function announceColor(
   return `${count(events.length, "event")} are now ${color}`;
 }
 
+/**
+ * The panel's calendar picker. Says where the event went, not that a field
+ * changed — "Standup moved to Work" is the fact; `calendarId` is our word for
+ * it and nobody listening has ever seen it.
+ */
+export function announceCalendar(e: EventRef, calendar: string): string {
+  return `${eventName(e)} moved to ${calendar}`;
+}
+
 /** The all-day toggle in the panel — the only keyboard route to the lane. */
 export function announceAllDay(e: EventRef, allDay: boolean, when?: WhenRef): string {
   const name = eventName(e);
