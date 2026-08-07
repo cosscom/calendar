@@ -21,9 +21,12 @@ test("signup lands on onboarding; skipping completes it durably", async ({
   await signUp(page);
   await expect(page.getByRole("heading", { name: /welcome/i })).toBeVisible();
 
+  // Skip lands on the set-up screen; "Open my calendar" is what completes.
   await page
     .getByRole("button", { name: /skip for now|get started/i })
     .click();
+  await expect(page.getByRole("heading", { name: /you're set/i })).toBeVisible();
+  await page.getByRole("button", { name: "Open my calendar" }).click();
   await page.waitForURL(/\/calendar/);
 
   // Completion is server-side: revisiting /welcome bounces straight back.

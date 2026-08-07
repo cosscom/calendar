@@ -12,6 +12,12 @@ const MOD = process.platform === "darwin" ? "Meta" : "Control";
  * actually renders rather than on what I expected it to.
  */
 
+/** The switcher is a dropdown: open it by its stable name, pick a view. */
+async function switchView(page: Page, name: string) {
+  await page.getByRole("button", { name: "Calendar view" }).click();
+  await page.getByRole("menuitemradio", { name: new RegExp(`^${name}`) }).click();
+}
+
 async function ready(page: Page) {
   await page.addInitScript(() => {
     localStorage.setItem("kloq-demo-onboarded", "1");
@@ -29,16 +35,14 @@ test.describe("views and navigation", () => {
 
     // this regressed once: the demo passed `view`, making it controlled with
     // nowhere to handle onViewChange, so every press reported and nothing moved
-    await page.getByRole("button", { name: "Month", exact: true }).click();
-    await expect(page.getByRole("button", { name: "Month", exact: true })).toHaveAttribute(
-      "aria-pressed",
-      "true",
+    await switchView(page, "Month");
+    await expect(page.getByRole("button", { name: "Calendar view" })).toHaveText(
+      /Month/,
     );
 
-    await page.getByRole("button", { name: "Day", exact: true }).click();
-    await expect(page.getByRole("button", { name: "Day", exact: true })).toHaveAttribute(
-      "aria-pressed",
-      "true",
+    await switchView(page, "Day");
+    await expect(page.getByRole("button", { name: "Calendar view" })).toHaveText(
+      /Day/,
     );
     expect(await title.innerText()).not.toBe(before);
   });
@@ -139,7 +143,7 @@ test.describe("responsive", () => {
     page,
   }) => {
     await ready(page);
-    await page.getByRole("button", { name: "Week", exact: true }).click();
+    await switchView(page, "Week");
 
     const headers = page.locator("[data-cal-day-header]");
     expect(await headers.count()).toBeGreaterThan(1);

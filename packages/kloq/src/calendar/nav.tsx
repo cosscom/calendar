@@ -20,7 +20,7 @@
  *    changes with the view.
  */
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
 import type { KloqView, ViewDescriptor } from "../lib/calendar-types";
 import { formatViewTitle, stepLabel, type StepDirection } from "../lib/navigation";
@@ -28,6 +28,7 @@ import { isNarrowSafe } from "../lib/responsive";
 import { MonthYearPicker } from "./month-year-picker";
 import { cn } from "../lib/utils";
 import { Button } from "../ui/button";
+import { Menu, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "../ui/menu";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { Kbd } from "../ui/kbd";
 
@@ -157,62 +158,63 @@ export function CalendarNav({
         <MonthYearPicker date={date} label={title} onPick={onGoToDate} />
       </span>
 
-      {/* A group of toggle buttons, not a radiogroup: `role="radiogroup"`
-          promises arrow-key roving focus, and half-implementing that is worse
-          for a screen-reader user than a labelled group of pressed toggles. */}
-      <div
-        className="flex items-center rounded-md border p-0.5"
-        role="group"
-        aria-label="Calendar view"
-      >
-        {VIEW_OPTIONS.map((opt) => {
-          const active =
-            viewSetting === opt.key ||
-            // any numeric view lights the n-day preset, relabelled with its n
-            (typeof viewSetting === "number" && typeof opt.key === "number");
-          /* A forced-narrow calendar cannot show seven columns; saying so
-             beats accepting the press and silently rendering a day.
-
-             Asked as "is this view narrow-safe" rather than "is it
-             multi-column", because those are the same question and only the
-             first one is closed: `isMultiColumn` enumerates week/n-day/month
-             and therefore answers *false* for the year view, which is the one
-             view here least able to survive 360px. `isNarrowSafe` is the
-             predicate `effectiveView` itself collapses on, so the disabled
-             state and the collapse can't disagree. */
-          const unavailable = collapsed && !isNarrowSafe(opt.key);
-          const button = (
+      {/* One dropdown, not six buttons. `aria-label` stays "Calendar view" so
+          the accessible name is stable while the visible label tracks the
+          effective view. Radio items give the checked state real semantics. */}
+      <Menu>
+        <MenuTrigger
+          aria-label="Calendar view"
+          render={
             <Button
-              key={String(opt.key)}
               variant="ghost"
               size="xs"
-              aria-pressed={active}
-              data-active={active || undefined}
-              disabled={unavailable}
-              className={cn(
-                "h-6 rounded-[5px] px-2 text-xs text-muted-foreground",
-                "data-active:bg-accent data-active:text-foreground",
-              )}
-              onClick={() => onSwitchView(opt.key)}
-            >
-              {typeof viewSetting === "number" && typeof opt.key === "number"
-                ? `${viewSetting} days`
-                : opt.label}
-            </Button>
-          );
-          if (!unavailable) return button;
-          return (
-            <Tooltip key={String(opt.key)}>
-              {/* a disabled button fires no pointer events, so the tooltip
-                  trigger wraps it in a span that still can */}
-              <TooltipTrigger render={<span className="inline-flex" />}>
-                {button}
-              </TooltipTrigger>
-              <TooltipPopup>Too narrow for {opt.label.toLowerCase()}</TooltipPopup>
-            </Tooltip>
-          );
-        })}
-      </div>
+              className="h-6 gap-1 rounded-md border px-2 text-xs text-muted-foreground"
+            />
+          }
+        >
+          {typeof viewSetting === "number"
+            ? `${viewSetting} days`
+            : VIEW_OPTIONS.find((o) => o.key === viewSetting)?.label ?? "Week"}
+          <ChevronDown aria-hidden className="size-3.5!" />
+        </MenuTrigger>
+        <MenuPopup align="end">
+          <MenuRadioGroup
+            value={typeof viewSetting === "number" ? 3 : viewSetting}
+            onValueChange={(value) => onSwitchView(value as KloqView)}
+          >
+            {VIEW_OPTIONS.map((opt) => {
+              /* A forced-narrow calendar cannot show seven columns; saying so
+                 beats accepting the press and silently rendering a day.
+
+                 Asked as "is this view narrow-safe" rather than "is it
+                 multi-column": `isNarrowSafe` is the predicate
+                 `effectiveView` itself collapses on, so the disabled state
+                 and the collapse can't disagree. */
+              const unavailable = collapsed && !isNarrowSafe(opt.key);
+              return (
+                <MenuRadioItem
+                  key={String(opt.key)}
+                  value={opt.key}
+                  disabled={unavailable}
+                >
+                  <span className="flex-1 pe-3">
+                    {typeof viewSetting === "number" && typeof opt.key === "number"
+                      ? `${viewSetting} days`
+                      : opt.label}
+                  </span>
+                  {unavailable ? (
+                    <span className="text-xs text-muted-foreground">
+                      too narrow
+                    </span>
+                  ) : (
+                    <Kbd>{opt.hint}</Kbd>
+                  )}
+                </MenuRadioItem>
+              );
+            })}
+          </MenuRadioGroup>
+        </MenuPopup>
+      </Menu>
     </div>
   );
 }
