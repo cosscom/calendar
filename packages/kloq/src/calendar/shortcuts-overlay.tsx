@@ -80,6 +80,7 @@ const SECTIONS: { title: string; rows: Row[] }[] = [
       { keys: ["↑", "↓", "←", "→"], label: "Walk selection between events" },
       { keys: ["⌥", "arrows"], label: "Nudge the selected event" },
       { keys: ["⌥", "⇧", "↑↓"], label: "Grow / shrink from the end" },
+      { keys: ["⌥", "⇧", "⌘", "↑↓"], label: "Grow / shrink from the start" },
       { keys: ["⌘", "Z"], label: "Undo" },
       { keys: ["⇧", "⌘", "Z"], label: "Redo" },
     ],

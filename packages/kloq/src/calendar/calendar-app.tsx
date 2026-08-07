@@ -64,6 +64,8 @@ import {
   useSelectionController,
   type KloqSelectionHandle,
 } from "./use-selection";
+import { useResponsiveView } from "./use-responsive";
+import type { ResponsiveSetting } from "../lib/responsive";
 import {
   defaultCalendarId,
   filterVisibleEvents,
@@ -210,6 +212,14 @@ export interface KloqProps extends KloqConfig {
    * Everything else (arrows, `c`, `?`, 1–5) is always scoped to the calendar
    * regardless of this flag.
    */
+  /**
+   * Collapse to a single-day view when the calendar's own box is too narrow
+   * for a multi-column grid. On by default; `false` opts out.
+   *
+   * The consumer's `view` is the INTENT and is never rewritten — the collapse
+   * is derived, reported through `onViewChange`, and undone on widening.
+   */
+  responsive?: ResponsiveSetting;
   globalShortcuts?: boolean;
   /**
    * Who "you" are, as an email address. Enables the RSVP control in the event
@@ -417,6 +427,7 @@ interface InnerProps
   designMode: boolean | { hint?: boolean };
   workingHours: WorkingHours | false;
   globalShortcuts: boolean;
+  responsive?: ResponsiveSetting;
   currentUserEmail?: string;
 }
 
@@ -437,6 +448,7 @@ function CalendarAppInner({
   designMode,
   workingHours,
   globalShortcuts,
+  responsive,
   currentUserEmail,
   onUndo,
   onRedo,
@@ -494,6 +506,21 @@ function CalendarAppInner({
   const [viewState, setViewState] = useState<KloqView>(defaultView ?? "week");
   const viewSetting = viewControlled ? viewProp : viewState;
 
+  /* Responsive collapse. `viewSetting` is the intent; `effectiveView` is what
+     renders. Declared here because `resolveView` below must resolve the
+     EFFECTIVE view — everything downstream reads `view.kind`, so swapping
+     this one input carries the whole surface. `switchView` doesn't exist yet,
+     so the report goes through a ref rather than reordering the file. */
+  const rootRef = useRef<HTMLDivElement>(null);
+  const switchViewRef = useRef<(v: KloqView) => void>(() => {});
+  const responsiveView = useResponsiveView({
+    hostRef: rootRef,
+    view: viewSetting,
+    responsive,
+    onRequestView: (v) => switchViewRef.current(v),
+  });
+  const effectiveView = responsiveView.effective;
+
   const dateControlled = dateProp !== undefined;
   /* The uncontrolled anchor starts on the display zone's today, not the
      browser's — on a Tokyo grid opened at 9pm in London, "today" is already
@@ -522,14 +549,14 @@ function CalendarAppInner({
   const dateKey = anchorDate.toDateString();
   const view = useMemo(
     () =>
-      resolveView(viewSetting, weekStartsOn, anchorDate, {
+      resolveView(effectiveView, weekStartsOn, anchorDate, {
         locale: g.locale,
         // decides which column is "today"; the columns themselves are
         // calendar days and mean the same date in every zone
         timeZone: g.displayZone,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [viewSetting, weekStartsOn, dateKey, g.locale, g.displayZone],
+    [effectiveView, weekStartsOn, dateKey, g.locale, g.displayZone],
   );
   const isTimeGrid = isTimeGridView(view.kind);
 
@@ -625,7 +652,6 @@ function CalendarAppInner({
     [coloured, view, isClient, g.dayStartMin, g.dayEndMin, g.displayZone],
   );
 
-  const rootRef = useRef<HTMLDivElement>(null);
   /** everything below the app bar — the element a range step slides */
   const surfaceRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -833,6 +859,9 @@ function CalendarAppInner({
     },
     [viewSetting, applyView, focusEvent],
   );
+  // the responsive hook reports its collapse through the SAME function the
+  // switcher calls, so it surfaces on `onViewChange` like any other change
+  switchViewRef.current = switchView;
 
   /** ⌘K "Jump to day" / a month or agenda date — day view on that date. */
   const jumpToDay = useCallback(
@@ -863,19 +892,19 @@ function CalendarAppInner({
       pendingSlide.current = dir;
       selection.clear();
       setNewId(null);
-      applyDate(stepAnchor(viewSetting, anchorDate, dir));
+      applyDate(stepAnchor(effectiveView, anchorDate, dir));
     },
-    [viewSetting, anchorDate, applyDate],
+    [effectiveView, anchorDate, applyDate],
   );
 
   const goToday = useCallback(() => {
-    const next = todayAnchor(viewSetting);
+    const next = todayAnchor(effectiveView);
     const dir: StepDirection =
       next.getTime() < startOfLocalDay(anchorDate).getTime() ? -1 : 1;
     setLastStep(dir);
     pendingSlide.current = dir;
     applyDate(next);
-  }, [viewSetting, anchorDate, applyDate]);
+  }, [effectiveView, anchorDate, applyDate]);
 
   useLayoutEffect(() => {
     if (pendingMorph.current) {
@@ -916,7 +945,7 @@ function CalendarAppInner({
      talks over its own load. */
   const lastWhere = useRef<string | null>(null);
   useEffect(() => {
-    const key = `${viewSetting}:${rangeKey}`;
+    const key = `${effectiveView}:${rangeKey}`;
     if (lastWhere.current === null) {
       lastWhere.current = key;
       return;
@@ -925,14 +954,14 @@ function CalendarAppInner({
     lastWhere.current = key;
     announce(
       announceView(
-        viewLabel(viewSetting),
+        viewLabel(effectiveView),
         describeRange(view.days, (d) =>
           d.toLocaleDateString(g.locale, { month: "long", day: "numeric" }),
         ),
       ),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [viewSetting, rangeKey]);
+  }, [effectiveView, rangeKey]);
 
   const registerNode = useCallback(
     (id: string, node: HTMLElement | null) => {
@@ -1446,7 +1475,9 @@ function CalendarAppInner({
      something the drag loop reads. */
   const chrome: KloqChrome = {
     view,
-    viewSetting,
+    viewSetting: effectiveView,
+    intentView: viewSetting,
+    collapsed: responsiveView.collapsed,
     date: anchorDate,
     atToday: view.todayIndex >= 0,
     lastStep,
@@ -1512,7 +1543,7 @@ function CalendarAppInner({
               registerNode={registerNode}
               onSelect={select}
               onOpenDay={jumpToDay}
-              viewSetting={viewSetting}
+              viewSetting={effectiveView}
               onSwitchView={switchView}
               rovingId={rovingId}
             />
@@ -1524,7 +1555,7 @@ function CalendarAppInner({
               registerNode={registerNode}
               onSelect={select}
               onOpenDay={jumpToDay}
-              viewSetting={viewSetting}
+              viewSetting={effectiveView}
               onSwitchView={switchView}
               rovingId={rovingId}
             />
@@ -1582,7 +1613,7 @@ function CalendarAppInner({
                     selectedId={selectedId}
                     workingHours={workingHours}
                     days={view.days}
-                    viewSetting={viewSetting}
+                    viewSetting={effectiveView}
                     onSwitchView={switchView}
                     onSelect={select}
                     rovingId={rovingId}
@@ -1625,7 +1656,7 @@ function CalendarAppInner({
           selectedEvent={selectedEvent?.source ?? null}
           days={view.days}
           namesLong={view.namesLong}
-          viewSetting={viewSetting}
+          viewSetting={effectiveView}
           onSwitchView={switchView}
           onJumpToDay={jumpToDay}
           onToday={goToday}

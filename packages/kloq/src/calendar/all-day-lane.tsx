@@ -226,6 +226,7 @@ function LaneMoreButton({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
+        data-cal-more
         className="absolute right-2 bottom-1 z-20 cursor-pointer rounded-[4px] px-1 text-[10px] leading-none text-muted-foreground outline-none transition-colors duration-150 hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
         aria-label={`Show ${n} more all-day event${n === 1 ? "" : "s"}`}
       >

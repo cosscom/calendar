@@ -474,6 +474,7 @@ function MoreButton({ day, view, hidden, slots, onSelect }: MoreButtonProps) {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
+        data-cal-more
         className="absolute right-1 z-20 cursor-pointer truncate rounded-[4px] px-1 text-[11px] leading-none text-muted-foreground outline-none transition-colors duration-150 hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
         style={{ top: CELL_HEAD + (slots - 1) * CHIP_H, height: CHIP_H - 2 }}
         aria-label={`Show ${n} more event${n === 1 ? "" : "s"} on ${fullDate(date, g.locale)}`}

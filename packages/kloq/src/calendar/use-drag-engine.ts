@@ -1449,6 +1449,12 @@ export function useDragEngine(opts: DragEngineOpts) {
       const ghost = node.cloneNode(true) as HTMLElement;
       ghost.removeAttribute("data-cal-event");
       ghost.setAttribute("data-cal-ghost", "");
+      // The clone carries the original's role="button" and full aria-label,
+      // so without this a screen reader sees two identical events mid-drag —
+      // and with the roving tabindex, potentially two tab stops. Same
+      // treatment the align guides already get.
+      ghost.setAttribute("aria-hidden", "true");
+      ghost.tabIndex = -1;
       ghost.style.pointerEvents = "none";
       ghost.style.opacity = "0.4";
       node.parentElement?.insertBefore(ghost, node);
@@ -1466,6 +1472,12 @@ export function useDragEngine(opts: DragEngineOpts) {
       const ghost = node.cloneNode(true) as HTMLElement;
       ghost.removeAttribute("data-cal-event");
       ghost.setAttribute("data-cal-ghost", "");
+      // The clone carries the original's role="button" and full aria-label,
+      // so without this a screen reader sees two identical events mid-drag —
+      // and with the roving tabindex, potentially two tab stops. Same
+      // treatment the align guides already get.
+      ghost.setAttribute("aria-hidden", "true");
+      ghost.tabIndex = -1;
       ghost.style.pointerEvents = "none";
       ghost.style.opacity = "0.4";
       node.parentElement?.insertBefore(ghost, node);

@@ -370,7 +370,24 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
           return;
         }
         const duration = selected.endMin - selected.startMin;
-        if (e.shiftKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+        // ⌥⇧⌘↑/↓ — the START edge. ⌥⇧ alone moves the end, so the start
+        // needed its own chord: without one, an event's beginning was
+        // reachable only with a pointer, which made "shift this meeting
+        // 15 minutes earlier but keep the end" a mouse-only operation.
+        if (
+          e.shiftKey &&
+          (e.metaKey || e.ctrlKey) &&
+          (e.key === "ArrowUp" || e.key === "ArrowDown")
+        ) {
+          const startMin = Math.min(
+            selected.endMin - g.minEventMinutes,
+            Math.max(
+              g.dayStartMin,
+              selected.startMin + (e.key === "ArrowDown" ? step : -step),
+            ),
+          );
+          applyAnimated(selected.id, { startMin });
+        } else if (e.shiftKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
           const endMin = Math.max(
             selected.startMin + g.minEventMinutes,
             Math.min(
