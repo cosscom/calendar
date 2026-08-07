@@ -2,6 +2,7 @@
 
 import type React from "react";
 import { cn } from "../lib/utils";
+import { masterIdOf } from "../lib/recurrence";
 import {
   isBusy,
   type CalEvent,
@@ -73,6 +74,17 @@ export interface EventBlockProps {
   layout: EventLayout;
   selected: boolean;
   /**
+   * Multi-selection context, when this block is one of several.
+   *
+   * Selection used to be a single id, so `aria-pressed` alone said everything
+   * there was to say. With a set, "pressed" is true on three blocks at once
+   * and a screen-reader user has no way to know that — so the accessible name
+   * carries the position ("2 of 3 selected") and the block gets a second,
+   * visually distinct treatment. Omitted (or `count <= 1`) renders exactly as
+   * before.
+   */
+  selection?: { index: number; count: number };
+  /**
    * Roving-tabindex value supplied by the owning grid. When omitted the block
    * falls back to `selected ? 0 : -1`, which keeps exactly one event in the
    * tab order without the parent having to coordinate anything.
@@ -92,14 +104,17 @@ const CRAFT_PINS: Record<string, string> = {
   "seed-interview": "keyboard-spring",
 };
 
-export function EventBlock({ event, dayCount, dayNamesShort, layout, selected, tabIndex, registerNode, onPointerDown }: EventBlockProps) {
+export function EventBlock({ event, dayCount, dayNamesShort, layout, selected, selection, tabIndex, registerNode, onPointerDown }: EventBlockProps) {
   const g = useKloqSettings();
   const c = EVENT_COLORS[event.color];
   const title = event.title || "Untitled";
   // `dayIndex` is a visible column, and `dayNamesShort` is per-column, so the
   // announced day is the real one in every view and week start.
   const dayName = dayNamesShort[event.dayIndex] ?? `Day ${event.dayIndex + 1}`;
-  const label = `${title}, ${dayName}, ${g.formatRange(event.startMin, event.endMin)}`;
+  const multi = selected && selection !== undefined && selection.count > 1;
+  const label =
+    `${title}, ${dayName}, ${g.formatRange(event.startMin, event.endMin)}` +
+    (multi ? `, ${selection!.index} of ${selection!.count} selected` : "");
   const top = g.minutesToPx(event.startMin);
   const height = g.durationToPx(event.endMin - event.startMin);
   const dayPct = 100 / dayCount;
@@ -111,10 +126,15 @@ export function EventBlock({ event, dayCount, dayNamesShort, layout, selected, t
   return (
     <div
       data-cal-event={event.id}
-      data-craft={CRAFT_PINS[event.id]}
+      /* A recurring instance's id is `${masterId}#${occurrenceStart}`, so
+         indexing by it drops the pin for every seed that gained an rrule. */
+      data-craft={CRAFT_PINS[masterIdOf(event.id)]}
       ref={(node) => registerNode(event.id, node)}
       onPointerDown={(e) => onPointerDown(e, event)}
       data-selected={selected || undefined}
+      /* a second, non-colour channel for "this is one of several": the ring
+         alone reads identically at 1 and at 5 */
+      data-multi-selected={multi || undefined}
       /* free/busy: "free" means the block should not read as occupied time.
          The canonical treatment is a hatched/outlined block rather than a
          filled one — see chrono.css. Absent `busy` means busy. */
@@ -133,6 +153,9 @@ export function EventBlock({ event, dayCount, dayNamesShort, layout, selected, t
         c.tint,
         c.text,
         selected && cn("z-20 shadow-lg ring-2", c.ring),
+        // multi-selection reads as a neutral ring + offset over the palette
+        // ring, so a set of five different colours still looks like ONE set
+        multi && "ring-ring ring-offset-1 ring-offset-background",
       )}
       style={{
         top,
