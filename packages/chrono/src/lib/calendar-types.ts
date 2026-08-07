@@ -149,6 +149,125 @@ export function resolveView(
   };
 }
 
+/* ────────────────────────────────────────────────────────────────────
+   Instants — the real-date vocabulary.
+
+   Nothing imports these yet. They are the primitives the store will move
+   to when `CalEvent` stops being week-relative: a timed event becomes a
+   pair of `Instant`s, an all-day event a pair of date-only strings, and
+   the view descriptor keeps doing exactly what it does today — mapping
+   real days to visible columns.
+
+   Everything here is pure and works in LOCAL time, which is the time the
+   grid is drawn in. A date-only string is a *calendar day*, not an epoch
+   moment: it parses to local midnight, never UTC midnight.
+   ──────────────────────────────────────────────────────────────────── */
+
+/**
+ * A point in time, serialised.
+ *
+ *  - timed:   RFC 3339 with an offset — `"2026-02-11T09:30:00+01:00"`
+ *             (a bare local datetime, no offset, is read as local time)
+ *  - all-day: a date-only calendar day — `"2026-02-11"`
+ */
+export type Instant = string;
+
+const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/**
+ * Is this instant a date-only (all-day) value rather than a moment?
+ *
+ * A shape check, not a validity check: `"2026-13-40"` matches, and then
+ * rolls over in `parseInstant` the way `new Date(y, m, d)` does.
+ */
+export function isDateOnly(s: Instant): boolean {
+  return DATE_ONLY.test(s);
+}
+
+/**
+ * Epoch milliseconds for an instant, or `NaN` if it can't be parsed
+ * (same failure mode as `Date.parse`, so callers can `Number.isNaN` it).
+ *
+ * Date-only values resolve to LOCAL midnight — `new Date("2026-02-11")`
+ * would give UTC midnight, which is the wrong day in half the world.
+ */
+export function parseInstant(s: Instant): number {
+  const m = DATE_ONLY.exec(s);
+  if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getTime();
+  return Date.parse(s);
+}
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
+
+/** Local calendar day of a Date as `"YYYY-MM-DD"`. */
+export function toDateOnlyString(d: Date): Instant {
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+}
+
+/** Midnight at the start of `d`'s local day. Never mutates the input. */
+export function startOfLocalDay(d: Date): Date {
+  const out = new Date(d);
+  out.setHours(0, 0, 0, 0);
+  return out;
+}
+
+/** `n` days later (or earlier) in local calendar terms. Never mutates. */
+export function addDays(d: Date, n: number): Date {
+  const out = new Date(d);
+  out.setDate(out.getDate() + n);
+  return out;
+}
+
+/** Visible column holding `d`'s local day, or -1 when it's off-screen. */
+export function columnOfDate(view: ViewDescriptor, d: Date): number {
+  return view.days.findIndex((day) => sameDay(day, d));
+}
+
+/** Minutes from local midnight — the grid's y axis. Seconds are dropped. */
+export function minutesOfDate(d: Date): number {
+  return d.getHours() * 60 + d.getMinutes();
+}
+
+/** Column index clamped into the view; a view always has ≥ 1 column. */
+const clampColumn = (view: ViewDescriptor, col: number) =>
+  Math.max(0, Math.min(view.days.length - 1, col));
+
+/**
+ * The instant at `minutes` past midnight in visible column `col`.
+ *
+ * Wall-clock arithmetic, so DST does what a calendar expects: minutes are
+ * added to local midnight and the offset is read off the RESULT. A time
+ * that doesn't exist (spring-forward gap) normalises forward, exactly as
+ * `Date` does; the emitted offset is always the one in force at that
+ * moment, so the string round-trips through `parseInstant` unchanged.
+ *
+ * `minutes` outside 0–1439 rolls the date, so `1440` is midnight the
+ * following day — the same convention the ICS exporter uses.
+ */
+export function instantAt(
+  view: ViewDescriptor,
+  col: number,
+  minutes: number,
+): Instant {
+  const d = startOfLocalDay(view.days[clampColumn(view, col)]);
+  d.setMinutes(d.getMinutes() + Math.round(minutes));
+  // getTimezoneOffset is minutes WEST of UTC — the sign flips in the string
+  const off = -d.getTimezoneOffset();
+  const zone =
+    off === 0
+      ? "Z"
+      : `${off < 0 ? "-" : "+"}${pad2(Math.floor(Math.abs(off) / 60))}:${pad2(Math.abs(off) % 60)}`;
+  return (
+    `${toDateOnlyString(d)}T${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}` +
+    zone
+  );
+}
+
+/** The date-only instant for visible column `col`. */
+export function dateOnlyAt(view: ViewDescriptor, col: number): Instant {
+  return toDateOnlyString(view.days[clampColumn(view, col)]);
+}
+
 /** Grid geometry — single source of truth for px↔time math. */
 export const HOUR_HEIGHT = 64; // px per hour
 export const DAY_START_HOUR = 0;

@@ -2,15 +2,24 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   DAY_END_HOUR,
   HOUR_HEIGHT,
+  addDays,
   clampMinutes,
+  columnOfDate,
+  dateOnlyAt,
   eventEndDay,
   formatDaySpan,
   formatMinutes,
   formatRange,
+  instantAt,
+  isDateOnly,
+  minutesOfDate,
   minutesToPx,
+  parseInstant,
   pxToMinutes,
   resolveView,
   snapMinutes,
+  startOfLocalDay,
+  toDateOnlyString,
 } from "./calendar-types";
 
 /**
@@ -279,3 +288,377 @@ describe("formatDaySpan", () => {
   });
 });
 
+/* ────────────────────────────────────────────────────────────────────
+   Instants.
+
+   Same discipline as the suite above: every date is built with the local
+   `Date(y, m, d, …)` constructor and every assertion is phrased against
+   local wall-clock fields, so these pass in any timezone. The DST cases
+   deliberately compare two pieces of local field arithmetic rather than a
+   literal offset string — the literal would only be right in one zone.
+   ──────────────────────────────────────────────────────────────────── */
+
+/** Local wall-clock arithmetic: midnight on that day plus `min` minutes. */
+const localMinutes = (y: number, m: number, d: number, min: number) => {
+  const out = new Date(y, m - 1, d);
+  out.setMinutes(out.getMinutes() + min);
+  return out;
+};
+
+/** Days that carry a DST transition in *some* widely-used timezone. */
+const DST_DAYS: [number, number, number][] = [
+  [2026, 3, 8], // US spring forward
+  [2026, 3, 29], // EU spring forward
+  [2026, 4, 5], // AU / Chile
+  [2026, 10, 4], // AU spring forward
+  [2026, 10, 25], // EU fall back
+  [2026, 11, 1], // US fall back
+];
+
+describe("isDateOnly", () => {
+  it("accepts a bare calendar day", () => {
+    expect(isDateOnly("2026-02-11")).toBe(true);
+    expect(isDateOnly("0001-01-01")).toBe(true);
+  });
+
+  it("rejects anything carrying a time", () => {
+    expect(isDateOnly("2026-02-11T09:00:00Z")).toBe(false);
+    expect(isDateOnly("2026-02-11T09:00:00+01:00")).toBe(false);
+    expect(isDateOnly("2026-02-11T00:00:00")).toBe(false);
+  });
+
+  it("rejects loose or partial shapes", () => {
+    for (const s of ["2026-2-11", "2026-02", "26-02-11", "", "not a date"])
+      expect(isDateOnly(s)).toBe(false);
+  });
+});
+
+describe("parseInstant", () => {
+  it("reads a date-only value as LOCAL midnight, not UTC midnight", () => {
+    expect(parseInstant("2026-02-11")).toBe(new Date(2026, 1, 11).getTime());
+    // The bug this exists to prevent: Date.parse would say UTC.
+    expect(parseInstant("2026-02-11")).toBe(
+      startOfLocalDay(new Date(2026, 1, 11, 23, 59)).getTime(),
+    );
+  });
+
+  it("honours an explicit offset", () => {
+    expect(parseInstant("2026-02-11T09:00:00Z")).toBe(
+      Date.UTC(2026, 1, 11, 9, 0, 0),
+    );
+    expect(parseInstant("2026-02-11T10:00:00+01:00")).toBe(
+      Date.UTC(2026, 1, 11, 9, 0, 0),
+    );
+    expect(parseInstant("2026-02-11T04:00:00-05:00")).toBe(
+      Date.UTC(2026, 1, 11, 9, 0, 0),
+    );
+  });
+
+  it("reads an offset-less datetime as local time", () => {
+    expect(parseInstant("2026-02-11T09:30:00")).toBe(
+      new Date(2026, 1, 11, 9, 30).getTime(),
+    );
+  });
+
+  it("returns NaN for junk", () => {
+    for (const s of ["", "tomorrow", "2026-02-11T99:99:99Z"])
+      expect(Number.isNaN(parseInstant(s))).toBe(true);
+  });
+
+  it("treats the date-only pattern as a shape check, not a validity check", () => {
+    // Documenting, not endorsing. `isDateOnly` matches the SHAPE; an
+    // out-of-range component then rolls over the way `new Date(y, m, d)`
+    // does, rather than being rejected. Everything the calendar feeds this
+    // came out of `dateOnlyAt`/`instantAt`, so the case never arises in
+    // practice — but a hand-written payload should not surprise anyone.
+    expect(isDateOnly("2026-13-40")).toBe(true);
+    expect(parseInstant("2026-13-40")).toBe(new Date(2027, 1, 9).getTime());
+  });
+
+  it("round-trips a date-only value through toDateOnlyString", () => {
+    for (const s of ["2026-01-01", "2026-12-31", "2028-02-29", "2026-11-01"])
+      expect(toDateOnlyString(new Date(parseInstant(s)))).toBe(s);
+  });
+});
+
+describe("toDateOnlyString", () => {
+  it("zero-pads month and day", () => {
+    expect(toDateOnlyString(new Date(2026, 0, 3))).toBe("2026-01-03");
+    expect(toDateOnlyString(new Date(2026, 10, 30))).toBe("2026-11-30");
+  });
+
+  it("uses the LOCAL day, whatever the time of day", () => {
+    expect(toDateOnlyString(new Date(2026, 1, 11, 0, 0, 0))).toBe("2026-02-11");
+    expect(toDateOnlyString(new Date(2026, 1, 11, 23, 59, 59))).toBe(
+      "2026-02-11",
+    );
+  });
+
+  it("handles leap day and year ends", () => {
+    expect(toDateOnlyString(new Date(2028, 1, 29))).toBe("2028-02-29");
+    expect(toDateOnlyString(new Date(2025, 11, 31))).toBe("2025-12-31");
+    expect(toDateOnlyString(new Date(2026, 0, 1))).toBe("2026-01-01");
+  });
+});
+
+describe("startOfLocalDay", () => {
+  it("zeroes the clock without mutating the input", () => {
+    const input = new Date(2026, 1, 11, 23, 45, 12, 500);
+    const out = startOfLocalDay(input);
+    expect(out.getFullYear()).toBe(2026);
+    expect(out.getMonth()).toBe(1);
+    expect(out.getDate()).toBe(11);
+    expect(out.getMinutes()).toBe(0);
+    expect(out.getSeconds()).toBe(0);
+    expect(out.getMilliseconds()).toBe(0);
+    expect(input.getHours()).toBe(23); // untouched
+  });
+
+  it("is idempotent", () => {
+    const once = startOfLocalDay(new Date(2026, 1, 11, 13, 0));
+    expect(startOfLocalDay(once).getTime()).toBe(once.getTime());
+  });
+
+  it("stays on the same calendar day across a DST transition", () => {
+    for (const [y, m, d] of DST_DAYS)
+      expect(toDateOnlyString(startOfLocalDay(new Date(y, m - 1, d, 12)))).toBe(
+        `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`,
+      );
+  });
+});
+
+describe("addDays", () => {
+  it("steps forward and backward without mutating", () => {
+    const input = new Date(2026, 1, 11);
+    expect(toDateOnlyString(addDays(input, 1))).toBe("2026-02-12");
+    expect(toDateOnlyString(addDays(input, -1))).toBe("2026-02-10");
+    expect(toDateOnlyString(addDays(input, 0))).toBe("2026-02-11");
+    expect(toDateOnlyString(input)).toBe("2026-02-11");
+  });
+
+  it("rolls month and year boundaries", () => {
+    expect(toDateOnlyString(addDays(new Date(2025, 11, 31), 1))).toBe(
+      "2026-01-01",
+    );
+    expect(toDateOnlyString(addDays(new Date(2026, 0, 1), -1))).toBe(
+      "2025-12-31",
+    );
+    expect(toDateOnlyString(addDays(new Date(2026, 0, 31), 1))).toBe(
+      "2026-02-01",
+    );
+  });
+
+  it("handles leap and non-leap Februaries", () => {
+    expect(toDateOnlyString(addDays(new Date(2028, 1, 28), 1))).toBe(
+      "2028-02-29",
+    );
+    expect(toDateOnlyString(addDays(new Date(2028, 1, 29), 1))).toBe(
+      "2028-03-01",
+    );
+    expect(toDateOnlyString(addDays(new Date(2026, 1, 28), 1))).toBe(
+      "2026-03-01",
+    );
+    // A whole leap year is 366 days.
+    expect(toDateOnlyString(addDays(new Date(2028, 0, 1), 366))).toBe(
+      "2029-01-01",
+    );
+  });
+
+  it("crosses DST as a calendar step, not a 24-hour step", () => {
+    for (const [y, m, d] of DST_DAYS) {
+      const next = addDays(new Date(y, m - 1, d), 1);
+      expect(next.getDate()).toBe(new Date(y, m - 1, d + 1).getDate());
+      expect(next.getHours()).toBe(0);
+    }
+  });
+
+  it("composes with itself", () => {
+    const start = new Date(2026, 1, 26);
+    let d = start;
+    for (let i = 0; i < 10; i++) d = addDays(d, 1);
+    expect(toDateOnlyString(d)).toBe(toDateOnlyString(addDays(start, 10)));
+    expect(toDateOnlyString(d)).toBe("2026-03-08");
+  });
+});
+
+describe("minutesOfDate", () => {
+  it("counts minutes from local midnight", () => {
+    expect(minutesOfDate(new Date(2026, 1, 11, 0, 0))).toBe(0);
+    expect(minutesOfDate(new Date(2026, 1, 11, 9, 30))).toBe(9 * 60 + 30);
+    expect(minutesOfDate(new Date(2026, 1, 11, 23, 59))).toBe(1439);
+  });
+
+  it("drops seconds and milliseconds rather than rounding", () => {
+    expect(minutesOfDate(new Date(2026, 1, 11, 9, 30, 59, 999))).toBe(
+      9 * 60 + 30,
+    );
+  });
+
+  it("is the inverse of adding minutes to midnight", () => {
+    for (const min of [0, 15, 495, 720, 1439])
+      expect(minutesOfDate(localMinutes(2026, 2, 11, min))).toBe(min);
+  });
+});
+
+describe("columnOfDate", () => {
+  it("finds the column holding a date, ignoring the time of day", () => {
+    const v = resolveView("week", 1, localDate(2026, 2, 11));
+    expect(columnOfDate(v, localDate(2026, 2, 9))).toBe(0);
+    expect(columnOfDate(v, new Date(2026, 1, 11, 23, 59))).toBe(2);
+    expect(columnOfDate(v, localDate(2026, 2, 15))).toBe(6);
+  });
+
+  it("returns -1 for a date outside the view", () => {
+    const v = resolveView("week", 1, localDate(2026, 2, 11));
+    expect(columnOfDate(v, localDate(2026, 2, 8))).toBe(-1);
+    expect(columnOfDate(v, localDate(2026, 2, 16))).toBe(-1);
+    expect(columnOfDate(v, localDate(2027, 2, 11))).toBe(-1); // same day, wrong year
+  });
+
+  it("agrees with columnOf for every visible column, in any week start", () => {
+    for (const startsOn of [0, 1, 6]) {
+      const v = resolveView("week", startsOn, localDate(2026, 2, 11));
+      v.days.forEach((d, col) => {
+        expect(columnOfDate(v, d)).toBe(col);
+        expect(v.columnOf(v.canonical[col])).toBe(col);
+      });
+    }
+  });
+
+  it("works for day and n-day views", () => {
+    const day = resolveView("day", 1, localDate(2026, 2, 11));
+    expect(columnOfDate(day, localDate(2026, 2, 11))).toBe(0);
+    expect(columnOfDate(day, localDate(2026, 2, 12))).toBe(-1);
+
+    const three = resolveView(3, 1, localDate(2025, 12, 30));
+    expect(columnOfDate(three, localDate(2026, 1, 1))).toBe(2); // across new year
+  });
+});
+
+describe("dateOnlyAt", () => {
+  it("returns the calendar day of a visible column", () => {
+    const v = resolveView("week", 1, localDate(2026, 2, 11));
+    expect(dateOnlyAt(v, 0)).toBe("2026-02-09");
+    expect(dateOnlyAt(v, 6)).toBe("2026-02-15");
+  });
+
+  it("clamps an out-of-range column into the view", () => {
+    const v = resolveView("week", 1, localDate(2026, 2, 11));
+    expect(dateOnlyAt(v, -3)).toBe("2026-02-09");
+    expect(dateOnlyAt(v, 99)).toBe("2026-02-15");
+    const day = resolveView("day", 1, localDate(2026, 2, 11));
+    expect(dateOnlyAt(day, 4)).toBe("2026-02-11");
+  });
+
+  it("round-trips through columnOfDate", () => {
+    const v = resolveView(4, 1, localDate(2028, 2, 27)); // over the leap day
+    expect(v.days.map(iso)).toEqual([
+      "2028-02-27",
+      "2028-02-28",
+      "2028-02-29",
+      "2028-03-01",
+    ]);
+    for (let col = 0; col < v.dayCount; col++)
+      expect(columnOfDate(v, new Date(parseInstant(dateOnlyAt(v, col))))).toBe(
+        col,
+      );
+  });
+});
+
+describe("instantAt", () => {
+  const week = () => resolveView("week", 1, localDate(2026, 2, 11));
+
+  it("emits RFC 3339 with a zone designator", () => {
+    const s = instantAt(week(), 2, 9 * 60 + 30);
+    expect(s).toMatch(/^2026-02-11T09:30:00(Z|[+-]\d{2}:\d{2})$/);
+  });
+
+  it("places the minute on the column's real date", () => {
+    const v = week();
+    expect(instantAt(v, 0, 0)).toMatch(/^2026-02-09T00:00:00/);
+    expect(instantAt(v, 6, 23 * 60 + 59)).toMatch(/^2026-02-15T23:59:00/);
+  });
+
+  it("parses back to the same local wall-clock time", () => {
+    const v = week();
+    for (const [col, min] of [
+      [0, 0],
+      [2, 9 * 60 + 30],
+      [6, 1439],
+    ] as const)
+      expect(parseInstant(instantAt(v, col, min))).toBe(
+        localMinutes(2026, 2, 9 + col, min).getTime(),
+      );
+  });
+
+  it("rolls past midnight: 1440 is the next day", () => {
+    const v = week();
+    expect(instantAt(v, 0, 1440)).toMatch(/^2026-02-10T00:00:00/);
+    expect(instantAt(v, 0, 1500)).toMatch(/^2026-02-10T01:00:00/);
+    // and backwards, for symmetry
+    expect(instantAt(v, 0, -60)).toMatch(/^2026-02-08T23:00:00/);
+  });
+
+  it("rolls over month, year and leap-day boundaries", () => {
+    const dec = resolveView(3, 1, localDate(2025, 12, 30));
+    expect(instantAt(dec, 2, 12 * 60)).toMatch(/^2026-01-01T12:00:00/);
+    expect(instantAt(dec, 1, 1440)).toMatch(/^2026-01-01T00:00:00/);
+
+    const feb = resolveView(2, 1, localDate(2028, 2, 28));
+    expect(instantAt(feb, 0, 1440)).toMatch(/^2028-02-29T00:00:00/);
+    expect(instantAt(feb, 1, 1440)).toMatch(/^2028-03-01T00:00:00/);
+  });
+
+  it("clamps an out-of-range column", () => {
+    const v = week();
+    expect(instantAt(v, -1, 0)).toBe(instantAt(v, 0, 0));
+    expect(instantAt(v, 42, 0)).toBe(instantAt(v, 6, 0));
+  });
+
+  it("rounds fractional minutes", () => {
+    const v = week();
+    expect(instantAt(v, 0, 90.4)).toMatch(/^2026-02-09T01:30:00/);
+    expect(instantAt(v, 0, 90.6)).toMatch(/^2026-02-09T01:31:00/);
+  });
+
+  it("is wall-clock arithmetic across every DST transition", () => {
+    // Whatever the local zone does on these days, the instant must agree
+    // with the same local field arithmetic — that IS the contract.
+    for (const [y, m, d] of DST_DAYS) {
+      const v = resolveView("day", 1, new Date(y, m - 1, d));
+      for (const min of [0, 60, 120, 150, 180, 720, 1439, 1440]) {
+        expect(parseInstant(instantAt(v, 0, min))).toBe(
+          localMinutes(y, m, d, min).getTime(),
+        );
+      }
+    }
+  });
+
+  it("carries the offset in force at that moment, not at midnight", () => {
+    for (const [y, m, d] of DST_DAYS) {
+      const v = resolveView("day", 1, new Date(y, m - 1, d));
+      for (const min of [0, 120, 180, 1380]) {
+        const s = instantAt(v, 0, min);
+        const at = localMinutes(y, m, d, min);
+        const off = -at.getTimezoneOffset();
+        const zone =
+          off === 0
+            ? "Z"
+            : `${off < 0 ? "-" : "+"}${String(Math.floor(Math.abs(off) / 60)).padStart(2, "0")}:${String(Math.abs(off) % 60).padStart(2, "0")}`;
+        expect(s.endsWith(zone)).toBe(true);
+        // …and the whole string still parses to that exact moment
+        expect(parseInstant(s)).toBe(at.getTime());
+      }
+    }
+  });
+
+  it("a DST day still spans exactly one calendar day", () => {
+    for (const [y, m, d] of DST_DAYS) {
+      const v = resolveView("day", 1, new Date(y, m - 1, d));
+      expect(instantAt(v, 0, 0).slice(0, 10)).toBe(dateOnlyAt(v, 0));
+      expect(instantAt(v, 0, 1440).slice(0, 10)).toBe(
+        toDateOnlyString(addDays(new Date(y, m - 1, d), 1)),
+      );
+    }
+  });
+});
