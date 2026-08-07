@@ -35,20 +35,31 @@ import {
   HOUR_HEIGHT,
   instantAt,
   instantPlus,
+  parseInstant,
+  isTimeGridView,
   pxToMinutes,
   resolveView,
   SNAP_MIN,
   snapMinutes,
+  startOfLocalDay,
   wallMinutesBetween,
   type CalEvent,
   type CalEventPatch,
   type ChronoView,
-  type PlacedEvent,
 } from "../lib/calendar-types";
-import { projectEvents } from "../lib/projection";
-import { cn } from "../lib/utils";
+import {
+  rangeOfView,
+  stepAnchor,
+  todayAnchor,
+  type StepDirection,
+} from "../lib/navigation";
+import { projectEvents, type Projection } from "../lib/projection";
+import { useIsClient } from "../lib/use-is-client";
+import { AgendaView } from "./agenda-view";
+import { MonthView } from "./month-view";
+import { CalendarNav } from "./nav";
 import { AllDayLane } from "./all-day-lane";
-import { ChronoCommandMenu } from "./chrono-command";
+import { ChronoCommandMenu, DEFAULT_QUICK_ADD_MIN } from "./chrono-command";
 import { ShortcutsOverlay } from "./shortcuts-overlay";
 import { useCalendarKeys } from "./use-calendar-keys";
 import { useHistory } from "./use-history";
@@ -65,8 +76,20 @@ import { springLinear, useDragEngine } from "./use-drag-engine";
 import { WeekGrid } from "./week-grid";
 
 export interface ChronoProps {
-  /** "week", "day", or a 2–7 day span */
+  /**
+   * The current view — `"day"`, `"week"`, `"month"`, `"agenda"`, or an n-day
+   * span (2–14).
+   *
+   * CONTROLLED when provided: the prop is authoritative, the in-app switcher
+   * and ⌘K only *request* a change through `onViewChange`, and nothing moves
+   * until you pass a new value. Omit it and the component owns the view,
+   * starting from `defaultView` — `onViewChange` still fires either way.
+   */
   view?: ChronoView;
+  /** Uncontrolled starting view; default `"week"`. Ignored when `view` is set. */
+  defaultView?: ChronoView;
+  /** Fired whenever something asks to change the view, controlled or not. */
+  onViewChange?: (view: ChronoView) => void;
   /**
    * Slot overrides — swap any visual piece while the engine keeps the
    * physics. See slots.ts for each contract.
@@ -74,8 +97,22 @@ export interface ChronoProps {
   components?: Partial<ChronoComponents>;
   /** 0 = Sunday … 6 = Saturday; default Monday */
   weekStartsOn?: number;
-  /** anchor date for the view; defaults to today */
+  /**
+   * Anchor date for the view. CONTROLLED when provided, exactly like `view`:
+   * prev/next, Today, ⌘K jump-to-day and the arrow keys all report through
+   * `onDateChange` and change nothing on their own.
+   */
   date?: Date;
+  /** Uncontrolled starting anchor; defaults to today. Ignored when `date` is set. */
+  defaultDate?: Date;
+  /** Fired whenever something asks to move the anchor date. */
+  onDateChange?: (date: Date) => void;
+  /**
+   * The visible range changed — `[start, end)`, `end` being midnight after
+   * the last visible day. Fires once on mount and then on every view or date
+   * change, so a host with a real backend knows exactly what to fetch.
+   */
+  onRangeChange?: (start: Date, end: Date) => void;
   /**
    * Controlled events, carrying real instants. Providing this switches the
    * internal store off entirely — pair with `onEventsChange`.
@@ -172,10 +209,31 @@ function playViewMorph(root: HTMLElement | null, before: Snapshot) {
   });
 }
 
+/**
+ * Range step — the surface enters from the side you came from.
+ *
+ * Deliberately NOT the view morph: a step swaps the whole event set, so
+ * gliding individual blocks would draw a correspondence between events that
+ * have nothing to do with each other. A short travel + fade says "the range
+ * moved" and gets out of the way; 12px is under the threshold where the eye
+ * starts tracking content rather than reading the transition.
+ */
+function playRangeSlide(surface: HTMLElement | null, dir: StepDirection) {
+  if (!surface || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  surface.animate(
+    [
+      { transform: `translateX(${dir * 12}px)`, opacity: 0.4 },
+      { transform: "none", opacity: 1 },
+    ],
+    { duration: 220, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+  );
+}
+
+/** Stable empty projection for the pre-hydration render — see `isClient`. */
+const EMPTY_PROJECTION: Projection = { all: [], timed: [], allDay: [] };
+
 export function CalendarApp({
-  view: viewProp = "week",
   weekStartsOn = 1,
-  date,
   components,
   designMode = true,
   workingHours = { start: 9, end: 17 },
@@ -189,9 +247,7 @@ export function CalendarApp({
   return (
     <SlotsProvider value={slots}>
       <CalendarAppInner
-        viewProp={viewProp}
         weekStartsOn={weekStartsOn}
-        date={date}
         designMode={designMode}
         workingHours={workingHours}
         globalShortcuts={globalShortcuts}
@@ -211,19 +267,29 @@ interface InnerProps
     | "onCommit"
     | "onUndo"
     | "onRedo"
+    | "view"
+    | "defaultView"
+    | "onViewChange"
+    | "date"
+    | "defaultDate"
+    | "onDateChange"
+    | "onRangeChange"
   > {
-  viewProp: ChronoView;
   weekStartsOn: number;
-  date?: Date;
   designMode: boolean | { hint?: boolean };
   workingHours: WorkingHours | false;
   globalShortcuts: boolean;
 }
 
 function CalendarAppInner({
-  viewProp,
   weekStartsOn,
-  date,
+  view: viewProp,
+  defaultView,
+  onViewChange,
+  date: dateProp,
+  defaultDate,
+  onDateChange,
+  onRangeChange,
   events: eventsProp,
   onEventsChange,
   defaultEvents,
@@ -266,19 +332,45 @@ function CalendarAppInner({
       autofocuses its title only for this one */
   const [newId, setNewId] = useState<string | null>(null);
 
-  // The header switcher owns the view after mount; the prop re-asserts
-  // itself whenever it changes. Jump-to-day (⌘K) anchors via dateSetting.
-  const [viewSetting, setViewSetting] = useState<ChronoView>(viewProp);
-  useEffect(() => setViewSetting(viewProp), [viewProp]);
-  const [dateSetting, setDateSetting] = useState<Date | undefined>(undefined);
+  /* ── view + anchor date: controlled when the prop is present ────────
+     The same pattern the store uses. A provided `view`/`date` is
+     AUTHORITATIVE — the switcher, ⌘K, the chevrons and the arrow keys all
+     route through `applyView`/`applyDate`, which report out and only touch
+     local state in the uncontrolled case. Before this, `viewSetting` and
+     `dateSetting` shadowed the props after mount and nothing was reported
+     out at all, so a consumer could neither observe nor veto a change. */
+  const viewControlled = viewProp !== undefined;
+  const [viewState, setViewState] = useState<ChronoView>(defaultView ?? "week");
+  const viewSetting = viewControlled ? viewProp : viewState;
 
-  const anchorDate = dateSetting ?? date;
-  const dateKey = anchorDate ? anchorDate.toDateString() : "today";
+  const dateControlled = dateProp !== undefined;
+  const [dateState, setDateState] = useState<Date>(
+    () => defaultDate ?? new Date(),
+  );
+  const anchorDate = dateControlled ? dateProp : dateState;
+
+  const applyView = useCallback(
+    (next: ChronoView) => {
+      if (!viewControlled) setViewState(next);
+      onViewChange?.(next);
+    },
+    [viewControlled, onViewChange],
+  );
+  const applyDate = useCallback(
+    (next: Date) => {
+      if (!dateControlled) setDateState(next);
+      onDateChange?.(next);
+    },
+    [dateControlled, onDateChange],
+  );
+
+  const dateKey = anchorDate.toDateString();
   const view = useMemo(
     () => resolveView(viewSetting, weekStartsOn, anchorDate),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [viewSetting, weekStartsOn, dateKey],
   );
+  const isTimeGrid = isTimeGridView(view.kind);
 
   /* ── instant → column projection ────────────────────────────────────
      The one boundary between store space (real instants) and view space
@@ -290,9 +382,32 @@ function CalendarAppInner({
      The split into { all, timed, allDay } is not cosmetic: the engine's
      alignment guides call `getTimedEvents()` inside that loop, so the array
      has to be a stable reference rather than a fresh filter each frame. */
-  const projected = useMemo(() => projectEvents(events, view), [events, view]);
+  /**
+   * The event layer waits one render before appearing.
+   *
+   * Everything about placement is derived from *today*: the seeds are built
+   * from `new Date()` at module load, `resolveView` reads it for `todayIndex`
+   * and the default anchor, and a persistence adapter reads `localStorage`.
+   * The server can agree with the browser on none of that — a server in UTC
+   * at 23:40 and a browser in UTC+2 are on different days and place events in
+   * different columns. React treats that mismatch by throwing away the server
+   * tree and re-rendering, which reads as the calendar flashing and going
+   * blank.
+   *
+   * So the server renders the chrome, gutter and hour rules — none of which
+   * depend on today — and the events arrive on the first client render.
+   * `hydrate()` runs in a layout effect, i.e. before paint, so the empty state
+   * is never actually visible; the entrance stagger covers the rest.
+   */
+  const isClient = useIsClient();
+  const projected = useMemo(
+    () => (isClient ? projectEvents(events, view) : EMPTY_PROJECTION),
+    [events, view, isClient],
+  );
 
   const rootRef = useRef<HTMLDivElement>(null);
+  /** everything below the app bar — the element a range step slides */
+  const surfaceRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const draftRef = useRef<HTMLDivElement>(null);
@@ -357,34 +472,90 @@ function CalendarAppInner({
     );
   };
 
-  const switchView = (next: ChronoView) => {
-    if (next === viewSetting) return;
-    pendingMorph.current = captureSnapshot(rootRef.current);
-    setSelectedId(null);
-    setNewId(null);
-    setViewSetting(next);
-  };
+  const switchView = useCallback(
+    (next: ChronoView) => {
+      if (next === viewSetting) return;
+      pendingMorph.current = captureSnapshot(rootRef.current);
+      setSelectedId(null);
+      setNewId(null);
+      applyView(next);
+    },
+    [viewSetting, applyView],
+  );
 
-  /** ⌘K "Jump to day" — day view anchored on that date, same morph. */
-  const jumpToDay = (d: Date) => {
-    pendingMorph.current = captureSnapshot(rootRef.current);
-    setSelectedId(null);
-    setNewId(null);
-    setDateSetting(d);
-    setViewSetting("day");
-  };
+  /** ⌘K "Jump to day" / a month or agenda date — day view on that date. */
+  const jumpToDay = useCallback(
+    (d: Date) => {
+      pendingMorph.current = captureSnapshot(rootRef.current);
+      setSelectedId(null);
+      setNewId(null);
+      applyDate(d);
+      applyView("day");
+    },
+    [applyDate, applyView],
+  );
 
-  const goToday = () => {
-    pendingMorph.current = captureSnapshot(rootRef.current);
-    setDateSetting(undefined);
-  };
+  /* ── stepping the range ───────────────────────────────────────────
+     A view switch FLIPs shared events between layouts; a *range* step is a
+     different set of events entirely, so it gets a directional slide of the
+     whole surface instead. Direction lives in a ref: it's an animation input,
+     not a render input, and putting it in state would re-render to say
+     nothing. */
+  // State, not a ref: a step re-renders anyway (the anchor moved), and the
+  // nav reads this during render to decide which way its title slides.
+  const [lastStep, setLastStep] = useState<StepDirection | null>(null);
+  const pendingSlide = useRef<StepDirection | null>(null);
+
+  const step = useCallback(
+    (dir: StepDirection) => {
+      setLastStep(dir);
+      pendingSlide.current = dir;
+      setSelectedId(null);
+      setNewId(null);
+      applyDate(stepAnchor(viewSetting, anchorDate, dir));
+    },
+    [viewSetting, anchorDate, applyDate],
+  );
+
+  const goToday = useCallback(() => {
+    const next = todayAnchor(viewSetting);
+    const dir: StepDirection =
+      next.getTime() < startOfLocalDay(anchorDate).getTime() ? -1 : 1;
+    setLastStep(dir);
+    pendingSlide.current = dir;
+    applyDate(next);
+  }, [viewSetting, anchorDate, applyDate]);
 
   useLayoutEffect(() => {
-    if (!pendingMorph.current) return;
-    const snap = pendingMorph.current;
-    pendingMorph.current = null;
-    playViewMorph(rootRef.current, snap);
+    if (pendingMorph.current) {
+      const snap = pendingMorph.current;
+      pendingMorph.current = null;
+      pendingSlide.current = null;
+      playViewMorph(rootRef.current, snap);
+      return;
+    }
+    const dir = pendingSlide.current;
+    pendingSlide.current = null;
+    if (dir) playRangeSlide(surfaceRef.current, dir);
   }, [view]);
+
+  /* ── onRangeChange ────────────────────────────────────────────────
+     Keyed on the range's own numeric bounds, not on the descriptor's
+     identity: `resolveView` builds fresh `Date`s every time and a consumer
+     refetching on every render would be a worse bug than not firing at all.
+     Fires on mount too — the first range is the one you have to fetch. */
+  const range = useMemo(() => rangeOfView(view), [view]);
+  const rangeCb = useRef(onRangeChange);
+  // kept fresh in an effect declared BEFORE the one that reads it, so the
+  // mount fire already sees the real callback
+  useEffect(() => {
+    rangeCb.current = onRangeChange;
+  });
+  const rangeKey = `${range.start.getTime()}:${range.end.getTime()}`;
+  useEffect(() => {
+    rangeCb.current?.(range.start, range.end);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rangeKey]);
 
   const registerNode = useCallback(
     (id: string, node: HTMLElement | null) => {
@@ -498,14 +669,17 @@ function CalendarAppInner({
       const day = col ?? (view.todayIndex >= 0 ? view.todayIndex : 0);
       const start =
         startMin ??
-        Math.min((new Date().getHours() + 1) * 60, DAY_END_HOUR * 60 - 30);
+        Math.min(
+          (new Date().getHours() + 1) * 60,
+          DAY_END_HOUR * 60 - DEFAULT_QUICK_ADD_MIN,
+        );
       const id = newEventId();
       calendarStore.add({
         id,
         title: "",
         color: "blue",
         start: instantAt(view, day, start),
-        end: instantAt(view, day, start + 30),
+        end: instantAt(view, day, start + DEFAULT_QUICK_ADD_MIN),
       });
       setNewId(id);
       setSelectedId(id);
@@ -543,7 +717,7 @@ function CalendarAppInner({
         ),
       );
       const min = Math.min(
-        DAY_END_HOUR * 60 - 30,
+        DAY_END_HOUR * 60 - DEFAULT_QUICK_ADD_MIN,
         Math.max(0, snapMinutes(pxToMinutes(e.clientY - rect.top), SNAP_MIN)),
       );
       quickCreate(col, min);
@@ -594,6 +768,9 @@ function CalendarAppInner({
     redo,
     openCommand: () => setCommandOpen((v) => !v),
     openShortcuts: () => setShortcutsOpen(true),
+    stepRange: step,
+    goToday,
+    switchView,
   });
 
   // "Match system appearance" is only honoured while the OS is being watched.
@@ -607,13 +784,20 @@ function CalendarAppInner({
     if (scroll) scroll.scrollTop = HOUR_HEIGHT * 7.5;
 
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const blocks = [
-      ...(laneRef.current?.querySelectorAll<HTMLElement>("[data-cal-event]") ??
-        []),
-      ...(canvasRef.current?.querySelectorAll<HTMLElement>(
-        "[data-cal-event]",
-      ) ?? []),
-    ];
+    // month and agenda have no lane or canvas; fall back to the whole root so
+    // the stagger lands whichever surface mounted first
+    const blocks = canvasRef.current
+      ? [
+          ...(laneRef.current?.querySelectorAll<HTMLElement>(
+            "[data-cal-event]",
+          ) ?? []),
+          ...canvasRef.current.querySelectorAll<HTMLElement>("[data-cal-event]"),
+        ]
+      : [
+          ...(rootRef.current?.querySelectorAll<HTMLElement>(
+            "[data-cal-event]",
+          ) ?? []),
+        ];
     blocks.forEach((el, i) => {
       el.animate(
         [
@@ -630,63 +814,41 @@ function CalendarAppInner({
     });
   }, []);
 
+  // Coming back to a time grid from month/agenda remounts the scroller at 0,
+  // which lands you at midnight. Put it back where the first paint puts it.
+  useLayoutEffect(() => {
+    const scroll = scrollRef.current;
+    if (scroll && scroll.scrollTop === 0) scroll.scrollTop = HOUR_HEIGHT * 7.5;
+  }, [isTimeGrid]);
+
   const selectedEvent = selectedId
     ? (projected.all.find((e) => e.id === selectedId) ?? null)
     : null;
 
-  const VIEW_OPTIONS: { key: ChronoView; label: string }[] = [
-    { key: "day", label: "Day" },
-    { key: 3, label: "3 days" },
-    { key: "week", label: "Week" },
-  ];
+  const select = (id: string | null, opts?: { isNew?: boolean }) => {
+    setNewId(opts?.isNew ? id : null);
+    setSelectedId(id);
+  };
 
   return (
     <DesignModeProvider scopeRef={rootRef} globalToggle={globalShortcuts}>
     <StoreProvider value={calendarStore}>
       <div ref={rootRef} className="flex h-dvh flex-col overflow-hidden">
         {/* app bar */}
-        <header className="flex items-center justify-between border-b px-4 py-2.5">
-          <div className="flex items-baseline gap-3">
-            <h1 className="font-heading text-sm font-semibold tracking-tight">
-              Chrono
-            </h1>
-            <span
-              className="text-sm text-muted-foreground"
-              suppressHydrationWarning
-            >
-              {view.days[0].toLocaleDateString("en-US", {
-                month: "long",
-                year: "numeric",
-              })}
-            </span>
-          </div>
+        <header className="flex items-center justify-between gap-4 border-b px-4 py-2.5">
+          <h1 className="font-heading shrink-0 text-sm font-semibold tracking-tight">
+            Chrono
+          </h1>
           <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="xs"
-              className="text-muted-foreground"
-              onClick={goToday}
-            >
-              Today
-            </Button>
-            {/* view switcher */}
-            <div className="flex items-center rounded-md border p-0.5">
-              {VIEW_OPTIONS.map((opt) => (
-                <Button
-                  key={String(opt.key)}
-                  variant="ghost"
-                  size="xs"
-                  data-active={viewSetting === opt.key || undefined}
-                  className={cn(
-                    "h-6 rounded-[5px] px-2 text-xs text-muted-foreground",
-                    "data-active:bg-accent data-active:text-foreground",
-                  )}
-                  onClick={() => switchView(opt.key)}
-                >
-                  {opt.label}
-                </Button>
-              ))}
-            </div>
+            <CalendarNav
+              view={view}
+              viewSetting={viewSetting}
+              onStep={step}
+              onToday={goToday}
+              onSwitchView={switchView}
+              atToday={view.todayIndex >= 0}
+              lastStep={lastStep}
+            />
             <Tooltip>
               <TooltipTrigger
                 render={
@@ -709,68 +871,90 @@ function CalendarAppInner({
           </div>
         </header>
 
-        {/* day headers */}
-        <div
-          className="grid shrink-0 border-b pl-14"
-          style={{ gridTemplateColumns: `repeat(${view.dayCount}, 1fr)` }}
-        >
-          {view.days.map((d, i) => (
-            <C.DayHeader
-              key={d.toDateString()}
-              date={d}
-              index={i}
-              isToday={i === view.todayIndex}
-              nameShort={view.namesShort[i]}
-            />
-          ))}
-        </div>
-
-        <AllDayLane
-          events={projected.allDay}
-          dayCount={view.dayCount}
-          dayNamesShort={view.namesShort}
-          laneRef={laneRef}
-          laneDraftRef={laneDraftRef}
-          selectedId={selectedId}
-          registerNode={registerNode}
-          onLanePointerDown={onLanePointerDown}
-          onEventPointerDown={onEventPointerDown}
-          days={view.days}
-          onSelect={(id, opts) => {
-            setNewId(opts?.isNew ? id : null);
-            setSelectedId(id);
-          }}
-        />
-
-        <div className="relative flex min-h-0 flex-1 flex-col">
-          <div
-            ref={scrollRef}
-            data-craft="edge-scroll"
-            className="min-h-0 flex-1 overflow-y-auto overscroll-none"
-          >
-            <WeekGrid
-              events={projected.timed}
-              dayCount={view.dayCount}
-              dayNamesShort={view.namesShort}
-              todayIndex={view.todayIndex}
-              canvasRef={canvasRef}
-              draftRef={draftRef}
-              registerNode={registerNode}
-              onCanvasPointerDown={onCanvasPointerDown}
-              onCanvasDoubleClick={onCanvasDoubleClick}
-              onEventPointerDown={onEventPointerDown}
+        <div ref={surfaceRef} className="flex min-h-0 flex-1 flex-col">
+          {view.kind === "month" ? (
+            <MonthView
+              view={view}
+              events={projected.all}
               selectedId={selectedId}
-              workingHours={workingHours}
-              days={view.days}
+              registerNode={registerNode}
+              onSelect={select}
+              onOpenDay={jumpToDay}
               viewSetting={viewSetting}
               onSwitchView={switchView}
-              onSelect={(id, opts) => {
-                setNewId(opts?.isNew ? id : null);
-                setSelectedId(id);
-              }}
             />
-          </div>
-          <JumpToNow scrollRef={scrollRef} todayIndex={view.todayIndex} />
+          ) : view.kind === "agenda" ? (
+            <AgendaView
+              view={view}
+              events={projected.all}
+              selectedId={selectedId}
+              registerNode={registerNode}
+              onSelect={select}
+              onOpenDay={jumpToDay}
+              viewSetting={viewSetting}
+              onSwitchView={switchView}
+            />
+          ) : (
+            <>
+              {/* day headers */}
+              <div
+                className="grid shrink-0 border-b pl-14"
+                style={{ gridTemplateColumns: `repeat(${view.dayCount}, 1fr)` }}
+              >
+                {view.days.map((d, i) => (
+                  <C.DayHeader
+                    key={d.toDateString()}
+                    date={d}
+                    index={i}
+                    isToday={i === view.todayIndex}
+                    nameShort={view.namesShort[i]}
+                  />
+                ))}
+              </div>
+
+              <AllDayLane
+                events={projected.allDay}
+                dayCount={view.dayCount}
+                dayNamesShort={view.namesShort}
+                laneRef={laneRef}
+                laneDraftRef={laneDraftRef}
+                selectedId={selectedId}
+                registerNode={registerNode}
+                onLanePointerDown={onLanePointerDown}
+                onEventPointerDown={onEventPointerDown}
+                days={view.days}
+                onSelect={select}
+              />
+
+              <div className="relative flex min-h-0 flex-1 flex-col">
+                <div
+                  ref={scrollRef}
+                  data-craft="edge-scroll"
+                  className="min-h-0 flex-1 overflow-y-auto overscroll-none"
+                >
+                  <WeekGrid
+                    events={projected.timed}
+                    dayCount={view.dayCount}
+                    dayNamesShort={view.namesShort}
+                    todayIndex={view.todayIndex}
+                    canvasRef={canvasRef}
+                    draftRef={draftRef}
+                    registerNode={registerNode}
+                    onCanvasPointerDown={onCanvasPointerDown}
+                    onCanvasDoubleClick={onCanvasDoubleClick}
+                    onEventPointerDown={onEventPointerDown}
+                    selectedId={selectedId}
+                    workingHours={workingHours}
+                    days={view.days}
+                    viewSetting={viewSetting}
+                    onSwitchView={switchView}
+                    onSelect={select}
+                  />
+                </div>
+                <JumpToNow scrollRef={scrollRef} todayIndex={view.todayIndex} />
+              </div>
+            </>
+          )}
         </div>
 
         {selectedEvent ? (
@@ -811,6 +995,25 @@ function CalendarAppInner({
             calendarStore.reset();
           }}
           onShortcuts={() => setShortcutsOpen(true)}
+          /* search reads the WHOLE store, not the visible projection — that
+             is the point of events carrying real dates now */
+          events={events}
+          onStepRange={step}
+          defaultDurationMin={DEFAULT_QUICK_ADD_MIN}
+          onSelectEvent={(e) => {
+            pendingMorph.current = captureSnapshot(rootRef.current);
+            setNewId(null);
+            // move the anchor to the result's day, keeping the current view
+            applyDate(new Date(parseInstant(e.start)));
+            setSelectedId(e.id);
+            requestAnimationFrame(() =>
+              requestAnimationFrame(() =>
+                registry
+                  .get(e.id)
+                  ?.scrollIntoView({ block: "center", behavior: "smooth" }),
+              ),
+            );
+          }}
         />
         <ShortcutsOverlay open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
 

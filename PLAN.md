@@ -46,6 +46,35 @@ Two things have to be true at once, and today only the first is:
   switching, slots (`EventBlock` `AllDayChip` `EventPanel` `TimeGutter`
   `DayHeader` `NowIndicator`), ICS export
 
+### Landed since `d36f114` (not yet committed)
+
+- **Tests** — vitest, 194 passing: `resolveView`/px↔time/formatters, ICS,
+  store + optimistic seam + `localStorageAdapter`, overlap clustering,
+  keyboard scope, attendee helpers
+- **`lib/overlap.ts`** — clustering extracted from `week-grid.tsx`, testable
+- **ICS fixes** — RFC 5545 line folding (UTF-8 octet safe), `T240000` →
+  next-day `000000`, `DTSTAMP` now a real UTC stamp, and `toICS` takes an
+  explicit `column` instead of silently mis-indexing `days` with a canonical
+  `dayIndex` (breaking: `ToICSOptions.column` is required)
+- **Keyboard scoping** (Tier 1 2b ✅) — `lib/keyboard-scope.ts`, listeners on
+  `document` gated by a three-state ownership rule, ⌥D typing guard,
+  `ChronoProps.globalShortcuts` (default `false`)
+- **Event model** — `location`, `meetingUrl`, `attendees` + RSVP, `busy`,
+  `readOnly`, `calendarId`; `lib/attendees.ts` helpers; panel UI for all of
+  it; seeds exercise every field
+- **Context menus** (Tier 4 19 ✅) — event + grid menus, pointer-origin
+  scale, live colour preview on the real block, all via store commits
+- **Themes** — 7 editor ports (Dracula/Alucard, Nord, Tokyo Night/Day,
+  Catppuccin, Gruvbox, Solarized, One) each with real upstream light+dark
+- **Light/dark/system scheme** — didn't exist at all before; persisted,
+  pre-paint restore, OS listener, ⌘K entries, design-mode segmented control
+- **Panel redesign** — ghost fields, time promoted under the title with a
+  live-bound duration readout
+- **Fixes** — Escape discards an unconfirmed draft; macOS ctrl+click no
+  longer arms a drag while opening the context menu; design-mode tint is
+  off by default (it made themes impossible to judge) and the overlay is no
+  longer `aria-hidden` over focusable controls
+
 ## The gap, honestly
 
 Two structural problems sit under most of the todo list.
@@ -62,6 +91,50 @@ tier-1 item below depends on fixing this.
 it into a page. Geometry is constants, not props (`HOUR_HEIGHT`,
 `DAY_START_HOUR`/`DAY_END_HOUR` = 0–24, `SNAP_MIN`, `MIN_EVENT_MIN`).
 
+## Rebrand: chrono → kloq
+
+Domains bought 2026-08-07: **`kloq.dev`** (primary) and **`trykloq.com`**
+(marketing). npm `kloq`, the `@kloq` scope, and `github.com/kloqhq` were all
+verified free; `github.com/kloq` is taken.
+
+Surface: ~205 `Chrono`, ~354 `chrono`, 36 `@sean-brydon/chrono` across 30
+files. Do it as **one atomic commit** — a half-renamed tree is worse than
+either end state.
+
+### Decisions
+
+| Thing | From | To |
+| --- | --- | --- |
+| npm package | `@sean-brydon/chrono` | **`kloq`** (bare name is free — take it) |
+| GitHub org | — | `kloqhq` (`kloq` is taken) |
+| Component | `Chrono` | `Kloq` |
+| Types | `ChronoProps`, `ChronoView`, `ChronoStore`, `ChronoTheme`, `ChronoScheme`, `ChronoCommand`, `ChronoChange`, `ChronoComponents` | `Kloq*` |
+| Theme attribute | `data-chrono-theme` | `data-kloq-theme` |
+| Stylesheet | `styles/chrono.css` | `styles/kloq.css` |
+| Command menu file | `calendar/chrono-command.tsx` | `calendar/kloq-command.tsx` |
+| Design-mode wrapper | `ChronoDesignMode` | `KloqDesignMode` |
+| Repo directory | `~/personal/chrono` | Sean's call — rename or leave |
+
+### Storage keys need a migration, not a swap
+
+`chrono-theme` and `chrono:events:v2` both become `kloq-*`. The v1→v2
+migration landed in `cd7a3a6` with a `LEGACY_STORAGE_KEY` mechanism — reuse
+it so an existing localStorage copy survives the rename rather than silently
+resetting to seeds. Same for the theme key: fall back to reading
+`chrono-theme` once, then write `kloq-theme`.
+
+`THEME_RESTORE_SCRIPT` is inlined pre-paint and reads the theme key directly,
+so it needs the legacy fallback too or the first paint after the rename
+flashes the default theme.
+
+### Also
+
+- `craftBus` / `data-craft` / `PINS` are internal design-mode vocabulary, not
+  brand — leave them alone.
+- The README's opening pitch, the demo's `<h1>`, and the `<title>` all say
+  Chrono.
+- `docs`: package README, root README, and the `exports` map paths.
+
 ## Roadmap
 
 ### Tier 1 — foundations (blocking; do in order)
@@ -72,14 +145,15 @@ it into a page. Geometry is constants, not props (`HOUR_HEIGHT`,
 2. **Embeddable split** — `<Chrono />` fills its container and renders no
    chrome; the app bar becomes opt-in composable parts (`<Chrono.Toolbar />`).
    The demo app owns the wordmark and page shell.
-2b. **Scope the keyboard layer to the component.** `use-calendar-keys.ts:270`
-   and `design-mode-provider.tsx:57` bind `keydown` on `window`, and arrows are
-   `preventDefault()`ed unconditionally (`:250`). `isTyping()` only exempts
-   inputs/textareas/contenteditable — not a host page's listbox, menu, or tab
-   list. Mounting `<Chrono />` today breaks arrow navigation everywhere else on
-   the page. Bind to `rootRef` and gate on
-   `rootRef.current.contains(document.activeElement)`; keep ⌘K/⌘Z as opt-in
-   globals behind a prop. Blocks item 2.
+2b. ~~**Scope the keyboard layer to the component.**~~ ✅ Done.
+   `lib/keyboard-scope.ts` holds the shared ownership predicate; both the
+   calendar and design mode listen on `document` and act only when the
+   calendar owns the keyboard. The subtle part: a strict
+   `root.contains(activeElement)` test would have killed the keyboard layer
+   for mouse users, because clicking the grid leaves focus on `<body>` — so
+   there's a third "unowned" state resolved by whether the last pointer press
+   landed inside the root. ⌘K/⌘Z/⌥D are opt-in globals via
+   `ChronoProps.globalShortcuts` (default `false`).
 
 3. **Config props** — `hourHeight`, `dayStartHour`/`dayEndHour` (clipped day
    range, e.g. 7am–8pm), `snapMinutes`, `minEventMinutes`, `locale`, `hour12`.
@@ -97,11 +171,11 @@ it into a page. Geometry is constants, not props (`HOUR_HEIGHT`,
   mount; the in-app switcher and ⌘K jump-to-day write to them and nothing is
   reported out. A consumer can neither observe nor veto a view/date change.
   Fixed by items 4 and 10 together — do them as one change.
-- **The documented Tailwind CSS path doesn't work.** `src/styles/entry.css`
-  tells consumers to `@source` the dist dir and import `./chrono.css`, but
-  tsup only bundles JS entries and `build:css` emits only `dist/styles.css`
-  — `chrono.css` never lands in `dist` and isn't in `exports`. Either ship it
-  or delete the advice.
+- ~~**The documented Tailwind CSS path doesn't work.**~~ ✅ The misleading
+  advice in `src/styles/entry.css` is gone and the README documents only the
+  working path (`import "@sean-brydon/chrono/styles.css"`). If we ever want
+  Tailwind users to compose `chrono.css` into their own pipeline, it has to be
+  copied into `dist` and added to `exports` first — noted in the file.
 - **Mode-conditional props fail silently.** `onUndo`/`onRedo` are ignored in
   uncontrolled mode; `onEventsChange` is ignored in uncontrolled mode. No
   type-level signal. Consider splitting the props union by mode.

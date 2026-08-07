@@ -524,6 +524,8 @@ const VIEW_OPTIONS: { key: ChronoView; label: string; icon: typeof Columns3 }[] 
     { key: "day", label: "Day", icon: CalendarDays },
     { key: 3, label: "3 days", icon: Columns3 },
     { key: "week", label: "Week", icon: CalendarRange },
+    { key: "month", label: "Month", icon: CalendarDays },
+    { key: "agenda", label: "Schedule", icon: CalendarRange },
   ];
 
 export interface GridContextMenuProps extends CalendarMenuHostProps {

@@ -340,3 +340,37 @@ describe("readPayload", () => {
     expect(twice.events).toEqual(once.events);
   });
 });
+
+describe("readPayload — total loss is not an empty calendar", () => {
+  it("keeps seeds when every v2 event fails validation", () => {
+    // a payload written by a build whose shape we no longer understand
+    const raw = { v: 2, events: [{ nope: 1 }, { alsoNope: 2 }] };
+    expect(readPayload(raw)).toBeNull();
+  });
+
+  it("keeps seeds when a v1 payload migrates to nothing", () => {
+    expect(readPayload([{ garbage: true }, { alsoGarbage: true }])).toBeNull();
+  });
+
+  it("honours a genuinely emptied calendar", () => {
+    // the user deleted everything — that is real data, not corruption
+    expect(readPayload({ v: 2, events: [] })).toEqual({
+      events: [],
+      migrated: false,
+    });
+  });
+
+  it("still drops individual bad entries when some survive", () => {
+    const good = {
+      id: "a",
+      title: "Standup",
+      color: "blue",
+      start: "2026-08-07T09:00:00+01:00",
+      end: "2026-08-07T09:30:00+01:00",
+    };
+    const result = readPayload({ v: 2, events: [good, { junk: true }] });
+    expect(result).not.toBeNull();
+    expect(result!.events).toHaveLength(1);
+    expect(result!.events[0].id).toBe("a");
+  });
+});

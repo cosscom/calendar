@@ -2,6 +2,8 @@
 
 # dependencies
 /node_modules
+# workspaces have their own node_modules (and vitest's .vite cache inside)
+node_modules/
 /.pnp
 .pnp.*
 .yarn/*
@@ -42,3 +44,6 @@ next-env.d.ts
 
 # library build output
 packages/chrono/dist/
+
+# local tooling
+.orca/

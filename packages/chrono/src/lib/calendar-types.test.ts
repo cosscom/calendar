@@ -95,7 +95,7 @@ describe("resolveView", () => {
     expect(v.namesShort).toEqual(["Wed"]);
   });
 
-  it("n-day view starts at the given date and clamps n to 2–7", () => {
+  it("n-day view starts at the given date and clamps n to 2–14", () => {
     const anchor = localDate(2026, 2, 11);
     expect(resolveView(3, 1, anchor).days.map(iso)).toEqual([
       "2026-02-11",
@@ -103,8 +103,22 @@ describe("resolveView", () => {
       "2026-02-13",
     ]);
     expect(resolveView(1, 1, anchor).dayCount).toBe(2); // clamped up
-    expect(resolveView(99, 1, anchor).dayCount).toBe(7); // clamped down
+    expect(resolveView(99, 1, anchor).dayCount).toBe(14); // clamped down
     expect(resolveView(3.4, 1, anchor).dayCount).toBe(3); // rounded
+    // the old ceiling was 7 — Notion's own menu goes to 9, so 8 and 9 have
+    // to survive the clamp untouched
+    expect(resolveView(8, 1, anchor).dayCount).toBe(8);
+    expect(resolveView(9, 1, anchor).days.map(iso)).toEqual([
+      "2026-02-11",
+      "2026-02-12",
+      "2026-02-13",
+      "2026-02-14",
+      "2026-02-15",
+      "2026-02-16",
+      "2026-02-17",
+      "2026-02-18",
+      "2026-02-19",
+    ]);
   });
 
   it("rolls over month and year boundaries", () => {

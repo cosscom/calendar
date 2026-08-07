@@ -22,6 +22,7 @@ import {
   ExternalLink,
   Lock,
   MapPin,
+  Repeat,
   Trash2,
   UserPlus,
   Users,
@@ -59,9 +60,11 @@ import {
   STATUS_LABEL,
   summaryLabel,
 } from "../lib/attendees";
+import { RRuleBuilder } from "./rrule-builder";
 import {
   formatRange,
   isBusy,
+  parseInstant,
   type Attendee,
   type AttendeeStatus,
   type CalEvent,
@@ -122,7 +125,7 @@ function formatDuration(minutes: number): string {
    a block, so a permanent five-row form would push it off-screen.
    ──────────────────────────────────────────────────────────────────── */
 
-type Field = "location" | "meetingUrl" | "attendees";
+type Field = "rrule" | "location" | "meetingUrl" | "attendees";
 
 interface Disclosure {
   /** the event this state belongs to */
@@ -142,6 +145,7 @@ const freshDisclosure = (id: string): Disclosure => ({
 
 /** Add-a-field affordances, in the order they appear in the panel. */
 const ADDABLE: readonly [Field, typeof MapPin, string][] = [
+  ["rrule", Repeat, "Add recurrence"],
   ["location", MapPin, "Add location"],
   ["meetingUrl", Video, "Add video call"],
   ["attendees", UserPlus, "Add guests"],
@@ -323,6 +327,16 @@ export function EventPanel({
   const locationRef = useRef<HTMLInputElement>(null);
   const urlRef = useRef<HTMLInputElement>(null);
   const guestRef = useRef<HTMLInputElement>(null);
+  const repeatRef = useRef<HTMLButtonElement>(null);
+
+  /**
+   * The recurrence anchor — the event's own start. Preset labels ("Monthly on
+   * the third Tuesday") and every default by-part are derived from it, and the
+   * store event is where `rrule` lives, so both come off `event.source`.
+   */
+  const rrule = event.source.rrule;
+  const anchorMs = parseInstant(event.source.start);
+  const anchorDate = new Date(Number.isNaN(anchorMs) ? Date.now() : anchorMs);
 
   /**
    * Disclosure + the guest draft are per-event, so the state carries the id it
@@ -335,6 +349,7 @@ export function EventPanel({
   const { draft, invalid: draftInvalid } = d;
 
   const hasValue: Record<Field, boolean> = {
+    rrule: Boolean(rrule),
     location: Boolean(event.location),
     meetingUrl: Boolean(event.meetingUrl),
     attendees: attendees.length > 0,
@@ -342,7 +357,8 @@ export function EventPanel({
   const shows = (f: Field) => hasValue[f] || d.fields[f] === true;
 
   const focusField = (f: Field) => {
-    if (f === "location") locationRef.current?.focus();
+    if (f === "rrule") repeatRef.current?.focus();
+    else if (f === "location") locationRef.current?.focus();
     else if (f === "meetingUrl") urlRef.current?.focus();
     else guestRef.current?.focus();
   };
@@ -669,6 +685,34 @@ export function EventPanel({
               )}
             </span>
           </div>
+
+          {/* recurrence — sits with the time row because it's part of "when".
+              Collapsed it's the describeRRule summary; expanded it's presets
+              first, custom builder second. */}
+          {shows("rrule") ? (
+            readOnly ? (
+              rrule ? (
+                <RRuleBuilder
+                  value={rrule}
+                  date={anchorDate}
+                  readOnly
+                  onChange={() => {}}
+                  className="-mx-0.5"
+                />
+              ) : null
+            ) : (
+              <div ref={revealRow}>
+                <RRuleBuilder
+                  value={rrule}
+                  date={anchorDate}
+                  triggerRef={repeatRef}
+                  onChange={(next) =>
+                    calendarStore.update(eventId, { rrule: next })
+                  }
+                />
+              </div>
+            )
+          ) : null}
 
           {readOnly ? (
             event.description ? (

@@ -89,10 +89,15 @@ interface CalEventCore {
   attendees?: Attendee[];
   /** free/busy. Absent means busy — read it with `isBusy(event)`. */
   busy?: boolean;
-  /** the panel refuses edits and hides delete. See the caveat below. */
+  /** panel refuses edits; the grid refuses drag, resize and duplicate */
   readOnly?: boolean;
   /** reserved for multi-calendar sources; no behaviour attached yet */
   calendarId?: string;
+  /**
+   * RFC 5545 `RRULE` value, no prefix — `"FREQ=WEEKLY;BYDAY=MO,WE"`.
+   * Authored by the panel's recurrence field. See the caveat below.
+   */
+  rrule?: string;
 }
 
 interface Attendee {
@@ -109,9 +114,12 @@ interface Attendee {
 Every field after `color` is optional and additive — existing stored events
 and consumer code keep working untouched.
 
-> **`readOnly` is only half-enforced.** The panel respects it, but the drag
-> engine does not yet: a read-only event can still be moved and resized on the
-> grid. Don't rely on it as a permission boundary.
+> **`rrule` is stored, not expanded.** The panel authors and round-trips the
+> rule — presets, a custom builder, `UNTIL`/`COUNT` ends, and a live
+> human-readable summary — but nothing turns it into occurrences yet, so a
+> recurring event still renders exactly once, on its start day. A rule the
+> builder can't express (`BYWEEKNO`, multi-valued `BYMONTHDAY`, …) is preserved
+> verbatim and shown as a read-only "Custom rule" chip rather than rewritten.
 
 ### Instants, and the exclusive all-day end
 
@@ -173,9 +181,14 @@ All props are optional; `<Chrono />` renders with sample seed events.
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `view` | `"week" \| "day" \| number` | `"week"` | `number` is an n-day span, clamped to 2–7 and rounded. The in-app switcher owns the view after mount; changing the prop re-asserts it. |
-| `weekStartsOn` | `number` | `1` (Monday) | `0` = Sunday … `6` = Saturday. Only affects which week `view="week"` resolves to. |
-| `date` | `Date` | `undefined` → today | Anchor date. `"week"` = the week containing it; `"day"` = that day; n-day = n days starting there. ⌘K "Jump to day" overrides it internally. |
+| `view` | `"week" \| "day" \| "month" \| "agenda" \| number` | — | **Controlled** when provided. `number` is an n-day span, clamped to 2–14 and rounded. |
+| `defaultView` | same as `view` | `"week"` | Uncontrolled starting view. Ignored when `view` is set. |
+| `onViewChange` | `(view: ChronoView) => void` | `undefined` | Fired whenever anything asks to change the view — the switcher, `d`/`w`/`m`/`a`, ⌘K, the context menu. Fires in both modes. |
+| `weekStartsOn` | `number` | `1` (Monday) | `0` = Sunday … `6` = Saturday. Affects which week `view="week"` resolves to and which column a month grid starts on. |
+| `date` | `Date` | — | **Controlled** anchor date when provided. `"week"` = the week containing it; `"day"` = that day; n-day = n days starting there; `"month"` = its month; `"agenda"` = 30 days starting there. |
+| `defaultDate` | `Date` | today | Uncontrolled starting anchor. Ignored when `date` is set. |
+| `onDateChange` | `(date: Date) => void` | `undefined` | Fired by ‹ ›, **Today**, `←`/`→`, `PageUp`/`PageDown`, `t`, ⌘K jump-to-day and clicking a month/agenda date. Fires in both modes. |
+| `onRangeChange` | `(start: Date, end: Date) => void` | `undefined` | The visible range, `[start, end)` — `end` is midnight *after* the last visible day. Fires once on mount and then on every view or date change. This is the fetch signal. |
 | `events` | `CalEvent[]` | `undefined` | Providing this enables controlled mode. |
 | `onEventsChange` | `(events: CalEvent[]) => void` | `undefined` | Controlled mode only; called with the full next array. |
 | `defaultEvents` | `CalEvent[]` | `SEED_EVENTS` | Uncontrolled starting events. Also what **Reset** restores to. |
@@ -195,14 +208,47 @@ constants. They're exported so you can do the same math, not change it.
 ## Views
 
 ```tsx
-<Chrono view="week" weekStartsOn={1} />  // 7 columns (default)
-<Chrono view="day" />                    // one day, full width
-<Chrono view={3} date={someDate} />      // n-day (2–7) starting at date
+<Chrono defaultView="week" weekStartsOn={1} />   // 7 columns (default)
+<Chrono defaultView="day" />                     // one day, full width
+<Chrono defaultView={9} defaultDate={someDate} />// n-day (2–14) from a date
+<Chrono defaultView="month" />                   // 6×7 cells, +N more overflow
+<Chrono defaultView="agenda" />                  // 30-day list, empty days dropped
 ```
 
 Switching views FLIP-morphs: shared blocks glide to their new columns (220ms),
 entering blocks fade in, and the whole thing is skipped under
-`prefers-reduced-motion: reduce`.
+`prefers-reduced-motion: reduce`. Stepping the *range* is a different gesture
+and gets a different treatment — a short directional slide of the surface,
+because a step swaps the event set rather than re-laying out the same one.
+
+**Month** packs each week row into slots measured from the real cell height, so
+a multi-day event is one continuous bar rather than one chip per day, and the
+`+N more` overflow is a real focusable button opening a popover of the hidden
+events. **Agenda** groups chronologically by day and drops empty days, telling
+you how many it dropped.
+
+## Navigation
+
+```tsx
+// uncontrolled: the component owns view + date, and still reports out
+<Chrono onViewChange={console.log} onDateChange={console.log} />
+
+// controlled: nothing moves unless you move it
+const [view, setView] = useState<ChronoView>("week");
+const [date, setDate] = useState(new Date());
+
+<Chrono
+  view={view}
+  onViewChange={setView}
+  date={date}
+  onDateChange={setDate}
+  onRangeChange={(start, end) => fetchEvents(start, end)}
+/>;
+```
+
+‹ › step by the **current view's unit** — a day, n days, a week, a calendar
+month, or an agenda page. A month step normalises the anchor to the 1st, so
+stepping from Jan 31 lands on February rather than March 3.
 
 ## Persistence (uncontrolled)
 
@@ -497,7 +543,10 @@ useEffect(() => {
 | `⌥` + move-drag | Duplicate instead of move |
 | `⌥` + create/resize-drag | Drop the snap to 5 minutes |
 | `↑` `↓` | Walk selection chronologically within a column |
-| `←` `→` | Walk selection to the nearest event in the next/previous column |
+| `←` `→` | With a selection: walk to the nearest event in the next/previous column. With none: step the visible range |
+| `PgUp` `PgDn` | Step the visible range, selection or not |
+| `t` | Back to today |
+| `d` `w` `m` `a` | Day / week / month / agenda view |
 | `⌥` + arrows | Nudge the selected event one snap step (all-day chips move a day at a time) |
 | `⌥⇧↑` / `⌥⇧↓` | Grow / shrink the selected event from its end edge |
 | `⌘Z` | Undo |
@@ -507,8 +556,9 @@ useEffect(() => {
 | `?` | Shortcuts sheet |
 
 Keys are bound on `window` and ignored while you're typing in an
-input / textarea / select / `contenteditable` (except `⌘K`). Arrow keys with no
-selection select the first event of today, else the first event overall. Keyboard
+input / textarea / select / `contenteditable` (except `⌘K`). `↑`/`↓` with no
+selection select the first event of today, else the first event overall; `←`/`→`
+with no selection step the range instead, the way they do elsewhere. Keyboard
 motion runs on a shorter spring than pointer motion — a keypress has no momentum
 to honor.
 
@@ -587,8 +637,6 @@ area is not. Known gaps, so nothing surprises you:
   at 24:00 on their start day. The stored event and the ICS export are correct.
 - **No multiple calendar sources**, per-source visibility, or colour inheritance.
   Five fixed palette keys, no custom colors.
-- **`readOnly` is not enforced by the grid** — the panel refuses edits, but the
-  drag engine will still let you move and resize a read-only event.
 - **Thin callback surface** — `onEventsChange` and `onCommit` only. No
   `onEventClick`, `onSlotClick`, `onSelectionChange`, `onViewChange`, no
   per-operation create/update/delete callbacks, no imperative handle.

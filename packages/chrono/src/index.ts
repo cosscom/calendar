@@ -98,6 +98,82 @@ export { downloadICS, toICS, type ToICSOptions } from "./lib/ics";
 export { craftBus } from "./lib/craft-bus";
 export type { CraftEvent, DragFrame, DragKind } from "./lib/craft-bus";
 
+// ⌘K command registry — "if it's an action, it's in ⌘K", including yours
+export {
+  clearCommands,
+  getCommands,
+  registerCommands,
+  subscribeCommands,
+  type ChronoCommand,
+} from "./lib/command-registry";
+export {
+  COMMAND_GROUPS,
+  DEFAULT_COMMAND_GROUP,
+  groupCommands,
+  matchesQuery,
+  normalizeQuery,
+  type BuiltInCommandGroup,
+  type CommandGroupModel,
+} from "./lib/command-model";
+
+// natural-language quick add — pure parse, plus what a live preview needs
+export {
+  parseQuickAdd,
+  type QuickAddOptions,
+  type QuickAddResult,
+  type QuickAddToken,
+  type QuickAddTokenKind,
+} from "./lib/quick-add";
+export {
+  highlightSegments,
+  quickAddPreview,
+  UNTITLED,
+  type QuickAddPreview,
+  type QuickAddSegment,
+} from "./lib/quick-add-view";
+export { DEFAULT_QUICK_ADD_MIN } from "./calendar/chrono-command";
+
+// whole-store event search + the shared "when" formatters
+export {
+  allDayDisplayEnd,
+  formatDayLabel,
+  formatDurationShort,
+  formatEventWhen,
+  formatWhen,
+  searchEvents,
+  type EventSearchOptions,
+  type EventSearchResult,
+} from "./lib/event-search";
+
+/* recurrence — the RRULE library stands alone: parse, serialise, describe
+   and the preset table, all pure, none of it needing an event to attach to */
+export {
+  DEFAULT_DESCRIBE_OPTIONS,
+  describeRRule,
+  endOf,
+  isExpressible,
+  nthWeekdayOfMonth,
+  parseRRule,
+  PRESET_IDS,
+  presetIdFor,
+  presetsFor,
+  serializeRRule,
+  untilFromDate,
+  untilToDate,
+  WEEKDAY_CODES,
+  weekdayCodeOf,
+  withEnd,
+  type DescribeOptions,
+  type PresetId,
+  type RRuleByDay,
+  type RRuleEnd,
+  type RRuleFreq,
+  type RRuleParts,
+  type RRulePreset,
+  type RRuleUntil,
+  type RRuleWeekday,
+} from "./lib/rrule";
+
 export {
   THEMES,
   getTheme,
@@ -113,3 +189,58 @@ export {
   type ChronoScheme,
   type ChronoTheme,
 } from "./lib/themes";
+
+/* views & navigation — the surface month/agenda and range stepping expose */
+export type { ChronoViewKind } from "./lib/calendar-types";
+export {
+  viewKind,
+  isTimeGridView,
+  startOfWeek,
+  MIN_N_DAY_VIEW,
+  MAX_N_DAY_VIEW,
+  MONTH_WEEKS,
+  MONTH_DAYS,
+  AGENDA_DAYS,
+} from "./lib/calendar-types";
+export {
+  stepAnchor,
+  todayAnchor,
+  rangeOfView,
+  formatViewTitle,
+  stepLabel,
+  type StepDirection,
+} from "./lib/navigation";
+export {
+  layoutMonth,
+  hiddenOn,
+  compareForDay,
+  type MonthChip,
+  type MonthLayout,
+} from "./lib/month-grid";
+export {
+  groupAgenda,
+  type Agenda,
+  type AgendaDay,
+  type AgendaEntry,
+} from "./lib/agenda";
+
+/* projection — placing store events into the visible columns */
+export { projectEvents, type Projection } from "./lib/projection";
+
+/* SSR seam: false on the server and the first client render */
+export { useIsClient } from "./lib/use-is-client";
+
+/* multi-timezone gutter slot */
+export {
+  MultiTimeZoneGutter,
+  createMultiTimeZoneGutter,
+  zoneTimeAt,
+  zoneAbbr,
+  formatZoneTime,
+  type MultiTimeZoneGutterProps,
+  type TimeZoneColumn,
+} from "./calendar/multi-tz-gutter";
+
+/* recurrence builder UI (the pure rrule layer is exported above) */
+export { RRuleBuilder, type RRuleBuilderProps } from "./calendar/rrule-builder";
+

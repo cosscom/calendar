@@ -46,6 +46,8 @@ export function buildSeedEvents(now: Date = new Date()): CalEvent[] {
   return [
     {
       id: "seed-standup", title: "Standup",
+      // every weekday — the preset the builder recognises by name
+      rrule: "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR",
       start: at(0, 9 * 60), end: at(0, 9 * 60 + 30), color: "blue",
       meetingUrl: "https://meet.google.com/eni-hyci-wma",
       attendees: [
@@ -82,6 +84,8 @@ export function buildSeedEvents(now: Date = new Date()): CalEvent[] {
     },
     {
       id: "seed-oneone", title: "1:1 with Ryan",
+      // a custom interval, so the summary reads "Every 2 weeks on Thu"
+      rrule: "FREQ=WEEKLY;INTERVAL=2;BYDAY=TH",
       start: at(3, 9 * 60 + 30), end: at(3, 10 * 60), color: "amber",
       attendees: [{ email: "ryan@example.com", name: "Ryan Patel", status: "accepted" }],
     },
@@ -94,6 +98,10 @@ export function buildSeedEvents(now: Date = new Date()): CalEvent[] {
     {
       // Thu + Fri: an inclusive two-day span is an EXCLUSIVE end on Saturday
       id: "seed-ooo", title: "OOO — Croatia", allDay: true,
+      // BYWEEKNO is valid RFC 5545 but outside what the builder can express —
+      // seeded deliberately so the read-only "Custom rule" degrade path is
+      // visible on first load rather than only in theory
+      rrule: "FREQ=YEARLY;BYWEEKNO=32",
       start: dateOnlyAt(w, 3), end: dateOnlyAfter(w, 4),
       color: "rose", busy: false, readOnly: true,
     },

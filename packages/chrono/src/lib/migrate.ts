@@ -176,13 +176,32 @@ export interface ReadResult {
  */
 export function readPayload(raw: unknown, now: Date = new Date()): ReadResult | null {
   if (Array.isArray(raw)) {
-    return { events: migrateV1(raw, now), migrated: true };
+    const events = migrateV1(raw, now);
+    return totalLoss(raw.length, events.length)
+      ? null
+      : { events, migrated: true };
   }
   if (!isRecord(raw)) return null;
   if (raw.v !== PAYLOAD_VERSION) return null; // v3 written by a newer build
   if (!Array.isArray(raw.events)) return null;
-  return {
-    events: raw.events.filter(isV2Event).map(normaliseV2),
-    migrated: false,
-  };
+  const events = raw.events.filter(isV2Event).map(normaliseV2);
+  return totalLoss(raw.events.length, events.length)
+    ? null
+    : { events, migrated: false };
 }
+
+/**
+ * "We couldn't read any of your data" is not the same as "you have no data".
+ *
+ * Dropping unreadable entries is right — one corrupt event shouldn't cost you
+ * the other nine. But when a non-empty payload survives validation with
+ * *nothing* left, that is corruption, a shape from a build we don't
+ * understand, or a bug in the validator — and returning `[]` renders a blank
+ * calendar that then gets saved back over the original on the next commit.
+ * Returning `null` keeps the seeds and leaves the stored copy untouched, so
+ * the data is still there to recover.
+ *
+ * A genuinely emptied calendar (`events: []`) is honoured — length 0 in,
+ * length 0 out, no loss.
+ */
+const totalLoss = (before: number, after: number) => before > 0 && after === 0;

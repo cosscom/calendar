@@ -4,6 +4,9 @@
  * use-calendar-keys — the keyboard layer.
  *
  * - arrows walk selection between events (←/→ columns, ↑/↓ chronological)
+ * - with NOTHING selected, ←/→ step the visible range instead; PageUp/PageDown
+ *   always do, and `t` returns to today
+ * - d / w / m / a switch to day / week / month / agenda
  * - ⌥arrows nudge the selected event by a snap step; ⌥⇧↑/↓ resize its end
  * - 1–5 set the color of the selected event
  * - c quick-creates at the next round hour, ⌘Z/⇧⌘Z undo/redo, ⌘K commands,
@@ -20,7 +23,7 @@
 import type { RefObject } from "react";
 import { useEffect, useRef } from "react";
 import { flushSync } from "react-dom";
-import type { CalEvent, PlacedEvent } from "../lib/calendar-types";
+import type { CalEvent, ChronoView, PlacedEvent } from "../lib/calendar-types";
 import { isTypingEvent, watchKeyboardScope } from "../lib/keyboard-scope";
 import { DAY_END_HOUR, MIN_EVENT_MIN, SNAP_MIN } from "../lib/calendar-types";
 import type { ViewDescriptor } from "../lib/calendar-types";
@@ -71,7 +74,26 @@ export interface CalendarKeysOpts {
   redo: () => void;
   openCommand: () => void;
   openShortcuts: () => void;
+  /**
+   * Move the visible range by one of the current view's units. Bound to
+   * `PageUp`/`PageDown` always, and to `←`/`→` when nothing is selected —
+   * with a selection those arrows still walk between events, because that's
+   * the more specific thing to want while you're holding one.
+   */
+  stepRange: (dir: -1 | 1) => void;
+  /** `t` — put the range back on today. */
+  goToday: () => void;
+  /** `d` / `w` / `m` / `a` — switch view without reaching for the mouse. */
+  switchView: (view: ChronoView) => void;
 }
+
+/** Single-key view switches. Digits stay with the colour palette. */
+const VIEW_KEYS: Record<string, ChronoView> = {
+  d: "day",
+  w: "week",
+  m: "month",
+  a: "agenda",
+};
 
 /**
  * Typing, or "some other widget owns this key". Text fields plus ARIA
@@ -203,6 +225,26 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
         return;
       }
 
+      /* ── navigation ────────────────────────────────────────────────
+         PageUp/PageDown step the range unconditionally: they mean "page"
+         everywhere else on the web and there's nothing else here for them
+         to do. `t` and the view letters follow ⌘K's own actions. */
+      if (e.key === "PageUp" || e.key === "PageDown") {
+        e.preventDefault();
+        o.current.stepRange(e.key === "PageUp" ? -1 : 1);
+        return;
+      }
+      if (e.key === "t" && !e.altKey && !e.shiftKey) {
+        e.preventDefault();
+        o.current.goToday();
+        return;
+      }
+      if (!e.altKey && !e.shiftKey && VIEW_KEYS[e.key] !== undefined) {
+        e.preventDefault();
+        o.current.switchView(VIEW_KEYS[e.key]);
+        return;
+      }
+
       const selected = selectedId
         ? (projected.find((ev) => ev.id === selectedId) ?? null)
         : null;
@@ -290,6 +332,13 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
       // plain arrows — walk selection
       e.preventDefault();
       if (!selected) {
+        // Nothing held: ←/→ are the range, the way they are in every other
+        // calendar. ↑/↓ still drop into the event layer, so there's a
+        // keyboard route to a selection that doesn't move the range first.
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+          o.current.stepRange(e.key === "ArrowLeft" ? -1 : 1);
+          return;
+        }
         const timed = projected
           .filter((ev) => !ev.allDay)
           .sort((a, b) => a.dayIndex - b.dayIndex || a.startMin - b.startMin);

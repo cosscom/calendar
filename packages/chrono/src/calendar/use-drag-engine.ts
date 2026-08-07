@@ -960,6 +960,31 @@ export function useDragEngine(opts: DragEngineOpts) {
 
   const onEventPointerDown = useCallback((e: React.PointerEvent<HTMLElement>, event: PlacedEvent) => {
     if (e.button !== 0 || e.ctrlKey || s.drag) return;
+    // A read-only event refuses every gesture that would rewrite it — move,
+    // resize, lane-move, lane-resize, ⌥-duplicate. The panel already declines
+    // to edit one; without this the grid happily dragged it anyway, which made
+    // `readOnly` a suggestion rather than a constraint.
+    //
+    // It must still be *inspectable*, though: `openEditor` only ever fires
+    // from the engine's own pointerup, so bailing outright would make a
+    // read-only event unselectable. Run the click half of the gesture by hand,
+    // against the same 4px threshold, and skip the drag half entirely.
+    if (event.readOnly) {
+      e.stopPropagation();
+      const el = e.currentTarget as HTMLElement;
+      const downX = e.clientX;
+      const downY = e.clientY;
+      const onUp = (ev: PointerEvent) => {
+        el.removeEventListener("pointerup", onUp);
+        el.removeEventListener("pointercancel", onUp);
+        if (ev.type !== "pointerup") return;
+        if (Math.hypot(ev.clientX - downX, ev.clientY - downY) < DRAG_THRESHOLD_PX)
+          optsRef.current.openEditor(event.id);
+      };
+      el.addEventListener("pointerup", onUp);
+      el.addEventListener("pointercancel", onUp);
+      return;
+    }
     e.stopPropagation();
     const node = e.currentTarget as HTMLElement;
     node.setPointerCapture(e.pointerId);

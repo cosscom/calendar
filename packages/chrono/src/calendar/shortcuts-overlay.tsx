@@ -31,6 +31,7 @@ const SECTIONS: { title: string; rows: Row[] }[] = [
       { keys: ["⌘", "↵"], label: "Save the open panel" },
       { keys: ["esc"], label: "Close panel / cancel a drag" },
       { keys: ["1", "–", "5"], label: "Recolor the selected event" },
+      { keys: ["⇧", "⌘", "E"], label: "Export the selected event as .ics" },
     ],
   },
   {
@@ -39,6 +40,18 @@ const SECTIONS: { title: string; rows: Row[] }[] = [
       { keys: ["⌥", "drag"], label: "Move → duplicate (ghost solidifies)" },
       { keys: ["⌥"], label: "Create/resize → 5-minute snap" },
       { keys: ["edges"], label: "Resize — handles overhang the block" },
+    ],
+  },
+  {
+    title: "Navigate",
+    rows: [
+      { keys: ["←", "→"], label: "Previous / next range (nothing selected)" },
+      { keys: ["PgUp", "PgDn"], label: "Previous / next range" },
+      { keys: ["t"], label: "Back to today" },
+      { keys: ["d"], label: "Day view" },
+      { keys: ["w"], label: "Week view" },
+      { keys: ["m"], label: "Month view" },
+      { keys: ["a"], label: "Schedule view" },
     ],
   },
   {
@@ -54,9 +67,22 @@ const SECTIONS: { title: string; rows: Row[] }[] = [
   {
     title: "App",
     rows: [
-      { keys: ["⌘", "K"], label: "Command menu" },
+      { keys: ["⌘", "K"], label: "Command menu — every action, grouped" },
       { keys: ["⌥", "D"], label: "Design mode" },
       { keys: ["?"], label: "This sheet" },
+    ],
+  },
+  {
+    // Not keystrokes — surfaces. They live here because the honest answer to
+    // "what's the shortcut for X?" is increasingly "⌘K, then type it", and a
+    // shortcuts sheet that doesn't say so is hiding half the product.
+    title: "Inside ⌘K",
+    rows: [
+      { keys: ["⌘", "K"], label: "Quick add — write “lunch tomorrow 1pm”" },
+      { keys: ["⌘", "K"], label: "Search every event, not just this week" },
+      { keys: ["⌘", "K"], label: "Go to date… · Go to today · Jump to a day" },
+      { keys: ["⌘", "K"], label: "Set theme… · light / dark / system" },
+      { keys: ["esc"], label: "Step back out of a ⌘K picker" },
     ],
   },
 ];

@@ -52,6 +52,26 @@ export const PINS: Record<string, PinNote> = {
     title: "The keyboard spring",
     note: "⌥-arrow nudges settle on a shorter spring than pointer drags — 180ms, stiffer. A keypress carries no momentum, so the motion doesn't pretend it does.",
   },
+  "menu-color-preview": {
+    title: "Preview on the real thing",
+    note: "Hovering a colour in the context menu repaints the actual block, not a swatch — the same live-DOM discipline the drag engine uses. Leaving the row restores it; clicking commits to the store. You judge the colour where it will live.",
+  },
+  "menu-origin": {
+    title: "Menus grow from the pointer",
+    note: "The context menu is anchored to a zero-size rect at the click point, so its transform-origin is exactly where you pressed. It scales out of your cursor instead of fading in from nowhere.",
+  },
+  "ghost-fields": {
+    title: "Chrome on demand",
+    note: "Panel fields are plain icon + text rows until you hover or focus them, then they materialise a border. Six bordered boxes make every field look equally important — and an empty placeholder shout as loud as the title.",
+  },
+  "live-duration": {
+    title: "Duration that keeps up",
+    note: "Resize an event and the duration readout re-derives per frame alongside the time range. A stale '1h' sitting next to a range that says otherwise reads as broken, so it never gets the chance.",
+  },
+  "keyboard-scope": {
+    title: "Keys you don't own",
+    note: "The keyboard layer listens on the document but only acts when the calendar actually has focus — including the case where a click left focus on <body>. An embedded calendar that eats the host page's arrow keys is a bug, not a feature.",
+  },
 };
 
 /** Stable display order → pin numbers (1-based). */

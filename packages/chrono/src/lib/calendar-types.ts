@@ -41,6 +41,18 @@ interface CalEventCore {
   /** source calendar this event belongs to (multi-calendar; no UI yet) */
   calendarId?: string;
   /**
+   * RFC 5545 `RRULE` value, without the `RRULE:` prefix —
+   * `"FREQ=WEEKLY;BYDAY=MO,WE"`. Authored by the recurrence builder
+   * (`calendar/rrule-builder.tsx`) and parsed by `lib/rrule.ts`.
+   *
+   * The rule *field* only: nothing expands it yet, so a recurring event still
+   * renders exactly once, on its own start day. Expansion is PLAN.md item 11b
+   * and lands as a seam (`expandRecurrence`), not as behaviour hidden here.
+   * A rule the builder can't express round-trips untouched and shows as a
+   * read-only chip.
+   */
+  rrule?: string;
+  /**
    * IANA zone the event is authored in (`"Europe/London"`). RESERVED: the
    * grid still draws in the viewer's local zone and nothing converts yet —
    * this exists so payloads written today survive the timezone work.
@@ -179,9 +191,53 @@ export function formatDaySpan(
    (`canonical` / `columnOf`) is gone with it.
    ──────────────────────────────────────────────────────────────────── */
 
-export type ChronoView = "week" | "day" | number;
+export type ChronoView = "week" | "day" | "month" | "agenda" | number;
+
+/**
+ * What *shape* a view is, independent of how many days it happens to show.
+ *
+ * The distinction matters in exactly two places and nowhere else:
+ *  - the renderer picks a surface (time grid / month cells / agenda list)
+ *  - navigation steps by the view's own unit (a day, n days, a week, a
+ *    month, an agenda page)
+ *
+ * `"days"` is the n-day view; its `dayCount` carries the n.
+ */
+export type ChronoViewKind = "day" | "days" | "week" | "month" | "agenda";
+
+/**
+ * n-day bounds. Notion's own menu goes to 9 with an "Other…" escape hatch,
+ * so a hard clamp at 7 was a real limitation rather than a considered one.
+ * Two is the floor because a 1-day n-view is just `"day"`.
+ */
+export const MIN_N_DAY_VIEW = 2;
+export const MAX_N_DAY_VIEW = 14;
+
+/** A month grid is always 6 rows of 7 — a stable height beats a jumping one. */
+export const MONTH_WEEKS = 6;
+export const MONTH_DAYS = MONTH_WEEKS * 7;
+
+/** How many days one page of the agenda covers, and what ‹ › step by there. */
+export const AGENDA_DAYS = 30;
+
+/** The shape of a view. `2` and `9` are both `"days"`; their `n` is `dayCount`. */
+export function viewKind(view: ChronoView): ChronoViewKind {
+  if (view === "week" || view === "day" || view === "month" || view === "agenda")
+    return view;
+  return "days";
+}
+
+/** Does this view draw the scrollable hour grid (and therefore the lane, the
+ *  now-line, and the drag engine)? Month and agenda do not. */
+export function isTimeGridView(view: ChronoView | ChronoViewKind): boolean {
+  const kind =
+    view === "days" ? "days" : viewKind(view as ChronoView);
+  return kind === "day" || kind === "days" || kind === "week";
+}
 
 export interface ViewDescriptor {
+  /** the view's shape — which surface renders, and what ‹ › step by */
+  kind: ChronoViewKind;
   /** visible column count */
   dayCount: number;
   /** actual date per column, local midnight, consecutive */
@@ -191,6 +247,12 @@ export interface ViewDescriptor {
   /** per-column labels derived from real dates */
   namesShort: string[];
   namesLong: string[];
+  /**
+   * Month views only: local midnight on the 1st of the month being shown.
+   * `days` for a month runs from the week-aligned cell *before* it to the one
+   * after, so the month itself can't be read off `days[0]`.
+   */
+  month?: Date;
 }
 
 /**
@@ -207,32 +269,56 @@ const sameDay = (a: Date, b: Date) =>
   a.getMonth() === b.getMonth() &&
   a.getDate() === b.getDate();
 
+/** Back up to the `weekStartsOn`-aligned start of `d`'s week. Never mutates. */
+export function startOfWeek(d: Date, weekStartsOn: number = 1): Date {
+  const out = startOfLocalDay(d);
+  out.setDate(out.getDate() - ((out.getDay() - weekStartsOn + 7) % 7));
+  return out;
+}
+
 /**
  * Resolve a view into concrete columns.
- * - "week": weekStartsOn-aligned week containing `date` (7 columns)
- * - "day": just `date`, full width
- * - n (2–7): n days starting at `date`
+ * - `"week"`:   weekStartsOn-aligned week containing `date` (7 columns)
+ * - `"day"`:    just `date`, full width
+ * - `n`:        n days starting at `date`, clamped to 2–14
+ * - `"month"`:  the 6×7 grid covering `date`'s month, week-aligned, so the
+ *               first and last rows carry adjacent-month days (42 columns)
+ * - `"agenda"`: a rolling 30-day page starting at `date`
+ *
+ * Month and agenda return a *wide* descriptor on purpose: `projectEvents`
+ * takes columns, so the same projection feeds every surface and nothing has
+ * to grow a second placement path.
  */
 export function resolveView(
   view: ChronoView = "week",
   weekStartsOn: number = 1,
   date: Date = new Date(),
 ): ViewDescriptor {
-  const anchor = new Date(date);
-  anchor.setHours(0, 0, 0, 0);
+  const anchor = startOfLocalDay(date);
+  const kind = viewKind(view);
 
   let start: Date;
   let count: number;
-  if (view === "week") {
-    start = new Date(anchor);
-    start.setDate(start.getDate() - ((start.getDay() - weekStartsOn + 7) % 7));
+  let month: Date | undefined;
+  if (kind === "week") {
+    start = startOfWeek(anchor, weekStartsOn);
     count = 7;
-  } else if (view === "day") {
+  } else if (kind === "day") {
     start = anchor;
     count = 1;
+  } else if (kind === "month") {
+    month = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
+    start = startOfWeek(month, weekStartsOn);
+    count = MONTH_DAYS;
+  } else if (kind === "agenda") {
+    start = anchor;
+    count = AGENDA_DAYS;
   } else {
     start = anchor;
-    count = Math.max(2, Math.min(7, Math.round(view)));
+    count = Math.max(
+      MIN_N_DAY_VIEW,
+      Math.min(MAX_N_DAY_VIEW, Math.round(view as number)),
+    );
   }
 
   const days: Date[] = Array.from({ length: count }, (_, i) => {
@@ -243,8 +329,10 @@ export function resolveView(
   const today = new Date();
 
   return {
+    kind,
     dayCount: count,
     days,
+    month,
     todayIndex: days.findIndex((d) => sameDay(d, today)),
     namesShort: days.map((d) =>
       d.toLocaleDateString("en-US", { weekday: "short" }),
