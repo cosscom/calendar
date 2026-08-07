@@ -6,7 +6,7 @@ import { headers } from "next/headers";
 import { db } from "@/db/client";
 
 import { auth } from "./auth";
-import { account } from "./infra/schema";
+import { account, user } from "./infra/schema";
 
 /**
  * Public surface of the Identity & Access context.
@@ -65,6 +65,32 @@ export async function listProviderAccounts(
     id: row.id,
     label: emailFromIdToken(row.idToken) ?? provider,
   }));
+}
+
+/**
+ * Every address that is "the user": the login email plus each provider
+ * account's id-token email. Normalized (trim + lowercase), deduped.
+ */
+export async function listUserEmails(userId: string): Promise<string[]> {
+  const emails = new Set<string>();
+
+  const [row] = await db
+    .select({ email: user.email })
+    .from(user)
+    .where(eq(user.id, userId))
+    .limit(1);
+  if (row?.email) emails.add(row.email.trim().toLowerCase());
+
+  const accounts = await db
+    .select({ idToken: account.idToken })
+    .from(account)
+    .where(eq(account.userId, userId));
+  for (const a of accounts) {
+    const email = emailFromIdToken(a.idToken);
+    if (email) emails.add(email.trim().toLowerCase());
+  }
+
+  return [...emails];
 }
 
 function emailFromIdToken(idToken: string | null): string | null {

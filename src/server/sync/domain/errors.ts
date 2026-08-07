@@ -30,11 +30,19 @@ export interface ConnectionNotFound {
   readonly message: string;
 }
 
+/** The plan's meter is full — carries the limit so the UI can name it. */
+export interface ConnectionLimitReached {
+  readonly type: "ConnectionLimitReached";
+  readonly limit: number;
+  readonly message: string;
+}
+
 export type SyncError =
   | ProviderUnauthorized
   | ProviderUnavailable
   | SyncTokenInvalid
-  | ConnectionNotFound;
+  | ConnectionNotFound
+  | ConnectionLimitReached;
 
 export const providerUnauthorized = (provider: string): ProviderUnauthorized => ({
   type: "ProviderUnauthorized",
@@ -56,6 +64,14 @@ export const syncTokenInvalid = (provider: string): SyncTokenInvalid => ({
   type: "SyncTokenInvalid",
   provider,
   message: `${provider} invalidated the sync cursor; a full re-sync is required.`,
+});
+
+export const connectionLimitReached = (limit: number): ConnectionLimitReached => ({
+  type: "ConnectionLimitReached",
+  limit,
+  message: `Your plan includes ${
+    limit === 1 ? "one connected account" : `${limit} connected accounts`
+  }.`,
 });
 
 export const connectionNotFound = (connectionId: string): ConnectionNotFound => ({

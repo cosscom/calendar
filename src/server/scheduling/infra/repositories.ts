@@ -273,6 +273,23 @@ export class DrizzleEventRepository implements EventRepository {
     return row ? { event: toEvent(row), deleted: row.deletedAt !== null } : null;
   }
 
+  async listUpdatedSince(
+    since: Date | null,
+    limit: number,
+  ): Promise<Array<{ event: Event; deleted: boolean; updatedAt: Date }>> {
+    const rows = await this.db
+      .select()
+      .from(events)
+      .where(since ? gt(events.updatedAt, since) : undefined)
+      .orderBy(asc(events.updatedAt), asc(events.id))
+      .limit(limit);
+    return rows.map((row) => ({
+      event: toEvent(row),
+      deleted: row.deletedAt !== null,
+      updatedAt: row.updatedAt,
+    }));
+  }
+
   async getUpdatedAt(id: EventId): Promise<Date | null> {
     const [row] = await this.db
       .select({ updatedAt: events.updatedAt })

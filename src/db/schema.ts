@@ -18,3 +18,9 @@ export * from "../server/scheduling/infra/schema";
 
 // Sync — connections and per-calendar sync state. (milestone 3)
 export * from "../server/sync/infra/schema";
+
+// Billing — Stripe customers, subscriptions, entitlement floors. (Pro P1)
+export * from "../server/billing/infra/schema";
+
+// People — derived contacts, meetings, imported notes. (Pro P3)
+export * from "../server/people/infra/schema";

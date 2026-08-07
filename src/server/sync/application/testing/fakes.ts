@@ -47,6 +47,13 @@ export class FakeConnectionRepository implements ConnectionRepository {
     return [...this.connections.values()].filter((c) => c.status !== "revoked");
   }
 
+  async countActiveAuthed(userId: UserId): Promise<number> {
+    return [...this.connections.values()].filter(
+      (c) =>
+        c.userId === userId && c.accountId !== null && c.status !== "revoked",
+    ).length;
+  }
+
   async save(connection: CalendarConnection): Promise<void> {
     this.connections.set(connection.id, connection);
   }
@@ -251,12 +258,22 @@ export class FakeAccessTokens implements AccessTokenPort {
   }
 }
 
+/** Unmetered by default so existing tests are untouched; pin `limit` to gate. */
+export class FakeEntitlements {
+  limit = Number.POSITIVE_INFINITY;
+
+  async maxConnections(): Promise<number> {
+    return this.limit;
+  }
+}
+
 export interface FakeSyncPorts extends SyncPorts {
   readonly connections: FakeConnectionRepository;
   readonly outbox: FakeOutboxRepository;
   /** Convenience alias for the single default provider in `providers`. */
   readonly provider: FakeProvider;
   readonly accessTokens: FakeAccessTokens;
+  readonly entitlements: FakeEntitlements;
 }
 
 export function makeFakeSyncPorts(now = new Date("2026-08-07T12:00:00Z")): FakeSyncPorts {
@@ -268,6 +285,7 @@ export function makeFakeSyncPorts(now = new Date("2026-08-07T12:00:00Z")): FakeS
     provider,
     providers: [provider],
     accessTokens: new FakeAccessTokens(),
+    entitlements: new FakeEntitlements(),
     newId: () => `sync_${++n}`,
     now: () => now,
   };

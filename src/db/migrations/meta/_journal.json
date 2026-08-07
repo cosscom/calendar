@@ -57,6 +57,13 @@
       "when": 1786140160845,
       "tag": "0007_hesitant_pete_wisdom",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1786141871906,
+      "tag": "0008_robust_wendigo",
+      "breakpoints": true
     }
   ]
 }

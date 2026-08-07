@@ -93,6 +93,8 @@ export interface ConnectionRepository {
   findByAccountId(accountId: string): Promise<CalendarConnection | null>;
   listByUser(userId: UserId): Promise<CalendarConnection[]>;
   listActive(): Promise<CalendarConnection[]>;
+  /** Authed = `accountId` not null, status ≠ `revoked`. ICS feeds never count. */
+  countActiveAuthed(userId: UserId): Promise<number>;
   save(connection: CalendarConnection): Promise<void>;
   delete(id: ConnectionId): Promise<void>;
 
@@ -119,6 +121,10 @@ export interface SyncPorts {
   readonly outbox: OutboxRepository;
   readonly providers: readonly CalendarProviderPort[];
   readonly accessTokens: AccessTokenPort;
+  /** Billing's port, narrowed to what the connect gate needs. */
+  readonly entitlements: {
+    maxConnections(userId: UserId): Promise<number>;
+  };
   readonly newId: () => string;
   readonly now: () => Date;
 }

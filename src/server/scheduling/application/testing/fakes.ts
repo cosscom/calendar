@@ -113,6 +113,21 @@ export class FakeEventRepository implements EventRepository {
     return this.updatedAt.get(id) ?? null;
   }
 
+  async listUpdatedSince(
+    since: Date | null,
+    limit: number,
+  ): Promise<Array<{ event: Event; deleted: boolean; updatedAt: Date }>> {
+    return [...this.rows.values()]
+      .map((event) => ({
+        event,
+        deleted: this.tombstoned.has(event.id),
+        updatedAt: this.updatedAt.get(event.id) ?? new Date(0),
+      }))
+      .filter((r) => !since || r.updatedAt > since)
+      .sort((a, b) => a.updatedAt.getTime() - b.updatedAt.getTime())
+      .slice(0, limit);
+  }
+
   async findByOrigin(
     provider: string,
     externalId: string,

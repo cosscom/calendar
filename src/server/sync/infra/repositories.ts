@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, ne, sql } from "drizzle-orm";
 
 import { db as defaultDb, type Db } from "@/db/client";
 import {
@@ -93,6 +93,20 @@ export class DrizzleConnectionRepository implements ConnectionRepository {
       )
       .orderBy(asc(calendarConnections.createdAt), asc(calendarConnections.id));
     return rows.map(toConnection);
+  }
+
+  async countActiveAuthed(userId: UserId): Promise<number> {
+    const [row] = await this.db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(calendarConnections)
+      .where(
+        and(
+          eq(calendarConnections.userId, userId),
+          isNotNull(calendarConnections.accountId),
+          ne(calendarConnections.status, "revoked"),
+        ),
+      );
+    return row?.count ?? 0;
   }
 
   async save(connection: CalendarConnection): Promise<void> {

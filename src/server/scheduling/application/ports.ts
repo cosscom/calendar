@@ -98,6 +98,14 @@ export interface EventRepository {
   delete(id: EventId): Promise<void>;
   /** Row `updated_at` — the local half of the LWW conflict comparison. */
   getUpdatedAt(id: EventId): Promise<Date | null>;
+  /**
+   * Rows (tombstones included) whose `updated_at` is strictly after `since`,
+   * oldest first — the People projection sweep's cursor read. Null = epoch.
+   */
+  listUpdatedSince(
+    since: Date | null,
+    limit: number,
+  ): Promise<Array<{ event: Event; deleted: boolean; updatedAt: Date }>>;
 }
 
 export interface PreferencesRepository {

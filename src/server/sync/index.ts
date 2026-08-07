@@ -7,6 +7,7 @@ import "server-only";
 
 import { after } from "next/server";
 
+import { getEntitlements } from "@/server/billing";
 import { accessTokenPort } from "@/server/identity";
 import { scheduling } from "@/server/scheduling";
 import { type ConnectionId, type UserId, newId } from "@/server/shared";
@@ -123,6 +124,10 @@ export const sync: SyncService = makeSyncService({
   outbox: new DrizzleOutboxRepository(),
   providers: [new GoogleCalendarAdapter(), new IcsFeedAdapter()],
   accessTokens: accessTokenPort,
+  entitlements: {
+    maxConnections: async (userId: UserId) =>
+      (await getEntitlements(userId)).maxConnections,
+  },
   newId,
   now: () => new Date(),
 });

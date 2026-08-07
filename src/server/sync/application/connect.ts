@@ -21,6 +21,7 @@ import {
   type ConnectionCalendar,
   type ExternalCalendar,
   type SyncError,
+  connectionLimitReached,
   connectionNotFound,
   normalizeFeedUrl,
   providerUnauthorized,
@@ -83,6 +84,15 @@ export async function connectCalendars(
   input: ConnectInput,
 ): Promise<Result<CalendarConnection, SyncError>> {
   const existing = await sync.connections.findByAccountId(input.accountId);
+
+  // The meter gates new accounts only — reconnects and re-selection are
+  // repair, not expansion, and are exempt by construction.
+  if (existing === null) {
+    const limit = await sync.entitlements.maxConnections(input.userId);
+    const current = await sync.connections.countActiveAuthed(input.userId);
+    if (current >= limit) return err(connectionLimitReached(limit));
+  }
+
   const connection: CalendarConnection = existing
     ? { ...existing, status: "active", lastError: null }
     : {
