@@ -19,9 +19,11 @@ export { useChronoStore } from "./calendar/store-context";
 
 // store — controlled/uncontrolled + persistence + optimistic seam
 export {
+  buildSeedEvents,
   localStorageAdapter,
   newEventId,
   SEED_EVENTS,
+  STORAGE_KEY,
   type ChronoChange,
   type ChronoStore,
   type OnCommit,
@@ -32,7 +34,14 @@ export type { WorkingHours } from "./calendar/time-shade";
 export type {
   Attendee,
   AttendeeStatus,
+  // the store type: a discriminated union on `allDay`, carrying real
+  // instants — offset-qualified for a timed event, date-only with an
+  // EXCLUSIVE end for an all-day one
   CalEvent,
+  CalEventPatch,
+  TimedCalEvent,
+  AllDayCalEvent,
+  Instant,
   ChronoView,
   // what the slots receive: a CalEvent placed into the current view's
   // column/minute space. `dayIndex` is a visible column, not a weekday.
@@ -40,6 +49,18 @@ export type {
   ViewDescriptor,
 } from "./lib/calendar-types";
 export { isBusy } from "./lib/calendar-types";
+export {
+  dateOnlyAfter,
+  dateOnlyAt,
+  daysBetween,
+  instantAt,
+  instantPlus,
+  isDateOnly,
+  minutesOfDate,
+  parseInstant,
+  toDateOnlyString,
+  wallMinutesBetween,
+} from "./lib/calendar-types";
 export {
   addAttendee,
   addAttendees,

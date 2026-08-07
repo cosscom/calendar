@@ -60,7 +60,11 @@ export interface CalendarKeysOpts {
   selectedId: string | null;
   registry: Map<string, HTMLElement>;
   select: (id: string) => void;
-  /** column-space patch; the app converts to canonical at the boundary */
+  /**
+   * A PARTIAL column-space patch — `{ endMin }` alone must keep the existing
+   * start day. The app reconstitutes it against the selected event's full
+   * placement and builds instants from that.
+   */
   updateEvent: (id: string, patch: PlacedEventPatch) => void;
   quickCreate: () => void;
   undo: () => void;

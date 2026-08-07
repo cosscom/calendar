@@ -27,6 +27,8 @@ interface WeekGridProps {
   events: PlacedEvent[];
   /** visible column count from the view descriptor */
   dayCount: number;
+  /** short day name per visible column (`view.namesShort`) — accessible names */
+  dayNamesShort: string[];
   todayIndex: number;
   canvasRef: React.RefObject<HTMLDivElement | null>;
   draftRef: React.RefObject<HTMLDivElement | null>;
@@ -38,9 +40,10 @@ interface WeekGridProps {
   /** past-dim + off-hours tint config (false = no working-hours tint) */
   workingHours: WorkingHours | false;
   /**
-   * Real date per visible column (`view.days`). The context menu needs it for
-   * ICS export and for column → canonical day mapping; without it the menu
-   * assumes the default Monday-start week (see `fallbackDays`).
+   * Real date per visible column (`view.days`). The context menu builds
+   * instants from it — a column is only a date once you know which dates are
+   * on screen. Without it the menu assumes the default Monday-start week
+   * (see `fallbackDays`).
    */
   days?: Date[];
   /**
@@ -58,6 +61,7 @@ interface WeekGridProps {
 export function WeekGrid({
   events,
   dayCount,
+  dayNamesShort,
   todayIndex,
   canvasRef,
   draftRef,
@@ -139,6 +143,7 @@ export function WeekGrid({
             key={event.id}
             event={event}
             dayCount={dayCount}
+            dayNamesShort={dayNamesShort}
             layout={layouts.get(event.id) ?? { col: 0, cols: 1 }}
             selected={event.id === selectedId}
             registerNode={registerNode}

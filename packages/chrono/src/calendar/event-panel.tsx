@@ -293,8 +293,6 @@ export interface EventPanelProps {
    * the same as `onClose`. Falls back to `onClose` when not supplied.
    */
   onCancel?: () => void;
-  /** real date per visible column — enables .ics export when provided */
-  days?: Date[];
 }
 
 export function EventPanel({
@@ -305,7 +303,6 @@ export function EventPanel({
   getAnchor,
   onClose,
   onCancel,
-  days,
 }: EventPanelProps) {
   const calendarStore = useChronoStore();
   const spanLabel = (a: number, b: number) =>
@@ -571,27 +568,20 @@ export function EventPanel({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // ⌘⇧E exports the selected event as .ics (when the view's dates are known).
-  // `event` is already projected to column space — the same space as `days`.
+  // ⌘⇧E exports the selected event as .ics. No dates are passed: `toICS`
+  // reads them off `event.source`, the store event, which carries instants.
   const eventRef = useRef(event);
   eventRef.current = event;
   useEffect(() => {
-    if (!days) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.code === "KeyE" && e.shiftKey && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
-        downloadICS(eventRef.current, {
-          days,
-          // `event` is already projected to column space, so its indices
-          // ARE columns — that's exactly what toICS wants for `column`.
-          column: eventRef.current.dayIndex,
-          endColumn: eventRef.current.endDayIndex,
-        });
+        downloadICS(eventRef.current);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [days]);
+  }, []);
 
   // -- render --------------------------------------------------------------
 
@@ -1007,30 +997,22 @@ export function EventPanel({
                 <TooltipPopup>Delete event</TooltipPopup>
               </Tooltip>
             )}
-            {days ? (
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <Button
-                      variant="ghost"
-                      size="icon-xs"
-                      aria-label="Export .ics"
-                      className="text-muted-foreground"
-                      onClick={() =>
-                        downloadICS(event, {
-                          days,
-                          column: event.dayIndex,
-                          endColumn: event.endDayIndex,
-                        })
-                      }
-                    >
-                      <CalendarArrowDown />
-                    </Button>
-                  }
-                />
-                <TooltipPopup>Export .ics — ⌘⇧E</TooltipPopup>
-              </Tooltip>
-            ) : null}
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    aria-label="Export .ics"
+                    className="text-muted-foreground"
+                    onClick={() => downloadICS(event)}
+                  >
+                    <CalendarArrowDown />
+                  </Button>
+                }
+              />
+              <TooltipPopup>Export .ics — ⌘⇧E</TooltipPopup>
+            </Tooltip>
             <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
               <Kbd>esc</Kbd>
               close

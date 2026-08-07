@@ -1,8 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { CalEvent } from "./calendar-types";
+import type { CalEvent, TimedCalEvent } from "./calendar-types";
+import { parseInstant, wallMinutesBetween } from "./calendar-types";
 import {
   InternalStore,
   SEED_EVENTS,
+  STORAGE_KEY,
+  buildSeedEvents,
   controlledStore,
   isHistoryCapable,
   localStorageAdapter,
@@ -11,17 +14,24 @@ import {
   type PersistenceAdapter,
 } from "./calendar-store";
 
-const event = (patch: Partial<CalEvent> = {}): CalEvent => ({
+const event = (patch: Partial<TimedCalEvent> = {}): CalEvent => ({
   id: "a",
   title: "A",
-  startMin: 540,
-  endMin: 600,
-  dayIndex: 0,
+  start: "2026-02-09T09:00:00Z",
+  end: "2026-02-09T10:00:00Z",
   color: "blue",
   ...patch,
 });
 
-const seeds = [event({ id: "a" }), event({ id: "b", title: "B", dayIndex: 1 })];
+const seeds = [
+  event({ id: "a" }),
+  event({
+    id: "b",
+    title: "B",
+    start: "2026-02-10T09:00:00Z",
+    end: "2026-02-10T10:00:00Z",
+  }),
+];
 
 /** Records every change the history layer would see. */
 function recorder(store: InternalStore) {
@@ -93,15 +103,20 @@ describe("InternalStore — transitions and ChronoChange payloads", () => {
     const store = new InternalStore(seeds, false);
     const calls = recorder(store);
 
-    store.update("b", { title: "Renamed", startMin: 660 });
+    store.update("b", { title: "Renamed", start: "2026-02-10T11:00:00Z" });
 
     expect(store.get("b")).toEqual(
-      event({ id: "b", title: "Renamed", startMin: 660, dayIndex: 1 }),
+      event({
+        id: "b",
+        title: "Renamed",
+        start: "2026-02-10T11:00:00Z",
+        end: "2026-02-10T10:00:00Z",
+      }),
     );
     expect(calls[0].change).toEqual({
       type: "update",
       id: "b",
-      patch: { title: "Renamed", startMin: 660 },
+      patch: { title: "Renamed", start: "2026-02-10T11:00:00Z" },
       prev: seeds[1],
     });
     // `prev` is the untouched object, so history can replay it verbatim.
@@ -425,7 +440,7 @@ describe("localStorageAdapter", () => {
   it("round-trips a saved array under the default key", () => {
     const adapter = localStorageAdapter();
     adapter.save(seeds);
-    expect(backing["chrono:events:v1"]).toBe(JSON.stringify(seeds));
+    expect(backing[STORAGE_KEY]).toBe(JSON.stringify(seeds));
     expect(adapter.load()).toEqual(seeds);
   });
 
@@ -437,19 +452,19 @@ describe("localStorageAdapter", () => {
   });
 
   it("falls back to seeds on corrupt JSON", () => {
-    backing["chrono:events:v1"] = "{not json";
+    backing[STORAGE_KEY] = "{not json";
     expect(localStorageAdapter().load()).toBeNull();
   });
 
   it("falls back to seeds when the payload is not an array", () => {
-    backing["chrono:events:v1"] = JSON.stringify({ events: [] });
+    backing[STORAGE_KEY] = JSON.stringify({ events: [] });
     expect(localStorageAdapter().load()).toBeNull();
-    backing["chrono:events:v1"] = "null";
+    backing[STORAGE_KEY] = "null";
     expect(localStorageAdapter().load()).toBeNull();
   });
 
   it("accepts an empty array as a real stored copy", () => {
-    backing["chrono:events:v1"] = "[]";
+    backing[STORAGE_KEY] = "[]";
     expect(localStorageAdapter().load()).toEqual([]);
   });
 
@@ -489,14 +504,50 @@ describe("newEventId", () => {
 });
 
 describe("SEED_EVENTS", () => {
-  it("are well-formed: unique ids, ordered times, valid day span", () => {
+  it("are well-formed: unique ids, parseable instants, ordered ends", () => {
     expect(new Set(SEED_EVENTS.map((e) => e.id)).size).toBe(SEED_EVENTS.length);
     for (const e of SEED_EVENTS) {
-      expect(e.dayIndex).toBeGreaterThanOrEqual(0);
-      expect(e.dayIndex).toBeLessThanOrEqual(6);
-      if (e.endDayIndex !== undefined)
-        expect(e.endDayIndex).toBeGreaterThanOrEqual(e.dayIndex);
-      if (!e.allDay) expect(e.endMin).toBeGreaterThan(e.startMin);
+      expect(Number.isNaN(parseInstant(e.start))).toBe(false);
+      expect(Number.isNaN(parseInstant(e.end))).toBe(false);
+      expect(wallMinutesBetween(e.start, e.end)).toBeGreaterThan(0);
     }
+  });
+
+  it("all-day seeds are date-only with an EXCLUSIVE end", () => {
+    const ooo = SEED_EVENTS.find((e) => e.allDay)!;
+    expect(ooo).toBeDefined();
+    expect(ooo.start).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(ooo.end).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    // Thu + Fri inclusive → exclusive end on Saturday → three days' worth
+    expect(wallMinutesBetween(ooo.start, ooo.end)).toBe(2 * 1440);
+  });
+
+  it("timed seeds are offset-qualified and stay inside their own day", () => {
+    for (const e of SEED_EVENTS) {
+      if (e.allDay) continue;
+      expect(e.start).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})$/);
+      expect(wallMinutesBetween(e.start, e.end)).toBeLessThanOrEqual(1440);
+    }
+  });
+
+  it("land on the Monday-start week containing the date they were built for", () => {
+    const built = buildSeedEvents(new Date(2026, 1, 11)); // a Wednesday
+    const standup = built.find((e) => e.id === "seed-standup")!;
+    const start = new Date(parseInstant(standup.start));
+    expect(start.getFullYear()).toBe(2026);
+    expect(start.getMonth()).toBe(1);
+    expect(start.getDate()).toBe(9); // Mon 9 Feb
+    expect(start.getHours()).toBe(9);
+
+    const ooo = built.find((e) => e.id === "seed-ooo")!;
+    expect(ooo.start).toBe("2026-02-12"); // Thu
+    expect(ooo.end).toBe("2026-02-14"); // exclusive: Sat
+  });
+
+  it("are rebuilt around whatever today is, not a fixed week", () => {
+    const a = buildSeedEvents(new Date(2026, 1, 11));
+    const b = buildSeedEvents(new Date(2026, 5, 11));
+    expect(a[0].start).not.toBe(b[0].start);
+    expect(a.map((e) => e.id)).toEqual(b.map((e) => e.id));
   });
 });

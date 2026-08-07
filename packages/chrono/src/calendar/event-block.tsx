@@ -3,7 +3,6 @@
 import type React from "react";
 import { cn } from "../lib/utils";
 import {
-  DAY_NAMES_SHORT,
   formatRange,
   minutesToPx,
   type CalEvent,
@@ -64,6 +63,13 @@ export interface EventBlockProps {
   event: PlacedEvent;
   /** visible column count from the view descriptor */
   dayCount: number;
+  /**
+   * Short day name PER VISIBLE COLUMN (`view.namesShort`) — the accessible
+   * name says which day the block is on, and `dayIndex` is a column. Indexing
+   * a canonical Monday-first list by a column announced the wrong day in any
+   * `weekStartsOn: 0` week or n-day view.
+   */
+  dayNamesShort: string[];
   layout: EventLayout;
   selected: boolean;
   /**
@@ -86,13 +92,12 @@ const CRAFT_PINS: Record<string, string> = {
   "seed-interview": "keyboard-spring",
 };
 
-export function EventBlock({ event, dayCount, layout, selected, tabIndex, registerNode, onPointerDown }: EventBlockProps) {
+export function EventBlock({ event, dayCount, dayNamesShort, layout, selected, tabIndex, registerNode, onPointerDown }: EventBlockProps) {
   const c = EVENT_COLORS[event.color];
   const title = event.title || "Untitled";
-  // `dayIndex` is visible-column space here (calendar-app projects canonical →
-  // column before render), so the short name is exact for a Monday-start week
-  // and approximate for shifted/partial views — see report notes.
-  const dayName = DAY_NAMES_SHORT[event.dayIndex] ?? `Day ${event.dayIndex + 1}`;
+  // `dayIndex` is a visible column, and `dayNamesShort` is per-column, so the
+  // announced day is the real one in every view and week start.
+  const dayName = dayNamesShort[event.dayIndex] ?? `Day ${event.dayIndex + 1}`;
   const label = `${title}, ${dayName}, ${formatRange(event.startMin, event.endMin)}`;
   const top = minutesToPx(event.startMin);
   const height = minutesToPx(event.endMin - event.startMin);

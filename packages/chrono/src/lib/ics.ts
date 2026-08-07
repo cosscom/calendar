@@ -1,45 +1,38 @@
 /**
  * Minimal, correct iCalendar export for a single event.
  *
- * Takes a `PlacedEvent` — an event already projected into the view's column
- * space — because that is what every caller (panel, context menu) is holding.
- * `toICS` still never guesses which column that is: the caller hands in both
- * the column dates and the column index, so a caller starting from a *store*
- * event can map it itself (`view.columnOf(event.dayIndex)`) rather than
- * hoping the two spaces line up. In a `weekStartsOn: 0` week or an n-day view
- * they do not.
+ * Takes a `PlacedEvent` because that is what every caller (panel, context
+ * menu) is holding — but it reads the DATES off `event.source`, the store
+ * event, which carries real instants. A placement is clamped to the visible
+ * view; the export must not be. So an event that runs past midnight exports
+ * its true end even though the grid drew it stopping at 24:00, and no caller
+ * has to map a day index to a date any more.
+ *
+ * Times are emitted as FLOATING local time — the exporting machine's wall
+ * clock, which is the clock the grid is drawn in. (`CalEvent.timeZone` is
+ * reserved and not yet honoured; when it is, this is where `TZID` lands.)
  *
  * All-day events use date-only values with the exclusive DTEND the spec
- * requires. Output is CRLF-joined, text-escaped, and folded per RFC 5545.
+ * requires — which is exactly how `CalEvent` already stores them, so the
+ * value passes straight through. Output is CRLF-joined, text-escaped, and
+ * folded per RFC 5545.
  */
 
-import type { PlacedEvent } from "./calendar-types";
+import { addDays, parseInstant, type PlacedEvent } from "./calendar-types";
 
 const pad = (n: number) => String(n).padStart(2, "0");
-
-const MINUTES_PER_DAY = 1440;
 
 const dateStamp = (d: Date) =>
   `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
 
-const addDays = (d: Date, n: number) => {
-  const out = new Date(d);
-  out.setDate(out.getDate() + n);
-  return out;
-};
+/** Floating local time — no Z, no TZID. Hour 24 can never appear: it's a Date. */
+const dateTimeStamp = (d: Date) =>
+  `${dateStamp(d)}T${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
 
-/**
- * Floating local time — calendar-grid semantics, no TZ conversion.
- *
- * Minutes outside 0–1439 roll the date: an event ending at `endMin: 1440`
- * is midnight on the *following* day, because hour 24 is not a legal value
- * in the RFC 5545 `time` production.
- */
-const dateTimeStamp = (d: Date, minutes: number) => {
-  const dayShift = Math.floor(minutes / MINUTES_PER_DAY);
-  const min = minutes - dayShift * MINUTES_PER_DAY;
-  const day = dayShift === 0 ? d : addDays(d, dayShift);
-  return `${dateStamp(day)}T${pad(Math.floor(min / 60))}${pad(min % 60)}00`;
+/** Parse an instant, falling back rather than emitting `NaN` into the file. */
+const at = (instant: string, fallback: Date): Date => {
+  const ms = parseInstant(instant);
+  return Number.isNaN(ms) ? fallback : new Date(ms);
 };
 
 /** DTSTAMP must be UTC per RFC 5545 §3.8.7.2, unlike the floating DTSTART. */
@@ -104,45 +97,39 @@ export function foldLine(line: string): string {
 }
 
 export interface ToICSOptions {
-  /** real date per visible column, in render order */
-  days: Date[];
-  /**
-   * Column the event starts in — `event.dayIndex` for a placed event, or
-   * `view.columnOf(storeEvent.dayIndex)` when starting from the store.
-   */
-  column: number;
-  /** inclusive last column of an all-day span; defaults to `column` */
-  endColumn?: number;
   /** PRODID owner; cosmetic */
   prodId?: string;
 }
 
 export function toICS(
   event: PlacedEvent,
-  { days, column, endColumn, prodId }: ToICSOptions,
+  { prodId }: ToICSOptions = {},
 ): string {
-  const start = days[column] ?? days[0] ?? new Date();
+  const src = event.source;
+  const now = new Date();
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
     `PRODID:-//${prodId ?? "chrono"}//EN`,
     "BEGIN:VEVENT",
     `UID:${event.id}@chrono`,
-    `DTSTAMP:${utcStamp(new Date())}`,
+    `DTSTAMP:${utcStamp(now)}`,
   ];
 
-  if (event.allDay) {
-    // DTEND is exclusive for date-only events: last day + 1
-    const endIdx = Math.max(column, endColumn ?? column);
-    const end = addDays(days[endIdx] ?? start, 1);
+  const start = at(src.start, now);
+  if (src.allDay) {
+    // `CalEvent.end` is already the exclusive date-only end DTEND wants; a
+    // backwards or missing one still has to cover at least the start day
+    const stored = at(src.end, addDays(start, 1));
+    const end = stored.getTime() > start.getTime() ? stored : addDays(start, 1);
     lines.push(
       `DTSTART;VALUE=DATE:${dateStamp(start)}`,
       `DTEND;VALUE=DATE:${dateStamp(end)}`,
     );
   } else {
     lines.push(
-      `DTSTART:${dateTimeStamp(start, event.startMin)}`,
-      `DTEND:${dateTimeStamp(start, event.endMin)}`,
+      `DTSTART:${dateTimeStamp(start)}`,
+      `DTEND:${dateTimeStamp(at(src.end, start))}`,
     );
   }
 
@@ -154,7 +141,7 @@ export function toICS(
 }
 
 /** Browser download helper for a single event. */
-export function downloadICS(event: PlacedEvent, opts: ToICSOptions): void {
+export function downloadICS(event: PlacedEvent, opts: ToICSOptions = {}): void {
   const blob = new Blob([toICS(event, opts)], {
     type: "text/calendar;charset=utf-8",
   });

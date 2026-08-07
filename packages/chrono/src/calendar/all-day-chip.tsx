@@ -12,6 +12,12 @@ export interface AllDayChipProps {
   event: PlacedEvent;
   /** visible column count from the view descriptor */
   dayCount: number;
+  /**
+   * Short day name PER VISIBLE COLUMN (`view.namesShort`). The chip's
+   * accessible name is a day span, and both ends are columns — a canonical
+   * Monday-first list announced the wrong days in a Sunday-start or n-day view.
+   */
+  dayNamesShort: string[];
   /** stacking row within the lane */
   row: number;
   rowHeight: number;
@@ -36,6 +42,7 @@ export interface AllDayChipProps {
 export function AllDayChip({
   event,
   dayCount,
+  dayNamesShort,
   row,
   rowHeight,
   selected,
@@ -47,9 +54,9 @@ export function AllDayChip({
   const startDay = event.dayIndex;
   const endDay = event.endDayIndex;
   const title = event.title || "Untitled";
-  // day indices are visible-column space here (calendar-app projects canonical
-  // → column before render), so names are exact for a Monday-start week.
-  const label = `${title}, ${formatDaySpan(startDay, endDay)}, all day`;
+  // both indices are visible columns and `dayNamesShort` is per column, so the
+  // span reads correctly in every view and week start
+  const label = `${title}, ${formatDaySpan(startDay, endDay, dayNamesShort)}, all day`;
   return (
     <div
       data-cal-event={event.id}

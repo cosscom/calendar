@@ -38,10 +38,15 @@ import type React from "react";
 import { newEventId } from "../lib/calendar-store";
 import {
   DAY_END_HOUR,
+  dateOnlyAfter,
+  dateOnlyAt,
+  instantAt,
+  instantPlus,
   minutesToPx,
   pxToMinutes,
   snapMinutes,
   SNAP_MIN,
+  wallMinutesBetween,
   type CalEvent,
   type ChronoView,
   type PlacedEvent,
@@ -100,12 +105,6 @@ export function fallbackDays(dayCount: number, todayIndex: number): Date[] {
     return d;
   });
 }
-
-/** Column → canonical day (0 = Monday), read off the column's real date. */
-const canonicalOf = (days: Date[], col: number) => {
-  const d = days[col];
-  return d ? (d.getDay() + 6) % 7 : col;
-};
 
 export interface CalendarContextMenuOptions {
   /** the surface the menu opens over — canvas or lane */
@@ -297,7 +296,11 @@ function scrollParent(el: HTMLElement | null): HTMLElement | null {
 export interface CalendarMenuHostProps {
   /** the surface the target was resolved against */
   host: React.RefObject<HTMLElement | null>;
-  /** real date per visible column — ICS export + canonical day mapping */
+  /**
+   * Real date per visible column (`view.days`). The menu builds instants
+   * from it — a column index is only a date once you know which dates are
+   * on screen. See `fallbackDays`.
+   */
   days: Date[];
   /**
    * Select an event (which is what opens the panel). `isNew` marks a
@@ -369,34 +372,32 @@ export function EventContextMenu({
 
   const duplicate = () => {
     const id = newEventId();
-    const duration = event.endMin - event.startMin;
-    // land the copy directly under the original, or on top of it if the day
-    // has no room left below
-    const startMin =
-      event.endMin + duration <= DAY_END_HOUR * 60
-        ? event.endMin
-        : event.startMin;
-    const day = canonicalOf(days, event.dayIndex);
     // the STORE event is what gets cloned — a placement carries view-only
     // fields (`segment`, `source`) that have no business in the store
-    store.add({
-      ...event.source,
-      id,
-      dayIndex: day,
-      ...(event.allDay
-        ? { endDayIndex: canonicalOf(days, event.endDayIndex) }
-        : { endDayIndex: undefined, startMin, endMin: startMin + duration }),
-    });
+    const src = event.source;
+    if (src.allDay) {
+      // an all-day copy lands on the same days; the stored span already is
+      // the answer, exclusive end and all
+      store.add({ ...src, id });
+    } else {
+      // wall-clock duration off the store copy, never elapsed ms
+      const duration = wallMinutesBetween(src.start, src.end);
+      // land the copy directly under the original, or on top of it if the
+      // day has no room left below
+      const startMin =
+        event.endMin + duration <= DAY_END_HOUR * 60
+          ? event.endMin
+          : event.startMin;
+      const start = instantAt({ days }, event.dayIndex, startMin);
+      store.add({ ...src, id, start, end: instantPlus(start, duration) });
+    }
     popIn(host.current, id);
     onSelect?.(id);
   };
 
   const copyICS = () => {
-    const ics = toICS(event, {
-      days,
-      column: event.dayIndex,
-      endColumn: event.endDayIndex,
-    });
+    // dates come off `event.source`; the menu has nothing to map
+    const ics = toICS(event);
     void navigator.clipboard?.writeText(ics).catch(() => {});
   };
 
@@ -547,7 +548,6 @@ export function GridContextMenu({
 
   const create = () => {
     const id = newEventId();
-    const day = canonicalOf(days, slot.col);
     store.add(
       slot.allDay
         ? {
@@ -555,18 +555,16 @@ export function GridContextMenu({
             title: "",
             color: "blue",
             allDay: true,
-            dayIndex: day,
-            endDayIndex: day,
-            startMin: 0,
-            endMin: 0,
+            start: dateOnlyAt({ days }, slot.col),
+            // one day, exclusive end — the same +1 the projection undoes
+            end: dateOnlyAfter({ days }, slot.col),
           }
         : {
             id,
             title: "",
             color: "blue",
-            dayIndex: day,
-            startMin: slot.startMin,
-            endMin: slot.startMin + NEW_EVENT_MIN,
+            start: instantAt({ days }, slot.col, slot.startMin),
+            end: instantAt({ days }, slot.col, slot.startMin + NEW_EVENT_MIN),
           },
     );
     popIn(host.current, id);
@@ -602,7 +600,9 @@ export function GridContextMenu({
       {onSwitchView ? (
         <>
           <ContextMenuSeparator />
-          <ContextMenuGroupLabel>View</ContextMenuGroupLabel>
+          {/* The label MUST live inside the radio group: base-ui's GroupLabel
+              reads MenuGroupContext to publish its id, and throws outright
+              when it can't find a <Group>/<RadioGroup> above it. */}
           <ContextMenuRadioGroup
             value={String(viewSetting)}
             onValueChange={(value) => {
@@ -611,6 +611,7 @@ export function GridContextMenu({
               close();
             }}
           >
+            <ContextMenuGroupLabel>View</ContextMenuGroupLabel>
             {VIEW_OPTIONS.map((opt) => (
               <ContextMenuRadioItem key={String(opt.key)} value={String(opt.key)}>
                 <span className="flex items-center gap-2">

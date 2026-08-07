@@ -15,23 +15,18 @@ export interface Attendee {
   optional?: boolean;
 }
 
-export interface CalEvent {
+/**
+ * Everything a stored event carries that has nothing to do with *when* it is.
+ * The `when` is the discriminated part — see `CalEvent` below.
+ */
+interface CalEventCore {
   id: string;
   title: string;
   description?: string;
-  /** minutes from midnight, snapped (ignored when allDay) */
-  startMin: number;
-  endMin: number;
-  /** day index within the visible week (0 = Monday) */
-  dayIndex: number;
-  /** all-day banner event — lives in the lane, not the grid */
-  allDay?: boolean;
-  /** inclusive last day of a multi-day span; defaults to dayIndex */
-  endDayIndex?: number;
   /** palette key, resolved to coss theme tokens */
   color: "blue" | "violet" | "emerald" | "amber" | "rose";
 
-  /* ── event model (all optional + additive; v1 payloads stay valid) ── */
+  /* ── event model (all optional + additive) ── */
 
   /** free-text place — a room, an address, "Zoom" */
   location?: string;
@@ -45,14 +40,56 @@ export interface CalEvent {
   readOnly?: boolean;
   /** source calendar this event belongs to (multi-calendar; no UI yet) */
   calendarId?: string;
+  /**
+   * IANA zone the event is authored in (`"Europe/London"`). RESERVED: the
+   * grid still draws in the viewer's local zone and nothing converts yet —
+   * this exists so payloads written today survive the timezone work.
+   */
+  timeZone?: string;
 }
+
+/**
+ * A timed event: two offset-qualified instants.
+ * `"2026-08-07T09:00:00+01:00"` — the offset is always the one actually in
+ * force at that moment, so the pair round-trips through `parseInstant`.
+ */
+export interface TimedCalEvent extends CalEventCore {
+  allDay?: false;
+  start: Instant;
+  end: Instant;
+}
+
+/**
+ * An all-day event: two date-only instants, `"2026-08-07"`.
+ *
+ * **`end` is EXCLUSIVE** — the same convention RFC 5545 uses for a date-only
+ * `DTEND`, and the reason a one-day event is `start: "…-07", end: "…-08"`.
+ * Every lane surface below the projection is inclusive; the conversion lives
+ * in exactly two places (`dateOnlyAfter` on commit, `endCol - 1` in the
+ * projection) and nowhere else.
+ */
+export interface AllDayCalEvent extends CalEventCore {
+  allDay: true;
+  start: Instant;
+  end: Instant;
+}
+
+/**
+ * A stored event. A discriminated union on `allDay`, because `startMin`/
+ * `endMin` used to be required-but-meaningless on an all-day banner (the OOO
+ * seed carried `0, 0`) and the compiler had nothing to say about it.
+ */
+export type CalEvent = TimedCalEvent | AllDayCalEvent;
+
+/**
+ * A partial update. `Partial<Omit<CalEvent, "id">>` collapses the union, so
+ * this is deliberately loose: it can express "make this all-day" and the
+ * store re-asserts the union with a cast when it applies the spread.
+ */
+export type CalEventPatch = Partial<Omit<CalEvent, "id">>;
 
 /** Busy unless explicitly marked free — absent `busy` is busy. */
 export const isBusy = (e: Pick<CalEvent, "busy">) => e.busy !== false;
-
-/** Inclusive last day of an event's span. */
-export const eventEndDay = (e: Pick<CalEvent, "dayIndex" | "endDayIndex">) =>
-  Math.max(e.dayIndex, e.endDayIndex ?? e.dayIndex);
 
 /* ────────────────────────────────────────────────────────────────────
    PlacedEvent — what the renderer and the engine actually consume.
@@ -65,11 +102,16 @@ export const eventEndDay = (e: Pick<CalEvent, "dayIndex" | "endDayIndex">) =>
 
    Two rules make the split worth having:
 
-    - `dayIndex` here is a VISIBLE COLUMN, never a canonical weekday.
-      Every commit path converts back at the projection boundary.
+    - `dayIndex` here is a VISIBLE COLUMN. The store holds instants;
+      every commit path materialises instants again at the projection
+      boundary, and nothing below it ever builds one.
     - `source` is the store event this came from. Commits read duration
       and identity from it, so a placement can never be mistaken for the
       thing it was placed from.
+
+   A timed event that runs past midnight CLAMPS to its start day here
+   (`endMin` capped at 1440). Splitting it into two placements is what
+   `segment` is reserved for; until then a placement is the whole event.
    ──────────────────────────────────────────────────────────────────── */
 
 export interface PlacedEvent {
@@ -102,13 +144,29 @@ export interface PlacedEvent {
   source: CalEvent;
 }
 
+/**
+ * Canonical Monday-first short names. Only a FALLBACK now: indexing this by a
+ * visible column is wrong in any non-Monday-start or n-day view, which is
+ * exactly the a11y bug real dates fixed. Pass `view.namesShort` wherever the
+ * label is user-visible.
+ */
 export const DAY_NAMES_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-/** "Thu – Fri" for a span, "Thursday"-style left to callers for single days. */
-export function formatDaySpan(startDay: number, endDay: number): string {
-  return startDay === endDay
-    ? DAY_NAMES_SHORT[startDay]
-    : `${DAY_NAMES_SHORT[startDay]} – ${DAY_NAMES_SHORT[endDay]}`;
+/**
+ * "Thu – Fri" for a span of visible columns.
+ *
+ * `names` is per-column, i.e. `view.namesShort`. It defaults to the canonical
+ * Monday-first list only so the design-mode drag readout — which sees a frame,
+ * not a view — still says something; every user-facing caller passes the view's.
+ */
+export function formatDaySpan(
+  startDay: number,
+  endDay: number,
+  names: string[] = DAY_NAMES_SHORT,
+): string {
+  const a = names[startDay] ?? `Day ${startDay + 1}`;
+  const b = names[endDay] ?? `Day ${endDay + 1}`;
+  return startDay === endDay ? a : `${a} – ${b}`;
 }
 
 /* ────────────────────────────────────────────────────────────────────
@@ -116,9 +174,9 @@ export function formatDaySpan(startDay: number, endDay: number): string {
    screen. Everything that used to assume "7 columns, Monday first"
    (engine, grid, lane, headers) reads this instead.
 
-   `CalEvent.dayIndex` stays in canonical space (0 = Monday … 6 = Sunday)
-   so stored events mean the same thing in every view; the descriptor
-   maps canonical days ↔ visible columns.
+   `days` is the whole mapping now that events carry real instants: a
+   column IS a date. The old canonical-weekday indirection
+   (`canonical` / `columnOf`) is gone with it.
    ──────────────────────────────────────────────────────────────────── */
 
 export type ChronoView = "week" | "day" | number;
@@ -126,20 +184,24 @@ export type ChronoView = "week" | "day" | number;
 export interface ViewDescriptor {
   /** visible column count */
   dayCount: number;
-  /** actual date per column */
+  /** actual date per column, local midnight, consecutive */
   days: Date[];
-  /** canonical (Mon-based 0–6) day per column */
-  canonical: number[];
   /** column showing today, or -1 */
   todayIndex: number;
   /** per-column labels derived from real dates */
   namesShort: string[];
   namesLong: string[];
-  /** canonical day → visible column, or -1 when off-screen */
-  columnOf: (canonicalDay: number) => number;
 }
 
-const canonicalOf = (d: Date) => (d.getDay() + 6) % 7;
+/**
+ * The part of a view any date helper actually needs. Taking this rather than
+ * a full `ViewDescriptor` lets the context menus — which are handed a bare
+ * `days` array — build instants without inventing a descriptor.
+ */
+export interface DayColumns {
+  days: Date[];
+}
+
 const sameDay = (a: Date, b: Date) =>
   a.getFullYear() === b.getFullYear() &&
   a.getMonth() === b.getMonth() &&
@@ -178,14 +240,11 @@ export function resolveView(
     d.setDate(start.getDate() + i);
     return d;
   });
-  const canonical = days.map(canonicalOf);
   const today = new Date();
-  const columns = new Map(canonical.map((c, col) => [c, col]));
 
   return {
     dayCount: count,
     days,
-    canonical,
     todayIndex: days.findIndex((d) => sameDay(d, today)),
     namesShort: days.map((d) =>
       d.toLocaleDateString("en-US", { weekday: "short" }),
@@ -193,18 +252,15 @@ export function resolveView(
     namesLong: days.map((d) =>
       d.toLocaleDateString("en-US", { weekday: "long" }),
     ),
-    columnOf: (c) => columns.get(c) ?? -1,
   };
 }
 
 /* ────────────────────────────────────────────────────────────────────
-   Instants — the real-date vocabulary.
+   Instants — the real-date vocabulary `CalEvent` is built from.
 
-   Nothing imports these yet. They are the primitives the store will move
-   to when `CalEvent` stops being week-relative: a timed event becomes a
-   pair of `Instant`s, an all-day event a pair of date-only strings, and
-   the view descriptor keeps doing exactly what it does today — mapping
-   real days to visible columns.
+   A timed event is a pair of offset-qualified `Instant`s, an all-day event
+   a pair of date-only strings, and the view descriptor maps real days to
+   visible columns.
 
    Everything here is pure and works in LOCAL time, which is the time the
    grid is drawn in. A date-only string is a *calendar day*, not an epoch
@@ -267,7 +323,7 @@ export function addDays(d: Date, n: number): Date {
 }
 
 /** Visible column holding `d`'s local day, or -1 when it's off-screen. */
-export function columnOfDate(view: ViewDescriptor, d: Date): number {
+export function columnOfDate(view: DayColumns, d: Date): number {
   return view.days.findIndex((day) => sameDay(day, d));
 }
 
@@ -276,8 +332,39 @@ export function minutesOfDate(d: Date): number {
   return d.getHours() * 60 + d.getMinutes();
 }
 
+const MS_PER_DAY = 86_400_000;
+
+/**
+ * Whole local calendar days from `a` to `b`. Rounds, so a 23- or 25-hour DST
+ * day still counts as one — the arithmetic a calendar means by "a day".
+ */
+export function daysBetween(a: Date, b: Date): number {
+  return Math.round(
+    (startOfLocalDay(b).getTime() - startOfLocalDay(a).getTime()) / MS_PER_DAY,
+  );
+}
+
+/**
+ * An event's duration in WALL-CLOCK minutes.
+ *
+ * Not elapsed milliseconds: a 1h meeting dragged across a spring-forward
+ * boundary must stay 1h, and `end - start` in ms would make it 0h or 2h. So
+ * the day difference is counted in calendar days and the remainder in
+ * minutes-from-midnight, which is exactly what the grid draws.
+ *
+ * Returns 0 if either instant is unparseable.
+ */
+export function wallMinutesBetween(start: Instant, end: Instant): number {
+  const a = parseInstant(start);
+  const b = parseInstant(end);
+  if (Number.isNaN(a) || Number.isNaN(b)) return 0;
+  const da = new Date(a);
+  const db = new Date(b);
+  return daysBetween(da, db) * 1440 + minutesOfDate(db) - minutesOfDate(da);
+}
+
 /** Column index clamped into the view; a view always has ≥ 1 column. */
-const clampColumn = (view: ViewDescriptor, col: number) =>
+const clampColumn = (view: DayColumns, col: number) =>
   Math.max(0, Math.min(view.days.length - 1, col));
 
 /**
@@ -293,12 +380,17 @@ const clampColumn = (view: ViewDescriptor, col: number) =>
  * following day — the same convention the ICS exporter uses.
  */
 export function instantAt(
-  view: ViewDescriptor,
+  view: DayColumns,
   col: number,
   minutes: number,
 ): Instant {
   const d = startOfLocalDay(view.days[clampColumn(view, col)]);
   d.setMinutes(d.getMinutes() + Math.round(minutes));
+  return formatInstant(d);
+}
+
+/** A `Date` as an offset-qualified instant, in local wall-clock terms. */
+export function formatInstant(d: Date): Instant {
   // getTimezoneOffset is minutes WEST of UTC — the sign flips in the string
   const off = -d.getTimezoneOffset();
   const zone =
@@ -311,9 +403,45 @@ export function instantAt(
   );
 }
 
+/**
+ * `minutes` WALL-CLOCK minutes after `start`.
+ *
+ * This is how a commit builds an `end`: materialise the start, then step
+ * forward by the duration. Stepping from *column midnight* twice instead
+ * loses an hour in a spring-forward gap — 01:00 and 02:00 both normalise to
+ * 02:00 on a day where 01:00 doesn't exist, and a 1h meeting dropped there
+ * would store as 0h. Anchoring the second step on the FIRST one's result
+ * means the gap is skipped once, not twice.
+ *
+ * Returns `start` unchanged if it can't be parsed.
+ */
+export function instantPlus(start: Instant, minutes: number): Instant {
+  const ms = parseInstant(start);
+  if (Number.isNaN(ms)) return start;
+  const d = new Date(ms);
+  d.setMinutes(d.getMinutes() + Math.round(minutes));
+  return formatInstant(d);
+}
+
 /** The date-only instant for visible column `col`. */
-export function dateOnlyAt(view: ViewDescriptor, col: number): Instant {
+export function dateOnlyAt(view: DayColumns, col: number): Instant {
   return toDateOnlyString(view.days[clampColumn(view, col)]);
+}
+
+/**
+ * The date-only instant for the day AFTER visible column `col` — the
+ * exclusive `end` an all-day span commits with.
+ *
+ * This is one of exactly two places the inclusive↔exclusive `+1` may live
+ * (the other is `endDayIndex = endCol - 1` in the projection). It exists as
+ * its own function rather than `dateOnlyAt(view, col + 1)` because
+ * `dateOnlyAt` CLAMPS into the view: an all-day event ending on the last
+ * column would clamp its exclusive end back onto its own start and render as
+ * a zero-length chip. The day after the last column is outside the view by
+ * construction, so it has to be computed, not looked up.
+ */
+export function dateOnlyAfter(view: DayColumns, col: number): Instant {
+  return toDateOnlyString(addDays(view.days[clampColumn(view, col)], 1));
 }
 
 /** Grid geometry — single source of truth for px↔time math. */

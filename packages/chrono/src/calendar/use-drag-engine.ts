@@ -27,7 +27,6 @@ import {
   snapMinutes,
   formatRange,
   formatDaySpan,
-  eventEndDay,
   type PlacedEvent,
   type ViewDescriptor,
 } from "../lib/calendar-types";
@@ -212,8 +211,8 @@ interface Shared {
 export interface DragEngineOpts {
   /**
    * Live view descriptor. The engine (and every day index it produces —
-   * frames, commits) works in COLUMN space; the caller converts columns to
-   * canonical days at the commit boundary.
+   * frames, commits) works in COLUMN space; the caller materialises real
+   * instants from those columns at the commit boundary.
    */
   view: ViewDescriptor;
   scrollRef: React.RefObject<HTMLDivElement | null>;
@@ -460,7 +459,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     laneDraft.style.left = `${d.vLeft}px`;
     laneDraft.style.width = `${d.vWidth}px`;
     const label = laneDraft.querySelector<HTMLElement>("[data-slot=draft-label]");
-    if (label) label.textContent = formatDaySpan(lo, hi);
+    if (label) label.textContent = formatDaySpan(lo, hi, optsRef.current.view.namesShort);
   }
 
   /**
@@ -766,7 +765,7 @@ export function useDragEngine(opts: DragEngineOpts) {
 
   function laneMoveFrame(d: LaneMoveDrag): DragFrame {
     const { colWidth } = laneGeom();
-    const span = eventEndDay(d.event) - d.event.dayIndex;
+    const span = d.event.endDayIndex - d.event.dayIndex;
     const t = spanPx(d.targetStartDay, d.targetStartDay + span, colWidth);
     return {
       kind: "move",
@@ -797,7 +796,7 @@ export function useDragEngine(opts: DragEngineOpts) {
 
   function renderLaneMove(d: LaneMoveDrag) {
     const { rect, colWidth } = laneGeom();
-    const span = eventEndDay(d.event) - d.event.dayIndex;
+    const span = d.event.endDayIndex - d.event.dayIndex;
     const pointerDay = dayFromX(s.pointer.x, rect, colWidth);
     d.targetStartDay = Math.max(
       0,
@@ -816,8 +815,8 @@ export function useDragEngine(opts: DragEngineOpts) {
     const { rect, colWidth } = laneGeom();
     const pointerDay = dayFromX(s.pointer.x, rect, colWidth);
     if (d.edge === "left") {
-      d.targetStartDay = Math.min(pointerDay, eventEndDay(d.event));
-      d.targetEndDay = eventEndDay(d.event);
+      d.targetStartDay = Math.min(pointerDay, d.event.endDayIndex);
+      d.targetEndDay = d.event.endDayIndex;
     } else {
       d.targetStartDay = d.event.dayIndex;
       d.targetEndDay = Math.max(pointerDay, d.event.dayIndex);
@@ -977,7 +976,7 @@ export function useDragEngine(opts: DragEngineOpts) {
         ?.dataset.laneEdge as "left" | "right" | undefined;
       const { rect, colWidth } = laneGeom();
       if (laneEdge) {
-        const t = spanPx(event.dayIndex, eventEndDay(event), colWidth);
+        const t = spanPx(event.dayIndex, event.endDayIndex, colWidth);
         const d: LaneResizeDrag = {
           kind: "lane-resize",
           edge: laneEdge,
@@ -992,7 +991,7 @@ export function useDragEngine(opts: DragEngineOpts) {
           vLeft: t.left,
           vWidth: t.width,
           targetStartDay: event.dayIndex,
-          targetEndDay: eventEndDay(event),
+          targetEndDay: event.endDayIndex,
         };
         s.drag = d;
       } else {
@@ -1282,7 +1281,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     }
 
     const { colWidth } = laneGeom();
-    const span = eventEndDay(d.event) - d.event.dayIndex;
+    const span = d.event.endDayIndex - d.event.dayIndex;
     const finalDx = (d.targetStartDay - d.event.dayIndex) * colWidth;
     const commit = () => {
       flushSync(() =>
@@ -1329,9 +1328,9 @@ export function useDragEngine(opts: DragEngineOpts) {
     if (cancelled) {
       endPublish(frame, true);
       const { colWidth } = laneGeom();
-      const orig = spanPx(d.event.dayIndex, eventEndDay(d.event), colWidth);
+      const orig = spanPx(d.event.dayIndex, d.event.endDayIndex, colWidth);
       if (s.reduced) {
-        restore(d.event.dayIndex, eventEndDay(d.event));
+        restore(d.event.dayIndex, d.event.endDayIndex);
         done();
         return;
       }
@@ -1343,7 +1342,7 @@ export function useDragEngine(opts: DragEngineOpts) {
         { duration: SPRING_MS, easing: SPRING },
       );
       anim.onfinish = () => {
-        restore(d.event.dayIndex, eventEndDay(d.event));
+        restore(d.event.dayIndex, d.event.endDayIndex);
         done();
       };
       return;

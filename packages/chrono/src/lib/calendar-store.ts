@@ -16,68 +16,91 @@
  */
 
 import { useSyncExternalStore } from "react";
-import type { CalEvent } from "./calendar-types";
+import {
+  dateOnlyAfter,
+  dateOnlyAt,
+  instantAt,
+  resolveView,
+  type CalEvent,
+  type CalEventPatch,
+} from "./calendar-types";
 
 /**
- * Sample week. Deliberately exercises every field the model supports —
- * guests with mixed RSVP, a location, a meeting link, free-not-busy, and a
- * read-only event — so the panel's full surface is visible on first load
- * rather than only after you type something in.
+ * Sample week, anchored on the Monday-start week containing *today* so the
+ * demo always opens on a populated grid. Built through the same
+ * `resolveView` arithmetic every other date path uses, so the seeds land on
+ * real instants rather than a parallel notion of "day 0".
+ *
+ * Deliberately exercises every field the model supports — guests with mixed
+ * RSVP, a location, a meeting link, free-not-busy, and a read-only all-day
+ * span — so the panel's full surface is visible on first load rather than
+ * only after you type something in.
  */
-export const SEED_EVENTS: CalEvent[] = [
-  {
-    id: "seed-standup", title: "Standup",
-    startMin: 9 * 60, endMin: 9 * 60 + 30, dayIndex: 0, color: "blue",
-    meetingUrl: "https://meet.google.com/eni-hyci-wma",
-    attendees: [
-      { email: "ryan@example.com", name: "Ryan Patel", status: "accepted" },
-      { email: "sam@example.com", name: "Sam Rivera", status: "accepted" },
-      { email: "mo@example.com", name: "Mo Haddad", status: "pending" },
-    ],
-  },
-  {
-    id: "seed-design", title: "Design review",
-    startMin: 13 * 60, endMin: 14 * 60, dayIndex: 1, color: "violet",
-    description: "Walk the drag engine's settle springs frame by frame.",
-    meetingUrl: "https://meet.google.com/qtr-bxfm-pod",
-    attendees: [
-      { email: "ryan@example.com", name: "Ryan Patel", status: "accepted" },
-      { email: "jules@example.com", name: "Jules Okafor", status: "tentative" },
-      { email: "dana@example.com", name: "Dana Ito", status: "declined" },
-      { email: "notes@example.com", name: "Design notes", optional: true },
-    ],
-  },
-  {
-    id: "seed-deep", title: "Deep work",
-    startMin: 10 * 60, endMin: 11 * 60 + 30, dayIndex: 2, color: "emerald",
-    busy: false,
-  },
-  {
-    id: "seed-interview", title: "Interview — staff eng",
-    startMin: 15 * 60, endMin: 15 * 60 + 45, dayIndex: 2, color: "rose",
-    location: "Room 4 — Blackfriars",
-    attendees: [
-      { email: "candidate@example.com", name: "Alex Moreau", status: "accepted" },
-      { email: "ryan@example.com", name: "Ryan Patel", status: "accepted" },
-    ],
-  },
-  {
-    id: "seed-oneone", title: "1:1 with Ryan",
-    startMin: 9 * 60 + 30, endMin: 10 * 60, dayIndex: 3, color: "amber",
-    attendees: [{ email: "ryan@example.com", name: "Ryan Patel", status: "accepted" }],
-  },
-  {
-    id: "seed-lunch", title: "Lunch with Sam",
-    startMin: 12 * 60, endMin: 13 * 60, dayIndex: 4, color: "violet",
-    location: "Padella, Borough Market",
-    busy: false,
-  },
-  {
-    id: "seed-ooo", title: "OOO — Croatia",
-    startMin: 0, endMin: 0, dayIndex: 3, endDayIndex: 4, allDay: true,
-    color: "rose", busy: false, readOnly: true,
-  },
-];
+export function buildSeedEvents(now: Date = new Date()): CalEvent[] {
+  // Monday-first week: column 0 is Monday, matching the shape the sample
+  // week has always had
+  const w = resolveView("week", 1, now);
+  const at = (day: number, min: number) => instantAt(w, day, min);
+
+  return [
+    {
+      id: "seed-standup", title: "Standup",
+      start: at(0, 9 * 60), end: at(0, 9 * 60 + 30), color: "blue",
+      meetingUrl: "https://meet.google.com/eni-hyci-wma",
+      attendees: [
+        { email: "ryan@example.com", name: "Ryan Patel", status: "accepted" },
+        { email: "sam@example.com", name: "Sam Rivera", status: "accepted" },
+        { email: "mo@example.com", name: "Mo Haddad", status: "pending" },
+      ],
+    },
+    {
+      id: "seed-design", title: "Design review",
+      start: at(1, 13 * 60), end: at(1, 14 * 60), color: "violet",
+      description: "Walk the drag engine's settle springs frame by frame.",
+      meetingUrl: "https://meet.google.com/qtr-bxfm-pod",
+      attendees: [
+        { email: "ryan@example.com", name: "Ryan Patel", status: "accepted" },
+        { email: "jules@example.com", name: "Jules Okafor", status: "tentative" },
+        { email: "dana@example.com", name: "Dana Ito", status: "declined" },
+        { email: "notes@example.com", name: "Design notes", optional: true },
+      ],
+    },
+    {
+      id: "seed-deep", title: "Deep work",
+      start: at(2, 10 * 60), end: at(2, 11 * 60 + 30), color: "emerald",
+      busy: false,
+    },
+    {
+      id: "seed-interview", title: "Interview — staff eng",
+      start: at(2, 15 * 60), end: at(2, 15 * 60 + 45), color: "rose",
+      location: "Room 4 — Blackfriars",
+      attendees: [
+        { email: "candidate@example.com", name: "Alex Moreau", status: "accepted" },
+        { email: "ryan@example.com", name: "Ryan Patel", status: "accepted" },
+      ],
+    },
+    {
+      id: "seed-oneone", title: "1:1 with Ryan",
+      start: at(3, 9 * 60 + 30), end: at(3, 10 * 60), color: "amber",
+      attendees: [{ email: "ryan@example.com", name: "Ryan Patel", status: "accepted" }],
+    },
+    {
+      id: "seed-lunch", title: "Lunch with Sam",
+      start: at(4, 12 * 60), end: at(4, 13 * 60), color: "violet",
+      location: "Padella, Borough Market",
+      busy: false,
+    },
+    {
+      // Thu + Fri: an inclusive two-day span is an EXCLUSIVE end on Saturday
+      id: "seed-ooo", title: "OOO — Croatia", allDay: true,
+      start: dateOnlyAt(w, 3), end: dateOnlyAfter(w, 4),
+      color: "rose", busy: false, readOnly: true,
+    },
+  ];
+}
+
+/** The default seeds, resolved once at module load. */
+export const SEED_EVENTS: CalEvent[] = buildSeedEvents();
 
 /* ── public adapter/seam types ─────────────────────────────────────── */
 
@@ -90,8 +113,16 @@ export interface PersistenceAdapter {
   clear?(): void | Promise<void>;
 }
 
+/**
+ * Default key. Bumped from `:v1` when `CalEvent` moved to real instants — a
+ * v1 payload's `dayIndex`/`startMin` mean nothing to the v2 model, and a
+ * silently-reinterpreted event is worse than a lost one. Anything that is not
+ * a v2 payload loads as `null`, i.e. the seeds stay.
+ */
+export const STORAGE_KEY = "chrono:events:v2";
+
 export function localStorageAdapter(
-  key = "chrono:events:v1",
+  key = STORAGE_KEY,
 ): PersistenceAdapter {
   return {
     load() {
@@ -121,9 +152,18 @@ export function localStorageAdapter(
   };
 }
 
+/**
+ * Merge a patch onto an event. The cast is the price of a patch type over a
+ * discriminated union: `{ ...timed, allDay: true, start: "2026-08-07" }` is a
+ * legal thing to ask for (that is how a timed event becomes all-day), but TS
+ * can't see the two halves of the change land together.
+ */
+const applyPatch = (e: CalEvent, patch: CalEventPatch): CalEvent =>
+  ({ ...e, ...patch }) as CalEvent;
+
 export type ChronoChange =
   | { type: "add"; event: CalEvent }
-  | { type: "update"; id: string; patch: Partial<Omit<CalEvent, "id">>; prev: CalEvent }
+  | { type: "update"; id: string; patch: CalEventPatch; prev: CalEvent }
   | { type: "remove"; event: CalEvent }
   | { type: "reset" };
 
@@ -148,7 +188,7 @@ export interface ChronoStore {
   hydrate(): void;
   reset(): void;
   add(event: CalEvent): void;
-  update(id: string, patch: Partial<Omit<CalEvent, "id">>): void;
+  update(id: string, patch: CalEventPatch): void;
   remove(id: string): void;
   get(id: string): CalEvent | undefined;
 }
@@ -264,11 +304,11 @@ export class InternalStore implements ChronoStore {
     this.commit({ type: "add", event }, revert, [event.id]);
   }
 
-  update(id: string, patch: Partial<Omit<CalEvent, "id">>) {
+  update(id: string, patch: CalEventPatch) {
     const prev = this.get(id);
     if (!prev) return;
     const revert = this.events;
-    this.set(this.events.map((e) => (e.id === id ? { ...e, ...patch } : e)));
+    this.set(this.events.map((e) => (e.id === id ? applyPatch(e, patch) : e)));
     this.changeListener?.({ type: "update", id, patch, prev }, revert, this.events);
     this.commit({ type: "update", id, patch, prev }, revert, [id]);
   }
@@ -335,7 +375,7 @@ export function controlledStore(
     update(id, patch) {
       const prev = events.find((e) => e.id === id);
       if (!prev) return;
-      onEventsChange(events.map((e) => (e.id === id ? { ...e, ...patch } : e)));
+      onEventsChange(events.map((e) => (e.id === id ? applyPatch(e, patch) : e)));
       commit({ type: "update", id, patch, prev }, events, [id]);
     },
     remove(id) {

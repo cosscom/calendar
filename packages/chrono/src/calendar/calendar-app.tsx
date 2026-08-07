@@ -30,16 +30,22 @@ import { watchSystemScheme } from "../lib/themes";
 import { StoreProvider } from "./store-context";
 import {
   DAY_END_HOUR,
-  eventEndDay,
+  dateOnlyAfter,
+  dateOnlyAt,
   HOUR_HEIGHT,
+  instantAt,
+  instantPlus,
   pxToMinutes,
   resolveView,
   SNAP_MIN,
   snapMinutes,
+  wallMinutesBetween,
   type CalEvent,
+  type CalEventPatch,
   type ChronoView,
   type PlacedEvent,
 } from "../lib/calendar-types";
+import { projectEvents } from "../lib/projection";
 import { cn } from "../lib/utils";
 import { AllDayLane } from "./all-day-lane";
 import { ChronoCommandMenu } from "./chrono-command";
@@ -71,7 +77,7 @@ export interface ChronoProps {
   /** anchor date for the view; defaults to today */
   date?: Date;
   /**
-   * Controlled events (canonical day space). Providing this switches the
+   * Controlled events, carrying real instants. Providing this switches the
    * internal store off entirely — pair with `onEventsChange`.
    */
   events?: CalEvent[];
@@ -274,61 +280,17 @@ function CalendarAppInner({
     [viewSetting, weekStartsOn, dateKey],
   );
 
-  /* ── canonical ↔ column projection ──────────────────────────────────
-     The store keeps events in canonical space (0 = Monday … 6 = Sunday);
-     the engine and every component below work in visible-column space.
-     Events project in on render as `PlacedEvent`s; commits convert back
-     at this boundary, reading identity and duration off `source`.
+  /* ── instant → column projection ────────────────────────────────────
+     The one boundary between store space (real instants) and view space
+     (columns + minutes from midnight). The body lives in `lib/projection`
+     so it can be unit-tested without rendering; this `useMemo` is its ONLY
+     caller, and the engine must never reach for it — `alignCandidates` and
+     `moveTargets` run inside the rAF loop and read precomputed numbers.
 
      The split into { all, timed, allDay } is not cosmetic: the engine's
-     alignment guides call `getTimedEvents()` inside the rAF loop, so that
-     array has to be a stable reference rather than a fresh filter each
-     frame. */
-  const projected = useMemo(() => {
-    const all: PlacedEvent[] = [];
-    const timed: PlacedEvent[] = [];
-    const allDay: PlacedEvent[] = [];
-    for (const e of events) {
-      let placed: PlacedEvent;
-      if (e.allDay) {
-        const cols = view.canonical
-          .map((c, col) => ({ c, col }))
-          .filter(({ c }) => c >= e.dayIndex && c <= eventEndDay(e))
-          .map(({ col }) => col);
-        if (!cols.length) continue;
-        placed = {
-          ...e,
-          allDay: true,
-          dayIndex: Math.min(...cols),
-          endDayIndex: Math.max(...cols),
-          segment: { i: 0, n: 1 },
-          source: e,
-        };
-        allDay.push(placed);
-      } else {
-        const col = view.columnOf(e.dayIndex);
-        if (col === -1) continue;
-        placed = {
-          ...e,
-          allDay: false,
-          dayIndex: col,
-          // required, and equal to dayIndex: a timed event occupies one
-          // column, so nothing downstream has to ask whether it's set
-          endDayIndex: col,
-          segment: { i: 0, n: 1 },
-          source: e,
-        };
-        timed.push(placed);
-      }
-      all.push(placed);
-    }
-    return { all, timed, allDay };
-  }, [events, view]);
-
-  const toCanonical = useCallback(
-    (col: number) => view.canonical[Math.max(0, Math.min(view.dayCount - 1, col))],
-    [view],
-  );
+     alignment guides call `getTimedEvents()` inside that loop, so the array
+     has to be a stable reference rather than a fresh filter each frame. */
+  const projected = useMemo(() => projectEvents(events, view), [events, view]);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -455,50 +417,66 @@ function CalendarAppInner({
       },
       commitCreate: (draft) => {
         const id = newEventId();
-        calendarStore.add({
-          id,
-          title: "",
-          color: "blue",
-          ...draft,
-          dayIndex: toCanonical(draft.dayIndex),
-          endDayIndex:
-            draft.endDayIndex === undefined
-              ? undefined
-              : toCanonical(draft.endDayIndex),
-        });
+        calendarStore.add(
+          draft.allDay
+            ? {
+                id,
+                title: "",
+                color: "blue",
+                allDay: true,
+                start: dateOnlyAt(view, draft.dayIndex),
+                // inclusive last column → exclusive end
+                end: dateOnlyAfter(view, draft.endDayIndex ?? draft.dayIndex),
+              }
+            : {
+                id,
+                title: "",
+                color: "blue",
+                start: instantAt(view, draft.dayIndex, draft.startMin),
+                end: instantAt(view, draft.dayIndex, draft.endMin),
+              },
+        );
         setNewId(id);
         return id;
       },
       commitMove: (id, patch) => {
         const ev = calendarStore.get(id);
-        if (!ev) return;
-        calendarStore.update(id, {
-          dayIndex: toCanonical(patch.dayIndex),
-          startMin: patch.startMin,
-          endMin: patch.startMin + (ev.endMin - ev.startMin),
-        });
+        if (!ev || ev.allDay) return;
+        // Duration in WALL-CLOCK minutes off the store copy, re-materialised
+        // at the target — never `end - start` in ms. A 1h meeting dragged
+        // across a spring-forward boundary is still 1h; elapsed ms would
+        // make it 0h or 2h. `instantPlus` steps from the materialised START,
+        // so the gap is skipped once rather than swallowed twice, and a
+        // cross-midnight event keeps its real length.
+        const duration = wallMinutesBetween(ev.start, ev.end);
+        const start = instantAt(view, patch.dayIndex, patch.startMin);
+        calendarStore.update(id, { start, end: instantPlus(start, duration) });
       },
       commitResize: (id, patch) => {
-        calendarStore.update(id, patch);
+        // resize never changes the day: reuse the placement's column
+        const placed = projectedRef.current.timed.find((e) => e.id === id);
+        if (!placed) return;
+        calendarStore.update(id, {
+          start: instantAt(view, placed.dayIndex, patch.startMin),
+          end: instantAt(view, placed.dayIndex, patch.endMin),
+        });
       },
       commitSpan: (id, patch) => {
         calendarStore.update(id, {
-          dayIndex: toCanonical(patch.dayIndex),
-          endDayIndex: toCanonical(patch.endDayIndex),
+          start: dateOnlyAt(view, patch.dayIndex),
+          end: dateOnlyAfter(view, patch.endDayIndex),
         });
       },
       commitDuplicate: (sourceId, patch) => {
         const src = calendarStore.get(sourceId);
         const id = newEventId();
-        if (!src) return id;
-        calendarStore.add({
-          ...src,
-          id,
-          dayIndex: toCanonical(patch.dayIndex),
-          startMin: patch.startMin,
-          endMin: patch.startMin + (src.endMin - src.startMin),
-          endDayIndex: undefined,
-        });
+        // ⌥-duplicate only fires on a grid block; an all-day chip has no
+        // move-drag path into here
+        if (!src || src.allDay) return id;
+        // same wall-clock duration rule as commitMove
+        const duration = wallMinutesBetween(src.start, src.end);
+        const start = instantAt(view, patch.dayIndex, patch.startMin);
+        calendarStore.add({ ...src, id, start, end: instantPlus(start, duration) });
         return id;
       },
       // stable per render — the engine reads this every rAF
@@ -526,9 +504,8 @@ function CalendarAppInner({
         id,
         title: "",
         color: "blue",
-        dayIndex: toCanonical(day),
-        startMin: start,
-        endMin: start + 30,
+        start: instantAt(view, day, start),
+        end: instantAt(view, day, start + 30),
       });
       setNewId(id);
       setSelectedId(id);
@@ -548,7 +525,7 @@ function CalendarAppInner({
         }),
       );
     },
-    [view, calendarStore, toCanonical, registry],
+    [view, calendarStore, registry],
   );
 
   /** Double-click on empty grid — quick-create at the snapped slot. */
@@ -586,14 +563,31 @@ function CalendarAppInner({
       setSelectedId(id);
     },
     updateEvent: (id, patch) => {
-      // column-space → canonical at the boundary, like every engine commit
-      const converted = { ...patch };
-      if (patch.dayIndex !== undefined) {
-        converted.dayIndex = toCanonical(patch.dayIndex);
-        if (patch.endDayIndex !== undefined)
-          converted.endDayIndex = toCanonical(patch.endDayIndex);
+      // The keyboard patch is PARTIAL column space — `{ endMin }` alone has
+      // to keep the existing start day, and `{ color }` alone must not touch
+      // the time at all. So it's reconstituted against the selected event's
+      // full placement before instants are built from it.
+      const placed = projected.all.find((e) => e.id === id);
+      if (!placed) return;
+      const next: CalEventPatch = {};
+      if (patch.color !== undefined) next.color = patch.color;
+      const movesInTime =
+        patch.dayIndex !== undefined ||
+        patch.endDayIndex !== undefined ||
+        patch.startMin !== undefined ||
+        patch.endMin !== undefined;
+      if (movesInTime) {
+        const col = patch.dayIndex ?? placed.dayIndex;
+        if (placed.allDay) {
+          const endCol = patch.endDayIndex ?? placed.endDayIndex;
+          next.start = dateOnlyAt(view, col);
+          next.end = dateOnlyAfter(view, endCol);
+        } else {
+          next.start = instantAt(view, col, patch.startMin ?? placed.startMin);
+          next.end = instantAt(view, col, patch.endMin ?? placed.endMin);
+        }
       }
-      calendarStore.update(id, converted);
+      calendarStore.update(id, next);
     },
     quickCreate: () => quickCreate(),
     undo,
@@ -734,6 +728,7 @@ function CalendarAppInner({
         <AllDayLane
           events={projected.allDay}
           dayCount={view.dayCount}
+          dayNamesShort={view.namesShort}
           laneRef={laneRef}
           laneDraftRef={laneDraftRef}
           selectedId={selectedId}
@@ -756,6 +751,7 @@ function CalendarAppInner({
             <WeekGrid
               events={projected.timed}
               dayCount={view.dayCount}
+              dayNamesShort={view.namesShort}
               todayIndex={view.todayIndex}
               canvasRef={canvasRef}
               draftRef={draftRef}
@@ -782,7 +778,6 @@ function CalendarAppInner({
             event={selectedEvent}
             dayNamesLong={view.namesLong}
             dayNamesShort={view.namesShort}
-            days={view.days}
             isNew={selectedEvent.id === newId}
             getAnchor={(id) => registry.get(id) ?? null}
             onClose={() => {

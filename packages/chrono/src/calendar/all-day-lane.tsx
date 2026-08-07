@@ -45,6 +45,8 @@ interface AllDayLaneProps {
   events: PlacedEvent[];
   /** visible column count from the view descriptor */
   dayCount: number;
+  /** short day name per visible column (`view.namesShort`) — accessible names */
+  dayNamesShort: string[];
   laneRef: React.RefObject<HTMLDivElement | null>;
   laneDraftRef: React.RefObject<HTMLDivElement | null>;
   selectedId: string | null;
@@ -52,8 +54,8 @@ interface AllDayLaneProps {
   onLanePointerDown: (e: React.PointerEvent<HTMLDivElement>) => void;
   onEventPointerDown: (e: React.PointerEvent<HTMLElement>, event: PlacedEvent) => void;
   /**
-   * Real date per visible column (`view.days`) — the context menu needs it for
-   * ICS export and column → canonical day mapping. See `fallbackDays`.
+   * Real date per visible column (`view.days`) — the context menu builds
+   * instants from it. See `fallbackDays`.
    */
   days?: Date[];
   /** Select an event / a freshly created chip; this is what opens the panel. */
@@ -63,6 +65,7 @@ interface AllDayLaneProps {
 export function AllDayLane({
   events,
   dayCount,
+  dayNamesShort,
   laneRef,
   laneDraftRef,
   selectedId,
@@ -125,6 +128,7 @@ export function AllDayLane({
               key={event.id}
               event={event}
               dayCount={dayCount}
+              dayNamesShort={dayNamesShort}
               row={row}
               rowHeight={ROW_H}
               selected={event.id === selectedId}

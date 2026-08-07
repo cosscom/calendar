@@ -5,12 +5,14 @@ import {
   addDays,
   clampMinutes,
   columnOfDate,
+  dateOnlyAfter,
   dateOnlyAt,
-  eventEndDay,
+  daysBetween,
   formatDaySpan,
   formatMinutes,
   formatRange,
   instantAt,
+  instantPlus,
   isDateOnly,
   minutesOfDate,
   minutesToPx,
@@ -20,6 +22,7 @@ import {
   snapMinutes,
   startOfLocalDay,
   toDateOnlyString,
+  wallMinutesBetween,
 } from "./calendar-types";
 
 /**
@@ -29,8 +32,8 @@ import {
  */
 const localDate = (y: number, m: number, d: number) => new Date(y, m - 1, d);
 
-/** Mon 0 … Sun 6 — the canonical space `CalEvent.dayIndex` lives in. */
-const MON = 0, TUE = 1, WED = 2, THU = 3, FRI = 4, SAT = 5, SUN = 6;
+/** Column indices for the assertions below; weekdays are read off dates. */
+const WED = 2;
 
 const iso = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -53,18 +56,24 @@ describe("resolveView", () => {
       "2026-02-14",
       "2026-02-15", // Sun
     ]);
-    expect(v.canonical).toEqual([MON, TUE, WED, THU, FRI, SAT, SUN]);
+    expect(v.namesShort[0]).toBe("Mon");
   });
 
-  it("week view with weekStartsOn=0 starts on Sunday but keeps canonical days", () => {
+  it("week view with weekStartsOn=0 starts on Sunday", () => {
     const v = resolveView("week", 0, localDate(2026, 2, 11));
     expect(v.days.map(iso)[0]).toBe("2026-02-08"); // Sun
     expect(v.days.map(iso)[6]).toBe("2026-02-14"); // Sat
-    // Sunday is canonical 6 even though it renders in column 0.
-    expect(v.canonical).toEqual([SUN, MON, TUE, WED, THU, FRI, SAT]);
-    expect(v.columnOf(SUN)).toBe(0);
-    expect(v.columnOf(MON)).toBe(1);
-    expect(v.columnOf(SAT)).toBe(6);
+    // The column labels come from the real dates, not a canonical list —
+    // this is what made the announced day right in a Sunday-start week.
+    expect(v.namesShort).toEqual([
+      "Sun",
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat",
+    ]);
   });
 
   it("week view anchored on the week-start day does not jump back a week", () => {
@@ -75,18 +84,15 @@ describe("resolveView", () => {
   it("week view with weekStartsOn=6 (Saturday) wraps correctly", () => {
     const v = resolveView("week", 6, localDate(2026, 2, 11)); // Wed
     expect(iso(v.days[0])).toBe("2026-02-07"); // previous Saturday
-    expect(v.canonical).toEqual([SAT, SUN, MON, TUE, WED, THU, FRI]);
+    expect(v.namesShort[0]).toBe("Sat");
+    expect(v.namesShort[6]).toBe("Fri");
   });
 
   it("day view is a single full-width column for the given date", () => {
     const v = resolveView("day", 1, localDate(2026, 2, 11));
     expect(v.dayCount).toBe(1);
     expect(v.days.map(iso)).toEqual(["2026-02-11"]);
-    expect(v.canonical).toEqual([WED]);
-    expect(v.columnOf(WED)).toBe(0);
-    // Every other canonical day is off-screen.
-    for (const d of [MON, TUE, THU, FRI, SAT, SUN])
-      expect(v.columnOf(d)).toBe(-1);
+    expect(v.namesShort).toEqual(["Wed"]);
   });
 
   it("n-day view starts at the given date and clamps n to 2–7", () => {
@@ -114,7 +120,7 @@ describe("resolveView", () => {
     ]);
   });
 
-  it("columnOf round-trips every visible column", () => {
+  it("columns are consecutive calendar days in every view", () => {
     for (const [view, startsOn] of [
       ["week", 1],
       ["week", 0],
@@ -122,8 +128,11 @@ describe("resolveView", () => {
       ["day", 1],
     ] as const) {
       const v = resolveView(view, startsOn, localDate(2026, 2, 11));
-      v.canonical.forEach((canon, col) => {
-        expect(v.columnOf(canon)).toBe(col);
+      expect(v.days).toHaveLength(v.dayCount);
+      v.days.forEach((d, col) => {
+        expect(columnOfDate(v, d)).toBe(col);
+        expect(daysBetween(v.days[0], d)).toBe(col);
+        expect(d.getHours()).toBe(0);
       });
     }
   });
@@ -159,7 +168,7 @@ describe("resolveView", () => {
     vi.setSystemTime(new Date(2026, 1, 11, 12, 0, 0));
     const v = resolveView();
     expect(v.dayCount).toBe(7);
-    expect(v.canonical[0]).toBe(MON);
+    expect(v.namesShort[0]).toBe("Mon");
     expect(v.todayIndex).toBe(WED);
   });
 
@@ -261,21 +270,6 @@ describe("formatRange", () => {
   });
 });
 
-describe("eventEndDay", () => {
-  it("defaults to the start day", () => {
-    expect(eventEndDay({ dayIndex: 3 })).toBe(3);
-    expect(eventEndDay({ dayIndex: 3, endDayIndex: undefined })).toBe(3);
-  });
-
-  it("uses endDayIndex for spans", () => {
-    expect(eventEndDay({ dayIndex: 3, endDayIndex: 5 })).toBe(5);
-  });
-
-  it("never returns an end before the start", () => {
-    expect(eventEndDay({ dayIndex: 4, endDayIndex: 2 })).toBe(4);
-  });
-});
-
 describe("formatDaySpan", () => {
   it("renders a single short day name", () => {
     expect(formatDaySpan(0, 0)).toBe("Mon");
@@ -285,6 +279,19 @@ describe("formatDaySpan", () => {
   it("renders multi-day spans with an en dash", () => {
     expect(formatDaySpan(3, 4)).toBe("Thu – Fri");
     expect(formatDaySpan(0, 6)).toBe("Mon – Sun");
+  });
+
+  it("names columns from the view, not a canonical Monday-first list", () => {
+    // The a11y bug real dates fixed: column 0 of a Sunday-start week is
+    // Sunday, and the old canonical list announced it as Monday.
+    const v = resolveView("week", 0, localDate(2026, 2, 11));
+    expect(formatDaySpan(0, 1, v.namesShort)).toBe("Sun – Mon");
+    expect(formatDaySpan(0, 0, v.namesShort)).toBe("Sun");
+    expect(formatDaySpan(0, 0)).toBe("Mon"); // …the fallback still says Mon
+  });
+
+  it("falls back to a column number when a name is missing", () => {
+    expect(formatDaySpan(0, 2, ["Wed"])).toBe("Wed – Day 3");
   });
 });
 
@@ -515,13 +522,10 @@ describe("columnOfDate", () => {
     expect(columnOfDate(v, localDate(2027, 2, 11))).toBe(-1); // same day, wrong year
   });
 
-  it("agrees with columnOf for every visible column, in any week start", () => {
+  it("finds every visible column, in any week start", () => {
     for (const startsOn of [0, 1, 6]) {
       const v = resolveView("week", startsOn, localDate(2026, 2, 11));
-      v.days.forEach((d, col) => {
-        expect(columnOfDate(v, d)).toBe(col);
-        expect(v.columnOf(v.canonical[col])).toBe(col);
-      });
+      v.days.forEach((d, col) => expect(columnOfDate(v, d)).toBe(col));
     }
   });
 
@@ -659,6 +663,252 @@ describe("instantAt", () => {
       expect(instantAt(v, 0, 1440).slice(0, 10)).toBe(
         toDateOnlyString(addDays(new Date(y, m - 1, d), 1)),
       );
+    }
+  });
+});
+
+describe("daysBetween", () => {
+  it("counts whole local calendar days, signed", () => {
+    expect(daysBetween(localDate(2026, 2, 11), localDate(2026, 2, 11))).toBe(0);
+    expect(daysBetween(localDate(2026, 2, 11), localDate(2026, 2, 12))).toBe(1);
+    expect(daysBetween(localDate(2026, 2, 12), localDate(2026, 2, 11))).toBe(-1);
+    expect(daysBetween(localDate(2025, 12, 30), localDate(2026, 1, 2))).toBe(3);
+  });
+
+  it("ignores the time of day on either end", () => {
+    expect(
+      daysBetween(new Date(2026, 1, 11, 23, 59), new Date(2026, 1, 12, 0, 1)),
+    ).toBe(1);
+  });
+
+  it("counts a DST day as one day, not 23 or 25 hours", () => {
+    for (const [y, m, d] of DST_DAYS) {
+      const day = new Date(y, m - 1, d);
+      expect(daysBetween(day, addDays(day, 1))).toBe(1);
+      expect(daysBetween(addDays(day, -1), addDays(day, 1))).toBe(2);
+    }
+  });
+});
+
+describe("wallMinutesBetween", () => {
+  const week = () => resolveView("week", 1, localDate(2026, 2, 11));
+
+  it("measures a same-day duration", () => {
+    const v = week();
+    expect(
+      wallMinutesBetween(instantAt(v, 0, 9 * 60), instantAt(v, 0, 10 * 60)),
+    ).toBe(60);
+    expect(
+      wallMinutesBetween(instantAt(v, 0, 9 * 60), instantAt(v, 0, 9 * 60)),
+    ).toBe(0);
+  });
+
+  it("measures across midnight and across days", () => {
+    const v = week();
+    expect(
+      wallMinutesBetween(instantAt(v, 0, 23 * 60), instantAt(v, 0, 1440 + 120)),
+    ).toBe(180);
+    expect(wallMinutesBetween(instantAt(v, 0, 540), instantAt(v, 3, 540))).toBe(
+      3 * 1440,
+    );
+  });
+
+  it("is negative when the end precedes the start", () => {
+    const v = week();
+    expect(
+      wallMinutesBetween(instantAt(v, 2, 10 * 60), instantAt(v, 2, 9 * 60)),
+    ).toBe(-60);
+  });
+
+  it("counts date-only instants as whole days", () => {
+    const v = week();
+    expect(wallMinutesBetween(dateOnlyAt(v, 0), dateOnlyAfter(v, 1))).toBe(
+      2 * 1440,
+    );
+  });
+
+  it("returns 0 rather than NaN for junk", () => {
+    expect(wallMinutesBetween("nope", "2026-02-11")).toBe(0);
+    expect(wallMinutesBetween("2026-02-11", "nope")).toBe(0);
+  });
+
+  it("is WALL-CLOCK, not elapsed: a DST day is still 1440 minutes long", () => {
+    // The whole reason this function exists. On a transition day the
+    // ELAPSED milliseconds from midnight to midnight are 23 or 25 hours;
+    // the calendar's answer is always one day.
+    for (const [y, m, d] of DST_DAYS) {
+      const v = resolveView("day", 1, new Date(y, m - 1, d));
+      const start = instantAt(v, 0, 0);
+      const end = instantAt(v, 0, 1440);
+      expect(wallMinutesBetween(start, end)).toBe(1440);
+      // …and this is the number a naive `end - start` would have produced
+      const elapsed = (parseInstant(end) - parseInstant(start)) / 60_000;
+      if (elapsed !== 1440)
+        expect([1380, 1500]).toContain(elapsed); // sanity: a real transition
+    }
+  });
+
+  it("keeps a 1h meeting 1h at any hour that isn't inside a spring-forward gap", () => {
+    for (const [y, m, d] of DST_DAYS) {
+      const v = resolveView("day", 1, new Date(y, m - 1, d));
+      for (const startMin of [9 * 60, 12 * 60, 18 * 60]) {
+        expect(
+          wallMinutesBetween(
+            instantAt(v, 0, startMin),
+            instantAt(v, 0, startMin + 60),
+          ),
+        ).toBe(60);
+      }
+    }
+  });
+
+  it("documents the gap: two steps from midnight can collapse or stretch", () => {
+    // Not a bug to fix here — `Date` itself normalises a time the clock
+    // never showed. It IS the reason a commit must build its end with
+    // `instantPlus` (step from the start) rather than a second `instantAt`.
+    for (const [y, m, d] of DST_DAYS) {
+      const v = resolveView("day", 1, new Date(y, m - 1, d));
+      const measured = wallMinutesBetween(
+        instantAt(v, 0, 60),
+        instantAt(v, 0, 120),
+      );
+      // 60 with no transition here; 120 where 02:00 is skipped; 0 where
+      // 01:00 is (Europe/London springs forward at 01:00, so both land 02:00)
+      expect([0, 60, 120]).toContain(measured);
+    }
+  });
+});
+
+describe("instantPlus", () => {
+  const week = () => resolveView("week", 1, localDate(2026, 2, 11));
+
+  it("steps forward in wall-clock minutes", () => {
+    const v = week();
+    expect(instantPlus(instantAt(v, 0, 9 * 60), 60)).toBe(instantAt(v, 0, 600));
+    expect(instantPlus(instantAt(v, 0, 9 * 60), 0)).toBe(instantAt(v, 0, 540));
+  });
+
+  it("steps backwards too", () => {
+    const v = week();
+    expect(instantPlus(instantAt(v, 1, 9 * 60), -90)).toBe(
+      instantAt(v, 1, 7 * 60 + 30),
+    );
+  });
+
+  it("rolls the date past midnight", () => {
+    const v = week();
+    expect(instantPlus(instantAt(v, 6, 23 * 60), 120)).toMatch(
+      /^2026-02-16T01:00:00/,
+    );
+  });
+
+  it("works from a date-only instant (local midnight)", () => {
+    const v = week();
+    expect(instantPlus(dateOnlyAt(v, 0), 9 * 60)).toBe(instantAt(v, 0, 540));
+  });
+
+  it("returns the input unchanged rather than emitting junk", () => {
+    expect(instantPlus("not a date", 60)).toBe("not a date");
+  });
+
+  it("keeps duration exact at any hour that isn't across a transition", () => {
+    for (const [y, m, d] of DST_DAYS) {
+      const v = resolveView("day", 1, new Date(y, m - 1, d));
+      for (const startMin of [9 * 60, 12 * 60, 18 * 60]) {
+        for (const duration of [30, 60, 90]) {
+          const start = instantAt(v, 0, startMin);
+          expect(wallMinutesBetween(start, instantPlus(start, duration))).toBe(
+            duration,
+          );
+        }
+      }
+    }
+  });
+
+  it("NEVER destroys a duration, even starting inside a spring-forward gap", () => {
+    // The rule the drag commits depend on. Building the end with a second
+    // `instantAt` from column midnight can collapse a real meeting to zero
+    // length — on a day where 01:00 doesn't exist, 01:00 and 02:00 normalise
+    // to the same moment. Stepping from the materialised START cannot: the
+    // gap is skipped once, so the event survives the drag.
+    for (const [y, m, d] of DST_DAYS) {
+      const v = resolveView("day", 1, new Date(y, m - 1, d));
+      for (const startMin of [0, 30, 60, 90, 120, 150, 540, 1380]) {
+        for (const duration of [30, 60, 90, 1440]) {
+          const start = instantAt(v, 0, startMin);
+          const end = instantPlus(start, duration);
+          const elapsed = (parseInstant(end) - parseInstant(start)) / 60_000;
+          const wall = wallMinutesBetween(start, end);
+          // an hour of slack in either direction IS the transition
+          expect(elapsed).toBeGreaterThan(0);
+          expect(Math.abs(elapsed - duration)).toBeLessThanOrEqual(60);
+          expect(wall).toBeGreaterThan(0);
+          expect(Math.abs(wall - duration)).toBeLessThanOrEqual(60);
+        }
+      }
+    }
+  });
+
+  it("is strictly better than a second instantAt for a gap start", () => {
+    // The same rule phrased as the regression: wherever the naive form
+    // collapses to zero, this one still has an event.
+    for (const [y, m, d] of DST_DAYS) {
+      const v = resolveView("day", 1, new Date(y, m - 1, d));
+      for (let startMin = 0; startMin < 300; startMin += 30) {
+        const start = instantAt(v, 0, startMin);
+        const naive = instantAt(v, 0, startMin + 60);
+        if (wallMinutesBetween(start, naive) !== 0) continue; // no gap here
+        expect(
+          wallMinutesBetween(start, instantPlus(start, 60)),
+        ).toBeGreaterThan(0);
+      }
+    }
+  });
+});
+
+describe("dateOnlyAfter", () => {
+  it("returns the day after a visible column", () => {
+    const v = resolveView("week", 1, localDate(2026, 2, 11));
+    expect(dateOnlyAfter(v, 0)).toBe("2026-02-10");
+    expect(dateOnlyAfter(v, 5)).toBe("2026-02-15");
+  });
+
+  it("goes PAST the last column — the whole reason it isn't dateOnlyAt(col+1)", () => {
+    // `dateOnlyAt` clamps into the view, so an all-day event ending on the
+    // last column would get an exclusive end equal to its own start and
+    // render as a zero-length chip.
+    const v = resolveView("week", 1, localDate(2026, 2, 11));
+    expect(dateOnlyAfter(v, 6)).toBe("2026-02-16"); // Monday of the next week
+    expect(dateOnlyAt(v, 7)).toBe("2026-02-15"); // …clamped, as documented
+    const day = resolveView("day", 1, localDate(2026, 2, 11));
+    expect(dateOnlyAfter(day, 0)).toBe("2026-02-12");
+  });
+
+  it("rolls month, year and leap-day boundaries", () => {
+    expect(dateOnlyAfter(resolveView("day", 1, localDate(2025, 12, 31)), 0)).toBe(
+      "2026-01-01",
+    );
+    expect(dateOnlyAfter(resolveView("day", 1, localDate(2028, 2, 28)), 0)).toBe(
+      "2028-02-29",
+    );
+  });
+
+  it("is a calendar step across every DST transition", () => {
+    for (const [y, m, d] of DST_DAYS) {
+      const v = resolveView("day", 1, new Date(y, m - 1, d));
+      expect(dateOnlyAfter(v, 0)).toBe(
+        toDateOnlyString(addDays(new Date(y, m - 1, d), 1)),
+      );
+    }
+  });
+
+  it("an inclusive one-day span round-trips through the exclusive end", () => {
+    // The +1 / -1 pair, checked end to end: commit with `dateOnlyAfter(col)`,
+    // project back with `endCol - 1`, get the same column.
+    const v = resolveView("week", 1, localDate(2026, 2, 11));
+    for (let col = 0; col < v.dayCount; col++) {
+      const endExclusive = new Date(parseInstant(dateOnlyAfter(v, col)));
+      expect(daysBetween(v.days[0], endExclusive) - 1).toBe(col);
     }
   });
 });

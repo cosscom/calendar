@@ -2,8 +2,9 @@
 
 A calendar obsessed with micro-perfection, built on [coss ui](https://coss.com/ui).
 Hand-tuned drag physics (create / move / resize / all-day spans), a Cron-grade
-event panel, seven themes, and a Figma-style design mode — all swappable
-through typed component slots.
+event panel, fourteen themes (including ports of Dracula, Nord, Tokyo Night,
+Catppuccin, Gruvbox, Solarized and One), and a Figma-style design mode — all
+swappable through typed component slots.
 
 > **0.1.0 — read [Not yet supported](#not-yet-supported) first.** Events are
 > week-relative today, and `<Chrono />` renders its own app chrome. Both are
@@ -23,8 +24,8 @@ import "@sean-brydon/chrono/styles.css";
 ```
 
 `styles.css` is prebuilt and self-contained — it ships the coss design tokens,
-the base layer, the seven theme blocks, and every Tailwind utility the calendar
-uses. You do **not** need Tailwind in your app to use chrono.
+the base layer, all fourteen theme blocks, and every Tailwind utility the
+calendar uses. You do **not** need Tailwind in your app to use chrono.
 
 If you *do* run Tailwind v4, importing `styles.css` still works (utilities are
 emitted in the `utilities` layer, so your own layer order is respected); there
@@ -32,7 +33,8 @@ is no "just scan the source" path yet — `dist/chrono.css` is not published, on
 the compiled `dist/styles.css`.
 
 Light/dark follows a `dark` class on `<html>` (`@custom-variant dark`), the
-standard coss/Tailwind convention. Chrono does not toggle it for you.
+standard coss/Tailwind convention. Chrono leaves that class alone unless you
+call `setScheme` — see [Light / dark](#light--dark).
 
 ## Quick start
 
@@ -52,30 +54,94 @@ lays itself out at `h-dvh` and renders its own header — see
 ## The event model
 
 ```ts
-interface CalEvent {
+/** An `Instant` is a string: RFC 3339 with an offset, or `YYYY-MM-DD`. */
+type Instant = string;
+
+type CalEvent = TimedCalEvent | AllDayCalEvent;
+
+interface TimedCalEvent extends CalEventCore {
+  allDay?: false;
+  /** offset-qualified — `"2026-08-07T09:00:00+01:00"` */
+  start: Instant;
+  end: Instant;
+}
+
+interface AllDayCalEvent extends CalEventCore {
+  allDay: true;
+  /** date-only — `"2026-08-07"` */
+  start: Instant;
+  /** date-only and **EXCLUSIVE**: a one-day event ends the NEXT day */
+  end: Instant;
+}
+
+interface CalEventCore {
   id: string;
   title: string;
   description?: string;
-  /** minutes from midnight, snapped (ignored when allDay) */
-  startMin: number;
-  endMin: number;
-  /** day index within the visible week — canonical: 0 = Monday … 6 = Sunday */
-  dayIndex: number;
-  /** all-day banner event — lives in the lane, not the grid */
-  allDay?: boolean;
-  /** inclusive last day of a multi-day span; defaults to dayIndex */
-  endDayIndex?: number;
   color: "blue" | "violet" | "emerald" | "amber" | "rose";
+  /** IANA zone. RESERVED — stored, never converted; see the limits section. */
+  timeZone?: string;
+
+  /* ── details ─────────────────────────────────────────────────────── */
+  location?: string;
+  /** a video-call link; the panel shows a Join button for http(s) URLs */
+  meetingUrl?: string;
+  attendees?: Attendee[];
+  /** free/busy. Absent means busy — read it with `isBusy(event)`. */
+  busy?: boolean;
+  /** the panel refuses edits and hides delete. See the caveat below. */
+  readOnly?: boolean;
+  /** reserved for multi-calendar sources; no behaviour attached yet */
+  calendarId?: string;
+}
+
+interface Attendee {
+  /** identity — the dedupe key and the ICS `mailto:` value */
+  email: string;
+  name?: string;
+  /** absent === "pending" — read it with `attendeeStatus(attendee)` */
+  status?: "accepted" | "declined" | "tentative" | "pending";
+  /** RFC 5545 ROLE=OPT-PARTICIPANT */
+  optional?: boolean;
 }
 ```
 
-`dayIndex` is **always** canonical (Monday-based), regardless of the active view
-or `weekStartsOn`. The view descriptor maps canonical days to visible columns;
-events project in on render and commits convert back at that boundary, so a
-stored event means the same thing in `view="day"`, `view={3}`, and
-`weekStartsOn: 0`.
+Every field after `color` is optional and additive — existing stored events
+and consumer code keep working untouched.
 
-There is no date on an event. See the limits section.
+> **`readOnly` is only half-enforced.** The panel respects it, but the drag
+> engine does not yet: a read-only event can still be moved and resized on the
+> grid. Don't rely on it as a permission boundary.
+
+### Instants, and the exclusive all-day end
+
+Events carry real dates. A timed event is a pair of offset-qualified instants;
+an all-day event is a pair of date-only strings whose `end` is **exclusive**,
+the same convention RFC 5545 uses for a date-only `DTEND`:
+
+```ts
+// Thursday 6 Aug, 09:00–10:00
+{ id: "a", title: "Standup", color: "blue",
+  start: "2026-08-06T09:00:00+01:00", end: "2026-08-06T10:00:00+01:00" }
+
+// OOO Thursday AND Friday — end is the Saturday
+{ id: "b", title: "OOO", color: "rose", allDay: true,
+  start: "2026-08-06", end: "2026-08-08" }
+```
+
+Rendering projects events into the current view as `PlacedEvent`s — visible
+column plus minutes from midnight — and commits build instants again at that
+boundary. Two behaviours fall out of that projection worth knowing:
+
+- **Events outside the visible range are not rendered.** They stay in the
+  store untouched; there is simply no column for them.
+- **A timed event that crosses midnight is clamped to its start day**, drawn
+  ending at 24:00. The stored event keeps its real end (and exports it), but
+  the grid does not yet split it across two columns.
+
+Durations are re-derived in **wall-clock minutes** on every move, resize and
+duplicate, never as elapsed milliseconds — so a 1-hour meeting dragged across
+a DST boundary is still one hour.
 
 ## Controlled vs uncontrolled
 
@@ -108,18 +174,19 @@ All props are optional; `<Chrono />` renders with sample seed events.
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `view` | `"week" \| "day" \| number` | `"week"` | `number` is an n-day span, clamped to 2–7 and rounded. The in-app switcher owns the view after mount; changing the prop re-asserts it. |
-| `weekStartsOn` | `number` | `1` (Monday) | `0` = Sunday … `6` = Saturday. Only affects `view="week"` column alignment, never `dayIndex`. |
+| `weekStartsOn` | `number` | `1` (Monday) | `0` = Sunday … `6` = Saturday. Only affects which week `view="week"` resolves to. |
 | `date` | `Date` | `undefined` → today | Anchor date. `"week"` = the week containing it; `"day"` = that day; n-day = n days starting there. ⌘K "Jump to day" overrides it internally. |
 | `events` | `CalEvent[]` | `undefined` | Providing this enables controlled mode. |
 | `onEventsChange` | `(events: CalEvent[]) => void` | `undefined` | Controlled mode only; called with the full next array. |
 | `defaultEvents` | `CalEvent[]` | `SEED_EVENTS` | Uncontrolled starting events. Also what **Reset** restores to. |
-| `persistence` | `false \| PersistenceAdapter` | `localStorageAdapter()` | Uncontrolled only. `false` = ephemeral. Default key: `chrono:events:v1`. |
+| `persistence` | `false \| PersistenceAdapter` | `localStorageAdapter()` | Uncontrolled only. `false` = ephemeral. Default key: `chrono:events:v2`. |
 | `onCommit` | `(change: ChronoChange) => void \| Promise<void>` | `undefined` | Optimistic seam — reject to revert. See below. |
 | `designMode` | `boolean \| { hint?: boolean }` | `true` | `false` disables ⌥D entirely; `{ hint: false }` keeps it but hides the corner pill. |
 | `workingHours` | `{ start: number; end: number } \| false` | `{ start: 9, end: 17 }` | Hour numbers; `end` is exclusive. `false` disables the tint. The past-dim wash is always on and is not configurable. |
 | `components` | `Partial<ChronoComponents>` | `DEFAULT_COMPONENTS` | Slot overrides, merged over the defaults. |
 | `onUndo` | `() => void` | `undefined` | Controlled mode only — ⌘Z calls this. Ignored when uncontrolled. |
 | `onRedo` | `() => void` | `undefined` | Controlled mode only — ⇧⌘Z calls this. Ignored when uncontrolled. |
+| `globalShortcuts` | `boolean` | `false` | Let ⌘K / ⌘Z / ⌥D fire while focus is outside the calendar. Everything else (arrows, `c`, `?`, `1`–`5`) is always scoped to the component, so an embedded `<Chrono />` never steals your page's keys. |
 
 Geometry is **not** props yet: `HOUR_HEIGHT` (64px/hour), the 0–24h day range,
 `SNAP_MIN` (15), `SNAP_FINE_MIN` (5) and `MIN_EVENT_MIN` (15) are module
@@ -229,9 +296,9 @@ interaction model; skip them and the physics break.
 
 | Slot | Props | Engine contract |
 | --- | --- | --- |
-| `EventBlock` | `event, dayCount, layout {col, cols}, selected, registerNode, onPointerDown` | `data-cal-event={id}` on the root, `registerNode(id, node)`, forward `onPointerDown(e, event)`, a `[data-slot="event-time"]` node for live label writes, `[data-resize-edge="start"\|"end"]` zones |
-| `AllDayChip` | `event, dayCount, row, rowHeight, selected, registerNode, onPointerDown` | same, but `[data-lane-edge="left"\|"right"]` for horizontal resize; must use the same left/width math |
-| `EventPanel` | `event, dayNamesLong, dayNamesShort, days?, isNew, getAnchor, onClose` | `getAnchor(id)` returns the live block node to anchor against; `days` (real dates per column) is what enables .ics export |
+| `EventBlock` | `event, dayCount, dayNamesShort, layout {col, cols}, selected, registerNode, onPointerDown` | `data-cal-event={id}` on the root, `registerNode(id, node)`, forward `onPointerDown(e, event)`, a `[data-slot="event-time"]` node for live label writes, `[data-resize-edge="start"\|"end"]` zones |
+| `AllDayChip` | `event, dayCount, dayNamesShort, row, rowHeight, selected, registerNode, onPointerDown` | same, but `[data-lane-edge="left"\|"right"]` for horizontal resize; must use the same left/width math |
+| `EventPanel` | `event, dayNamesLong, dayNamesShort, isNew, getAnchor, onClose` | `getAnchor(id)` returns the live block node to anchor against |
 | `TimeGutter` | `minutesToPx, startHour, endHour, height` | position labels with the provided `minutesToPx` — never a re-derived scale |
 | `DayHeader` | `date, index, isToday, nameShort` | `data-cal-day-header` on the root (used by the view-switch FLIP) |
 | `NowIndicator` | `todayIndex, dayCount` | none |
@@ -277,21 +344,56 @@ panel writes. Calling it outside `<Chrono>` throws.
 
 ## Themes
 
-Seven themes, each defined for both light and dark, varying colors, radius and
-font. They are CSS blocks (`html[data-chrono-theme="…"]`) shipped in
+Fourteen themes, each defined for **both light and dark**, varying colours,
+radius and font. They are CSS blocks (`html[data-chrono-theme="…"]`) shipped in
 `styles.css`; this module is just the metadata and the apply/persist side.
+
+Two families, distinguished by `theme.family`:
+
+| family   | ids |
+| -------- | --- |
+| `coss`   | `coss` `midnight` `paper` `forest` `ultraviolet` `terminal` `rose` |
+| `editor` | `dracula` `nord` `tokyo-night` `catppuccin` `gruvbox` `solarized` `one` |
+
+The `editor` set are ports of well-known code-editor palettes, mapped onto the
+same semantic tokens. Each one has a genuine upstream light *and* dark palette
+— Alucard for Dracula, Tokyo Night Day, Catppuccin Latte, One Light, and so on
+— so none of the light variants are invented. `theme.credit` names the
+upstream project.
 
 ```tsx
 import {
-  THEMES,      // [{ id, name, swatch: [bg, primary, accent] }, …]
+  THEMES,      // [{ id, name, family, origin?, credit?, swatch }, …]
   getTheme,    // current id, "coss" when unset
   setTheme,
   THEME_RESTORE_SCRIPT,
 } from "@sean-brydon/chrono/themes";
 
-setTheme("midnight");
-// coss | midnight | paper | forest | ultraviolet | terminal | rose
+setTheme("dracula");
 ```
+
+### Light / dark
+
+The theme axis and the light/dark axis are independent — every theme renders
+in both. Scheme follows the coss convention of a `dark` class on `<html>`.
+
+```tsx
+import {
+  getScheme,        // stored preference: "light" | "dark" | "system"
+  resolveScheme,    // what's actually on screen: "light" | "dark"
+  setScheme,
+  toggleScheme,     // flips, resolving "system" first; returns the new scheme
+  watchSystemScheme, // keeps "system" live; returns an unsubscribe
+} from "@sean-brydon/chrono/themes";
+
+setScheme("dark");
+setScheme("system"); // clears the preference and follows the OS
+```
+
+If you already drive a `dark` class yourself, ignore all of this — chrono only
+touches the class once `setScheme` is called. `<Chrono />` calls
+`watchSystemScheme()` on mount so "system" stays live; both axes are also
+available from ⌘K.
 
 `setTheme` stamps `<html data-chrono-theme>`, persists to `localStorage`
 (`chrono-theme`), and — motion permitting — crossfades the swap over ~200ms.
@@ -389,20 +491,19 @@ sheet.
 ## ICS export
 
 ```tsx
-import { toICS, downloadICS, resolveView } from "@sean-brydon/chrono";
+import { toICS, downloadICS } from "@sean-brydon/chrono";
 
-const view = resolveView("week", 1);       // real Date per visible column
-downloadICS(event, { days: view.days, prodId: "acme" });
-const text = toICS(event, { days: view.days });
+downloadICS(placedEvent, { prodId: "acme" });
+const text = toICS(placedEvent);
 ```
 
-`days` is required — it's how a week-relative `dayIndex` becomes a real date.
-Times are exported as floating local time (no TZ conversion); all-day events use
-date-only values with the exclusive `DTEND` the spec requires. Single event per
-file; there is no whole-calendar export.
+Both take a `PlacedEvent` (what the slots receive) and read the dates off
+`event.source`, the store event — so the export is never clipped to what the
+view happened to be showing. Times are exported as floating local time (no TZ
+conversion); all-day events pass their stored exclusive `DTEND` straight
+through. Single event per file; there is no whole-calendar export.
 
-The default event panel exposes this automatically, because `<Chrono />` passes
-the view's `days` down.
+The default event panel exposes this automatically (`⌘⇧E`).
 
 ## Exported helpers
 
@@ -411,8 +512,11 @@ From `@sean-brydon/chrono`:
 | Export | What it is |
 | --- | --- |
 | `Chrono`, `ChronoProps` | The component and its props |
-| `CalEvent`, `ChronoView`, `ViewDescriptor` | Core types |
-| `resolveView(view?, weekStartsOn?, date?)` | View → `{ dayCount, days, canonical, todayIndex, namesShort, namesLong, columnOf }` |
+| `CalEvent`, `TimedCalEvent`, `AllDayCalEvent`, `CalEventPatch`, `Instant`, `PlacedEvent`, `ChronoView`, `ViewDescriptor` | Core types |
+| `resolveView(view?, weekStartsOn?, date?)` | View → `{ dayCount, days, todayIndex, namesShort, namesLong }` |
+| `instantAt(view, col, min)` / `dateOnlyAt(view, col)` / `dateOnlyAfter(view, col)` | Build an instant from a visible column. `dateOnlyAfter` is the exclusive all-day end |
+| `instantPlus(instant, min)` / `wallMinutesBetween(a, b)` / `daysBetween(a, b)` | Wall-clock duration arithmetic — DST-safe by construction |
+| `parseInstant(s)` / `isDateOnly(s)` / `toDateOnlyString(d)` / `minutesOfDate(d)` | Instant ↔ `Date` |
 | `minutesToPx(min)` / `pxToMinutes(px)` | The grid's px↔time mapping |
 | `formatMinutes(min)` / `formatRange(start, end)` | `"9:30 AM"` / `"9 AM – 10 AM"` — 12-hour, `en-US`, not localizable yet |
 | `HOUR_HEIGHT` `SNAP_MIN` `SNAP_FINE_MIN` `MIN_EVENT_MIN` | `64` `15` `5` `15` |
@@ -421,7 +525,8 @@ From `@sean-brydon/chrono`:
 | `useChronoStore()` | The commit surface, inside `<Chrono>` |
 | `ChronoStore`, `ChronoChange`, `OnCommit`, `PersistenceAdapter` | Store types |
 | `localStorageAdapter(key?)` | Default persistence adapter |
-| `SEED_EVENTS`, `newEventId()` | The sample data and the id generator chrono uses |
+| `SEED_EVENTS`, `buildSeedEvents(now?)`, `newEventId()` | The sample data (anchored on the week containing `now`) and the id generator |
+| `STORAGE_KEY` | `"chrono:events:v2"` — the default localStorage key |
 | `DEFAULT_COMPONENTS` + the six `*Props` types | Slot defaults and contracts |
 | `WorkingHours` | `{ start: number; end: number }` |
 | `craftBus`, `CraftEvent`, `DragFrame`, `DragKind` | Zero-render drag telemetry: `subscribe`, `emit`, `.frame`, `.designMode` |
@@ -440,20 +545,21 @@ From `@sean-brydon/chrono/design-mode`: `ChronoDesignMode`,
 This is 0.1.0. The interaction craft is the finished part; the calendar surface
 area is not. Known gaps, so nothing surprises you:
 
-- **No real dates on events.** `CalEvent` is `{ dayIndex, startMin, endMin }` —
-  week-relative. An event cannot exist outside the rendered week, and persisted
-  positions mean a different week next week. Everything below depends on fixing
-  this first.
 - **No navigation.** There is no prev/next week or day. `date` anchors the view,
   and ⌘K can jump to a day inside it, but there are no `←`/`→` range controls
   and no `onDateChange` / `onRangeChange`.
-- **No month or agenda view.** `week` / `day` / n-day (2–7) only.
+- **No month, year, or agenda view.** `week` / `day` / n-day only — and the
+  n-day range is hard-clamped to 2–7.
 - **No recurrence** (no RRULE, no series edit semantics).
-- **No timezone support.** Times are floating local; DST is unrepresentable.
+- **No timezone conversion.** Events carry real instants and DST-safe
+  durations, but everything is drawn and exported in the viewer's local zone.
+  `CalEvent.timeZone` is stored and ignored.
+- **Cross-midnight events are clamped, not split.** The grid draws them ending
+  at 24:00 on their start day. The stored event and the ICS export are correct.
 - **No multiple calendar sources**, per-source visibility, or colour inheritance.
   Five fixed palette keys, no custom colors.
-- **Thin event model** — no location, attendees, meeting URL, busy/free, RSVP
-  status, or read-only events.
+- **`readOnly` is not enforced by the grid** — the panel refuses edits, but the
+  drag engine will still let you move and resize a read-only event.
 - **Thin callback surface** — `onEventsChange` and `onCommit` only. No
   `onEventClick`, `onSlotClick`, `onSelectionChange`, `onViewChange`, no
   per-operation create/update/delete callbacks, no imperative handle.
@@ -463,7 +569,10 @@ area is not. Known gaps, so nothing surprises you:
   Today, view switcher, Reset) at `h-dvh`. There is no headless/chrome-free
   mode, and geometry (hour height, day range, snap step) is constants rather
   than props.
-- **No copy/paste, multi-select, search, or context menus.**
+- **No copy/paste, multi-select, or cross-store search.** Context menus and
+  ⌘K exist; a marquee selection and clipboard do not.
+- **No RRULE builder, reminders, conferencing providers, rooms, scheduling
+  links, or multi-account grouping.**
 - **Mobile and touch are unpolished** — no long-press create, no touch-sized
   handles, no responsive collapse.
 - **No accessibility pass** — no grid semantics, roving tabindex, or live-region
