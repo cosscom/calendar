@@ -43,7 +43,12 @@ export function CommandDialogBackdrop({
   return (
     <CommandDialogPrimitive.Backdrop
       className={cn(
-        "fixed inset-0 z-50 bg-black/32 backdrop-blur-sm transition-all duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0",
+        // The command palette ACTS ON the calendar behind it — "Move 'Deep
+        // work' to…", "Jump to Monday 3". Blurring that into abstraction
+        // hides the thing you're deciding about, so the scrim here is barely
+        // more than a tint: enough to seat the popup, not enough to erase
+        // your week. Dialogs that replace context (settings) blur harder.
+        "fixed inset-0 z-50 bg-black/12 backdrop-blur-[1px] transition-all duration-200 dark:bg-black/32 data-ending-style:opacity-0 data-starting-style:opacity-0",
         className,
       )}
       data-slot="command-dialog-backdrop"

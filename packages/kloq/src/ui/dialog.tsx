@@ -36,7 +36,10 @@ export function DialogBackdrop({
   return (
     <DialogPrimitive.Backdrop
       className={cn(
-        "fixed inset-0 z-50 bg-black/32 backdrop-blur-sm transition-all duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0",
+        // Heavier than the command palette's — a dialog replaces context
+        // rather than annotating it — but still light enough to keep the
+        // calendar as orientation rather than wallpaper.
+        "fixed inset-0 z-50 bg-black/24 backdrop-blur-[3px] transition-all duration-200 dark:bg-black/40 data-ending-style:opacity-0 data-starting-style:opacity-0",
         className,
       )}
       data-slot="dialog-backdrop"
