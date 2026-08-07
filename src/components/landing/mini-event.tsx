@@ -7,7 +7,13 @@ import { cn } from "@/lib/utils";
  * calendars read as the real thing. Positioning comes in via className.
  */
 
-export type MiniEventColor = "blue" | "violet" | "sky" | "amber" | "emerald";
+export type MiniEventColor =
+  | "blue"
+  | "violet"
+  | "sky"
+  | "amber"
+  | "emerald"
+  | "rose";
 
 const COLORS: Record<MiniEventColor, { tint: string; bar: string }> = {
   blue: { tint: "bg-blue-500/12 dark:bg-blue-400/16", bar: "bg-blue-500 dark:bg-blue-400" },
@@ -15,6 +21,7 @@ const COLORS: Record<MiniEventColor, { tint: string; bar: string }> = {
   sky: { tint: "bg-sky-500/12 dark:bg-sky-400/16", bar: "bg-sky-500 dark:bg-sky-400" },
   amber: { tint: "bg-amber-500/12 dark:bg-amber-400/16", bar: "bg-amber-500 dark:bg-amber-400" },
   emerald: { tint: "bg-emerald-500/12 dark:bg-emerald-400/16", bar: "bg-emerald-500 dark:bg-emerald-400" },
+  rose: { tint: "bg-rose-500/12 dark:bg-rose-400/16", bar: "bg-rose-500 dark:bg-rose-400" },
 };
 
 export function MiniEvent({

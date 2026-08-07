@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { getSession } from "@/server/identity";
+import { currentPlan, getEntitlements, isBillingConfigured } from "@/server/billing";
 import { scheduling } from "@/server/scheduling";
 import { asUserId } from "@/server/shared";
 
@@ -28,11 +29,17 @@ export default async function WelcomePage() {
   if (!preferences.ok) throw new Error(preferences.error.message);
   if (preferences.value.onboardedAt) redirect("/calendar");
 
+  const entitlements = await getEntitlements(userId);
+  const showProHint =
+    isBillingConfigured() && (await currentPlan(userId)) === "free";
+
   return (
     <WelcomeClient
       name={session.user.name}
       primaryCalendarId={provisioned.value.calendar.id}
       googleEnabled={googleSignInEnabled()}
+      contactsEnabled={entitlements.contacts}
+      showProHint={showProHint}
     />
   );
 }
