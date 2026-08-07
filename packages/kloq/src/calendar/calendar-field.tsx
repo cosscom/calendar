@@ -25,6 +25,7 @@
 
 import { Check, ChevronDown, Lock } from "lucide-react";
 import { useEffect, useRef, useState, type RefObject } from "react";
+import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { cn } from "../lib/utils";
 import { EVENT_COLORS } from "../lib/event-palette";
 import {
@@ -36,12 +37,6 @@ import {
   type CalendarSource,
 } from "../lib/calendar-sources";
 
-const EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
-
-const reduced = () =>
-  typeof matchMedia === "function" &&
-  matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 /** Same ghost-row treatment as `reminder-field` and `rrule-builder`. */
 const GHOST_ROW = cn(
   "flex w-full items-center gap-2 rounded-lg border border-transparent bg-transparent",
@@ -49,18 +44,6 @@ const GHOST_ROW = cn(
   "hover:border-input hover:bg-background dark:hover:bg-input/32",
   "focus-visible:border-input focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/24",
 );
-
-function revealBody(el: HTMLElement | null) {
-  if (!el || reduced() || el.dataset.revealed !== undefined) return;
-  el.dataset.revealed = "";
-  el.animate(
-    [
-      { opacity: 0, transform: "translateY(-4px)" },
-      { opacity: 1, transform: "none" },
-    ],
-    { duration: 160, easing: EASE },
-  );
-}
 
 /* ── pure ──────────────────────────────────────────────────────────── */
 
@@ -143,13 +126,13 @@ export function CalendarField({
 
   // Escape closes this, not the panel. The panel's listener is on `window`,
   // so the intercept has to be in the capture phase to win — same trick the
-  // reminder field and the recurrence builder use.
+  // reminder field and the recurrence builder use. No containment check: the
+  // popup is PORTALED now, and while it's open it is the topmost surface, so
+  // any Escape belongs to it.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      const root = rootRef.current;
-      if (!root || !root.contains(e.target as Node)) return;
       e.preventDefault();
       e.stopPropagation();
       setOpen(false);
@@ -184,50 +167,51 @@ export function CalendarField({
 
   return (
     <div ref={rootRef} className={cn("flex flex-col gap-1", className)}>
-      <button
-        ref={triggerRef}
-        type="button"
-        aria-expanded={open}
-        aria-label={`Calendar — ${summary}`}
-        className={cn(GHOST_ROW, "group")}
-        onClick={() => setOpen((v) => !v)}
-      >
-        {current ? (
-          <CalendarDot color={current.color} />
-        ) : (
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger
+          ref={triggerRef}
+          aria-label={`Calendar — ${summary}`}
+          className={cn(GHOST_ROW, "group w-full")}
+        >
+          {current ? (
+            <CalendarDot color={current.color} />
+          ) : (
+            <span
+              aria-hidden
+              className="size-2.5 shrink-0 rounded-full border border-muted-foreground/50"
+            />
+          )}
           <span
+            className={cn(
+              "min-w-0 flex-1 truncate",
+              current ? "text-foreground" : "text-muted-foreground",
+            )}
+          >
+            {summary}
+          </span>
+          <ChevronDown
             aria-hidden
-            className="size-2.5 shrink-0 rounded-full border border-muted-foreground/50"
+            className={cn(
+              "size-3 shrink-0 text-muted-foreground transition-transform duration-150 motion-reduce:transition-none",
+              open && "rotate-180",
+            )}
           />
-        )}
-        <span
-          className={cn(
-            "min-w-0 flex-1 truncate",
-            current ? "text-foreground" : "text-muted-foreground",
-          )}
-        >
-          {summary}
-        </span>
-        <ChevronDown
-          aria-hidden
-          className={cn(
-            "size-3 shrink-0 text-muted-foreground transition-transform duration-150 motion-reduce:transition-none",
-            open && "rotate-180",
-          )}
-        />
-      </button>
+        </PopoverTrigger>
 
-      {open ? (
-        <div
-          ref={revealBody}
-          role="radiogroup"
-          aria-label="Calendar"
-          // The panel is hand-positioned and clamps its y against the card's
-          // measured height, so this scrolls internally rather than growing
-          // the card off the bottom of the viewport.
-          className="max-h-[min(18rem,40vh)] overflow-y-auto rounded-lg border bg-background/40 p-1.5 dark:bg-input/16"
+        {/* A portaled popover rather than an inline reveal: picking a
+            calendar is a moment, and growing the panel taller for it pushed
+            everything below out from under the pointer. */}
+        <PopoverPopup
+          side="bottom"
+          align="start"
+          className="w-60"
         >
-          {groups.map((group) => (
+          <div
+            role="radiogroup"
+            aria-label="Calendar"
+            className="-m-2 flex max-h-[min(18rem,40vh)] flex-col overflow-y-auto"
+          >
+            {groups.map((group) => (
             <div key={group.account.id} className="flex flex-col">
               {/* The account heading is presentational: a `group` inside a
                   `radiogroup` isn't a shape screen readers are asked to
@@ -273,8 +257,9 @@ export function CalendarField({
               })}
             </div>
           ))}
-        </div>
-      ) : null}
+          </div>
+        </PopoverPopup>
+      </Popover>
     </div>
   );
 }

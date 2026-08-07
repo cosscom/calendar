@@ -42,6 +42,7 @@ import {
   useState,
   useSyncExternalStore,
   type ReactNode,
+  type Ref,
 } from "react";
 import { Button } from "../ui/button";
 import { Card } from "../ui/card";
@@ -93,6 +94,7 @@ import {
 import { RRuleBuilder } from "./rrule-builder";
 import { ReminderField } from "./reminder-field";
 import { CalendarField } from "./calendar-field";
+import { useCalendarSources } from "../lib/calendar-sources";
 import {
   formatRange,
   isBusy,
@@ -337,6 +339,40 @@ function AttendeeChip({
 }
 
 /** Static value row — the read-only twin of an InputGroup row. */
+/**
+ * One labelled property row — a muted fixed-width label column and the
+ * control. The label column is what turns the panel's middle from a stack of
+ * anonymous bands into something scannable: Calendar / Colour / Show as /
+ * Repeat read top-to-bottom like a form without the chrome of one.
+ */
+function PropertyRow({
+  label,
+  rowRef,
+  children,
+}: {
+  label: string;
+  rowRef?: Ref<HTMLDivElement>;
+  children: ReactNode;
+}) {
+  return (
+    <div ref={rowRef} className="flex items-start gap-1">
+      <span className="w-16 shrink-0 pt-[5px] ps-2.5 text-[11px] leading-4 text-muted-foreground">
+        {label}
+      </span>
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
+  );
+}
+
+/** The Add row's chip labels — terser than the aria-labels they keep. */
+const SHORT_LABEL: Record<Field, string> = {
+  rrule: "Repeat",
+  reminders: "Remind",
+  location: "Place",
+  meetingUrl: "Meet",
+  attendees: "Guests",
+};
+
 function ReadOnlyRow({
   icon,
   children,
@@ -941,6 +977,9 @@ export function EventPanel({
   const busy = isBusy(event);
   /** secondary fields not yet on screen — offered as one-tap add buttons */
   const addable = ADDABLE.filter(([f]) => !shows(f));
+  // Whether the Calendar row exists at all — `CalendarField` renders nothing
+  // without registered sources, and a dangling label row would be worse.
+  const hasCalendars = useCalendarSources().sources.length > 0;
 
   return (
     <div
@@ -1066,64 +1105,6 @@ export function EventPanel({
             </div>
           ) : null}
 
-          {/* recurrence — sits with the time row because it's part of "when".
-              Collapsed it's the describeRRule summary; expanded it's presets
-              first, custom builder second. */}
-          {shows("rrule") ? (
-            readOnly ? (
-              rrule ? (
-                <RRuleBuilder
-                  value={rrule}
-                  date={anchorDate}
-                  readOnly
-                  onChange={() => {}}
-                  className="-mx-0.5"
-                />
-              ) : null
-            ) : (
-              <div ref={revealRow} className="flex items-center gap-0.5">
-                {/* the Notion instance stepper — ‹ Every week on Mon ›. Only
-                    for a real instance, and only when the host can move the
-                    selection for us (the next occurrence is very often in a
-                    week this view isn't showing). */}
-                {stepper ? (
-                  <Button
-                    variant="ghost"
-                    size="icon-xs"
-                    aria-label="Previous occurrence"
-                    className="shrink-0 text-muted-foreground"
-                    disabled={!neighbours.prev}
-                    onClick={() => stepTo(neighbours.prev)}
-                  >
-                    <ChevronLeft />
-                  </Button>
-                ) : null}
-                <div className="min-w-0 flex-1">
-                  <RRuleBuilder
-                    value={rrule}
-                    date={anchorDate}
-                    triggerRef={repeatRef}
-                    onChange={(next) =>
-                      calendarStore.update(storeId, { rrule: next })
-                    }
-                  />
-                </div>
-                {stepper ? (
-                  <Button
-                    variant="ghost"
-                    size="icon-xs"
-                    aria-label="Next occurrence"
-                    className="shrink-0 text-muted-foreground"
-                    disabled={!neighbours.next}
-                    onClick={() => stepTo(neighbours.next)}
-                  >
-                    <ChevronRight />
-                  </Button>
-                ) : null}
-              </div>
-            )
-          ) : null}
-
           {/* Which events an edit lands on. The panel commits per keystroke,
               so it can't ask the scope question on save — it says what it is
               about to do instead, and offers the other two scopes as an
@@ -1147,48 +1128,292 @@ export function EventPanel({
             </div>
           ) : null}
 
-          {/* reminders — data only. Nothing in the component delivers them;
-              a host reads `nextReminderAt(event)` and owns the scheduling,
-              the same shape as the `onCommit` and `registerNetworkSim` seams.
-              See `lib/reminders.ts`. */}
-          {shows("reminders") ? (
-            readOnly ? (
-              <ReminderField value={reminders} readOnly onChange={() => {}} className="-mx-0.5" />
-            ) : (
-              <div ref={revealRow}>
-                <ReminderField
-                  value={reminders}
-                  triggerRef={reminderRef}
-                  onChange={(next) =>
-                    calendarStore.update(storeId, {
-                      reminders: next.length ? next : undefined,
-                    })
-                  }
+          {/* The property stack. The calendar is always here (it's where the
+              event already IS, never an optional extra); colour and free/busy
+              moved up out of their own full-width bands; the optional fields
+              materialise as labelled rows via the Add row at the bottom. */}
+          <div className="flex flex-col gap-px pt-0.5">
+            {hasCalendars ? (
+              <PropertyRow label="Calendar">
+                {/* Read off the STORE event, not the placement: `calendar-app`
+                    resolves the calendar's colour onto the projection, and the
+                    `calendarId` it resolved from is the one the store holds. */}
+                <CalendarField
+                  value={event.source.calendarId}
+                  readOnly={readOnly}
+                  triggerRef={calendarRef}
+                  onChange={(calendar) => {
+                    calendarStore.update(storeId, { calendarId: calendar.id });
+                    announce(announceCalendar(event, calendar.name));
+                  }}
                 />
-              </div>
-            )
-          ) : null}
+              </PropertyRow>
+            ) : null}
 
-          {/* Which calendar this event lives on. Not behind the add-a-field
-              disclosure like location or guests: a calendar isn't an optional
-              extra you attach, it's where the event already IS, and hiding
-              that behind a chevron is how an event ends up quietly in the
-              wrong account. It renders nothing at all when no sources are
-              registered, so the zero-config calendar is unchanged.
+            {readOnly ? null : (
+              <PropertyRow label="Colour">
+                <div
+                  className="flex h-[26px] items-center gap-1.5 px-2"
+                  role="radiogroup"
+                  aria-label="Event color"
+                >
+                  {(Object.keys(EVENT_COLORS) as EventColor[]).map((key) => (
+                    <button
+                      key={key}
+                      type="button"
+                      role="radio"
+                      aria-checked={own === key}
+                      aria-label={key}
+                      data-color-swatch={key}
+                      onClick={() => {
+                        calendarStore.update(storeId, { color: key });
+                        announce(announceColor([event], key));
+                      }}
+                      className={cn(
+                        "size-3.5 rounded-full transition-[transform,box-shadow] duration-150 hover:scale-110",
+                        own === key &&
+                          "ring-2 ring-ring/40 ring-offset-2 ring-offset-card",
+                      )}
+                      style={{ backgroundColor: EVENT_COLORS[key].solid }}
+                    />
+                  ))}
+                </div>
+              </PropertyRow>
+            )}
 
-              Read off the STORE event, not the placement: `calendar-app`
-              resolves the calendar's colour onto the projection, and the
-              `calendarId` it resolved from is the one the store holds. */}
-          <CalendarField
-            value={event.source.calendarId}
-            readOnly={readOnly}
-            triggerRef={calendarRef}
-            className={readOnly ? "-mx-0.5" : undefined}
-            onChange={(calendar) => {
-              calendarStore.update(storeId, { calendarId: calendar.id });
-              announce(announceCalendar(event, calendar.name));
-            }}
-          />
+            {/* Free/busy — a fact about the event, not a panel-wide mode, so
+                it sits here at property size rather than beside Done. */}
+            {readOnly ? (
+              busy ? null : (
+                <PropertyRow label="Show as">
+                  <span className="inline-flex px-2 py-1 text-xs text-muted-foreground">
+                    Free
+                  </span>
+                </PropertyRow>
+              )
+            ) : (
+              <PropertyRow label="Show as">
+                <div className="px-2 py-0.5">
+                  <div
+                    className="inline-flex items-center gap-0.5 rounded-md bg-muted p-0.5"
+                    role="radiogroup"
+                    aria-label="Availability"
+                  >
+                    {([true, false] as const).map((value) => (
+                      <button
+                        key={String(value)}
+                        type="button"
+                        role="radio"
+                        aria-checked={busy === value}
+                        onClick={() => calendarStore.update(storeId, { busy: value })}
+                        className={cn(
+                          "rounded-[calc(var(--radius-md)-2px)] px-2 py-px text-[11px] transition-colors",
+                          busy === value
+                            ? "bg-background text-foreground shadow-xs/5"
+                            : "text-muted-foreground hover:text-foreground",
+                        )}
+                      >
+                        {value ? "Busy" : "Free"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </PropertyRow>
+            )}
+
+            {/* recurrence — collapsed it's the describeRRule summary;
+                expanded it's presets first, custom builder second. */}
+            {shows("rrule") ? (
+              readOnly ? (
+                rrule ? (
+                  <PropertyRow label="Repeat">
+                    <RRuleBuilder
+                      value={rrule}
+                      date={anchorDate}
+                      readOnly
+                      onChange={() => {}}
+                    />
+                  </PropertyRow>
+                ) : null
+              ) : (
+                <PropertyRow label="Repeat" rowRef={revealRow}>
+                  <div className="flex items-center gap-0.5">
+                    {/* the Notion instance stepper — ‹ Every week on Mon ›.
+                        Only for a real instance, and only when the host can
+                        move the selection for us. */}
+                    {stepper ? (
+                      <Button
+                        variant="ghost"
+                        size="icon-xs"
+                        aria-label="Previous occurrence"
+                        className="shrink-0 text-muted-foreground"
+                        disabled={!neighbours.prev}
+                        onClick={() => stepTo(neighbours.prev)}
+                      >
+                        <ChevronLeft />
+                      </Button>
+                    ) : null}
+                    <div className="min-w-0 flex-1">
+                      <RRuleBuilder
+                        value={rrule}
+                        date={anchorDate}
+                        triggerRef={repeatRef}
+                        onChange={(next) =>
+                          calendarStore.update(storeId, { rrule: next })
+                        }
+                      />
+                    </div>
+                    {stepper ? (
+                      <Button
+                        variant="ghost"
+                        size="icon-xs"
+                        aria-label="Next occurrence"
+                        className="shrink-0 text-muted-foreground"
+                        disabled={!neighbours.next}
+                        onClick={() => stepTo(neighbours.next)}
+                      >
+                        <ChevronRight />
+                      </Button>
+                    ) : null}
+                  </div>
+                </PropertyRow>
+              )
+            ) : null}
+
+            {/* reminders — data only. A host reads `nextReminderAt(event)`
+                and owns the scheduling. See `lib/reminders.ts`. */}
+            {shows("reminders") ? (
+              readOnly ? (
+                <PropertyRow label="Remind">
+                  <ReminderField value={reminders} readOnly onChange={() => {}} />
+                </PropertyRow>
+              ) : (
+                <PropertyRow label="Remind" rowRef={revealRow}>
+                  <ReminderField
+                    value={reminders}
+                    triggerRef={reminderRef}
+                    onChange={(next) =>
+                      calendarStore.update(storeId, {
+                        reminders: next.length ? next : undefined,
+                      })
+                    }
+                  />
+                </PropertyRow>
+              )
+            ) : null}
+
+            {/* location */}
+            {shows("location") ? (
+              readOnly ? (
+                event.location ? (
+                  <PropertyRow label="Place">
+                    <span className="flex px-2 py-1 text-sm text-foreground">
+                      {event.location}
+                    </span>
+                  </PropertyRow>
+                ) : null
+              ) : (
+                <PropertyRow label="Place" rowRef={revealRow}>
+                  <InputGroup className={GHOST_FIELD}>
+                    <Input
+                      ref={locationRef}
+                      value={event.location ?? ""}
+                      placeholder="Add location"
+                      aria-label="Location"
+                      className="text-sm"
+                      onChange={(e) =>
+                        calendarStore.update(storeId, { location: e.target.value })
+                      }
+                    />
+                  </InputGroup>
+                </PropertyRow>
+              )
+            ) : null}
+
+            {/* video call */}
+            {shows("meetingUrl") ? (
+              readOnly ? (
+                event.meetingUrl ? (
+                  <PropertyRow label="Meet">
+                    <span className="flex px-2 py-1 text-sm">
+                      {joinable ? (
+                        <a
+                          href={event.meetingUrl}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                          className="inline-flex items-center gap-1 text-foreground underline-offset-2 hover:underline"
+                        >
+                          {shortUrl(event.meetingUrl)}
+                          <ExternalLink aria-hidden className="size-3" />
+                        </a>
+                      ) : (
+                        event.meetingUrl
+                      )}
+                    </span>
+                  </PropertyRow>
+                ) : null
+              ) : (
+                <PropertyRow label="Meet" rowRef={revealRow}>
+                  <InputGroup className={GHOST_FIELD}>
+                    <Input
+                      ref={urlRef}
+                      value={event.meetingUrl ?? ""}
+                      placeholder="Add video call link"
+                      aria-label="Video call link"
+                      className="text-sm"
+                      onChange={(e) =>
+                        calendarStore.update(storeId, { meetingUrl: e.target.value })
+                      }
+                    />
+                    {joinable ? (
+                      <InputGroupAddon align="inline-end">
+                        <Tooltip>
+                          <TooltipTrigger
+                            render={
+                              <a
+                                href={event.meetingUrl}
+                                target="_blank"
+                                rel="noreferrer noopener"
+                                aria-label="Join call"
+                                className="-me-1 inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                              >
+                                <ExternalLink aria-hidden className="size-3.5" />
+                              </a>
+                            }
+                          />
+                          <TooltipPopup>
+                            Join {shortUrl(event.meetingUrl ?? "")}
+                          </TooltipPopup>
+                        </Tooltip>
+                      </InputGroupAddon>
+                    ) : null}
+                  </InputGroup>
+                </PropertyRow>
+              )
+            ) : null}
+
+            {/* the remaining optional fields, as labelled chips rather than a
+                strip of bare glyphs nobody can read */}
+            {!readOnly && addable.length ? (
+              <PropertyRow label="Add">
+                <div className="flex flex-wrap items-center gap-x-0.5 px-0.5">
+                  {addable.map(([field, Icon, label]) => (
+                    <Button
+                      key={field}
+                      variant="ghost"
+                      size="xs"
+                      aria-label={label}
+                      className="gap-1 px-1.5 font-normal text-[11px] text-muted-foreground hover:text-foreground"
+                      onClick={() => reveal(field)}
+                    >
+                      <Icon aria-hidden className="size-3" />
+                      {SHORT_LABEL[field]}
+                    </Button>
+                  ))}
+                </div>
+              </PropertyRow>
+            ) : null}
+          </div>
 
           {readOnly ? (
             event.description ? (
@@ -1216,94 +1441,6 @@ export function EventPanel({
               />
             </InputGroup>
           )}
-
-          {/* location */}
-          {shows("location") ? (
-            readOnly ? (
-              event.location ? (
-                <ReadOnlyRow icon={<MapPin />}>{event.location}</ReadOnlyRow>
-              ) : null
-            ) : (
-              <div ref={revealRow}>
-                <InputGroup className={GHOST_FIELD}>
-                  <InputGroupAddon>
-                    <MapPin aria-hidden />
-                  </InputGroupAddon>
-                  <Input
-                    ref={locationRef}
-                    value={event.location ?? ""}
-                    placeholder="Add location"
-                    aria-label="Location"
-                    className="text-sm"
-                    onChange={(e) =>
-                      calendarStore.update(storeId, { location: e.target.value })
-                    }
-                  />
-                </InputGroup>
-              </div>
-            )
-          ) : null}
-
-          {/* video call */}
-          {shows("meetingUrl") ? (
-            readOnly ? (
-              event.meetingUrl ? (
-                <ReadOnlyRow icon={<Video />}>
-                  {joinable ? (
-                    <a
-                      href={event.meetingUrl}
-                      target="_blank"
-                      rel="noreferrer noopener"
-                      className="inline-flex items-center gap-1 text-sm text-foreground underline-offset-2 hover:underline"
-                    >
-                      {shortUrl(event.meetingUrl)}
-                      <ExternalLink aria-hidden className="size-3" />
-                    </a>
-                  ) : (
-                    event.meetingUrl
-                  )}
-                </ReadOnlyRow>
-              ) : null
-            ) : (
-              <div ref={revealRow}>
-                <InputGroup className={GHOST_FIELD}>
-                  <InputGroupAddon>
-                    <Video aria-hidden />
-                  </InputGroupAddon>
-                  <Input
-                    ref={urlRef}
-                    value={event.meetingUrl ?? ""}
-                    placeholder="Add video call link"
-                    aria-label="Video call link"
-                    className="text-sm"
-                    onChange={(e) =>
-                      calendarStore.update(storeId, { meetingUrl: e.target.value })
-                    }
-                  />
-                  {joinable ? (
-                    <InputGroupAddon align="inline-end">
-                      <Tooltip>
-                        <TooltipTrigger
-                          render={
-                            <a
-                              href={event.meetingUrl}
-                              target="_blank"
-                              rel="noreferrer noopener"
-                              aria-label="Join call"
-                              className="-me-1 inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                            >
-                              <ExternalLink aria-hidden className="size-3.5" />
-                            </a>
-                          }
-                        />
-                        <TooltipPopup>Join {shortUrl(event.meetingUrl ?? "")}</TooltipPopup>
-                      </Tooltip>
-                    </InputGroupAddon>
-                  ) : null}
-                </InputGroup>
-              </div>
-            )
-          ) : null}
         </div>
 
         {/* guests */}
@@ -1448,100 +1585,6 @@ export function EventPanel({
             </div>
           </>
         ) : null}
-
-        <Separator />
-
-        {/* colors */}
-        <div className="flex items-center justify-between px-3 py-2.5">
-          <span className="text-xs text-muted-foreground">Colour</span>
-          {readOnly ? null : (
-            <div className="flex items-center gap-1.5" role="radiogroup" aria-label="Event color">
-              {(Object.keys(EVENT_COLORS) as EventColor[]).map((key) => (
-                <button
-                  key={key}
-                  type="button"
-                  role="radio"
-                  aria-checked={own === key}
-                  aria-label={key}
-                  data-color-swatch={key}
-                  onClick={() => {
-                    calendarStore.update(storeId, { color: key });
-                    announce(announceColor([event], key));
-                  }}
-                  className={cn(
-                    "size-3.5 rounded-full transition-[transform,box-shadow] duration-150 hover:scale-110",
-                    own === key && "ring-2 ring-ring/40 ring-offset-2 ring-offset-card",
-                  )}
-                  style={{ backgroundColor: EVENT_COLORS[key].solid }}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* add-a-field row + free/busy. Read-only events only ever show the
-            free/busy readout, and only when it isn't the default. */}
-        {readOnly ? (
-          busy ? null : (
-            <>
-              <Separator />
-              <div className="flex items-center justify-end px-3 py-2">
-                <span className="rounded-md bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground">
-                  Free
-                </span>
-              </div>
-            </>
-          )
-        ) : (
-          <>
-            <Separator />
-            <div className="flex items-center justify-between gap-2 px-3 py-2">
-              <div className="flex items-center gap-0.5">
-                {addable.map(([field, Icon, label]) => (
-                  <Tooltip key={field}>
-                    <TooltipTrigger
-                      render={
-                        <Button
-                          variant="ghost"
-                          size="icon-xs"
-                          aria-label={label}
-                          className="text-muted-foreground"
-                          onClick={() => reveal(field)}
-                        >
-                          <Icon />
-                        </Button>
-                      }
-                    />
-                    <TooltipPopup>{label}</TooltipPopup>
-                  </Tooltip>
-                ))}
-              </div>
-              <div
-                className="flex items-center gap-0.5 rounded-md bg-muted p-0.5"
-                role="radiogroup"
-                aria-label="Availability"
-              >
-                {([true, false] as const).map((value) => (
-                  <button
-                    key={String(value)}
-                    type="button"
-                    role="radio"
-                    aria-checked={busy === value}
-                    onClick={() => calendarStore.update(storeId, { busy: value })}
-                    className={cn(
-                      "rounded-[calc(var(--radius-md)-2px)] px-2 py-0.5 text-[11px] transition-colors",
-                      busy === value
-                        ? "bg-background text-foreground shadow-xs/5"
-                        : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {value ? "Busy" : "Free"}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </>
-        )}
 
         <Separator />
 
