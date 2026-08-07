@@ -66,8 +66,18 @@ Wave A WIP. **Do not push until Wave A commits.**
 
 ## Todo
 
-1. **Land Wave A** → full build + typecheck → push everything
-2. **Integration pass** — play with every feature together; fix seams
+1. ~~**Land Wave A** → full build + typecheck → push everything~~ ✅ pushed at `3ccedf3`
+2. **Context menus** — coss `context-menu` (already vendored in the demo's ui
+   set; vendor into the package) on:
+   - **Event block / all-day chip**: Edit, Duplicate (⌥-drag's sibling),
+     color swatch row inline in the menu, Copy as ICS, Delete — with `Kbd`
+     hints mirroring the keyboard layer
+   - **Empty grid**: New event here (at the right-clicked slot, snapped),
+     Paste? (only if we grow copy/paste), Jump to now, view switches
+   - Same micro-perfection bar: opens from the pointer with origin-correct
+     scale, submenu color row previews live on hover, and every action routes
+     through the same store commits so undo/redo covers it
+3. **Integration pass** — play with every feature together; fix seams
    (e.g. move demo toggles into ⌘K, verify revert spring visually, theme ×
    time-shade interactions, shortcut collisions)
 3. **Docs** — package README polish, demo landing copy, GIF/video capture
