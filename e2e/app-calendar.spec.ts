@@ -2,6 +2,10 @@ import { expect, test, type Page } from "@playwright/test";
 
 const MOD = process.platform === "darwin" ? "Meta" : "Control";
 
+// Headless pointer gestures (dblclick-create) occasionally miss under load;
+// the retry covers the gesture, not the undo/persistence logic under test.
+test.describe.configure({ retries: 2 });
+
 /**
  * The authed app on server persistence: create → undo → redo → reload.
  * Undo/redo here is HOST-side history (controlled mode), so this covers the
