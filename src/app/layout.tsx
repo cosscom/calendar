@@ -27,6 +27,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      // the restore script below adds `dark` to this className before
+      // hydration — expected divergence, not a bug
+      suppressHydrationWarning
       className={cn("h-full", "antialiased", geistSans.variable, geistMono.variable, "font-sans", inter.variable, interHeading.variable)}
     >
       <body className="min-h-full flex flex-col">

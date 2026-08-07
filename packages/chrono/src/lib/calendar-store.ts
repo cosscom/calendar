@@ -18,14 +18,65 @@
 import { useSyncExternalStore } from "react";
 import type { CalEvent } from "./calendar-types";
 
+/**
+ * Sample week. Deliberately exercises every field the model supports —
+ * guests with mixed RSVP, a location, a meeting link, free-not-busy, and a
+ * read-only event — so the panel's full surface is visible on first load
+ * rather than only after you type something in.
+ */
 export const SEED_EVENTS: CalEvent[] = [
-  { id: "seed-standup", title: "Standup", startMin: 9 * 60, endMin: 9 * 60 + 30, dayIndex: 0, color: "blue" },
-  { id: "seed-design", title: "Design review", startMin: 13 * 60, endMin: 14 * 60, dayIndex: 1, color: "violet" },
-  { id: "seed-deep", title: "Deep work", startMin: 10 * 60, endMin: 11 * 60 + 30, dayIndex: 2, color: "emerald" },
-  { id: "seed-interview", title: "Interview — staff eng", startMin: 15 * 60, endMin: 15 * 60 + 45, dayIndex: 2, color: "rose" },
-  { id: "seed-oneone", title: "1:1 with Ryan", startMin: 9 * 60 + 30, endMin: 10 * 60, dayIndex: 3, color: "amber" },
-  { id: "seed-lunch", title: "Lunch with Sam", startMin: 12 * 60, endMin: 13 * 60, dayIndex: 4, color: "violet" },
-  { id: "seed-ooo", title: "OOO — Croatia", startMin: 0, endMin: 0, dayIndex: 3, endDayIndex: 4, allDay: true, color: "rose" },
+  {
+    id: "seed-standup", title: "Standup",
+    startMin: 9 * 60, endMin: 9 * 60 + 30, dayIndex: 0, color: "blue",
+    meetingUrl: "https://meet.google.com/eni-hyci-wma",
+    attendees: [
+      { email: "ryan@example.com", name: "Ryan Patel", status: "accepted" },
+      { email: "sam@example.com", name: "Sam Rivera", status: "accepted" },
+      { email: "mo@example.com", name: "Mo Haddad", status: "pending" },
+    ],
+  },
+  {
+    id: "seed-design", title: "Design review",
+    startMin: 13 * 60, endMin: 14 * 60, dayIndex: 1, color: "violet",
+    description: "Walk the drag engine's settle springs frame by frame.",
+    meetingUrl: "https://meet.google.com/qtr-bxfm-pod",
+    attendees: [
+      { email: "ryan@example.com", name: "Ryan Patel", status: "accepted" },
+      { email: "jules@example.com", name: "Jules Okafor", status: "tentative" },
+      { email: "dana@example.com", name: "Dana Ito", status: "declined" },
+      { email: "notes@example.com", name: "Design notes", optional: true },
+    ],
+  },
+  {
+    id: "seed-deep", title: "Deep work",
+    startMin: 10 * 60, endMin: 11 * 60 + 30, dayIndex: 2, color: "emerald",
+    busy: false,
+  },
+  {
+    id: "seed-interview", title: "Interview — staff eng",
+    startMin: 15 * 60, endMin: 15 * 60 + 45, dayIndex: 2, color: "rose",
+    location: "Room 4 — Blackfriars",
+    attendees: [
+      { email: "candidate@example.com", name: "Alex Moreau", status: "accepted" },
+      { email: "ryan@example.com", name: "Ryan Patel", status: "accepted" },
+    ],
+  },
+  {
+    id: "seed-oneone", title: "1:1 with Ryan",
+    startMin: 9 * 60 + 30, endMin: 10 * 60, dayIndex: 3, color: "amber",
+    attendees: [{ email: "ryan@example.com", name: "Ryan Patel", status: "accepted" }],
+  },
+  {
+    id: "seed-lunch", title: "Lunch with Sam",
+    startMin: 12 * 60, endMin: 13 * 60, dayIndex: 4, color: "violet",
+    location: "Padella, Borough Market",
+    busy: false,
+  },
+  {
+    id: "seed-ooo", title: "OOO — Croatia",
+    startMin: 0, endMin: 0, dayIndex: 3, endDayIndex: 4, allDay: true,
+    color: "rose", busy: false, readOnly: true,
+  },
 ];
 
 /* ── public adapter/seam types ─────────────────────────────────────── */

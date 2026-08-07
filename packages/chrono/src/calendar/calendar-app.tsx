@@ -26,6 +26,7 @@ import {
   type OnCommit,
   type PersistenceAdapter,
 } from "../lib/calendar-store";
+import { watchSystemScheme } from "../lib/themes";
 import { StoreProvider } from "./store-context";
 import {
   DAY_END_HOUR,
@@ -100,6 +101,13 @@ export interface ChronoProps {
    */
   onUndo?: () => void;
   onRedo?: () => void;
+  /**
+   * Let ⌘K / ⌘Z / ⌥D fire even when focus is outside the calendar. Off by
+   * default: an embedded component has no business claiming page-wide keys.
+   * Everything else (arrows, `c`, `?`, 1–5) is always scoped to the calendar
+   * regardless of this flag.
+   */
+  globalShortcuts?: boolean;
 }
 
 /* ────────────────────────────────────────────────────────────────────
@@ -164,6 +172,7 @@ export function CalendarApp({
   components,
   designMode = true,
   workingHours = { start: 9, end: 17 },
+  globalShortcuts = false,
   ...storeProps
 }: ChronoProps = {}) {
   const slots = useMemo(
@@ -178,6 +187,7 @@ export function CalendarApp({
         date={date}
         designMode={designMode}
         workingHours={workingHours}
+        globalShortcuts={globalShortcuts}
         {...storeProps}
       />
     </SlotsProvider>
@@ -200,6 +210,7 @@ interface InnerProps
   date?: Date;
   designMode: boolean | { hint?: boolean };
   workingHours: WorkingHours | false;
+  globalShortcuts: boolean;
 }
 
 function CalendarAppInner({
@@ -213,6 +224,7 @@ function CalendarAppInner({
   onCommit,
   designMode,
   workingHours,
+  globalShortcuts,
   onUndo,
   onRedo,
 }: InnerProps) {
@@ -537,6 +549,8 @@ function CalendarAppInner({
   );
 
   useCalendarKeys({
+    rootRef,
+    globalShortcuts,
     projected,
     view,
     selectedId,
@@ -561,6 +575,9 @@ function CalendarAppInner({
     openCommand: () => setCommandOpen((v) => !v),
     openShortcuts: () => setShortcutsOpen(true),
   });
+
+  // "Match system appearance" is only honoured while the OS is being watched.
+  useEffect(() => watchSystemScheme(), []);
 
   // First paint must be flawless: swap in persisted events and set the scroll
   // position BEFORE the browser paints, then stagger the blocks in (once).
@@ -604,7 +621,7 @@ function CalendarAppInner({
   ];
 
   return (
-    <DesignModeProvider>
+    <DesignModeProvider scopeRef={rootRef} globalToggle={globalShortcuts}>
     <StoreProvider value={calendarStore}>
       <div ref={rootRef} className="flex h-dvh flex-col overflow-hidden">
         {/* app bar */}
@@ -697,6 +714,11 @@ function CalendarAppInner({
           registerNode={registerNode}
           onLanePointerDown={onLanePointerDown}
           onEventPointerDown={onEventPointerDown}
+          days={view.days}
+          onSelect={(id, opts) => {
+            setNewId(opts?.isNew ? id : null);
+            setSelectedId(id);
+          }}
         />
 
         <div className="relative flex min-h-0 flex-1 flex-col">
@@ -717,6 +739,13 @@ function CalendarAppInner({
               onEventPointerDown={onEventPointerDown}
               selectedId={selectedId}
               workingHours={workingHours}
+              days={view.days}
+              viewSetting={viewSetting}
+              onSwitchView={switchView}
+              onSelect={(id, opts) => {
+                setNewId(opts?.isNew ? id : null);
+                setSelectedId(id);
+              }}
             />
           </div>
           <JumpToNow scrollRef={scrollRef} todayIndex={view.todayIndex} />
@@ -731,6 +760,15 @@ function CalendarAppInner({
             isNew={selectedEvent.id === newId}
             getAnchor={(id) => registry.get(id) ?? null}
             onClose={() => {
+              setNewId(null);
+              setSelectedId(null);
+            }}
+            onCancel={() => {
+              // Escape on a just-created event throws the draft away; on an
+              // existing one it's just a close. Routed through the store so
+              // persistence and the onCommit seam see the removal like any
+              // other change.
+              if (selectedEvent.id === newId) calendarStore.remove(newId);
               setNewId(null);
               setSelectedId(null);
             }}

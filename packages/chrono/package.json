@@ -36,7 +36,9 @@
     "build": "tsup && npm run build:css",
     "build:css": "tailwindcss -i src/styles/entry.css -o dist/styles.css --minify",
     "typecheck": "tsc --noEmit",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
@@ -55,6 +57,7 @@
     "@types/react-dom": "^19",
     "tailwindcss": "^4",
     "tsup": "^8",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^4.1.10"
   }
 }

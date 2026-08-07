@@ -1,5 +1,20 @@
 /** Shared calendar domain types + grid constants. */
 
+/** RSVP state for an invitee. Absent is treated as "pending". */
+export type AttendeeStatus = "accepted" | "declined" | "tentative" | "pending";
+
+/**
+ * One invitee. `email` is the identity — it's what dedupes a list and what
+ * the ICS `ATTENDEE` property serialises as a `mailto:` value.
+ */
+export interface Attendee {
+  email: string;
+  name?: string;
+  status?: AttendeeStatus;
+  /** RFC 5545 `ROLE=OPT-PARTICIPANT` — presence is nice-to-have, not required */
+  optional?: boolean;
+}
+
 export interface CalEvent {
   id: string;
   title: string;
@@ -15,7 +30,25 @@ export interface CalEvent {
   endDayIndex?: number;
   /** palette key, resolved to coss theme tokens */
   color: "blue" | "violet" | "emerald" | "amber" | "rose";
+
+  /* ── event model (all optional + additive; v1 payloads stay valid) ── */
+
+  /** free-text place — a room, an address, "Zoom" */
+  location?: string;
+  /** video-call link; rendered as a Join affordance */
+  meetingUrl?: string;
+  /** invitees, in insertion order; `email` is the dedupe key */
+  attendees?: Attendee[];
+  /** free/busy. Absent means busy — the default a calendar assumes. */
+  busy?: boolean;
+  /** the event can't be edited, moved, resized or deleted from this UI */
+  readOnly?: boolean;
+  /** source calendar this event belongs to (multi-calendar; no UI yet) */
+  calendarId?: string;
 }
+
+/** Busy unless explicitly marked free — absent `busy` is busy. */
+export const isBusy = (e: Pick<CalEvent, "busy">) => e.busy !== false;
 
 /** Inclusive last day of an event's span. */
 export const eventEndDay = (e: Pick<CalEvent, "dayIndex" | "endDayIndex">) =>

@@ -885,7 +885,9 @@ export function useDragEngine(opts: DragEngineOpts) {
   // -- lifecycle: create ---------------------------------------------------
 
   const onCanvasPointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0 || s.drag) return;
+    if (e.button !== 0 || e.ctrlKey || s.drag) return;
+    // ctrlKey: macOS ctrl+click fires contextmenu AND pointerdown with
+    // button 0 — without this it opens the menu and arms a drag at once
     // ignore pointerdowns that begin on an event block
     if ((e.target as HTMLElement).closest("[data-cal-event]")) return;
     const { rect } = geom();
@@ -922,7 +924,7 @@ export function useDragEngine(opts: DragEngineOpts) {
   // -- lifecycle: lane create ----------------------------------------------
 
   const onLanePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0 || s.drag) return;
+    if (e.button !== 0 || e.ctrlKey || s.drag) return;
     if ((e.target as HTMLElement).closest("[data-cal-event]")) return;
     const { rect, colWidth } = laneGeom();
     const el = e.currentTarget;
@@ -953,7 +955,7 @@ export function useDragEngine(opts: DragEngineOpts) {
   // -- lifecycle: move -----------------------------------------------------
 
   const onEventPointerDown = useCallback((e: React.PointerEvent<HTMLElement>, event: CalEvent) => {
-    if (e.button !== 0 || s.drag) return;
+    if (e.button !== 0 || e.ctrlKey || s.drag) return;
     e.stopPropagation();
     const node = e.currentTarget as HTMLElement;
     node.setPointerCapture(e.pointerId);

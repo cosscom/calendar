@@ -11,7 +11,8 @@
     "build:lib": "npm run build -w @sean-brydon/chrono",
     "typecheck": "tsc --noEmit && npm run typecheck -w @sean-brydon/chrono",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "npm run test -w @sean-brydon/chrono"
   },
   "dependencies": {
     "@sean-brydon/chrono": "*",

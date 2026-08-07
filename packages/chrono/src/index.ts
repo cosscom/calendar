@@ -29,7 +29,26 @@ export {
 } from "./lib/calendar-store";
 
 export type { WorkingHours } from "./calendar/time-shade";
-export type { CalEvent, ChronoView, ViewDescriptor } from "./lib/calendar-types";
+export type {
+  Attendee,
+  AttendeeStatus,
+  CalEvent,
+  ChronoView,
+  ViewDescriptor,
+} from "./lib/calendar-types";
+export { isBusy } from "./lib/calendar-types";
+export {
+  addAttendee,
+  addAttendees,
+  attendeeLabel,
+  attendeeStatus,
+  initialsFor,
+  isValidEmail,
+  removeAttendee,
+  summarize,
+  summaryLabel,
+  type AttendeeSummary,
+} from "./lib/attendees";
 export {
   formatMinutes,
   formatRange,
@@ -50,5 +69,14 @@ export {
   THEMES,
   getTheme,
   setTheme,
+  getScheme,
+  setScheme,
+  toggleScheme,
+  resolveScheme,
+  watchSystemScheme,
   THEME_RESTORE_SCRIPT,
+  THEME_STORAGE_KEY,
+  SCHEME_STORAGE_KEY,
+  type ChronoScheme,
+  type ChronoTheme,
 } from "./lib/themes";

@@ -11,15 +11,18 @@ import {
   CalendarPlus,
   Columns3,
   Keyboard,
+  MonitorSmartphone,
+  Moon,
   Palette,
   PenTool,
   RotateCcw,
   Square,
+  Sun,
 } from "lucide-react";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { useDesignMode } from "../design-mode";
-import { setTheme, THEMES } from "../lib/themes";
+import { resolveScheme, setScheme, setTheme, THEMES } from "../lib/themes";
 import type { ChronoView } from "../lib/calendar-types";
 import {
   Command,
@@ -71,6 +74,14 @@ export function ChronoCommandMenu({
 }: ChronoCommandMenuProps) {
   const { toggle: toggleDesignMode } = useDesignMode();
 
+  // Re-read on every open rather than at mount: the scheme can change from the
+  // design-mode picker or the OS while the menu is closed. Defaulting to light
+  // keeps the server render and the first client render identical.
+  const [isDark, setIsDark] = useState(false);
+  useEffect(() => {
+    if (open) setIsDark(resolveScheme() === "dark");
+  }, [open]);
+
   const actions = useMemo<Action[]>(() => {
     const out: Action[] = [
       {
@@ -110,10 +121,28 @@ export function ChronoCommandMenu({
           run: () => onSwitchView(key),
         });
     });
+    // scheme — the resolved value decides which way the toggle reads, so the
+    // item says what it will *do*, never just "toggle"
+    out.push(
+      {
+        value: `appearance ${isDark ? "light" : "dark"} mode theme`,
+        label: `Switch to ${isDark ? "light" : "dark"} mode`,
+        icon: isDark ? <Sun /> : <Moon />,
+        run: () => setScheme(isDark ? "light" : "dark"),
+      },
+      {
+        value: "appearance system mode follow os",
+        label: "Match system appearance",
+        icon: <MonitorSmartphone />,
+        run: () => setScheme("system"),
+      },
+    );
     for (const t of THEMES) {
       out.push({
-        value: `theme ${t.name}`,
+        // searchable by upstream name too — "mocha" should find Catppuccin
+        value: `theme ${t.name} ${t.credit ?? ""} ${t.family}`,
         label: `Theme: ${t.name}`,
+        hint: t.family === "editor" ? "editor" : undefined,
         icon: <Palette />,
         run: () => setTheme(t.id),
       });
@@ -152,6 +181,7 @@ export function ChronoCommandMenu({
     toggleDesignMode,
     onReset,
     onShortcuts,
+    isDark,
   ]);
 
   const pick = (a: Action) => {

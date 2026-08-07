@@ -9,7 +9,13 @@
 import type React from "react";
 import { eventEndDay, type CalEvent } from "../lib/calendar-types";
 import { useSlots } from "./slots";
-import { EVENT_COLORS } from "./event-block";
+import { ContextMenu, ContextMenuTrigger } from "../ui/context-menu";
+import {
+  EventContextMenu,
+  fallbackDays,
+  GridContextMenu,
+  useCalendarContextMenu,
+} from "./event-context-menu";
 
 
 const ROW_H = 24; // chip height (22) + 2px gap
@@ -45,6 +51,13 @@ interface AllDayLaneProps {
   registerNode: (id: string, node: HTMLElement | null) => void;
   onLanePointerDown: (e: React.PointerEvent<HTMLDivElement>) => void;
   onEventPointerDown: (e: React.PointerEvent<HTMLElement>, event: CalEvent) => void;
+  /**
+   * Real date per visible column (`view.days`) — the context menu needs it for
+   * ICS export and column → canonical day mapping. See `fallbackDays`.
+   */
+  days?: Date[];
+  /** Select an event / a freshly created chip; this is what opens the panel. */
+  onSelect?: (id: string | null, opts?: { isNew?: boolean }) => void;
 }
 
 export function AllDayLane({
@@ -56,6 +69,8 @@ export function AllDayLane({
   registerNode,
   onLanePointerDown,
   onEventPointerDown,
+  days,
+  onSelect,
 }: AllDayLaneProps) {
   const C = useSlots();
   const allDay = events.filter((e) => e.allDay);
@@ -64,17 +79,33 @@ export function AllDayLane({
   const rowCount = Math.max(1, Math.min(MAX_ROWS, usedRows));
   const hidden = allDay.filter((e) => (rows.get(e.id) ?? 0) >= MAX_ROWS).length;
 
+  // right-click layer — the lane has no time axis, so every empty slot is an
+  // all-day slot in the column under the pointer
+  const columns = days ?? fallbackDays(dayCount, -1);
+  const menu = useCalendarContextMenu({
+    hostRef: laneRef,
+    events: allDay,
+    dayCount,
+    allDay: true,
+  });
+
   return (
     <div className="flex shrink-0 border-b">
       <div className="flex w-14 shrink-0 items-center justify-end pr-2.5 text-[10px] uppercase tracking-wide text-muted-foreground/70 select-none">
         all-day
       </div>
-      <div
-        ref={laneRef}
-        data-craft="allday-promote"
-        onPointerDown={onLanePointerDown}
-        className="relative min-w-0 flex-1 touch-none select-none"
-        style={{ height: rowCount * ROW_H + 6 }}
+      <ContextMenu open={menu.open} onOpenChange={menu.onOpenChange}>
+      <ContextMenuTrigger
+        onContextMenuCapture={menu.onContextMenuCapture}
+        render={
+          <div
+            ref={laneRef}
+            data-craft="allday-promote"
+            onPointerDown={onLanePointerDown}
+            className="relative min-w-0 flex-1 touch-none select-none"
+            style={{ height: rowCount * ROW_H + 6 }}
+          />
+        }
       >
         {/* day column separators, continuous with the grid's */}
         {Array.from({ length: dayCount }, (_, i) => (
@@ -113,7 +144,28 @@ export function AllDayLane({
         <div ref={laneDraftRef} hidden data-cal-lane-draft className="absolute z-30">
           <span data-slot="draft-label" />
         </div>
-      </div>
+      </ContextMenuTrigger>
+
+      {menu.target?.kind === "event" ? (
+        <EventContextMenu
+          event={menu.target.event}
+          selected={menu.target.event.id === selectedId}
+          host={laneRef}
+          days={columns}
+          onSelect={onSelect}
+          close={menu.close}
+        />
+      ) : menu.target ? (
+        <GridContextMenu
+          slot={menu.target}
+          host={laneRef}
+          days={columns}
+          todayIndex={-1}
+          onSelect={onSelect}
+          close={menu.close}
+        />
+      ) : null}
+      </ContextMenu>
     </div>
   );
 }

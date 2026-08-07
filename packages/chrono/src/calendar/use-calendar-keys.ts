@@ -9,13 +9,19 @@
  * - c quick-creates at the next round hour, ⌘Z/⇧⌘Z undo/redo, ⌘K commands,
  *   ? shortcuts help
  *
+ * Scope: these keys only fire when the calendar owns the keyboard (focus
+ * inside `rootRef`, or nothing focused after a click inside it). ⌘K and ⌘Z can
+ * be promoted to true globals with `globalShortcuts`. See lib/keyboard-scope.
+ *
  * Keyboard motion rides KEYBOARD_SPRING — shorter than the pointer spring,
  * because a keypress has no physical momentum to honor.
  */
 
+import type { RefObject } from "react";
 import { useEffect, useRef } from "react";
 import { flushSync } from "react-dom";
 import type { CalEvent } from "../lib/calendar-types";
+import { isTypingEvent, watchKeyboardScope } from "../lib/keyboard-scope";
 import {
   DAY_END_HOUR,
   eventEndDay,
@@ -29,6 +35,21 @@ import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS } from "./use-drag-engine";
 const COLOR_ORDER = Object.keys(EVENT_COLORS) as CalEvent["color"][];
 
 export interface CalendarKeysOpts {
+  /**
+   * The component root. Keys are only handled when the calendar owns the
+   * keyboard (see `ownsKeyboard` in lib/keyboard-scope) — `<Chrono />` is a
+   * component in someone else's page, not the page.
+   */
+  rootRef: RefObject<HTMLElement | null>;
+  /**
+   * Let ⌘K / ⌘Z / ⇧⌘Z fire even when the calendar doesn't have focus.
+   *
+   * Off by default: an embedded component stealing the host page's undo is a
+   * bug, not a feature. An app that *is* the calendar (the demo, a full-page
+   * scheduler) turns it on. Scoped ⌘K/⌘Z — i.e. with focus in the calendar —
+   * work either way and are unaffected by this flag.
+   */
+  globalShortcuts?: boolean;
   /** visible events in column space */
   projected: CalEvent[];
   view: ViewDescriptor;
@@ -44,13 +65,13 @@ export interface CalendarKeysOpts {
   openShortcuts: () => void;
 }
 
+/**
+ * Typing, or "some other widget owns this key". Text fields plus ARIA
+ * composite widgets (menus, listboxes, tab lists, grids) — see
+ * lib/keyboard-scope for exactly what is and isn't exempt and why.
+ */
 function isTyping(e: KeyboardEvent): boolean {
-  const t = e.target;
-  return (
-    e.isComposing ||
-    (t instanceof HTMLElement &&
-      t.closest("input, textarea, select, [contenteditable=true]") !== null)
-  );
+  return isTypingEvent(e);
 }
 
 export function useCalendarKeys(opts: CalendarKeysOpts) {
@@ -60,6 +81,8 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
   });
 
   useEffect(() => {
+    const scope = watchKeyboardScope(() => o.current.rootRef.current);
+
     /** FLIP a store update on the keyboard spring — never teleport. */
     const applyAnimated = (id: string, patch: Partial<Omit<CalEvent, "id">>) => {
       const { registry, updateEvent } = o.current;
@@ -134,9 +157,14 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return;
       const { selectedId, projected, view } = o.current;
+      // Does this keystroke belong to us at all? Everything below the two
+      // global shortcuts is hard-gated on it.
+      const owned = scope.owns();
+      const global = o.current.globalShortcuts ?? false;
 
       // ⌘K works even while typing — it's the escape hatch
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        if (!owned && !global) return;
         e.preventDefault();
         o.current.openCommand();
         return;
@@ -144,11 +172,16 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
       if (isTyping(e)) return;
 
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
+        if (!owned && !global) return;
         e.preventDefault();
         if (e.shiftKey) o.current.redo();
         else o.current.undo();
         return;
       }
+      // From here down these are the calendar's own keys — arrows, c, ?, 1–5.
+      // They are never global: preventDefault()ing arrows for a page that
+      // isn't looking at the calendar is the whole bug this gate exists for.
+      if (!owned) return;
       if (e.metaKey || e.ctrlKey) return;
 
       if (e.key === "?") {
@@ -267,7 +300,15 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
       }
     };
 
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    // Still a document listener, not a root listener: when nothing is focused
+    // the event never reaches the root at all (it targets <body>), and that is
+    // the common case for a mouse user in a calendar full of non-focusable
+    // surfaces. The scoping lives in `scope.owns()` above, not in the
+    // attachment point.
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      scope.dispose();
+    };
   }, []);
 }

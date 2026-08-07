@@ -3,6 +3,7 @@
 import type React from "react";
 import { cn } from "../lib/utils";
 import {
+  DAY_NAMES_SHORT,
   formatRange,
   minutesToPx,
   type CalEvent,
@@ -64,6 +65,12 @@ export interface EventBlockProps {
   dayCount: number;
   layout: EventLayout;
   selected: boolean;
+  /**
+   * Roving-tabindex value supplied by the owning grid. When omitted the block
+   * falls back to `selected ? 0 : -1`, which keeps exactly one event in the
+   * tab order without the parent having to coordinate anything.
+   */
+  tabIndex?: number;
   registerNode: (id: string, node: HTMLElement | null) => void;
   onPointerDown: (e: React.PointerEvent<HTMLElement>, event: CalEvent) => void;
 }
@@ -78,8 +85,14 @@ const CRAFT_PINS: Record<string, string> = {
   "seed-interview": "keyboard-spring",
 };
 
-export function EventBlock({ event, dayCount, layout, selected, registerNode, onPointerDown }: EventBlockProps) {
+export function EventBlock({ event, dayCount, layout, selected, tabIndex, registerNode, onPointerDown }: EventBlockProps) {
   const c = EVENT_COLORS[event.color];
+  const title = event.title || "Untitled";
+  // `dayIndex` is visible-column space here (calendar-app projects canonical →
+  // column before render), so the short name is exact for a Monday-start week
+  // and approximate for shifted/partial views — see report notes.
+  const dayName = DAY_NAMES_SHORT[event.dayIndex] ?? `Day ${event.dayIndex + 1}`;
+  const label = `${title}, ${dayName}, ${formatRange(event.startMin, event.endMin)}`;
   const top = minutesToPx(event.startMin);
   const height = minutesToPx(event.endMin - event.startMin);
   const dayPct = 100 / dayCount;
@@ -95,8 +108,16 @@ export function EventBlock({ event, dayCount, layout, selected, registerNode, on
       ref={(node) => registerNode(event.id, node)}
       onPointerDown={(e) => onPointerDown(e, event)}
       data-selected={selected || undefined}
+      role="button"
+      // aria-pressed, not aria-selected: role="button" only supports the
+      // pressed/toggle state; aria-selected is reserved for option/tab/row/
+      // gridcell roles. Selection here is a sticky on/off state on the block.
+      aria-pressed={selected}
+      aria-label={label}
+      tabIndex={tabIndex ?? (selected ? 0 : -1)}
       className={cn(
-        "group absolute z-10 flex cursor-grab touch-none select-none flex-col rounded-md pl-2.5 pr-2 transition-[background-color,box-shadow] duration-150",
+        "group absolute z-10 flex cursor-grab touch-none select-none flex-col rounded-md pl-2.5 pr-2 outline-none transition-[background-color,box-shadow] duration-150",
+        "focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
         compact ? "justify-center py-0" : "gap-0.5 py-1.5",
         c.tint,
         c.text,
@@ -123,7 +144,7 @@ export function EventBlock({ event, dayCount, layout, selected, registerNode, on
       >
         {compact ? (
           <span className="truncate text-xs font-medium leading-none">
-            {event.title || "Untitled"}
+            {title}
             <span className="ml-1.5 opacity-60" data-slot="event-time">
               {formatRange(event.startMin, event.endMin)}
             </span>
@@ -131,7 +152,7 @@ export function EventBlock({ event, dayCount, layout, selected, registerNode, on
         ) : (
           <>
             <span className="truncate text-[13px] font-medium leading-tight">
-              {event.title || "Untitled"}
+              {title}
             </span>
             <span className="truncate text-[11px] leading-tight opacity-60" data-slot="event-time">
               {formatRange(event.startMin, event.endMin)}

@@ -5,7 +5,14 @@ import { Card } from "../ui/card";
 import { Label } from "../ui/label";
 import { Switch } from "../ui/switch";
 import { type CraftEvent, craftBus } from "../lib/craft-bus";
-import { getTheme, setTheme, THEMES } from "../lib/themes";
+import {
+  getScheme,
+  getTheme,
+  setScheme,
+  setTheme,
+  THEMES,
+  type ChronoScheme,
+} from "../lib/themes";
 import { Slider } from "../ui/slider";
 import { getNetworkSim, subscribeNetworkSim } from "./network-sim";
 import {
@@ -281,7 +288,13 @@ function HoverInspect(): React.ReactElement {
 const velNorm = (velocity: number) =>
   Math.min(Math.max(velocity / 1500, 0), 1);
 
-function InspectorPanel(): React.ReactElement {
+function InspectorPanel({
+  dim,
+  onDimChange,
+}: {
+  dim: boolean;
+  onDimChange: (dim: boolean) => void;
+}): React.ReactElement {
   const kindRef = React.useRef<HTMLSpanElement>(null);
   const rangeRef = React.useRef<HTMLSpanElement>(null);
   const velRef = React.useRef<HTMLSpanElement>(null);
@@ -351,6 +364,16 @@ function InspectorPanel(): React.ReactElement {
             id="dm-8pt"
             checked={showGrid}
             onCheckedChange={(checked) => setShowGrid(checked === true)}
+          />
+        </div>
+        <div className="flex items-center justify-between">
+          <Label className="font-sans text-xs" htmlFor="dm-dim">
+            Dim page
+          </Label>
+          <Switch
+            id="dm-dim"
+            checked={dim}
+            onCheckedChange={(checked) => onDimChange(checked === true)}
           />
         </div>
         <NetworkSection />
@@ -462,15 +485,90 @@ function NetworkSection(): React.ReactElement | null {
    Theme picker — a real setting (persists after design mode closes).
    ──────────────────────────────────────────────────────────────────── */
 
+const SCHEMES: { key: ChronoScheme; label: string }[] = [
+  { key: "light", label: "Light" },
+  { key: "dark", label: "Dark" },
+  { key: "system", label: "Auto" },
+];
+
 function ThemeSection(): React.ReactElement {
   const [active, setActive] = React.useState("coss");
-  React.useEffect(() => setActive(getTheme()), []);
+  const [scheme, setSchemeState] = React.useState<ChronoScheme>("system");
+  React.useEffect(() => {
+    setActive(getTheme());
+    setSchemeState(getScheme());
+  }, []);
 
   return (
     <div className="mt-1 border-t pt-2.5">
-      <span className="font-sans text-xs text-muted-foreground">Theme</span>
-      <div className="mt-2 flex flex-wrap gap-1.5">
-        {THEMES.map((t) => (
+      {/* scheme — the axis that picks between each theme's light/dark block */}
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-sans text-xs text-muted-foreground">
+          Appearance
+        </span>
+        <div
+          role="radiogroup"
+          aria-label="Colour scheme"
+          className="flex items-center rounded-md border p-0.5"
+        >
+          {SCHEMES.map((s) => (
+            <button
+              key={s.key}
+              type="button"
+              role="radio"
+              aria-checked={scheme === s.key}
+              onClick={() => {
+                setScheme(s.key);
+                setSchemeState(s.key);
+              }}
+              className={cn(
+                "cursor-pointer rounded-[5px] px-1.5 py-0.5 font-sans text-[11px] text-muted-foreground transition-colors",
+                scheme === s.key && "bg-accent text-foreground",
+              )}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <span className="mt-2.5 block font-sans text-xs text-muted-foreground">
+        Theme
+      </span>
+      <ThemeRow
+        label="coss"
+        themes={THEMES.filter((t) => t.family === "coss")}
+        active={active}
+        onPick={setActive}
+      />
+      <ThemeRow
+        label="editor"
+        themes={THEMES.filter((t) => t.family === "editor")}
+        active={active}
+        onPick={setActive}
+      />
+    </div>
+  );
+}
+
+function ThemeRow({
+  label,
+  themes,
+  active,
+  onPick,
+}: {
+  label: string;
+  themes: typeof THEMES;
+  active: string;
+  onPick: (id: string) => void;
+}): React.ReactElement {
+  return (
+    <div className="mt-2">
+      <span className="font-sans text-[10px] uppercase tracking-wide text-muted-foreground/70">
+        {label}
+      </span>
+      <div className="mt-1.5 flex flex-wrap gap-1.5">
+        {themes.map((t) => (
           <Tooltip key={t.id}>
             <TooltipTrigger
               render={
@@ -480,7 +578,7 @@ function ThemeSection(): React.ReactElement {
                   aria-pressed={active === t.id}
                   onClick={() => {
                     setTheme(t.id);
-                    setActive(t.id);
+                    onPick(t.id);
                   }}
                   className={cn(
                     "relative size-6 shrink-0 cursor-pointer overflow-hidden rounded-full border border-border transition-transform hover:scale-110",
@@ -501,7 +599,7 @@ function ThemeSection(): React.ReactElement {
                 </button>
               }
             />
-            <TooltipPopup>{t.name}</TooltipPopup>
+            <TooltipPopup>{t.credit ?? t.name}</TooltipPopup>
           </Tooltip>
         ))}
       </div>
@@ -532,17 +630,20 @@ function Row({
 
 export function DesignModeOverlay(): React.ReactElement | null {
   const { enabled } = useDesignMode();
+  // The tint desaturates and blue-shifts the whole page, which makes it
+  // useless for judging a theme — so it's off by default now that themes are
+  // a first-class surface. Pins, grid and inspector already signal the mode.
+  const [dim, setDim] = React.useState(false);
   if (!enabled) return null;
   return (
-    <div
-      data-design-overlay
-      className="pointer-events-none fixed inset-0 z-50"
-      aria-hidden
-    >
-      <div className="dm-backdrop" />
+    // NOT aria-hidden: this subtree holds real controls (switches, sliders,
+    // theme buttons). Hiding it while leaving it focusable is a WCAG 4.1.2
+    // failure — the decorative children below opt out individually instead.
+    <div data-design-overlay className="pointer-events-none fixed inset-0 z-50">
+      {dim ? <div className="dm-backdrop" aria-hidden /> : null}
       <HoverInspect />
       <Pins />
-      <InspectorPanel />
+      <InspectorPanel dim={dim} onDimChange={setDim} />
     </div>
   );
 }

@@ -15,8 +15,26 @@
  *   0.85 opacity with pointer-events off, and the time row live-updates
  */
 
-import { AlignLeft, CalendarArrowDown, Clock, Trash2 } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import {
+  AlignLeft,
+  CalendarArrowDown,
+  Clock,
+  ExternalLink,
+  Lock,
+  MapPin,
+  Trash2,
+  UserPlus,
+  Users,
+  Video,
+  X,
+} from "lucide-react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { Button } from "../ui/button";
 import { Card } from "../ui/card";
 import { Input } from "../ui/input";
@@ -29,8 +47,24 @@ import { craftBus } from "../lib/craft-bus";
 import { downloadICS } from "../lib/ics";
 import { useChronoStore } from "./store-context";
 import {
+  addAttendees,
+  attendeeLabel,
+  attendeeStatus,
+  avatarHue,
+  cycleStatus,
+  initialsFor,
+  isJoinableUrl,
+  removeAttendee,
+  shortUrl,
+  STATUS_LABEL,
+  summaryLabel,
+} from "../lib/attendees";
+import {
   eventEndDay,
   formatRange,
+  isBusy,
+  type Attendee,
+  type AttendeeStatus,
   type CalEvent,
 } from "../lib/calendar-types";
 import { cn } from "../lib/utils";
@@ -53,6 +87,197 @@ function reduced(): boolean {
   return matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+/**
+ * Ghost field chrome.
+ *
+ * The panel is a stack of six-ish fields at 320px wide. Rendering each as a
+ * fully bordered InputGroup turns it into a wall of identical rounded
+ * rectangles where nothing is more important than anything else — and empty
+ * placeholders read as loudly as real content. So a field is a plain
+ * icon + text row until you hover or focus it, at which point it materialises
+ * its border and background. Content stays legible; chrome shows up only when
+ * you're about to type.
+ */
+const GHOST_FIELD = cn(
+  "border-transparent bg-transparent shadow-none before:hidden dark:bg-transparent",
+  "transition-[background-color,border-color] duration-150",
+  "hover:border-input hover:bg-background dark:hover:bg-input/32",
+  "has-[input:focus-visible,textarea:focus-visible]:border-input",
+  "has-[input:focus-visible,textarea:focus-visible]:bg-background",
+  "dark:has-[input:focus-visible,textarea:focus-visible]:bg-input/32",
+);
+
+/** Compact duration: 30min, 1h, 1h 30min. */
+function formatDuration(minutes: number): string {
+  const m = Math.max(0, Math.round(minutes));
+  const h = Math.floor(m / 60);
+  const rest = m % 60;
+  if (h === 0) return `${rest}min`;
+  return rest === 0 ? `${h}h` : `${h}h ${rest}min`;
+}
+
+/* ── secondary fields ─────────────────────────────────────────────────
+   Location / meeting URL / guests stay collapsed until they carry a value
+   or the user asks for them — the panel is 320px wide and anchored beside
+   a block, so a permanent five-row form would push it off-screen.
+   ──────────────────────────────────────────────────────────────────── */
+
+type Field = "location" | "meetingUrl" | "attendees";
+
+interface Disclosure {
+  /** the event this state belongs to */
+  id: string;
+  fields: Partial<Record<Field, boolean>>;
+  /** the guest input's uncommitted text */
+  draft: string;
+  invalid: boolean;
+}
+
+const freshDisclosure = (id: string): Disclosure => ({
+  id,
+  fields: {},
+  draft: "",
+  invalid: false,
+});
+
+/** Add-a-field affordances, in the order they appear in the panel. */
+const ADDABLE: readonly [Field, typeof MapPin, string][] = [
+  ["location", MapPin, "Add location"],
+  ["meetingUrl", Video, "Add video call"],
+  ["attendees", UserPlus, "Add guests"],
+];
+
+/** Rows enter by growing in place rather than snapping the panel taller. */
+function revealRow(el: HTMLElement | null) {
+  if (!el || reduced() || el.dataset.revealed !== undefined) return;
+  el.dataset.revealed = "";
+  el.animate(
+    [
+      { opacity: 0, transform: "translateY(-4px)" },
+      { opacity: 1, transform: "none" },
+    ],
+    { duration: 180, easing: EASE },
+  );
+}
+
+const STATUS_RING: Record<AttendeeStatus, string> = {
+  accepted: "bg-emerald-500",
+  declined: "bg-rose-500",
+  tentative: "bg-amber-500",
+  pending: "bg-muted-foreground/40",
+};
+
+/**
+ * Initials chip. The colour is derived from the address (stable across
+ * sessions) and mixed against `--foreground`, so it lands right in both
+ * light and dark without a second palette.
+ */
+function AttendeeChip({
+  attendee,
+  readOnly,
+  onRemove,
+  onCycle,
+}: {
+  attendee: Attendee;
+  readOnly: boolean;
+  onRemove: () => void;
+  onCycle: () => void;
+}) {
+  const hue = avatarHue(attendee.email);
+  const status = attendeeStatus(attendee);
+  const label = attendeeLabel(attendee);
+  return (
+    <li
+      className="group/att flex items-center gap-2 rounded-md py-0.5 pr-0.5 pl-px transition-colors hover:bg-accent/60"
+      title={attendee.name ? `${attendee.name} — ${attendee.email}` : attendee.email}
+    >
+      <span className="relative shrink-0">
+        <span
+          aria-hidden
+          className={cn(
+            "grid size-6 place-items-center rounded-full text-[10px] font-medium tabular-nums",
+            status === "declined" && "opacity-56",
+          )}
+          style={{
+            backgroundColor: `color-mix(in oklab, hsl(${hue} 68% 50%) 18%, transparent)`,
+            color: `color-mix(in oklab, hsl(${hue} 68% 46%) 72%, var(--foreground))`,
+          }}
+        >
+          {initialsFor(attendee)}
+        </span>
+        <span
+          aria-hidden
+          className={cn(
+            "absolute -right-px -bottom-px size-2 rounded-full ring-2 ring-card",
+            STATUS_RING[status],
+          )}
+        />
+      </span>
+
+      <span className="min-w-0 flex-1 leading-tight">
+        <span
+          className={cn(
+            "block truncate text-xs text-foreground",
+            status === "declined" && "line-through opacity-64",
+          )}
+        >
+          {label}
+          {attendee.optional ? (
+            <span className="ml-1 text-[10px] text-muted-foreground">optional</span>
+          ) : null}
+        </span>
+        <span className="block truncate text-[10px] text-muted-foreground">
+          {STATUS_LABEL[status]}
+        </span>
+      </span>
+
+      {readOnly ? null : (
+        <span className="flex items-center opacity-0 transition-opacity group-hover/att:opacity-100 focus-within:opacity-100">
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label={`Set RSVP for ${label} — currently ${STATUS_LABEL[status]}`}
+            className="text-muted-foreground"
+            onClick={onCycle}
+          >
+            <span
+              aria-hidden
+              className={cn("size-2.5 rounded-full", STATUS_RING[status])}
+            />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label={`Remove ${label}`}
+            className="text-muted-foreground hover:text-destructive-foreground"
+            onClick={onRemove}
+          >
+            <X />
+          </Button>
+        </span>
+      )}
+    </li>
+  );
+}
+
+/** Static value row — the read-only twin of an InputGroup row. */
+function ReadOnlyRow({
+  icon,
+  children,
+}: {
+  icon: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex items-start gap-2 px-0.5 text-sm text-foreground">
+      <span aria-hidden className="mt-0.5 shrink-0 text-muted-foreground [&_svg]:size-4">
+        {icon}
+      </span>
+      <span className="min-w-0 flex-1 break-words">{children}</span>
+    </div>
+  );
+}
+
 export interface EventPanelProps {
   event: CalEvent;
   /** per-column labels from the view descriptor (event indices are columns) */
@@ -62,6 +287,12 @@ export interface EventPanelProps {
   isNew: boolean;
   getAnchor: (id: string) => HTMLElement | null;
   onClose: () => void;
+  /**
+   * Escape — abandon rather than confirm. For a just-created event
+   * (`isNew`) the host discards it entirely; for an existing one this is
+   * the same as `onClose`. Falls back to `onClose` when not supplied.
+   */
+  onCancel?: () => void;
   /** real date per visible column — enables .ics export when provided */
   days?: Date[];
 }
@@ -73,6 +304,7 @@ export function EventPanel({
   isNew,
   getAnchor,
   onClose,
+  onCancel,
   days,
 }: EventPanelProps) {
   const calendarStore = useChronoStore();
@@ -82,9 +314,57 @@ export function EventPanel({
   const inputRef = useRef<HTMLInputElement>(null);
   const timeRef = useRef<HTMLSpanElement>(null);
   const dayRef = useRef<HTMLSpanElement>(null);
+  const durRef = useRef<HTMLSpanElement>(null);
   const posRef = useRef<Pos>({ x: 0, y: 0, side: "right" });
   const mountedRef = useRef(false);
   const eventId = event.id;
+
+  // -- secondary-field disclosure ------------------------------------------
+
+  const readOnly = event.readOnly === true;
+  const attendees = event.attendees ?? [];
+  const locationRef = useRef<HTMLInputElement>(null);
+  const urlRef = useRef<HTMLInputElement>(null);
+  const guestRef = useRef<HTMLInputElement>(null);
+
+  /**
+   * Disclosure + the guest draft are per-event, so the state carries the id it
+   * belongs to and is read through it — selecting a different event while the
+   * panel is open falls back to the fresh state without a reset effect (and
+   * without a stale frame).
+   */
+  const [disc, setDisc] = useState<Disclosure>(() => freshDisclosure(eventId));
+  const d = disc.id === eventId ? disc : freshDisclosure(eventId);
+  const { draft, invalid: draftInvalid } = d;
+
+  const hasValue: Record<Field, boolean> = {
+    location: Boolean(event.location),
+    meetingUrl: Boolean(event.meetingUrl),
+    attendees: attendees.length > 0,
+  };
+  const shows = (f: Field) => hasValue[f] || d.fields[f] === true;
+
+  const focusField = (f: Field) => {
+    if (f === "location") locationRef.current?.focus();
+    else if (f === "meetingUrl") urlRef.current?.focus();
+    else guestRef.current?.focus();
+  };
+
+  const reveal = (f: Field) => {
+    setDisc({ ...d, fields: { ...d.fields, [f]: true } });
+    requestAnimationFrame(() => focusField(f));
+  };
+
+  const commitGuests = (raw: string) => {
+    const next = addAttendees(attendees, raw);
+    if (!next) {
+      setDisc({ ...d, invalid: raw.trim().length > 0 });
+      return false;
+    }
+    calendarStore.update(eventId, { attendees: next });
+    setDisc({ ...d, draft: "", invalid: false });
+    return true;
+  };
 
   // -- positioning ---------------------------------------------------------
 
@@ -182,6 +462,28 @@ export function EventPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [eventId]);
 
+  // Revealing location / guests changes the panel's height, and `computePos`
+  // clamps y against that height — a stale measurement leaves the bottom of
+  // the card hanging off-screen. Re-anchor on every resize (silently; the
+  // growth animation is the row's, not the panel's), except while a drag is
+  // driving the position per-frame.
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap || typeof ResizeObserver === "undefined") return;
+    let first = true;
+    const ro = new ResizeObserver(() => {
+      if (first) {
+        first = false;
+        return;
+      }
+      if (wrap.dataset.following !== undefined) return;
+      reanchor(false);
+    });
+    ro.observe(wrap);
+    return () => ro.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // -- live drag binding ---------------------------------------------------
 
   useEffect(() => {
@@ -213,6 +515,10 @@ export function EventPanel({
         } else {
           if (timeRef.current)
             timeRef.current.textContent = formatRange(e.frame.startMin, e.frame.endMin);
+          if (durRef.current)
+            durRef.current.textContent = formatDuration(
+              e.frame.endMin - e.frame.startMin,
+            );
           if (dayRef.current)
             dayRef.current.textContent = dayNamesLong[e.frame.dayIndex] ?? "";
         }
@@ -244,21 +550,26 @@ export function EventPanel({
   // -- focus + keys --------------------------------------------------------
 
   useEffect(() => {
-    if (!isNew) return;
+    if (!isNew || readOnly) return;
     const t = requestAnimationFrame(() => {
       inputRef.current?.focus();
       inputRef.current?.select();
     });
     return () => cancelAnimationFrame(t);
-  }, [isNew, eventId]);
+  }, [isNew, eventId, readOnly]);
 
+  // Escape abandons the edit. A drag-created event is provisional until it's
+  // confirmed (⌘↵ / Done / clicking away), so escaping out of one discards it
+  // rather than leaving an untitled block behind.
+  const cancelRef = useRef(onCancel ?? onClose);
+  cancelRef.current = onCancel ?? onClose;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") cancelRef.current();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, []);
 
   // ⌘⇧E exports the selected event as .ics (when the view's dates are known).
   // `event` is already projected to column space — the same space as `days`.
@@ -269,7 +580,13 @@ export function EventPanel({
     const onKey = (e: KeyboardEvent) => {
       if (e.code === "KeyE" && e.shiftKey && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
-        downloadICS(eventRef.current, { days });
+        downloadICS(eventRef.current, {
+          days,
+          // `event` is already projected to column space, so its indices
+          // ARE columns — that's exactly what toICS wants for `column`.
+          column: eventRef.current.dayIndex,
+          endColumn: eventRef.current.endDayIndex,
+        });
       }
     };
     window.addEventListener("keydown", onKey);
@@ -279,6 +596,10 @@ export function EventPanel({
   // -- render --------------------------------------------------------------
 
   const c = EVENT_COLORS[event.color];
+  const joinable = isJoinableUrl(event.meetingUrl);
+  const busy = isBusy(event);
+  /** secondary fields not yet on screen — offered as one-tap add buttons */
+  const addable = ADDABLE.filter(([f]) => !shows(f));
 
   return (
     <div
@@ -295,107 +616,397 @@ export function EventPanel({
       }}
     >
       <Card className="gap-0 overflow-hidden p-0 shadow-lg/10">
-        {/* title + description */}
+        {/* title + description + revealed secondary rows */}
         <div className="flex flex-col gap-2 p-3 pb-2.5">
-          <InputGroup>
-            <InputGroupAddon>
+          {readOnly ? (
+            <div className="flex items-center gap-2 px-0.5">
               <span
                 aria-hidden
                 className="size-2.5 shrink-0 rounded-full"
                 style={{ backgroundColor: c.solid }}
               />
-            </InputGroupAddon>
-            <Input
-              ref={inputRef}
-              value={event.title}
-              placeholder="New event"
-              aria-label="Event title"
-              className="font-medium"
-              onChange={(e) => calendarStore.update(eventId, { title: e.target.value })}
-            />
-          </InputGroup>
-          <InputGroup>
-            <InputGroupAddon className="self-start pt-2.5">
-              <AlignLeft aria-hidden />
-            </InputGroupAddon>
-            <Textarea
-              unstyled
-              rows={2}
-              value={event.description ?? ""}
-              placeholder="Add description"
-              aria-label="Event description"
-              className="text-sm"
-              onChange={(e) =>
-                calendarStore.update(eventId, { description: e.target.value })
-              }
-            />
-          </InputGroup>
+              <h2 className="min-w-0 flex-1 truncate font-medium text-sm text-foreground">
+                {event.title || "Untitled"}
+              </h2>
+            </div>
+          ) : (
+            <InputGroup className={GHOST_FIELD}>
+              <InputGroupAddon>
+                <span
+                  aria-hidden
+                  className="size-2.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: c.solid }}
+                />
+              </InputGroupAddon>
+              <Input
+                ref={inputRef}
+                value={event.title}
+                placeholder="New event"
+                aria-label="Event title"
+                className="font-medium"
+                onChange={(e) => calendarStore.update(eventId, { title: e.target.value })}
+              />
+            </InputGroup>
+          )}
+
+          {/* When + how long. Second only to the title, so it sits directly
+              under it rather than at the foot of the panel. Live-bound: the
+              engine rewrites these two spans per frame during a drag. */}
+          <div className="flex items-baseline gap-2 px-2.5 text-xs">
+            <Clock aria-hidden className="size-3.5 shrink-0 self-center text-muted-foreground" />
+            <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5 tabular-nums">
+              {event.allDay ? (
+                <>
+                  <span ref={dayRef} className="text-foreground">
+                    {spanLabel(event.dayIndex, eventEndDay(event))}
+                  </span>
+                  <span ref={timeRef} className="text-muted-foreground">
+                    All day
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span ref={timeRef} className="text-foreground">
+                    {formatRange(event.startMin, event.endMin)}
+                  </span>
+                  <span ref={dayRef} className="text-muted-foreground">
+                    {dayNamesLong[event.dayIndex] ?? ""}
+                  </span>
+                  <span ref={durRef} className="text-muted-foreground/70">
+                    {formatDuration(event.endMin - event.startMin)}
+                  </span>
+                </>
+              )}
+            </span>
+          </div>
+
+          {readOnly ? (
+            event.description ? (
+              <ReadOnlyRow icon={<AlignLeft />}>
+                <span className="whitespace-pre-wrap text-sm text-muted-foreground">
+                  {event.description}
+                </span>
+              </ReadOnlyRow>
+            ) : null
+          ) : (
+            <InputGroup className={GHOST_FIELD}>
+              <InputGroupAddon className="self-start pt-2">
+                <AlignLeft aria-hidden />
+              </InputGroupAddon>
+              <Textarea
+                unstyled
+                rows={1}
+                value={event.description ?? ""}
+                placeholder="Add description"
+                aria-label="Event description"
+                className="text-sm"
+                onChange={(e) =>
+                  calendarStore.update(eventId, { description: e.target.value })
+                }
+              />
+            </InputGroup>
+          )}
+
+          {/* location */}
+          {shows("location") ? (
+            readOnly ? (
+              event.location ? (
+                <ReadOnlyRow icon={<MapPin />}>{event.location}</ReadOnlyRow>
+              ) : null
+            ) : (
+              <div ref={revealRow}>
+                <InputGroup className={GHOST_FIELD}>
+                  <InputGroupAddon>
+                    <MapPin aria-hidden />
+                  </InputGroupAddon>
+                  <Input
+                    ref={locationRef}
+                    value={event.location ?? ""}
+                    placeholder="Add location"
+                    aria-label="Location"
+                    className="text-sm"
+                    onChange={(e) =>
+                      calendarStore.update(eventId, { location: e.target.value })
+                    }
+                  />
+                </InputGroup>
+              </div>
+            )
+          ) : null}
+
+          {/* video call */}
+          {shows("meetingUrl") ? (
+            readOnly ? (
+              event.meetingUrl ? (
+                <ReadOnlyRow icon={<Video />}>
+                  {joinable ? (
+                    <a
+                      href={event.meetingUrl}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="inline-flex items-center gap-1 text-sm text-foreground underline-offset-2 hover:underline"
+                    >
+                      {shortUrl(event.meetingUrl)}
+                      <ExternalLink aria-hidden className="size-3" />
+                    </a>
+                  ) : (
+                    event.meetingUrl
+                  )}
+                </ReadOnlyRow>
+              ) : null
+            ) : (
+              <div ref={revealRow}>
+                <InputGroup className={GHOST_FIELD}>
+                  <InputGroupAddon>
+                    <Video aria-hidden />
+                  </InputGroupAddon>
+                  <Input
+                    ref={urlRef}
+                    value={event.meetingUrl ?? ""}
+                    placeholder="Add video call link"
+                    aria-label="Video call link"
+                    className="text-sm"
+                    onChange={(e) =>
+                      calendarStore.update(eventId, { meetingUrl: e.target.value })
+                    }
+                  />
+                  {joinable ? (
+                    <InputGroupAddon align="inline-end">
+                      <Tooltip>
+                        <TooltipTrigger
+                          render={
+                            <a
+                              href={event.meetingUrl}
+                              target="_blank"
+                              rel="noreferrer noopener"
+                              aria-label="Join call"
+                              className="-me-1 inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                            >
+                              <ExternalLink aria-hidden className="size-3.5" />
+                            </a>
+                          }
+                        />
+                        <TooltipPopup>Join {shortUrl(event.meetingUrl ?? "")}</TooltipPopup>
+                      </Tooltip>
+                    </InputGroupAddon>
+                  ) : null}
+                </InputGroup>
+              </div>
+            )
+          ) : null}
         </div>
+
+        {/* guests */}
+        {shows("attendees") ? (
+          <>
+            <Separator />
+            <div ref={revealRow} className="flex flex-col gap-1 px-3 py-2.5">
+              <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <Users aria-hidden className="size-3.5" />
+                <span>{summaryLabel(attendees)}</span>
+              </div>
+              {attendees.length ? (
+                <ul className="-mx-1 flex max-h-36 flex-col overflow-y-auto px-1">
+                  {attendees.map((a) => (
+                    <AttendeeChip
+                      key={a.email.toLowerCase()}
+                      attendee={a}
+                      readOnly={readOnly}
+                      onRemove={() =>
+                        calendarStore.update(eventId, {
+                          attendees: removeAttendee(attendees, a.email),
+                        })
+                      }
+                      onCycle={() =>
+                        calendarStore.update(eventId, {
+                          attendees: attendees.map((x) =>
+                            x.email === a.email
+                              ? { ...x, status: cycleStatus(x.status) }
+                              : x,
+                          ),
+                        })
+                      }
+                    />
+                  ))}
+                </ul>
+              ) : null}
+              {readOnly ? null : (
+                <InputGroup className={cn(GHOST_FIELD, "mt-0.5")}>
+                  <InputGroupAddon>
+                    <UserPlus aria-hidden />
+                  </InputGroupAddon>
+                  <Input
+                    ref={guestRef}
+                    value={draft}
+                    placeholder="Add guest by email"
+                    aria-label="Add guest by email"
+                    aria-invalid={draftInvalid || undefined}
+                    type="email"
+                    autoComplete="off"
+                    className="text-sm"
+                    onChange={(e) =>
+                      setDisc({ ...d, draft: e.target.value, invalid: false })
+                    }
+                    onBlur={() => {
+                      if (draft.trim()) commitGuests(draft);
+                    }}
+                    onPaste={(e) => {
+                      const text = e.clipboardData.getData("text");
+                      if (!/[,;\n]/.test(text)) return; // single address — let it type
+                      e.preventDefault();
+                      commitGuests(text);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === "," || e.key === "Tab") {
+                        if (!draft.trim()) return;
+                        // ⌘↵ is the panel's save shortcut — don't steal it
+                        if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) return;
+                        if (commitGuests(draft) || e.key !== "Tab") e.preventDefault();
+                      } else if (
+                        e.key === "Backspace" &&
+                        !draft &&
+                        attendees.length
+                      ) {
+                        e.preventDefault();
+                        calendarStore.update(eventId, {
+                          attendees: attendees.slice(0, -1),
+                        });
+                      }
+                    }}
+                  />
+                </InputGroup>
+              )}
+              {draftInvalid ? (
+                <span role="status" className="text-[11px] text-destructive-foreground">
+                  Enter a valid email address
+                </span>
+              ) : null}
+            </div>
+          </>
+        ) : null}
 
         <Separator />
 
-        {/* time (live-bound) + colors */}
+        {/* colors */}
         <div className="flex items-center justify-between px-3 py-2.5">
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
-            <Clock aria-hidden className="size-3.5" />
-            {event.allDay ? (
-              <>
-                <span ref={dayRef}>
-                  {spanLabel(event.dayIndex, eventEndDay(event))}
-                </span>
-                <span ref={timeRef}>All day</span>
-              </>
-            ) : (
-              <>
-                <span ref={dayRef}>{dayNamesLong[event.dayIndex] ?? ""}</span>
-                <span ref={timeRef}>{formatRange(event.startMin, event.endMin)}</span>
-              </>
-            )}
-          </div>
-          <div className="flex items-center gap-1.5" role="radiogroup" aria-label="Event color">
-            {(Object.keys(EVENT_COLORS) as CalEvent["color"][]).map((key) => (
-              <button
-                key={key}
-                type="button"
-                role="radio"
-                aria-checked={event.color === key}
-                aria-label={key}
-                data-color-swatch={key}
-                onClick={() => calendarStore.update(eventId, { color: key })}
-                className={cn(
-                  "size-3.5 rounded-full transition-[transform,box-shadow] duration-150 hover:scale-110",
-                  event.color === key && "ring-2 ring-ring/40 ring-offset-2 ring-offset-card",
-                )}
-                style={{ backgroundColor: EVENT_COLORS[key].solid }}
-              />
-            ))}
-          </div>
+          <span className="text-xs text-muted-foreground">Colour</span>
+          {readOnly ? null : (
+            <div className="flex items-center gap-1.5" role="radiogroup" aria-label="Event color">
+              {(Object.keys(EVENT_COLORS) as CalEvent["color"][]).map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  role="radio"
+                  aria-checked={event.color === key}
+                  aria-label={key}
+                  data-color-swatch={key}
+                  onClick={() => calendarStore.update(eventId, { color: key })}
+                  className={cn(
+                    "size-3.5 rounded-full transition-[transform,box-shadow] duration-150 hover:scale-110",
+                    event.color === key && "ring-2 ring-ring/40 ring-offset-2 ring-offset-card",
+                  )}
+                  style={{ backgroundColor: EVENT_COLORS[key].solid }}
+                />
+              ))}
+            </div>
+          )}
         </div>
+
+        {/* add-a-field row + free/busy. Read-only events only ever show the
+            free/busy readout, and only when it isn't the default. */}
+        {readOnly ? (
+          busy ? null : (
+            <>
+              <Separator />
+              <div className="flex items-center justify-end px-3 py-2">
+                <span className="rounded-md bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground">
+                  Free
+                </span>
+              </div>
+            </>
+          )
+        ) : (
+          <>
+            <Separator />
+            <div className="flex items-center justify-between gap-2 px-3 py-2">
+              <div className="flex items-center gap-0.5">
+                {addable.map(([field, Icon, label]) => (
+                  <Tooltip key={field}>
+                    <TooltipTrigger
+                      render={
+                        <Button
+                          variant="ghost"
+                          size="icon-xs"
+                          aria-label={label}
+                          className="text-muted-foreground"
+                          onClick={() => reveal(field)}
+                        >
+                          <Icon />
+                        </Button>
+                      }
+                    />
+                    <TooltipPopup>{label}</TooltipPopup>
+                  </Tooltip>
+                ))}
+              </div>
+              <div
+                className="flex items-center gap-0.5 rounded-md bg-muted p-0.5"
+                role="radiogroup"
+                aria-label="Availability"
+              >
+                {([true, false] as const).map((value) => (
+                  <button
+                    key={String(value)}
+                    type="button"
+                    role="radio"
+                    aria-checked={busy === value}
+                    onClick={() => calendarStore.update(eventId, { busy: value })}
+                    className={cn(
+                      "rounded-[calc(var(--radius-md)-2px)] px-2 py-0.5 text-[11px] transition-colors",
+                      busy === value
+                        ? "bg-background text-foreground shadow-xs/5"
+                        : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {value ? "Busy" : "Free"}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
 
         <Separator />
 
         {/* footer */}
         <div className="flex items-center justify-between px-3 py-2.5">
           <div className="flex items-center gap-2">
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon-xs"
-                    aria-label="Delete event"
-                    className="text-muted-foreground hover:text-destructive-foreground"
-                    onClick={() => {
-                      calendarStore.remove(eventId);
-                      onClose();
-                    }}
-                  >
-                    <Trash2 />
-                  </Button>
-                }
-              />
-              <TooltipPopup>Delete event</TooltipPopup>
-            </Tooltip>
+            {readOnly ? (
+              <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                <Lock aria-hidden className="size-3" />
+                Read-only
+              </span>
+            ) : (
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
+                      aria-label="Delete event"
+                      className="text-muted-foreground hover:text-destructive-foreground"
+                      onClick={() => {
+                        calendarStore.remove(eventId);
+                        onClose();
+                      }}
+                    >
+                      <Trash2 />
+                    </Button>
+                  }
+                />
+                <TooltipPopup>Delete event</TooltipPopup>
+              </Tooltip>
+            )}
             {days ? (
               <Tooltip>
                 <TooltipTrigger
@@ -405,7 +1016,13 @@ export function EventPanel({
                       size="icon-xs"
                       aria-label="Export .ics"
                       className="text-muted-foreground"
-                      onClick={() => downloadICS(event, { days })}
+                      onClick={() =>
+                        downloadICS(event, {
+                          days,
+                          column: event.dayIndex,
+                          endColumn: event.endDayIndex,
+                        })
+                      }
                     >
                       <CalendarArrowDown />
                     </Button>

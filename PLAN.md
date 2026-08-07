@@ -2,13 +2,20 @@
 
 _Last updated: 2026-08-07_
 
-**Goal:** a calendar obsessed with micro-perfection, built on coss ui, shipped
-as an npm package (`@sean-brydon/chrono`) with a demo app that shows off the
-craft — and a Figma-style design mode that annotates it live. Twitter-ready.
+**Goal:** a full calendar **app you can drop in as a component** — obsessed with
+micro-perfection, built on coss ui, shipped as `@sean-brydon/chrono` with a demo
+that shows off the craft and a Figma-style design mode that annotates it live.
+
+Two things have to be true at once, and today only the first is:
+
+1. **The craft bar** — every interaction gets threshold, snap easing, springs,
+   reduced-motion, and a design-mode pin. ✅ this is the strong part.
+2. **The calendar bar** — real dates, navigation, month/agenda, multiple
+   calendars, recurrence, a proper prop/callback surface. ⚠️ this is the gap.
 
 ## Where we are
 
-### Shipped (pushed)
+### Shipped (pushed through `d36f114`)
 
 - **Drag engine** (`packages/chrono/src/calendar/use-drag-engine.ts`)
   - create / move / resize / lane-create / lane-move / lane-resize
@@ -18,80 +25,406 @@ craft — and a Figma-style design mode that annotates it live. Twitter-ready.
   - invariants: no DOM writes pre-threshold, concrete-px restores (never `""`),
     zero React state mid-drag, craft-bus frames every rAF
 - **All-day lane** — multi-day chips, drag-create/move/resize, and mid-gesture
-  grid↔lane **promotion** (FLIP morph composing over the live weld via CSS
-  `translate` + WAAPI `transform`)
+  grid↔lane **promotion** (FLIP morph composing over the live weld)
+- **Overlap layout** — cluster + greedy column assignment (`week-grid.tsx`)
 - **Event panel** — anchored beside the block, grows out of the event, follows
   per-frame during drags, `⌘↵` save, Esc close, color swatches, description
-- **Design mode** (`⌥D`) — annotation pins (7), hover inspect with multi-line
-  computed-style readout (size/radius/padding/type/gap/border), craft-bus
-  inspector (state, time, velocity + live bar), 8pt grid, theme picker
-- **Themes** — 7 (`coss` `midnight` `paper` `forest` `ultraviolet` `terminal`
-  `rosé`), light+dark each, radius/font variation, pre-paint restore script
-- **npm package restructure** — workspaces: `packages/chrono` + root demo app
-  (consumes source via tsconfig paths; `exports` dist-shaped; tsup ESM + d.ts,
-  `"use client"` preserved)
-  - controlled (`events`/`onEventsChange`) / uncontrolled (`defaultEvents` +
-    `persistence` adapter, `localStorageAdapter` default, async load)
-  - `onCommit` optimistic seam with animated revert
-  - `view: "week" | "day" | 2–7`, `weekStartsOn`, `date` — engine runs in
-    column space; animated FLIP view switching
-  - slots: `EventBlock` `AllDayChip` `EventPanel` `TimeGutter` `DayHeader`
-    `NowIndicator` (typed contracts in `slots.ts`)
+- **Undo/redo** (`⌘Z`/`⇧⌘Z`, animated), `⌥`-drag duplicate, alignment guides,
+  quick-create (dblclick / `c`), color keys 1–5, keyboard nav + nudge,
+  `⌘K` command menu, `?` shortcuts overlay
+- **Design mode** (`⌥D`) — annotation pins, hover inspect with computed-style
+  readout, craft-bus inspector, 8pt grid, theme picker, Network panel via
+  `registerNetworkSim()`
+- **Themes** — 7 × light/dark, radius/font variation, pre-paint restore script
+- **Time context** — past dimming tracking the now-line, `workingHours` tint,
+  jump-to-now pill (damped-spring scroll)
+- **Async story** — `onCommit` optimistic seam, sync pulse, revert = FLIP
+  capture → spring back + shake, demo `FakeServer` with latency/failure
+- **npm package** — workspaces (`packages/chrono` + root demo), tsup ESM + d.ts,
+  `"use client"` preserved, controlled/uncontrolled + `persistence` adapter,
+  `view: "week" | "day" | 2–7`, `weekStartsOn`, `date`, animated FLIP view
+  switching, slots (`EventBlock` `AllDayChip` `EventPanel` `TimeGutter`
+  `DayHeader` `NowIndicator`), ICS export
 
-### Committed locally, NOT pushed (Wave B — 5 commits)
+## The gap, honestly
 
-- Past dimming tracking the now-line + `workingHours` prop
-- Jump-to-now pill (damped-spring scroll)
-- Async demo: `FakeServer` (latency/failure), sync pulse on in-flight blocks,
-  optimistic revert = pre-revert FLIP capture → spring back + shake, toast
-- Design-mode **Network panel** via generic `registerNetworkSim()` API
-- Dual-timezone `TimeGutter` demo override; ICS export (`toICS`, `⌘⇧E`)
-- Pin: "optimistic-revert"
+Two structural problems sit under most of the todo list.
 
-### In flight (Wave A fork — resumed after a stall; tree has its WIP)
+**A. Events aren't anchored to real dates.** `CalEvent` is
+`{ dayIndex: 0–6, startMin, endMin }` — week-relative minutes-from-midnight
+(`lib/calendar-types.ts`). So: no event can exist outside the rendered week,
+there is nothing to navigate *to*, persistence stores positions that mean
+something different next week, and timezone/DST are unrepresentable. Every
+tier-1 item below depends on fixing this.
 
-- Undo/redo (`⌘Z`/`⇧⌘Z`, animated undo, history in store, imperative handle
-  for controlled mode)
-- `⌥`-drag duplicate (reversible mid-gesture; ⌥ = duplicate on move,
-  fine-snap on create/resize)
-- Alignment guides (cross-event edge alignment, hairline + magnetic bias)
-- Quick-create (dblclick 30-min; `c` key at next round hour)
-- Color keys 1–5; keyboard nav (arrows walk events, ⌥arrows nudge,
-  snappier keyboard spring); `⌘K` command menu; `?` shortcuts overlay
-- Pins: "align-guides", "keyboard-spring"
+**B. It's an app, not a component.** `CalendarApp` renders its own `<header>`,
+`h-dvh`, the "Chrono" wordmark, theme picker and view switcher. You can't drop
+it into a page. Geometry is constants, not props (`HOUR_HEIGHT`,
+`DAY_START_HOUR`/`DAY_END_HOUR` = 0–24, `SNAP_MIN`, `MIN_EVENT_MIN`).
 
-⚠️ HEAD currently doesn't build on its own — `calendar-app` (committed)
-imports `chrono-command` / `shortcuts-overlay` which are still untracked
-Wave A WIP. **Do not push until Wave A commits.**
+## Roadmap
 
-## Todo
+### Tier 1 — foundations (blocking; do in order)
 
-1. ~~**Land Wave A** → full build + typecheck → push everything~~ ✅ pushed at `3ccedf3`
-2. **Context menus** — coss `context-menu` (already vendored in the demo's ui
-   set; vendor into the package) on:
-   - **Event block / all-day chip**: Edit, Duplicate (⌥-drag's sibling),
-     color swatch row inline in the menu, Copy as ICS, Delete — with `Kbd`
-     hints mirroring the keyboard layer
-   - **Empty grid**: New event here (at the right-clicked slot, snapped),
-     Paste? (only if we grow copy/paste), Jump to now, view switches
-   - Same micro-perfection bar: opens from the pointer with origin-correct
-     scale, submenu color row previews live on hover, and every action routes
-     through the same store commits so undo/redo covers it
-3. **Integration pass** — play with every feature together; fix seams
-   (e.g. move demo toggles into ⌘K, verify revert spring visually, theme ×
-   time-shade interactions, shortcut collisions)
-3. **Docs** — package README polish, demo landing copy, GIF/video capture
-   for the launch thread
-4. **npm publish** — explicitly gated on Sean saying go
-5. **Launch thread** — the money shot: toggle design mode mid-drag; the
-   promotion morph; chaos panel at 50% failure; theme swap crossfade
+1. **Real date model** — `CalEvent.start`/`end` as real instants; `dayIndex`
+   becomes a derived view concern. Touches engine, store, lane, ICS, history,
+   persistence (needs a migration for the localStorage v1 shape).
+2. **Embeddable split** — `<Chrono />` fills its container and renders no
+   chrome; the app bar becomes opt-in composable parts (`<Chrono.Toolbar />`).
+   The demo app owns the wordmark and page shell.
+2b. **Scope the keyboard layer to the component.** `use-calendar-keys.ts:270`
+   and `design-mode-provider.tsx:57` bind `keydown` on `window`, and arrows are
+   `preventDefault()`ed unconditionally (`:250`). `isTyping()` only exempts
+   inputs/textareas/contenteditable — not a host page's listbox, menu, or tab
+   list. Mounting `<Chrono />` today breaks arrow navigation everywhere else on
+   the page. Bind to `rootRef` and gate on
+   `rootRef.current.contains(document.activeElement)`; keep ⌘K/⌘Z as opt-in
+   globals behind a prop. Blocks item 2.
+
+3. **Config props** — `hourHeight`, `dayStartHour`/`dayEndHour` (clipped day
+   range, e.g. 7am–8pm), `snapMinutes`, `minEventMinutes`, `locale`, `hour12`.
+   Kill the inline `"en-US"` calls and hardcoded AM/PM in `formatMinutes`.
+4. **Navigation** — prev/next day/week, `←`/`→` keys, `onDateChange`,
+   mini-month picker (`@daypicker/react` is already a dep, unused), and
+   auto-advance when a drag hits the edge of the range.
+5. **Data contract** — `onRangeChange(visibleStart, visibleEnd)` so a consumer
+   with a real backend knows what to fetch. Loading state for a pending range.
+
+### Tier 1b — known API defects (found writing the README, verified)
+
+- **`view` and `date` are not actually controlled.** `viewSetting`/`dateSetting`
+  (`calendar-app.tsx:252-256`) are local state that shadows the props after
+  mount; the in-app switcher and ⌘K jump-to-day write to them and nothing is
+  reported out. A consumer can neither observe nor veto a view/date change.
+  Fixed by items 4 and 10 together — do them as one change.
+- **The documented Tailwind CSS path doesn't work.** `src/styles/entry.css`
+  tells consumers to `@source` the dist dir and import `./chrono.css`, but
+  tsup only bundles JS entries and `build:css` emits only `dist/styles.css`
+  — `chrono.css` never lands in `dist` and isn't in `exports`. Either ship it
+  or delete the advice.
+- **Mode-conditional props fail silently.** `onUndo`/`onRedo` are ignored in
+  uncontrolled mode; `onEventsChange` is ignored in uncontrolled mode. No
+  type-level signal. Consider splitting the props union by mode.
+- **`CalEvent` should be a discriminated union.** `startMin`/`endMin` are
+  required but meaningless when `allDay` (the OOO seed carries `0, 0`), and
+  `endDayIndex` is inclusive on the type but exclusive in ICS `DTEND`. Fold
+  into item 1 — it's the same refactor.
+- **`reset` rejection doesn't revert** through the `onCommit` seam, and
+  undo/redo replay (`replaceAll`) bypasses the seam entirely.
+- Exported helpers `formatMinutes`/`resolveView` hardcode `en-US` and 12-hour
+  time — covered by item 3, but they're public API today.
+
+### Tier 2 — views & time navigation
+
+6. **Views** — the component ships only day / 2–7 / week today.
+   - **Month view** — 6×7 cell grid, overflow "+N more", drag between cells
+   - **Year view** — 12 mini-months, heat/density per day, click to drill in
+   - **Agenda / schedule view** — a chronological list, the mobile default
+   - **Multi-week** and continuous/infinite vertical scroll across weeks
+7. **Navigation** — prev/next stepping by the *current* view's unit (day, week,
+   month, year), `←`/`→` and `PageUp`/`PageDown`, a mini-month date picker
+   (`@daypicker/react` is already a dep, unused), a sidebar mini-calendar, and
+   auto-advance when a drag reaches the edge of the range. `onDateChange` +
+   `onViewChange` so the host can drive and observe both. (Tier 1 item 4 is the
+   minimum slice of this; the rest lands here.)
+8. **Timezone** — display tz separate from event tz, DST-correct arithmetic,
+   a second tz column in the gutter (the demo fakes this today), per-event tz
+   on the panel, and "show times in <tz>" as a first-class setting. Depends
+   entirely on item 1.
+
+### Tier 3 — the actual calendar-app feature set
+
+The gap between "a very good week grid" and Amie/Cron/Notion Calendar.
+
+9. **Event model** — `location`, `attendees`, `meetingUrl`, `busy | free`,
+   `status`/RSVP, `readOnly`, `calendarId`, `recurrence`, `reminders`,
+   `attachments`, `visibility`. Rich-text description.
+10. **Multiple calendars** — sources with per-source visibility toggles,
+    colour inheritance, a sidebar calendar list, default-calendar selection,
+    and drag-between-calendars.
+11. **Recurrence** — the single largest feature in the list. Three separable
+    pieces; ship them in this order.
+
+    **11a. RRULE builder (UI).** Worth doing even before we own expansion —
+    it's self-contained, demos beautifully, and it's the part users touch.
+    - **Presets first**, custom second: Does not repeat · Daily · Weekly on
+      `<day>` · Every weekday · Monthly on day `N` · Monthly on the `<nth>`
+      `<weekday>` · Annually on `<date>` · Custom…
+    - **Custom builder**: "Repeat every `[N]` `[day|week|month|year]`", then
+      - weekly → a `S M T W T F S` day-toggle row (`BYDAY`)
+      - monthly → "on day 15" (`BYMONTHDAY`) vs "on the third Tuesday"
+        (`BYDAY` + `BYSETPOS`), including **last** `<weekday>` (`BYSETPOS=-1`)
+      - yearly → `BYMONTH` + the monthly options
+    - **Ends**: Never · On `<date>` (`UNTIL`) · After `[N]` occurrences
+      (`COUNT`) — mutually exclusive per RFC 5545
+    - **Live human-readable summary** — "Every 2 weeks on Mon, Wed, until
+      12 Dec 2026". This is the whole trick: the summary is what people
+      actually read, and it doubles as the panel's collapsed state.
+    - **Round-trips**: parse an existing `RRULE` string into builder state and
+      serialise back out, losslessly for everything the UI can express, and
+      degrade to a read-only "Custom rule" chip for anything it can't (never
+      silently drop a rule we didn't understand).
+    - Pure `lib/rrule.ts` (parse / serialise / describe) so it's unit-testable
+      without rendering — this is exactly the layer our test suite is good at.
+
+    **11b. Expansion.** Turning a rule into instances over a visible range.
+    **Do not take a dependency on the `rrule` package** — it's heavy for a
+    component whose selling point is craft. Ship the seam instead: accept
+    pre-expanded instances by default, and expose an optional
+    `expandRecurrence(event, range)` hook so a consumer can bring `rrule`,
+    their backend, or ours. A hand-rolled subset covering the builder's own
+    output is a reasonable v1.
+
+    **11c. Instance semantics.** `EXDATE` exceptions, per-instance overrides
+    (`RECURRENCE-ID`), and the **"this event / this and following / all
+    events"** scope dialog on both edit and delete. This is where recurrence
+    gets genuinely hard, and where the drag engine meets it: dragging one
+    instance of a series has to ask the scope question *after* the drop, with
+    the option to spring back on cancel.
+
+    Also: the panel needs the instance stepper Notion has (`‹ Every week on
+    Mon ›`) to walk between occurrences without leaving the panel.
+12. **Invites & attendees** — RSVP accept/decline/tentative, organiser vs
+    guest permissions, optional guests, guest list privacy, and the
+    "N guests, M accepted" summary.
+13. **Scheduling intelligence** — free/busy overlay, conflict/double-booking
+    detection, a "find a time" assistant, travel-time and buffer blocks,
+    working locations, and OOO/focus-time event types.
+14. **Reminders & notifications** — per-event alerts, defaults per calendar,
+    and the seam for a host to actually deliver them.
+15. **Import / sync seams** — ICS *import* (only export exists today) and
+    whole-calendar export. The component should NOT own Google/Outlook/CalDAV
+    sync, but it must expose the data contract that makes it possible:
+    `onRangeChange` fetching, a stable event identity, conflict resolution on
+    the optimistic seam, and an offline/pending state per event.
+16. **Natural-language quick add** — "lunch with sam tomorrow 1pm" parsed into
+    a draft. An Amie/Notion hallmark and a very high-leverage demo moment.
+17. **Constraints** — `isSlotDisabled` / `canDrop` / min-max date; the engine
+    must be able to refuse a drop and spring back.
+18. **Callback surface** — `onEventClick`, `onEventDoubleClick`, `onSlotClick`,
+    `onSelectionChange`, `onViewChange`, discrete create/update/delete
+    alongside the bulk `onEventsChange`. Public imperative handle
+    (`createEvent`, `selectEvent`, `setView`, `scrollTo`).
+
+### Tier 4 — interaction & polish
+
+19. **Context menus** — coss `context-menu`, vendored into the package.
+    Event/chip: Edit, Duplicate, inline colour row, Copy as ICS, Delete with
+    `Kbd` hints. Empty grid: New event here (snapped), Paste, Jump to now, view
+    switches. Opens pointer-origin-correct; every action routes through store
+    commits so undo/redo covers it.
+20. **Copy / paste** (`⌘C`/`⌘V`/`⌘D`) and **multi-select** (shift-click,
+    marquee) with bulk move/delete.
+21. **Search / filter** events — across the whole store, not just the visible
+    range, surfaced through ⌘K.
+22. **Mobile & touch** — long-press to create, touch-sized handles, responsive
+    collapse to day/agenda view. The 8px resize handles are under the WCAG 2.2
+    target minimum.
+23. **Density & zoom** — compact/comfortable, adjustable `hourHeight` as a
+    live control rather than a build-time constant.
+24. **Performance** — virtualize the grid and the event layer. Nothing here has
+    been measured against thousands of events; a real calendar hits that.
+25. **Integration pass** — everything together: demo toggles into ⌘K, revert
+    spring verified visually, theme × time-shade, shortcut collisions.
+
+### Tier 5 — ship quality (before publish, not after)
+
+26. **Tests** — the pure layer is now covered (133 tests: view resolution,
+    overlap clustering, ICS, store/history). Start with the pure layer (view resolution,
+    overlap clustering, ICS, store/history reducers), then engine-level
+    gesture tests.
+27. **A11y** — full audit done; findings below, ranked. Release blockers:
+    - **Grid is semantically invisible.** Event blocks (`event-block.tsx:92`)
+      and chips (`all-day-chip.tsx:41`) are bare `div`s — no role, no
+      `tabIndex`, no accessible name, no `aria-selected` (selection is `ring-2`
+      colour alone). Tab skips the entire calendar. Fix with a roving-tabindex
+      grid/list + `aria-label` from title + day + `formatRange` — *not*
+      `role="application"`.
+    - **Event panel is an unlabelled dialog** (`event-panel.tsx:284`) — no
+      `role`, no focus move in, no focus restore out; after delete focus is
+      lost to `<body>`. Its Escape is on `window`, so one Escape closes it
+      *and* the ⌘K dialog.
+    - **No live regions at all.** Needs one polite + one assertive node and an
+      `announce()` helper on the commit path, covering drag/keyboard commit,
+      create, delete, undo/redo, view/date change, colour change, and
+      (assertive) optimistic-revert failure.
+    - **⌘K dialog has no accessible name** (`chrono-command.tsx:164` — no
+      `DialogTitle`; the shortcuts overlay does this right at `:74`).
+    - **Design-mode overlay is `aria-hidden` but focusable**
+      (`design-mode-overlay.tsx:540`) — wraps a Switch, Slider, and 10+
+      buttons. Keyboard reachable, screen-reader silent: WCAG 4.1.2 failure.
+      Also: no Escape to exit, no `isTyping` guard on ⌥D.
+    Pre-1.0: reduced motion suppresses the *only* failed-commit signal
+    (`calendar-app.tsx:309`); keyboard has no Delete, no start-edge resize, no
+    all-day toggle (all-day is pointer-only), no ⌘D duplicate; `+N more`
+    overflow chips aren't rendered at all (`all-day-lane.tsx:91`) so they're
+    unreachable by any input; event text colour (`event-block.tsx:12-51`)
+    is hardcoded Tailwind over theme-token backgrounds with no contrast
+    guarantee across 5 colours × 7 themes × 2 modes, worsened by `opacity-60`
+    on the time label and the past-shade wash; focus unmanaged across view
+    switch/create/undo; drag ghost clones aren't `aria-hidden`
+    (`use-drag-engine.ts:1098`).
+    Nice to have: two unguarded WAAPI sites (`use-calendar-keys.ts:175`,
+    `event-panel.tsx:165`) — every other animation honours reduced motion;
+    theme swatches should be a `radiogroup`; 8px resize handles are under the
+    WCAG 2.2 target minimum (fold into item 16).
+28. **Docs** — package README with prop tables and slot recipes, demo landing
+    copy, GIF/video capture.
+29. **npm publish** — explicitly gated on Sean saying go.
+30. **Launch thread** — design mode toggled mid-drag, the promotion morph,
+    chaos panel at 50% failure, theme swap crossfade.
+
+## Reference teardown — Notion Calendar
+
+Pulled from screenshots of the real thing (2026-08-07). Everything here is a
+concrete todo; items already tiered above are marked. This is the bar for
+"fully functional", and most of it is component surface, not app chrome.
+
+### Shell & sidebar
+
+- Collapsible left sidebar with a collapse toggle, **search**, and a compose
+  (new event) button
+- **Mini-month picker** with prev/next chevrons, today badged, adjacent-month
+  days dimmed → Tier 2 item 7
+- **Account grouping**: multiple calendar accounts, each with its own calendar
+  list (`sean@cal.com` Default, `Cal.com`, `Team`, `Holidays in United
+  Kingdom`, `Who is out`), per-calendar colour dot and visibility toggle,
+  a **default calendar**, and "Add calendar account" → Tier 3 item 10
+- **External event sources** ("Add Notion database") — argues for a generic
+  *event source* plugin seam rather than hardcoded providers → Tier 3 item 15
+- **"Meet with…"** scheduling assistant input → Tier 3 item 13
+
+### Top bar
+
+- View dropdown + **Today** button + prev/next chevrons stepping by view unit
+- Month + year title reflecting the visible range
+- Timezone label (`BST`) in the gutter corner, plus a **`±` control to add a
+  second timezone column** — we fake dual-tz in the demo today → Tier 2 item 8
+
+### Grid
+
+- **All-day lane that collapses/expands** with a control, and handles *many*
+  stacked multi-day spans (the screenshot has 8+). Ours caps at `MAX_ROWS`
+  (`all-day-lane.tsx:91`) and renders a `+N more` count — but that count is a
+  `pointer-events-none` span, so the hidden chips are unreachable by mouse,
+  keyboard, or screen reader. Needs to become a real expander.
+- **Now-line carries a time label** in a red pill in the gutter (`7:57 AM`)
+- **Today's column header badged**, not just tinted
+- **Emoji and avatars inline in event titles** — argues the title should
+  render rich content, not just text
+- **Marquee multi-select** — "Drag to select multiple events" → Tier 4 item 20
+
+### Event panel — the biggest gap
+
+Ours has title, description, colour, time. Notion's has all of:
+
+- **Event type selector** (Event / Task) — tasks-on-calendar is an Amie/Notion
+  hallmark and a genuinely different block type
+- **Duration shown inline** next to the range (`30min`, `1h 30min`)
+- Explicit **All-day / Time zone / Repeat** toggles on the create form
+- **Per-event timezone** with a revert affordance → Tier 2 item 8
+- **Recurrence summary** (`Every week on Mon`) with **chevrons to step through
+  instances** → Tier 3 item 11
+- **Participants**: count + RSVP tally (`8 participants, 7 yes, 1 awaiting`),
+  avatars with status badges, **Organiser** role, "See all N", **own RSVP as
+  Yes/No/Maybe**, mail-all, and **rooms/resources** alongside people
+  → Tier 3 item 12
+- **"Propose new time"** → Tier 3 item 13
+- **Conferencing** — attached Google Meet with a room code; needs a provider
+  seam, not a hardcoded integration
+- **Meeting notes** + an AI-notes hook — pure seam for us
+- **Links and attachments** → Tier 3 item 9
+- **Calendar assignment** with colour dot → Tier 3 item 10
+- **Busy/free** and **visibility** (default/private/public) → Tier 3 item 9
+- **Reminders** with offsets (`10min before`) → Tier 3 item 14
+
+### View menu & view settings
+
+- View dropdown: Day (`1`/`D`), Week (`0`/`W`), **Month** (`M`), and a
+  **Number of days** submenu going to **9 days** with `2`–`9` shortcuts plus
+  "Other…". **Our `ChronoView` hard-clamps to 2–7** (`calendar-types.ts`
+  `Math.max(2, Math.min(7, …))`) — a real, arbitrary limitation to lift.
+- **Hide weekends** (`⇧⌘E`)
+- **Hide declined events** (`⇧⌘D`) — needs RSVP status first
+- **Week numbers** toggle
+- **Start week on…** as a *setting*, not just a prop
+- **Zoom hours in / out** (`⇧⌘.` / `⇧⌘,`) and **Default hour size** (`⇧⌘0`)
+  — live `hourHeight`, which Tier 4 item 23 covers
+- **Left-align today in view** (`⌥T`) — a scroll/alignment mode
+- **Select all visible** (`⌘A`)
+- **Collapse all-day section** (`⇧⌘A`)
+- **Hide sidebar** (`` ` ``)
+
+### ⌘K as the complete surface
+
+The strongest principle in these screens: **every single setting and action is
+in ⌘K, grouped, with its shortcut shown** — Calendar, Navigation, Time zones,
+App, Calendars, View. Ours has a subset. Worth adopting wholesale as a rule:
+*if it's an action, it's in ⌘K.*
+
+Actions ours lacks: Go to date… (`.`), Go to today (`T`), Meet with… (`F`),
+Show teammate calendar… (`P`), **Travel to time zone…** (`Z`), Show additional
+time zones…, Set theme… (ours lists themes flat — a nested picker scales
+better now that there are 14), and per-calendar **Hide "<name>" calendar**.
+
+### Scheduling links (very on-brand)
+
+- **Create recurring scheduling link…** and **Create one-off scheduling
+  link…** (`S`). This is Cal.com's core primitive; a calendar component that
+  can express availability windows and emit a booking link is a genuinely
+  differentiated seam.
+
+### Settings surface
+
+- A real settings dialog: **General** (calendar view toggles, start-week,
+  navigation key behaviour, meeting definition, language), **Profile**,
+  **Notifications**, **Conferencing**.
+- **Calendar accounts** section: per-account default conferencing, default
+  workspace, the calendar list with colours and a **Default** badge, and
+  disconnect.
+- "Events with participants are considered meetings" — a derived **meeting**
+  concept distinct from a plain event.
+- **Context panel**: show the upcoming meeting N hours ahead.
+- **Language** — i18n, which Tier 1 item 3 only partly covers.
+
+### Integrations: mock, not real
+
+Confirmed direction — the component must not own Google/Outlook/CalDAV auth.
+Ship a **provider seam** (`registerCalendarSource()`, mirroring the existing
+`registerNetworkSim()`), and have the demo register **mock accounts** with
+fake calendars, colours, and a Default badge. That proves the multi-account /
+multi-calendar / conferencing / scheduling-link surfaces end to end without a
+single real OAuth flow, and keeps the published package dependency-free.
+
+### New todos this teardown adds that weren't in the roadmap
+
+- Event **type** system (Event vs Task) and task-specific rendering
+- **Rooms / resources** as first-class attendees
+- **Conferencing provider seam** (generate/attach/join a meeting link)
+- **Meeting-notes seam**
+- **Duration display** and duration-first editing
+- **All-day lane overflow + collapse** (also fixes a real dropped-chip bug)
+- **Now-line time label** in the gutter
+- **Rich event titles** (emoji/avatar inline)
+- **Multi-account** grouping above multi-calendar
+- **Visibility** field
+- **Lift the 2–7 day clamp** on `ChronoView` (Notion goes to 9 + arbitrary)
+- **Hide weekends / declined events / week numbers** toggles
+- **Live hour zoom** with shortcuts, and a "left-align today" scroll mode
+- **Scheduling links** (recurring + one-off) — the Cal.com-shaped seam
+- **Settings dialog** + a **context panel** for the upcoming meeting
+- **`registerCalendarSource()`** provider seam, exercised by mock accounts in
+  the demo — no real OAuth in the package, ever
+- **⌘K completeness rule**: every action and setting reachable there
+- **RRULE builder** with presets, a custom builder, `UNTIL`/`COUNT` ends, and
+  a live human-readable summary — see Tier 3 item 11a
 
 ## Backlog (discussed, not scheduled)
 
 - Move-drag into the lane promoting a timed event to all-day (create-only today)
 - Sat→Sun wrap for spans under `weekStartsOn: 0` (renders clamped)
 - Overlap columns animating into the split
-- Month view; mobile/touch pass; a11y audit (screen-reader announcements)
+- Infinite/continuous scroll across weeks; multi-week view
 - Cross-posting the calendar as a devl.dev showcase entry
 
 ## Working agreements
@@ -102,3 +435,4 @@ Wave A WIP. **Do not push until Wave A commits.**
 - coss components only for UI surfaces; tokens only, no hardcoded colors
 - Engine discipline: pointer capture, one rAF loop, direct DOM writes,
   commit to React on drop; WAAPI for anything design mode should sample
+- New public props/callbacks land with a README entry in the same commit
