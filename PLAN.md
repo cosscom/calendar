@@ -1,9 +1,9 @@
-# chrono — plan & status
+# kloq — plan & status
 
 _Last updated: 2026-08-07_
 
 **Goal:** a full calendar **app you can drop in as a component** — obsessed with
-micro-perfection, built on coss ui, shipped as `@sean-brydon/chrono` with a demo
+micro-perfection, built on coss ui, shipped as `kloq` with a demo
 that shows off the craft and a Figma-style design mode that annotates it live.
 
 Two things have to be true at once, and today only the first is:
@@ -17,7 +17,7 @@ Two things have to be true at once, and today only the first is:
 
 ### Shipped (pushed through `d36f114`)
 
-- **Drag engine** (`packages/chrono/src/calendar/use-drag-engine.ts`)
+- **Drag engine** (`packages/kloq/src/calendar/use-drag-engine.ts`)
   - create / move / resize / lane-create / lane-move / lane-resize
   - 4px intent threshold, 15-min snap (`⌥` = 5-min), eased snap magnetism,
     pointer weld, origin ghost, ramped edge auto-scroll, capture-phase Escape,
@@ -40,7 +40,7 @@ Two things have to be true at once, and today only the first is:
   jump-to-now pill (damped-spring scroll)
 - **Async story** — `onCommit` optimistic seam, sync pulse, revert = FLIP
   capture → spring back + shake, demo `FakeServer` with latency/failure
-- **npm package** — workspaces (`packages/chrono` + root demo), tsup ESM + d.ts,
+- **npm package** — workspaces (`packages/kloq` + root demo), tsup ESM + d.ts,
   `"use client"` preserved, controlled/uncontrolled + `persistence` adapter,
   `view: "week" | "day" | 2–7`, `weekStartsOn`, `date`, animated FLIP view
   switching, slots (`EventBlock` `AllDayChip` `EventPanel` `TimeGutter`
@@ -58,7 +58,7 @@ Two things have to be true at once, and today only the first is:
   `dayIndex` (breaking: `ToICSOptions.column` is required)
 - **Keyboard scoping** (Tier 1 2b ✅) — `lib/keyboard-scope.ts`, listeners on
   `document` gated by a three-state ownership rule, ⌥D typing guard,
-  `ChronoProps.globalShortcuts` (default `false`)
+  `KloqProps.globalShortcuts` (default `false`)
 - **Event model** — `location`, `meetingUrl`, `attendees` + RSVP, `busy`,
   `readOnly`, `calendarId`; `lib/attendees.ts` helpers; panel UI for all of
   it; seeds exercise every field
@@ -87,17 +87,17 @@ something different next week, and timezone/DST are unrepresentable. Every
 tier-1 item below depends on fixing this.
 
 **B. It's an app, not a component.** `CalendarApp` renders its own `<header>`,
-`h-dvh`, the "Chrono" wordmark, theme picker and view switcher. You can't drop
+`h-dvh`, the "Kloq" wordmark, theme picker and view switcher. You can't drop
 it into a page. Geometry is constants, not props (`HOUR_HEIGHT`,
 `DAY_START_HOUR`/`DAY_END_HOUR` = 0–24, `SNAP_MIN`, `MIN_EVENT_MIN`).
 
-## Rebrand: chrono → kloq
+## Rebrand: kloq → kloq
 
 Domains bought 2026-08-07: **`kloq.dev`** (primary) and **`trykloq.com`**
 (marketing). npm `kloq`, the `@kloq` scope, and `github.com/kloqhq` were all
 verified free; `github.com/kloq` is taken.
 
-Surface: ~205 `Chrono`, ~354 `chrono`, 36 `@sean-brydon/chrono` across 30
+Surface: ~205 `Kloq`, ~354 `kloq`, 36 `kloq` across 30
 files. Do it as **one atomic commit** — a half-renamed tree is worse than
 either end state.
 
@@ -105,23 +105,23 @@ either end state.
 
 | Thing | From | To |
 | --- | --- | --- |
-| npm package | `@sean-brydon/chrono` | **`kloq`** (bare name is free — take it) |
+| npm package | `kloq` | **`kloq`** (bare name is free — take it) |
 | GitHub org | — | `kloqhq` (`kloq` is taken) |
-| Component | `Chrono` | `Kloq` |
-| Types | `ChronoProps`, `ChronoView`, `ChronoStore`, `ChronoTheme`, `ChronoScheme`, `ChronoCommand`, `ChronoChange`, `ChronoComponents` | `Kloq*` |
-| Theme attribute | `data-chrono-theme` | `data-kloq-theme` |
-| Stylesheet | `styles/chrono.css` | `styles/kloq.css` |
-| Command menu file | `calendar/chrono-command.tsx` | `calendar/kloq-command.tsx` |
-| Design-mode wrapper | `ChronoDesignMode` | `KloqDesignMode` |
-| Repo directory | `~/personal/chrono` | Sean's call — rename or leave |
+| Component | `Kloq` | `Kloq` |
+| Types | `KloqProps`, `KloqView`, `KloqStore`, `KloqTheme`, `KloqScheme`, `KloqCommand`, `KloqChange`, `KloqComponents` | `Kloq*` |
+| Theme attribute | `data-kloq-theme` | `data-kloq-theme` |
+| Stylesheet | `styles/kloq.css` | `styles/kloq.css` |
+| Command menu file | `calendar/kloq-command.tsx` | `calendar/kloq-command.tsx` |
+| Design-mode wrapper | `KloqDesignMode` | `KloqDesignMode` |
+| Repo directory | `~/personal/kloq` | Sean's call — rename or leave |
 
 ### Storage keys need a migration, not a swap
 
-`chrono-theme` and `chrono:events:v2` both become `kloq-*`. The v1→v2
+`kloq-theme` and `kloq:events:v2` both become `kloq-*`. The v1→v2
 migration landed in `cd7a3a6` with a `LEGACY_STORAGE_KEY` mechanism — reuse
 it so an existing localStorage copy survives the rename rather than silently
 resetting to seeds. Same for the theme key: fall back to reading
-`chrono-theme` once, then write `kloq-theme`.
+`kloq-theme` once, then write `kloq-theme`.
 
 `THEME_RESTORE_SCRIPT` is inlined pre-paint and reads the theme key directly,
 so it needs the legacy fallback too or the first paint after the rename
@@ -132,7 +132,7 @@ flashes the default theme.
 - `craftBus` / `data-craft` / `PINS` are internal design-mode vocabulary, not
   brand — leave them alone.
 - The README's opening pitch, the demo's `<h1>`, and the `<title>` all say
-  Chrono.
+  Kloq.
 - `docs`: package README, root README, and the `exports` map paths.
 
 ## Roadmap
@@ -142,8 +142,8 @@ flashes the default theme.
 1. **Real date model** — `CalEvent.start`/`end` as real instants; `dayIndex`
    becomes a derived view concern. Touches engine, store, lane, ICS, history,
    persistence (needs a migration for the localStorage v1 shape).
-2. **Embeddable split** — `<Chrono />` fills its container and renders no
-   chrome; the app bar becomes opt-in composable parts (`<Chrono.Toolbar />`).
+2. **Embeddable split** — `<Kloq />` fills its container and renders no
+   chrome; the app bar becomes opt-in composable parts (`<Kloq.Toolbar />`).
    The demo app owns the wordmark and page shell.
 2b. ~~**Scope the keyboard layer to the component.**~~ ✅ Done.
    `lib/keyboard-scope.ts` holds the shared ownership predicate; both the
@@ -153,7 +153,7 @@ flashes the default theme.
    for mouse users, because clicking the grid leaves focus on `<body>` — so
    there's a third "unowned" state resolved by whether the last pointer press
    landed inside the root. ⌘K/⌘Z/⌥D are opt-in globals via
-   `ChronoProps.globalShortcuts` (default `false`).
+   `KloqProps.globalShortcuts` (default `false`).
 
 3. **Config props** — `hourHeight`, `dayStartHour`/`dayEndHour` (clipped day
    range, e.g. 7am–8pm), `snapMinutes`, `minEventMinutes`, `locale`, `hour12`.
@@ -173,8 +173,8 @@ flashes the default theme.
   Fixed by items 4 and 10 together — do them as one change.
 - ~~**The documented Tailwind CSS path doesn't work.**~~ ✅ The misleading
   advice in `src/styles/entry.css` is gone and the README documents only the
-  working path (`import "@sean-brydon/chrono/styles.css"`). If we ever want
-  Tailwind users to compose `chrono.css` into their own pipeline, it has to be
+  working path (`import "kloq/styles.css"`). If we ever want
+  Tailwind users to compose `kloq.css` into their own pipeline, it has to be
   copied into `dist` and added to `exports` first — noted in the file.
 - **Mode-conditional props fail silently.** `onUndo`/`onRedo` are ignored in
   uncontrolled mode; `onEventsChange` is ignored in uncontrolled mode. No
@@ -322,7 +322,7 @@ The gap between "a very good week grid" and Amie/Cron/Notion Calendar.
       `announce()` helper on the commit path, covering drag/keyboard commit,
       create, delete, undo/redo, view/date change, colour change, and
       (assertive) optimistic-revert failure.
-    - **⌘K dialog has no accessible name** (`chrono-command.tsx:164` — no
+    - **⌘K dialog has no accessible name** (`kloq-command.tsx:164` — no
       `DialogTitle`; the shortcuts overlay does this right at `:74`).
     - **Design-mode overlay is `aria-hidden` but focusable**
       (`design-mode-overlay.tsx:540`) — wraps a Switch, Slider, and 10+
@@ -416,7 +416,7 @@ Ours has title, description, colour, time. Notion's has all of:
 
 - View dropdown: Day (`1`/`D`), Week (`0`/`W`), **Month** (`M`), and a
   **Number of days** submenu going to **9 days** with `2`–`9` shortcuts plus
-  "Other…". **Our `ChronoView` hard-clamps to 2–7** (`calendar-types.ts`
+  "Other…". **Our `KloqView` hard-clamps to 2–7** (`calendar-types.ts`
   `Math.max(2, Math.min(7, …))`) — a real, arbitrary limitation to lift.
 - **Hide weekends** (`⇧⌘E`)
 - **Hide declined events** (`⇧⌘D`) — needs RSVP status first
@@ -482,7 +482,7 @@ single real OAuth flow, and keeps the published package dependency-free.
 - **Rich event titles** (emoji/avatar inline)
 - **Multi-account** grouping above multi-calendar
 - **Visibility** field
-- **Lift the 2–7 day clamp** on `ChronoView` (Notion goes to 9 + arbitrary)
+- **Lift the 2–7 day clamp** on `KloqView` (Notion goes to 9 + arbitrary)
 - **Hide weekends / declined events / week numbers** toggles
 - **Live hour zoom** with shortcuts, and a "left-align today" scroll mode
 - **Scheduling links** (recurring + one-off) — the Cal.com-shaped seam

@@ -1,0 +1,15 @@
+/* dist/styles.css build entry.
+
+   This is the ONLY stylesheet consumers get: `import
+   "kloq/styles.css"`. It is self-contained (theme + utilities
+   + kloq.css) and works for Tailwind and non-Tailwind consumers alike.
+
+   Do not document a path that imports ./kloq.css directly — tsup bundles
+   only the JS entries, so kloq.css never reaches dist and isn't in the
+   package `exports`. If we ever want Tailwind users to compose it into their
+   own pipeline, kloq.css has to be copied into dist and exported first. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@source "../";
+@import "./kloq.css";

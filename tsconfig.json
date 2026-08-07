@@ -20,10 +20,10 @@
     ],
     "paths": {
       "@/*": ["./src/*"],
-      "@sean-brydon/chrono": ["./packages/chrono/src/index.ts"],
-      "@sean-brydon/chrono/themes": ["./packages/chrono/src/lib/themes.ts"],
-      "@sean-brydon/chrono/design-mode": [
-        "./packages/chrono/src/design-mode/index.ts"
+      "kloq": ["./packages/kloq/src/index.ts"],
+      "kloq/themes": ["./packages/kloq/src/lib/themes.ts"],
+      "kloq/design-mode": [
+        "./packages/kloq/src/design-mode/index.ts"
       ]
     }
   },

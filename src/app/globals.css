@@ -2,8 +2,8 @@
 
 /* Generate utilities for the library's source (workspace dev consumes the
    package as source; its class names must be part of this app's scan). */
-@source "../../packages/chrono/src";
+@source "../../packages/kloq/src";
 
 /* The library's stylesheet: coss tokens, calendar engine surfaces, themes,
    design mode. */
-@import "../../packages/chrono/src/styles/chrono.css";
+@import "../../packages/kloq/src/styles/kloq.css";

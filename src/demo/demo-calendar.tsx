@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * The demo shell around <Chrono> — wires the async fake server, the
+ * The demo shell around <Kloq> — wires the async fake server, the
  * design-mode Network section, the dual-timezone gutter slot override, and
  * the failure toast. Everything here is consumer-land code: it only uses
  * the package's public API.
@@ -9,11 +9,11 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Chrono,
-  type ChronoChange,
-  type ChronoComponents,
-} from "@sean-brydon/chrono";
-import { registerNetworkSim } from "@sean-brydon/chrono/design-mode";
+  Kloq,
+  type KloqChange,
+  type KloqComponents,
+} from "kloq";
+import { registerNetworkSim } from "kloq/design-mode";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { ToastProvider, toastManager } from "@/components/ui/toast";
@@ -21,7 +21,7 @@ import { DualTZGutter } from "./dual-tz-gutter";
 import { FakeServer } from "./fake-server";
 
 /** ids whose blocks are on the wire for a given change */
-const idsOf = (change: ChronoChange): string[] => {
+const idsOf = (change: KloqChange): string[] => {
   switch (change.type) {
     case "add":
       return [change.event.id];
@@ -53,13 +53,13 @@ export function DemoCalendar() {
     return () => registerNetworkSim(null);
   }, [asyncMode]);
 
-  const components = useMemo<Partial<ChronoComponents> | undefined>(
+  const components = useMemo<Partial<KloqComponents> | undefined>(
     () => (dualTz ? { TimeGutter: DualTZGutter } : undefined),
     [dualTz],
   );
 
   const onCommit = asyncMode
-    ? (change: ChronoChange) => {
+    ? (change: KloqChange) => {
         const ids = idsOf(change);
         ids.forEach((id) => setSyncing(id, true));
         return server
@@ -104,7 +104,7 @@ export function DemoCalendar() {
         </span>
       </div>
 
-      <Chrono
+      <Kloq
         // switching persistence needs a fresh internal store — remount
         key={asyncMode ? "async" : "local"}
         persistence={asyncMode ? server.current.adapter : undefined}

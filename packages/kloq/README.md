@@ -1,0 +1,663 @@
+# kloq
+
+A calendar obsessed with micro-perfection, built on [coss ui](https://coss.com/ui).
+Hand-tuned drag physics (create / move / resize / all-day spans), a Cron-grade
+event panel, fourteen themes (including ports of Dracula, Nord, Tokyo Night,
+Catppuccin, Gruvbox, Solarized and One), and a Figma-style design mode — all
+swappable through typed component slots.
+
+> **0.1.0 — read [Not yet supported](#not-yet-supported) first.** Events are
+> week-relative today, and `<Kloq />` renders its own app chrome. Both are
+> being fixed; neither is hidden.
+
+## Install
+
+```bash
+npm install kloq
+```
+
+Peer dependencies: `react@^19` and `react-dom@^19`.
+
+```tsx
+// app/layout.tsx (or wherever your global CSS is imported)
+import "kloq/styles.css";
+```
+
+`styles.css` is prebuilt and self-contained — it ships the coss design tokens,
+the base layer, all fourteen theme blocks, and every Tailwind utility the
+calendar uses. You do **not** need Tailwind in your app to use kloq.
+
+If you *do* run Tailwind v4, importing `styles.css` still works (utilities are
+emitted in the `utilities` layer, so your own layer order is respected); there
+is no "just scan the source" path yet — `dist/kloq.css` is not published, only
+the compiled `dist/styles.css`.
+
+Light/dark follows a `dark` class on `<html>` (`@custom-variant dark`), the
+standard coss/Tailwind convention. Kloq leaves that class alone unless you
+call `setScheme` — see [Light / dark](#light--dark).
+
+## Quick start
+
+```tsx
+import { Kloq } from "kloq";
+
+export default function Page() {
+  return <Kloq view="week" />;
+}
+```
+
+`<Kloq />` is a client component (`"use client"` is baked into every built
+chunk, so it works in a Next.js server component tree without a wrapper). It
+lays itself out at `h-dvh` and renders its own header — see
+[Not yet supported](#not-yet-supported).
+
+## The event model
+
+```ts
+/** An `Instant` is a string: RFC 3339 with an offset, or `YYYY-MM-DD`. */
+type Instant = string;
+
+type CalEvent = TimedCalEvent | AllDayCalEvent;
+
+interface TimedCalEvent extends CalEventCore {
+  allDay?: false;
+  /** offset-qualified — `"2026-08-07T09:00:00+01:00"` */
+  start: Instant;
+  end: Instant;
+}
+
+interface AllDayCalEvent extends CalEventCore {
+  allDay: true;
+  /** date-only — `"2026-08-07"` */
+  start: Instant;
+  /** date-only and **EXCLUSIVE**: a one-day event ends the NEXT day */
+  end: Instant;
+}
+
+interface CalEventCore {
+  id: string;
+  title: string;
+  description?: string;
+  color: "blue" | "violet" | "emerald" | "amber" | "rose";
+  /** IANA zone. RESERVED — stored, never converted; see the limits section. */
+  timeZone?: string;
+
+  /* ── details ─────────────────────────────────────────────────────── */
+  location?: string;
+  /** a video-call link; the panel shows a Join button for http(s) URLs */
+  meetingUrl?: string;
+  attendees?: Attendee[];
+  /** free/busy. Absent means busy — read it with `isBusy(event)`. */
+  busy?: boolean;
+  /** panel refuses edits; the grid refuses drag, resize and duplicate */
+  readOnly?: boolean;
+  /** reserved for multi-calendar sources; no behaviour attached yet */
+  calendarId?: string;
+  /**
+   * RFC 5545 `RRULE` value, no prefix — `"FREQ=WEEKLY;BYDAY=MO,WE"`.
+   * Authored by the panel's recurrence field. See the caveat below.
+   */
+  rrule?: string;
+}
+
+interface Attendee {
+  /** identity — the dedupe key and the ICS `mailto:` value */
+  email: string;
+  name?: string;
+  /** absent === "pending" — read it with `attendeeStatus(attendee)` */
+  status?: "accepted" | "declined" | "tentative" | "pending";
+  /** RFC 5545 ROLE=OPT-PARTICIPANT */
+  optional?: boolean;
+}
+```
+
+Every field after `color` is optional and additive — existing stored events
+and consumer code keep working untouched.
+
+> **`rrule` is stored, not expanded.** The panel authors and round-trips the
+> rule — presets, a custom builder, `UNTIL`/`COUNT` ends, and a live
+> human-readable summary — but nothing turns it into occurrences yet, so a
+> recurring event still renders exactly once, on its start day. A rule the
+> builder can't express (`BYWEEKNO`, multi-valued `BYMONTHDAY`, …) is preserved
+> verbatim and shown as a read-only "Custom rule" chip rather than rewritten.
+
+### Instants, and the exclusive all-day end
+
+Events carry real dates. A timed event is a pair of offset-qualified instants;
+an all-day event is a pair of date-only strings whose `end` is **exclusive**,
+the same convention RFC 5545 uses for a date-only `DTEND`:
+
+```ts
+// Thursday 6 Aug, 09:00–10:00
+{ id: "a", title: "Standup", color: "blue",
+  start: "2026-08-06T09:00:00+01:00", end: "2026-08-06T10:00:00+01:00" }
+
+// OOO Thursday AND Friday — end is the Saturday
+{ id: "b", title: "OOO", color: "rose", allDay: true,
+  start: "2026-08-06", end: "2026-08-08" }
+```
+
+Rendering projects events into the current view as `PlacedEvent`s — visible
+column plus minutes from midnight — and commits build instants again at that
+boundary. Two behaviours fall out of that projection worth knowing:
+
+- **Events outside the visible range are not rendered.** They stay in the
+  store untouched; there is simply no column for them.
+- **A timed event that crosses midnight is clamped to its start day**, drawn
+  ending at 24:00. The stored event keeps its real end (and exports it), but
+  the grid does not yet split it across two columns.
+
+Durations are re-derived in **wall-clock minutes** on every move, resize and
+duplicate, never as elapsed milliseconds — so a 1-hour meeting dragged across
+a DST boundary is still one hour.
+
+## Controlled vs uncontrolled
+
+**Uncontrolled** (default) — an internal store owns the array, with persistence:
+
+```tsx
+<Kloq defaultEvents={myEvents} />
+```
+
+The store is created once per `<Kloq />` instance. `defaultEvents` is read on
+first render only; later changes to it are ignored. Undo/redo is built in.
+
+**Controlled** — passing `events` switches the internal store off entirely:
+
+```tsx
+const [events, setEvents] = useState<CalEvent[]>(initial);
+
+<Kloq events={events} onEventsChange={setEvents} />;
+```
+
+In controlled mode `persistence` and `defaultEvents` are unused, the built-in
+history is bypassed, and `⌘Z` / `⇧⌘Z` call your `onUndo` / `onRedo` (they do
+nothing if you don't provide them). The in-app **Reset** button and the ⌘K reset
+command are also no-ops in controlled mode — resetting is your business.
+
+## Props
+
+All props are optional; `<Kloq />` renders with sample seed events.
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `view` | `"week" \| "day" \| "month" \| "agenda" \| number` | — | **Controlled** when provided. `number` is an n-day span, clamped to 2–14 and rounded. |
+| `defaultView` | same as `view` | `"week"` | Uncontrolled starting view. Ignored when `view` is set. |
+| `onViewChange` | `(view: KloqView) => void` | `undefined` | Fired whenever anything asks to change the view — the switcher, `d`/`w`/`m`/`a`, ⌘K, the context menu. Fires in both modes. |
+| `weekStartsOn` | `number` | `1` (Monday) | `0` = Sunday … `6` = Saturday. Affects which week `view="week"` resolves to and which column a month grid starts on. |
+| `date` | `Date` | — | **Controlled** anchor date when provided. `"week"` = the week containing it; `"day"` = that day; n-day = n days starting there; `"month"` = its month; `"agenda"` = 30 days starting there. |
+| `defaultDate` | `Date` | today | Uncontrolled starting anchor. Ignored when `date` is set. |
+| `onDateChange` | `(date: Date) => void` | `undefined` | Fired by ‹ ›, **Today**, `←`/`→`, `PageUp`/`PageDown`, `t`, ⌘K jump-to-day and clicking a month/agenda date. Fires in both modes. |
+| `onRangeChange` | `(start: Date, end: Date) => void` | `undefined` | The visible range, `[start, end)` — `end` is midnight *after* the last visible day. Fires once on mount and then on every view or date change. This is the fetch signal. |
+| `events` | `CalEvent[]` | `undefined` | Providing this enables controlled mode. |
+| `onEventsChange` | `(events: CalEvent[]) => void` | `undefined` | Controlled mode only; called with the full next array. |
+| `defaultEvents` | `CalEvent[]` | `SEED_EVENTS` | Uncontrolled starting events. Also what **Reset** restores to. |
+| `persistence` | `false \| PersistenceAdapter` | `localStorageAdapter()` | Uncontrolled only. `false` = ephemeral. Default key: `kloq:events:v2`. |
+| `onCommit` | `(change: KloqChange) => void \| Promise<void>` | `undefined` | Optimistic seam — reject to revert. See below. |
+| `designMode` | `boolean \| { hint?: boolean }` | `true` | `false` disables ⌥D entirely; `{ hint: false }` keeps it but hides the corner pill. |
+| `workingHours` | `{ start: number; end: number } \| false` | `{ start: 9, end: 17 }` | Hour numbers; `end` is exclusive. `false` disables the tint. The past-dim wash is always on and is not configurable. |
+| `components` | `Partial<KloqComponents>` | `DEFAULT_COMPONENTS` | Slot overrides, merged over the defaults. |
+| `onUndo` | `() => void` | `undefined` | Controlled mode only — ⌘Z calls this. Ignored when uncontrolled. |
+| `onRedo` | `() => void` | `undefined` | Controlled mode only — ⇧⌘Z calls this. Ignored when uncontrolled. |
+| `globalShortcuts` | `boolean` | `false` | Let ⌘K / ⌘Z / ⌥D fire while focus is outside the calendar. Everything else (arrows, `c`, `?`, `1`–`5`) is always scoped to the component, so an embedded `<Kloq />` never steals your page's keys. |
+
+Geometry is **not** props yet: `HOUR_HEIGHT` (64px/hour), the 0–24h day range,
+`SNAP_MIN` (15), `SNAP_FINE_MIN` (5) and `MIN_EVENT_MIN` (15) are module
+constants. They're exported so you can do the same math, not change it.
+
+## Views
+
+```tsx
+<Kloq defaultView="week" weekStartsOn={1} />   // 7 columns (default)
+<Kloq defaultView="day" />                     // one day, full width
+<Kloq defaultView={9} defaultDate={someDate} />// n-day (2–14) from a date
+<Kloq defaultView="month" />                   // 6×7 cells, +N more overflow
+<Kloq defaultView="agenda" />                  // 30-day list, empty days dropped
+```
+
+Switching views FLIP-morphs: shared blocks glide to their new columns (220ms),
+entering blocks fade in, and the whole thing is skipped under
+`prefers-reduced-motion: reduce`. Stepping the *range* is a different gesture
+and gets a different treatment — a short directional slide of the surface,
+because a step swaps the event set rather than re-laying out the same one.
+
+**Month** packs each week row into slots measured from the real cell height, so
+a multi-day event is one continuous bar rather than one chip per day, and the
+`+N more` overflow is a real focusable button opening a popover of the hidden
+events. **Agenda** groups chronologically by day and drops empty days, telling
+you how many it dropped.
+
+## Navigation
+
+```tsx
+// uncontrolled: the component owns view + date, and still reports out
+<Kloq onViewChange={console.log} onDateChange={console.log} />
+
+// controlled: nothing moves unless you move it
+const [view, setView] = useState<KloqView>("week");
+const [date, setDate] = useState(new Date());
+
+<Kloq
+  view={view}
+  onViewChange={setView}
+  date={date}
+  onDateChange={setDate}
+  onRangeChange={(start, end) => fetchEvents(start, end)}
+/>;
+```
+
+‹ › step by the **current view's unit** — a day, n days, a week, a calendar
+month, or an agenda page. A month step normalises the anchor to the 1st, so
+stepping from Jan 31 lands on February rather than March 3.
+
+## Persistence (uncontrolled)
+
+```ts
+interface PersistenceAdapter {
+  /** may be async; `null` means "no stored copy" — seeds stay */
+  load(): CalEvent[] | null | Promise<CalEvent[] | null>;
+  /** called only on committed changes — never mid-drag */
+  save(events: CalEvent[]): void | Promise<void>;
+  /** optional; reset falls back to save(defaultEvents) when absent */
+  clear?(): void | Promise<void>;
+}
+```
+
+```tsx
+<Kloq persistence={false} />                        // ephemeral
+<Kloq persistence={localStorageAdapter("my:key")} /> // custom key
+
+<Kloq
+  persistence={{
+    load: () => fetch("/api/events").then((r) => r.json()), // async ok —
+    save: (events) =>                                      // seeds render
+      fetch("/api/events", {                               // until it lands
+        method: "PUT",
+        body: JSON.stringify(events),
+      }),
+  }}
+/>
+```
+
+`load()` runs once, in a layout effect after mount — so SSR always renders the
+seeds and hydration can't mismatch. `save()` fires only on committed changes
+(drop, panel edit, delete, reset, undo/redo replay) — never mid-drag. The drag
+engine writes transforms straight to the DOM and touches the store exactly once,
+on drop.
+
+`localStorageAdapter` swallows quota/private-mode errors and treats corrupt JSON
+as "no stored copy".
+
+### Payload versioning
+
+The stored payload is versioned:
+
+```json
+{ "v": 2, "events": [ /* CalEvent[] */ ] }
+```
+
+`load()` accepts that, and also a **bare array**, which is what v1 wrote before
+events carried dates. A v1 event was `{ dayIndex, startMin, endMin }` — there
+is no date in it, so it can't be read literally. `migrateV1(events, now)` maps
+each `dayIndex` (canonical, Monday-based) onto the **Monday-start week
+containing `now`**, using the same `resolveView` arithmetic everything else
+uses, converts the minutes to instants, and turns v1's *inclusive*
+`endDayIndex` into the *exclusive* all-day `end`. The result is written back
+as v2 immediately, so the reinterpret happens once rather than sliding forward
+a week at a time.
+
+That is lossy on purpose — the alternative is discarding a user's events on
+upgrade. The v1 key (`kloq:events:v1`) is read, not deleted.
+
+Anything else — corrupt JSON, a version this build doesn't know, an object of
+the wrong shape — loads as `null`, so the seeds stay. Individual malformed
+events inside an otherwise valid payload are dropped rather than rendered.
+
+`migrateV1`, `readPayload` and `isV2Event` are exported and pure, so a custom
+adapter (a backend, IndexedDB) can reuse the same versioning.
+
+## The optimistic `onCommit` seam
+
+Every committed change is applied to the store immediately, then handed to
+`onCommit`. If the returned promise **rejects**, kloq restores the previous
+array and animates the affected blocks back: a FLIP spring from where the failed
+commit put them (`springLinear()`, 320ms), followed by a 260ms shake.
+
+```tsx
+import { Kloq, type KloqChange } from "kloq";
+
+<Kloq
+  onCommit={async (change: KloqChange) => {
+    switch (change.type) {
+      case "add":
+        return api.create(change.event);
+      case "update":
+        // change.prev is the full event before the patch
+        return api.patch(change.id, change.patch);
+      case "remove":
+        return api.remove(change.event.id);
+      case "reset":
+        return api.reset();
+    }
+  }}
+/>;
+```
+
+```ts
+type KloqChange =
+  | { type: "add"; event: CalEvent }
+  | { type: "update"; id: string; patch: Partial<Omit<CalEvent, "id">>; prev: CalEvent }
+  | { type: "remove"; event: CalEvent }
+  | { type: "reset" };
+```
+
+Notes:
+
+- Returning a non-promise (or `undefined`) skips the seam — no revert path.
+- The revert restores the whole pre-change array, not just the touched event.
+- The seam works in **both** controlled and uncontrolled mode; controlled
+  reverts are pushed back through `onEventsChange`.
+- `{ type: "reset" }` is fire-and-forget: it is passed to `onCommit`, but a
+  rejection does **not** revert a reset.
+- Undo/redo replays do not re-enter `onCommit` — an undo is not a new commit.
+
+## Component slots
+
+Every visual piece swaps out; the engine keeps the physics. The contracts live
+in `slots.ts`, and each documents the `data-` attributes and imperative hooks
+the drag engine requires. Honor them and a custom component inherits the full
+interaction model; skip them and the physics break.
+
+| Slot | Props | Engine contract |
+| --- | --- | --- |
+| `EventBlock` | `event, dayCount, dayNamesShort, layout {col, cols}, selected, registerNode, onPointerDown` | `data-cal-event={id}` on the root, `registerNode(id, node)`, forward `onPointerDown(e, event)`, a `[data-slot="event-time"]` node for live label writes, `[data-resize-edge="start"\|"end"]` zones |
+| `AllDayChip` | `event, dayCount, dayNamesShort, row, rowHeight, selected, registerNode, onPointerDown` | same, but `[data-lane-edge="left"\|"right"]` for horizontal resize; must use the same left/width math |
+| `EventPanel` | `event, dayNamesLong, dayNamesShort, isNew, getAnchor, onClose` | `getAnchor(id)` returns the live block node to anchor against |
+| `TimeGutter` | `minutesToPx, startHour, endHour, height` | position labels with the provided `minutesToPx` — never a re-derived scale |
+| `DayHeader` | `date, index, isToday, nameShort` | `data-cal-day-header` on the root (used by the view-switch FLIP) |
+| `NowIndicator` | `todayIndex, dayCount` | none |
+
+```tsx
+import {
+  Kloq,
+  minutesToPx,
+  type EventBlockProps,
+} from "kloq";
+
+function MyEventBlock({
+  event, dayCount, layout, selected, registerNode, onPointerDown,
+}: EventBlockProps) {
+  const top = minutesToPx(event.startMin);
+  const height = minutesToPx(event.endMin - event.startMin);
+  const slice = 100 / dayCount / layout.cols;
+  const left = event.dayIndex * (100 / dayCount) + layout.col * slice;
+
+  return (
+    <div
+      data-cal-event={event.id}                     // ← engine contract
+      ref={(n) => registerNode(event.id, n)}        // ← engine contract
+      onPointerDown={(e) => onPointerDown(e, event)}
+      data-selected={selected || undefined}
+      className="absolute rounded-lg border p-1 text-xs"
+      style={{ top, height, left: `${left}%`, width: `${slice}%` }}
+    >
+      {event.title}
+      <span data-slot="event-time" />               {/* live label target */}
+      <div data-resize-edge="start" className="absolute -top-1 h-2 w-full cursor-ns-resize" />
+      <div data-resize-edge="end" className="absolute -bottom-1 h-2 w-full cursor-ns-resize" />
+    </div>
+  );
+}
+
+<Kloq components={{ EventBlock: MyEventBlock }} />;
+```
+
+Inside a slot, `useChronoStore()` gives you the commit surface
+(`add` / `update` / `remove` / `get` / `reset`) — that's how the default event
+panel writes. Calling it outside `<Kloq>` throws.
+
+## Themes
+
+Fourteen themes, each defined for **both light and dark**, varying colours,
+radius and font. They are CSS blocks (`html[data-kloq-theme="…"]`) shipped in
+`styles.css`; this module is just the metadata and the apply/persist side.
+
+Two families, distinguished by `theme.family`:
+
+| family   | ids |
+| -------- | --- |
+| `coss`   | `coss` `midnight` `paper` `forest` `ultraviolet` `terminal` `rose` |
+| `editor` | `dracula` `nord` `tokyo-night` `catppuccin` `gruvbox` `solarized` `one` |
+
+The `editor` set are ports of well-known code-editor palettes, mapped onto the
+same semantic tokens. Each one has a genuine upstream light *and* dark palette
+— Alucard for Dracula, Tokyo Night Day, Catppuccin Latte, One Light, and so on
+— so none of the light variants are invented. `theme.credit` names the
+upstream project.
+
+```tsx
+import {
+  THEMES,      // [{ id, name, family, origin?, credit?, swatch }, …]
+  getTheme,    // current id, "coss" when unset
+  setTheme,
+  THEME_RESTORE_SCRIPT,
+} from "kloq/themes";
+
+setTheme("dracula");
+```
+
+### Light / dark
+
+The theme axis and the light/dark axis are independent — every theme renders
+in both. Scheme follows the coss convention of a `dark` class on `<html>`.
+
+```tsx
+import {
+  getScheme,        // stored preference: "light" | "dark" | "system"
+  resolveScheme,    // what's actually on screen: "light" | "dark"
+  setScheme,
+  toggleScheme,     // flips, resolving "system" first; returns the new scheme
+  watchSystemScheme, // keeps "system" live; returns an unsubscribe
+} from "kloq/themes";
+
+setScheme("dark");
+setScheme("system"); // clears the preference and follows the OS
+```
+
+If you already drive a `dark` class yourself, ignore all of this — kloq only
+touches the class once `setScheme` is called. `<Kloq />` calls
+`watchSystemScheme()` on mount so "system" stays live; both axes are also
+available from ⌘K.
+
+`setTheme` stamps `<html data-kloq-theme>`, persists to `localStorage`
+(`kloq-theme`), and — motion permitting — crossfades the swap over ~200ms.
+`"coss"` is the default and is represented by the *absence* of the attribute.
+
+To avoid a flash of the default theme, inline the restore script in your root
+layout:
+
+```tsx
+<script dangerouslySetInnerHTML={{ __html: THEME_RESTORE_SCRIPT }} />
+```
+
+The design-mode inspector includes a theme picker, so you get theme switching
+for free even without wiring your own UI.
+
+## Design mode
+
+`⌥D` toggles a Figma-style inspector over the calendar: annotation pins on the
+craft details, hover inspection with a live computed-style readout (size, radius,
+padding, type, gap), a craft-bus panel streaming drag state / time / velocity in
+real time, an 8pt grid toggle, and the theme picker. It's on by default.
+
+```tsx
+<Kloq designMode={false} />           // off
+<Kloq designMode={{ hint: false }} /> // on, without the corner pill
+```
+
+Wrap any non-calendar subtree to get the same inspector over your own UI —
+annotate elements with `data-craft` / `data-craft-label`:
+
+```tsx
+import { KloqDesignMode } from "kloq/design-mode";
+
+<KloqDesignMode hint={false}>
+  <YourApp />
+</KloqDesignMode>;
+```
+
+### Network panel
+
+Design mode grows a **Network** section when you register a simulator (or a real
+network shim). Nothing renders when none is registered — this is how the demo
+drives latency and failure rates against the `onCommit` seam.
+
+```tsx
+import { registerNetworkSim } from "kloq/design-mode";
+
+useEffect(() => {
+  registerNetworkSim({
+    getLatency: () => server.latency,
+    setLatency: (ms) => (server.latency = ms),
+    getFailureRate: () => server.failureRate,   // 0..1
+    setFailureRate: (r) => (server.failureRate = r),
+    getInFlight: () => server.inFlight,
+    getLastResult: () => server.lastResult,     // "ok" | "fail" | null
+    subscribe: (fn) => server.subscribe(fn),
+  });
+  return () => registerNetworkSim(null);
+}, []);
+```
+
+## Keyboard shortcuts
+
+| Keys | Action |
+| --- | --- |
+| drag | Draw an event on the grid |
+| `c` | New 30-min event at the next round hour |
+| double-click | New 30-min event at the snapped slot under the cursor |
+| `⌘↵` | Save the open event panel |
+| `esc` | Close the panel / cancel the in-flight drag |
+| `⇧⌘E` | Export the open event as `.ics` (panel open, dates known) |
+| `1`–`5` | Recolor the selected event (blue, violet, emerald, amber, rose) |
+| `⌥` + move-drag | Duplicate instead of move |
+| `⌥` + create/resize-drag | Drop the snap to 5 minutes |
+| `↑` `↓` | Walk selection chronologically within a column |
+| `←` `→` | With a selection: walk to the nearest event in the next/previous column. With none: step the visible range |
+| `PgUp` `PgDn` | Step the visible range, selection or not |
+| `t` | Back to today |
+| `d` `w` `m` `a` | Day / week / month / agenda view |
+| `⌥` + arrows | Nudge the selected event one snap step (all-day chips move a day at a time) |
+| `⌥⇧↑` / `⌥⇧↓` | Grow / shrink the selected event from its end edge |
+| `⌘Z` | Undo |
+| `⇧⌘Z` | Redo |
+| `⌘K` | Command menu (also works while typing) |
+| `⌥D` | Toggle design mode |
+| `?` | Shortcuts sheet |
+
+Keys are bound on `window` and ignored while you're typing in an
+input / textarea / select / `contenteditable` (except `⌘K`). `↑`/`↓` with no
+selection select the first event of today, else the first event overall; `←`/`→`
+with no selection step the range instead, the way they do elsewhere. Keyboard
+motion runs on a shorter spring than pointer motion — a keypress has no momentum
+to honor.
+
+The `⌘K` menu covers: new event, go to today, jump to any visible day, switch
+view, switch theme, toggle design mode, reset sample events, and the shortcuts
+sheet.
+
+## ICS export
+
+```tsx
+import { toICS, downloadICS } from "kloq";
+
+downloadICS(placedEvent, { prodId: "acme" });
+const text = toICS(placedEvent);
+```
+
+Both take a `PlacedEvent` (what the slots receive) and read the dates off
+`event.source`, the store event — so the export is never clipped to what the
+view happened to be showing. Times are exported as floating local time (no TZ
+conversion); all-day events pass their stored exclusive `DTEND` straight
+through. Single event per file; there is no whole-calendar export.
+
+The default event panel exposes this automatically (`⌘⇧E`).
+
+## Exported helpers
+
+From `kloq`:
+
+| Export | What it is |
+| --- | --- |
+| `Kloq`, `KloqProps` | The component and its props |
+| `CalEvent`, `TimedCalEvent`, `AllDayCalEvent`, `CalEventPatch`, `Instant`, `PlacedEvent`, `KloqView`, `ViewDescriptor` | Core types |
+| `resolveView(view?, weekStartsOn?, date?)` | View → `{ dayCount, days, todayIndex, namesShort, namesLong }` |
+| `instantAt(view, col, min)` / `dateOnlyAt(view, col)` / `dateOnlyAfter(view, col)` | Build an instant from a visible column. `dateOnlyAfter` is the exclusive all-day end |
+| `instantPlus(instant, min)` / `wallMinutesBetween(a, b)` / `daysBetween(a, b)` | Wall-clock duration arithmetic — DST-safe by construction |
+| `parseInstant(s)` / `isDateOnly(s)` / `toDateOnlyString(d)` / `minutesOfDate(d)` | Instant ↔ `Date` |
+| `minutesToPx(min)` / `pxToMinutes(px)` | The grid's px↔time mapping |
+| `formatMinutes(min)` / `formatRange(start, end)` | `"9:30 AM"` / `"9 AM – 10 AM"` — 12-hour, `en-US`, not localizable yet |
+| `HOUR_HEIGHT` `SNAP_MIN` `SNAP_FINE_MIN` `MIN_EVENT_MIN` | `64` `15` `5` `15` |
+| `EVENT_COLORS` | Per-color class/token map (`tint`, `bar`, `text`, `solid`, `ring`) |
+| `springLinear(stiffness?, damping?, samples?)` | Damped spring sampled into a CSS `linear()` easing — defaults `380, 30, 40` |
+| `useChronoStore()` | The commit surface, inside `<Kloq>` |
+| `KloqStore`, `KloqChange`, `OnCommit`, `PersistenceAdapter` | Store types |
+| `localStorageAdapter(key?, legacyKey?)` | Default persistence adapter; reads `{ v: 2, events }` and migrates a v1 payload |
+| `migrateV1(raw, now?)`, `readPayload(raw, now?)`, `isV2Event(x)`, `PAYLOAD_VERSION`, `PayloadV2` | Payload versioning |
+| `SEED_EVENTS`, `buildSeedEvents(now?)`, `newEventId()` | The sample data (anchored on the week containing `now`) and the id generator |
+| `STORAGE_KEY` | `"kloq:events:v2"` — the default localStorage key |
+| `DEFAULT_COMPONENTS` + the six `*Props` types | Slot defaults and contracts |
+| `WorkingHours` | `{ start: number; end: number }` |
+| `craftBus`, `CraftEvent`, `DragFrame`, `DragKind` | Zero-render drag telemetry: `subscribe`, `emit`, `.frame`, `.designMode` |
+| `toICS`, `downloadICS`, `ToICSOptions` | ICS export |
+
+From `kloq/themes`: `THEMES`, `getTheme`, `setTheme`,
+`THEME_RESTORE_SCRIPT`.
+
+From `kloq/design-mode`: `KloqDesignMode`,
+`DesignModeProvider`, `DesignModeOverlay`, `DesignModeHint`, `useDesignMode`,
+`registerNetworkSim`, `getNetworkSim`, `subscribeNetworkSim`,
+`NetworkSimHandle`, `PINS`, `PIN_ORDER`.
+
+## Not yet supported
+
+This is 0.1.0. The interaction craft is the finished part; the calendar surface
+area is not. Known gaps, so nothing surprises you:
+
+- **No navigation.** There is no prev/next week or day. `date` anchors the view,
+  and ⌘K can jump to a day inside it, but there are no `←`/`→` range controls
+  and no `onDateChange` / `onRangeChange`.
+- **No month, year, or agenda view.** `week` / `day` / n-day only — and the
+  n-day range is hard-clamped to 2–7.
+- **No recurrence** (no RRULE, no series edit semantics).
+- **No timezone conversion.** Events carry real instants and DST-safe
+  durations, but everything is drawn and exported in the viewer's local zone.
+  `CalEvent.timeZone` is stored and ignored.
+- **Cross-midnight events are clamped, not split.** The grid draws them ending
+  at 24:00 on their start day. The stored event and the ICS export are correct.
+- **No multiple calendar sources**, per-source visibility, or colour inheritance.
+  Five fixed palette keys, no custom colors.
+- **Thin callback surface** — `onEventsChange` and `onCommit` only. No
+  `onEventClick`, `onSlotClick`, `onSelectionChange`, `onViewChange`, no
+  per-operation create/update/delete callbacks, no imperative handle.
+- **No drop constraints** — nothing can refuse a drop (`isSlotDisabled` /
+  `canDrop` / min-max date).
+- **Not embeddable yet.** `<Kloq />` renders its own `<header>` (wordmark,
+  Today, view switcher, Reset) at `h-dvh`. There is no headless/chrome-free
+  mode, and geometry (hour height, day range, snap step) is constants rather
+  than props.
+- **No copy/paste, multi-select, or cross-store search.** Context menus and
+  ⌘K exist; a marquee selection and clipboard do not.
+- **No RRULE builder, reminders, conferencing providers, rooms, scheduling
+  links, or multi-account grouping.**
+- **Mobile and touch are unpolished** — no long-press create, no touch-sized
+  handles, no responsive collapse.
+- **No accessibility pass** — no grid semantics, roving tabindex, or live-region
+  announcements for drag/create/delete.
+- **No tests.** None. Treat the API as unstable until 1.0.
+
+Progress against these lives in [`PLAN.md`](../../PLAN.md) at the repo root.
+
+## License
+
+MIT

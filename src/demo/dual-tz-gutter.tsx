@@ -6,7 +6,7 @@
  * hands in, so it cannot drift from the engine's math.
  */
 
-import type { TimeGutterProps } from "@sean-brydon/chrono";
+import type { TimeGutterProps } from "kloq";
 
 const fmtHour = (h24: number) => {
   const h = ((h24 % 24) + 24) % 24;

@@ -1,0 +1,63 @@
+{
+  "name": "kloq",
+  "version": "0.1.0",
+  "description": "A calendar obsessed with micro-perfection. Hand-tuned drag interactions, swappable coss-ui components, and a Figma-style design mode.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sean-brydon/kloq.git",
+    "directory": "packages/kloq"
+  },
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./themes": {
+      "types": "./dist/themes.d.ts",
+      "default": "./dist/themes.js"
+    },
+    "./design-mode": {
+      "types": "./dist/design-mode.d.ts",
+      "default": "./dist/design-mode.js"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "scripts": {
+    "build": "tsup && npm run build:css",
+    "build:css": "tailwindcss -i src/styles/entry.css -o dist/styles.css --minify",
+    "typecheck": "tsc --noEmit",
+    "prepack": "npm run build",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.7.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.29.0",
+    "tailwind-merge": "^3.6.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "tailwindcss": "^4",
+    "tsup": "^8",
+    "typescript": "^5",
+    "vitest": "^4.1.10"
+  }
+}

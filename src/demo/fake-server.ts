@@ -13,10 +13,10 @@
 
 import type {
   CalEvent,
-  ChronoChange,
+  KloqChange,
   PersistenceAdapter,
-} from "@sean-brydon/chrono";
-import type { NetworkSimHandle } from "@sean-brydon/chrono/design-mode";
+} from "kloq";
+import type { NetworkSimHandle } from "kloq/design-mode";
 
 export class FakeServer {
   private latency = 400;
@@ -58,7 +58,7 @@ export class FakeServer {
   };
 
   /** The optimistic seam — reject and the calendar reverts with a spring. */
-  readonly commit = async (_change: ChronoChange): Promise<void> => {
+  readonly commit = async (_change: KloqChange): Promise<void> => {
     await this.roundTrip(true);
   };
 

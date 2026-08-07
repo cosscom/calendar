@@ -1,9 +1,9 @@
-# chrono
+# kloq
 
 A calendar obsessed with micro-perfection. Built on [coss ui](https://coss.com/ui).
 
-> Ships as an npm package — see [`packages/chrono`](packages/chrono) for the
-> library (`@sean-brydon/chrono`); this repo root is the demo app.
+> Ships as an npm package — see [`packages/kloq`](packages/kloq) for the
+> library (`kloq`); this repo root is the demo app.
 
 Every interaction is hand-tuned: drag-to-create with visible snap magnetism, a
 pointer weld that never drifts, ramped edge auto-scroll, springs sampled into
