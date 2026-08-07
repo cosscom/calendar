@@ -16,12 +16,14 @@ function seed(limit = 1) {
 
 function authedConnection(sync: FakeSyncPorts, accountId: string) {
   const id = asConnectionId(`conn_${accountId}`);
-  sync.connections.connections.set(id, {
+  sync.installs.installs.set(id, {
     id,
     userId: USER,
-    provider: "google",
+    appId: "google",
     accountId,
-    accountLabel: `${accountId}@example.com`,
+    label: `${accountId}@example.com`,
+    credentialId: null,
+    settings: null,
     status: "active",
     lastError: null,
   });
@@ -59,8 +61,8 @@ describe("the connection meter", () => {
   it("lets a reconnect through at the limit", async () => {
     const ports = seed(1);
     const id = authedConnection(ports.sync, "acct_1");
-    ports.sync.connections.connections.set(id, {
-      ...ports.sync.connections.connections.get(id)!,
+    ports.sync.installs.installs.set(id, {
+      ...ports.sync.installs.installs.get(id)!,
       status: "expired",
     });
 
@@ -92,7 +94,7 @@ describe("the connection meter", () => {
       ]),
     );
 
-    const calendars = await ports.sync.connections.listCalendars(result.id);
+    const calendars = await ports.sync.calendars.listByInstall(result.id);
     expect(calendars).toHaveLength(1);
   });
 

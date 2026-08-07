@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { unwrap } from "../../../shared";
 import { GoogleCalendarAdapter } from "./adapter";
 
+const TOK = { kind: "bearer", token: "tok" } as const;
+
 type Call = { url: URL; init: RequestInit };
 
 function stubFetch(
@@ -47,7 +49,7 @@ describe("GoogleCalendarAdapter", () => {
     ]);
     const adapter = new GoogleCalendarAdapter(fetch, NOW);
 
-    const page = unwrap(await adapter.fullSync("tok", "primary"));
+    const page = unwrap(await adapter.fullSync(TOK, "primary"));
 
     expect(page.nextSyncToken).toBe("st-1");
     expect(page.changes).toHaveLength(2);
@@ -69,7 +71,7 @@ describe("GoogleCalendarAdapter", () => {
     ]);
     const adapter = new GoogleCalendarAdapter(fetch, NOW);
 
-    unwrap(await adapter.deltaSync("tok", "primary", "st-1"));
+    unwrap(await adapter.deltaSync(TOK, "primary", "st-1"));
 
     expect(calls[0].url.searchParams.get("syncToken")).toBe("st-1");
     expect(calls[0].url.searchParams.get("timeMin")).toBeNull();
@@ -81,14 +83,14 @@ describe("GoogleCalendarAdapter", () => {
       stubFetch([{ status: 410, body: {} }]).fetch,
       NOW,
     );
-    const gone = await adapter410.deltaSync("tok", "primary", "st-1");
+    const gone = await adapter410.deltaSync(TOK, "primary", "st-1");
     expect(!gone.ok && gone.error.type).toBe("SyncTokenInvalid");
 
     const adapter401 = new GoogleCalendarAdapter(
       stubFetch([{ status: 401, body: {} }]).fetch,
       NOW,
     );
-    const unauthorized = await adapter401.fullSync("tok", "primary");
+    const unauthorized = await adapter401.fullSync(TOK, "primary");
     expect(!unauthorized.ok && unauthorized.error.type).toBe(
       "ProviderUnauthorized",
     );
@@ -110,7 +112,7 @@ describe("GoogleCalendarAdapter", () => {
       ]).fetch,
       NOW,
     );
-    const result = await adapter.listCalendars("tok");
+    const result = await adapter.listCalendars(TOK);
     expect(!result.ok && result.error.type).toBe("ProviderUnavailable");
     expect(!result.ok && result.error.message).toContain("Calendar API");
   });
@@ -125,7 +127,7 @@ describe("GoogleCalendarAdapter", () => {
       ]).fetch,
       NOW,
     );
-    const limited = await rateLimited.fullSync("tok", "primary");
+    const limited = await rateLimited.fullSync(TOK, "primary");
     expect(!limited.ok && limited.error.type).toBe("ProviderUnavailable");
 
     const forbidden = new GoogleCalendarAdapter(
@@ -137,7 +139,7 @@ describe("GoogleCalendarAdapter", () => {
       ]).fetch,
       NOW,
     );
-    const scopes = await forbidden.fullSync("tok", "primary");
+    const scopes = await forbidden.fullSync(TOK, "primary");
     expect(!scopes.ok && scopes.error.type).toBe("ProviderUnauthorized");
   });
 
@@ -157,7 +159,7 @@ describe("GoogleCalendarAdapter", () => {
     ]);
     const adapter = new GoogleCalendarAdapter(fetch, NOW);
 
-    const calendars = unwrap(await adapter.listCalendars("tok"));
+    const calendars = unwrap(await adapter.listCalendars(TOK));
 
     expect(calendars).toEqual([
       { externalId: "primary", name: "Personal", isPrimary: true, canWrite: true },
@@ -174,7 +176,7 @@ describe("GoogleCalendarAdapter", () => {
     const adapter = new GoogleCalendarAdapter(fetch, NOW);
 
     const watch = unwrap(
-      await adapter.watch("tok", "primary", {
+      await adapter.watch(TOK, "primary", {
         channelId: "chan-1",
         token: "secret",
         address: "https://kloq.dev/api/webhooks/google",

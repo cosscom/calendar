@@ -16,7 +16,10 @@ export * from "../server/identity/infra/schema";
 // Scheduling — calendars, events, preferences. (milestone 2)
 export * from "../server/scheduling/infra/schema";
 
-// Sync — connections and per-calendar sync state. (milestone 3)
+// Apps — the install platform: catalog-backed installs + sealed credentials.
+export * from "../server/apps/infra/schema";
+
+// Sync — calendar-capability state (mirrors, cursors, watches) + outbox.
 export * from "../server/sync/infra/schema";
 
 // Billing — Stripe customers, subscriptions, entitlement floors. (Pro P1)

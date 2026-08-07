@@ -1,16 +1,17 @@
 /**
- * Public surface of the Sync context. `import { sync } from "@/server/sync"`
- * is the only entry point the app layer may use.
+ * Public surface of the Sync (calendar-capability) context. Installs and
+ * credentials live in `@/server/apps`; this context owns mirroring, cursors,
+ * watches, and the outbox — and consumes installs through apps' ports.
  */
 
 import "server-only";
 
 import { after } from "next/server";
 
+import { apps } from "@/server/apps";
 import { getEntitlements } from "@/server/billing";
-import { accessTokenPort } from "@/server/identity";
 import { scheduling } from "@/server/scheduling";
-import { type ConnectionId, type UserId, newId } from "@/server/shared";
+import { type InstallId, type UserId, newId } from "@/server/shared";
 
 import {
   type ConnectInput,
@@ -27,42 +28,37 @@ import { GoogleCalendarAdapter } from "./infra/google/adapter";
 import { IcsFeedAdapter } from "./infra/ics/adapter";
 import { inngest, syncRequested } from "./inngest/client";
 import {
-  DrizzleConnectionRepository,
+  DrizzleCalendarStateRepository,
   DrizzleOutboxRepository,
 } from "./infra/repositories";
 
-export type {
-  CalendarConnection,
-  ConnectionCalendar,
-  ConnectionStatus,
-  ExternalCalendar,
-  SyncError,
-} from "./domain";
+export type { ConnectionCalendar, ExternalCalendar, SyncError } from "./domain";
+export type { AppInstall } from "@/server/apps";
 export type { ConnectInput, ConnectionSyncReport } from "./application";
 
-/** Per-connection in-flight inline syncs, so fallbacks coalesce per instance. */
+/** Per-install in-flight inline syncs, so fallbacks coalesce per instance. */
 const inflightInline = new Map<string, Promise<unknown>>();
 
 export function makeSyncService(ports: SyncPorts) {
   const schedulingPorts = scheduling.ports;
 
-  const runInline = (connectionId: ConnectionId): Promise<unknown> => {
-    const existing = inflightInline.get(connectionId);
+  const runInline = (installId: InstallId): Promise<unknown> => {
+    const existing = inflightInline.get(installId);
     if (existing) return existing;
-    const run = runConnectionSync(ports, schedulingPorts, connectionId)
+    const run = runConnectionSync(ports, schedulingPorts, installId)
       .catch(() => {})
-      .finally(() => inflightInline.delete(connectionId));
-    inflightInline.set(connectionId, run);
+      .finally(() => inflightInline.delete(installId));
+    inflightInline.set(installId, run);
     return run;
   };
 
   /** After the response when possible; inline await otherwise. */
-  const scheduleInline = (connectionId: ConnectionId): Promise<unknown> => {
+  const scheduleInline = (installId: InstallId): Promise<unknown> => {
     try {
-      after(() => runInline(connectionId));
+      after(() => runInline(installId));
       return Promise.resolve();
     } catch {
-      return runInline(connectionId);
+      return runInline(installId);
     }
   };
 
@@ -73,45 +69,43 @@ export function makeSyncService(ports: SyncPorts) {
       connectCalendars(ports, schedulingPorts, input),
     subscribeIcsFeed: (input: SubscribeFeedInput) =>
       subscribeIcsFeed(ports, schedulingPorts, input),
-    disconnectConnection: (connectionId: ConnectionId) =>
-      disconnectConnection(ports, schedulingPorts, connectionId),
-    runConnectionSync: (connectionId: ConnectionId) =>
-      runConnectionSync(ports, schedulingPorts, connectionId),
-    ensureWatches: (connectionId: ConnectionId, address: string) =>
-      ensureWatches(ports, connectionId, address),
+    disconnectConnection: (installId: InstallId) =>
+      disconnectConnection(ports, schedulingPorts, installId),
+    runConnectionSync: (installId: InstallId) =>
+      runConnectionSync(ports, schedulingPorts, installId),
+    ensureWatches: (installId: InstallId, address: string) =>
+      ensureWatches(ports, installId, address),
 
     /**
-     * Nudge after a local mutation: ask Inngest to run the connection sync
-     * (drain + inbound). When Inngest is unreachable or unconfigured — no
-     * event key in prod, no dev server locally — fall back to running the
-     * sync inline after the response, so pushes never depend on Inngest.
+     * Nudge after a local mutation: ask Inngest to run the install's sync
+     * (drain + inbound). When Inngest is unreachable or unconfigured, fall
+     * back to running the sync inline after the response.
      */
     requestSync: async (userId: UserId) => {
-      const connections = await ports.connections.listByUser(userId);
+      const installs = await ports.installs.listByUser(userId);
       await Promise.all(
-        connections.map((c) =>
+        installs.map((i) =>
           inngest
-            .send(syncRequested.create({ connectionId: c.id }))
-            .catch(() => scheduleInline(c.id)),
+            .send(syncRequested.create({ connectionId: i.id }))
+            .catch(() => scheduleInline(i.id)),
         ),
       );
     },
 
-    /** Same nudge for one known connection — the webhook receiver's path. */
-    requestConnectionSync: (connectionId: ConnectionId) =>
+    /** Same nudge for one known install — the webhook receiver's path. */
+    requestConnectionSync: (installId: InstallId) =>
       inngest
-        .send(syncRequested.create({ connectionId }))
+        .send(syncRequested.create({ connectionId: installId }))
         .then(() => undefined)
-        .catch(() => scheduleInline(connectionId).then(() => undefined)),
+        .catch(() => scheduleInline(installId).then(() => undefined)),
 
-    listConnections: (userId: UserId) => ports.connections.listByUser(userId),
-    listActiveConnections: () => ports.connections.listActive(),
-    listConnectionCalendars: (connectionId: ConnectionId) =>
-      ports.connections.listCalendars(connectionId),
-    findConnection: (connectionId: ConnectionId) =>
-      ports.connections.findById(connectionId),
+    listConnections: (userId: UserId) => ports.installs.listByUser(userId),
+    listActiveConnections: () => ports.installs.listActive(),
+    listConnectionCalendars: (installId: InstallId) =>
+      ports.calendars.listByInstall(installId),
+    findConnection: (installId: InstallId) => ports.installs.findById(installId),
     findCalendarByWatchChannel: (channelId: string) =>
-      ports.connections.findCalendarByWatchChannel(channelId),
+      ports.calendars.findByWatchChannel(channelId),
 
     ports,
   };
@@ -120,10 +114,11 @@ export function makeSyncService(ports: SyncPorts) {
 export type SyncService = ReturnType<typeof makeSyncService>;
 
 export const sync: SyncService = makeSyncService({
-  connections: new DrizzleConnectionRepository(),
+  installs: apps.installs,
+  calendars: new DrizzleCalendarStateRepository(),
   outbox: new DrizzleOutboxRepository(),
   providers: [new GoogleCalendarAdapter(), new IcsFeedAdapter()],
-  accessTokens: accessTokenPort,
+  access: apps.access,
   entitlements: {
     maxConnections: async (userId: UserId) =>
       (await getEntitlements(userId)).maxConnections,

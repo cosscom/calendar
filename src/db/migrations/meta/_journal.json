@@ -64,6 +64,20 @@
       "when": 1786141871906,
       "tag": "0008_robust_wendigo",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1786145722238,
+      "tag": "0009_flawless_stingray",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1786145746155,
+      "tag": "0010_gray_timeslip",
+      "breakpoints": true
     }
   ]
 }

@@ -20,7 +20,7 @@ import {
   providerUnavailable,
   syncTokenInvalid,
 } from "../../domain";
-import type { CalendarProviderPort, SyncPage } from "../../application";
+import type { Access, CalendarProviderPort, SyncPage } from "../../application";
 import type { PushPayload } from "../../domain";
 import {
   type GoogleCalendarListEntry,
@@ -42,7 +42,6 @@ type FetchLike = typeof fetch;
 
 export class GoogleCalendarAdapter implements CalendarProviderPort {
   readonly provider = "google";
-  readonly requiresAuth = true;
   readonly supportsPush = true;
   readonly supportsWatch = true;
 
@@ -52,8 +51,10 @@ export class GoogleCalendarAdapter implements CalendarProviderPort {
   ) {}
 
   async listCalendars(
-    accessToken: string,
+    access: Access,
   ): Promise<Result<ExternalCalendar[], SyncError>> {
+    const accessToken = bearer(access);
+    if (accessToken === null) return err(providerUnauthorized(this.provider));
     const calendars: ExternalCalendar[] = [];
     let pageToken: string | undefined;
 
@@ -78,9 +79,11 @@ export class GoogleCalendarAdapter implements CalendarProviderPort {
   }
 
   async fullSync(
-    accessToken: string,
+    access: Access,
     externalCalendarId: string,
   ): Promise<Result<SyncPage, SyncError>> {
+    const accessToken = bearer(access);
+    if (accessToken === null) return err(providerUnauthorized(this.provider));
     const now = this.now().getTime();
     return this.syncEvents(accessToken, externalCalendarId, {
       timeMin: new Date(now - PAST_WINDOW_MS).toISOString(),
@@ -89,18 +92,22 @@ export class GoogleCalendarAdapter implements CalendarProviderPort {
   }
 
   async deltaSync(
-    accessToken: string,
+    access: Access,
     externalCalendarId: string,
     syncToken: string,
   ): Promise<Result<SyncPage, SyncError>> {
+    const accessToken = bearer(access);
+    if (accessToken === null) return err(providerUnauthorized(this.provider));
     return this.syncEvents(accessToken, externalCalendarId, { syncToken });
   }
 
   async watch(
-    accessToken: string,
+    access: Access,
     externalCalendarId: string,
     input: { channelId: string; token: string; address: string },
   ): Promise<Result<WatchChannel, SyncError>> {
+    const accessToken = bearer(access);
+    if (accessToken === null) return err(providerUnauthorized(this.provider));
     const result = await this.post<{
       resourceId?: string;
       expiration?: string;
@@ -128,10 +135,12 @@ export class GoogleCalendarAdapter implements CalendarProviderPort {
   }
 
   async unwatch(
-    accessToken: string,
+    access: Access,
     channelId: string,
     resourceId: string,
   ): Promise<Result<null, SyncError>> {
+    const accessToken = bearer(access);
+    if (accessToken === null) return err(providerUnauthorized(this.provider));
     const response = await this.request(accessToken, "https://www.googleapis.com/calendar/v3/channels/stop", {
       method: "POST",
       body: { id: channelId, resourceId },
@@ -141,10 +150,12 @@ export class GoogleCalendarAdapter implements CalendarProviderPort {
   }
 
   async createEvent(
-    accessToken: string,
+    access: Access,
     externalCalendarId: string,
     payload: PushPayload,
   ): Promise<Result<{ externalId: string; etag: string | null }, SyncError>> {
+    const accessToken = bearer(access);
+    if (accessToken === null) return err(providerUnauthorized(this.provider));
     const result = await this.post<GoogleEvent>(
       accessToken,
       `/calendars/${encodeURIComponent(externalCalendarId)}/events`,
@@ -155,11 +166,13 @@ export class GoogleCalendarAdapter implements CalendarProviderPort {
   }
 
   async patchEvent(
-    accessToken: string,
+    access: Access,
     externalCalendarId: string,
     externalId: string,
     payload: PushPayload,
   ): Promise<Result<{ etag: string | null }, SyncError>> {
+    const accessToken = bearer(access);
+    if (accessToken === null) return err(providerUnauthorized(this.provider));
     const result = await this.request<GoogleEvent>(
       accessToken,
       `${API}/calendars/${encodeURIComponent(externalCalendarId)}/events/${encodeURIComponent(externalId)}`,
@@ -170,10 +183,12 @@ export class GoogleCalendarAdapter implements CalendarProviderPort {
   }
 
   async deleteEvent(
-    accessToken: string,
+    access: Access,
     externalCalendarId: string,
     externalId: string,
   ): Promise<Result<null, SyncError>> {
+    const accessToken = bearer(access);
+    if (accessToken === null) return err(providerUnauthorized(this.provider));
     const result = await this.request<null>(
       accessToken,
       `${API}/calendars/${encodeURIComponent(externalCalendarId)}/events/${encodeURIComponent(externalId)}`,
@@ -296,3 +311,6 @@ const truncate = (s: string, max = 200): string =>
 /** The `"<status>: …"` detail a failed request carries, or `""`. */
 const errorStatusOf = (e: SyncError): string =>
   e.type === "ProviderUnavailable" ? e.detail : "";
+
+const bearer = (access: Access): string | null =>
+  access.kind === "bearer" ? access.token : null;

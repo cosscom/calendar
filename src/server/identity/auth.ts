@@ -113,6 +113,9 @@ export const auth = betterAuth({
   socialProviders: googleProvider(),
 
   account: {
+    // Encrypt provider tokens at rest (AES via BETTER_AUTH_SECRET). Legacy
+    // plaintext rows still read: decrypt falls through on unencrypted values.
+    encryptOAuthTokens: true,
     accountLinking: {
       // A user who signed up with email/password and then connects Google
       // should end up with one account, not two.

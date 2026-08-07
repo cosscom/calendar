@@ -1,13 +1,13 @@
 import {
-  type ConnectionId,
+  type InstallId,
   type Result,
   type UserId,
   err,
   ok,
 } from "@/server/shared";
+import type { AppInstall } from "@/server/apps/domain";
 
 import {
-  type CalendarConnection,
   type ConnectionCalendar,
   type ExternalCalendar,
   type PushPayload,
@@ -15,63 +15,64 @@ import {
   type WatchChannel,
 } from "../../domain";
 import {
-  type AccessTokenPort,
+  type Access,
+  type AccessPort,
   type CalendarProviderPort,
-  type ConnectionRepository,
+  type CalendarStateRepository,
+  type InstallationRepository,
   type OutboxEntry,
   type OutboxRepository,
   type SyncPage,
   type SyncPorts,
 } from "../ports";
 
-export class FakeConnectionRepository implements ConnectionRepository {
-  readonly connections = new Map<string, CalendarConnection>();
-  readonly calendars = new Map<string, ConnectionCalendar>();
+export class FakeInstallationRepository implements InstallationRepository {
+  readonly installs = new Map<string, AppInstall>();
 
-  async findById(id: ConnectionId): Promise<CalendarConnection | null> {
-    return this.connections.get(id) ?? null;
+  async findById(id: InstallId): Promise<AppInstall | null> {
+    return this.installs.get(id) ?? null;
   }
 
-  async findByAccountId(accountId: string): Promise<CalendarConnection | null> {
+  async findByAccountId(accountId: string): Promise<AppInstall | null> {
     return (
-      [...this.connections.values()].find((c) => c.accountId === accountId) ??
-      null
+      [...this.installs.values()].find((i) => i.accountId === accountId) ?? null
     );
   }
 
-  async listByUser(userId: UserId): Promise<CalendarConnection[]> {
-    return [...this.connections.values()].filter((c) => c.userId === userId);
+  async listByUser(userId: UserId): Promise<AppInstall[]> {
+    return [...this.installs.values()].filter((i) => i.userId === userId);
   }
 
-  async listActive(): Promise<CalendarConnection[]> {
-    return [...this.connections.values()].filter((c) => c.status !== "revoked");
+  async listActive(): Promise<AppInstall[]> {
+    return [...this.installs.values()].filter((i) => i.status !== "revoked");
   }
 
-  async countActiveAuthed(userId: UserId): Promise<number> {
-    return [...this.connections.values()].filter(
-      (c) =>
-        c.userId === userId && c.accountId !== null && c.status !== "revoked",
+  async countActiveMetered(userId: UserId): Promise<number> {
+    return [...this.installs.values()].filter(
+      (i) =>
+        i.userId === userId && i.accountId !== null && i.status !== "revoked",
     ).length;
   }
 
-  async save(connection: CalendarConnection): Promise<void> {
-    this.connections.set(connection.id, connection);
+  async save(install: AppInstall): Promise<void> {
+    this.installs.set(install.id, install);
   }
 
-  async delete(id: ConnectionId): Promise<void> {
-    this.connections.delete(id);
-    for (const [key, cc] of this.calendars) {
-      if (cc.connectionId === id) this.calendars.delete(key);
-    }
+  async delete(id: InstallId): Promise<void> {
+    this.installs.delete(id);
   }
+}
 
-  async listCalendars(connectionId: ConnectionId): Promise<ConnectionCalendar[]> {
+export class FakeCalendarStateRepository implements CalendarStateRepository {
+  readonly calendars = new Map<string, ConnectionCalendar>();
+
+  async listByInstall(installId: InstallId): Promise<ConnectionCalendar[]> {
     return [...this.calendars.values()].filter(
-      (cc) => cc.connectionId === connectionId,
+      (cc) => cc.installId === installId,
     );
   }
 
-  async findCalendarByWatchChannel(
+  async findByWatchChannel(
     channelId: string,
   ): Promise<ConnectionCalendar | null> {
     return (
@@ -81,20 +82,18 @@ export class FakeConnectionRepository implements ConnectionRepository {
     );
   }
 
-  async findCalendarByCalendarId(
-    calendarId: string,
-  ): Promise<ConnectionCalendar | null> {
+  async findByCalendarId(calendarId: string): Promise<ConnectionCalendar | null> {
     return (
       [...this.calendars.values()].find((cc) => cc.calendarId === calendarId) ??
       null
     );
   }
 
-  async saveCalendar(calendar: ConnectionCalendar): Promise<void> {
+  async save(calendar: ConnectionCalendar): Promise<void> {
     this.calendars.set(calendar.id, calendar);
   }
 
-  async deleteCalendar(id: string): Promise<void> {
+  async delete(id: string): Promise<void> {
     this.calendars.delete(id);
   }
 }
@@ -102,7 +101,6 @@ export class FakeConnectionRepository implements ConnectionRepository {
 /** Scripted provider: queue results per method, record calls. */
 export class FakeProvider implements CalendarProviderPort {
   readonly provider: string = "google";
-  requiresAuth = true;
   supportsPush = true;
   supportsWatch = true;
 
@@ -124,7 +122,7 @@ export class FakeProvider implements CalendarProviderPort {
   }
 
   async fullSync(
-    _token: string,
+    _access: Access,
     externalCalendarId: string,
   ): Promise<Result<SyncPage, SyncError>> {
     this.calls.push(`fullSync:${externalCalendarId}`);
@@ -134,7 +132,7 @@ export class FakeProvider implements CalendarProviderPort {
   }
 
   async deltaSync(
-    _token: string,
+    _access: Access,
     externalCalendarId: string,
     syncToken: string,
   ): Promise<Result<SyncPage, SyncError>> {
@@ -145,7 +143,7 @@ export class FakeProvider implements CalendarProviderPort {
   }
 
   async watch(
-    _token: string,
+    _access: Access,
     externalCalendarId: string,
     input: { channelId: string; token: string; address: string },
   ): Promise<Result<WatchChannel, SyncError>> {
@@ -162,7 +160,7 @@ export class FakeProvider implements CalendarProviderPort {
   }
 
   async unwatch(
-    _token: string,
+    _access: Access,
     channelId: string,
   ): Promise<Result<null, SyncError>> {
     this.calls.push(`unwatch:${channelId}`);
@@ -170,7 +168,7 @@ export class FakeProvider implements CalendarProviderPort {
   }
 
   async createEvent(
-    _token: string,
+    _access: Access,
     externalCalendarId: string,
     payload: PushPayload,
   ): Promise<Result<{ externalId: string; etag: string | null }, SyncError>> {
@@ -183,7 +181,7 @@ export class FakeProvider implements CalendarProviderPort {
   }
 
   async patchEvent(
-    _token: string,
+    _access: Access,
     externalCalendarId: string,
     externalId: string,
     payload: PushPayload,
@@ -194,7 +192,7 @@ export class FakeProvider implements CalendarProviderPort {
   }
 
   async deleteEvent(
-    _token: string,
+    _access: Access,
     externalCalendarId: string,
     externalId: string,
   ): Promise<Result<null, SyncError>> {
@@ -244,17 +242,18 @@ export class FakeOutboxRepository implements OutboxRepository {
   }
 }
 
-export class FakeAccessTokens implements AccessTokenPort {
-  /** accountId → token; missing means the grant is gone. */
+/**
+ * `tokens` maps accountId → token; a missing entry reads as "grant gone".
+ * Installs with no account (feeds) always get `none`, mirroring the real
+ * AccessPort's arms.
+ */
+export class FakeAccessPort implements AccessPort {
   readonly tokens = new Map<string, string>();
 
-  async getAccessToken({
-    accountId,
-  }: {
-    provider: string;
-    accountId: string;
-  }): Promise<string | null> {
-    return this.tokens.get(accountId) ?? null;
+  async access(install: AppInstall): Promise<Access | null> {
+    if (install.accountId === null) return { kind: "none" };
+    const token = this.tokens.get(install.accountId);
+    return token ? { kind: "bearer", token } : null;
   }
 }
 
@@ -268,11 +267,12 @@ export class FakeEntitlements {
 }
 
 export interface FakeSyncPorts extends SyncPorts {
-  readonly connections: FakeConnectionRepository;
+  readonly installs: FakeInstallationRepository;
+  readonly calendars: FakeCalendarStateRepository;
   readonly outbox: FakeOutboxRepository;
   /** Convenience alias for the single default provider in `providers`. */
   readonly provider: FakeProvider;
-  readonly accessTokens: FakeAccessTokens;
+  readonly access: FakeAccessPort;
   readonly entitlements: FakeEntitlements;
 }
 
@@ -280,11 +280,12 @@ export function makeFakeSyncPorts(now = new Date("2026-08-07T12:00:00Z")): FakeS
   let n = 0;
   const provider = new FakeProvider();
   return {
-    connections: new FakeConnectionRepository(),
+    installs: new FakeInstallationRepository(),
+    calendars: new FakeCalendarStateRepository(),
     outbox: new FakeOutboxRepository(),
     provider,
     providers: [provider],
-    accessTokens: new FakeAccessTokens(),
+    access: new FakeAccessPort(),
     entitlements: new FakeEntitlements(),
     newId: () => `sync_${++n}`,
     now: () => now,

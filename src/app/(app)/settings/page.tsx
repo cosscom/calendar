@@ -33,9 +33,9 @@ export default async function SettingsPage() {
   const connectionGroups = await Promise.all(
     connections.map(async (c) => ({
       id: c.id as string,
-      provider: c.provider,
+      provider: c.appId,
       accountId: c.accountId,
-      accountLabel: c.accountLabel,
+      accountLabel: c.label,
       status: c.status,
       calendars: (await sync.listConnectionCalendars(c.id)).map((cc) => ({
         externalCalendarId: cc.externalCalendarId,

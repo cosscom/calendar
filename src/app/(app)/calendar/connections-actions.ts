@@ -84,9 +84,9 @@ export async function listConnectionsAction(): Promise<
     const calendars = await sync.listConnectionCalendars(c.id);
     data.push({
       id: c.id,
-      provider: c.provider,
+      provider: c.appId,
       accountId: c.accountId,
-      accountLabel: c.accountLabel,
+      accountLabel: c.label,
       status: c.status,
       calendars: calendars.map((cc) => ({
         externalCalendarId: cc.externalCalendarId,

@@ -1,28 +1,16 @@
 /**
- * A `CalendarConnection` is a user's grant to one provider account; a
- * `ConnectionCalendar` is one external calendar mirrored through it. Sync
- * state (cursor, watch channel) is per calendar — that is its real scope on
- * every provider.
+ * Calendar-capability state for one mirrored external calendar. The install
+ * itself (credential, label, status machine) lives in the `apps` context;
+ * what stays here is what only the CALENDAR engine cares about: the sync
+ * cursor and the watch channel, both per-calendar because that is their
+ * real scope on every provider.
  */
 
-import type { CalendarId, ConnectionId, UserId } from "@/server/shared";
-
-export type ConnectionStatus = "active" | "expired" | "revoked" | "error";
-
-export interface CalendarConnection {
-  readonly id: ConnectionId;
-  readonly userId: UserId;
-  readonly provider: string;
-  /** Better Auth `account.id`; null for unauthenticated sources (ICS feeds). */
-  readonly accountId: string | null;
-  readonly accountLabel: string;
-  readonly status: ConnectionStatus;
-  readonly lastError: string | null;
-}
+import type { CalendarId, InstallId } from "@/server/shared";
 
 export interface ConnectionCalendar {
   readonly id: string;
-  readonly connectionId: ConnectionId;
+  readonly installId: InstallId;
   readonly externalCalendarId: string;
   /** The Scheduling calendar (kind `mirrored`) shadowing it. */
   readonly calendarId: CalendarId;
@@ -35,26 +23,6 @@ export interface ConnectionCalendar {
   readonly watchToken: string | null;
   readonly lastSyncedAt: Date | null;
 }
-
-export const markActive = (c: CalendarConnection): CalendarConnection =>
-  c.status === "active" && c.lastError === null
-    ? c
-    : { ...c, status: "active", lastError: null };
-
-export const markRevoked = (c: CalendarConnection): CalendarConnection => ({
-  ...c,
-  status: "revoked",
-  lastError: null,
-});
-
-export const markError = (
-  c: CalendarConnection,
-  detail: string,
-): CalendarConnection => ({ ...c, status: "error", lastError: detail });
-
-/** A revoked connection needs the user, not a retry loop. */
-export const isSyncable = (c: CalendarConnection): boolean =>
-  c.status !== "revoked";
 
 export interface WatchChannel {
   readonly channelId: string;

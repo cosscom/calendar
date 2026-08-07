@@ -26,13 +26,15 @@ function seed(): { sync: FakeSyncPorts; scheduling: FakePorts } {
   const sync = makeFakeSyncPorts();
   const scheduling = makeFakePorts();
 
-  sync.accessTokens.tokens.set("acct_1", "token-1");
-  sync.connections.connections.set(CONNECTION_ID, {
+  sync.access.tokens.set("acct_1", "token-1");
+  sync.installs.installs.set(CONNECTION_ID, {
     id: CONNECTION_ID,
     userId: OWNER,
-    provider: "google",
+    appId: "google",
     accountId: "acct_1",
-    accountLabel: "sean@example.com",
+    label: "sean@example.com",
+    credentialId: null,
+    settings: null,
     status: "active",
     lastError: null,
   });
@@ -49,7 +51,7 @@ function seed(): { sync: FakeSyncPorts; scheduling: FakePorts } {
   );
   const cc: ConnectionCalendar = {
     id: "cc_1",
-    connectionId: CONNECTION_ID,
+    installId: CONNECTION_ID,
     externalCalendarId: "work@google",
     calendarId: MIRROR,
     syncToken: "st-0",
@@ -59,7 +61,7 @@ function seed(): { sync: FakeSyncPorts; scheduling: FakePorts } {
     watchToken: null,
     lastSyncedAt: null,
   };
-  sync.connections.calendars.set(cc.id, cc);
+  sync.calendars.calendars.set(cc.id, cc);
   return { sync, scheduling };
 }
 

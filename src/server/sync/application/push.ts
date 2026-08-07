@@ -1,5 +1,5 @@
 import {
-  type ConnectionId,
+  type InstallId,
   type Result,
   asEventId,
   err,
@@ -10,16 +10,16 @@ import {
   type SchedulingPorts,
   adoptExternalIdentity,
 } from "@/server/scheduling/application";
+import { isSyncable, markRevoked } from "@/server/apps/domain";
 
 import {
   type PushPayload,
   type SyncError,
   connectionNotFound,
-  isSyncable,
-  markRevoked,
   providerUnauthorized,
 } from "../domain";
 import {
+  type Access,
   type CalendarProviderPort,
   type OutboxEntry,
   type SyncPorts,
@@ -36,20 +36,20 @@ export interface PushReport {
 }
 
 /**
- * Push pending local changes for one connection. The operation is derived
- * from the event's CURRENT state — tombstoned → delete, no external identity
- * → create (adopting the provider's id on ack), else patch — so a burst of
+ * Push pending local changes for one install. The operation is derived from
+ * the event's CURRENT state — tombstoned → delete, no external identity →
+ * create (adopting the provider's id on ack), else patch — so a burst of
  * edits collapses into one push. Runs before inbound sync under the same
- * per-connection concurrency key, so the two directions never interleave.
+ * per-install concurrency key, so the two directions never interleave.
  */
 export async function drainOutbox(
   sync: SyncPorts,
   scheduling: SchedulingPorts,
-  connectionId: ConnectionId,
+  installId: InstallId,
 ): Promise<Result<PushReport, SyncError>> {
-  const connection = await sync.connections.findById(connectionId);
-  if (!connection) return err(connectionNotFound(connectionId));
-  if (!isSyncable(connection)) {
+  const install = await sync.installs.findById(installId);
+  if (!install) return err(connectionNotFound(installId));
+  if (!isSyncable(install)) {
     return ok({ pushed: 0, deleted: 0, dropped: 0, failed: 0 });
   }
 
@@ -58,22 +58,15 @@ export async function drainOutbox(
     return ok({ pushed: 0, deleted: 0, dropped: 0, failed: 0 });
   }
 
-  const provider = providerFor(sync, connection.provider);
+  const provider = providerFor(sync, install.appId);
   if (!provider) {
     return ok({ pushed: 0, deleted: 0, dropped: 0, failed: 0 });
   }
 
-  let accessToken = "";
-  if (provider.requiresAuth) {
-    const token = await sync.accessTokens.getAccessToken({
-      provider: connection.provider,
-      accountId: connection.accountId ?? "",
-    });
-    if (token === null) {
-      await sync.connections.save(markRevoked(connection));
-      return err(providerUnauthorized(connection.provider));
-    }
-    accessToken = token;
+  const access = await sync.access.access(install);
+  if (access === null) {
+    await sync.installs.save(markRevoked(install));
+    return err(providerUnauthorized(install.appId));
   }
 
   const report: PushReport = { pushed: 0, deleted: 0, dropped: 0, failed: 0 };
@@ -87,13 +80,13 @@ export async function drainOutbox(
       sync,
       scheduling,
       provider,
-      connectionId,
-      accessToken,
+      installId,
+      access,
       entry,
     );
     if (outcome === "unauthorized") {
-      await sync.connections.save(markRevoked(connection));
-      return err(providerUnauthorized(connection.provider));
+      await sync.installs.save(markRevoked(install));
+      return err(providerUnauthorized(install.appId));
     }
     report[outcome]++;
   }
@@ -107,8 +100,8 @@ async function pushOne(
   sync: SyncPorts,
   scheduling: SchedulingPorts,
   provider: CalendarProviderPort,
-  connectionId: ConnectionId,
-  accessToken: string,
+  installId: InstallId,
+  access: Access,
   entry: OutboxEntry,
 ): Promise<PushOutcome> {
   const eventId = asEventId(entry.eventId);
@@ -120,9 +113,7 @@ async function pushOne(
     return "dropped";
   }
 
-  const cc = await sync.connections.findCalendarByCalendarId(
-    found.event.calendarId,
-  );
+  const cc = await sync.calendars.findByCalendarId(found.event.calendarId);
   if (!cc) {
     // The calendar is no longer mirrored; nothing upstream to tell. A
     // tombstoned row can now be finished locally.
@@ -130,8 +121,8 @@ async function pushOne(
     await sync.outbox.delete(entry.id);
     return "dropped";
   }
-  // Another connection's row — its own drain will take it.
-  if (cc.connectionId !== connectionId) return "dropped";
+  // Another install's row — its own drain will take it.
+  if (cc.installId !== installId) return "dropped";
 
   // A read-only source (an ICS feed) has nowhere to push. The row is
   // dropped; the next inbound sync restores the provider's truth locally.
@@ -146,7 +137,7 @@ async function pushOne(
   if (found.deleted) {
     if (synced) {
       const result = await provider.deleteEvent(
-        accessToken,
+        access,
         cc.externalCalendarId,
         synced.externalId,
       );
@@ -160,7 +151,7 @@ async function pushOne(
 
   if (!synced) {
     const result = await provider.createEvent(
-      accessToken,
+      access,
       cc.externalCalendarId,
       payloadOf(found.event),
     );
@@ -179,7 +170,7 @@ async function pushOne(
   }
 
   const result = await provider.patchEvent(
-    accessToken,
+    access,
     cc.externalCalendarId,
     synced.externalId,
     payloadOf(found.event),

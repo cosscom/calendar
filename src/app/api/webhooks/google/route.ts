@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
   if (channelId && channelToken) {
     const calendar = await sync.findCalendarByWatchChannel(channelId);
     if (calendar && calendar.watchToken === channelToken) {
-      await sync.requestConnectionSync(asConnectionId(calendar.connectionId));
+      await sync.requestConnectionSync(asConnectionId(calendar.installId));
     }
   }
 

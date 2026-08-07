@@ -1,8 +1,9 @@
 import {
-  type ConnectionId,
+  type InstallId,
   type Result,
   type UserId,
-  asConnectionId,
+  asInstallId,
+  asUserId,
   err,
   ok,
 } from "@/server/shared";
@@ -15,9 +16,9 @@ import {
   createMirroredCalendar,
   deleteMirroredCalendar,
 } from "@/server/scheduling/application";
+import { type AppInstall } from "@/server/apps/domain";
 
 import {
-  type CalendarConnection,
   type ConnectionCalendar,
   type ExternalCalendar,
   type SyncError,
@@ -33,24 +34,25 @@ import { type SyncPorts, providerFor } from "./ports";
 export async function listConnectableCalendars(
   sync: SyncPorts,
   accountId: string,
-  providerName = "google",
+  appId = "google",
 ): Promise<Result<Array<ExternalCalendar & { mirrored: boolean }>, SyncError>> {
-  const provider = providerFor(sync, providerName);
-  if (!provider) return err(providerUnauthorized(providerName));
+  const provider = providerFor(sync, appId);
+  if (!provider) return err(providerUnauthorized(appId));
 
-  const accessToken = await sync.accessTokens.getAccessToken({
-    provider: provider.provider,
-    accountId,
-  });
-  if (accessToken === null) return err(providerUnauthorized(provider.provider));
+  const existing = await sync.installs.findByAccountId(accountId);
+  // Pre-install the picker still needs credentials — resolve access through
+  // a not-yet-saved install shape pointing at the freshly linked account.
+  const access = await sync.access.access(
+    existing ?? probeInstall(appId, accountId),
+  );
+  if (access === null) return err(providerUnauthorized(appId));
 
-  const external = await provider.listCalendars(accessToken);
+  const external = await provider.listCalendars(access);
   if (!external.ok) return external;
 
-  const existing = await sync.connections.findByAccountId(accountId);
   const mirrored = new Set(
     existing
-      ? (await sync.connections.listCalendars(existing.id)).map(
+      ? (await sync.calendars.listByInstall(existing.id)).map(
           (c) => c.externalCalendarId,
         )
       : [],
@@ -59,6 +61,20 @@ export async function listConnectableCalendars(
   return ok(
     external.value.map((c) => ({ ...c, mirrored: mirrored.has(c.externalId) })),
   );
+}
+
+function probeInstall(appId: string, accountId: string): AppInstall {
+  return {
+    id: asInstallId("probe"),
+    userId: asUserId("probe"),
+    appId,
+    accountId,
+    credentialId: null,
+    label: "",
+    status: "active",
+    lastError: null,
+    settings: null,
+  };
 }
 
 export interface ConnectInput {
@@ -73,7 +89,7 @@ export interface ConnectInput {
 }
 
 /**
- * Create (or update) the connection for one provider account and mirror the
+ * Create (or update) the install for one provider account and mirror the
  * selected calendars. Idempotent per external calendar: re-selecting an
  * already-mirrored one leaves it alone; deselected ones are unmirrored and
  * their events removed with the calendar.
@@ -82,38 +98,40 @@ export async function connectCalendars(
   sync: SyncPorts,
   scheduling: SchedulingPorts,
   input: ConnectInput,
-): Promise<Result<CalendarConnection, SyncError>> {
-  const existing = await sync.connections.findByAccountId(input.accountId);
+): Promise<Result<AppInstall, SyncError>> {
+  const existing = await sync.installs.findByAccountId(input.accountId);
 
   // The meter gates new accounts only — reconnects and re-selection are
   // repair, not expansion, and are exempt by construction.
   if (existing === null) {
     const limit = await sync.entitlements.maxConnections(input.userId);
-    const current = await sync.connections.countActiveAuthed(input.userId);
+    const current = await sync.installs.countActiveMetered(input.userId);
     if (current >= limit) return err(connectionLimitReached(limit));
   }
 
-  const connection: CalendarConnection = existing
+  const install: AppInstall = existing
     ? { ...existing, status: "active", lastError: null }
     : {
-        id: asConnectionId(sync.newId()),
+        id: asInstallId(sync.newId()),
         userId: input.userId,
-        provider: input.provider ?? "google",
+        appId: input.provider ?? "google",
         accountId: input.accountId,
-        accountLabel: input.accountLabel,
+        credentialId: null,
+        label: input.accountLabel,
         status: "active",
         lastError: null,
+        settings: null,
       };
-  await sync.connections.save(connection);
+  await sync.installs.save(install);
 
-  const current = await sync.connections.listCalendars(connection.id);
+  const current = await sync.calendars.listByInstall(install.id);
   const byExternalId = new Map(current.map((c) => [c.externalCalendarId, c]));
   const selectedIds = new Set(input.selections.map((s) => s.externalId));
 
   for (const cc of current) {
     if (selectedIds.has(cc.externalCalendarId)) continue;
     await deleteMirroredCalendar(scheduling, cc.calendarId);
-    await sync.connections.deleteCalendar(cc.id);
+    await sync.calendars.delete(cc.id);
   }
 
   let colorIndex = current.length;
@@ -131,7 +149,7 @@ export async function connectCalendars(
 
     const cc: ConnectionCalendar = {
       id: sync.newId(),
-      connectionId: connection.id,
+      installId: install.id,
       externalCalendarId: selection.externalId,
       calendarId: calendar.value.id,
       syncToken: null,
@@ -141,38 +159,34 @@ export async function connectCalendars(
       watchToken: null,
       lastSyncedAt: null,
     };
-    await sync.connections.saveCalendar(cc);
+    await sync.calendars.save(cc);
   }
 
-  return ok(connection);
+  return ok(install);
 }
 
-/** Remove the connection, its mirrors, and their events. Watches are stopped best-effort. */
+/** Remove the install, its mirrors, and their events. Watches stopped best-effort. */
 export async function disconnectConnection(
   sync: SyncPorts,
   scheduling: SchedulingPorts,
-  connectionId: ConnectionId,
+  installId: InstallId,
 ): Promise<Result<null, SyncError>> {
-  const connection = await sync.connections.findById(connectionId);
-  if (!connection) return err(connectionNotFound(connectionId));
+  const install = await sync.installs.findById(installId);
+  if (!install) return err(connectionNotFound(installId));
 
-  const calendars = await sync.connections.listCalendars(connectionId);
-  const provider = providerFor(sync, connection.provider);
-  const accessToken = provider?.requiresAuth
-    ? await sync.accessTokens.getAccessToken({
-        provider: connection.provider,
-        accountId: connection.accountId ?? "",
-      })
-    : null;
+  const calendars = await sync.calendars.listByInstall(installId);
+  const provider = providerFor(sync, install.appId);
+  const access = provider ? await sync.access.access(install) : null;
 
   for (const cc of calendars) {
-    if (provider && accessToken && cc.watchChannelId && cc.watchResourceId) {
-      await provider.unwatch(accessToken, cc.watchChannelId, cc.watchResourceId);
+    if (provider && access && cc.watchChannelId && cc.watchResourceId) {
+      await provider.unwatch(access, cc.watchChannelId, cc.watchResourceId);
     }
     await deleteMirroredCalendar(scheduling, cc.calendarId);
+    await sync.calendars.delete(cc.id);
   }
 
-  await sync.connections.delete(connectionId);
+  await sync.installs.delete(installId);
   return ok(null);
 }
 
@@ -183,15 +197,15 @@ export interface SubscribeFeedInput {
 }
 
 /**
- * Subscribe to a public ICS feed: one `ics` connection per feed, with the
- * feed URL as the mirrored calendar's external id. Re-subscribing to the
- * same URL returns the existing connection.
+ * Subscribe to a public ICS feed: one `ics` install per feed, with the feed
+ * URL as the mirrored calendar's external id. Re-subscribing to the same
+ * URL returns the existing install. Unmetered by catalog.
  */
 export async function subscribeIcsFeed(
   sync: SyncPorts,
   scheduling: SchedulingPorts,
   input: SubscribeFeedInput,
-): Promise<Result<CalendarConnection, SyncError>> {
+): Promise<Result<AppInstall, SyncError>> {
   const url = normalizeFeedUrl(input.url);
   if (!url) {
     return err(
@@ -202,25 +216,27 @@ export async function subscribeIcsFeed(
     );
   }
 
-  const existing = await sync.connections.listByUser(input.userId);
-  for (const connection of existing.filter((c) => c.provider === "ics")) {
-    const calendars = await sync.connections.listCalendars(connection.id);
+  const existing = await sync.installs.listByUser(input.userId);
+  for (const install of existing.filter((i) => i.appId === "ics")) {
+    const calendars = await sync.calendars.listByInstall(install.id);
     if (calendars.some((cc) => cc.externalCalendarId === url)) {
-      return ok(connection);
+      return ok(install);
     }
   }
 
   const label = input.name?.trim() || new URL(url).hostname;
-  const connection: CalendarConnection = {
-    id: asConnectionId(sync.newId()),
+  const install: AppInstall = {
+    id: asInstallId(sync.newId()),
     userId: input.userId,
-    provider: "ics",
+    appId: "ics",
     accountId: null,
-    accountLabel: label,
+    credentialId: null,
+    label,
     status: "active",
     lastError: null,
+    settings: null,
   };
-  await sync.connections.save(connection);
+  await sync.installs.save(install);
 
   const color: CalendarColor =
     CALENDAR_COLORS[existing.length % CALENDAR_COLORS.length];
@@ -230,13 +246,13 @@ export async function subscribeIcsFeed(
     color,
   });
   if (!calendar.ok) {
-    await sync.connections.delete(connection.id);
+    await sync.installs.delete(install.id);
     return err(providerUnavailable("ics", "could not create the calendar"));
   }
 
-  await sync.connections.saveCalendar({
+  await sync.calendars.save({
     id: sync.newId(),
-    connectionId: connection.id,
+    installId: install.id,
     externalCalendarId: url,
     calendarId: calendar.value.id,
     syncToken: null,
@@ -247,5 +263,5 @@ export async function subscribeIcsFeed(
     lastSyncedAt: null,
   });
 
-  return ok(connection);
+  return ok(install);
 }

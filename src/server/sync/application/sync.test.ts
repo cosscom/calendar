@@ -27,13 +27,15 @@ function seed(): { sync: FakeSyncPorts; scheduling: FakePorts; cc: ConnectionCal
   const sync = makeFakeSyncPorts();
   const scheduling = makeFakePorts();
 
-  sync.accessTokens.tokens.set("acct_1", "token-1");
-  sync.connections.connections.set(CONNECTION_ID, {
+  sync.access.tokens.set("acct_1", "token-1");
+  sync.installs.installs.set(CONNECTION_ID, {
     id: CONNECTION_ID,
     userId: OWNER,
-    provider: "google",
+    appId: "google",
     accountId: "acct_1",
-    accountLabel: "sean@example.com",
+    label: "sean@example.com",
+    credentialId: null,
+    settings: null,
     status: "active",
     lastError: null,
   });
@@ -50,7 +52,7 @@ function seed(): { sync: FakeSyncPorts; scheduling: FakePorts; cc: ConnectionCal
 
   const cc: ConnectionCalendar = {
     id: "cc_1",
-    connectionId: CONNECTION_ID,
+    installId: CONNECTION_ID,
     externalCalendarId: "work@group.calendar.google.com",
     calendarId: mirrored.id,
     syncToken: null,
@@ -60,7 +62,7 @@ function seed(): { sync: FakeSyncPorts; scheduling: FakePorts; cc: ConnectionCal
     watchToken: null,
     lastSyncedAt: null,
   };
-  sync.connections.calendars.set(cc.id, cc);
+  sync.calendars.calendars.set(cc.id, cc);
 
   return { sync, scheduling, cc };
 }
@@ -114,7 +116,7 @@ describe("runConnectionSync", () => {
       etag: "e1",
     });
 
-    const [cc] = await sync.connections.listCalendars(CONNECTION_ID);
+    const [cc] = await sync.calendars.listByInstall(CONNECTION_ID);
     expect(cc.syncToken).toBe("st-1");
     expect(cc.lastSyncedAt).not.toBeNull();
   });
@@ -148,7 +150,7 @@ describe("runConnectionSync", () => {
       "Standup (moved)",
     );
     expect(await scheduling.events.findByOrigin("google", "g2")).not.toBeNull();
-    const [after] = await sync.connections.listCalendars(CONNECTION_ID);
+    const [after] = await sync.calendars.listByInstall(CONNECTION_ID);
     expect(after.syncToken).toBe("st-2");
   });
 
@@ -222,12 +224,12 @@ describe("runConnectionSync", () => {
 
   it("marks the connection revoked when the grant is gone", async () => {
     const { sync, scheduling } = seed();
-    sync.accessTokens.tokens.delete("acct_1");
+    sync.access.tokens.delete("acct_1");
 
     const result = await runConnectionSync(sync, scheduling, CONNECTION_ID);
 
     expect(result.ok).toBe(false);
-    expect(sync.connections.connections.get(CONNECTION_ID)?.status).toBe(
+    expect(sync.installs.installs.get(CONNECTION_ID)?.status).toBe(
       "revoked",
     );
   });
@@ -236,13 +238,13 @@ describe("runConnectionSync", () => {
     const { sync, scheduling } = seed();
     sync.provider.fullSyncResults.push(unavailable());
     await runConnectionSync(sync, scheduling, CONNECTION_ID);
-    expect(sync.connections.connections.get(CONNECTION_ID)?.status).toBe("error");
+    expect(sync.installs.installs.get(CONNECTION_ID)?.status).toBe("error");
 
     sync.provider.fullSyncResults.push(
       ok({ changes: [], nextSyncToken: "st-1" }),
     );
     await runConnectionSync(sync, scheduling, CONNECTION_ID);
-    expect(sync.connections.connections.get(CONNECTION_ID)?.status).toBe("active");
+    expect(sync.installs.installs.get(CONNECTION_ID)?.status).toBe("active");
   });
 
   it("does not touch a local event during reconcile", async () => {
@@ -276,7 +278,7 @@ describe("connectCalendars / disconnectConnection", () => {
   it("mirrors selections, is idempotent, and unmirrors deselections", async () => {
     const sync = makeFakeSyncPorts();
     const scheduling = makeFakePorts();
-    sync.accessTokens.tokens.set("acct_1", "token-1");
+    sync.access.tokens.set("acct_1", "token-1");
 
     const first = await connectCalendars(sync, scheduling, {
       userId: OWNER,
@@ -289,7 +291,7 @@ describe("connectCalendars / disconnectConnection", () => {
     });
     const connectionId = unwrap(first).id;
 
-    const calendars = await sync.connections.listCalendars(connectionId);
+    const calendars = await sync.calendars.listByInstall(connectionId);
     expect(calendars).toHaveLength(2);
     for (const cc of calendars) {
       const mirrored = await scheduling.calendars.findById(cc.calendarId);
@@ -306,7 +308,7 @@ describe("connectCalendars / disconnectConnection", () => {
     });
     expect(unwrap(again).id).toBe(connectionId);
 
-    const after = await sync.connections.listCalendars(connectionId);
+    const after = await sync.calendars.listByInstall(connectionId);
     expect(after).toHaveLength(1);
     expect(after[0].externalCalendarId).toBe("work");
     // the kept mirror is the SAME calendar row — resync state survives
@@ -325,7 +327,7 @@ describe("connectCalendars / disconnectConnection", () => {
     const result = await disconnectConnection(sync, scheduling, CONNECTION_ID);
 
     expect(result.ok).toBe(true);
-    expect(sync.connections.connections.size).toBe(0);
+    expect(sync.installs.installs.size).toBe(0);
     expect(await scheduling.calendars.findById(cc.calendarId)).toBeNull();
   });
 });

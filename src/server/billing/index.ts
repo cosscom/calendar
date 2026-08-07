@@ -7,9 +7,9 @@ import "server-only";
 
 import type { UserId } from "@/server/shared";
 // Infra may cross contexts (see the dependency rule): the floor rule needs
-// sync's connection count, taken from the repository rather than sync's
+// the metered-install count, taken from the apps repository rather than a
 // barrel to keep the composition acyclic.
-import { DrizzleConnectionRepository } from "@/server/sync/infra/repositories";
+import { DrizzleInstallationRepository } from "@/server/apps/infra/repositories";
 
 import {
   type BillingPorts,
@@ -48,13 +48,13 @@ export function makeBillingService(ports: BillingPorts) {
 
 export type BillingService = ReturnType<typeof makeBillingService>;
 
-const syncConnections = new DrizzleConnectionRepository();
+const appInstalls = new DrizzleInstallationRepository();
 
 export const billing: BillingService = makeBillingService({
   repo: new DrizzleBillingRepository(),
   stripe: makeStripePort(),
   connectionCounts: {
-    countActiveAuthed: (userId) => syncConnections.countActiveAuthed(userId),
+    countActiveAuthed: (userId) => appInstalls.countActiveMetered(userId),
   },
   now: () => new Date(),
 });

@@ -27,7 +27,6 @@ type FetchLike = typeof fetch;
 
 export class IcsFeedAdapter implements CalendarProviderPort {
   readonly provider = "ics";
-  readonly requiresAuth = false;
   readonly supportsPush = false;
   readonly supportsWatch = false;
 
@@ -74,7 +73,7 @@ export class IcsFeedAdapter implements CalendarProviderPort {
   }
 
   async fullSync(
-    _accessToken: string,
+    _access: unknown,
     feedUrl: string,
   ): Promise<Result<SyncPage, SyncError>> {
     const feed = await this.readFeed(feedUrl);
@@ -86,7 +85,7 @@ export class IcsFeedAdapter implements CalendarProviderPort {
   }
 
   async deltaSync(
-    _accessToken: string,
+    _access: unknown,
     feedUrl: string,
     syncToken: string,
   ): Promise<Result<SyncPage, SyncError>> {

@@ -8,6 +8,9 @@ async function freshCalendar(page: Page) {
   await page.getByRole("button", { name: /sign up|create/i }).click();
   await page.waitForURL(/\/welcome/);
   await page.getByRole("button", { name: /skip for now|get started/i }).click();
+  // The set-up screen (if present) completes via "Open my calendar".
+  const open = page.getByRole("button", { name: "Open my calendar" });
+  if (await open.count()) await open.click();
   await page.waitForURL(/\/calendar/);
   await page.locator('[data-craft="intent-threshold"]').first().waitFor();
 }

@@ -44,7 +44,7 @@ describe("ICS feed end to end (fake fetch)", () => {
         name: "Team",
       }),
     );
-    expect(subscribed.provider).toBe("ics");
+    expect(subscribed.appId).toBe("ics");
     expect(subscribed.accountId).toBeNull();
 
     // first sync: full, two events mirrored, read-only source untouched by auth

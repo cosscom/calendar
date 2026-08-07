@@ -60,6 +60,9 @@ test("settings is reachable from the calendar and manages connections", async ({
 }) => {
   await signUp(page);
   await page.getByRole("button", { name: /skip for now|get started/i }).click();
+  // The set-up screen (if present) completes via "Open my calendar".
+  const open = page.getByRole("button", { name: "Open my calendar" });
+  if (await open.count()) await open.click();
   await page.waitForURL(/\/calendar/);
 
   await page.getByRole("link", { name: "Settings" }).click();

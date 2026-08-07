@@ -1,5 +1,5 @@
 import {
-  type ConnectionId,
+  type InstallId,
   type Result,
   type UserId,
   err,
@@ -10,22 +10,25 @@ import {
   applyExternalDelete,
   applyExternalUpsert,
 } from "@/server/scheduling/application";
-
 import {
-  type CalendarConnection,
-  type ConnectionCalendar,
-  type ExternalChange,
-  type SyncError,
-  connectionNotFound,
   isSyncable,
   markActive,
   markError,
   markRevoked,
+  type AppInstall,
+} from "@/server/apps/domain";
+
+import {
+  type ConnectionCalendar,
+  type ExternalChange,
+  type SyncError,
+  connectionNotFound,
   providerUnauthorized,
   withInvalidatedSyncToken,
   withSyncToken,
 } from "../domain";
 import {
+  type Access,
   type CalendarProviderPort,
   type SyncPage,
   type SyncPorts,
@@ -112,63 +115,54 @@ export async function applyExternalChanges(
 }
 
 export interface ConnectionSyncReport {
-  readonly connectionId: ConnectionId;
-  readonly status: CalendarConnection["status"];
+  readonly connectionId: InstallId;
+  readonly status: AppInstall["status"];
   readonly calendars: Array<AppliedCounts & { externalCalendarId: string }>;
 }
 
 /**
- * Sync every mirrored calendar of one connection: outbound drain first, then
+ * Sync every mirrored calendar of one install: outbound drain first, then
  * inbound delta. The single entry point for the Inngest functions, the
  * webhook path, and the "Sync now" action — all three are thin wrappers.
  */
 export async function runConnectionSync(
   sync: SyncPorts,
   scheduling: SchedulingPorts,
-  connectionId: ConnectionId,
+  installId: InstallId,
 ): Promise<Result<ConnectionSyncReport, SyncError>> {
-  const connection = await sync.connections.findById(connectionId);
-  if (!connection) return err(connectionNotFound(connectionId));
-  if (!isSyncable(connection)) {
-    return ok({ connectionId, status: connection.status, calendars: [] });
+  const install = await sync.installs.findById(installId);
+  if (!install) return err(connectionNotFound(installId));
+  if (!isSyncable(install)) {
+    return ok({ connectionId: installId, status: install.status, calendars: [] });
   }
 
-  const provider = providerFor(sync, connection.provider);
+  const provider = providerFor(sync, install.appId);
   if (!provider) {
-    return ok({ connectionId, status: connection.status, calendars: [] });
+    return ok({ connectionId: installId, status: install.status, calendars: [] });
   }
 
   // Push before pull: our edits reach the provider first, and the delta that
   // follows sees the fresh etags (echo suppression) rather than a conflict.
-  const drained = await drainOutbox(sync, scheduling, connectionId);
+  const drained = await drainOutbox(sync, scheduling, installId);
   if (!drained.ok) return drained;
 
-  let accessToken = "";
-  if (provider.requiresAuth) {
-    const token = await sync.accessTokens.getAccessToken({
-      provider: connection.provider,
-      accountId: connection.accountId ?? "",
-    });
-    if (token === null) {
-      await sync.connections.save(markRevoked(connection));
-      return err(providerUnauthorized(connection.provider));
-    }
-    accessToken = token;
+  const access = await sync.access.access(install);
+  if (access === null) {
+    await sync.installs.save(markRevoked(install));
+    return err(providerUnauthorized(install.appId));
   }
 
-  const calendars = await sync.connections.listCalendars(connectionId);
+  const calendars = await sync.calendars.listByInstall(installId);
   const report: ConnectionSyncReport["calendars"] = [];
 
   for (const cc of calendars) {
-    const page = await fetchChanges(sync, provider, accessToken, cc);
+    const page = await fetchChanges(sync, provider, access, cc);
 
     if (!page.ok) {
       if (page.error.type === "ProviderUnauthorized") {
-        await sync.connections.save(markRevoked(connection));
+        await sync.installs.save(markRevoked(install));
       } else {
-        await sync.connections.save(
-          markError(connection, page.error.message),
-        );
+        await sync.installs.save(markError(install, page.error.message));
       }
       return page;
     }
@@ -177,9 +171,9 @@ export async function runConnectionSync(
       sync,
       scheduling,
       {
-        ownerId: connection.userId,
+        ownerId: install.userId,
         calendarId: cc.calendarId,
-        provider: connection.provider,
+        provider: install.appId,
       },
       page.value.changes,
     );
@@ -190,41 +184,41 @@ export async function runConnectionSync(
       counts.deleted += await reconcileAfterFullSync(
         scheduling,
         cc,
-        connection.provider,
+        install.appId,
         page.value.changes,
       );
     }
 
-    await sync.connections.saveCalendar(
+    await sync.calendars.save(
       withSyncToken(cc, page.value.nextSyncToken, sync.now()),
     );
     report.push({ externalCalendarId: cc.externalCalendarId, ...counts });
   }
 
-  const active = markActive(connection);
-  if (active !== connection) await sync.connections.save(active);
+  const active = markActive(install);
+  if (active !== install) await sync.installs.save(active);
 
-  return ok({ connectionId, status: "active", calendars: report });
+  return ok({ connectionId: installId, status: "active", calendars: report });
 }
 
 /** Delta when a cursor exists; falls back to a full sync when it is invalidated. */
 async function fetchChanges(
   sync: SyncPorts,
   provider: CalendarProviderPort,
-  accessToken: string,
+  access: Access,
   cc: ConnectionCalendar,
 ): Promise<Result<SyncPage & { wasFullSync: boolean }, SyncError>> {
   if (cc.syncToken) {
     const delta = await provider.deltaSync(
-      accessToken,
+      access,
       cc.externalCalendarId,
       cc.syncToken,
     );
     if (delta.ok) return ok({ ...delta.value, wasFullSync: false });
     if (delta.error.type !== "SyncTokenInvalid") return delta;
-    await sync.connections.saveCalendar(withInvalidatedSyncToken(cc));
+    await sync.calendars.save(withInvalidatedSyncToken(cc));
   }
-  const full = await provider.fullSync(accessToken, cc.externalCalendarId);
+  const full = await provider.fullSync(access, cc.externalCalendarId);
   return full.ok ? ok({ ...full.value, wasFullSync: true }) : full;
 }
 

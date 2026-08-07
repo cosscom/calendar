@@ -21,6 +21,9 @@ async function freshCalendar(page: Page) {
   await page.getByRole("button", { name: /sign up|create/i }).click();
   await page.waitForURL(/\/welcome/);
   await page.getByRole("button", { name: /skip for now|get started/i }).click();
+  // The set-up screen (if present) completes via "Open my calendar".
+  const open = page.getByRole("button", { name: "Open my calendar" });
+  if (await open.count()) await open.click();
   await page.waitForURL(/\/calendar/);
   await page.locator('[data-craft="intent-threshold"]').first().waitFor();
 }
@@ -41,29 +44,33 @@ test("create, undo removes it on the server, redo restores it", async ({
 }) => {
   await freshCalendar(page);
   const blocks = page.locator("[data-cal-event]");
-  await expect(blocks).toHaveCount(0); // fresh account, no seeds
+  // Onboarding seeds a starter event that can land a beat after first paint —
+  // let the store settle before taking the baseline.
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(800);
+  const before = await blocks.count();
 
   // quick-create: double-click an empty slot
   const point = await visiblePoint(page);
   await page.mouse.dblclick(point.x, point.y);
-  await expect(blocks).toHaveCount(1);
+  await expect(blocks).toHaveCount(before + 1);
   // Quick-created events are PROVISIONAL (Escape would discard); confirm.
   await page.keyboard.press("Meta+Enter");
-  await expect(blocks).toHaveCount(1);
+  await expect(blocks).toHaveCount(before + 1);
 
   // undo → gone, redo → back (history is session-local, so no reloads yet)
   await page.keyboard.press(`${MOD}+z`);
-  await expect(blocks).toHaveCount(0);
+  await expect(blocks).toHaveCount(before);
   await page.keyboard.press(`${MOD}+Shift+z`);
-  await expect(blocks).toHaveCount(1);
+  await expect(blocks).toHaveCount(before + 1);
 
   // the redone create must have landed server-side
   await page.waitForLoadState("networkidle");
   await page.reload();
   await page.locator('[data-craft="intent-threshold"]').first().waitFor();
-  await expect(page.locator("[data-cal-event]")).toHaveCount(1);
+  await expect(page.locator("[data-cal-event]")).toHaveCount(before + 1);
 
   // and a fresh undo of nothing (stacks died with the reload) is a no-op
   await page.keyboard.press(`${MOD}+z`);
-  await expect(page.locator("[data-cal-event]")).toHaveCount(1);
+  await expect(page.locator("[data-cal-event]")).toHaveCount(before + 1);
 });
