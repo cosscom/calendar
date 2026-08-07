@@ -647,7 +647,7 @@ describe("localStorageAdapter — pre-rename rescue", () => {
       removeItem: (k: string) => void delete store[k],
     });
 
-    const loaded = localStorageAdapter().load();
+    const loaded = localStorageAdapter().load() as CalEvent[] | null;
     expect(loaded).toHaveLength(1);
     expect(loaded![0].id).toBe("a");
 
@@ -668,7 +668,8 @@ describe("localStorageAdapter — pre-rename rescue", () => {
       setItem: (k: string, v: string) => void (store[k] = v),
       removeItem: (k: string) => void delete store[k],
     });
-    expect(localStorageAdapter().load()![0].id).toBe("new");
+    const loaded = localStorageAdapter().load() as CalEvent[] | null;
+    expect(loaded![0].id).toBe("new");
     vi.unstubAllGlobals();
   });
 })
