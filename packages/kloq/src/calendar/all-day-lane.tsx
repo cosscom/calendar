@@ -7,8 +7,12 @@
  */
 
 import type React from "react";
+import { useState } from "react";
 import type { PlacedEvent } from "../lib/calendar-types";
 import { useSlots } from "./slots";
+import { cn } from "../lib/utils";
+import { EVENT_COLORS } from "./event-block";
+import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { ContextMenu, ContextMenuTrigger } from "../ui/context-menu";
 import {
   EventContextMenu,
@@ -80,7 +84,7 @@ export function AllDayLane({
   const rows = layoutRows(allDay);
   const usedRows = rows.size ? Math.max(...rows.values()) + 1 : 1;
   const rowCount = Math.max(1, Math.min(MAX_ROWS, usedRows));
-  const hidden = allDay.filter((e) => (rows.get(e.id) ?? 0) >= MAX_ROWS).length;
+  const hidden = allDay.filter((e) => (rows.get(e.id) ?? 0) >= MAX_ROWS);
 
   // right-click layer — the lane has no time axis, so every empty slot is an
   // all-day slot in the column under the pointer
@@ -138,10 +142,8 @@ export function AllDayLane({
           );
         })}
 
-        {hidden > 0 ? (
-          <span className="pointer-events-none absolute right-2 bottom-1 text-[10px] text-muted-foreground">
-            +{hidden} more
-          </span>
+        {hidden.length > 0 ? (
+          <LaneMoreButton hidden={hidden} onSelect={onSelect} />
         ) : null}
 
         {/* draft chip — driven imperatively by the drag engine */}
@@ -171,5 +173,63 @@ export function AllDayLane({
       ) : null}
       </ContextMenu>
     </div>
+  );
+}
+
+/**
+ * The lane's overflow control.
+ *
+ * This used to be a `pointer-events-none` span that merely *counted* the
+ * hidden chips — so past `MAX_ROWS` an event was unreachable by mouse,
+ * keyboard and screen reader alike. The month view already does this
+ * properly; this is the same treatment, so the two agree.
+ */
+function LaneMoreButton({
+  hidden,
+  onSelect,
+}: {
+  hidden: PlacedEvent[];
+  onSelect?: (id: string | null, opts?: { isNew?: boolean }) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const n = hidden.length;
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
+        className="absolute right-2 bottom-1 z-20 cursor-pointer rounded-[4px] px-1 text-[10px] leading-none text-muted-foreground outline-none transition-colors duration-150 hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
+        aria-label={`Show ${n} more all-day event${n === 1 ? "" : "s"}`}
+      >
+        +{n} more
+      </PopoverTrigger>
+      <PopoverPopup className="w-56" side="bottom" align="end">
+        <div className="flex flex-col gap-1">
+          <div className="px-1 pb-1 text-xs font-medium text-muted-foreground">
+            All-day
+          </div>
+          {hidden.map((event) => {
+            const c = EVENT_COLORS[event.color];
+            return (
+              <button
+                key={event.id}
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  onSelect?.(event.id);
+                }}
+                className="flex cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-xs outline-none transition-colors duration-150 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span
+                  aria-hidden
+                  className={cn("size-1.5 shrink-0 rounded-full", c.bar)}
+                />
+                <span className="truncate font-medium">
+                  {event.title || "Untitled"}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </PopoverPopup>
+    </Popover>
   );
 }

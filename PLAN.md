@@ -328,11 +328,12 @@ The gap between "a very good week grid" and Amie/Cron/Notion Calendar.
       (`design-mode-overlay.tsx:540`) — wraps a Switch, Slider, and 10+
       buttons. Keyboard reachable, screen-reader silent: WCAG 4.1.2 failure.
       Also: no Escape to exit, no `isTyping` guard on ⌥D.
+    ~~`+N more` overflow chips unreachable~~ ✅ both the all-day lane and
+    month view now use a real focusable button opening a popover.
     Pre-1.0: reduced motion suppresses the *only* failed-commit signal
     (`calendar-app.tsx:309`); keyboard has no Delete, no start-edge resize, no
     all-day toggle (all-day is pointer-only), no ⌘D duplicate; `+N more`
-    overflow chips aren't rendered at all (`all-day-lane.tsx:91`) so they're
-    unreachable by any input; event text colour (`event-block.tsx:12-51`)
+    event text colour (`event-block.tsx:12-51`)
     is hardcoded Tailwind over theme-token backgrounds with no contrast
     guarantee across 5 colours × 7 themes × 2 modes, worsened by `opacity-60`
     on the time label and the past-shade wash; focus unmanaged across view
