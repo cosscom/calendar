@@ -131,7 +131,12 @@ export function isNarrowSafe(view: KloqView | undefined): boolean {
 /** Kinds that mean "many columns at once" — what narrow can't hold. */
 export function isMultiColumn(view: KloqView): boolean {
   const kind = viewKind(view);
-  return kind === "week" || kind === "days" || kind === "month";
+  // "year" belongs here too — twelve mini-months are the most column-hungry
+  // surface there is. Omitting it let the Year button stay enabled on a
+  // narrow calendar and then silently collapse to day.
+  return (
+    kind === "week" || kind === "days" || kind === "month" || kind === "year"
+  );
 }
 
 /** Is this box narrow enough that touch-sized chrome is warranted? */

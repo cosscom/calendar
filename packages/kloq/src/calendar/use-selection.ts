@@ -34,6 +34,8 @@ import {
 } from "../lib/calendar-types";
 import type { KloqBatchOp, KloqStore } from "../lib/calendar-store";
 import { newEventId } from "../lib/calendar-store";
+import { masterIdOf } from "../lib/recurrence";
+import type { PlacedOccurrence } from "../lib/projection";
 import {
   applySelectionClick,
   addToSelection,
@@ -221,6 +223,40 @@ export function useSelectionController({
       .sort((a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0));
   }, []);
 
+  /**
+   * Resolve for READING — copy, cut's clipboard half, duplicate.
+   *
+   * `store.get(placementId)` misses every recurring instance: its id is
+   * `master#occurrenceStart`, which the store has never heard of, so ⌘C and
+   * ⌘D were silently doing nothing on a repeating event. Resolving to the
+   * master instead would be worse — you'd copy the whole series and paste
+   * something that repeats forever.
+   *
+   * So an instance materialises as what it looks like: that occurrence, at
+   * its own instants, DETACHED. Copying one standup gives you one standup.
+   */
+  const resolveForCopy = useCallback((ids?: readonly string[]): CalEvent[] => {
+    const { state: s, store: st, order: ord, projected: proj } = latest.current;
+    const rank = new Map(ord.map((id, i) => [id, i]));
+    const out: CalEvent[] = [];
+    for (const id of ids ?? s.ids) {
+      const direct = st.get(id);
+      if (direct) {
+        out.push(direct);
+        continue;
+      }
+      const placed = proj.find((e) => e.id === id) as PlacedOccurrence | undefined;
+      const occ = placed?.occurrence;
+      const master = occ && st.get(masterIdOf(id));
+      if (!occ || !master) continue;
+      const { rrule: _r, exdates: _x, recurrenceId: _i, ...rest } = master;
+      out.push({ ...rest, start: occ.start, end: occ.end } as CalEvent);
+    }
+    return out.sort(
+      (a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0),
+    );
+  }, []);
+
   const selectedEvents = useCallback((): CalEvent[] => resolve(), [resolve]);
 
   /** Everything a bulk mutation is allowed to touch. */
@@ -265,14 +301,14 @@ export function useSelectionController({
 
   const copy = useCallback(
     (ids?: readonly string[]) => {
-      const events = resolve(ids);
+      const events = resolveForCopy(ids);
       if (events.length === 0) return;
       void writeEventsToClipboard(events, {
         locale: latest.current.g.locale,
         hour12: latest.current.g.hour12,
       });
     },
-    [resolve],
+    [resolveForCopy],
   );
 
   const removeSelection = useCallback(
@@ -311,7 +347,7 @@ export function useSelectionController({
    * internal buffer isn't touched either, for the same reason.
    */
   const duplicate = useCallback(() => {
-    const events = selectedEvents();
+    const events = resolveForCopy();
     if (events.length === 0) return;
     /* The copies land directly BELOW the whole selection — shifted by its
        total span, so a three-event copy doesn't interleave with its own

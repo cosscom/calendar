@@ -41,6 +41,16 @@ export function loadPreferences(): KloqPreferences {
   }
 }
 
+/** Persist preferences. Never throws — private-mode storage failures are
+    not worth interrupting anyone over; the session still works. */
+export function savePreferences(next: KloqPreferences): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // see above
+  }
+}
+
 /**
  * The half of the preferences `<Kloq>` can act on today.
  *
@@ -91,12 +101,7 @@ export function SettingsDemo({
   const change = React.useCallback(
     (next: KloqPreferences) => {
       onChange(next);
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        // a private-mode browser refusing to store preferences is not worth
-        // interrupting anyone over; the session still works
-      }
+      savePreferences(next);
     },
     [onChange],
   );
