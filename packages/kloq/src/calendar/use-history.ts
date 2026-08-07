@@ -43,6 +43,10 @@ function idsOf(change: KloqChange): string[] {
       return [change.id];
     case "reset":
       return [];
+    case "batch":
+      // one entry, every id in it — a three-event paste FLIPs all three and
+      // takes exactly one ⌘Z, which is the whole point of the batch primitive
+      return change.changes.flatMap(idsOf);
   }
 }
 

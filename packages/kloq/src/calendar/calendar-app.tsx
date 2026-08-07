@@ -970,6 +970,7 @@ function CalendarAppInner({
     goToday,
     switchView,
     jumpToDay,
+    goToDate: applyDate,
     reset: () => {
       setSelectedId(null);
       calendarStore.reset();

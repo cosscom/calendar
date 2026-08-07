@@ -72,6 +72,8 @@ export interface KloqChrome {
   switchView: (view: KloqView) => void;
   /** move the anchor date and switch to the day view */
   jumpToDay: (date: Date) => void;
+  /** move the anchor date, leaving the view alone */
+  goToDate: (date: Date) => void;
   /** restore the sample events */
   reset: () => void;
   /** open the ⌘K menu */
@@ -142,6 +144,8 @@ export function KloqNav({ className }: { className?: string }) {
       onToday={k.goToday}
       onSwitchView={k.switchView}
       atToday={k.atToday}
+      date={k.date}
+      onGoToDate={k.goToDate}
       lastStep={k.lastStep}
     />
   );

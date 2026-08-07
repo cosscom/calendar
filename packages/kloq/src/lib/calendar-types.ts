@@ -1,5 +1,43 @@
 /** Shared calendar domain types + grid constants. */
 
+import {
+  formatInstantInZone,
+  toMs,
+  unzonedInstant,
+  zonedDate,
+  type InstantLike,
+} from "./timezone";
+
+/* ────────────────────────────────────────────────────────────────────
+   Display zones.
+
+   Every helper below works in WALL-CLOCK terms, and until now the wall was
+   always the browser's. `displayTimeZone` makes it configurable — "travel to
+   time zone" — and the mechanism is `lib/timezone`'s proxy `Date`: a `Date`
+   whose local getters read some other zone's clock. Hand one to
+   `startOfLocalDay`, `minutesOfDate` or `daysBetween` and they answer in the
+   display zone with no change at all.
+
+   So the helpers that *consume* a Date need nothing. The ones that CREATE or
+   SERIALISE an instant do, because they have to know which clock the wall
+   they're reading belongs to — those take an optional trailing `timeZone`,
+   and with it omitted every one of them is byte-identical to what it was.
+   ──────────────────────────────────────────────────────────────────── */
+
+/**
+ * A `Date` whose local getters read `timeZone`'s wall clock, or a plain
+ * `Date` when no zone is given. The single entry point the rest of the
+ * calendar uses to move an instant into display space.
+ */
+export function displayDate(t: InstantLike, timeZone?: string): Date {
+  return timeZone ? zonedDate(t, timeZone) : new Date(toMs(t));
+}
+
+/** Now, on the display zone's clock. */
+export function displayNow(timeZone?: string): Date {
+  return displayDate(Date.now(), timeZone);
+}
+
 /** RSVP state for an invitee. Absent is treated as "pending". */
 export type AttendeeStatus = "accepted" | "declined" | "tentative" | "pending";
 
@@ -331,16 +369,29 @@ export function startOfWeek(d: Date, weekStartsOn: number = 1): Date {
  * Month and agenda return a *wide* descriptor on purpose: `projectEvents`
  * takes columns, so the same projection feeds every surface and nothing has
  * to grow a second placement path.
+ *
+ * ## `date` is a calendar day, not a moment
+ *
+ * With `opts.timeZone` set, the columns are days in the DISPLAY zone — but
+ * `date` is still read for its wall-clock Y/M/D, never converted. An anchor of
+ * `new Date(2026, 7, 7)` means "the week containing Friday 7 August" in every
+ * zone, which is what a date picker, a URL param and `⌘K → jump to day` all
+ * mean by it. Converting it would make "go to 7 August" land on the 6th for
+ * half the world.
+ *
+ * What the zone DOES decide is `todayIndex`: "today" is a question about the
+ * clock, and on a Tokyo grid viewed from London it is tomorrow.
  */
 export function resolveView(
   view: KloqView = "week",
   weekStartsOn: number = 1,
   date: Date = new Date(),
   /**
-   * Locale for the per-column weekday names. Optional and last, so the
-   * existing three-argument calls keep their en-US output.
+   * Locale for the per-column weekday names, and the display zone "today" is
+   * measured in. Optional and last, so the existing three-argument calls keep
+   * their en-US, browser-zone output.
    */
-  opts?: { locale?: string },
+  opts?: { locale?: string; timeZone?: string },
 ): ViewDescriptor {
   const anchor = startOfLocalDay(date);
   const kind = viewKind(view);
@@ -374,7 +425,7 @@ export function resolveView(
     d.setDate(start.getDate() + i);
     return d;
   });
-  const today = new Date();
+  const today = displayNow(opts?.timeZone);
 
   return {
     kind,
@@ -490,12 +541,21 @@ export function daysBetween(a: Date, b: Date): number {
  *
  * Returns 0 if either instant is unparseable.
  */
-export function wallMinutesBetween(start: Instant, end: Instant): number {
+export function wallMinutesBetween(
+  start: Instant,
+  end: Instant,
+  /**
+   * Whose wall. Omit for the browser's. With a display zone set this must be
+   * that zone, or a meeting that spans a changeover in the display zone but
+   * not in the browser's gets the wrong height by an hour.
+   */
+  timeZone?: string,
+): number {
   const a = parseInstant(start);
   const b = parseInstant(end);
   if (Number.isNaN(a) || Number.isNaN(b)) return 0;
-  const da = new Date(a);
-  const db = new Date(b);
+  const da = displayDate(a, timeZone);
+  const db = displayDate(b, timeZone);
   return daysBetween(da, db) * 1440 + minutesOfDate(db) - minutesOfDate(da);
 }
 
@@ -519,14 +579,27 @@ export function instantAt(
   view: DayColumns,
   col: number,
   minutes: number,
+  /**
+   * The zone the column grid is drawn in. Omit for the browser's zone —
+   * every existing call site does, and gets exactly what it always got.
+   */
+  timeZone?: string,
 ): Instant {
   const d = startOfLocalDay(view.days[clampColumn(view, col)]);
   d.setMinutes(d.getMinutes() + Math.round(minutes));
-  return formatInstant(d);
+  return formatInstant(d, timeZone);
 }
 
-/** A `Date` as an offset-qualified instant, in local wall-clock terms. */
-export function formatInstant(d: Date): Instant {
+/**
+ * A `Date` as an offset-qualified instant, in wall-clock terms.
+ *
+ * With `timeZone` given, `d` is read as a PROXY carrying that zone's wall
+ * clock (see `lib/timezone`), and the emitted offset is that zone's — so a
+ * calendar displayed in Tokyo stores `+09:00` whatever zone the browser is in.
+ * Without it, `d` is an ordinary local `Date`, exactly as before.
+ */
+export function formatInstant(d: Date, timeZone?: string): Instant {
+  if (timeZone) return formatInstantInZone(unzonedInstant(d, timeZone), timeZone);
   // getTimezoneOffset is minutes WEST of UTC — the sign flips in the string
   const off = -d.getTimezoneOffset();
   const zone =
@@ -551,12 +624,17 @@ export function formatInstant(d: Date): Instant {
  *
  * Returns `start` unchanged if it can't be parsed.
  */
-export function instantPlus(start: Instant, minutes: number): Instant {
+export function instantPlus(
+  start: Instant,
+  minutes: number,
+  /** whose wall clock the step is measured on; omit for the browser's */
+  timeZone?: string,
+): Instant {
   const ms = parseInstant(start);
   if (Number.isNaN(ms)) return start;
-  const d = new Date(ms);
+  const d = displayDate(ms, timeZone);
   d.setMinutes(d.getMinutes() + Math.round(minutes));
-  return formatInstant(d);
+  return formatInstant(d, timeZone);
 }
 
 /** The date-only instant for visible column `col`. */

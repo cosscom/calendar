@@ -54,7 +54,9 @@ export function DemoCalendar() {
   if (server.current === null) server.current = new FakeServer();
   const [asyncMode, setAsyncMode] = useState(false);
   const [dualTz, setDualTz] = useState(false);
-  const [sidebar, setSidebar] = useState(true);
+  // The calendar sidebar is built and wired, but off by default for now —
+  // flip this (or use ⌘K → "Show calendar sidebar") to bring it back.
+  const [sidebar, setSidebar] = useState(false);
 
   /*
    * The mock accounts. This is the entire "integration": two fake accounts

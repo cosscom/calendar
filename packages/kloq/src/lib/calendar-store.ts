@@ -249,7 +249,25 @@ export type KloqChange =
   | { type: "add"; event: CalEvent }
   | { type: "update"; id: string; patch: CalEventPatch; prev: CalEvent }
   | { type: "remove"; event: CalEvent }
-  | { type: "reset" };
+  | { type: "reset" }
+  /**
+   * Several mutations that happened together — a multi-event paste, a bulk
+   * delete, a recolour of a selection. ONE change, so it is one persistence
+   * write, one `onCommit` call, and one undo step.
+   *
+   * `changes` is in application order and never itself contains a batch.
+   */
+  | { type: "batch"; changes: KloqChange[] };
+
+/**
+ * A single mutation inside a {@link KloqStore.batch}. Deliberately narrower
+ * than `KloqChange`: a caller says *what to do*, the store fills in the
+ * `prev`/`event` a change carries.
+ */
+export type KloqBatchOp =
+  | { type: "add"; event: CalEvent }
+  | { type: "update"; id: string; patch: CalEventPatch }
+  | { type: "remove"; id: string };
 
 /**
  * Optimistic seam — commits apply instantly; if this rejects, the store
@@ -274,6 +292,22 @@ export interface KloqStore {
   add(event: CalEvent): void;
   update(id: string, patch: CalEventPatch): void;
   remove(id: string): void;
+  /**
+   * Apply several mutations as ONE committed change.
+   *
+   * Not sugar. Calling `add` in a loop produces N persistence writes, N
+   * `onCommit` calls and — because history records one entry per committed
+   * change — N undo steps, so pasting three events would take three ⌘Z to
+   * put back. It is also outright broken in controlled mode, where the store
+   * facade closes over the `events` array from the current render: the second
+   * `add` in a loop computes its next state from the array the first one
+   * already superseded, and the first event is lost.
+   *
+   * Ops apply in order against the running array, so a batch may update
+   * something it just added. An empty op list is a no-op that notifies
+   * nothing.
+   */
+  batch(ops: readonly KloqBatchOp[]): void;
   get(id: string): CalEvent | undefined;
 }
 
@@ -301,6 +335,40 @@ export function isHistoryCapable(
 interface Seam {
   onCommit?: OnCommit;
   onReverted?: OnReverted;
+}
+
+/**
+ * Fold a batch into a next-state array plus the change record that describes
+ * it. Shared by both store implementations so "what a batch means" is defined
+ * once. Ops that name a missing id are skipped rather than throwing — the
+ * same forgiveness `update`/`remove` already have.
+ */
+function foldBatch(
+  events: CalEvent[],
+  ops: readonly KloqBatchOp[],
+): { next: CalEvent[]; changes: KloqChange[]; ids: string[] } {
+  let next = events;
+  const changes: KloqChange[] = [];
+  const ids: string[] = [];
+  for (const op of ops) {
+    if (op.type === "add") {
+      next = [...next, op.event];
+      changes.push({ type: "add", event: op.event });
+      ids.push(op.event.id);
+      continue;
+    }
+    const prev = next.find((e) => e.id === op.id);
+    if (!prev) continue;
+    if (op.type === "update") {
+      next = next.map((e) => (e.id === op.id ? applyPatch(e, op.patch) : e));
+      changes.push({ type: "update", id: op.id, patch: op.patch, prev });
+    } else {
+      next = next.filter((e) => e.id !== op.id);
+      changes.push({ type: "remove", event: prev });
+    }
+    ids.push(op.id);
+  }
+  return { next, changes, ids };
 }
 
 /* ── uncontrolled ──────────────────────────────────────────────────── */
@@ -406,6 +474,16 @@ export class InternalStore implements KloqStore {
     this.commit({ type: "remove", event }, revert, [id]);
   }
 
+  batch(ops: readonly KloqBatchOp[]) {
+    const revert = this.events;
+    const { next, changes, ids } = foldBatch(revert, ops);
+    if (changes.length === 0) return;
+    this.set(next);
+    const change: KloqChange = { type: "batch", changes };
+    this.changeListener?.(change, revert, this.events);
+    this.commit(change, revert, ids);
+  }
+
   /* ── history hooks (HistoryCapableStore) ─────────────────────────── */
 
   setChangeListener(
@@ -467,6 +545,12 @@ export function controlledStore(
       if (!event) return;
       onEventsChange(events.filter((e) => e.id !== id));
       commit({ type: "remove", event }, events, [id]);
+    },
+    batch(ops) {
+      const { next, changes, ids } = foldBatch(events, ops);
+      if (changes.length === 0) return;
+      onEventsChange(next);
+      commit({ type: "batch", changes }, events, ids);
     },
   };
 }

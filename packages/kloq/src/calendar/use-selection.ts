@@ -1,0 +1,422 @@
+"use client";
+
+/**
+ * use-selection — the one piece of selection *state*, plus everything that
+ * acts on it.
+ *
+ * Selection used to be `selectedId: string | null` in `calendar-app`. It is
+ * now a {@link SelectionState} (see `lib/selection`), and `selectedId` is
+ * simply its `lead` — so the event panel, the roving tabindex and every
+ * existing `selected` prop keep working unchanged while the set behind them
+ * grows.
+ *
+ * The hook is called ONCE, by `calendar-app`, and published through a context
+ * so the grid, the context menus and the keyboard layer can reach it without
+ * eight new props each. Everything it mutates goes through `useKloqStore()`,
+ * and every *bulk* mutation goes through `store.batch()` — one persistence
+ * write, one `onCommit`, one undo step.
+ */
+
+import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
+import type { RefObject } from "react";
+import {
+  addDays,
+  dateOnlyAt,
+  formatInstant,
+  instantAt,
+  minutesOfDate,
+  parseInstant,
+  wallMinutesBetween,
+  type CalEvent,
+  type Instant,
+  type PlacedEvent,
+  type ViewDescriptor,
+} from "../lib/calendar-types";
+import type { KloqBatchOp, KloqStore } from "../lib/calendar-store";
+import { newEventId } from "../lib/calendar-store";
+import {
+  applySelectionClick,
+  addToSelection,
+  EMPTY_SELECTION,
+  isSelected,
+  replaceSelection,
+  retainSelection,
+  selectAll as selectAllIds,
+  selectionIndex,
+  selectionOrder,
+  selectOnly,
+  type SelectionModifiers,
+  type SelectionState,
+} from "../lib/selection";
+import {
+  rebaseEvents,
+  readEventsFromClipboard,
+  writeEventsToClipboard,
+} from "../lib/clipboard";
+import { useKloqSettings } from "./settings-context";
+import type { KloqSettings } from "../lib/calendar-config";
+import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS } from "./use-drag-engine";
+
+const reducedMotion = () =>
+  typeof matchMedia === "function" &&
+  matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Where a paste lands when the pointer is somewhere over the grid. */
+export interface PasteAnchor {
+  /** visible column */
+  col: number;
+  /** snapped minutes from midnight */
+  startMin: number;
+}
+
+/** A bulk move, in the units the keyboard layer speaks. */
+export interface NudgeDelta {
+  days?: number;
+  minutes?: number;
+}
+
+export interface KloqSelectionHandle {
+  state: SelectionState;
+  ids: readonly string[];
+  count: number;
+  /** the panel target — what `selectedId` used to be */
+  lead: string | null;
+  has(id: string): boolean;
+  /** 1-based position in the selection, or 0 — for "2 of 3 selected" */
+  indexOf(id: string): number;
+
+  /** a pointer click, with its modifiers already normalised */
+  click(id: string, mods: SelectionModifiers): void;
+  /** collapse the selection to exactly one id, or clear it */
+  setLead(id: string | null): void;
+  replace(ids: readonly string[]): void;
+  /** ⌘A — every visible event */
+  selectAll(): void;
+  clear(): void;
+  /** commit a marquee; `additive` keeps what was already selected (⇧-drag) */
+  applyMarquee(ids: readonly string[], additive: boolean): void;
+  /** extend the selection to `id`, walking `selectionOrder` (⇧+arrows) */
+  extendTo(id: string): void;
+
+  /** the selected events as STORE events, in reading order */
+  selectedEvents(): CalEvent[];
+
+  /** the hovered grid slot, written per-pointermove by the grid (a ref: it is
+   *  a paste input, not a render input) */
+  hover: RefObject<PasteAnchor | null>;
+
+  copy(): void;
+  cut(): void;
+  paste(): void;
+  /** ⌘D — a copy of the selection, in place */
+  duplicate(): void;
+  /** delete every selected event (read-only ones excepted) */
+  remove(): void;
+  recolor(color: CalEvent["color"]): void;
+  /** bulk move; refuses rather than clamping, so the set keeps its shape */
+  nudge(delta: NudgeDelta): void;
+}
+
+export interface SelectionControllerOptions {
+  store: KloqStore;
+  view: ViewDescriptor;
+  /** every visible placement — the ⌘A universe and the reading order */
+  projected: readonly PlacedEvent[];
+  registry: Map<string, HTMLElement>;
+}
+
+/* ── instant arithmetic for bulk moves ─────────────────────────────── */
+
+/**
+ * `days` calendar days and `minutes` wall-clock minutes after `instant`.
+ *
+ * Calendar days, not `days * 1440`: a bulk move across a DST boundary must
+ * land on the same clock time on the target day, which minute arithmetic
+ * would miss by an hour.
+ */
+function shiftInstant(instant: Instant, delta: NudgeDelta): Instant {
+  const ms = parseInstant(instant);
+  if (Number.isNaN(ms)) return instant;
+  const d = addDays(new Date(ms), delta.days ?? 0);
+  d.setMinutes(d.getMinutes() + (delta.minutes ?? 0));
+  return formatInstant(d);
+}
+
+/** Would this move push a timed event outside the visible day window? */
+function outsideWindow(
+  e: CalEvent,
+  delta: NudgeDelta,
+  g: KloqSettings,
+): boolean {
+  if (e.allDay) return false;
+  const start = parseInstant(e.start);
+  if (Number.isNaN(start)) return true;
+  const duration = wallMinutesBetween(e.start, e.end);
+  const min = minutesOfDate(new Date(start)) + (delta.minutes ?? 0);
+  return min < g.dayStartMin || min + duration > g.dayEndMin;
+}
+
+/* ── the controller ────────────────────────────────────────────────── */
+
+export function useSelectionController({
+  store,
+  view,
+  projected,
+  registry,
+}: SelectionControllerOptions): KloqSelectionHandle {
+  const g = useKloqSettings();
+  const [state, setState] = useState<SelectionState>(EMPTY_SELECTION);
+  const hover = useRef<PasteAnchor | null>(null);
+
+  // reading order + the visible id set, recomputed only when placement does
+  const order = useMemo(() => selectionOrder(projected), [projected]);
+  const visible = useMemo(() => new Set(order), [order]);
+
+  /* An event can leave the selection without anyone telling us: deleted,
+     filtered out by a hidden calendar, or simply out of the visible range
+     after a step. Pruning during render keeps `count` honest — and
+     `retainSelection` returns the same object when nothing changed, so this
+     doesn't loop. */
+  const live = retainSelection(state, visible);
+  if (live !== state) setState(live);
+
+  /* Latest-values ref: the callbacks below are handed to a keyboard layer and
+     a context menu that keep them for the life of the mount. */
+  const latest = useRef({ store, view, projected, order, state: live, g, registry });
+  latest.current = { store, view, projected, order, state: live, g, registry };
+
+  const popIn = useCallback((ids: readonly string[]) => {
+    if (reducedMotion()) return;
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        for (const id of ids) {
+          latest.current.registry.get(id)?.animate(
+            [
+              { opacity: 0, transform: "scale(0.92)" },
+              { opacity: 1, transform: "none" },
+            ],
+            { duration: KEYBOARD_SPRING_MS, easing: KEYBOARD_SPRING },
+          );
+        }
+      }),
+    );
+  }, []);
+
+  /** Selected events as STORE events, in reading order, read-only ones kept. */
+  const selectedEvents = useCallback((): CalEvent[] => {
+    const { state: s, store: st, order: ord } = latest.current;
+    const rank = new Map(ord.map((id, i) => [id, i]));
+    return s.ids
+      .map((id) => st.get(id))
+      .filter((e): e is CalEvent => e !== undefined)
+      .sort((a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0));
+  }, []);
+
+  /** Everything a bulk mutation is allowed to touch. */
+  const editable = useCallback(
+    (): CalEvent[] => selectedEvents().filter((e) => !e.readOnly),
+    [selectedEvents],
+  );
+
+  /**
+   * Where a paste lands, in priority order:
+   *
+   *  1. the **hovered slot** — if the pointer is over the grid, that is what
+   *     "here" means, and it's snapped exactly like drag-create
+   *  2. the **selected event's slot** — keyboard-only paste after ⌘C still
+   *     has a target without reaching for the mouse
+   *  3. the **anchor day**, date-only — which makes `rebaseEvents` keep every
+   *     event's original time of day and move only the date. That is the
+   *     documented fallback: "the original time on the current day".
+   */
+  const pasteTarget = useCallback((): Instant => {
+    const { view: v, projected: p, state: s } = latest.current;
+    const h = hover.current;
+    if (h) return instantAt(v, h.col, h.startMin);
+    const lead = s.lead ? p.find((e) => e.id === s.lead) : undefined;
+    if (lead && !lead.allDay) return instantAt(v, lead.dayIndex, lead.startMin);
+    return dateOnlyAt(v, v.todayIndex >= 0 ? v.todayIndex : 0);
+  }, []);
+
+  const insert = useCallback(
+    (events: CalEvent[]) => {
+      if (events.length === 0) return;
+      // ONE batch: one persistence write, one onCommit, one ⌘Z
+      latest.current.store.batch(
+        events.map((event): KloqBatchOp => ({ type: "add", event })),
+      );
+      setState(replaceSelection(events.map((e) => e.id)));
+      popIn(events.map((e) => e.id));
+    },
+    [popIn],
+  );
+
+  const copy = useCallback(() => {
+    const events = selectedEvents();
+    if (events.length === 0) return;
+    void writeEventsToClipboard(events, {
+      locale: latest.current.g.locale,
+      hour12: latest.current.g.hour12,
+    });
+  }, [selectedEvents]);
+
+  const removeSelection = useCallback(() => {
+    const events = editable();
+    if (events.length === 0) return;
+    latest.current.store.batch(
+      events.map((e): KloqBatchOp => ({ type: "remove", id: e.id })),
+    );
+    setState(EMPTY_SELECTION);
+  }, [editable]);
+
+  const cut = useCallback(() => {
+    const events = selectedEvents();
+    if (events.length === 0) return;
+    void writeEventsToClipboard(events, {
+      locale: latest.current.g.locale,
+      hour12: latest.current.g.hour12,
+    });
+    removeSelection();
+  }, [selectedEvents, removeSelection]);
+
+  const paste = useCallback(() => {
+    const target = pasteTarget();
+    void readEventsFromClipboard().then(({ events }) => {
+      if (events.length === 0) return;
+      insert(rebaseEvents(events, { target, newId: () => newEventId() }));
+    });
+  }, [pasteTarget, insert]);
+
+  /**
+   * ⌘D — duplicate in place. Deliberately does NOT touch the system
+   * clipboard: duplicating shouldn't cost you whatever you had copied. The
+   * internal buffer isn't touched either, for the same reason.
+   */
+  const duplicate = useCallback(() => {
+    const events = selectedEvents();
+    if (events.length === 0) return;
+    /* The copies land directly BELOW the whole selection — shifted by its
+       total span, so a three-event copy doesn't interleave with its own
+       original. If the span doesn't fit before the end of the day the copies
+       land exactly on top instead, which is the context menu's rule too: a
+       duplicate you can see and drag beats one silently clamped somewhere
+       else. */
+    const anchor = events[0]!;
+    const span = anchor.allDay
+      ? 0
+      : Math.max(
+          0,
+          ...events.map((e) => (e.allDay ? 0 : wallMinutesBetween(anchor.start, e.end))),
+        );
+    const startMs = parseInstant(anchor.start);
+    const fits =
+      span > 0 &&
+      !Number.isNaN(startMs) &&
+      minutesOfDate(new Date(startMs)) + 2 * span <= latest.current.g.dayEndMin;
+    const target = fits ? shiftInstant(anchor.start, { minutes: span }) : anchor.start;
+    insert(rebaseEvents(events, { target }));
+  }, [selectedEvents, insert]);
+
+  const recolor = useCallback(
+    (color: CalEvent["color"]) => {
+      const events = editable();
+      if (events.length === 0) return;
+      latest.current.store.batch(
+        events.map((e): KloqBatchOp => ({
+          type: "update",
+          id: e.id,
+          patch: { color },
+        })),
+      );
+    },
+    [editable],
+  );
+
+  const nudge = useCallback(
+    (delta: NudgeDelta) => {
+      const events = editable();
+      if (events.length === 0) return;
+      const { g: settings, store: st } = latest.current;
+      // refuse rather than clamp: clamping per event would collapse the
+      // relative offsets that make a multi-selection a *shape*
+      if (events.some((e) => outsideWindow(e, delta, settings))) return;
+      st.batch(
+        events.map((e): KloqBatchOp => ({
+          type: "update",
+          id: e.id,
+          patch: {
+            start: shiftInstant(e.start, delta),
+            end: shiftInstant(e.end, delta),
+          },
+        })),
+      );
+    },
+    [editable],
+  );
+
+  return useMemo<KloqSelectionHandle>(() => {
+    const s = live;
+    return {
+      state: s,
+      ids: s.ids,
+      count: s.ids.length,
+      lead: s.lead,
+      has: (id) => isSelected(s, id),
+      indexOf: (id) => selectionIndex(s, id),
+      click: (id, mods) =>
+        setState((cur) => applySelectionClick(cur, id, mods, latest.current.order)),
+      setLead: (id) => setState(selectOnly(id)),
+      replace: (ids) => setState(replaceSelection(ids)),
+      selectAll: () => setState(selectAllIds(latest.current.order)),
+      clear: () => setState(EMPTY_SELECTION),
+      applyMarquee: (ids, additive) =>
+        setState((cur) =>
+          additive ? addToSelection(cur, ids) : replaceSelection(ids),
+        ),
+      extendTo: (id) =>
+        setState((cur) =>
+          applySelectionClick(cur, id, { range: true }, latest.current.order),
+        ),
+      selectedEvents,
+      hover,
+      copy,
+      cut,
+      paste,
+      duplicate,
+      remove: removeSelection,
+      recolor,
+      nudge,
+    };
+  }, [live, selectedEvents, copy, cut, paste, duplicate, removeSelection, recolor, nudge]);
+}
+
+/* ── context ───────────────────────────────────────────────────────── */
+
+const SelectionContext = createContext<KloqSelectionHandle | null>(null);
+
+export const SelectionProvider = SelectionContext.Provider;
+
+/**
+ * The live selection. Returns `null` outside a provider so a slot override
+ * rendered standalone (or a test mounting a single block) doesn't throw —
+ * every caller treats "no provider" as "single selection, as before".
+ */
+export function useKloqSelection(): KloqSelectionHandle | null {
+  return useContext(SelectionContext);
+}
+
+/** Normalise a pointer event's modifiers into the selection model's two. */
+export function selectionModifiers(e: {
+  metaKey: boolean;
+  ctrlKey: boolean;
+  shiftKey: boolean;
+}): SelectionModifiers {
+  return { toggle: e.metaKey || e.ctrlKey, range: e.shiftKey };
+}
+
+/** True when a click carries a selection modifier at all. */
+export const hasSelectionModifier = (e: {
+  metaKey: boolean;
+  ctrlKey: boolean;
+  shiftKey: boolean;
+}): boolean => e.metaKey || e.ctrlKey || e.shiftKey;

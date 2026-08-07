@@ -24,6 +24,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
 import type { KloqView, ViewDescriptor } from "../lib/calendar-types";
 import { formatViewTitle, stepLabel, type StepDirection } from "../lib/navigation";
+import { MonthYearPicker } from "./month-year-picker";
 import { cn } from "../lib/utils";
 import { Button } from "../ui/button";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
@@ -52,6 +53,10 @@ export interface CalendarNavProps {
   onSwitchView: (view: KloqView) => void;
   /** true when today is already inside the visible range */
   atToday: boolean;
+  /** the anchor date, for the title's month/year picker */
+  date: Date;
+  /** move the anchor without changing the view */
+  onGoToDate: (date: Date) => void;
   /** the direction of the last step, for the title's slide */
   lastStep?: StepDirection | null;
   className?: string;
@@ -64,6 +69,8 @@ export function CalendarNav({
   onToday,
   onSwitchView,
   atToday,
+  date,
+  onGoToDate,
   lastStep,
   className,
 }: CalendarNavProps) {
@@ -120,13 +127,14 @@ export function CalendarNav({
         </TooltipPopup>
       </Tooltip>
 
+      {/* the title is a control: it announces the range AND jumps to one */}
       <span
         ref={titleRef}
-        className="min-w-40 text-sm text-muted-foreground"
+        className="min-w-40"
         suppressHydrationWarning
         aria-live="polite"
       >
-        {title}
+        <MonthYearPicker date={date} label={title} onPick={onGoToDate} />
       </span>
 
       {/* A group of toggle buttons, not a radiogroup: `role="radiogroup"`
