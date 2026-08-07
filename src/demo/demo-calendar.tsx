@@ -21,6 +21,13 @@ import { ToastProvider, toastManager } from "@/components/ui/toast";
 import { CalendarSidebar } from "./calendar-sidebar";
 import { DualTZGutter } from "./dual-tz-gutter";
 import { FakeServer } from "./fake-server";
+import { SchedulingDemo } from "./scheduling-demo";
+import {
+  loadPreferences,
+  preferencesToKloqProps,
+  SettingsDemo,
+} from "./settings-demo";
+import type { KloqPreferences } from "kloq/settings";
 import {
   getCalendarSources,
   isVisible,
@@ -57,6 +64,17 @@ export function DemoCalendar() {
   // The calendar sidebar is built and wired, but off by default for now —
   // flip this (or use ⌘K → "Show calendar sidebar") to bring it back.
   const [sidebar, setSidebar] = useState(false);
+
+  /*
+   * Preferences live HERE, not in the dialog: "show weekends" and "start week
+   * on" are props on <Kloq>, so the only place they can be owned is the host.
+   * `loadPreferences` is called lazily (not as an initial value expression)
+   * so the server render and the first client render agree — localStorage is
+   * read in an effect, the same rule the theme restore script follows.
+   */
+  const [prefs, setPrefs] = useState<KloqPreferences>(loadPreferences);
+  useEffect(() => setPrefs(loadPreferences()), []);
+  const prefProps = preferencesToKloqProps(prefs);
 
   /*
    * The mock accounts. This is the entire "integration": two fake accounts
@@ -179,6 +197,11 @@ export function DemoCalendar() {
             // switching persistence needs a fresh internal store — remount
             key={asyncMode ? "async" : "local"}
             defaultEvents={seedEvents}
+            // the half of the preferences the component has props for today;
+            // see `preferencesToKloqProps` for the half it doesn't
+            view={prefProps.view}
+            weekStartsOn={prefProps.weekStartsOn}
+            locale={prefProps.locale}
             persistence={asyncMode ? server.current.adapter : undefined}
             onCommit={onCommit}
             components={components}
@@ -196,6 +219,13 @@ export function DemoCalendar() {
                 <Kloq.Reset />
               </div>
             </Kloq.Toolbar>
+
+            {/* Both are dialogs, so they portal and take no layout space —
+                but they're children of <Kloq> on purpose: the scheduling
+                panel reads the LIVE event store through useKloqStore(), which
+                is what makes its availability real rather than illustrative. */}
+            <SettingsDemo value={prefs} onChange={setPrefs} />
+            <SchedulingDemo />
           </Kloq>
         </div>
       </div>

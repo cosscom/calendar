@@ -6,7 +6,7 @@ import {
   type PlacedEvent,
 } from "../lib/calendar-types";
 import { cn } from "../lib/utils";
-import { EVENT_COLORS } from "./event-block";
+import { EVENT_COLORS, EVENT_TEXT_CSS } from "../lib/event-palette";
 
 export interface AllDayChipProps {
   event: PlacedEvent;
@@ -71,15 +71,20 @@ export function AllDayChip({
       onPointerDown={(e) => onPointerDown(e, event)}
       className={cn(
         "group absolute flex h-[22px] cursor-grab items-center overflow-hidden rounded-md pl-2.5 pr-2 outline-none transition-[background-color,box-shadow] duration-150",
+        // the lane's chips sit inside a `pointer-events-none` list wrapper
+        "pointer-events-auto",
         "focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
         c.tint,
-        c.text,
+        // `--kloq-event-ink` for the derived, contrast-checked text colour —
+        // see lib/event-palette.ts
+        c.ink,
         selected && cn("z-20 shadow-md ring-2", c.ring),
       )}
       style={{
         top: row * rowHeight + 3,
         left: `calc(${(startDay / dayCount) * 100}% + 2px)`,
         width: `calc(${((endDay - startDay + 1) / dayCount) * 100}% - 5px)`,
+        color: EVENT_TEXT_CSS,
       }}
     >
       <span

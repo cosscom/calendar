@@ -1117,3 +1117,122 @@ html.dark[data-kloq-theme="one"] {
     opacity: 0.3;
   }
 }
+
+/* ------------------------------------------------------------------------ */
+/* touch & density (Tier 4 items 22 + 23)                                    */
+/*                                                                           */
+/* Everything here is either (a) unconditional CSS that makes the component  */
+/* usable with a finger, or (b) the type/padding half of the density         */
+/* setting. The GEOMETRY half of density — px per hour — is a real number    */
+/* the drag engine measures against, so it lives in `KloqSettings` and       */
+/* reaches the DOM as `--kloq-hour-height`; it cannot be a stylesheet rule.  */
+/* ------------------------------------------------------------------------ */
+
+/* ── scrolling the day with a finger ───────────────────────────────────────
+   The canvas is `touch-none` so the drag engine owns every gesture — correct
+   for a mouse, and on touch it meant the time grid could not be scrolled AT
+   ALL. Coarse pointers get vertical panning back; the engine's long-press
+   create is what replaces drag-on-empty-grid, and once a long press matures
+   the engine cancels the pan with a non-passive `touchmove` preventDefault
+   (see `use-drag-engine.ts`), which the browser honours because nothing has
+   moved yet. Horizontal panning stays off: there is nothing to pan to, and
+   allowing it would let a sloppy diagonal drag scroll the page sideways.
+
+   `.cal-hour-lines` is the canvas — the same element the engine measures
+   against and the same element base-ui's context menu triggers from.
+   ──────────────────────────────────────────────────────────────────────── */
+@media (pointer: coarse) {
+  .cal-hour-lines {
+    touch-action: pan-y;
+  }
+}
+
+/* ── long-press create: the pre-commit affordance ──────────────────────────
+   A 500ms hold with no feedback is a mystery — nothing, nothing, then an
+   event. So the slot that WILL be created is outlined from the first frame
+   and fills in over the hold. It is a preview of the outcome rather than an
+   abstract progress ring, so there is nothing to learn and nothing to
+   misread: what you see is what you will get, and lifting early or sliding
+   away cancels it before it ever reaches full strength.
+
+   The engine writes `opacity`, `transform` and the rect from its rAF loop
+   (no CSS animation to keep in sync with the timer); this is just the skin.
+   Under reduced motion the engine steps the opacity instead of ramping it —
+   see `renderPress`.
+   ──────────────────────────────────────────────────────────────────────── */
+.cal-press {
+  position: absolute;
+  z-index: 24;
+  pointer-events: none;
+  border-radius: var(--radius-md);
+  border: 1.5px dashed color-mix(in oklab, var(--primary) 55%, transparent);
+  background: color-mix(in oklab, var(--primary) 8%, transparent);
+  transform-origin: center;
+  will-change: opacity, transform;
+}
+.cal-press[hidden] {
+  display: none;
+}
+
+/* ── touch target sizes (WCAG 2.2 §2.5.8, 24×24 minimum) ───────────────────
+   The block and chip resize handles already grow to 24px on `pointer-coarse`
+   (`event-block.tsx`, `all-day-chip.tsx`) — this covers what was left:
+
+    - an event block short enough that its own box is under 24px tall is not
+      a 24px target no matter how big its handles are. On a coarse pointer a
+      block gets a 24px minimum height, which at the default zoom is a
+      22-minute event: shorter ones overlap slightly, which is the same thing
+      the grid already does for overlapping events and is far better than a
+      target you cannot hit.
+    - the `+N more` overflow buttons and the day headers are coss `Button`s
+      and already carry its `pointer-coarse:after:min-h-11` pseudo-target.
+   ──────────────────────────────────────────────────────────────────────── */
+@media (pointer: coarse) {
+  [data-cal-event] {
+    min-height: 24px;
+  }
+}
+
+/* ── density: the type + padding half ──────────────────────────────────────
+   Keyed on `<html data-kloq-density>`, which `lib/density.ts` stamps (and a
+   pre-paint `DENSITY_RESTORE_SCRIPT` restores), so this half works with no
+   React wiring at all. The custom properties are the seam a host can retune
+   without forking the stylesheet; the defaults reproduce today's Tailwind
+   values byte for byte, so `comfortable` changes nothing.
+
+   Vertical padding is deliberately NOT set here: `event-block.tsx` drops to
+   `py-0` for a block too short to hold two lines, and a stylesheet rule at
+   attribute specificity would win over that and clip the title on every
+   15-minute event. Compact's vertical rhythm comes from `hourHeight`, which
+   is the honest lever for it.
+   ──────────────────────────────────────────────────────────────────────── */
+:root {
+  --kloq-event-font-size: 13px;
+  --kloq-event-time-font-size: 11px;
+  --kloq-event-padding-start: 10px;
+  --kloq-event-padding-end: 8px;
+  --kloq-chip-font-size: 12px;
+}
+
+:root[data-kloq-density="compact"] {
+  --kloq-event-font-size: 12px;
+  --kloq-event-time-font-size: 10px;
+  --kloq-event-padding-start: 7px;
+  --kloq-event-padding-end: 5px;
+  --kloq-chip-font-size: 11px;
+}
+
+[data-kloq-density] [data-cal-event] {
+  padding-inline: var(--kloq-event-padding-start) var(--kloq-event-padding-end);
+}
+[data-kloq-density] [data-cal-event] > div > span {
+  font-size: var(--kloq-event-font-size);
+}
+[data-kloq-density] [data-cal-event] [data-slot="event-time"] {
+  font-size: var(--kloq-event-time-font-size);
+}
+
+/* the all-day chip has no wrapper div — its label is a direct child */
+[data-kloq-density] [data-cal-event] > span:not([aria-hidden]) {
+  font-size: var(--kloq-chip-font-size);
+}

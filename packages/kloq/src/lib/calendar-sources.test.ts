@@ -1,10 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CalEvent } from "./calendar-types";
 import {
+  accountDefaultCalendar,
   clearCalendarSources,
+  conferencingLabel,
+  defaultAccount,
   defaultCalendar,
   defaultCalendarId,
+  disconnectAccount,
   filterVisibleEvents,
+  findAccount,
   findCalendar,
   getCalendarAccounts,
   getCalendarSources,
@@ -14,12 +19,18 @@ import {
   registerCalendarAccount,
   registerCalendarAccounts,
   registerCalendarSources,
+  providerLabel,
+  resolveDefaultCalendar,
   resolveEventColor,
+  setAccountConferencing,
+  setAccountDefaultCalendar,
   setCalendarVisible,
+  setDefaultAccount,
   setDefaultCalendar,
   subscribeCalendarSources,
   toggleCalendarVisible,
   visibleCalendarIds,
+  type CalendarAccount,
   type CalendarSource,
 } from "./calendar-sources";
 
@@ -282,5 +293,151 @@ describe("accounts registry", () => {
     );
     registerCalendarAccounts({ id: "a", label: "renamed", provider: "google" });
     expect(getCalendarAccounts().map((a) => a.label)).toEqual(["renamed", "b"]);
+  });
+});
+
+/* ── multi-account grouping (accounts as first-class) ───────────────── */
+
+describe("account defaults", () => {
+  const acct = (id: string, over: Partial<CalendarAccount> = {}): CalendarAccount => ({
+    id,
+    label: id,
+    provider: "mock",
+    ...over,
+  });
+
+  it("defaultAccount prefers the flagged one, else the first", () => {
+    expect(defaultAccount([acct("a"), acct("b")])?.id).toBe("a");
+    expect(defaultAccount([acct("a"), acct("b", { isDefault: true })])?.id).toBe("b");
+    expect(defaultAccount([])).toBeUndefined();
+  });
+
+  it("accountDefaultCalendar honours defaultCalendarId, scoped to the account", () => {
+    const sources = [
+      cal("a1", { accountId: "a" }),
+      cal("a2", { accountId: "a" }),
+      cal("b1", { accountId: "b" }),
+    ];
+    expect(accountDefaultCalendar(acct("a", { defaultCalendarId: "a2" }), sources)?.id)
+      .toBe("a2");
+    // an id from another account is ignored, not honoured across the boundary
+    expect(accountDefaultCalendar(acct("a", { defaultCalendarId: "b1" }), sources)?.id)
+      .toBe("a1");
+  });
+
+  it("accountDefaultCalendar never picks a read-only calendar", () => {
+    const sources = [
+      cal("ro", { accountId: "a", readOnly: true, isDefault: true }),
+      cal("rw", { accountId: "a" }),
+    ];
+    expect(accountDefaultCalendar(acct("a", { defaultCalendarId: "ro" }), sources)?.id)
+      .toBe("rw");
+  });
+
+  it("resolveDefaultCalendar falls back to the pre-accounts behaviour", () => {
+    const sources = [cal("x"), cal("y", { isDefault: true })];
+    // no default account → exactly what defaultCalendar says
+    expect(resolveDefaultCalendar([acct("acct")], sources)?.id).toBe("y");
+    expect(resolveDefaultCalendar([], sources)?.id).toBe("y");
+  });
+
+  it("resolveDefaultCalendar lets the default account win", () => {
+    const sources = [
+      cal("a1", { accountId: "a" }),
+      cal("b1", { accountId: "b", isDefault: true }),
+    ];
+    expect(
+      resolveDefaultCalendar(
+        [acct("a", { isDefault: true, defaultCalendarId: "a1" }), acct("b")],
+        sources,
+      )?.id,
+    ).toBe("a1");
+  });
+
+  it("providerLabel never returns an empty string", () => {
+    expect(providerLabel(acct("a", { providerLabel: "Google Calendar" })))
+      .toBe("Google Calendar");
+    expect(providerLabel(acct("a", { provider: "outlook" }))).toBe("outlook");
+    expect(providerLabel({ id: "a", label: "a", provider: "" })).toBe("Calendar");
+  });
+
+  it("conferencingLabel resolves an id, and shows an unknown one as itself", () => {
+    expect(conferencingLabel(acct("a"))).toBeUndefined();
+    expect(conferencingLabel(acct("a", { defaultConferencing: "zoom" }))).toBe("Zoom");
+    expect(conferencingLabel(acct("a", { defaultConferencing: "whereby" })))
+      .toBe("whereby");
+  });
+
+  it("findAccount is undefined for an absent or unknown id", () => {
+    expect(findAccount([acct("a")], undefined)).toBeUndefined();
+    expect(findAccount([acct("a")], "z")).toBeUndefined();
+    expect(findAccount([acct("a")], "a")?.id).toBe("a");
+  });
+});
+
+describe("account mutations", () => {
+  it("setDefaultAccount clears the flag everywhere else", () => {
+    registerCalendarAccounts(
+      { id: "a", label: "a", provider: "mock", isDefault: true },
+      { id: "b", label: "b", provider: "mock" },
+    );
+    setDefaultAccount("b");
+    expect(getCalendarAccounts().map((a) => a.isDefault)).toEqual([false, true]);
+  });
+
+  it("setDefaultAccount no-ops for an unknown id", () => {
+    registerCalendarAccounts({ id: "a", label: "a", provider: "mock" });
+    const listener = vi.fn();
+    const off = subscribeCalendarSources(listener);
+    setDefaultAccount("ghost");
+    off();
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  it("setAccountConferencing sets and clears", () => {
+    registerCalendarAccounts({ id: "a", label: "a", provider: "mock" });
+    setAccountConferencing("a", "zoom");
+    expect(getCalendarAccounts()[0].defaultConferencing).toBe("zoom");
+    setAccountConferencing("a", undefined);
+    expect(getCalendarAccounts()[0].defaultConferencing).toBeUndefined();
+  });
+
+  it("setAccountDefaultCalendar refuses a foreign or read-only calendar", () => {
+    registerCalendarAccounts({ id: "a", label: "a", provider: "mock" });
+    registerCalendarSources(
+      cal("a1", { accountId: "a" }),
+      cal("ro", { accountId: "a", readOnly: true }),
+      cal("b1", { accountId: "b" }),
+    );
+    setAccountDefaultCalendar("a", "b1");
+    expect(getCalendarAccounts()[0].defaultCalendarId).toBeUndefined();
+    setAccountDefaultCalendar("a", "ro");
+    expect(getCalendarAccounts()[0].defaultCalendarId).toBeUndefined();
+    setAccountDefaultCalendar("a", "a1");
+    expect(getCalendarAccounts()[0].defaultCalendarId).toBe("a1");
+  });
+
+  it("disconnectAccount cascades to its calendars and leaves others alone", () => {
+    registerCalendarAccount(
+      { id: "a", label: "a", provider: "mock" },
+      cal("a1", { accountId: "a" }),
+      cal("a2", { accountId: "a" }),
+    );
+    registerCalendarAccount(
+      { id: "b", label: "b", provider: "mock" },
+      cal("b1", { accountId: "b" }),
+    );
+    const removed = disconnectAccount("a");
+    expect(removed.sort()).toEqual(["a1", "a2"]);
+    expect(getCalendarAccounts().map((a) => a.id)).toEqual(["b"]);
+    expect(getCalendarSources().map((s) => s.id)).toEqual(["b1"]);
+  });
+
+  it("disconnectAccount is silent for an unknown id", () => {
+    const listener = vi.fn();
+    const off = subscribeCalendarSources(listener);
+    expect(disconnectAccount("ghost")).toEqual([]);
+    off();
+    expect(listener).not.toHaveBeenCalled();
   });
 });

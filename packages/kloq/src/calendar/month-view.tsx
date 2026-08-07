@@ -40,7 +40,7 @@ import { useKloqSettings } from "./settings-context";
 import { cn } from "../lib/utils";
 import { ContextMenu, ContextMenuTrigger } from "../ui/context-menu";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
-import { EVENT_COLORS } from "./event-block";
+import { EVENT_COLORS, EVENT_TEXT_CSS } from "../lib/event-palette";
 import {
   EventContextMenu,
   GridContextMenu,
@@ -68,6 +68,17 @@ export interface MonthViewProps {
   onOpenDay: (date: Date) => void;
   viewSetting: KloqView;
   onSwitchView: (view: KloqView) => void;
+  /**
+   * The one event carrying `tabIndex={0}` — see `lib/roving.ts`. Month chips
+   * are real `<button>`s, so without this a 42-cell month puts every visible
+   * event in the tab order and Tab takes forty presses to leave the calendar.
+   */
+  rovingId?: string | null;
+}
+
+/** `0` for the roving event, `-1` for the rest, `undefined` to opt out. */
+function rovingTab(rovingId: string | null | undefined, id: string) {
+  return rovingId === undefined ? undefined : rovingId === id ? 0 : -1;
 }
 
 export function MonthView({
@@ -79,6 +90,7 @@ export function MonthView({
   onOpenDay,
   viewSetting,
   onSwitchView,
+  rovingId,
 }: MonthViewProps) {
   const g = useKloqSettings();
   const gridRef = useRef<HTMLDivElement>(null);
@@ -195,6 +207,7 @@ export function MonthView({
               registerNode={registerNode}
               onSelect={onSelect}
               onOpenDay={onOpenDay}
+              rovingId={rovingId}
             />
           ))}
         </div>
@@ -241,6 +254,7 @@ interface WeekRowProps {
   registerNode: (id: string, node: HTMLElement | null) => void;
   onSelect: (id: string | null, opts?: { isNew?: boolean }) => void;
   onOpenDay: (date: Date) => void;
+  rovingId?: string | null;
 }
 
 function MonthWeekRow({
@@ -253,6 +267,7 @@ function MonthWeekRow({
   registerNode,
   onSelect,
   onOpenDay,
+  rovingId,
 }: WeekRowProps) {
   const g = useKloqSettings();
   const first = week * 7;
@@ -320,6 +335,7 @@ function MonthWeekRow({
           chip={chip}
           view={view}
           selected={chip.event.id === selectedId}
+          tabIndex={rovingTab(rovingId, chip.event.id)}
           registerNode={registerNode}
           onSelect={onSelect}
         />
@@ -368,6 +384,8 @@ interface ChipBarProps {
   chip: MonthChip;
   view: ViewDescriptor;
   selected: boolean;
+  /** roving tabindex from the owning view; `undefined` leaves the button native */
+  tabIndex?: number;
   registerNode: (id: string, node: HTMLElement | null) => void;
   onSelect: (id: string | null, opts?: { isNew?: boolean }) => void;
 }
@@ -376,6 +394,7 @@ function MonthChipBar({
   chip,
   view,
   selected,
+  tabIndex,
   registerNode,
   onSelect,
 }: ChipBarProps) {
@@ -392,11 +411,14 @@ function MonthChipBar({
       ref={(node) => registerNode(event.id, node)}
       onClick={() => onSelect(event.id)}
       aria-pressed={selected}
+      tabIndex={tabIndex}
       aria-label={chipLabel(event, view.days[chip.startDay], g.timeFormat)}
       className={cn(
         "absolute z-10 flex cursor-pointer items-center gap-1 overflow-hidden rounded-[4px] px-1 text-left text-[11px] leading-none outline-none transition-[background-color,box-shadow] duration-150",
         "focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
-        banner ? cn(c.tint, c.text) : "hover:bg-accent/60",
+        // a banner paints the tint, so it needs the derived ink; a dot chip
+        // sits on the plain cell and keeps the theme's own foreground
+        banner ? cn(c.tint, c.ink) : "hover:bg-accent/60",
         selected && cn("z-20 ring-2", c.ring),
         // a bar that runs past this row squares off, so the eye reads it as
         // continuing rather than as two separate events
@@ -408,6 +430,7 @@ function MonthChipBar({
         height: CHIP_H - 2,
         left: `calc(${(chip.startCol / 7) * 100}% + 3px)`,
         width: `calc(${(span / 7) * 100}% - 6px)`,
+        ...(banner ? { color: EVENT_TEXT_CSS } : null),
       }}
     >
       {banner ? null : (

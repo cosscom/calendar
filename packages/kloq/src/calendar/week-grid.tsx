@@ -61,7 +61,38 @@ interface WeekGridProps {
    * dragged past the edge; omit it and the marquee simply stops at the fold.
    */
   scrollRef?: React.RefObject<HTMLDivElement | null>;
+  /**
+   * The one event that carries `tabIndex={0}` — see `lib/roving.ts`. The whole
+   * calendar shares a single roving index, so this is computed once in
+   * `calendar-app` over the *combined* reading order and handed to the grid,
+   * the lane, the month and the agenda alike. Omit it and each block falls
+   * back to `selected ? 0 : -1`, which is the pre-roving behaviour.
+   */
+  rovingId?: string | null;
 }
+
+/**
+ * Per-column accessible name: "Tuesday 5 August, 3 events".
+ *
+ * `suppressHydrationWarning` rides along at the call site because the event
+ * layer is client-only (see the `isClient` gate in `calendar-app`), so the
+ * server always renders "no events" and the client immediately renders the
+ * real count.
+ */
+function columnLabel(date: Date | undefined, n: number, locale?: string): string {
+  const when = date
+    ? date.toLocaleDateString(locale, {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+      })
+    : "";
+  const events = n === 0 ? "no events" : `${n} event${n === 1 ? "" : "s"}`;
+  return when ? `${when}, ${events}` : events;
+}
+
+/** A `listitem` that adds semantics and no box — geometry is untouched. */
+const CONTENTS: React.CSSProperties = { display: "contents" };
 
 export function WeekGrid({
   events,
@@ -81,6 +112,7 @@ export function WeekGrid({
   viewSetting,
   onSwitchView,
   scrollRef,
+  rovingId,
 }: WeekGridProps) {
   const C = useSlots();
   const g = useKloqSettings();
@@ -234,23 +266,63 @@ export function WeekGrid({
           />
         ))}
 
-        {timed.map((event) => (
-          <C.EventBlock
-            key={event.id}
-            event={event}
-            dayCount={dayCount}
-            dayNamesShort={dayNamesShort}
-            layout={layouts.get(event.id) ?? { col: 0, cols: 1 }}
-            selected={isSelected(event.id)}
-            selection={
-              selection && selection.count > 1
-                ? { index: selection.indexOf(event.id), count: selection.count }
-                : undefined
-            }
-            registerNode={registerNode}
-            onPointerDown={onBlockPointerDown}
-          />
-        ))}
+        {/* ── the event layer, one labelled list per day column ──────────
+            The blocks are absolutely positioned in canvas percentages, and a
+            custom `EventBlock` slot is documented to do the same — so the
+            column containers are each a FULL-SIZE `inset-0` layer rather than
+            a column-shaped box. Identical geometry, zero risk to the engine's
+            rect math, and the tree finally says which day an event is in.
+
+            `role="grid"` was the other option and is the wrong one twice
+            over: the DOM has no rows or cells to back it up, and
+            `lib/keyboard-scope` treats `[role="grid"]` as a widget that owns
+            its own keys — which would disable the calendar's entire keyboard
+            layer the moment focus entered the canvas.
+
+            The layer is `pointer-events-none` (blocks re-enable themselves) so
+            it never intercepts a drag, and the `listitem` wrappers are
+            `display: contents` so they add no box at all. */}
+        {Array.from({ length: dayCount }, (_, day) => {
+          const column = timed.filter((e) => e.dayIndex === day);
+          return (
+            <div
+              key={day}
+              role="list"
+              suppressHydrationWarning
+              aria-label={columnLabel(columns[day], column.length, g.locale)}
+              className="pointer-events-none absolute inset-0"
+            >
+              {column.map((event) => (
+                <div key={event.id} role="listitem" style={CONTENTS}>
+                  <C.EventBlock
+                    event={event}
+                    dayCount={dayCount}
+                    dayNamesShort={dayNamesShort}
+                    layout={layouts.get(event.id) ?? { col: 0, cols: 1 }}
+                    selected={isSelected(event.id)}
+                    selection={
+                      selection && selection.count > 1
+                        ? {
+                            index: selection.indexOf(event.id),
+                            count: selection.count,
+                          }
+                        : undefined
+                    }
+                    tabIndex={
+                      rovingId === undefined
+                        ? undefined
+                        : rovingId === event.id
+                          ? 0
+                          : -1
+                    }
+                    registerNode={registerNode}
+                    onPointerDown={onBlockPointerDown}
+                  />
+                </div>
+              ))}
+            </div>
+          );
+        })}
 
         {/* draft block — driven imperatively by the drag engine */}
         <div ref={draftRef} hidden data-cal-draft className="absolute z-30">

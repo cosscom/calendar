@@ -23,6 +23,15 @@ import {
   type ViewDescriptor,
 } from "../lib/calendar-types";
 import type { KloqSettings } from "../lib/calendar-config";
+import {
+  beginLongPress,
+  longPressMove,
+  longPressProgress,
+  longPressTick,
+  wantsLongPress,
+  LONG_PRESS_MS,
+  type LongPressState,
+} from "../lib/long-press";
 
 // column count comes from the live view descriptor (see DragEngineOpts.view)
 const EDGE_ZONE = 56; // px from scroll edge where auto-scroll engages
@@ -64,6 +73,33 @@ export const KEYBOARD_SPRING_MS = 180;
 
 /** px window inside which an edge magnetically aligns to another event's edge */
 const ALIGN_PX = 4;
+
+/* ── touch ────────────────────────────────────────────────────────────────
+   The engine was written and tested against a mouse; these three constants
+   are the whole of what touch changes about its arithmetic.
+
+   `TOUCH_THRESHOLD_PX` is deliberately ABOVE `BASEUI_LONG_PRESS_MOVE_PX`.
+   base-ui's context menu abandons its own 500ms long press once a touch has
+   travelled 10px, so putting our intent threshold at 12 makes the two states
+   mutually exclusive by construction: by the time a touch has moved far
+   enough for the engine to claim it as a drag, the menu has already let go.
+   Four pixels — right for a mouse — sits inside base-ui's window, and a slow
+   6px finger drag would have armed a move AND opened a menu over it.
+   ──────────────────────────────────────────────────────────────────────── */
+
+/** Intent threshold for a finger. See above for why it isn't 4. */
+const TOUCH_THRESHOLD_PX = 12;
+/** base-ui's own long-press cancel radius (`ContextMenuTrigger`). */
+const BASEUI_LONG_PRESS_MOVE_PX = 10;
+/**
+ * What a long-press create makes when you lift without dragging.
+ *
+ * A 15-minute block (the snap floor) is a correct but useless answer on
+ * touch: it is 16px tall at the default zoom and you cannot read the title
+ * you are about to type. 30 minutes is the same default the ⌘K quick-add
+ * uses, so "make me an event here" means one thing everywhere.
+ */
+const TOUCH_CREATE_MIN = 30;
 
 function prefersReducedMotion(): boolean {
   return typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -191,6 +227,24 @@ interface ResizeDrag {
 
 type Drag = CreateDrag | MoveDrag | ResizeDrag | LaneCreateDrag | LaneMoveDrag | LaneResizeDrag;
 
+/**
+ * What a live long press is FOR.
+ *
+ * Two very different answers, and picking between them is how the engine and
+ * base-ui's context menu stop fighting over the same 500ms:
+ *
+ *  - `"create"` — the press landed on empty grid or lane. The engine acts:
+ *    it arms a create at the pressed slot. base-ui never even starts its
+ *    timer here, because `onTouchStartCapture` below stops the touchstart
+ *    from reaching React for empty-surface targets.
+ *  - `"yield"` — the press landed on an event block. base-ui acts: its menu
+ *    is the platform-correct answer to holding an object. The engine's job is
+ *    to get out of the way at exactly the same moment, dropping the move drag
+ *    it had armed but never engaged, so a pointerup doesn't also open the
+ *    panel underneath the menu.
+ */
+type PressMode = "create" | "yield";
+
 interface Shared {
   drag: Drag | null;
   raf: number;
@@ -199,6 +253,18 @@ interface Shared {
   velocity: number; // EMA px/s
   altHeld: boolean;
   reduced: boolean;
+  /** `pointerdown.pointerType` of the live gesture — "mouse", "touch", "pen" */
+  pointerType: string;
+  /** live long press, or null on a mouse (only one drag exists at a time) */
+  press: LongPressState | null;
+  pressMode: PressMode | null;
+  /**
+   * Minimum span a long-press create shows before the finger moves. Zero on
+   * every other path, so `createTargets` keeps its exact mouse behaviour.
+   */
+  holdSpan: number;
+  /** `hourHeight` the live drag's origin geometry was computed against */
+  scale: number;
 }
 
 export interface DragEngineOpts {
@@ -264,6 +330,11 @@ export function useDragEngine(opts: DragEngineOpts) {
     velocity: 0,
     altHeld: false,
     reduced: false,
+    pointerType: "mouse",
+    press: null,
+    pressMode: null,
+    holdSpan: 0,
+    scale: 0,
   }).current;
 
   const optsRef = useRef(opts);
@@ -314,6 +385,38 @@ export function useDragEngine(opts: DragEngineOpts) {
   });
 
   const snapStep = () => (s.altHeld ? g().snapFineMinutes : g().snapMinutes);
+
+  /** Is the live gesture a finger (or a pen, which behaves like one)? */
+  const isTouch = () => wantsLongPress(s.pointerType);
+
+  /** Intent threshold for the live pointer type. See TOUCH_THRESHOLD_PX. */
+  const threshold = () => (isTouch() ? TOUCH_THRESHOLD_PX : DRAG_THRESHOLD_PX);
+
+  /**
+   * Record the pointer type, the scale, and — on touch only — start a long
+   * press. On a mouse this leaves `s.press` null and the engine behaves
+   * exactly as it did before any of this existed.
+   *
+   * The two modes get different cancel radii on purpose: a `"create"` press
+   * cancels at the engine's own 4px, because moving 4px on empty grid means
+   * you were scrolling; a `"yield"` press cancels at base-ui's 10px, because
+   * the whole point is for the two to let go of the gesture together.
+   */
+  function beginPress(e: React.PointerEvent, mode: PressMode) {
+    s.pointerType = e.pointerType || "mouse";
+    s.holdSpan = 0;
+    s.scale = g().hourHeight;
+    if (!isTouch()) {
+      s.press = null;
+      s.pressMode = null;
+      return;
+    }
+    s.pressMode = mode;
+    s.press = beginLongPress(e.clientX, e.clientY, performance.now(), {
+      delayMs: LONG_PRESS_MS,
+      movePx: mode === "yield" ? BASEUI_LONG_PRESS_MOVE_PX : DRAG_THRESHOLD_PX,
+    });
+  }
 
   // -- shared frame helpers ------------------------------------------------
 
@@ -396,11 +499,17 @@ export function useDragEngine(opts: DragEngineOpts) {
     const curMin = g().clampMinutes(snapMinutes(g().pxToMinutes(rawY), step));
     let startMin = Math.min(anchorMin, curMin);
     let endMin = Math.max(anchorMin, curMin);
-    if (endMin - startMin < g().minEventMinutes) {
+    /* `holdSpan` is 0 on every mouse path, so this reads exactly as it always
+       did there. On a long-press create it holds the draft open at the touch
+       default until the finger actually moves, and then drops back to the
+       snap floor — so the first thing you see is a usable event, and dragging
+       shorter than 30 minutes is still possible. */
+    const floor = Math.max(g().minEventMinutes, s.holdSpan);
+    if (endMin - startMin < floor) {
       // zero-length while hovering the anchor: show a minimum block, anchored
       // in the drag direction (below anchor until the drag inverts)
-      if (curMin < anchorMin) startMin = endMin - g().minEventMinutes;
-      else endMin = startMin + g().minEventMinutes;
+      if (curMin < anchorMin) startMin = endMin - floor;
+      else endMin = startMin + floor;
     }
     return { startMin: g().clampMinutes(startMin), endMin: g().clampMinutes(endMin), inverted: curMin < anchorMin };
   }
@@ -554,6 +663,169 @@ export function useDragEngine(opts: DragEngineOpts) {
         { duration: 200, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
       );
     }
+  }
+
+  /* ── long-press affordance ──────────────────────────────────────────────
+     A hold with no feedback is a mystery: nothing happens, nothing happens,
+     and then an event appears. So the slot that WILL be created is outlined
+     from the first frame of the press and fills in over the 500ms — the
+     affordance is a preview of the outcome, not an abstract progress ring,
+     so there is nothing to learn.
+
+     Engine-owned like the alignment guides: React never sees it, it is
+     written from the rAF loop, and it is torn down by `cleanup`. It is
+     `aria-hidden` because the commit is what gets announced, not the wind-up.
+     ─────────────────────────────────────────────────────────────────────── */
+
+  const pressElRef = useRef<HTMLElement | null>(null);
+  /** filled in by the listener effect — see `cancelActiveDrag` */
+  const cancelRef = useRef<() => void>(() => {});
+
+  function pressEl(host: HTMLElement): HTMLElement {
+    let el = pressElRef.current;
+    if (!el) {
+      el = document.createElement("div");
+      el.className = "cal-press";
+      el.setAttribute("aria-hidden", "true");
+      pressElRef.current = el;
+    }
+    if (el.parentElement !== host) host.appendChild(el);
+    return el;
+  }
+
+  function hidePress() {
+    const el = pressElRef.current;
+    if (el) el.setAttribute("hidden", "");
+  }
+
+  /**
+   * Draw the wind-up. Reduced motion gets a step rather than a ramp: an
+   * outline that appears once the press is a third of the way in, at full
+   * strength, so the signal is still there without anything animating.
+   */
+  function renderPress(d: Drag) {
+    const p = s.press;
+    if (!p || p.phase !== "pending") return;
+    const progress = longPressProgress(p, performance.now());
+
+    let el: HTMLElement | null = null;
+    if (d.kind === "create") {
+      const canvas = optsRef.current.canvasRef.current;
+      if (!canvas) return;
+      el = pressEl(canvas);
+      const { colWidth } = geom();
+      const step = snapStep();
+      const startMin = g().clampMinutes(
+        snapMinutes(g().pxToMinutes(d.anchorRawY), step),
+      );
+      const span = Math.max(g().minEventMinutes, TOUCH_CREATE_MIN);
+      el.style.left = `${d.dayIndex * colWidth + 1}px`;
+      el.style.width = `${colWidth - 5}px`;
+      el.style.top = `${g().minutesToPx(startMin)}px`;
+      el.style.height = `${g().durationToPx(span)}px`;
+    } else if (d.kind === "lane-create") {
+      const lane = optsRef.current.laneRef.current;
+      if (!lane) return;
+      el = pressEl(lane);
+      const { colWidth } = laneGeom();
+      const t = spanPx(d.anchorDay, d.anchorDay, colWidth);
+      el.style.left = `${t.left}px`;
+      el.style.width = `${t.width}px`;
+      el.style.top = "3px";
+      el.style.height = `${LANE_ROW_H}px`;
+    } else {
+      return;
+    }
+
+    el.removeAttribute("hidden");
+    if (s.reduced) {
+      el.style.opacity = progress < 0.35 ? "0" : "1";
+      el.style.transform = "none";
+    } else {
+      el.style.opacity = String(progress);
+      // 0.94 → 1: enough to read as "filling", small enough that the outline
+      // still lines up with the slot it is promising
+      el.style.transform = `scale(${0.94 + 0.06 * progress})`;
+    }
+  }
+
+  /**
+   * The press won. Turn the wind-up into the real thing.
+   *
+   * `engage` is the same threshold-crossing the mouse uses, so everything
+   * downstream — the draft element, the craft-bus `drag:start`, the promotion
+   * morph — is byte-identical to a mouse create. The only difference is that
+   * the finger has not moved, so `holdSpan` holds the draft open at 30
+   * minutes until it does.
+   */
+  function armPress(d: Drag) {
+    hidePress();
+    if (s.pressMode === "yield") {
+      /* The gesture belongs to the context menu. Nothing has been written yet
+         (we are pre-threshold by definition), so standing down is just
+         forgetting the drag — and forgetting it is what stops the pointerup
+         from also firing `openEditor` behind the menu that is opening. */
+      cleanup(d);
+      return;
+    }
+    s.holdSpan = TOUCH_CREATE_MIN;
+    engage(d);
+    /* A short buzz where the platform has one. Guarded twice: the API is
+       absent on desktop Safari and refuses without a user gesture, and
+       reduced motion is a reasonable proxy for "don't startle me". */
+    if (!s.reduced) {
+      try {
+        navigator.vibrate?.(8);
+      } catch {
+        /* unsupported — the outline was the affordance anyway */
+      }
+    }
+  }
+
+  /**
+   * Give the gesture back to the browser.
+   *
+   * Called when a pending press moves before its timer: on touch that is a
+   * scroll, and a scroll must leave NOTHING behind — no draft, no craft-bus
+   * `drag:end` (there was never a `drag:start`), and no `onCanvasClick`,
+   * because deselecting the event you were reading is not what flicking the
+   * grid meant.
+   */
+  function abandonPress(d: Drag) {
+    hidePress();
+    cleanup(d);
+    optsRef.current.draftRef.current?.setAttribute("hidden", "");
+    optsRef.current.laneDraftRef.current?.setAttribute("hidden", "");
+  }
+
+  /**
+   * `hourHeight` changed while a drag was live — rebase the origin geometry.
+   *
+   * The engine reads the scale fresh every frame (`g()`), so its TARGETS are
+   * always right. What isn't is the handful of values captured once at
+   * pointerdown against the old scale: the grab offset inside a block, the
+   * origin the move delta is measured from, the anchor a create grows out of.
+   * Left alone they strand the drag — the block sits at a plausible-looking
+   * but wrong offset from the finger, and the weld is broken for the rest of
+   * the gesture.
+   *
+   * Zooming mid-drag is not a hypothetical: `⇧⌘.` is a keyboard binding and
+   * the keyboard is live throughout.
+   */
+  function rebaseScale(d: Drag, ratio: number) {
+    if (d.kind === "create") {
+      d.anchorRawY *= ratio;
+      d.vTop *= ratio;
+      d.vHeight *= ratio;
+    } else if (d.kind === "move") {
+      d.grabOffsetY *= ratio;
+      d.originTop = g().minutesToPx(d.event.startMin);
+      d.vDy = g().minutesToPx(d.targetStartMin) - d.originTop;
+    } else if (d.kind === "resize") {
+      d.vTop = g().minutesToPx(d.targetStartMin);
+      d.vHeight = g().durationToPx(d.targetEndMin - d.targetStartMin);
+    }
+    // lane drags are horizontal only — no vertical scale to rebase
   }
 
   // -- alignment guides ----------------------------------------------------
@@ -851,6 +1123,34 @@ export function useDragEngine(opts: DragEngineOpts) {
   function tick() {
     const d = s.drag;
     if (!d) return;
+
+    /* A live zoom is a geometry change under a running gesture. Detect it
+       here rather than in an effect: the loop is the only place that reliably
+       runs between the settings change and the next frame the user sees. */
+    const scale = g().hourHeight;
+    if (s.scale !== 0 && scale !== s.scale) {
+      rebaseScale(d, scale / s.scale);
+      s.scale = scale;
+    }
+
+    /* The long-press clock. Driven by the rAF loop rather than a
+       `setTimeout` so the affordance and the arming read the same instant —
+       a timer plus a separate animation is two sources of truth for one
+       gesture, and they drift by up to a frame at exactly the moment the
+       user is watching. */
+    if (s.press) {
+      const next = longPressTick(s.press, performance.now());
+      if (next !== s.press) {
+        s.press = next;
+        if (next.phase === "armed") {
+          armPress(d);
+          if (!s.drag) return; // "yield" stood down — nothing left to draw
+        }
+      } else {
+        renderPress(d);
+      }
+    }
+
     // nothing — not even auto-scroll — happens before the intent threshold;
     // lane drags (and promoted creates) never scroll the grid
     const inLane =
@@ -907,12 +1207,19 @@ export function useDragEngine(opts: DragEngineOpts) {
     if ((e.target as HTMLElement).closest("[data-cal-event]")) return;
     const { rect } = geom();
     const el = e.currentTarget;
+    /* Pointer capture on touch: the browser already gives the touch an
+       implicit capture on the hit-tested element, so this is a redeclaration
+       rather than a change — but an explicit one, because implicit capture is
+       released the instant the element is removed and the canvas IS removed
+       and rebuilt on a view switch. It also makes `releasePointerCapture` in
+       `cleanup` correct on every pointer type instead of only on mouse. */
     el.setPointerCapture(e.pointerId);
     s.reduced = prefersReducedMotion();
     s.velocity = 0;
     s.lastPointer = { x: e.clientX, y: e.clientY, t: 0 };
     s.pointer = { x: e.clientX, y: e.clientY };
     s.altHeld = e.altKey;
+    beginPress(e, "create");
     const colWidth = rect.width / vc();
     const day = dayFromX(e.clientX, rect, colWidth);
     const d: CreateDrag = {
@@ -949,6 +1256,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     s.lastPointer = { x: e.clientX, y: e.clientY, t: 0 };
     s.pointer = { x: e.clientX, y: e.clientY };
     s.altHeld = e.altKey;
+    beginPress(e, "create");
     const day = dayFromX(e.clientX, rect, colWidth);
     const d: LaneCreateDrag = {
       kind: "lane-create",
@@ -1005,6 +1313,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     s.lastPointer = { x: e.clientX, y: e.clientY, t: 0 };
     s.pointer = { x: e.clientX, y: e.clientY };
     s.altHeld = e.altKey;
+    beginPress(e, "yield");
 
     // all-day chips live in the lane — horizontal move/resize only
     if (event.allDay) {
@@ -1192,6 +1501,11 @@ export function useDragEngine(opts: DragEngineOpts) {
   function cleanup(d: Drag) {
     stopLoop();
     s.drag = null;
+    s.press = null;
+    s.pressMode = null;
+    s.holdSpan = 0;
+    s.scale = 0;
+    hidePress();
     showGuides([]);
     document.body.removeAttribute("data-cal-grabbing");
     document.body.removeAttribute("data-cal-resizing");
@@ -1596,10 +1910,46 @@ export function useDragEngine(opts: DragEngineOpts) {
       if (!d || e.pointerId !== d.pointerId) return;
       s.altHeld = e.altKey;
       trackVelocity(e.clientX, e.clientY);
+
+      /* A pending press is asked first, because "did this move cancel the
+         hold" has to be settled before "did this move cross the threshold" —
+         on touch the two use different radii and the wrong order would arm a
+         drag out of a gesture that was a scroll. */
+      if (s.press) {
+        const next = longPressMove(s.press, e.clientX, e.clientY);
+        if (next !== s.press) {
+          s.press = next;
+          if (s.pressMode === "create" && d.kind === "create") {
+            /* Moved before the hold matured, on the scrollable time grid —
+               that was a scroll, and the browser is already doing it. Leave
+               nothing behind. */
+            abandonPress(d);
+            return;
+          }
+          /* Everything else falls through to the normal threshold:
+             - the all-day LANE has nothing to scroll into, so a finger moving
+               across it is unambiguously a drag-create and cancelling would
+               make multi-day spans impossible to draw by touch
+             - "yield" mode has just seen base-ui let go at the same radius,
+               so the gesture is unambiguously ours from here */
+          s.press = null;
+          s.pressMode = null;
+          hidePress();
+        } else if (s.press.phase === "armed" && s.holdSpan > 0) {
+          // the finger finally moved after a long-press create — hand the
+          // draft back to the normal snap floor so it can be dragged short
+          if (
+            Math.hypot(e.clientX - s.press.x, e.clientY - s.press.y) >=
+            DRAG_THRESHOLD_PX
+          )
+            s.holdSpan = 0;
+        }
+      }
+
       if (!d.moved) {
         // intent threshold: nothing exists until the pointer commits
         const dist = Math.hypot(e.clientX - d.downX, e.clientY - d.downY);
-        if (dist >= DRAG_THRESHOLD_PX) engage(d);
+        if (dist >= threshold()) engage(d);
       }
     }
 
@@ -1642,7 +1992,14 @@ export function useDragEngine(opts: DragEngineOpts) {
     function onCancel(e: PointerEvent) {
       const d = s.drag;
       if (!d || e.pointerId !== d.pointerId) return;
-      cancelDrag(d);
+      /* Pre-threshold there is nothing to undo — no draft, no `drag:start`,
+         no DOM write — so the gesture is simply forgotten. Crucially it must
+         NOT run the click half either: on touch, `pointercancel` is how the
+         browser says "I took this as a scroll", and flicking the grid
+         deselecting the event you were reading is a real bug that the mouse
+         path never exposed because a mouse never gets cancelled here. */
+      if (!d.moved) abandonPress(d);
+      else cancelDrag(d);
     }
 
     function onKey(e: KeyboardEvent) {
@@ -1660,6 +2017,56 @@ export function useDragEngine(opts: DragEngineOpts) {
       }
     }
 
+    /* ── the long-press race, resolved ────────────────────────────────────
+       base-ui's `ContextMenuTrigger` starts its own 500ms long press from a
+       React `onTouchStart` on the very element the engine measures against
+       (`render` keeps the canvas the same node). On empty grid both timers
+       would fire at once: a draft event AND a menu over it.
+
+       React delegates touchstart to the root container, so a capture-phase
+       listener on `document` that stops propagation means base-ui's handler
+       is never called — its timer never starts, and there is no race to lose.
+       Scoped as tightly as it can be: only inside this calendar's canvas or
+       lane, and only when the press did NOT land on an event block, because
+       holding an object to get its menu is the platform convention and that
+       one stays base-ui's (see PressMode).
+
+       The cost is the GRID menu on touch — long-pressing empty grid no
+       longer offers "New event here / Paste / Jump to now". That is the right
+       trade: "New event here" is the menu's own first item and is now what
+       the gesture directly does, the view switches live in the toolbar, and
+       Jump to now is a pill on the grid. A menu whose top entry is the thing
+       you were already doing is a tax, not an affordance.
+       ─────────────────────────────────────────────────────────────────── */
+    function onTouchStartCapture(e: TouchEvent) {
+      const t = e.target as HTMLElement | null;
+      if (!t?.closest) return;
+      if (t.closest("[data-cal-event]")) return;
+      const canvas = optsRef.current.canvasRef.current;
+      const lane = optsRef.current.laneRef.current;
+      if (!(canvas?.contains(t) || lane?.contains(t))) return;
+      e.stopPropagation();
+    }
+
+    /* Vertical panning is allowed on the grid for coarse pointers (see
+       `styles/kloq.css`) so a finger can scroll the day — the canvas used to
+       be `touch-action: none`, which meant the time grid could not be
+       scrolled by touch at all. Once a gesture is ours, the pan has to stop,
+       and `touch-action` cannot be changed for a touch already in flight.
+       A non-passive `touchmove` that calls `preventDefault` can: the browser
+       only ignores it once a scroll has actually begun, and by construction
+       nothing has moved while the press was maturing. */
+    function onTouchMove(e: TouchEvent) {
+      const d = s.drag;
+      if (!d || !isTouch()) return;
+      if (s.press?.phase === "pending") return; // still deciding — let it scroll
+      if (d.moved && e.cancelable) e.preventDefault();
+    }
+
+    document.addEventListener("touchstart", onTouchStartCapture, {
+      capture: true,
+    });
+    document.addEventListener("touchmove", onTouchMove, { passive: false });
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", onCancel);
@@ -1668,16 +2075,54 @@ export function useDragEngine(opts: DragEngineOpts) {
     // the drag survives the "cancel" and the next pointerup commits it
     window.addEventListener("keydown", onKey, { capture: true });
     window.addEventListener("keyup", onKey, { capture: true });
+    /* The cancel hook, published for anything that needs to take a gesture
+       off the engine. `cancelDrag` is defined inside this effect (it closes
+       over the finishers), so the ref is how it escapes to the returned API
+       without widening any of them. */
+    cancelRef.current = () => {
+      const d = s.drag;
+      if (!d) return;
+      if (d.moved) cancelDrag(d);
+      else abandonPress(d);
+    };
+
     return () => {
+      cancelRef.current = () => {};
+      document.removeEventListener("touchstart", onTouchStartCapture, {
+        capture: true,
+      });
+      document.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onCancel);
       window.removeEventListener("keydown", onKey, { capture: true });
       window.removeEventListener("keyup", onKey, { capture: true });
       stopLoop();
+      pressElRef.current?.remove();
+      pressElRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return { onCanvasPointerDown, onEventPointerDown, onLanePointerDown };
+  /**
+   * Stand down.
+   *
+   * An engaged drag springs home exactly as Escape would; a drag that never
+   * crossed the threshold is simply forgotten, leaving no draft, no commit
+   * and no selection change. Idempotent, and a no-op when nothing is live.
+   *
+   * The engine already resolves its own race with the context menu (see
+   * `onTouchStartCapture` and `PressMode`), so nothing in the package has to
+   * call this — it is here for a surface that opens something modal of its
+   * own over a live gesture and wants the gesture dropped rather than
+   * completed underneath it.
+   */
+  const cancelActiveDrag = useCallback(() => cancelRef.current(), []);
+
+  return {
+    onCanvasPointerDown,
+    onEventPointerDown,
+    onLanePointerDown,
+    cancelActiveDrag,
+  };
 }

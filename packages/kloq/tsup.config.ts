@@ -5,6 +5,8 @@ export default defineConfig({
     index: "src/index.ts",
     themes: "src/lib/themes.ts",
     "design-mode": "src/design-mode/index.ts",
+    scheduling: "src/scheduling/index.ts",
+    settings: "src/settings.ts",
   },
   format: ["esm"],
   dts: true,

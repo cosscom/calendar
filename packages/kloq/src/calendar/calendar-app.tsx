@@ -88,7 +88,34 @@ import type { WorkingHours } from "./time-shade";
 import { springLinear, useDragEngine } from "./use-drag-engine";
 import { WeekGrid } from "./week-grid";
 import { cn } from "../lib/utils";
+import { AnnounceProvider, LiveRegions, useAnnouncer } from "./live-region";
+import {
+  announceAllDay,
+  announceColor,
+  announceCreated,
+  announceDeleted,
+  announceDuplicated,
+  announceMoved,
+  announceRedo,
+  announceResized,
+  announceReverted,
+  announceSelection,
+  announceSpanned,
+  announceUndo,
+  announceView,
+  describeRange,
+  type WhenRef,
+} from "../lib/announce";
+import { focusAfterRemoval, rovingTarget, shouldFollowFocus } from "../lib/roving";
+import { selectionOrder } from "../lib/selection";
+import { INTERACTIVE_WIDGET_SELECTOR } from "../lib/keyboard-scope";
 import type React from "react";
+
+/** How a view names itself out loud. */
+function viewLabel(view: KloqView): string {
+  if (typeof view === "number") return `${view} day view`;
+  return `${view[0].toUpperCase()}${view.slice(1)} view`;
+}
 
 export interface KloqProps extends KloqConfig {
   /**
@@ -611,10 +638,126 @@ function CalendarAppInner({
   const selectedId = selection.lead;
   const pendingMorph = useRef<Snapshot | null>(null);
 
+  /* ── the live regions ─────────────────────────────────────────────
+     One polite node, one assertive node, one `announce()`. Every commit path
+     below funnels into it: drags, keyboard nudges, create, delete, undo/redo,
+     colour, selection size, view and range changes — and, assertively, an
+     optimistic commit that came back rejected.
+
+     Announcements happen ON COMMIT, never per frame. The drag engine publishes
+     a craft-bus frame every rAF, and a polite region asked to speak sixty
+     times a second says nothing at all. */
+  const { announce, politeRef, assertiveRef } = useAnnouncer();
+
+  /** How an event's time reads out loud, from a placement or a patch. */
+  const whenOf = useCallback(
+    (p: {
+      dayIndex: number;
+      endDayIndex?: number;
+      startMin?: number;
+      endMin?: number;
+      allDay?: boolean;
+    }): WhenRef =>
+      p.allDay
+        ? {
+            day:
+              p.endDayIndex !== undefined && p.endDayIndex !== p.dayIndex
+                ? `${view.namesLong[p.dayIndex] ?? ""} to ${view.namesLong[p.endDayIndex] ?? ""}`
+                : view.namesLong[p.dayIndex],
+            allDay: true,
+          }
+        : {
+            day: view.namesLong[p.dayIndex],
+            time:
+              p.startMin !== undefined && p.endMin !== undefined
+                ? g.formatRange(p.startMin, p.endMin)
+                : undefined,
+          },
+    [view, g],
+  );
+
+  /** The store event behind a placement id, for its title. */
+  const eventOf = useCallback(
+    (id: string) => calendarStore.get(masterIdOf(id)) ?? { title: undefined },
+    [calendarStore],
+  );
+
+  /* ── roving tabindex ──────────────────────────────────────────────
+     ONE event in the whole calendar carries `tabIndex={0}`, and it is the
+     selection lead — so Tab into the calendar lands on whatever you were
+     holding, and Tab out is one press rather than forty. The order is the
+     same reading order the arrow keys walk. See `lib/roving.ts`. */
+  const order = useMemo(() => selectionOrder(projected.all), [projected.all]);
+  const rovingId = rovingTarget(order, selectedId);
+
+  /** The programmatic focus target when no single event deserves it. */
+  const surfaceFocusRef = useRef<HTMLDivElement>(null);
+
+  /**
+   * Move focus to an event, or to the surface when there isn't one.
+   *
+   * Guarded rather than unconditional: the selection also changes for reasons
+   * that are not a keypress (a marquee, a ⌘K result, a context-menu action),
+   * and stealing focus from the host page — or from the panel's title field
+   * right after a create — would be worse than not following at all.
+   */
+  const focusEvent = useCallback(
+    (id: string | null) => {
+      const active = document.activeElement;
+      const root = rootRef.current;
+      const ownsFocus =
+        active === null || active === document.body || !!root?.contains(active);
+      const widgetHasFocus =
+        active instanceof Element &&
+        active.closest(INTERACTIVE_WIDGET_SELECTOR) !== null;
+      const dragging =
+        document.body.hasAttribute("data-cal-grabbing") ||
+        document.body.hasAttribute("data-cal-resizing");
+      if (!shouldFollowFocus({ ownsFocus, widgetHasFocus, dragging })) return;
+      const node = id ? nodeFor(registry, id) : null;
+      (node ?? surfaceFocusRef.current)?.focus();
+    },
+    [registry],
+  );
+
+  /* Focus follows the roving index. Two frames, not one: a keyboard nudge
+     runs through `flushSync` + a FLIP, and the node the registry hands back
+     before that settles can be the outgoing one. */
+  const lastRoving = useRef<string | null>(null);
+  useEffect(() => {
+    if (rovingId === lastRoving.current) return;
+    lastRoving.current = rovingId;
+    if (!rovingId || selectedId !== rovingId) return;
+    focusEvent(rovingId);
+  }, [rovingId, selectedId, focusEvent]);
+
+  /* Selection SIZE, announced when it changes. Not the identity: walking the
+     arrow keys through eight events would say "1 event selected" eight times,
+     and the block's own accessible name already says which one it is. */
+  const lastCount = useRef(selection.count);
+  useEffect(() => {
+    if (selection.count === lastCount.current) return;
+    const previous = lastCount.current;
+    lastCount.current = selection.count;
+    // a single selection is the ordinary case and speaks for itself through
+    // the focused block; only a set (or the loss of one) is worth saying
+    if (selection.count > 1 || (previous > 1 && selection.count === 0))
+      announce(announceSelection(selection.count));
+  }, [selection.count, announce]);
+
   // optimistic revert: called pre-revert, so we can FLIP — the block
   // springs back from where the failed commit put it (the same physics
   // that placed it un-places it), then shakes off the failure.
   seam.onReverted = (ids) => {
+    /* The ONE assertive announcement in the component, and it is assertive
+       because it is the only signal at all: the visual tell is a shake, and
+       the reduced-motion branch two lines down removes the shake entirely.
+       Before this, a rejected commit under `prefers-reduced-motion` was
+       completely silent — the event moved, moved back, and nothing said so. */
+    announce(
+      announceReverted(ids.map((id) => eventOf(id))),
+      "assertive",
+    );
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const pre = new Map<string, DOMRect>();
     for (const id of ids) {
@@ -674,8 +817,12 @@ function CalendarAppInner({
       selection.clear();
       setNewId(null);
       applyView(next);
+      /* The selection is gone, so the roving index has nothing to follow and
+         focus would be left on `<body>` — the end of keyboard navigation. The
+         surface takes it instead, which is where a Tab would have landed. */
+      requestAnimationFrame(() => focusEvent(null));
     },
-    [viewSetting, applyView],
+    [viewSetting, applyView, focusEvent],
   );
 
   /** ⌘K "Jump to day" / a month or agenda date — day view on that date. */
@@ -752,6 +899,32 @@ function CalendarAppInner({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rangeKey]);
 
+  /* ── "where am I now" ─────────────────────────────────────────────
+     Every view switch, chevron, `t`, ⌘K jump and controlled prop change ends
+     up here — one announcement instead of six call sites, and it can't miss a
+     route because it watches the RESULT rather than the intent. Silent on
+     mount: a live region that speaks the moment it appears is a page that
+     talks over its own load. */
+  const lastWhere = useRef<string | null>(null);
+  useEffect(() => {
+    const key = `${viewSetting}:${rangeKey}`;
+    if (lastWhere.current === null) {
+      lastWhere.current = key;
+      return;
+    }
+    if (lastWhere.current === key) return;
+    lastWhere.current = key;
+    announce(
+      announceView(
+        viewLabel(viewSetting),
+        describeRange(view.days, (d) =>
+          d.toLocaleDateString(g.locale, { month: "long", day: "numeric" }),
+        ),
+      ),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [viewSetting, rangeKey]);
+
   const registerNode = useCallback(
     (id: string, node: HTMLElement | null) => {
       if (node) registry.set(id, node);
@@ -805,6 +978,18 @@ function CalendarAppInner({
               },
         );
         setNewId(id);
+        announce(
+          announceCreated(
+            { title: "" },
+            whenOf({
+              dayIndex: draft.dayIndex,
+              endDayIndex: draft.endDayIndex,
+              startMin: draft.startMin,
+              endMin: draft.endMin,
+              allDay: draft.allDay,
+            }),
+          ),
+        );
         return id;
       },
       commitMove: (id, patch) => {
@@ -822,6 +1007,16 @@ function CalendarAppInner({
           start,
           end: instantPlus(start, duration, g.displayZone),
         });
+        announce(
+          announceMoved(
+            ev,
+            whenOf({
+              dayIndex: patch.dayIndex,
+              startMin: patch.startMin,
+              endMin: patch.startMin + duration,
+            }),
+          ),
+        );
       },
       commitResize: (id, patch) => {
         // resize never changes the day: reuse the placement's column
@@ -831,12 +1026,29 @@ function CalendarAppInner({
           start: instantAt(view, placed.dayIndex, patch.startMin, g.displayZone),
           end: instantAt(view, placed.dayIndex, patch.endMin, g.displayZone),
         });
+        // a resize never changes the day, so the day is not what changed and
+        // is left out of the sentence
+        announce(
+          announceResized(eventOf(id), {
+            time: g.formatRange(patch.startMin, patch.endMin),
+          }),
+        );
       },
       commitSpan: (id, patch) => {
         calendarStore.update(masterIdOf(id), {
           start: dateOnlyAt(view, patch.dayIndex),
           end: dateOnlyAfter(view, patch.endDayIndex),
         });
+        announce(
+          announceSpanned(
+            eventOf(id),
+            whenOf({
+              dayIndex: patch.dayIndex,
+              endDayIndex: patch.endDayIndex,
+              allDay: true,
+            }),
+          ),
+        );
       },
       commitDuplicate: (sourceId, patch) => {
         const src = calendarStore.get(masterIdOf(sourceId));
@@ -855,6 +1067,16 @@ function CalendarAppInner({
           start,
           end: instantPlus(start, duration, g.displayZone),
         });
+        announce(
+          announceDuplicated(
+            src,
+            whenOf({
+              dayIndex: patch.dayIndex,
+              startMin: patch.startMin,
+              endMin: patch.startMin + duration,
+            }),
+          ),
+        );
         return id;
       },
       // stable per render — the engine reads this every rAF
@@ -864,8 +1086,62 @@ function CalendarAppInner({
   /* ── history + keyboard layer ─────────────────────────────────────── */
 
   const history = useHistory(calendarStore, registry);
-  const undo = controlled ? (onUndo ?? (() => {})) : history.undo;
-  const redo = controlled ? (onRedo ?? (() => {})) : history.redo;
+  /* Announced, and focused. Undo used to leave focus on `<body>` — you pressed
+     ⌘Z, an event came back, and the keyboard had nowhere to go. The lead is
+     re-focused if it survived; otherwise the surface takes it. */
+  const withHistory = (run: () => void, say: string) => () => {
+    run();
+    announce(say);
+    requestAnimationFrame(() => focusEvent(selectedId));
+  };
+  const undo = withHistory(
+    controlled ? (onUndo ?? (() => {})) : history.undo,
+    announceUndo(),
+  );
+  const redo = withHistory(
+    controlled ? (onRedo ?? (() => {})) : history.redo,
+    announceRedo(),
+  );
+
+  /* ── the announcing selection ─────────────────────────────────────
+     Delete, duplicate and recolour reach the store through the selection
+     handle from four different places — ⌫, ⌘D, 1–5, the context menu — so the
+     announcement (and the focus move after a delete) is wrapped around the
+     handle ONCE rather than added at each call site and forgotten at a fifth.
+     Everything else passes straight through. */
+  const speakingSelection = useMemo<KloqSelectionHandle>(
+    () => ({
+      ...selection,
+      remove: (ids) => {
+        const targets = (ids ? [...ids] : [...selection.ids])
+          .map((id) => calendarStore.get(id))
+          .filter((e): e is CalEvent => e !== undefined && !e.readOnly);
+        if (targets.length === 0) return;
+        /* Where focus goes NEXT, computed before the delete: afterwards the
+           reading order no longer contains the events we are asking about.
+           Deleting used to drop focus on `<body>`. */
+        const next = focusAfterRemoval(
+          order,
+          targets.map((e) => e.id),
+        );
+        selection.remove(ids);
+        announce(announceDeleted(targets));
+        requestAnimationFrame(() => focusEvent(next));
+      },
+      recolor: (color) => {
+        selection.recolor(color);
+        announce(announceColor(selection.selectedEvents(), color));
+      },
+      duplicate: () => {
+        const events = selection.selectedEvents();
+        selection.duplicate();
+        if (events.length === 1) announce(announceDuplicated(events[0], {}));
+        else if (events.length > 1)
+          announce(`${events.length} events duplicated`);
+      },
+    }),
+    [selection, order, calendarStore, announce, focusEvent],
+  );
 
   const [commandOpen, setCommandOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -898,6 +1174,16 @@ function CalendarAppInner({
       });
       setNewId(id);
       selection.setLead(id);
+      announce(
+        announceCreated(
+          { title: "" },
+          whenOf({
+            dayIndex: day,
+            startMin: start,
+            endMin: start + DEFAULT_QUICK_ADD_MIN,
+          }),
+        ),
+      );
       requestAnimationFrame(() =>
         requestAnimationFrame(() => {
           const node = nodeFor(registry, id);
@@ -914,7 +1200,7 @@ function CalendarAppInner({
         }),
       );
     },
-    [view, calendarStore, registry, g],
+    [view, calendarStore, registry, g, announce, whenOf],
   );
 
   /** Double-click on empty grid — quick-create at the snapped slot. */

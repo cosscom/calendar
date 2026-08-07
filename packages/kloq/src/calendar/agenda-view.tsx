@@ -35,7 +35,7 @@ import {
 import { cn } from "../lib/utils";
 import { useKloqSettings } from "./settings-context";
 import { ContextMenu, ContextMenuTrigger } from "../ui/context-menu";
-import { EVENT_COLORS } from "./event-block";
+import { EVENT_COLORS } from "../lib/event-palette";
 import {
   EventContextMenu,
   GridContextMenu,
@@ -55,6 +55,12 @@ export interface AgendaViewProps {
   onOpenDay: (date: Date) => void;
   viewSetting: KloqView;
   onSwitchView: (view: KloqView) => void;
+  /**
+   * The one event carrying `tabIndex={0}` — see `lib/roving.ts`. Agenda rows
+   * are real `<button>`s, and a 30-day agenda can hold a hundred of them; the
+   * roving index keeps the whole list to one tab stop.
+   */
+  rovingId?: string | null;
 }
 
 export function AgendaView({
@@ -66,6 +72,7 @@ export function AgendaView({
   onOpenDay,
   viewSetting,
   onSwitchView,
+  rovingId,
 }: AgendaViewProps) {
   const g = useKloqSettings();
   const hostRef = useRef<HTMLDivElement>(null);
@@ -178,6 +185,16 @@ export function AgendaView({
                         registerNode={
                           entry.continuesBefore ? undefined : registerNode
                         }
+                        // Only the FIRST day of a multi-day event can be the
+                        // roving target: the continuation rows are the same id
+                        // and would put two tab stops on one event.
+                        tabIndex={
+                          rovingId === undefined || entry.continuesBefore
+                            ? undefined
+                            : rovingId === entry.event.id
+                              ? 0
+                              : -1
+                        }
                         onSelect={onSelect}
                       />
                     </li>
@@ -237,6 +254,8 @@ interface AgendaRowProps {
   entry: AgendaEntry;
   date: Date;
   selected: boolean;
+  /** roving tabindex from the owning view; `undefined` leaves the button native */
+  tabIndex?: number;
   registerNode?: (id: string, node: HTMLElement | null) => void;
   onSelect: (id: string | null, opts?: { isNew?: boolean }) => void;
 }
@@ -256,6 +275,7 @@ function AgendaRow({
   entry,
   date,
   selected,
+  tabIndex,
   registerNode,
   onSelect,
 }: AgendaRowProps) {
@@ -271,6 +291,7 @@ function AgendaRow({
       ref={registerNode ? (node) => registerNode(event.id, node) : undefined}
       onClick={() => onSelect(event.id)}
       aria-pressed={selected}
+      tabIndex={tabIndex}
       aria-label={rowLabel(event, date, time, entry.continuesAfter, g.locale)}
       className={cn(
         "flex w-full cursor-pointer items-center gap-3 px-4 py-1.5 text-left outline-none transition-[background-color,box-shadow] duration-150",

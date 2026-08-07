@@ -101,7 +101,9 @@ import {
   type CalEvent,
 } from "../lib/calendar-types";
 import { cn } from "../lib/utils";
-import { EVENT_COLORS } from "./event-block";
+import { EVENT_COLORS } from "../lib/event-palette";
+import { announceColor, announceDeleted } from "../lib/announce";
+import { useAnnounce } from "./live-region";
 
 // day labels come from the view descriptor (column space)
 const PANEL_W = 320;
@@ -119,6 +121,14 @@ interface Pos {
 function reduced(): boolean {
   return matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
+
+/**
+ * Surfaces that sit ABOVE the panel and therefore answer Escape first: the ⌘K
+ * command dialog, the shortcuts overlay, the recurrence-scope dialog, and any
+ * menu or popover opened from inside the panel.
+ */
+const OVERLAY_SELECTOR =
+  '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-popup]';
 
 /**
  * Ghost field chrome.
@@ -374,6 +384,21 @@ export interface EventPanelProps {
    */
   onCancel?: () => void;
   /**
+   * Promote to / demote from the all-day lane.
+   *
+   * The ONLY keyboard route into the all-day lane. Promotion used to be a
+   * mid-drag gesture and nothing else — you had to pick a block up, carry it
+   * into the lane and watch the morph — which made every all-day event in the
+   * calendar unreachable without a pointer. The gesture is still the good way
+   * to do it; this is the way that always works.
+   *
+   * Implemented by the host rather than here because the conversion is
+   * view-space arithmetic (which column, which day) and every other commit in
+   * the component is built in `calendar-app` for the same reason. Omit it and
+   * the control doesn't render.
+   */
+  onToggleAllDay?: (allDay: boolean) => void;
+  /**
    * Move the selection to another placement — the ‹ › instance stepper, and
    * the event a scope choice leaves behind (a detached occurrence, or the new
    * master of a "this and following" split).
@@ -399,9 +424,11 @@ export function EventPanel({
   getAnchor,
   onClose,
   onCancel,
+  onToggleAllDay,
   onSelectOccurrence,
 }: EventPanelProps) {
   const calendarStore = useKloqStore();
+  const announce = useAnnounce();
   // locale/hour12 come from the settings, not the module defaults
   const g = useKloqSettings();
   const spanLabel = (a: number, b: number) =>
@@ -514,6 +541,7 @@ export function EventPanel({
       return;
     }
     calendarStore.remove(storeId);
+    announce(announceDeleted([event]));
     onClose();
   };
 
@@ -774,14 +802,51 @@ export function EventPanel({
 
   // -- focus + keys --------------------------------------------------------
 
+  /**
+   * Focus IN on open, and BACK OUT on close.
+   *
+   * The panel is a dialog that opened without ever moving focus, so a screen
+   * reader user selecting an event was told a panel existed and left standing
+   * in the grid; closing it dropped focus on `<body>`, which is the end of
+   * keyboard navigation until you Tab from the top of the document again.
+   *
+   * A brand-new event goes straight to the title field (that was already
+   * true). An existing one focuses the panel itself rather than its first
+   * control: the panel is a *reading* surface as much as an editing one, and
+   * landing in a text input means the first thing a screen reader says is
+   * "edit text" rather than what the event is.
+   */
   useEffect(() => {
-    if (!isNew || readOnly) return;
     const t = requestAnimationFrame(() => {
-      inputRef.current?.focus();
-      inputRef.current?.select();
+      if (isNew && !readOnly) {
+        inputRef.current?.focus();
+        inputRef.current?.select();
+        return;
+      }
+      // don't yank focus out of something the user is already using — a
+      // re-select while a field is focused is a re-anchor, not a fresh open
+      const active = document.activeElement;
+      if (active && wrapRef.current?.contains(active)) return;
+      wrapRef.current?.focus();
     });
     return () => cancelAnimationFrame(t);
   }, [isNew, eventId, readOnly]);
+
+  /* On unmount, hand focus back to the block the panel was describing — and
+     only if the panel still had it, so closing by clicking somewhere else
+     doesn't teleport focus back into the grid. `getAnchor` is read from a ref
+     because this runs at unmount, when the prop is already stale. */
+  const restoreRef = useRef({ getAnchor, eventId });
+  restoreRef.current = { getAnchor, eventId };
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    return () => {
+      const active = document.activeElement;
+      if (!wrap || !active || !wrap.contains(active)) return;
+      const { getAnchor: get, eventId: id } = restoreRef.current;
+      get(id)?.focus();
+    };
+  }, []);
 
   // Escape abandons the edit. A drag-created event is provisional until it's
   // confirmed (⌘↵ / Done / clicking away), so escaping out of one discards it
@@ -789,15 +854,33 @@ export function EventPanel({
   const cancelRef = useRef(onCancel ?? onClose);
   cancelRef.current = onCancel ?? onClose;
   useEffect(() => {
-    /* The panel's Escape lives on `window`, so an Escape meant for the scope
-       dialog would close the panel underneath it too. While the dialog is up
-       the listener isn't attached at all — it owns the key. */
+    /* While the scope dialog is up the listener isn't attached at all — it
+       owns the key. */
     if (scopeAsk !== null) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") cancelRef.current();
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      const wrap = wrapRef.current;
+      const target = e.target as Element | null;
+      /* Escape belongs to the TOPMOST surface, and the panel is at the bottom
+         of the stack. It used to be a bare `window` listener, so one Escape
+         closed the ⌘K dialog *and* the panel underneath it.
+         - Anything inside another layered surface (⌘K, the shortcuts overlay,
+           a menu, a listbox) is that surface's key, not ours.
+         - The rrule builder and the reminder field intercept in the CAPTURE
+           phase and `stopPropagation()`, so their Escapes never reach here at
+           all — deliberately, and this listener stays in the bubble phase so
+           that keeps working.
+         Everything else — a focused block, the grid background, `<body>` after
+         a click on nothing — is ours. */
+      if (
+        target?.closest?.(OVERLAY_SELECTOR) &&
+        !(wrap && wrap.contains(target))
+      )
+        return;
+      cancelRef.current();
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
   }, [scopeAsk]);
 
   // ⌘⇧E exports the selected event as .ics. No dates are passed: `toICS`
@@ -827,7 +910,15 @@ export function EventPanel({
     <div
       ref={wrapRef}
       data-event-panel
-      className="fixed left-0 top-0 z-40 w-80 will-change-transform"
+      /* A dialog, and now a labelled one. Deliberately NOT `aria-modal`: the
+         panel traps nothing, the grid behind it stays live (you can drag the
+         event it is describing while it follows along), and claiming modality
+         would tell a screen reader to hide the rest of the calendar — which is
+         exactly the content the panel is about. */
+      role="dialog"
+      aria-label={`${event.title || "Untitled event"} — event details`}
+      tabIndex={-1}
+      className="fixed left-0 top-0 z-40 w-80 outline-none will-change-transform"
       onKeyDown={(e) => {
         // ⌘↵ (ctrl on non-mac) saves from anywhere in the panel; plain Enter
         // is left alone (newlines in the textarea, no accidental commits)
@@ -900,6 +991,25 @@ export function EventPanel({
                 </>
               )}
             </span>
+
+            {/* All-day, as a control rather than only as a gesture. Sits in
+                the time row because that is what it changes. */}
+            {onToggleAllDay && !readOnly ? (
+              <button
+                type="button"
+                aria-pressed={event.allDay === true}
+                onClick={() => onToggleAllDay(!event.allDay)}
+                className={cn(
+                  "shrink-0 cursor-pointer rounded-md px-1.5 py-0.5 text-[11px] outline-none transition-colors duration-150",
+                  "focus-visible:ring-2 focus-visible:ring-ring",
+                  event.allDay
+                    ? "bg-muted text-foreground"
+                    : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                )}
+              >
+                All day
+              </button>
+            ) : null}
           </div>
 
           {/* Double-booking. Quiet, never blocking: sometimes you mean it.
@@ -1297,7 +1407,10 @@ export function EventPanel({
                   aria-checked={event.color === key}
                   aria-label={key}
                   data-color-swatch={key}
-                  onClick={() => calendarStore.update(storeId, { color: key })}
+                  onClick={() => {
+                    calendarStore.update(storeId, { color: key });
+                    announce(announceColor([event], key));
+                  }}
                   className={cn(
                     "size-3.5 rounded-full transition-[transform,box-shadow] duration-150 hover:scale-110",
                     event.color === key && "ring-2 ring-ring/40 ring-offset-2 ring-offset-card",

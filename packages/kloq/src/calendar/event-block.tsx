@@ -9,48 +9,19 @@ import {
   type PlacedEvent,
 } from "../lib/calendar-types";
 import { useKloqSettings } from "./settings-context";
+import {
+  EVENT_COLORS,
+  EVENT_TEXT_CSS,
+  EVENT_TIME_CSS,
+} from "../lib/event-palette";
 
-/** Event tint palette — tailwind scale colors, tuned per scheme. */
-export const EVENT_COLORS: Record<
-  CalEvent["color"],
-  { tint: string; bar: string; text: string; solid: string; ring: string }
-> = {
-  blue: {
-    tint: "bg-blue-500/12 hover:bg-blue-500/18 dark:bg-blue-400/16 dark:hover:bg-blue-400/22",
-    bar: "bg-blue-500 dark:bg-blue-400",
-    text: "text-blue-800 dark:text-blue-200",
-    solid: "var(--color-blue-500)",
-    ring: "ring-blue-500/70 dark:ring-blue-400/70",
-  },
-  violet: {
-    tint: "bg-violet-500/12 hover:bg-violet-500/18 dark:bg-violet-400/16 dark:hover:bg-violet-400/22",
-    bar: "bg-violet-500 dark:bg-violet-400",
-    text: "text-violet-800 dark:text-violet-200",
-    solid: "var(--color-violet-500)",
-    ring: "ring-violet-500/70 dark:ring-violet-400/70",
-  },
-  emerald: {
-    tint: "bg-emerald-500/12 hover:bg-emerald-500/18 dark:bg-emerald-400/16 dark:hover:bg-emerald-400/22",
-    bar: "bg-emerald-500 dark:bg-emerald-400",
-    text: "text-emerald-800 dark:text-emerald-200",
-    solid: "var(--color-emerald-500)",
-    ring: "ring-emerald-500/70 dark:ring-emerald-400/70",
-  },
-  amber: {
-    tint: "bg-amber-500/14 hover:bg-amber-500/20 dark:bg-amber-400/16 dark:hover:bg-amber-400/22",
-    bar: "bg-amber-500 dark:bg-amber-400",
-    text: "text-amber-800 dark:text-amber-200",
-    solid: "var(--color-amber-500)",
-    ring: "ring-amber-500/70 dark:ring-amber-400/70",
-  },
-  rose: {
-    tint: "bg-rose-500/12 hover:bg-rose-500/18 dark:bg-rose-400/16 dark:hover:bg-rose-400/22",
-    bar: "bg-rose-500 dark:bg-rose-400",
-    text: "text-rose-800 dark:text-rose-200",
-    solid: "var(--color-rose-500)",
-    ring: "ring-rose-500/70 dark:ring-rose-400/70",
-  },
-};
+/**
+ * The palette moved to `lib/event-palette.ts` so the node test suite can score
+ * its contrast across every theme without importing React. Re-exported here
+ * because this module is where `EVENT_COLORS` has always been imported from —
+ * including by the package entry point.
+ */
+export { EVENT_COLORS };
 
 
 
@@ -148,10 +119,17 @@ export function EventBlock({ event, dayCount, dayNamesShort, layout, selected, s
       tabIndex={tabIndex ?? (selected ? 0 : -1)}
       className={cn(
         "group absolute z-10 flex cursor-grab touch-none select-none flex-col rounded-md pl-2.5 pr-2 outline-none transition-[background-color,box-shadow] duration-150",
+        // the block sits inside a `pointer-events-none` per-column list (see
+        // week-grid) — that layer exists only to give the grid structure, and
+        // must not swallow the gesture that lands on the block
+        "pointer-events-auto",
         "focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
         compact ? "justify-center py-0" : "gap-0.5 py-1.5",
         c.tint,
-        c.text,
+        // sets `--kloq-event-ink`, which EVENT_TEXT_CSS mixes with the theme's
+        // own `--foreground`. NOT `c.text`: that was a hardcoded Tailwind step
+        // over a theme-token background with nothing checking the pairing.
+        c.ink,
         selected && cn("z-20 shadow-lg ring-2", c.ring),
         // multi-selection reads as a neutral ring + offset over the palette
         // ring, so a set of five different colours still looks like ONE set
@@ -162,6 +140,7 @@ export function EventBlock({ event, dayCount, dayNamesShort, layout, selected, s
         height: Math.max(height - 2, 14),
         left: `calc(${left}% + 2px)`,
         width: `calc(${width}% - 5px)`,
+        color: EVENT_TEXT_CSS,
       }}
     >
       <span
@@ -177,10 +156,19 @@ export function EventBlock({ event, dayCount, dayNamesShort, layout, selected, s
           compact ? "justify-center" : "gap-0.5",
         )}
       >
+        {/* The time label used to be `opacity-60`, which composites against
+            whatever is behind the block — the past-shade wash included — so
+            its contrast was neither derived nor checkable. It is now a real
+            colour mixed toward `--background`, scored across the whole theme
+            matrix in `event-contrast.test.ts`. */}
         {compact ? (
           <span className="truncate text-xs font-medium leading-none">
             {title}
-            <span className="ml-1.5 opacity-60" data-slot="event-time">
+            <span
+              className="ml-1.5"
+              style={{ color: EVENT_TIME_CSS }}
+              data-slot="event-time"
+            >
               {g.formatRange(event.startMin, event.endMin)}
             </span>
           </span>
@@ -189,7 +177,11 @@ export function EventBlock({ event, dayCount, dayNamesShort, layout, selected, s
             <span className="truncate text-[13px] font-medium leading-tight">
               {title}
             </span>
-            <span className="truncate text-[11px] leading-tight opacity-60" data-slot="event-time">
+            <span
+              className="truncate text-[11px] leading-tight"
+              style={{ color: EVENT_TIME_CSS }}
+              data-slot="event-time"
+            >
               {g.formatRange(event.startMin, event.endMin)}
             </span>
           </>

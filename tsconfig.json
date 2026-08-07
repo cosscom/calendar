@@ -24,7 +24,9 @@
       "kloq/themes": ["./packages/kloq/src/lib/themes.ts"],
       "kloq/design-mode": [
         "./packages/kloq/src/design-mode/index.ts"
-      ]
+      ],
+      "kloq/scheduling": ["./packages/kloq/src/scheduling/index.ts"],
+      "kloq/settings": ["./packages/kloq/src/settings.ts"]
     }
   },
   "include": [

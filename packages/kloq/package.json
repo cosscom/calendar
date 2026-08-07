@@ -30,6 +30,14 @@
       "types": "./dist/design-mode.d.ts",
       "default": "./dist/design-mode.js"
     },
+    "./scheduling": {
+      "types": "./dist/scheduling.d.ts",
+      "default": "./dist/scheduling.js"
+    },
+    "./settings": {
+      "types": "./dist/settings.d.ts",
+      "default": "./dist/settings.js"
+    },
     "./styles.css": "./dist/styles.css"
   },
   "scripts": {

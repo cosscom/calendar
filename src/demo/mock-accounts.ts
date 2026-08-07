@@ -28,16 +28,29 @@ import {
   type CalendarSource,
 } from "kloq";
 
+/**
+ * Two accounts, each with the things an account actually owns: a provider, a
+ * default conferencing tool, and the calendar its new events land on. The
+ * teardown's sidebar groups by exactly this — you don't connect a calendar,
+ * you connect an account that happens to have several.
+ */
 export const PERSONAL_ACCOUNT: CalendarAccount = {
   id: "personal",
   label: "sean@cal.com",
   provider: "google",
+  providerLabel: "Google Calendar",
+  defaultConferencing: "google-meet",
+  defaultCalendarId: "personal-default",
+  isDefault: true,
 };
 
 export const WORK_ACCOUNT: CalendarAccount = {
   id: "work",
   label: "Cal.com",
   provider: "outlook",
+  providerLabel: "Microsoft 365",
+  defaultConferencing: "teams",
+  defaultCalendarId: "work-main",
 };
 
 /**

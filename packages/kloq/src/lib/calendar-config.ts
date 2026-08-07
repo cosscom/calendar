@@ -40,6 +40,18 @@ import {
   type TimeFormatOptions,
 } from "./calendar-types";
 import {
+  clampZoom,
+  DEFAULT_DENSITY,
+  densityTokens,
+  isDensity,
+  MAX_HOUR_HEIGHT,
+  MIN_HOUR_HEIGHT,
+  resolveHourHeight,
+  ZOOM_DEFAULT,
+  type DensityTokens,
+  type KloqDensity,
+} from "./density";
+import {
   coerceTimeZone,
   isValidTimeZone,
   localZone,
@@ -53,8 +65,32 @@ import {
 
 /** Config as a host passes it — every field optional. */
 export interface KloqConfig {
-  /** px per hour on the time grid; default 64. Clamped to ≥ 8. */
+  /**
+   * px per hour on the time grid. Clamped to 8–480.
+   *
+   * Omit it and `density` picks the base (64 comfortable, 44 compact). Pass
+   * it and it IS the base: density then only moves type and padding, and
+   * `zoom` multiplies your number rather than ours.
+   */
   hourHeight?: number;
+  /**
+   * `"comfortable"` (default) or `"compact"` — one control over hour height,
+   * event type size and event padding together. Tier 4 item 23.
+   *
+   * Changing one of those three without the others gives you a grid that is
+   * tall and empty or short and cramped, which is why it is a single setting
+   * and not three props.
+   */
+  density?: KloqDensity;
+  /**
+   * Live zoom, as an index into `ZOOM_STEPS` (0–10, default 4 = 100%). It
+   * multiplies the resolved hour height and leaves type alone.
+   *
+   * A ladder index rather than a multiplier so that n presses of `⇧⌘.` are
+   * undone by exactly n presses of `⇧⌘,` and `⇧⌘0` lands back on the number
+   * you started with — see `lib/density.ts`.
+   */
+  zoom?: number;
   /**
    * First hour the grid draws, 0–23; default 0. With `dayEndHour` this
    * CLIPS the day: `{ dayStartHour: 7, dayEndHour: 20 }` renders 7am–8pm and
@@ -109,7 +145,17 @@ export interface KloqConfig {
 
 /** Resolved, validated config plus the px↔time and formatting functions. */
 export interface KloqSettings {
+  /**
+   * px per hour, density and zoom already applied. THE geometry number —
+   * everything from `minutesToPx` to the drag engine's rect math derives from
+   * it, and nothing else may re-derive it from the props.
+   */
   readonly hourHeight: number;
+  readonly density: KloqDensity;
+  /** index into `ZOOM_STEPS`; 4 is 100% */
+  readonly zoom: number;
+  /** the type/padding half of the density — the geometry half is `hourHeight` */
+  readonly densityTokens: DensityTokens;
   readonly dayStartHour: number;
   readonly dayEndHour: number;
   /** `dayStartHour * 60` — the top of the canvas in absolute minutes */
@@ -196,6 +242,8 @@ export const DEFAULT_CONFIG: Required<
   Omit<KloqConfig, "locale" | "hour12" | "displayTimeZone" | "timeZones">
 > = {
   hourHeight: 64,
+  density: DEFAULT_DENSITY,
+  zoom: ZOOM_DEFAULT,
   dayStartHour: 0,
   dayEndHour: 24,
   snapMinutes: 15,
@@ -218,7 +266,23 @@ const num = (v: number | undefined, fallback: number, lo: number, hi: number) =>
  * one-hour window starting at `dayStartHour`.
  */
 export function createSettings(config: KloqConfig = {}): KloqSettings {
-  const hourHeight = num(config.hourHeight, DEFAULT_CONFIG.hourHeight, 8, 480);
+  /* Geometry resolves through ONE function (`resolveHourHeight`) so the
+     precedence — host prop beats density base, zoom multiplies whichever won
+     — cannot drift between here, the keyboard layer and the ⌘K entries. An
+     out-of-range `hourHeight` is clamped before scaling so a host passing 0
+     still lands on the floor rather than on 0 × 1.25. */
+  const density: KloqDensity = isDensity(config.density)
+    ? config.density
+    : DEFAULT_DENSITY;
+  const zoom = clampZoom(config.zoom);
+  const hourHeight = resolveHourHeight({
+    hourHeight:
+      config.hourHeight === undefined
+        ? undefined
+        : num(config.hourHeight, DEFAULT_CONFIG.hourHeight, MIN_HOUR_HEIGHT, MAX_HOUR_HEIGHT),
+    density,
+    zoom,
+  });
   const dayStartHour = num(config.dayStartHour, DEFAULT_CONFIG.dayStartHour, 0, 23);
   const dayEndHour = Math.max(
     dayStartHour + 1,
@@ -268,6 +332,9 @@ export function createSettings(config: KloqConfig = {}): KloqSettings {
 
   return {
     hourHeight,
+    density,
+    zoom,
+    densityTokens: densityTokens(density),
     dayStartHour,
     dayEndHour,
     dayStartMin,

@@ -64,7 +64,16 @@ interface AllDayLaneProps {
   days?: Date[];
   /** Select an event / a freshly created chip; this is what opens the panel. */
   onSelect?: (id: string | null, opts?: { isNew?: boolean }) => void;
+  /**
+   * The one event in the whole calendar carrying `tabIndex={0}` — see
+   * `lib/roving.ts`. The lane shares the grid's roving index, so tabbing into
+   * the calendar lands on whichever of the two holds the selection.
+   */
+  rovingId?: string | null;
 }
+
+/** A `listitem` that adds semantics and no box. */
+const CONTENTS: React.CSSProperties = { display: "contents" };
 
 export function AllDayLane({
   events,
@@ -78,6 +87,7 @@ export function AllDayLane({
   onEventPointerDown,
   days,
   onSelect,
+  rovingId,
 }: AllDayLaneProps) {
   const C = useSlots();
   const allDay = events.filter((e) => e.allDay);
@@ -85,6 +95,7 @@ export function AllDayLane({
   const usedRows = rows.size ? Math.max(...rows.values()) + 1 : 1;
   const rowCount = Math.max(1, Math.min(MAX_ROWS, usedRows));
   const hidden = allDay.filter((e) => (rows.get(e.id) ?? 0) >= MAX_ROWS);
+  const visible = allDay.filter((e) => (rows.get(e.id) ?? 0) < MAX_ROWS);
 
   // right-click layer — the lane has no time axis, so every empty slot is an
   // all-day slot in the column under the pointer
@@ -127,23 +138,39 @@ export function AllDayLane({
           />
         ))}
 
-        {allDay.map((event) => {
-          const row = rows.get(event.id) ?? 0;
-          if (row >= MAX_ROWS) return null;
-          return (
-            <C.AllDayChip
-              key={event.id}
-              event={event}
-              dayCount={dayCount}
-              dayNamesShort={dayNamesShort}
-              row={row}
-              rowHeight={ROW_H}
-              selected={event.id === selectedId}
-              registerNode={registerNode}
-              onPointerDown={onEventPointerDown}
-            />
-          );
-        })}
+        {/* One labelled list for the whole lane — a multi-day chip belongs to
+            no single column, so per-column lists would have to either repeat
+            it or drop it. `pointer-events-none` on the wrapper keeps lane
+            drag-create working on the empty space between chips; the chips
+            re-enable pointer events themselves. */}
+        <div
+          role="list"
+          suppressHydrationWarning
+          aria-label={`All-day events, ${visible.length === 1 ? "1 event" : `${visible.length} events`}`}
+          className="pointer-events-none absolute inset-0"
+        >
+          {visible.map((event) => (
+            <div key={event.id} role="listitem" style={CONTENTS}>
+              <C.AllDayChip
+                event={event}
+                dayCount={dayCount}
+                dayNamesShort={dayNamesShort}
+                row={rows.get(event.id) ?? 0}
+                rowHeight={ROW_H}
+                selected={event.id === selectedId}
+                tabIndex={
+                  rovingId === undefined
+                    ? undefined
+                    : rovingId === event.id
+                      ? 0
+                      : -1
+                }
+                registerNode={registerNode}
+                onPointerDown={onEventPointerDown}
+              />
+            </div>
+          ))}
+        </div>
 
         {hidden.length > 0 ? (
           <LaneMoreButton hidden={hidden} onSelect={onSelect} />
