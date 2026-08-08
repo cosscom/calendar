@@ -7,7 +7,11 @@
  * cases are also called by Inngest, which has no caller.
  */
 
+import { after } from "next/server";
+
+import { apps } from "@/server/apps";
 import { currentUser, listProviderAccounts } from "@/server/identity";
+import { people } from "@/server/people";
 import { asConnectionId, asUserId, type UserId } from "@/server/shared";
 import { sync } from "@/server/sync";
 import { webhookAddress } from "@/server/sync/inngest/functions";
@@ -167,6 +171,8 @@ export async function connectCalendarsAction(
   const address = webhookAddress();
   if (address) await sync.ensureWatches(connected.value.id, address);
 
+  after(() => people.syncContacts(connected.value.id));
+
   return { ok: true, data: { connectionId: connected.value.id } };
 }
 
@@ -206,7 +212,37 @@ export async function syncNowAction(
   if (!connection || connection.userId !== caller) return unauthenticated();
 
   const result = await sync.runConnectionSync(id);
+  if (result.ok) after(() => people.syncContacts(id));
   return result.ok ? { ok: true, data: null } : failure(result.error);
+}
+
+/** Per-install capability opt-in — `enabledKinds` absent means "all". */
+export async function setInstallKindsAction(
+  connectionId: string,
+  enabledKinds: string[],
+): Promise<ActionResult<null>> {
+  const caller = await callerId();
+  if (!caller) return unauthenticated();
+
+  const id = asConnectionId(connectionId);
+  const install = await sync.findConnection(id);
+  if (!install || install.userId !== caller) return unauthenticated();
+
+  const contactsOn = enabledKinds.includes("contacts");
+  // Dropping the cursor on disable makes re-enabling a fresh full sync.
+  const { contactsSyncToken, ...rest } = install.settings ?? {};
+  await apps.installs.save({
+    ...install,
+    settings: contactsOn
+      ? { ...rest, contactsSyncToken, enabledKinds }
+      : { ...rest, enabledKinds },
+  });
+  if (contactsOn) {
+    after(() => people.syncContacts(id));
+  } else {
+    await people.ports.people.deleteContactProfilesByInstall(id);
+  }
+  return { ok: true, data: null };
 }
 
 export async function subscribeIcsFeedAction(

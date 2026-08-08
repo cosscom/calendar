@@ -42,8 +42,8 @@ export const APP_CATALOG: readonly AppDefinition[] = [
     name: "Google Calendar",
     description: "Two-way sync — edits flow both directions, in seconds.",
     auth: { kind: "oauth" },
-    // contacts + conferencing arrive in P2/P3 with their adapters.
-    kinds: ["calendar"],
+    // conferencing arrives in P3 with its adapter.
+    kinds: ["calendar", "contacts"],
     metered: true,
   },
   {

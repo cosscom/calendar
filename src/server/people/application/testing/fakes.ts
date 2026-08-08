@@ -5,7 +5,12 @@
 
 import { type UserId } from "@/server/shared";
 
+import type { AppInstall } from "@/server/apps/domain";
+
 import {
+  type ContactProfile,
+  type ContactsProviderPort,
+  type InstallsPort,
   type MeetingSnapshot,
   type NoteRecord,
   type PeoplePorts,
@@ -157,6 +162,32 @@ export class FakePeopleRepository implements PeopleRepository {
     }
   }
 
+  readonly contactProfiles = new Map<string, ContactProfile>();
+
+  async upsertContactProfiles(profiles: readonly ContactProfile[]): Promise<void> {
+    for (const profile of profiles) {
+      this.contactProfiles.set(`${profile.userId}:${profile.email}`, profile);
+    }
+  }
+
+  async deleteContactProfilesByInstall(installId: string): Promise<void> {
+    for (const [key, profile] of this.contactProfiles) {
+      if (profile.installId === installId) this.contactProfiles.delete(key);
+    }
+  }
+
+  async mapContactProfiles(
+    userId: UserId,
+    emails: readonly string[],
+  ): Promise<Map<string, ContactProfile>> {
+    const map = new Map<string, ContactProfile>();
+    for (const email of emails) {
+      const profile = this.contactProfiles.get(`${userId}:${email}`);
+      if (profile) map.set(email, profile);
+    }
+    return map;
+  }
+
   async getProjectionCursor(): Promise<Date | null> {
     return this.cursor;
   }
@@ -214,11 +245,26 @@ export class FakeSchedulingRead implements SchedulingReadPort {
   }
 }
 
+export class FakeInstalls implements InstallsPort {
+  readonly rows = new Map<string, AppInstall>();
+
+  async findById(id: string): Promise<AppInstall | null> {
+    return this.rows.get(id) ?? null;
+  }
+
+  async save(install: AppInstall): Promise<void> {
+    this.rows.set(install.id, install);
+  }
+}
+
 export interface FakePeoplePorts extends PeoplePorts {
   readonly people: FakePeopleRepository;
   readonly events: FakeSchedulingRead;
   readonly selfEmails: Set<string>;
+  readonly installs: FakeInstalls;
   contactsEntitled: boolean;
+  contactsProviders: ContactsProviderPort[];
+  accessToken: string | null;
 }
 
 export function makeFakePeoplePorts(
@@ -231,8 +277,17 @@ export function makeFakePeoplePorts(
     events: new FakeSchedulingRead(),
     identity: { selfEmails: async () => [...selfEmails] },
     entitlements: { contacts: async () => ports.contactsEntitled },
+    contactsProviders: [],
+    installs: new FakeInstalls(),
+    access: {
+      access: async () =>
+        ports.accessToken === null
+          ? null
+          : { kind: "bearer", token: ports.accessToken },
+    },
     selfEmails,
     contactsEntitled: true,
+    accessToken: "tok",
     newId: () => `ppl_${++n}`,
     now: () => now,
   };

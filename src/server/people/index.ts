@@ -9,6 +9,7 @@
 
 import "server-only";
 
+import { apps } from "@/server/apps";
 import { getEntitlements } from "@/server/billing";
 import { listUserEmails } from "@/server/identity";
 import { type Event, scheduling } from "@/server/scheduling";
@@ -29,7 +30,9 @@ import {
   projectEvent,
   removePerson,
   runProjectionSweep,
+  syncContacts,
 } from "./application";
+import { GoogleContactsAdapter } from "./infra/google-contacts";
 import { DrizzlePeopleRepository } from "./infra/repositories";
 
 export type { PeopleError, Participant, ParticipantRole } from "./domain";
@@ -39,6 +42,8 @@ export type {
   NoteFileInput,
   NoteRecord,
   PeoplePorts,
+  ContactsSyncSummary,
+  EnrichedPerson,
   PersonPeek,
   PersonRecord,
   PersonTimeline,
@@ -110,6 +115,7 @@ export function makePeopleService(ports: PeoplePorts) {
 
     projectEvent: (event: ProjectableEvent) => projectEvent(ports, event),
     runProjectionSweep: () => runProjectionSweep(ports),
+    syncContacts: (installId: string) => syncContacts(ports, installId),
 
     ports,
   };
@@ -122,6 +128,9 @@ export const people: PeopleService = makePeopleService({
   events: schedulingRead,
   identity: { selfEmails: (userId) => listUserEmails(userId) },
   entitlements,
+  contactsProviders: [new GoogleContactsAdapter()],
+  installs: apps.installs,
+  access: apps.access,
   newId,
   now: () => new Date(),
 });

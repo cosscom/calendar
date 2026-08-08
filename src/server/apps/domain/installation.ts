@@ -12,6 +12,8 @@ export type InstallStatus = "active" | "expired" | "revoked" | "error";
 export interface InstallSettings {
   /** Kinds the user switched on for this install; absent = all available. */
   readonly enabledKinds?: readonly string[];
+  /** The contacts capability's delta cursor. */
+  readonly contactsSyncToken?: string;
 }
 
 export interface AppInstall {

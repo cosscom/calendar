@@ -31,15 +31,19 @@ import {
   disconnectConnectionAction,
   listConnectableCalendarsAction,
   listGoogleAccountsAction,
+  setInstallKindsAction,
   subscribeIcsFeedAction,
   syncNowAction,
   type ConnectableCalendarDTO,
 } from "../calendar/connections-actions";
 import { setDefaultCalendarAction } from "../welcome/actions";
+import { AppGlyph } from "./app-glyph";
+import { linkErrorMessage } from "../link-error";
 
 const CALENDAR_SCOPES = [
   "https://www.googleapis.com/auth/calendar.readonly",
   "https://www.googleapis.com/auth/calendar.events",
+  "https://www.googleapis.com/auth/contacts.readonly",
 ];
 
 const UPSELL_DISMISSED_KEY = "kloq-upsell-dismissed:connections";
@@ -84,6 +88,8 @@ export interface SettingsClientProps {
     accountId: string | null;
     accountLabel: string;
     status: string;
+    /** Null = all of the app's kinds are on. */
+    enabledKinds: string[] | null;
     calendars: {
       externalCalendarId: string;
       calendarId: string;
@@ -186,6 +192,15 @@ export function SettingsClient({
     [fail],
   );
 
+  /* Back from a failed OAuth link: surface Better Auth's code readably. */
+  useEffect(() => {
+    const code = searchParams.get("error");
+    if (!code) return;
+    router.replace("/settings", { scroll: false });
+    fail("Couldn't connect Google", linkErrorMessage(code));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per ?error
+  }, [searchParams]);
+
   /* Back from OAuth: open the picker for the account just linked. */
   useEffect(() => {
     if (searchParams.get("connected") !== "google") return;
@@ -203,6 +218,7 @@ export function SettingsClient({
     const { error } = await authClient.linkSocial({
       provider: "google",
       callbackURL: "/settings?connected=google",
+      errorCallbackURL: "/settings",
       scopes: CALENDAR_SCOPES,
     });
     if (error) fail("Couldn't start Google connect", error.message ?? undefined);
@@ -262,6 +278,27 @@ export function SettingsClient({
       router.refresh();
     },
     [router, fail],
+  );
+
+  const toggleKind = useCallback(
+    async (
+      install: SettingsClientProps["connections"][number],
+      kind: string,
+      on: boolean,
+    ) => {
+      const app = catalog.find((a) => a.id === install.provider);
+      const current = install.enabledKinds ?? app?.kinds ?? [];
+      const next = on
+        ? [...new Set([...current, kind])]
+        : current.filter((k) => k !== kind);
+      setBusy(install.id);
+      const result = await setInstallKindsAction(install.id, next);
+      setBusy(null);
+      if (!result.ok)
+        return fail("Couldn't update", result.error.message);
+      router.refresh();
+    },
+    [catalog, router, fail],
   );
 
   const disconnect = useCallback(
@@ -412,11 +449,11 @@ export function SettingsClient({
               return (
                 <div key={install.id}>
                   {i > 0 ? <Separator /> : null}
-                  <div className="flex flex-wrap items-center gap-2 px-4 py-3">
+                  <div className="flex flex-wrap items-center gap-3 px-4 py-3">
+                    <AppGlyph appId={install.provider} />
                     <div className="min-w-0 flex-1">
-                      <p className="flex items-center gap-2 truncate text-sm font-medium">
+                      <p className="truncate text-sm font-medium">
                         {install.accountLabel}
-                        <Badge variant="outline">{app?.name ?? install.provider}</Badge>
                       </p>
                       <p className="truncate text-xs text-muted-foreground">
                         {isFeed
@@ -474,6 +511,28 @@ export function SettingsClient({
                     >
                       {isFeed ? "Remove" : "Disconnect"}
                     </Button>
+                    {app && app.kinds.length > 1 && install.status !== "revoked" ? (
+                      <div className="flex w-full items-center gap-4 pl-11">
+                        {app.kinds.map((kind) => (
+                          <Label
+                            key={kind}
+                            className="flex items-center gap-1.5 text-xs text-muted-foreground"
+                          >
+                            <Checkbox
+                              checked={
+                                install.enabledKinds === null ||
+                                install.enabledKinds.includes(kind)
+                              }
+                              disabled={busy === install.id}
+                              onCheckedChange={(checked) =>
+                                toggleKind(install, kind, checked === true)
+                              }
+                            />
+                            {KIND_LABEL[kind] ?? kind}
+                          </Label>
+                        ))}
+                      </div>
+                    ) : null}
                   </div>
                 </div>
               );
@@ -551,15 +610,29 @@ export function SettingsClient({
                     .map((app) => (
                       <div
                         key={app.id}
-                        className="flex flex-col gap-2 rounded-lg border bg-background/40 p-3 dark:bg-input/16"
+                        className="flex flex-col gap-2.5 rounded-lg border bg-background/40 p-3 dark:bg-input/16"
                       >
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <p className="text-sm font-medium">{app.name}</p>
-                          {app.kinds.map((kind) => (
-                            <Badge key={kind} variant="secondary">
-                              {KIND_LABEL[kind] ?? kind}
-                            </Badge>
-                          ))}
+                        <div className="flex items-start gap-2.5">
+                          <AppGlyph appId={app.id} />
+                          <div className="min-w-0 flex-1">
+                            <p className="flex flex-wrap items-center gap-1.5 text-sm font-medium">
+                              {app.name}
+                              {connections.filter((c) => c.provider === app.id)
+                                .length > 0 ? (
+                                <span className="text-[11px] font-normal text-muted-foreground">
+                                  {connections.filter((c) => c.provider === app.id).length}{" "}
+                                  connected
+                                </span>
+                              ) : null}
+                            </p>
+                            <div className="mt-1 flex flex-wrap gap-1">
+                              {app.kinds.map((kind) => (
+                                <Badge key={kind} variant="secondary">
+                                  {KIND_LABEL[kind] ?? kind}
+                                </Badge>
+                              ))}
+                            </div>
+                          </div>
                         </div>
                         <p className="flex-1 text-xs text-muted-foreground">
                           {app.description}

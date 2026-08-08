@@ -6,3 +6,4 @@ export * from "./ports";
 export * from "./projection";
 export * from "./queries";
 export * from "./import";
+export * from "./contacts-sync";

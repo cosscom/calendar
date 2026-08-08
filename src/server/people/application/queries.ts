@@ -23,6 +23,29 @@ import {
 } from "./ports";
 import { projectEvent } from "./projection";
 
+/** A person plus the contact-profile enrichment (name fill + photo). */
+export type EnrichedPerson = PersonRecord & { readonly photoUrl: string | null };
+
+async function enrich(
+  ports: PeoplePorts,
+  userId: UserId,
+  records: PersonRecord[],
+): Promise<EnrichedPerson[]> {
+  if (records.length === 0) return [];
+  const profiles = await ports.people.mapContactProfiles(
+    userId,
+    records.map((p) => p.email),
+  );
+  return records.map((person) => {
+    const profile = profiles.get(person.email);
+    return {
+      ...person,
+      displayName: person.displayName ?? profile?.displayName ?? null,
+      photoUrl: profile?.photoUrl ?? null,
+    };
+  });
+}
+
 async function requireContacts(
   ports: PeoplePorts,
   userId: UserId,
@@ -36,13 +59,17 @@ export async function listPeople(
   ports: PeoplePorts,
   callerId: UserId,
   query?: string,
-): Promise<PersonRecord[]> {
+): Promise<EnrichedPerson[]> {
   const trimmed = query?.trim();
-  return ports.people.searchPeople(callerId, trimmed ? trimmed : null);
+  const records = await ports.people.searchPeople(
+    callerId,
+    trimmed ? trimmed : null,
+  );
+  return enrich(ports, callerId, records);
 }
 
 export interface PersonPeek {
-  readonly person: PersonRecord;
+  readonly person: EnrichedPerson;
   readonly lastMeeting: MeetingSnapshot | null;
   readonly nextMeeting: MeetingSnapshot | null;
 }
@@ -56,15 +83,16 @@ export async function personPeek(
   if (!person) return err(personNotFound(personId));
 
   const now = ports.now();
+  const [enriched] = await enrich(ports, callerId, [person]);
   return ok({
-    person,
+    person: enriched,
     lastMeeting: await ports.people.lastMeetingBefore(personId, now),
     nextMeeting: await ports.people.nextMeetingAfter(personId, now),
   });
 }
 
 export interface PersonTimeline {
-  readonly person: PersonRecord;
+  readonly person: EnrichedPerson;
   readonly meetings: MeetingSnapshot[];
   readonly notes: NoteRecord[];
 }
@@ -86,7 +114,8 @@ export async function personTimeline(
     limit: options?.limit ?? 50,
   });
   const notes = await ports.people.listNotesForPerson(personId);
-  return ok({ person, meetings, notes });
+  const [enriched] = await enrich(ports, callerId, [person]);
+  return ok({ person: enriched, meetings, notes });
 }
 
 export async function listUnattachedNotes(

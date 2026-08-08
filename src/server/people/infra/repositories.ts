@@ -1,12 +1,13 @@
 /** Drizzle implementation of the people repository. */
 
-import { and, asc, desc, eq, gte, ilike, inArray, isNull, lt, or } from "drizzle-orm";
+import { and, asc, desc, eq, gte, ilike, inArray, isNull, lt, or, sql } from "drizzle-orm";
 
 import { db as defaultDb, type Db } from "@/db/client";
 import { type UserId, asUserId } from "@/server/shared";
 
 import { type ParticipantRole } from "../domain";
 import {
+  type ContactProfile,
   type MeetingSnapshot,
   type NoteRecord,
   type NoteSource,
@@ -17,6 +18,7 @@ import {
   type MeetingNoteRow,
   type PersonMeetingRow,
   type PersonRow,
+  contactProfiles,
   meetingNotes,
   notePeople,
   people,
@@ -283,5 +285,67 @@ export class DrizzlePeopleRepository implements PeopleRepository {
         target: peopleProjectionCursor.id,
         set: { updatedThrough: at },
       });
+  }
+
+  async upsertContactProfiles(
+    profiles: readonly ContactProfile[],
+  ): Promise<void> {
+    if (profiles.length === 0) return;
+    await this.db
+      .insert(contactProfiles)
+      .values(
+        profiles.map((profile) => ({
+          id: `${profile.installId}:${profile.email}`,
+          userId: profile.userId,
+          installId: profile.installId,
+          email: profile.email,
+          displayName: profile.displayName,
+          photoUrl: profile.photoUrl,
+          updatedAt: new Date(),
+        })),
+      )
+      .onConflictDoUpdate({
+        target: [contactProfiles.userId, contactProfiles.email],
+        set: {
+          installId: sql`excluded.install_id`,
+          displayName: sql`excluded.display_name`,
+          photoUrl: sql`excluded.photo_url`,
+          updatedAt: new Date(),
+        },
+      });
+  }
+
+  async deleteContactProfilesByInstall(installId: string): Promise<void> {
+    await this.db
+      .delete(contactProfiles)
+      .where(eq(contactProfiles.installId, installId));
+  }
+
+  async mapContactProfiles(
+    userId: UserId,
+    emails: readonly string[],
+  ): Promise<Map<string, ContactProfile>> {
+    if (emails.length === 0) return new Map();
+    const rows = await this.db
+      .select()
+      .from(contactProfiles)
+      .where(
+        and(
+          eq(contactProfiles.userId, userId),
+          inArray(contactProfiles.email, [...emails]),
+        ),
+      );
+    return new Map(
+      rows.map((row) => [
+        row.email,
+        {
+          userId: asUserId(row.userId),
+          email: row.email,
+          displayName: row.displayName,
+          photoUrl: row.photoUrl,
+          installId: row.installId,
+        },
+      ]),
+    );
   }
 }

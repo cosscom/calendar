@@ -20,6 +20,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { KloqWordmark } from "@/components/kloq-wordmark";
 import type { MiniEventColor } from "@/components/landing/mini-event";
 import { authClient } from "@/lib/auth-client";
+import { linkErrorMessage } from "../link-error";
 import { cn } from "@/lib/utils";
 
 import {
@@ -36,6 +37,7 @@ import { WelcomePreview } from "./preview";
 const CALENDAR_SCOPES = [
   "https://www.googleapis.com/auth/calendar.readonly",
   "https://www.googleapis.com/auth/calendar.events",
+  "https://www.googleapis.com/auth/contacts.readonly",
 ];
 
 /** Mirrors the connect use case's palette rotation. */
@@ -91,10 +93,20 @@ export function WelcomeClient({
     const { error: linkError } = await authClient.linkSocial({
       provider: "google",
       callbackURL: "/welcome?connected=google",
+      errorCallbackURL: "/welcome",
       scopes: CALENDAR_SCOPES,
     });
     if (linkError) setError(linkError.message ?? "Couldn't start Google connect.");
   }, []);
+
+  /* Back from a failed OAuth link: surface Better Auth's code readably. */
+  useEffect(() => {
+    const code = searchParams.get("error");
+    if (!code) return;
+    router.replace("/welcome", { scroll: false });
+    void Promise.resolve().then(() => setError(linkErrorMessage(code)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per ?error
+  }, [searchParams]);
 
   /* Back from OAuth: open the picker for the account just linked. */
   useEffect(() => {

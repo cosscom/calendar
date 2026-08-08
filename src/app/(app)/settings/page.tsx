@@ -39,6 +39,7 @@ export default async function SettingsPage() {
       accountId: c.accountId,
       accountLabel: c.label,
       status: c.status,
+      enabledKinds: c.settings?.enabledKinds ? [...c.settings.enabledKinds] : null,
       calendars: (await sync.listConnectionCalendars(c.id)).map((cc) => ({
         externalCalendarId: cc.externalCalendarId,
         calendarId: cc.calendarId as string,

@@ -6,6 +6,8 @@
 
 import { cron } from "inngest";
 
+// Same pragmatic cross-context import as people/inngest.ts: one Inngest app.
+import { people } from "@/server/people";
 import { asConnectionId } from "@/server/shared";
 import { sync } from "@/server/sync";
 
@@ -19,12 +21,15 @@ export const syncConnection = inngest.createFunction(
     debounce: { key: "event.data.connectionId", period: "5s" },
     retries: 3,
   },
-  async ({ event }) => {
+  async ({ event, step }) => {
     const result = await sync.runConnectionSync(
       asConnectionId(event.data.connectionId),
     );
     if (!result.ok) return { error: result.error };
-    return result.value;
+    const contacts = await step.run("sync-contacts", () =>
+      people.syncContacts(event.data.connectionId),
+    );
+    return { ...result.value, contacts };
   },
 );
 

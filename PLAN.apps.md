@@ -200,11 +200,16 @@ receiving domain-shaped writes through their application services.
   cards with kind badges and per-auth install flows (OAuth button / URL
   form). Upgrade gating preserved. Capability toggles deferred to P2 as
   decided.
-- **P2 — second capability, same app: Google Contacts** — proves
-  "multiple types" for real. People API sweep → people context; gated by
-  the existing `entitlements.contacts`. Requires adding the
-  `contacts.readonly` scope to the connect flow (re-consent prompt for
-  existing installs, offered not forced).
+- **P2 — second capability, same app: Google Contacts** ✅ (2026-08-08):
+  `ContactsProviderPort` + People API adapter (sync tokens; expired cursor →
+  full resync, which also replaces the install's profiles wholesale), new
+  `contact_profiles` enrichment table in people (decorates projected people
+  by email — name fill + photo — never creates rows), sweep gated by
+  `entitlements.contacts` + per-install `enabledKinds` (toggle UI shipped),
+  triggered from the Inngest connection sync + connect/sync-now actions.
+  `contacts.readonly` scope added to the connect flow (re-consent offered
+  via Reconnect, not forced). Also: failed OAuth links now land back in
+  settings/welcome with readable copy instead of Better Auth's error page.
 - **P3 — first apiKey app: Zoom (conferencing)** — proves the vault and
   the action-capability shape. Panel's Meet chip gains "Create Zoom
   link"; pushed to Google as `meetingUrl` (already round-trips as

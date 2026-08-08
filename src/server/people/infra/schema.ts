@@ -17,6 +17,7 @@ import {
 // FK target only — no query in this context joins `user`. Relative, like the
 // other contexts' schemas: Drizzle Kit resolves no `@/` alias.
 import { user } from "../../identity/infra/schema";
+import { appInstalls } from "../../apps/infra/schema";
 
 export const people = pgTable(
   "people",
@@ -129,3 +130,31 @@ export const peopleProjectionCursor = pgTable("people_projection_cursor", {
 export type PersonRow = typeof people.$inferSelect;
 export type PersonMeetingRow = typeof personMeetings.$inferSelect;
 export type MeetingNoteRow = typeof meetingNotes.$inferSelect;
+
+/**
+ * Provider address books decorate projected people by email — they never
+ * create rows. Uninstalling drops the enrichment with the install.
+ */
+export const contactProfiles = pgTable(
+  "contact_profiles",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    installId: text("install_id")
+      .notNull()
+      .references(() => appInstalls.id, { onDelete: "cascade" }),
+    /** Normalized: trim + lowercase. */
+    email: text("email").notNull(),
+    displayName: text("display_name"),
+    photoUrl: text("photo_url"),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("contact_profiles_user_email_idx").on(table.userId, table.email),
+    index("contact_profiles_install_idx").on(table.installId),
+  ],
+);
