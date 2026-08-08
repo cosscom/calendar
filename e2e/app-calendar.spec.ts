@@ -74,3 +74,32 @@ test("create, undo removes it on the server, redo restores it", async ({
   await page.keyboard.press(`${MOD}+z`);
   await expect(page.locator("[data-cal-event]")).toHaveCount(before + 1);
 });
+
+test("the panel survives the create landing and the title commit sticks", async ({
+  page,
+}) => {
+  await freshCalendar(page);
+  await page.waitForLoadState("networkidle");
+
+  const point = await visiblePoint(page);
+  await page.mouse.dblclick(point.x, point.y);
+
+  /* The create action resolves server-side while the panel is open. It used
+     to rewrite the temp id to the server id, which unmounted the panel under
+     the user's cursor — so wait out the round-trip, then assert the panel is
+     still there and typing still works. */
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(500);
+  const panel = page.getByRole("dialog", { name: /event details/i });
+  await expect(panel).toBeVisible();
+
+  const title = panel.getByLabel("Event title");
+  await title.fill("Standup");
+  await page.keyboard.press("Meta+Enter");
+
+  await page.reload();
+  await page.locator('[data-craft="intent-threshold"]').first().waitFor();
+  await expect(
+    page.locator("[data-cal-event]", { hasText: "Standup" }),
+  ).toBeVisible();
+});

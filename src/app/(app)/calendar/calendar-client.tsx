@@ -18,13 +18,15 @@
  *
  * ## Ids
  *
- * The server mints event ids; the component mints its own on create. The two
- * are reconciled the moment the create resolves — the temporary id is rewritten
- * to the server's in our array, so from then on the component's id *is* the
- * server's id and a reload changes nothing. The window in between is covered by
- * `aliases` (temp → server, for anything that still refers to the old id) and
- * `pending` (temp → the in-flight create), so an edit or a delete issued before
- * the create lands waits for it rather than racing it.
+ * The server mints event ids; the component mints its own on create. The
+ * component's id stays authoritative for the whole session: rewriting it to
+ * the server's mid-flight would yank the event out from under the open panel
+ * (selection is keyed by id), closing it before the user can type a title.
+ * Instead every server call translates through `aliases` (temp → server) and
+ * `pending` (temp → the in-flight create, so an edit or delete issued before
+ * the create lands waits for it rather than racing it), and a range fetch maps
+ * server ids back to temp ids before merging. A reload starts from server ids
+ * and needs no translation.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -313,27 +315,6 @@ const bumpEpoch = () => {
   mutationEpoch += 1;
 };
 
-/** Ids inside a stacked change may be pre-reconciliation temp ids. */
-function resolveChangeIds(
-  change: KloqChange,
-  idOf: (id: string) => string,
-): KloqChange {
-  switch (change.type) {
-    case "add":
-    case "remove":
-      return { ...change, event: { ...change.event, id: idOf(change.event.id) } };
-    case "update":
-      return { ...change, id: idOf(change.id) };
-    case "batch":
-      return {
-        ...change,
-        changes: change.changes.map((c) => resolveChangeIds(c, idOf)),
-      };
-    case "reset":
-      return change;
-  }
-}
-
 /** Does the event's own interval touch `[start, end)`? Recurring masters
  * recur past their row interval, so they count whenever they've started. */
 function overlapsWindow(
@@ -504,13 +485,11 @@ export function CalendarClient({
       }
 
       const serverId = result.data.id;
+      // The array keeps the temp id — rewriting it here would unmount the
+      // panel the user is typing the title into. `mergeEvents` maps fetched
+      // copies back through this alias instead.
       aliases.current.set(event.id, serverId);
       settle(serverId);
-      // From here on the component's id IS the server's id, so a reload — or a
-      // range fetch that returns this same event — dedupes against it.
-      setEvents((prev) =>
-        prev.map((e) => (e.id === event.id ? { ...e, id: serverId } : e)),
-      );
       return result;
     },
     [],
@@ -596,9 +575,8 @@ export function CalendarClient({
    */
   const applyHistory = useCallback(
     async (from: KloqChange[], to: KloqChange[]) => {
-      const raw = from.pop();
-      if (!raw) return;
-      const change = resolveChangeIds(raw, (id) => aliases.current.get(id) ?? id);
+      const change = from.pop();
+      if (!change) return;
       const inverse = invertChange(change);
 
       // Optimistic on both fronts: the array AND the opposite stack move
@@ -654,6 +632,17 @@ export function CalendarClient({
   const mergeEvents = useCallback(
     (fetched: CalEvent[], window: { start: Date; end: Date }) => {
       setEvents((prev) => {
+        // A fetched copy of an event created this session comes back under
+        // its server id; fold it back to the temp id the UI still uses, or
+        // the merge would drop the temp copy and re-add it under a new id —
+        // which is a duplicate to the user and a vanished selection to kloq.
+        const toTempId = new Map(
+          [...aliases.current].map(([temp, server]) => [server, temp]),
+        );
+        fetched = fetched.map((e) => {
+          const tempId = toTempId.get(e.id);
+          return tempId ? { ...e, id: tempId } : e;
+        });
         const fetchedIds = new Set(fetched.map((e) => e.id));
         const kept = prev.filter((e) => {
           if (fetchedIds.has(e.id)) return false; // replaced by the fresh copy
