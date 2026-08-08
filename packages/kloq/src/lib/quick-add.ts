@@ -252,6 +252,11 @@ const WEEKDAY_SRC = Object.keys(WEEKDAYS).sort((a, b) => b.length - a.length).jo
 /** Words that cannot, alone, constitute a place name. */
 const LOCATION_STOP = new Set(["", "at", "on", "in", "to", "the", "a", "an", "and", "with", "for", "from"]);
 
+/* The longest inverted range read as crossing midnight rather than as a
+   typo. 18 hours admits every real overnight shape (`11pm-5am`, `5pm-9am`,
+   a 7pm-7am shift) while `2pm-1pm` — 23 hours — still falls through. */
+const MAX_OVERNIGHT_MIN = 18 * 60;
+
 /** Implied hour for a part-of-day word, used only when no clock time is given. */
 const PART_OF_DAY: Record<string, number> = {
   morning: 9,
@@ -599,14 +604,17 @@ export function parseQuickAdd(
         }
       }
 
-      // Still inverted after all that? Believe it crossed midnight only when
-      // the shape supports it — an evening start or an early-hours end, as in
-      // `10pm-1am`. `2pm-1pm` is a typo, and quietly booking 23 hours is worse
-      // than falling back to the default length.
+      // Still inverted after all that? Believe it crossed midnight when the
+      // overnight reading is a plausible length. The old rule was a shape
+      // test (evening start or early-hours end) and dropped real shifts like
+      // `5pm-9am`; the length test keeps those and still treats `2pm-1pm`
+      // (a 23-hour "event") as the typo it is — quietly booking most of a
+      // day is worse than falling back to the default length.
       const inverted = asMin(e) <= asMin(s);
       found.hour = s.hour;
       found.minute = s.minute;
-      if (inverted && !(s.hour >= 18 || e.hour <= 5)) return; // keep the start, drop the end
+      const overnightMin = 1440 - asMin(s) + asMin(e);
+      if (inverted && overnightMin > MAX_OVERNIGHT_MIN) return; // keep the start, drop the end
       found.endHour = e.hour;
       found.endMinute = e.minute;
       found.endNextDay = inverted;

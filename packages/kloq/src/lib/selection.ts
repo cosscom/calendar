@@ -206,6 +206,33 @@ export function selectAll(order: readonly string[]): SelectionState {
 }
 
 /**
+ * Rewrite ids whose placements were re-keyed under the selection. An edit can
+ * change an event's placement id without touching its identity — resizing a
+ * 10–11pm event to end at 1am turns `base` into `base@0`/`base@1`, and undoing
+ * that turns it back. `resolve` returns the replacement id for a stale one, or
+ * `undefined` to leave it alone (a genuinely gone id is then pruned by
+ * `retainSelection`). Returns the SAME object when nothing changed.
+ */
+export function remapSelection(
+  sel: SelectionState,
+  resolve: (id: string) => string | undefined,
+): SelectionState {
+  let changed = false;
+  const map = (id: string): string => {
+    const next = resolve(id);
+    if (next !== undefined && next !== id) {
+      changed = true;
+      return next;
+    }
+    return id;
+  };
+  const ids = sel.ids.map(map);
+  const anchor = sel.anchor === null ? null : map(sel.anchor);
+  const lead = sel.lead === null ? null : map(sel.lead);
+  return changed ? selectionFrom(ids, { anchor, lead }) : sel;
+}
+
+/**
  * Drop ids that no longer exist (deleted, filtered out, scrolled out of the
  * visible range). Returns the SAME object when nothing changed, so it is safe
  * to call on every render.

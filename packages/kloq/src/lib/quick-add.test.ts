@@ -277,6 +277,19 @@ describe("ranges", () => {
     expect(span(r)).toEqual([local(2026, 8, 7, 14, 0), local(2026, 8, 7, 14, 30)]);
   });
 
+  it("accepts an afternoon-to-morning overnight span", () => {
+    // Neither an evening start nor an early-hours end — the length is what
+    // makes it credible. 16 hours is a long shift, not a typo.
+    expect(span(parse("night shift 5pm-9am"))).toEqual([
+      local(2026, 8, 7, 17, 0),
+      local(2026, 8, 8, 9, 0),
+    ]);
+    expect(span(parse("on call 6pm to 6am"))).toEqual([
+      local(2026, 8, 7, 18, 0),
+      local(2026, 8, 8, 6, 0),
+    ]);
+  });
+
   it("never returns a start after its end", () => {
     for (const input of ["2pm-1pm", "10pm-1am", "1-2pm", "from 2 to 4", "9am to 2", "noon to 1pm"]) {
       const r = parse(input);

@@ -6,10 +6,15 @@ import { masterIdOf } from "../lib/recurrence";
 import {
   continuesAfter,
   continuesBefore,
+  displayDate,
   isBusy,
+  minutesOfDate,
+  parseInstant,
+  wallMinutesBetween,
   type CalEvent,
   type PlacedEvent,
 } from "../lib/calendar-types";
+import type { PlacedOccurrence } from "../lib/projection";
 import { useKloqSettings } from "./settings-context";
 import {
   EVENT_COLORS,
@@ -91,8 +96,25 @@ export function EventBlock({ event, dayCount, dayNamesShort, layout, selected, s
      and the month view's multi-day bars already use. */
   const before = continuesBefore(event);
   const after = continuesAfter(event);
+  /* A segment's own minutes are the clipped day slice — as a LABEL that
+     reads as a lie ("12:00 AM – 5:00 AM" on the morning half of an 11pm–5am
+     event). Both halves show the event's real span; a placement has always
+     carried its own instants. */
+  const own = event as Partial<PlacedOccurrence>;
+  const timeText =
+    event.segment.n > 1 && own.start && own.end
+      ? (() => {
+          const s = minutesOfDate(
+            displayDate(parseInstant(own.start!), g.displayZone),
+          );
+          return g.formatRange(
+            s,
+            s + wallMinutesBetween(own.start!, own.end!, g.displayZone),
+          );
+        })()
+      : g.formatRange(event.startMin, event.endMin);
   const label =
-    `${title}, ${dayName}, ${g.formatRange(event.startMin, event.endMin)}` +
+    `${title}, ${dayName}, ${timeText}` +
     (before ? ", continued from the previous day" : "") +
     (after ? ", continues" : "") +
     (multi ? `, ${selection!.index} of ${selection!.count} selected` : "");
@@ -196,7 +218,7 @@ export function EventBlock({ event, dayCount, dayNamesShort, layout, selected, s
               style={{ color: EVENT_TIME_CSS }}
               data-slot="event-time"
             >
-              {g.formatRange(event.startMin, event.endMin)}
+              {timeText}
             </span>
           </span>
         ) : (
@@ -209,7 +231,7 @@ export function EventBlock({ event, dayCount, dayNamesShort, layout, selected, s
               style={{ color: EVENT_TIME_CSS }}
               data-slot="event-time"
             >
-              {g.formatRange(event.startMin, event.endMin)}
+              {timeText}
             </span>
           </>
         )}

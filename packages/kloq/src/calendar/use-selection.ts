@@ -19,6 +19,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { RefObject } from "react";
 import {
   addDays,
+  asPlacementId,
   dateOnlyAt,
   formatInstant,
   instantAt,
@@ -39,7 +40,9 @@ import {
   applySelectionClick,
   addToSelection,
   EMPTY_SELECTION,
+  eventKeyOf,
   isSelected,
+  remapSelection,
   removeFromSelection,
   replaceSelection,
   retainSelection,
@@ -179,12 +182,35 @@ export function useSelectionController({
   const order = useMemo(() => selectionOrder(projected), [projected]);
   const visible = useMemo(() => new Set(order), [order]);
 
+  /* The lead placement id for each event identity on screen. This is what
+     keeps a selection alive across a re-key: resizing a 10–11pm event to 1am
+     replaces placement `base` with `base@0`/`base@1`, and the selection —
+     which knows only `base` — follows it to the new lead rather than being
+     pruned (which closed the panel mid-edit). */
+  const leadByKey = useMemo(() => {
+    const byId = new Map(projected.map((p) => [p.id as string, p]));
+    const m = new Map<string, string>();
+    for (const id of order) {
+      const p = byId.get(id);
+      if (p) m.set(eventKeyOf(p), id);
+    }
+    return m;
+  }, [order, projected]);
+
   /* An event can leave the selection without anyone telling us: deleted,
      filtered out by a hidden calendar, or simply out of the visible range
-     after a step. Pruning during render keeps `count` honest — and
-     `retainSelection` returns the same object when nothing changed, so this
-     doesn't loop. */
-  const live = retainSelection(state, visible);
+     after a step. Stale ids are first re-pointed at the same event's current
+     lead placement, then genuinely gone ones are pruned. Pruning during
+     render keeps `count` honest — and both helpers return the same object
+     when nothing changed, so this doesn't loop. */
+  const live = retainSelection(
+    remapSelection(state, (id) =>
+      visible.has(asPlacementId(id))
+        ? undefined
+        : leadByKey.get(withoutSegment(id)),
+    ),
+    visible,
+  );
   if (live !== state) setState(live);
 
   /* Latest-values ref: the callbacks below are handed to a keyboard layer and

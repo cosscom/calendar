@@ -138,10 +138,15 @@ interface CreateDrag {
   /** anchor = the snapped minute where the drag began; the fixed edge */
   anchorRawY: number;
   moved: boolean;
-  /** crossing into another day column promotes the draft to an all-day span */
+  /** dragging up into the all-day lane promotes the draft to an all-day span */
   mode: "timed" | "allday";
   /** day column currently under the pointer */
   curDay: number;
+  /** timed mode: whole days the growing edge has crossed (−1, 0 or 1) —
+      a draft can continue past midnight into the neighbouring column */
+  dayDelta: number;
+  /** the welded ghost drawn in the neighbouring column past midnight */
+  overflow: HTMLElement | null;
   // visual state (eased) — grid draft
   vTop: number;
   vHeight: number;
@@ -256,9 +261,12 @@ interface ResizeDrag {
   // visual state (eased px)
   vTop: number;
   vHeight: number;
-  // committed snapped target
+  // committed snapped target — minutes may leave [0,1440] when the dragged
+  // edge crosses midnight into a neighbouring column
   targetStartMin: number;
   targetEndMin: number;
+  /** the welded ghost drawn in the neighbouring column past midnight */
+  overflow: HTMLElement | null;
 }
 
 type Drag = CreateDrag | MoveDrag | ResizeDrag | LaneCreateDrag | LaneMoveDrag | LaneResizeDrag;
@@ -764,7 +772,12 @@ export function useDragEngine(opts: DragEngineOpts) {
     const rawY = s.pointer.y - rect.top;
     const step = snapStep();
     const anchorMin = g().clampMinutes(snapMinutes(g().pxToMinutes(d.anchorRawY), step));
-    const curMin = g().clampMinutes(snapMinutes(g().pxToMinutes(rawY), step));
+    /* `dayDelta` (set by renderDraft from the pointer's column) carries the
+       growing edge across midnight: the pointer at 5am in tomorrow's column
+       is minute 1740 of the anchor's day. Every commit rolls the date. */
+    const curMin =
+      g().clampMinutes(snapMinutes(g().pxToMinutes(rawY), step)) +
+      d.dayDelta * 1440;
     let startMin = Math.min(anchorMin, curMin);
     let endMin = Math.max(anchorMin, curMin);
     /* `holdSpan` is 0 on every mouse path, so this reads exactly as it always
@@ -780,8 +793,10 @@ export function useDragEngine(opts: DragEngineOpts) {
       else endMin = startMin + floor;
     }
     const inverted = curMin < anchorMin;
-    startMin = g().clampMinutes(startMin);
-    endMin = g().clampMinutes(endMin);
+    if (d.dayDelta === 0) {
+      startMin = g().clampMinutes(startMin);
+      endMin = g().clampMinutes(endMin);
+    }
 
     /* A create occupies its WHOLE body — there is no prior occupancy to be
        exempt — so the growing edge stops at the first refused minute and the
@@ -839,25 +854,46 @@ export function useDragEngine(opts: DragEngineOpts) {
     const draft = optsRef.current.draftRef.current;
     if (!draft) return;
 
-    // which day column is the pointer over? crossing out of the anchor
-    // column promotes the draft to an all-day span; crossing back demotes it
+    /* Which day column is the pointer over, and is it up in the all-day
+       LANE? Dragging into the lane promotes the draft to an all-day span;
+       dropping back below demotes it. Promotion used to fire on any column
+       crossing, which made an all-day span one gesture — but it also made a
+       timed event that continues past midnight IMPOSSIBLE to draw, and "up
+       into the lane" is the move that already means all-day everywhere else
+       in the surface. Crossing columns inside the grid now means "…and on
+       into that day". */
     const { rect: canvasRect, colWidth } = geom();
     const overDay = dayFromX(s.pointer.x, canvasRect, colWidth);
     d.curDay =
       d.mode === "allday" ? guardLaneCreate(d, d.dayIndex, overDay) : overDay;
+    const lane = optsRef.current.laneRef.current;
+    const inLane = lane
+      ? s.pointer.y < lane.getBoundingClientRect().bottom
+      : false;
     /* A promotion is a new all-day event over a span of days, so it has to be
        allowed as one. Refuse it and the draft simply stays timed in its own
        column — the gesture doesn't half-promote into something that can't
        commit. */
-    if (d.mode === "timed" && d.curDay !== d.dayIndex) {
-      if (laneCreateAllowed(d, d.dayIndex, d.curDay)) promoteDraft(d);
-      else d.curDay = d.dayIndex;
-    } else if (d.mode === "allday" && d.curDay === d.dayIndex) demoteDraft(d);
+    if (d.mode === "timed" && inLane) {
+      if (laneCreateAllowed(d, d.dayIndex, d.curDay)) {
+        dropCreateOverflow(d, draft);
+        d.dayDelta = 0;
+        promoteDraft(d);
+      }
+    } else if (d.mode === "allday" && !inLane) demoteDraft(d);
 
     if (d.mode === "allday") {
       renderLaneDraft(d);
       return;
     }
+
+    /* Crossing midnight: same rules as a resize — full-day grids only, no
+       active constraints (their slots are single-day), one column at a time. */
+    const crossable =
+      g().dayStartMin === 0 && g().dayEndMin === 1440 && !cs().active;
+    d.dayDelta = crossable
+      ? Math.max(-1, Math.min(1, d.curDay - d.dayIndex))
+      : 0;
 
     const t = createTargets(d);
     const targetTop = g().minutesToPx(t.startMin);
@@ -874,16 +910,62 @@ export function useDragEngine(opts: DragEngineOpts) {
     }
     draft.style.left = `${d.dayIndex * (100 / vc())}%`;
     draft.style.width = `calc(${100 / vc()}% - 5px)`;
-    // `translate`, not `transform` — WAAPI morphs animate `transform`, and the
-    // two properties compose, so a demotion morph can play over live tracking
-    draft.style.translate = `0 ${d.vTop}px`;
-    draft.style.height = `${Math.max(6, d.vHeight)}px`;
+    /* Past midnight the draft pins to its day's edge and the remainder is a
+       welded ghost in the neighbouring column, exactly like a live resize —
+       snapped positioning, no spring, because it appears at a hard cut. */
+    const over =
+      t.endMin > 1440 ? t.endMin - 1440 : t.startMin < 0 ? -t.startMin : 0;
+    if (over > 0) {
+      const topMin = Math.max(0, t.startMin);
+      const botMin = Math.min(1440, t.endMin);
+      const topPx = g().minutesToPx(topMin);
+      draft.style.translate = `0 ${topPx}px`;
+      draft.style.height = `${Math.max(6, g().minutesToPx(botMin) - topPx)}px`;
+      setCutCorners(draft, t.endMin > 1440 ? "end" : "start", true);
+      if (!d.overflow) {
+        const c = draft.cloneNode(true) as HTMLElement;
+        c.setAttribute("aria-hidden", "true");
+        c.style.pointerEvents = "none";
+        // one label is enough; the ghost is continuation, not a second draft
+        c.querySelector<HTMLElement>("[data-slot=draft-label]")?.remove();
+        draft.parentElement?.appendChild(c);
+        d.overflow = c;
+      }
+      const c = d.overflow;
+      const dir = t.endMin > 1440 ? 1 : -1;
+      c.style.left = `${(d.dayIndex + dir) * (100 / vc())}%`;
+      c.style.width = `calc(${100 / vc()}% - 5px)`;
+      c.style.translate = `0 ${
+        dir === 1 ? 0 : g().minutesToPx(1440 - over)
+      }px`;
+      c.style.height = `${Math.max(6, g().durationToPx(over))}px`;
+      c.removeAttribute("hidden");
+      setCutCorners(c, dir === 1 ? "start" : "end", true);
+    } else {
+      dropCreateOverflow(d, draft);
+      // `translate`, not `transform` — WAAPI morphs animate `transform`, and
+      // the two compose, so a demotion morph can play over live tracking
+      draft.style.translate = `0 ${d.vTop}px`;
+      draft.style.height = `${Math.max(6, d.vHeight)}px`;
+    }
     const label = draft.querySelector<HTMLElement>("[data-slot=draft-label]");
     if (label) {
       label.textContent = g().formatRange(t.startMin, t.endMin);
       const outside = targetH < LABEL_FLIP_H ? (t.inverted ? "top" : "bottom") : "";
       if (outside) draft.setAttribute("data-label-outside", outside);
       else draft.removeAttribute("data-label-outside");
+    }
+  }
+
+  /** Remove the create draft's next-day ghost and unsquare the cut corners. */
+  function dropCreateOverflow(d: CreateDrag, draft: HTMLElement | null) {
+    if (d.overflow) {
+      d.overflow.remove();
+      d.overflow = null;
+    }
+    if (draft) {
+      setCutCorners(draft, "start", false);
+      setCutCorners(draft, "end", false);
     }
   }
 
@@ -1374,13 +1456,31 @@ export function useDragEngine(opts: DragEngineOpts) {
   }
 
   function resizeTargets(d: ResizeDrag) {
-    const { rect } = geom();
+    const { rect, colWidth } = geom();
     const pointerY = s.pointer.y - rect.top;
     const step = snapStep();
     const raw = g().pxToMinutes(pointerY);
-    let min = g().clampMinutes(snapMinutes(raw, step));
-    // the dragged edge magnetically aligns to other events' edges
-    const aligned = nearestAligned(raw, alignCandidates(d.event.id));
+    /* Crossing midnight. On a full-day grid, carrying the edge into the
+       NEIGHBOURING column reads as "…and on into that day": the end handle
+       in tomorrow's column at 5am means "ends tomorrow, 5am". Minutes leave
+       [0,1440] and every commit rolls the date (`instantAt`). One column at
+       a time — a longer event is two gestures — and never on a windowed
+       grid (a 7am–8pm calendar has nothing drawable across its edges) or
+       under active constraints, whose slots are single-day. */
+    const crossable =
+      g().dayStartMin === 0 && g().dayEndMin === 1440 && !cs().active;
+    const rawDelta = crossable
+      ? dayFromX(s.pointer.x, rect, colWidth) - d.event.dayIndex
+      : 0;
+    const dayDelta =
+      d.edge === "end"
+        ? Math.max(0, Math.min(1, rawDelta))
+        : Math.min(0, Math.max(-1, rawDelta));
+    let min = dayDelta * 1440 + g().clampMinutes(snapMinutes(raw, step));
+    // the dragged edge magnetically aligns to other events' edges — a
+    // same-column affair; across midnight there is nothing to align to
+    const aligned =
+      dayDelta === 0 ? nearestAligned(raw, alignCandidates(d.event.id)) : null;
     if (aligned !== null) min = g().clampMinutes(aligned);
     let nextStart: number;
     let nextEnd: number;
@@ -1426,6 +1526,25 @@ export function useDragEngine(opts: DragEngineOpts) {
     };
   }
 
+  /** Square/unsquare the corners at a midnight cut on a live-resized node. */
+  function setCutCorners(el: HTMLElement, edge: "start" | "end", cut: boolean) {
+    const v = cut ? "0px" : "";
+    if (edge === "end") {
+      el.style.borderBottomLeftRadius = v;
+      el.style.borderBottomRightRadius = v;
+    } else {
+      el.style.borderTopLeftRadius = v;
+      el.style.borderTopRightRadius = v;
+    }
+  }
+
+  function dropResizeOverflow(d: ResizeDrag) {
+    if (!d.overflow) return;
+    d.overflow.remove();
+    d.overflow = null;
+    setCutCorners(d.node, d.edge, false);
+  }
+
   function renderResize(d: ResizeDrag) {
     const t = resizeTargets(d);
     if (s.reduced) {
@@ -1437,8 +1556,53 @@ export function useDragEngine(opts: DragEngineOpts) {
       if (Math.abs(t.top - d.vTop) < 0.5) d.vTop = t.top;
       if (Math.abs(t.height - d.vHeight) < 0.5) d.vHeight = t.height;
     }
-    d.node.style.top = `${d.vTop}px`;
-    d.node.style.height = `${Math.max(d.vHeight - 2, 14)}px`;
+    /* Past midnight the block pins to its day's edge — squared off exactly
+       like a committed split — and the remainder is a welded ghost in the
+       neighbouring column. The ghost is a style clone of the block, driven
+       from the snapped target rather than the eased spring: it appears at a
+       hard cut, so there is nothing continuous for it to ease from. */
+    const over =
+      d.edge === "end"
+        ? Math.max(0, d.targetEndMin - 1440)
+        : Math.max(0, -d.targetStartMin);
+    if (over > 0) {
+      const top =
+        d.edge === "end" ? g().minutesToPx(Math.max(0, d.targetStartMin)) : 0;
+      const bottom =
+        d.edge === "end"
+          ? g().minutesToPx(1440)
+          : g().minutesToPx(Math.min(1440, d.targetEndMin));
+      d.node.style.top = `${top}px`;
+      d.node.style.height = `${Math.max(bottom - top - 2, 14)}px`;
+      setCutCorners(d.node, d.edge, true);
+      if (!d.overflow) {
+        const c = d.node.cloneNode(true) as HTMLElement;
+        c.removeAttribute("data-cal-event");
+        c.setAttribute("aria-hidden", "true");
+        c.style.pointerEvents = "none";
+        d.node.parentElement?.appendChild(c);
+        d.overflow = c;
+      }
+      const { colWidth } = geom();
+      const c = d.overflow;
+      const dir = d.edge === "end" ? 1 : -1;
+      c.style.left = `${d.node.offsetLeft + dir * colWidth}px`;
+      c.style.width = `${d.node.offsetWidth}px`;
+      c.style.top = `${d.edge === "end" ? 0 : g().minutesToPx(1440 - over)}px`;
+      c.style.height = `${Math.max(g().durationToPx(over) - 2, 4)}px`;
+      // the ghost's cut is the OPPOSITE corner pair to the block's
+      setCutCorners(c, d.edge === "end" ? "start" : "end", true);
+      const ghostTime = c.querySelector<HTMLElement>("[data-slot=event-time]");
+      if (ghostTime)
+        ghostTime.textContent = g().formatRange(
+          d.targetStartMin,
+          d.targetEndMin,
+        );
+    } else {
+      dropResizeOverflow(d);
+      d.node.style.top = `${d.vTop}px`;
+      d.node.style.height = `${Math.max(d.vHeight - 2, 14)}px`;
+    }
     if (d.timeEl)
       d.timeEl.textContent = g().formatRange(d.targetStartMin, d.targetEndMin);
   }
@@ -1692,6 +1856,8 @@ export function useDragEngine(opts: DragEngineOpts) {
       moved: false,
       mode: "timed",
       curDay: day,
+      dayDelta: 0,
+      overflow: null,
       vTop: 0,
       vHeight: 0,
       vLeft: 0,
@@ -1844,6 +2010,7 @@ export function useDragEngine(opts: DragEngineOpts) {
         vHeight: g().durationToPx(event.endMin - event.startMin),
         targetStartMin: event.startMin,
         targetEndMin: event.endMin,
+        overflow: null,
       };
       s.drag = d;
       startLoop();
@@ -2102,6 +2269,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     }
     if (!commit || t.endMin - t.startMin < g().minEventMinutes) {
       draft?.setAttribute("hidden", "");
+      dropCreateOverflow(d, draft);
       endPublish(frame, true);
       return;
     }
@@ -2115,6 +2283,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
         draft?.setAttribute("hidden", "");
+        dropCreateOverflow(d, draft);
         optsRef.current.openEditor(id);
       }),
     );
@@ -2481,7 +2650,11 @@ export function useDragEngine(opts: DragEngineOpts) {
     const frame = resizeFrame(d);
     cleanup(d);
 
-    const done = () => node.removeAttribute("data-resizing");
+    const crossed = d.overflow !== null;
+    const done = () => {
+      node.removeAttribute("data-resizing");
+      dropResizeOverflow(d);
+    };
 
     // top/height are REACT-MANAGED inline styles on the block. They must be
     // restored to concrete values, never cleared to "" — clearing removes the
@@ -2502,6 +2675,9 @@ export function useDragEngine(opts: DragEngineOpts) {
 
     if (cancelled) {
       endPublish(frame, true);
+      // the next-day ghost has no home position to spring back to — it goes
+      // immediately, and the block springs home alone
+      dropResizeOverflow(d);
       const origTop = g().minutesToPx(d.event.startMin);
       const origH = Math.max(g().durationToPx(d.event.endMin - d.event.startMin) - 2, 14);
       if (s.reduced) {
@@ -2544,7 +2720,15 @@ export function useDragEngine(opts: DragEngineOpts) {
       );
     };
     endPublish(frame, false);
-    if (s.reduced || (Math.abs(finalTop - d.vTop) < 1 && Math.abs(finalH - (d.vHeight - 2)) < 1)) {
+    /* A cross-midnight result has nothing sensible to tween toward — the
+       "final" single-column box would stretch past the canvas edge. Commit
+       immediately; the re-render replaces the block with real welded
+       segments in the same frame. */
+    if (
+      s.reduced ||
+      crossed ||
+      (Math.abs(finalTop - d.vTop) < 1 && Math.abs(finalH - (d.vHeight - 2)) < 1)
+    ) {
       commit();
       return;
     }

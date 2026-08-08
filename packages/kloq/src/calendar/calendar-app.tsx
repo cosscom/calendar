@@ -145,7 +145,7 @@ import {
   type WhenRef,
 } from "../lib/announce";
 import { focusAfterRemoval, rovingTarget, shouldFollowFocus } from "../lib/roving";
-import { selectionOrder } from "../lib/selection";
+import { eventKeyOf, selectionOrder } from "../lib/selection";
 import { INTERACTIVE_WIDGET_SELECTOR } from "../lib/keyboard-scope";
 import type React from "react";
 
@@ -1527,7 +1527,20 @@ function CalendarAppInner({
         if (!src || src.allDay) return id;
         // same wall-clock duration rule as commitMove
         const duration = wallMinutesBetween(src.start, src.end, g.displayZone);
-        const start = instantAt(view, patch.dayIndex, patch.startMin, g.displayZone);
+        /* And the same SEGMENT rule: ⌥-dragging one day of a cross-midnight
+           event duplicates the event, so the copy starts where the event
+           would have — the block's travel applied to the occurrence's own
+           start — not at the grabbed slice's drop point. */
+        const placed = projectedRef.current.timed.find((e) => e.id === sourceId);
+        const split = placed !== undefined && placed.segment.n > 1;
+        const start = split
+          ? instantPlus(
+              placed.start,
+              (patch.dayIndex - placed.dayIndex) * 1440 +
+                (patch.startMin - placed.startMin),
+              g.displayZone,
+            )
+          : instantAt(view, patch.dayIndex, patch.startMin, g.displayZone);
         /* ⌥-dragging one occurrence of a series copies THAT occurrence, not
            the series. Without the detach, `...src` carries the master's
            `rrule` and the "duplicate" silently clones every instance —
@@ -1548,11 +1561,27 @@ function CalendarAppInner({
         announce(
           announceDuplicated(
             src,
-            whenOf({
-              dayIndex: patch.dayIndex,
-              startMin: patch.startMin,
-              endMin: patch.startMin + duration,
-            }),
+            // where the COPY starts, not where the grabbed block landed —
+            // the same correction commitMove's announcement makes
+            whenOf(
+              split
+                ? (() => {
+                    const was = minutesOfDate(
+                      displayDate(parseInstant(placed!.start), g.displayZone),
+                    );
+                    const now = was + (patch.startMin - placed!.startMin);
+                    return {
+                      dayIndex: patch.dayIndex - placed!.segment.i,
+                      startMin: now,
+                      endMin: now + duration,
+                    };
+                  })()
+                : {
+                    dayIndex: patch.dayIndex,
+                    startMin: patch.startMin,
+                    endMin: patch.startMin + duration,
+                  },
+            ),
           ),
         );
         return id;
@@ -1865,6 +1894,48 @@ function CalendarAppInner({
           const endCol = patch.endDayIndex ?? placed.endDayIndex;
           next.start = dateOnlyAt(view, col);
           next.end = dateOnlyAfter(view, endCol);
+        } else if (placed.segment.n > 1) {
+          /* The selected block is one DAY of a cross-midnight event, and its
+             `startMin`/`endMin` are the clipped day slice — writing them back
+             absolutely redefined the event as the slice, silently discarding
+             the other side of midnight. Same rules as the drag commits:
+             a move applies the DELTA the block travelled to the event's own
+             instants, and an edge write only lands on the segment that really
+             owns that edge (midnight is a cut, not a boundary). */
+          const first = placed.segment.i === 0;
+          const last = placed.segment.i === placed.segment.n - 1;
+          const startEdgeOnly =
+            patch.startMin !== undefined &&
+            patch.endMin === undefined &&
+            patch.dayIndex === undefined;
+          const endEdgeOnly =
+            patch.endMin !== undefined &&
+            patch.startMin === undefined &&
+            patch.dayIndex === undefined;
+          if (startEdgeOnly || endEdgeOnly) {
+            // an edge nudge on the segment that doesn't own it has nothing
+            // real to write
+            if (startEdgeOnly && !first) return;
+            if (endEdgeOnly && !last) return;
+            next.start = startEdgeOnly
+              ? instantAt(view, placed.dayIndex, patch.startMin!, g.displayZone)
+              : placed.start;
+            next.end = endEdgeOnly
+              ? instantAt(view, placed.dayIndex, patch.endMin!, g.displayZone)
+              : placed.end;
+          } else {
+            const delta =
+              (col - placed.dayIndex) * 1440 +
+              ((patch.startMin ?? placed.startMin) - placed.startMin);
+            if (delta === 0) return;
+            const duration = wallMinutesBetween(
+              placed.start,
+              placed.end,
+              g.displayZone,
+            );
+            next.start = instantPlus(placed.start, delta, g.displayZone);
+            next.end = instantPlus(next.start, duration, g.displayZone);
+          }
         } else {
           next.start = instantAt(view, col, patch.startMin ?? placed.startMin, g.displayZone);
           next.end = instantAt(view, col, patch.endMin ?? placed.endMin, g.displayZone);
@@ -1900,11 +1971,39 @@ function CalendarAppInner({
                   })
                 : announceMoved(
                     placed.source,
-                    whenOf({
-                      dayIndex: col,
-                      startMin: patch.startMin ?? placed.startMin,
-                      endMin: patch.endMin ?? placed.endMin,
-                    }),
+                    /* On a split event, where the EVENT landed rather than
+                       where the selected block did — the same correction
+                       `commitMove` makes. */
+                    whenOf(
+                      placed.segment.n > 1
+                        ? (() => {
+                            const was = minutesOfDate(
+                              displayDate(
+                                parseInstant(placed.start),
+                                g.displayZone,
+                              ),
+                            );
+                            const now =
+                              was +
+                              ((patch.startMin ?? placed.startMin) -
+                                placed.startMin);
+                            const duration = wallMinutesBetween(
+                              placed.start,
+                              placed.end,
+                              g.displayZone,
+                            );
+                            return {
+                              dayIndex: col - placed.segment.i,
+                              startMin: now,
+                              endMin: now + duration,
+                            };
+                          })()
+                        : {
+                            dayIndex: col,
+                            startMin: patch.startMin ?? placed.startMin,
+                            endMin: patch.endMin ?? placed.endMin,
+                          },
+                    ),
                   );
 
       /* `id` is a PLACEMENT — for a recurring instance that's
@@ -2226,9 +2325,37 @@ function CalendarAppInner({
             currentUserEmail={currentUserEmail}
             dayNamesLong={view.namesLong}
             dayNamesShort={view.namesShort}
-            isNew={selectedEvent.id === newId}
+            /* `eventKeyOf`, not the raw placement id: a brand-new event can
+               already be SPLIT (an overnight quick-add), and its lead
+               placement is `${id}@0` while `newId` is the store id. */
+            isNew={newId !== null && eventKeyOf(selectedEvent) === newId}
             getAnchor={(id) => nodeFor(registry, id) ?? null}
             onToggleAllDay={(allDay) => toggleAllDay(selectedEvent, allDay)}
+            onEditTime={(startMin, endMin) => {
+              /* Minutes are in the event's OWN day (endMin past 1440 = the
+                 next day). Anchored off the placement's real start rather
+                 than a view column, so it works when only the tail is on
+                 screen — and `commitPlacement` still asks the scope
+                 question for a series instance. */
+              const was = minutesOfDate(
+                displayDate(parseInstant(selectedEvent.start), g.displayZone),
+              );
+              const start = instantPlus(
+                selectedEvent.start,
+                startMin - was,
+                g.displayZone,
+              );
+              void commitPlacement(
+                selectedEvent.id,
+                {
+                  start,
+                  end: instantPlus(start, endMin - startMin, g.displayZone),
+                },
+                announceResized(selectedEvent.source, {
+                  time: g.formatRange(startMin, endMin),
+                }),
+              );
+            }}
             onClose={() => {
               setNewId(null);
               selection.clear();
@@ -2238,7 +2365,8 @@ function CalendarAppInner({
               // existing one it's just a close. Routed through the store so
               // persistence and the onCommit seam see the removal like any
               // other change.
-              if (selectedEvent.id === newId) calendarStore.remove(newId);
+              if (newId !== null && eventKeyOf(selectedEvent) === newId)
+                calendarStore.remove(newId);
               setNewId(null);
               selection.clear();
             }}

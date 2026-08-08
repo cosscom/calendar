@@ -10,6 +10,7 @@ import {
   extendSelection,
   isMultiSelection,
   isSelected,
+  remapSelection,
   removeFromSelection,
   replaceSelection,
   retainSelection,
@@ -421,5 +422,27 @@ describe("selection over split events", () => {
     expect(eventKeyOf(tail)).toBe("n");
     // an unsplit event keeps its id even if it LOOKS like a segment key
     expect(eventKeyOf(place("weird@2", 0, 0, 60))).toBe("weird@2");
+  });
+
+  it("remapSelection follows an event across a re-key", () => {
+    // an edit split `n` into `n@0`/`n@1`; the selection held `n`
+    const sel = selectOnly("n");
+    const next = remapSelection(sel, (id) => (id === "n" ? "n@0" : undefined));
+    expect(next.ids).toEqual(["n@0"]);
+    expect(next.anchor).toBe("n@0");
+    expect(next.lead).toBe("n@0");
+  });
+
+  it("remapSelection returns the same object when nothing resolves", () => {
+    const sel = selectOnly("n");
+    expect(remapSelection(sel, () => undefined)).toBe(sel);
+    expect(remapSelection(sel, (id) => id)).toBe(sel);
+  });
+
+  it("remapSelection dedupes when two stale ids resolve to one lead", () => {
+    // both halves were somehow in the set; after the remap it is one event
+    const sel = selectionFrom(["n@0", "n@1"]);
+    const next = remapSelection(sel, () => "n");
+    expect(next.ids).toEqual(["n"]);
   });
 });

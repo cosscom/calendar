@@ -416,7 +416,29 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
           return;
         }
         const duration = selected.endMin - selected.startMin;
-        // ⌥⇧⌘↑/↓ — the START edge (⌥⇧ alone moves the end)
+        /* On a FULL-day grid the day edges are midnights, and midnight is
+           crossable: nudging past it moves or extends the event into the
+           neighbouring day (the commit handles minutes outside [0,1440]).
+           A windowed grid (7am–8pm) keeps its hard edges — there is nothing
+           drawable on the other side of them. A split event's block is one
+           day's slice of the event, so its edges are cuts, not limits, and
+           it takes no day clamps at all — the commit applies the delta to
+           the event's own instants. */
+        const split = selected.segment.n > 1;
+        const floorMin = split
+          ? -Infinity
+          : g.dayStartMin > 0
+            ? g.dayStartMin
+            : -Infinity;
+        const ceilMin = split
+          ? Infinity
+          : g.dayEndMin < 1440
+            ? g.dayEndMin
+            : Infinity;
+        // ⌥⇧⌘↑/↓ — the START edge. ⌥⇧ alone moves the end, so the start
+        // needed its own chord: without one, an event's beginning was
+        // reachable only with a pointer, which made "shift this meeting
+        // 15 minutes earlier but keep the end" a mouse-only operation.
         if (
           e.shiftKey &&
           (e.metaKey || e.ctrlKey) &&
@@ -425,7 +447,7 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
           const startMin = Math.min(
             selected.endMin - g.minEventMinutes,
             Math.max(
-              g.dayStartMin,
+              floorMin,
               selected.startMin + (e.key === "ArrowDown" ? step : -step),
             ),
           );
@@ -434,16 +456,16 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
           const endMin = Math.max(
             selected.startMin + g.minEventMinutes,
             Math.min(
-              g.dayEndMin,
+              ceilMin,
               selected.endMin + (e.key === "ArrowDown" ? step : -step),
             ),
           );
           applyAnimated(selected.id, { endMin });
         } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
           const startMin = Math.max(
-            g.dayStartMin,
+            floorMin,
             Math.min(
-              g.dayEndMin - duration,
+              ceilMin - duration,
               selected.startMin + (e.key === "ArrowDown" ? step : -step),
             ),
           );

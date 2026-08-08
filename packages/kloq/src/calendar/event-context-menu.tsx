@@ -423,6 +423,20 @@ export function EventContextMenu({
       // an all-day copy lands on the same days; the stored span already is
       // the answer, exclusive end and all
       store.add({ ...src, id, ...detach });
+    } else if (event.segment.n > 1) {
+      /* A cross-midnight block is one day's slice — building the copy from
+         its clipped minutes cloned the slice, not the event. There is no
+         "directly under" for something that ends at a midnight cut, so the
+         copy keeps the occurrence's own instants (a placement has always
+         carried them — same cast the scope check below uses). */
+      const own = event as Partial<PlacedOccurrence>;
+      store.add({
+        ...src,
+        id,
+        start: own.start ?? src.start,
+        end: own.end ?? src.end,
+        ...detach,
+      });
     } else {
       // wall-clock duration off the store copy, never elapsed ms
       const duration = wallMinutesBetween(src.start, src.end);

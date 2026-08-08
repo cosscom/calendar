@@ -54,6 +54,7 @@ import { Textarea } from "../ui/textarea";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { craftBus } from "../lib/craft-bus";
 import { downloadICS } from "../lib/ics";
+import { parseQuickAdd } from "../lib/quick-add";
 import { useKloqStore } from "./store-context";
 import { useKloqSettings } from "./settings-context";
 import {
@@ -458,6 +459,15 @@ export interface EventPanelProps {
    * it — see the report.
    */
   onSelectOccurrence?: (id: string, date: Date) => void;
+  /**
+   * Commit an edited time range, in minutes from the event's OWN start day —
+   * `endMin` past 1440 means "…the next day", so `1380 → 1740` is 11pm–5am.
+   *
+   * Implemented by the host like every other commit (`calendar-app` owns the
+   * column→instant arithmetic and the recurrence scope question). Omit it and
+   * the time row stays read-only.
+   */
+  onEditTime?: (startMin: number, endMin: number) => void;
 }
 
 export function EventPanel({
@@ -471,6 +481,7 @@ export function EventPanel({
   onCancel,
   onToggleAllDay,
   onSelectOccurrence,
+  onEditTime,
 }: EventPanelProps) {
   const calendarStore = useKloqStore();
   const announce = useAnnounce();
@@ -524,6 +535,48 @@ export function EventPanel({
   // -- secondary-field disclosure ------------------------------------------
 
   const readOnly = event.readOnly === true;
+
+  /* ── inline time editing ──────────────────────────────────────────
+     The row's spans are live-bound (the engine rewrites them per frame
+     during a drag), so editing is a mode: click the time and it becomes an
+     input, parsed with the quick-add grammar — `11pm-5am`, `23:00-05:00`,
+     `9 to 10:30` — where an inverted range of plausible length ends the
+     NEXT day. A lone time keeps the event's duration. Committed through
+     `onEditTime` in the event's own day-minutes, so `1380 → 1740` is how
+     "11pm to 5am tomorrow" travels. */
+  const [timeEditing, setTimeEditing] = useState(false);
+  const [timeDraft, setTimeDraft] = useState("");
+  const [timeInvalid, setTimeInvalid] = useState(false);
+  const timeInputRef = useRef<HTMLInputElement>(null);
+  const canEditTime = Boolean(onEditTime) && !readOnly && !event.allDay;
+  const beginTimeEdit = () => {
+    if (!canEditTime) return;
+    setTimeDraft(g.formatRange(spanStartMin, spanEndMin));
+    setTimeInvalid(false);
+    setTimeEditing(true);
+    requestAnimationFrame(() => timeInputRef.current?.select());
+  };
+  const commitTimeEdit = () => {
+    const r = parseQuickAdd(timeDraft, g.displayNow());
+    const heardATime =
+      r.start !== null &&
+      !r.allDay &&
+      r.tokens.some((t) => t.kind === "time");
+    if (!heardATime) {
+      setTimeInvalid(true);
+      return;
+    }
+    const startMin = r.start!.getHours() * 60 + r.start!.getMinutes();
+    const duration = r.end
+      ? Math.round((r.end.getTime() - r.start!.getTime()) / 60000)
+      : spanEndMin - spanStartMin;
+    if (duration <= 0) {
+      setTimeInvalid(true);
+      return;
+    }
+    onEditTime!(startMin, startMin + duration);
+    setTimeEditing(false);
+  };
   const attendees = event.attendees ?? [];
   const locationRef = useRef<HTMLInputElement>(null);
   const urlRef = useRef<HTMLInputElement>(null);
@@ -1100,11 +1153,51 @@ export function EventPanel({
                     All day
                   </span>
                 </>
+              ) : timeEditing ? (
+                <Input
+                  ref={timeInputRef}
+                  value={timeDraft}
+                  aria-label="Event time — a range like 11pm-5am; an inverted range ends the next day"
+                  aria-invalid={timeInvalid || undefined}
+                  className="h-6 max-w-44 px-1.5 text-xs tabular-nums"
+                  onChange={(e) => {
+                    setTimeDraft(e.target.value);
+                    setTimeInvalid(false);
+                  }}
+                  onBlur={() => setTimeEditing(false)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      commitTimeEdit();
+                    } else if (e.key === "Escape") {
+                      // abandon the draft, keep the panel — don't let the
+                      // panel's own Escape see this press
+                      e.stopPropagation();
+                      setTimeEditing(false);
+                    }
+                  }}
+                />
               ) : (
                 <>
-                  <span ref={timeRef} className="text-foreground">
-                    {g.formatRange(spanStartMin, spanEndMin)}
-                  </span>
+                  {canEditTime ? (
+                    <button
+                      type="button"
+                      onClick={beginTimeEdit}
+                      className={cn(
+                        "-mx-1 cursor-text rounded-sm px-1 text-left text-foreground outline-none",
+                        "hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
+                      )}
+                      aria-label={`Change time, currently ${g.formatRange(spanStartMin, spanEndMin)}`}
+                    >
+                      <span ref={timeRef} className="tabular-nums">
+                        {g.formatRange(spanStartMin, spanEndMin)}
+                      </span>
+                    </button>
+                  ) : (
+                    <span ref={timeRef} className="text-foreground">
+                      {g.formatRange(spanStartMin, spanEndMin)}
+                    </span>
+                  )}
                   <span ref={dayRef} className="text-muted-foreground">
                     {dayNamesLong[spanDayIndex] ?? ""}
                   </span>
