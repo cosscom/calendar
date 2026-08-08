@@ -210,10 +210,17 @@ receiving domain-shaped writes through their application services.
   `contacts.readonly` scope added to the connect flow (re-consent offered
   via Reconnect, not forced). Also: failed OAuth links now land back in
   settings/welcome with readable copy instead of Better Auth's error page.
-- **P3 — first apiKey app: Zoom (conferencing)** — proves the vault and
-  the action-capability shape. Panel's Meet chip gains "Create Zoom
-  link"; pushed to Google as `meetingUrl` (already round-trips as
-  location/description; conferenceData upgrade optional).
+- **P3 — first apiKey app: Zoom (conferencing)** 🔶 (2026-08-08, built,
+  not live-verified — no Zoom S2S app exists yet): catalog gains `zoom`
+  (apiKey with declared `fields`; Server-to-Server OAuth creds), generic
+  `installApiKeyApp` use case (validate → probe → seal → install, metered),
+  uninstall deletes the sealed credential, `AccessPort` grew per-app token
+  exchangers (Zoom mints cached bearer tokens from the sealed payload),
+  `ConferencingProviderPort` + Zoom adapter + `createMeetingLink` action
+  capability with `createMeetingLinkAction` at the interface. Settings
+  directory renders apiKey install forms from catalog fields. REMAINING:
+  wire the panel's Meet chip to `createMeetingLinkAction` (packages/kloq
+  is under concurrent work), and live-verify once a Zoom app exists.
 - **P4 — Notion (notes)** — second apiKey app, first notes sync; feeds
   the existing attach pipeline. **Outlook** lands whenever the Azure app
   registration exists — under this model it is only: one catalog entry +

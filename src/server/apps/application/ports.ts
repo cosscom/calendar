@@ -39,3 +39,31 @@ export type Access =
 export interface AccessPort {
   access(install: AppInstall): Promise<Access | null>;
 }
+
+/* ── conferencing capability (action, not sync) ─────────────────────── */
+
+export interface MeetingInput {
+  readonly title: string;
+  readonly startAt: Date;
+  readonly endAt: Date;
+}
+
+export type ConferencingFailure =
+  | { readonly type: "unauthorized"; readonly message: string }
+  | { readonly type: "unavailable"; readonly message: string };
+
+export interface ConferencingProviderPort {
+  readonly appId: string;
+  createMeetingLink(
+    access: Access,
+    input: MeetingInput,
+  ): Promise<
+    | { ok: true; value: { joinUrl: string } }
+    | { ok: false; error: ConferencingFailure }
+  >;
+}
+
+/** Validates pasted credentials before anything is persisted. */
+export interface CredentialProbePort {
+  probe(appId: string, payload: Record<string, string>): Promise<string | null>;
+}

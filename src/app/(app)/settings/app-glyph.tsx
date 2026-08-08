@@ -3,7 +3,7 @@
  * no remote assets, and the tile shape keeps unknown apps presentable.
  */
 
-import { CalendarDays, Rss } from "lucide-react";
+import { CalendarDays, Rss, Video } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -47,6 +47,8 @@ export function AppGlyph({
     >
       {appId === "google" ? (
         <GoogleG className="size-4" />
+      ) : appId === "zoom" ? (
+        <Video className="size-4 text-[#2D8CFF]" />
       ) : appId === "ics" ? (
         <Rss className="size-4 text-amber-500" />
       ) : (

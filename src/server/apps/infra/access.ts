@@ -10,9 +10,16 @@ import { appById } from "../domain";
 import type { Access, AccessPort, CredentialVault } from "../application/ports";
 import type { AppInstall } from "../domain";
 
+/** Apps whose payload isn't itself a bearer token mint one here (Zoom S2S). */
+export type TokenExchanger = (
+  payload: Record<string, string>,
+  credentialId: string,
+) => Promise<string | null>;
+
 export function makeAccessPort(deps: {
   tokens: AccessTokenPort;
   vault: CredentialVault;
+  exchangers?: Record<string, TokenExchanger>;
 }): AccessPort {
   return {
     async access(install: AppInstall): Promise<Access | null> {
@@ -31,7 +38,12 @@ export function makeAccessPort(deps: {
         case "apiKey": {
           if (!install.credentialId) return null;
           const payload = await deps.vault.open(install.credentialId);
-          return payload?.token ? { kind: "bearer", token: payload.token } : null;
+          if (!payload) return null;
+          const exchange = deps.exchangers?.[install.appId];
+          const token = exchange
+            ? await exchange(payload, install.credentialId)
+            : (payload.token ?? null);
+          return token ? { kind: "bearer", token } : null;
         }
         case "url":
         case "none":

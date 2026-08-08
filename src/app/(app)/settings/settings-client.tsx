@@ -30,6 +30,7 @@ import {
   connectCalendarsAction,
   disconnectConnectionAction,
   listConnectableCalendarsAction,
+  installApiKeyAppAction,
   listGoogleAccountsAction,
   setInstallKindsAction,
   subscribeIcsFeedAction,
@@ -103,6 +104,8 @@ export interface SettingsClientProps {
     description: string;
     kinds: string[];
     auth: string;
+    authHelp: string | null;
+    authFields: { key: string; label: string; secret: boolean }[] | null;
     metered: boolean;
   }[];
   googleEnabled: boolean;
@@ -146,9 +149,10 @@ export function SettingsClient({
   const [busy, setBusy] = useState<string | null>(null);
   const { openUpgrade, upgradeDialog } = useUpgradeFlow();
 
-  const activeAuthed = connections.filter(
-    (c) => c.accountId !== null && c.status !== "revoked",
-  ).length;
+  const activeAuthed = connections.filter((c) => {
+    const app = catalog.find((a) => a.id === c.provider);
+    return (app?.metered ?? c.accountId !== null) && c.status !== "revoked";
+  }).length;
   const connectGated =
     maxConnections !== null && activeAuthed >= maxConnections;
 
@@ -301,6 +305,37 @@ export function SettingsClient({
     [catalog, router, fail],
   );
 
+  const [apiKeyValues, setApiKeyValues] = useState<Record<string, string>>({});
+
+  const installApiKey = useCallback(
+    async (app: SettingsClientProps["catalog"][number]) => {
+      if (app.metered && connectGated) {
+        openUpgrade(CONNECT_GATE_SENTENCE, dismissUpsell);
+        return;
+      }
+      const values = Object.fromEntries(
+        (app.authFields ?? []).map((f) => [
+          f.key,
+          (apiKeyValues[`${app.id}:${f.key}`] ?? "").trim(),
+        ]),
+      );
+      setBusy(`install-${app.id}`);
+      const result = await installApiKeyAppAction(app.id, values);
+      setBusy(null);
+      if (!result.ok) {
+        if (result.error.type === "InstallLimitReached") {
+          openUpgrade(CONNECT_GATE_SENTENCE, dismissUpsell);
+          return;
+        }
+        return fail(`Couldn't connect ${app.name}`, result.error.message);
+      }
+      setApiKeyValues({});
+      toastManager.add({ title: `${app.name} connected` });
+      router.refresh();
+    },
+    [apiKeyValues, connectGated, openUpgrade, dismissUpsell, router, fail],
+  );
+
   const disconnect = useCallback(
     async (connectionId: string) => {
       setBusy(connectionId);
@@ -446,6 +481,7 @@ export function SettingsClient({
             {connections.map((install, i) => {
               const app = catalog.find((a) => a.id === install.provider);
               const isFeed = install.provider === "ics";
+              const isCalendarApp = app?.kinds.includes("calendar") ?? true;
               return (
                 <div key={install.id}>
                   {i > 0 ? <Separator /> : null}
@@ -456,13 +492,17 @@ export function SettingsClient({
                         {install.accountLabel}
                       </p>
                       <p className="truncate text-xs text-muted-foreground">
-                        {isFeed
-                          ? install.calendars[0]?.externalCalendarId
-                          : `${install.calendars.length} ${
-                              install.calendars.length === 1
-                                ? "calendar"
-                                : "calendars"
-                            }`}
+                        {!isCalendarApp
+                          ? app?.kinds
+                              .map((k) => KIND_LABEL[k] ?? k)
+                              .join(" · ")
+                          : isFeed
+                            ? install.calendars[0]?.externalCalendarId
+                            : `${install.calendars.length} ${
+                                install.calendars.length === 1
+                                  ? "calendar"
+                                  : "calendars"
+                              }`}
                         {install.calendars[0]?.lastSyncedAt
                           ? ` · synced ${timeAgo(install.calendars[0].lastSyncedAt)}`
                           : ""}
@@ -475,7 +515,7 @@ export function SettingsClient({
                       <Button size="sm" variant="outline" onClick={startLink}>
                         Reconnect
                       </Button>
-                    ) : (
+                    ) : isCalendarApp ? (
                       <>
                         <Button
                           size="sm"
@@ -501,7 +541,7 @@ export function SettingsClient({
                           </Button>
                         ) : null}
                       </>
-                    )}
+                    ) : null}
                     <Button
                       size="sm"
                       variant="ghost"
@@ -653,6 +693,60 @@ export function SettingsClient({
                               </p>
                             ) : null}
                           </div>
+                        ) : null}
+
+                        {app.auth === "apiKey" ? (
+                          <form
+                            className="flex flex-col gap-2"
+                            onSubmit={(e) => {
+                              e.preventDefault();
+                              void installApiKey(app);
+                            }}
+                          >
+                            {(app.authFields ?? []).map((field) => (
+                              <Input
+                                key={field.key}
+                                name={`${app.id}-${field.key}`}
+                                type={field.secret ? "password" : "text"}
+                                autoComplete="off"
+                                placeholder={field.label}
+                                aria-label={`${app.name} ${field.label}`}
+                                value={apiKeyValues[`${app.id}:${field.key}`] ?? ""}
+                                onChange={(e) =>
+                                  setApiKeyValues((prev) => ({
+                                    ...prev,
+                                    [`${app.id}:${field.key}`]: e.target.value,
+                                  }))
+                                }
+                              />
+                            ))}
+                            <div className="flex items-center gap-2">
+                              <Button
+                                type="submit"
+                                size="sm"
+                                disabled={
+                                  busy === `install-${app.id}` ||
+                                  (app.authFields ?? []).some(
+                                    (f) =>
+                                      !(
+                                        apiKeyValues[`${app.id}:${f.key}`] ?? ""
+                                      ).trim(),
+                                  )
+                                }
+                              >
+                                {busy === `install-${app.id}` ? (
+                                  <Spinner />
+                                ) : (
+                                  `Connect ${app.name}`
+                                )}
+                              </Button>
+                            </div>
+                            {app.authHelp ? (
+                              <p className="text-xs text-muted-foreground">
+                                {app.authHelp}
+                              </p>
+                            ) : null}
+                          </form>
                         ) : null}
 
                         {app.auth === "url" ? (

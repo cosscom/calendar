@@ -9,7 +9,7 @@
 
 import { after } from "next/server";
 
-import { apps } from "@/server/apps";
+import { apps, installApp, removeInstall, requestMeetingLink } from "@/server/apps";
 import { currentUser, listProviderAccounts } from "@/server/identity";
 import { people } from "@/server/people";
 import { asConnectionId, asUserId, type UserId } from "@/server/shared";
@@ -186,8 +186,42 @@ export async function disconnectConnectionAction(
   const connection = await sync.findConnection(id);
   if (!connection || connection.userId !== caller) return unauthenticated();
 
+  if (connection.credentialId) {
+    // apiKey apps have no mirrored calendars; drop the sealed secret too.
+    await removeInstall(id);
+    return { ok: true, data: null };
+  }
   const result = await sync.disconnectConnection(id);
   return result.ok ? { ok: true, data: null } : failure(result.error);
+}
+
+export async function installApiKeyAppAction(
+  appId: string,
+  values: Record<string, string>,
+): Promise<ActionResult<{ installId: string }>> {
+  const caller = await callerId();
+  if (!caller) return unauthenticated();
+
+  const result = await installApp({ userId: caller, appId, payload: values });
+  if (!result.ok) return failure(result.error);
+  return { ok: true, data: { installId: result.value.id } };
+}
+
+export async function createMeetingLinkAction(input: {
+  title: string;
+  start: string;
+  end: string;
+}): Promise<ActionResult<{ joinUrl: string }>> {
+  const caller = await callerId();
+  if (!caller) return unauthenticated();
+
+  const result = await requestMeetingLink(caller, {
+    title: input.title,
+    startAt: new Date(input.start),
+    endAt: new Date(input.end),
+  });
+  if (!result.ok) return failure(result.error);
+  return { ok: true, data: { joinUrl: result.value.joinUrl } };
 }
 
 /**

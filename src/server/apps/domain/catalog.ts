@@ -16,11 +16,23 @@ export const APP_KINDS = [
 
 export type AppKind = (typeof APP_KINDS)[number];
 
+export interface ApiKeyField {
+  /** Vault payload key. */
+  readonly key: string;
+  readonly label: string;
+  /** Render as a password input. */
+  readonly secret: boolean;
+}
+
 export type AuthMethod =
   /** OAuth through identity/Better Auth (`linkSocial`). */
   | { readonly kind: "oauth" }
-  /** A pasted secret, sealed in the vault. */
-  | { readonly kind: "apiKey"; readonly help: string }
+  /** Pasted secrets, sealed in the vault. */
+  | {
+      readonly kind: "apiKey";
+      readonly help: string;
+      readonly fields: readonly ApiKeyField[];
+    }
   /** A public resource address (ICS feed) — no credential at all. */
   | { readonly kind: "url" }
   | { readonly kind: "none" };
@@ -44,6 +56,22 @@ export const APP_CATALOG: readonly AppDefinition[] = [
     auth: { kind: "oauth" },
     // conferencing arrives in P3 with its adapter.
     kinds: ["calendar", "contacts"],
+    metered: true,
+  },
+  {
+    id: "zoom",
+    name: "Zoom",
+    description: "Create Zoom meeting links straight from an event.",
+    auth: {
+      kind: "apiKey",
+      help: "From a Server-to-Server OAuth app on marketplace.zoom.us — scopes: meeting:write.",
+      fields: [
+        { key: "accountId", label: "Account ID", secret: false },
+        { key: "clientId", label: "Client ID", secret: false },
+        { key: "clientSecret", label: "Client secret", secret: true },
+      ],
+    },
+    kinds: ["conferencing"],
     metered: true,
   },
   {

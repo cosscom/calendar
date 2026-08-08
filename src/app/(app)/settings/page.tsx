@@ -68,6 +68,11 @@ export default async function SettingsPage() {
         description: app.description,
         kinds: [...app.kinds],
         auth: app.auth.kind,
+        authHelp: app.auth.kind === "apiKey" ? app.auth.help : null,
+        authFields:
+          app.auth.kind === "apiKey"
+            ? app.auth.fields.map((f) => ({ ...f }))
+            : null,
         metered: app.metered,
       }))}
       googleEnabled={googleSignInEnabled()}
