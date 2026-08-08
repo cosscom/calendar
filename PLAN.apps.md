@@ -190,14 +190,16 @@ receiving domain-shaped writes through their application services.
 
 ## Phases
 
-- **P0 — the `apps` context** (1 session): catalog + installs table +
-  backfill migration, vault + `AccessPort`, adapters take `Access`,
-  Better Auth token encryption on, billing counts metered installs.
-  Everything green with zero UI change.
-- **P1 — Apps directory UI**: settings section listing catalog cards with
-  kind badges (Calendar/Contacts/…), install flows per auth method
-  (OAuth link / paste key / paste URL), per-install capability toggles,
-  uninstall. Replaces the two bespoke sections.
+- **P0 — the `apps` context** ✅ (2026-08-08): catalog + installs table +
+  in-place backfill migration (0009/0010; physical column names kept to
+  dodge interactive rename prompts), vault + `AccessPort`, adapters take
+  `Access`, Better Auth token encryption on, billing counts metered
+  installs. Live-verified: real installs migrated and syncing.
+- **P1 — Apps directory UI** ✅ (2026-08-08): one settings "Apps" section —
+  unified installed list (app badge, per-auth actions, status) + directory
+  cards with kind badges and per-auth install flows (OAuth button / URL
+  form). Upgrade gating preserved. Capability toggles deferred to P2 as
+  decided.
 - **P2 — second capability, same app: Google Contacts** — proves
   "multiple types" for real. People API sweep → people context; gated by
   the existing `entitlements.contacts`. Requires adding the

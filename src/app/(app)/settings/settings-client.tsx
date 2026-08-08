@@ -90,6 +90,15 @@ export interface SettingsClientProps {
       lastSyncedAt: string | null;
     }[];
   }[];
+  /** The app directory — serialized `APP_CATALOG`. */
+  catalog: {
+    id: string;
+    name: string;
+    description: string;
+    kinds: string[];
+    auth: string;
+    metered: boolean;
+  }[];
   googleEnabled: boolean;
   /** Authed-account allowance from billing; `null` = unlimited. */
   maxConnections: number | null;
@@ -122,6 +131,7 @@ export function SettingsClient({
   calendars,
   defaultCalendarId,
   connections,
+  catalog,
   googleEnabled,
   maxConnections,
 }: SettingsClientProps) {
@@ -391,41 +401,40 @@ export function SettingsClient({
           </RadioGroup>
         </Section>
 
-        {googleEnabled ? (
-          <Section
-            title="Connected accounts"
-            description="Google Calendars mirrored into kloq. Edits flow both ways."
-          >
-            <div className="flex flex-col">
-              {accounts.length === 0 && !pickerAccount ? (
-                <p className="px-4 pt-4 text-sm text-muted-foreground">
-                  No accounts connected. kloq works standalone — connecting
-                  Google mirrors those events here.
-                </p>
-              ) : null}
-
-              {accounts.map((connection, i) => (
-                <div key={connection.id}>
+        <Section
+          title="Apps"
+          description="Connect the tools your calendar lives around. Feeds are free; connected accounts count toward your plan."
+        >
+          <div className="flex flex-col">
+            {connections.map((install, i) => {
+              const app = catalog.find((a) => a.id === install.provider);
+              const isFeed = install.provider === "ics";
+              return (
+                <div key={install.id}>
                   {i > 0 ? <Separator /> : null}
                   <div className="flex flex-wrap items-center gap-2 px-4 py-3">
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">
-                        {connection.accountLabel}
+                      <p className="flex items-center gap-2 truncate text-sm font-medium">
+                        {install.accountLabel}
+                        <Badge variant="outline">{app?.name ?? install.provider}</Badge>
                       </p>
-                      <p className="text-xs text-muted-foreground">
-                        {connection.calendars.length}{" "}
-                        {connection.calendars.length === 1
-                          ? "calendar"
-                          : "calendars"}
-                        {connection.calendars[0]?.lastSyncedAt
-                          ? ` · synced ${timeAgo(connection.calendars[0].lastSyncedAt)}`
+                      <p className="truncate text-xs text-muted-foreground">
+                        {isFeed
+                          ? install.calendars[0]?.externalCalendarId
+                          : `${install.calendars.length} ${
+                              install.calendars.length === 1
+                                ? "calendar"
+                                : "calendars"
+                            }`}
+                        {install.calendars[0]?.lastSyncedAt
+                          ? ` · synced ${timeAgo(install.calendars[0].lastSyncedAt)}`
                           : ""}
                       </p>
                     </div>
-                    {connection.status !== "active" ? (
-                      <Badge variant="secondary">{connection.status}</Badge>
+                    {install.status !== "active" ? (
+                      <Badge variant="secondary">{install.status}</Badge>
                     ) : null}
-                    {connection.status === "revoked" ? (
+                    {install.status === "revoked" && !isFeed ? (
                       <Button size="sm" variant="outline" onClick={startLink}>
                         Reconnect
                       </Button>
@@ -434,202 +443,186 @@ export function SettingsClient({
                         <Button
                           size="sm"
                           variant="outline"
-                          aria-label={`Sync ${connection.accountLabel} now`}
-                          disabled={busy === connection.id}
-                          onClick={() => syncNow(connection.id)}
+                          aria-label={`Sync ${install.accountLabel} now`}
+                          disabled={busy === install.id}
+                          onClick={() => syncNow(install.id)}
                         >
-                          {busy === connection.id ? <Spinner /> : <RefreshCw />}
-                          Sync now
+                          {busy === install.id ? <Spinner /> : <RefreshCw />}
+                          {isFeed ? "Refresh" : "Sync now"}
                         </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={busy !== null}
-                          onClick={() =>
-                            connection.accountId &&
-                            void openPicker(connection.accountId)
-                          }
-                        >
-                          Edit calendars
-                        </Button>
+                        {!isFeed ? (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={busy !== null}
+                            onClick={() =>
+                              install.accountId &&
+                              void openPicker(install.accountId)
+                            }
+                          >
+                            Edit calendars
+                          </Button>
+                        ) : null}
                       </>
                     )}
                     <Button
                       size="sm"
                       variant="ghost"
                       className="text-muted-foreground hover:text-destructive-foreground"
-                      disabled={busy === connection.id}
-                      onClick={() => disconnect(connection.id)}
+                      disabled={busy === install.id}
+                      onClick={() => disconnect(install.id)}
                     >
-                      Disconnect
+                      {isFeed ? "Remove" : "Disconnect"}
                     </Button>
                   </div>
                 </div>
-              ))}
+              );
+            })}
 
-              {pickerAccount ? (
-                <>
-                  <Separator />
-                  <div className="flex flex-col gap-3 p-4">
-                    <p className="text-xs text-muted-foreground">
-                      Choose which calendars to mirror into kloq.
-                    </p>
-                    {pickerCalendars === null ? (
-                      <Spinner className="mx-auto" />
-                    ) : (
-                      <ul role="list" className="flex max-h-64 flex-col gap-2 overflow-y-auto">
-                        {pickerCalendars.map((c) => (
-                          <li key={c.externalId}>
-                            <Label className="flex items-center gap-2">
-                              <Checkbox
-                                checked={selected.has(c.externalId)}
-                                onCheckedChange={(checked) =>
-                                  setSelected((prev) => {
-                                    const next = new Set(prev);
-                                    if (checked === true) next.add(c.externalId);
-                                    else next.delete(c.externalId);
-                                    return next;
-                                  })
-                                }
+            {pickerAccount ? (
+              <>
+                {connections.length > 0 ? <Separator /> : null}
+                <div className="flex flex-col gap-3 p-4">
+                  <p className="text-xs text-muted-foreground">
+                    Choose which calendars to mirror into kloq.
+                  </p>
+                  {pickerCalendars === null ? (
+                    <Spinner className="mx-auto" />
+                  ) : (
+                    <ul role="list" className="flex max-h-64 flex-col gap-2 overflow-y-auto">
+                      {pickerCalendars.map((c) => (
+                        <li key={c.externalId}>
+                          <Label className="flex items-center gap-2">
+                            <Checkbox
+                              checked={selected.has(c.externalId)}
+                              onCheckedChange={(checked) =>
+                                setSelected((prev) => {
+                                  const next = new Set(prev);
+                                  if (checked === true) next.add(c.externalId);
+                                  else next.delete(c.externalId);
+                                  return next;
+                                })
+                              }
+                            />
+                            <span className="truncate text-sm">{c.name}</span>
+                            {c.isPrimary ? (
+                              <Badge variant="secondary">Primary</Badge>
+                            ) : null}
+                          </Label>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <div className="flex justify-end gap-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={busy === "picker"}
+                      onClick={() => {
+                        setPickerAccount(null);
+                        setPickerCalendars(null);
+                      }}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      size="sm"
+                      disabled={
+                        busy === "picker" ||
+                        pickerCalendars === null ||
+                        selected.size === 0
+                      }
+                      onClick={confirmPicker}
+                    >
+                      {busy === "picker" ? <Spinner /> : "Save and sync"}
+                    </Button>
+                  </div>
+                </div>
+              </>
+            ) : null}
+
+            {/* the directory */}
+            {!pickerAccount ? (
+              <>
+                {connections.length > 0 ? <Separator /> : null}
+                <div className="grid gap-3 p-4 sm:grid-cols-2">
+                  {catalog
+                    .filter((app) => app.id !== "google" || googleEnabled)
+                    .map((app) => (
+                      <div
+                        key={app.id}
+                        className="flex flex-col gap-2 rounded-lg border bg-background/40 p-3 dark:bg-input/16"
+                      >
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <p className="text-sm font-medium">{app.name}</p>
+                          {app.kinds.map((kind) => (
+                            <Badge key={kind} variant="secondary">
+                              {KIND_LABEL[kind] ?? kind}
+                            </Badge>
+                          ))}
+                        </div>
+                        <p className="flex-1 text-xs text-muted-foreground">
+                          {app.description}
+                        </p>
+
+                        {app.auth === "oauth" ? (
+                          <div className="flex flex-col items-start gap-2">
+                            <Button size="sm" onClick={startAdd}>
+                              {accounts.length > 0
+                                ? "Connect another account"
+                                : "Connect Google Calendar"}
+                            </Button>
+                            {connectGated && !upsellDismissed ? (
+                              <p className="text-xs text-muted-foreground">
+                                {maxConnections !== null && maxConnections > 1
+                                  ? "More accounts are a Pro thing — penciled in at $8/mo."
+                                  : "Second accounts are a Pro thing — penciled in at $8/mo."}
+                              </p>
+                            ) : null}
+                          </div>
+                        ) : null}
+
+                        {app.auth === "url" ? (
+                          <form
+                            className="flex flex-col gap-2"
+                            onSubmit={(e) => {
+                              e.preventDefault();
+                              void subscribeFeed();
+                            }}
+                          >
+                            <Input
+                              name="feed-url"
+                              type="url"
+                              inputMode="url"
+                              placeholder="https://… or webcal://… URL"
+                              aria-label="Calendar feed URL"
+                              value={feedUrl}
+                              onChange={(e) => setFeedUrl(e.target.value)}
+                            />
+                            <div className="flex gap-2">
+                              <Input
+                                name="feed-name"
+                                placeholder="Name (optional)"
+                                aria-label="Feed name"
+                                className="min-w-0 flex-1"
+                                value={feedName}
+                                onChange={(e) => setFeedName(e.target.value)}
                               />
-                              <span className="truncate text-sm">{c.name}</span>
-                              {c.isPrimary ? (
-                                <Badge variant="secondary">Primary</Badge>
-                              ) : null}
-                            </Label>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    <div className="flex justify-end gap-2">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        disabled={busy === "picker"}
-                        onClick={() => {
-                          setPickerAccount(null);
-                          setPickerCalendars(null);
-                        }}
-                      >
-                        Cancel
-                      </Button>
-                      <Button
-                        size="sm"
-                        disabled={
-                          busy === "picker" ||
-                          pickerCalendars === null ||
-                          selected.size === 0
-                        }
-                        onClick={confirmPicker}
-                      >
-                        {busy === "picker" ? <Spinner /> : "Save and sync"}
-                      </Button>
-                    </div>
-                  </div>
-                </>
-              ) : null}
-
-              {!pickerAccount ? (
-                <div className="flex flex-col items-start gap-2 p-4">
-                  <Button onClick={startAdd}>
-                    {accounts.length > 0
-                      ? "Connect another account"
-                      : "Connect Google Calendar"}
-                  </Button>
-                  {connectGated && !upsellDismissed ? (
-                    <p className="text-xs text-muted-foreground">
-                      {maxConnections !== null && maxConnections > 1
-                        ? "More accounts are a Pro thing — penciled in at $8/mo."
-                        : "Second accounts are a Pro thing — penciled in at $8/mo."}
-                    </p>
-                  ) : null}
+                              <Button
+                                type="submit"
+                                size="sm"
+                                disabled={busy === "feed" || !feedUrl.trim()}
+                              >
+                                {busy === "feed" ? <Spinner /> : "Subscribe"}
+                              </Button>
+                            </div>
+                          </form>
+                        ) : null}
+                      </div>
+                    ))}
                 </div>
-              ) : null}
-            </div>
-          </Section>
-        ) : null}
-
-        <Section
-          title="Calendar feeds"
-          description="Subscribe to any public calendar by URL (ICS / webcal) — team calendars, sports, holidays. Read-only, refreshed automatically."
-        >
-          <div className="flex flex-col">
-            {feeds.map((feed, i) => (
-              <div key={feed.id}>
-                {i > 0 ? <Separator /> : null}
-                <div className="flex flex-wrap items-center gap-2 px-4 py-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">
-                      {feed.accountLabel}
-                    </p>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {feed.calendars[0]?.externalCalendarId}
-                      {feed.calendars[0]?.lastSyncedAt
-                        ? ` · synced ${timeAgo(feed.calendars[0].lastSyncedAt)}`
-                        : ""}
-                    </p>
-                  </div>
-                  {feed.status !== "active" ? (
-                    <Badge variant="secondary">{feed.status}</Badge>
-                  ) : null}
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    aria-label={`Refresh ${feed.accountLabel} now`}
-                    disabled={busy === feed.id}
-                    onClick={() => syncNow(feed.id)}
-                  >
-                    {busy === feed.id ? <Spinner /> : <RefreshCw />}
-                    Refresh
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="text-muted-foreground hover:text-destructive-foreground"
-                    disabled={busy === feed.id}
-                    onClick={() => disconnect(feed.id)}
-                  >
-                    Remove
-                  </Button>
-                </div>
-              </div>
-            ))}
-
-            {feeds.length > 0 ? <Separator /> : null}
-            <form
-              className="flex flex-col gap-2 p-4"
-              onSubmit={(e) => {
-                e.preventDefault();
-                void subscribeFeed();
-              }}
-            >
-              <div className="flex flex-wrap gap-2">
-                <Input
-                  name="feed-url"
-                  type="url"
-                  inputMode="url"
-                  placeholder="https://… or webcal://… calendar URL"
-                  aria-label="Calendar feed URL"
-                  className="min-w-56 flex-1"
-                  value={feedUrl}
-                  onChange={(e) => setFeedUrl(e.target.value)}
-                />
-                <Input
-                  name="feed-name"
-                  placeholder="Name (optional)"
-                  aria-label="Feed name"
-                  className="w-40"
-                  value={feedName}
-                  onChange={(e) => setFeedName(e.target.value)}
-                />
-                <Button
-                  type="submit"
-                  disabled={busy === "feed" || !feedUrl.trim()}
-                >
-                  {busy === "feed" ? <Spinner /> : "Subscribe"}
-                </Button>
-              </div>
-            </form>
+              </>
+            ) : null}
           </div>
         </Section>
 
@@ -638,6 +631,15 @@ export function SettingsClient({
     </ToastProvider>
   );
 }
+
+const KIND_LABEL: Record<string, string> = {
+  calendar: "Calendar",
+  contacts: "Contacts",
+  notes: "Notes",
+  conferencing: "Meetings",
+  scheduling: "Scheduling",
+  tasks: "Tasks",
+};
 
 function timeAgo(iso: string): string {
   const seconds = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);

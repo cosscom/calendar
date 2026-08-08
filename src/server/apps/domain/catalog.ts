@@ -28,6 +28,8 @@ export type AuthMethod =
 export interface AppDefinition {
   readonly id: string;
   readonly name: string;
+  /** One sentence for the directory card. */
+  readonly description: string;
   readonly auth: AuthMethod;
   readonly kinds: readonly AppKind[];
   /** Counts against the plan's install meter. Feeds don't (PLAN.pro.md). */
@@ -38,6 +40,7 @@ export const APP_CATALOG: readonly AppDefinition[] = [
   {
     id: "google",
     name: "Google Calendar",
+    description: "Two-way sync — edits flow both directions, in seconds.",
     auth: { kind: "oauth" },
     // contacts + conferencing arrive in P2/P3 with their adapters.
     kinds: ["calendar"],
@@ -46,6 +49,7 @@ export const APP_CATALOG: readonly AppDefinition[] = [
   {
     id: "ics",
     name: "Calendar feed",
+    description: "Follow any public calendar by URL — read-only, kept fresh.",
     auth: { kind: "url" },
     kinds: ["calendar"],
     metered: false,

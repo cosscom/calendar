@@ -7,6 +7,8 @@ import { scheduling } from "@/server/scheduling";
 import { asUserId } from "@/server/shared";
 import { sync } from "@/server/sync";
 
+import { APP_CATALOG } from "@/server/apps";
+
 import { googleSignInEnabled } from "../../(auth)/google-enabled";
 import { SettingsClient } from "./settings-client";
 
@@ -59,6 +61,14 @@ export default async function SettingsPage() {
         preferences.value.defaultCalendarId ?? provisioned.value.calendar.id
       }
       connections={connectionGroups}
+      catalog={APP_CATALOG.map((app) => ({
+        id: app.id,
+        name: app.name,
+        description: app.description,
+        kinds: [...app.kinds],
+        auth: app.auth.kind,
+        metered: app.metered,
+      }))}
       googleEnabled={googleSignInEnabled()}
       maxConnections={
         Number.isFinite(entitlements.maxConnections)
