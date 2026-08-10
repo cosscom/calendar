@@ -61,6 +61,12 @@ export default async function SettingsPage() {
       defaultCalendarId={
         preferences.value.defaultCalendarId ?? provisioned.value.calendar.id
       }
+      preferences={{
+        weekStartsOn: preferences.value.weekStartsOn,
+        showWeekends: preferences.value.showWeekends,
+        showDeclinedEvents: preferences.value.showDeclinedEvents,
+        keymap: { ...preferences.value.keymap },
+      }}
       connections={connectionGroups}
       catalog={APP_CATALOG.map((app) => ({
         id: app.id,

@@ -357,6 +357,20 @@ export {
   hasForeignZone,
 } from "./lib/calendar-types";
 
+/* the remappable keyboard layer — the table, the resolver, and the pieces a
+   keybind editor needs (capture, display, reserved-key checks) */
+export {
+  KEY_ACTIONS,
+  actionForEvent,
+  bindingFromEvent,
+  displayKey,
+  isBindableKey,
+  resolveKeymap,
+  type KeyActionId,
+  type Keymap,
+  type ResolvedKeymap,
+} from "./lib/keymap";
+
 /* multi-timezone gutter — reached by `<Kloq timeZones={[...]} />`; the slot
    form stays for anyone already wiring it by hand */
 export {

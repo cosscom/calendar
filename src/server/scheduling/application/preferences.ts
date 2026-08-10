@@ -19,8 +19,11 @@ import {
   isValidTimeZone,
   noDefaultCalendar,
   withDefaultCalendar,
+  withKeymap,
   withOnboarded,
   withTimeZones,
+  withViewPreferences,
+  type ViewPreferencesPatch,
 } from "../domain";
 import { loadOwnedCalendar } from "./calendars";
 import { type SchedulingPorts } from "./ports";
@@ -77,6 +80,38 @@ export async function setTimeZones(
     displayTimeZone,
     secondaryTimeZones,
   );
+  await ports.preferences.save(next);
+  return ok(next);
+}
+
+/**
+ * Patches how the grid is shaped — week start, weekends, declined events.
+ * The patch's values are already narrowed by the domain types; anything the
+ * wire layer could not narrow is its job to reject before calling this.
+ */
+export async function setViewPreferences(
+  ports: SchedulingPorts,
+  callerId: UserId,
+  patch: ViewPreferencesPatch,
+): Promise<Result<UserPreferences, DomainError>> {
+  const current = await ports.preferences.find(callerId);
+  const next = withViewPreferences(current ?? emptyPreferences(callerId), patch);
+  await ports.preferences.save(next);
+  return ok(next);
+}
+
+/**
+ * Replaces the keyboard overrides whole. Shape-capped in the domain
+ * (`sanitizeKeymap`); the action vocabulary is the calendar component's,
+ * so unknown ids are stored, not rejected.
+ */
+export async function setKeymap(
+  ports: SchedulingPorts,
+  callerId: UserId,
+  keymap: Readonly<Record<string, string | null>>,
+): Promise<Result<UserPreferences, DomainError>> {
+  const current = await ports.preferences.find(callerId);
+  const next = withKeymap(current ?? emptyPreferences(callerId), keymap);
   await ports.preferences.save(next);
   return ok(next);
 }

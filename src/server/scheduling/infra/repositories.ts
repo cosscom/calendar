@@ -338,6 +338,10 @@ export class DrizzlePreferencesRepository implements PreferencesRepository {
           onboardedAt: row.onboardedAt,
           displayTimeZone: row.displayTimeZone,
           secondaryTimeZones: row.secondaryTimeZones,
+          weekStartsOn: row.weekStartsOn,
+          showWeekends: row.showWeekends,
+          showDeclinedEvents: row.showDeclinedEvents,
+          keymap: row.keymap,
         },
       });
   }

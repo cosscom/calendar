@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Radio, RadioGroup } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
+import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 import { ToastProvider, toastManager } from "@/components/ui/toast";
 import { KloqWordmark } from "@/components/kloq-wordmark";
 import { useUpgradeFlow } from "@/components/upgrade-dialog";
@@ -39,6 +40,7 @@ import {
 } from "../calendar/connections-actions";
 import { setDefaultCalendarAction } from "../welcome/actions";
 import { AppGlyph } from "./app-glyph";
+import { PreferencesPanel, type PreferencesPanelProps } from "./preferences-panel";
 import { linkErrorMessage } from "../link-error";
 
 const CALENDAR_SCOPES = [
@@ -64,6 +66,17 @@ const writeUpsellDismissed = (): void => {
   localStorage.setItem(UPSELL_DISMISSED_KEY, "1");
   upsellListeners.forEach((listener) => listener());
 };
+
+/** The page's panes. Order is display order; ids are the `?tab=` values. */
+const TABS = [
+  { id: "account", label: "Account" },
+  { id: "calendars", label: "Calendars" },
+  { id: "apps", label: "Apps" },
+  { id: "preferences", label: "Preferences" },
+] as const;
+type SettingsTab = (typeof TABS)[number]["id"];
+const isSettingsTab = (v: string): v is SettingsTab =>
+  TABS.some((t) => t.id === v);
 
 const DOT: Record<string, string> = {
   blue: "bg-blue-500",
@@ -111,6 +124,8 @@ export interface SettingsClientProps {
   googleEnabled: boolean;
   /** Authed-account allowance from billing; `null` = unlimited. */
   maxConnections: number | null;
+  /** The Preferences pane's data — week shape + keymap, from the server. */
+  preferences: PreferencesPanelProps["value"];
 }
 
 function Section({
@@ -143,10 +158,29 @@ export function SettingsClient({
   catalog,
   googleEnabled,
   maxConnections,
+  preferences,
 }: SettingsClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [busy, setBusy] = useState<string | null>(null);
+
+  /* Which pane is open. Owned as state and MIRRORED to `?tab=` so a pane is
+     linkable — the OAuth return (`?connected=google`) is an Apps-tab event
+     whatever the URL says, because that's where the picker it opens lives. */
+  const [tab, setTab] = useState<SettingsTab>(() => {
+    const q = searchParams.get("tab");
+    if (q && isSettingsTab(q)) return q;
+    return searchParams.get("connected") || searchParams.get("error")
+      ? "apps"
+      : "account";
+  });
+  const changeTab = useCallback(
+    (next: SettingsTab) => {
+      setTab(next);
+      router.replace(`/settings?tab=${next}`, { scroll: false });
+    },
+    [router],
+  );
   const { openUpgrade, upgradeDialog } = useUpgradeFlow();
 
   const activeAuthed = connections.filter((c) => {
@@ -200,7 +234,7 @@ export function SettingsClient({
   useEffect(() => {
     const code = searchParams.get("error");
     if (!code) return;
-    router.replace("/settings", { scroll: false });
+    router.replace("/settings?tab=apps", { scroll: false });
     fail("Couldn't connect Google", linkErrorMessage(code));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per ?error
   }, [searchParams]);
@@ -208,7 +242,7 @@ export function SettingsClient({
   /* Back from OAuth: open the picker for the account just linked. */
   useEffect(() => {
     if (searchParams.get("connected") !== "google") return;
-    router.replace("/settings", { scroll: false });
+    router.replace("/settings?tab=apps", { scroll: false });
     void listGoogleAccountsAction().then((result) => {
       if (!result.ok) return;
       const fresh =
@@ -416,6 +450,20 @@ export function SettingsClient({
           </Link>
         </header>
 
+        <Tabs
+          value={tab}
+          onValueChange={(v) => changeTab(v as SettingsTab)}
+          className="gap-8"
+        >
+          <TabsList className="w-full sm:w-fit">
+            {TABS.map((t) => (
+              <TabsTab key={t.id} value={t.id}>
+                {t.label}
+              </TabsTab>
+            ))}
+          </TabsList>
+
+          <TabsPanel value="account">
         <Section title="Account">
           <div className="flex items-center gap-3 p-4">
             <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-foreground">
@@ -431,7 +479,9 @@ export function SettingsClient({
             </Button>
           </div>
         </Section>
+          </TabsPanel>
 
+          <TabsPanel value="calendars">
         <Section
           title="Calendars"
           description="Where new events land by default. Events in a Google calendar sync both ways; the kloq calendar stays local."
@@ -472,7 +522,9 @@ export function SettingsClient({
             </ul>
           </RadioGroup>
         </Section>
+          </TabsPanel>
 
+          <TabsPanel value="apps">
         <Section
           title="Apps"
           description="Connect the tools your calendar lives around. Feeds are free; connected accounts count toward your plan."
@@ -792,6 +844,12 @@ export function SettingsClient({
             ) : null}
           </div>
         </Section>
+          </TabsPanel>
+
+          <TabsPanel value="preferences">
+            <PreferencesPanel value={preferences} onError={fail} />
+          </TabsPanel>
+        </Tabs>
 
         {upgradeDialog}
       </main>

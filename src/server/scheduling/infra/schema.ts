@@ -35,6 +35,7 @@ import { relations, sql } from "drizzle-orm";
 import {
   boolean,
   index,
+  integer,
   jsonb,
   pgTable,
   text,
@@ -194,6 +195,19 @@ export const userPreferences = pgTable("user_preferences", {
    * string array with no driver-specific array handling.
    */
   secondaryTimeZones: jsonb("secondary_time_zones").$type<string[]>(),
+  /** 0 Sunday · 1 Monday · 6 Saturday; null = the calendar's default. */
+  weekStartsOn: integer("week_starts_on"),
+  /** Draw Saturday/Sunday columns; null = the calendar's default (true). */
+  showWeekends: boolean("show_weekends"),
+  /** Draw events the user declined; null = the calendar's default (true). */
+  showDeclinedEvents: boolean("show_declined_events"),
+  /**
+   * Keyboard overrides, action id → key (or null = unbound). The VOCABULARY
+   * belongs to the calendar component (`kloq`'s keymap table) — the server
+   * stores it opaquely with shape caps and the client ignores entries it no
+   * longer recognises, so the two can version independently.
+   */
+  keymap: jsonb("keymap").$type<Record<string, string | null>>(),
   createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
     .notNull(),

@@ -34,6 +34,12 @@ import type {
   PlacedEvent,
 } from "../lib/calendar-types";
 import type { NavigationKeys } from "../lib/navigation";
+import {
+  actionForEvent,
+  resolveKeymap,
+  type KeyActionId,
+  type Keymap,
+} from "../lib/keymap";
 import { isTypingEvent, watchKeyboardScope } from "../lib/keyboard-scope";
 import { useKloqSettings } from "./settings-context";
 import { nodeFor } from "../lib/recurrence";
@@ -114,20 +120,25 @@ export interface CalendarKeysOpts {
    * don't fire, and ⌥arrows / 1–5 act on `selectedId` alone.
    */
   selection?: KloqSelectionHandle | null;
+  /**
+   * Overrides for the remappable mnemonics — see `lib/keymap.ts` for the
+   * table and for what stays fixed. Omit for the defaults the sheet has
+   * always shown.
+   */
+  keymap?: Keymap;
 }
 
 /**
- * Single-key view switches. Digits stay with the colour palette.
- *
- * `y` for year was free — `d`/`w`/`m`/`a` and `t` (today) and `c` (create) are
- * the only other unmodified letters bound anywhere, and `?` is the sheet.
+ * The view each remappable view action switches to. The KEYS live in
+ * `lib/keymap.ts` — this is only the action→view mapping, which no
+ * preference can change.
  */
-const VIEW_KEYS: Record<string, KloqView> = {
-  d: "day",
-  w: "week",
-  m: "month",
-  a: "agenda",
-  y: "year",
+const VIEW_ACTIONS: Partial<Record<KeyActionId, KloqView>> = {
+  "view-day": "day",
+  "view-week": "week",
+  "view-month": "month",
+  "view-agenda": "agenda",
+  "view-year": "year",
 };
 
 /**
@@ -300,42 +311,14 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
         return;
       }
 
-      if (e.key === "?") {
-        e.preventDefault();
-        o.current.openShortcuts();
-        return;
-      }
-      if (e.key === "c" && !e.altKey) {
-        e.preventDefault();
-        o.current.quickCreate();
-        return;
-      }
-
-      /* ── navigation ────────────────────────────────────────────────
-         PageUp/PageDown step the range unconditionally: they mean "page"
-         everywhere else on the web and there's nothing else here for them
-         to do. `t` and the view letters follow ⌘K's own actions. */
-      if (e.key === "PageUp" || e.key === "PageDown") {
-        e.preventDefault();
-        o.current.stepRange(e.key === "PageUp" ? -1 : 1);
-        return;
-      }
-      if (e.key === "t" && !e.altKey && !e.shiftKey) {
-        e.preventDefault();
-        o.current.goToday();
-        return;
-      }
-      if (!e.altKey && !e.shiftKey && VIEW_KEYS[e.key] !== undefined) {
-        e.preventDefault();
-        o.current.switchView(VIEW_KEYS[e.key]);
-        return;
-      }
-
       const selected = selectedId
         ? (projected.find((ev) => ev.id === selectedId) ?? null)
         : null;
 
-      // 1–5 — palette by keystroke
+      /* 1–5 — palette by keystroke. BEFORE the keymap dispatch on purpose:
+         digits are dual-use, recolouring while an event is selected (the
+         panel is open) and firing whatever binding claims them otherwise.
+         An event in hand wins — that's the moment the digits mean colour. */
       if (selected && /^[1-5]$/.test(e.key)) {
         e.preventDefault();
         const color = COLOR_ORDER[Number(e.key) - 1];
@@ -356,6 +339,45 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
               { duration: 220, easing: "ease-out" },
             );
         });
+        return;
+      }
+
+      /* ── the remappable mnemonics ─────────────────────────────────
+         One dispatch through the keymap table instead of a literal per
+         key — `lib/keymap.ts` is the single source both this handler and
+         the "?" sheet read. Resolution is a few map inserts, cheap enough
+         to do per keydown, and doing it here means a keymap prop change
+         needs no listener re-wiring. */
+      const mnemonic = actionForEvent(e, resolveKeymap(o.current.keymap));
+      if (mnemonic) {
+        e.preventDefault();
+        const view = VIEW_ACTIONS[mnemonic];
+        if (view) {
+          o.current.switchView(view);
+        } else if (mnemonic === "today") {
+          o.current.goToday();
+        } else if (mnemonic === "create") {
+          o.current.quickCreate();
+        } else if (mnemonic === "shortcuts") {
+          o.current.openShortcuts();
+        } else if (mnemonic === "prev-period" || mnemonic === "next-period") {
+          // mirrors what bare ←/→ do with nothing selected — except these
+          // fire even WITH a selection, which is why anyone binds them
+          const dir = mnemonic === "next-period" ? 1 : -1;
+          if (o.current.navigationKeys === "day" && o.current.stepDay)
+            o.current.stepDay(dir);
+          else o.current.stepRange(dir);
+        }
+        return;
+      }
+
+      /* ── navigation ────────────────────────────────────────────────
+         PageUp/PageDown step the range unconditionally: they mean "page"
+         everywhere else on the web and there's nothing else here for them
+         to do — which is also why they're not remappable. */
+      if (e.key === "PageUp" || e.key === "PageDown") {
+        e.preventDefault();
+        o.current.stepRange(e.key === "PageUp" ? -1 : 1);
         return;
       }
 

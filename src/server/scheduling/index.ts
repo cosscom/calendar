@@ -34,10 +34,12 @@ import {
   markOnboarded,
   renameCalendar,
   setDefaultCalendar,
+  setKeymap,
   setTimeZones,
+  setViewPreferences,
   updateEvent,
 } from "./application";
-import { type EventPatch } from "./domain";
+import { type EventPatch, type ViewPreferencesPatch } from "./domain";
 import { drizzleSchedulingPorts } from "./infra/repositories";
 
 /* ── domain vocabulary the app layer needs to render and narrow ── */
@@ -59,9 +61,12 @@ export type {
   SyncedOrigin,
   TimedEvent,
   UserPreferences,
+  ViewPreferencesPatch,
+  WeekStartDay,
 } from "./domain";
 
 export {
+  isWeekStartDay,
   CALENDAR_COLORS,
   DEFAULT_CALENDAR_COLOR,
   DEFAULT_CALENDAR_NAME,
@@ -120,6 +125,12 @@ export function makeSchedulingService(ports: SchedulingPorts) {
       displayTimeZone: string | null,
       secondaryTimeZones: readonly string[],
     ) => setTimeZones(ports, callerId, displayTimeZone, secondaryTimeZones),
+    setViewPreferences: (callerId: UserId, patch: ViewPreferencesPatch) =>
+      setViewPreferences(ports, callerId, patch),
+    setKeymap: (
+      callerId: UserId,
+      keymap: Readonly<Record<string, string | null>>,
+    ) => setKeymap(ports, callerId, keymap),
     markOnboarded: (callerId: UserId) => markOnboarded(ports, callerId),
     ensureUserProvisioned: (callerId: UserId) =>
       ensureUserProvisioned(ports, callerId),

@@ -24,6 +24,7 @@ import {
   type EventOrigin,
   type UserPreferences,
   isCalendarColor,
+  isWeekStartDay,
   normalizeExtras,
 } from "../domain";
 import {
@@ -167,6 +168,15 @@ export function toPreferences(row: UserPreferencesRow): UserPreferences {
     onboardedAt: row.onboardedAt,
     displayTimeZone: row.displayTimeZone,
     secondaryTimeZones: row.secondaryTimeZones ?? [],
+    // stored ints predating the check constraint could hold anything; an
+    // unknown day reads as "default" rather than crashing the mapper
+    weekStartsOn:
+      row.weekStartsOn !== null && isWeekStartDay(row.weekStartsOn)
+        ? row.weekStartsOn
+        : null,
+    showWeekends: row.showWeekends,
+    showDeclinedEvents: row.showDeclinedEvents,
+    keymap: row.keymap ?? {},
   };
 }
 
@@ -179,5 +189,9 @@ export function toPreferencesRow(
     onboardedAt: preferences.onboardedAt,
     displayTimeZone: preferences.displayTimeZone,
     secondaryTimeZones: [...preferences.secondaryTimeZones],
+    weekStartsOn: preferences.weekStartsOn,
+    showWeekends: preferences.showWeekends,
+    showDeclinedEvents: preferences.showDeclinedEvents,
+    keymap: { ...preferences.keymap },
   };
 }

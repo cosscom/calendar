@@ -25,7 +25,12 @@
  */
 
 import { currentUser } from "@/server/identity";
-import { scheduling, type DomainError } from "@/server/scheduling";
+import {
+  isWeekStartDay,
+  scheduling,
+  type DomainError,
+  type WeekStartDay,
+} from "@/server/scheduling";
 import { asCalendarId, asEventId, asUserId, type UserId } from "@/server/shared";
 import { sync } from "@/server/sync";
 
@@ -182,5 +187,59 @@ export async function setTimeZonesAction(
     displayTimeZone,
     secondaryTimeZones,
   );
+  return result.ok ? { ok: true, data: null } : failure(result.error);
+}
+
+/** The view-shape preferences a settings pane may patch. */
+export interface ViewPreferencesDTO {
+  weekStartsOn?: number | null;
+  showWeekends?: boolean | null;
+  showDeclinedEvents?: boolean | null;
+}
+
+/**
+ * Patches how the grid is shaped. `weekStartsOn` is narrowed HERE — the use
+ * case takes the domain's union, and a wire number that isn't one of its
+ * members is this layer's error to report.
+ */
+export async function setViewPreferencesAction(
+  patch: ViewPreferencesDTO,
+): Promise<ActionResult<null>> {
+  const caller = await callerId();
+  if (!caller) return unauthenticated();
+
+  if (
+    patch.weekStartsOn !== undefined &&
+    patch.weekStartsOn !== null &&
+    !isWeekStartDay(patch.weekStartsOn)
+  ) {
+    return {
+      ok: false,
+      error: {
+        type: "InvalidWeekStart",
+        message: "A week starts on Sunday, Monday or Saturday.",
+      },
+    };
+  }
+
+  const result = await scheduling.setViewPreferences(caller, {
+    ...("weekStartsOn" in patch
+      ? { weekStartsOn: (patch.weekStartsOn ?? null) as WeekStartDay | null }
+      : {}),
+    ...("showWeekends" in patch ? { showWeekends: patch.showWeekends } : {}),
+    ...("showDeclinedEvents" in patch
+      ? { showDeclinedEvents: patch.showDeclinedEvents }
+      : {}),
+  });
+  return result.ok ? { ok: true, data: null } : failure(result.error);
+}
+
+/** Replaces the keyboard overrides whole. Shape caps live in the domain. */
+export async function setKeymapAction(
+  keymap: Record<string, string | null>,
+): Promise<ActionResult<null>> {
+  const caller = await callerId();
+  if (!caller) return unauthenticated();
+  const result = await scheduling.setKeymap(caller, keymap);
   return result.ok ? { ok: true, data: null } : failure(result.error);
 }

@@ -125,6 +125,10 @@ export default async function CalendarPage() {
       displayTimeZone={preferences.value.displayTimeZone}
       secondaryTimeZones={[...preferences.value.secondaryTimeZones]}
       browserTimeZone={browserTimeZone}
+      weekStartsOn={preferences.value.weekStartsOn}
+      showWeekends={preferences.value.showWeekends}
+      showDeclinedEvents={preferences.value.showDeclinedEvents}
+      keymap={{ ...preferences.value.keymap }}
       initialEvents={events.value.map(toCalEvent)}
       initialWindow={{ start: start.toISOString(), end: end.toISOString() }}
       connections={connectionGroups}

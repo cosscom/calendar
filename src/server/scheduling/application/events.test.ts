@@ -92,6 +92,10 @@ describe("createEvent", () => {
       onboardedAt: null,
       displayTimeZone: null,
       secondaryTimeZones: [],
+      weekStartsOn: null,
+      showWeekends: null,
+      showDeclinedEvents: null,
+      keymap: {},
     });
     expect((await create()).calendarId).toBe(calendar.id);
   });

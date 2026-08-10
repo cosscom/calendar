@@ -42,6 +42,7 @@ import {
   type CalEvent,
   type CalendarColor,
   type CalEventPatch,
+  type Keymap,
   type KloqChange,
 } from "kloq";
 
@@ -57,6 +58,7 @@ import {
   deleteEventAction,
   listEventsAction,
   setTimeZonesAction,
+  setViewPreferencesAction,
   updateEventAction,
 } from "./actions";
 import { TimeZonesDialog } from "./timezones-dialog";
@@ -97,6 +99,14 @@ export interface CalendarClientProps {
    * very first visit only.
    */
   browserTimeZone: string | null;
+  /** 0 Sunday · 1 Monday · 6 Saturday; null = the calendar's default. */
+  weekStartsOn: number | null;
+  /** null = the calendar's default (shown). */
+  showWeekends: boolean | null;
+  /** null = the calendar's default (shown). */
+  showDeclinedEvents: boolean | null;
+  /** Keyboard overrides — the kloq action vocabulary, stored server-side. */
+  keymap: Record<string, string | null>;
   initialEvents: CalEvent[];
   /** The window `initialEvents` was read for, as ISO instants. */
   initialWindow: { start: string; end: string };
@@ -352,6 +362,10 @@ export function CalendarClient({
   displayTimeZone,
   secondaryTimeZones,
   browserTimeZone,
+  weekStartsOn,
+  showWeekends,
+  showDeclinedEvents,
+  keymap,
   initialEvents,
   initialWindow,
   connections,
@@ -387,6 +401,11 @@ export function CalendarClient({
     [tz],
   );
   const openTimeZones = useCallback(() => setTzOpen(true), []);
+  /** "Customize shortcuts…" in the "?" sheet → the Preferences pane. */
+  const openKeybindSettings = useCallback(
+    () => router.push("/settings?tab=preferences"),
+    [router],
+  );
 
   /* The device zone. Seeded from the cookie the server already rendered
      with — NOT from `Intl` — so the first client render agrees with the
@@ -853,6 +872,21 @@ export function CalendarClient({
              named. The zone is only known once the cookie exists, so the
              first-ever visit falls back to the deferred client render. */
           ssr={Boolean(displayTimeZone || browserTimeZone)}
+          weekStartsOn={weekStartsOn ?? 1}
+          showDeclinedEvents={showDeclinedEvents ?? true}
+          /* "Show weekends" is a VIEW, not a prop: off means a 5-day week
+             (the demo's mapping). `defaultView` seeds it; the switcher owns
+             it after that, and picking week/5 from the switcher writes the
+             preference back so the two never disagree on the next load. */
+          defaultView={showWeekends === false ? 5 : "week"}
+          onViewChange={(v) => {
+            if (v === "week" && showWeekends === false)
+              void setViewPreferencesAction({ showWeekends: true });
+            else if (v === 5 && showWeekends !== false)
+              void setViewPreferencesAction({ showWeekends: false });
+          }}
+          keymap={keymap as Keymap}
+          onCustomizeKeybinds={openKeybindSettings}
           onCommit={onCommit}
           onUndo={onUndo}
           onRedo={onRedo}

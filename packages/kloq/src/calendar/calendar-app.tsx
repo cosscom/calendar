@@ -63,6 +63,7 @@ import {
   type NavigationKeys,
   type StepDirection,
 } from "../lib/navigation";
+import type { Keymap } from "../lib/keymap";
 import { densityByDay, type DayLoad } from "../lib/year-grid";
 import { attendeeStatus, findAttendee } from "../lib/attendees";
 import { projectEvents, type Projection } from "../lib/projection";
@@ -310,6 +311,20 @@ export interface KloqProps extends KloqConfig {
    * `displayTimeZone` / `timeZones` and passes the result back as props.
    */
   onTimeZonesClick?: () => void;
+  /**
+   * Overrides for the remappable keyboard mnemonics. The table of actions,
+   * their defaults, and what is deliberately NOT remappable live in
+   * `lib/keymap.ts`; the "?" sheet renders from the same table, so it always
+   * shows the real bindings. Unknown ids and unusable keys are ignored, so a
+   * stored keymap from a newer build degrades instead of breaking keys.
+   */
+  keymap?: Keymap;
+  /**
+   * "Customize shortcuts…" was pressed in the "?" sheet. Omit and the button
+   * isn't rendered — the package owns no keybind editor; the host routes
+   * this to wherever its keymap is edited.
+   */
+  onCustomizeKeybinds?: () => void;
   /**
    * Render the EVENT LAYER on the server too.
    *
@@ -565,6 +580,8 @@ interface InnerProps
   navigationKeys?: NavigationKeys;
   onTimeZonesClick?: () => void;
   ssr?: boolean;
+  keymap?: Keymap;
+  onCustomizeKeybinds?: () => void;
 }
 
 /** Stable empty density for every view that is not a year. */
@@ -598,6 +615,8 @@ function CalendarAppInner({
   navigationKeys = "range",
   onTimeZonesClick,
   ssr = false,
+  keymap,
+  onCustomizeKeybinds,
   onUndo,
   onRedo,
   children,
@@ -1834,6 +1853,7 @@ function CalendarAppInner({
   useCalendarKeys({
     rootRef,
     globalShortcuts,
+    keymap,
     projected: projected.all,
     view,
     selectedId,
@@ -2258,7 +2278,12 @@ function CalendarAppInner({
             );
           }}
         />
-        <ShortcutsOverlay open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
+        <ShortcutsOverlay
+          open={shortcutsOpen}
+          onOpenChange={setShortcutsOpen}
+          keymap={keymap}
+          onCustomize={onCustomizeKeybinds}
+        />
 
         {dmEnabled ? <DesignModeOverlay /> : null}
         {dmHint ? <DesignModeHint /> : null}

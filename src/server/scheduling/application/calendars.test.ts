@@ -11,7 +11,9 @@ import {
   getPreferences,
   resolveDefaultCalendar,
   setDefaultCalendar,
+  setKeymap,
   setTimeZones,
+  setViewPreferences,
 } from "./preferences";
 import { ensureUserProvisioned } from "./provisioning";
 import { type FakePorts, makeFakePorts } from "./testing/fakes";
@@ -112,6 +114,10 @@ describe("preferences", () => {
       onboardedAt: null,
       displayTimeZone: null,
       secondaryTimeZones: [],
+      weekStartsOn: null,
+      showWeekends: null,
+      showDeclinedEvents: null,
+      keymap: {},
     });
   });
 
@@ -158,6 +164,46 @@ describe("preferences", () => {
     const r = await setTimeZones(ports, alice, null, ["UTC"]);
     if (!r.ok) throw new Error(r.error.type);
     expect(r.value.defaultCalendarId).toBe(calendar.id);
+  });
+
+  it("patches the view preferences without touching the rest", async () => {
+    await setTimeZones(ports, alice, "UTC", []);
+    const r = await setViewPreferences(ports, alice, {
+      weekStartsOn: 0,
+      showWeekends: false,
+    });
+    if (!r.ok) throw new Error(r.error.type);
+    expect(r.value.weekStartsOn).toBe(0);
+    expect(r.value.showWeekends).toBe(false);
+    expect(r.value.showDeclinedEvents).toBeNull(); // untouched — patch semantics
+    expect(r.value.displayTimeZone).toBe("UTC");
+  });
+
+  it("returns a view preference to its default with null", async () => {
+    await setViewPreferences(ports, alice, { showWeekends: false });
+    const r = await setViewPreferences(ports, alice, { showWeekends: null });
+    if (!r.ok) throw new Error(r.error.type);
+    expect(r.value.showWeekends).toBeNull();
+  });
+
+  it("stores keymap overrides whole, including explicit unbinds", async () => {
+    const r = await setKeymap(ports, alice, { today: "g", create: null });
+    if (!r.ok) throw new Error(r.error.type);
+    expect(r.value.keymap).toEqual({ today: "g", create: null });
+
+    const cleared = await setKeymap(ports, alice, {});
+    if (!cleared.ok) throw new Error(cleared.error.type);
+    expect(cleared.value.keymap).toEqual({});
+  });
+
+  it("shape-caps a hostile keymap instead of rejecting it", async () => {
+    const r = await setKeymap(ports, alice, {
+      ["x".repeat(200)]: "g", // id too long — dropped
+      today: "y".repeat(64), // key too long — dropped
+      create: "g", // fine
+    });
+    if (!r.ok) throw new Error(r.error.type);
+    expect(r.value.keymap).toEqual({ create: "g" });
   });
 
   it("refuses to point the default at another user's calendar", async () => {
@@ -233,6 +279,10 @@ describe("ensureUserProvisioned", () => {
       onboardedAt: null,
       displayTimeZone: null,
       secondaryTimeZones: [],
+      weekStartsOn: null,
+      showWeekends: null,
+      showDeclinedEvents: null,
+      keymap: {},
     });
 
     const again = await ensureUserProvisioned(ports, alice);
