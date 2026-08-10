@@ -336,6 +336,8 @@ export class DrizzlePreferencesRepository implements PreferencesRepository {
         set: {
           defaultCalendarId: row.defaultCalendarId,
           onboardedAt: row.onboardedAt,
+          displayTimeZone: row.displayTimeZone,
+          secondaryTimeZones: row.secondaryTimeZones,
         },
       });
   }

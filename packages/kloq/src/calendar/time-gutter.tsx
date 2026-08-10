@@ -80,17 +80,6 @@ export function gutterDateFor(
   return days[todayIndex >= 0 && todayIndex < days.length ? todayIndex : 0];
 }
 
-/** Midday on a display-zone day, as a real instant. `undefined` → now. */
-function noonOn(
-  day: Date | undefined,
-  g: { fromDisplay: (d: Date) => number },
-): number | undefined {
-  if (!day) return undefined;
-  const d = new Date(day);
-  d.setHours(12, 0, 0, 0);
-  return g.fromDisplay(d);
-}
-
 const legacyHour = (hour: number) =>
   hour === 12 ? "12 PM" : hour < 12 ? `${hour} AM` : `${hour - 12} PM`;
 
@@ -113,32 +102,18 @@ function SingleZoneGutter({
   endHour,
   height,
   formatHour = legacyHour,
-  date,
 }: TimeGutterProps) {
-  const g = useKloqSettings();
-  const contextDate = useGutterDate();
   const hours: number[] = [];
   for (let h = startHour; h < endHour; h++) hours.push(h);
-  /* The zone label is rendered only when the host asked for a display zone —
-     `hasDisplayZone` is derived from props alone, so the server and the
-     browser agree on it. Keying it off "is this the browser's zone" would
-     make the corner label a hydration mismatch on any zone-aware page. */
-  const day = date ?? contextDate;
-  // read at midday, not midnight: on a changeover day midnight can still be
-  // on the old side of the transition and the corner would say "GMT" for a
-  // grid drawn in BST
-  const label = g.hasDisplayZone ? g.zoneLabel(noonOn(day, g)) : null;
+  /* No zone caption here: the gutter scrolls, so anything written at its top
+     is invisible at every useful scroll position. The display zone's label
+     lives in the sticky header corner — `GutterZoneLabels`. */
   return (
     <div
       aria-hidden
       className="relative w-14 shrink-0 select-none"
       style={{ height }}
     >
-      {label ? (
-        <span className="absolute right-2.5 top-1 text-[9px] font-medium uppercase tracking-wide text-muted-foreground/50">
-          {label}
-        </span>
-      ) : null}
       {hours.map((hour) => (
         <span
           key={hour}

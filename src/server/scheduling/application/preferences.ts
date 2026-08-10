@@ -15,9 +15,12 @@ import {
   type DomainError,
   type UserPreferences,
   emptyPreferences,
+  invalidTimeZone,
+  isValidTimeZone,
   noDefaultCalendar,
   withDefaultCalendar,
   withOnboarded,
+  withTimeZones,
 } from "../domain";
 import { loadOwnedCalendar } from "./calendars";
 import { type SchedulingPorts } from "./ports";
@@ -47,6 +50,32 @@ export async function setDefaultCalendar(
   const next = withDefaultCalendar(
     current ?? emptyPreferences(callerId),
     calendarId,
+  );
+  await ports.preferences.save(next);
+  return ok(next);
+}
+
+/**
+ * Sets the calendar's time-zone preferences: the zone the grid is drawn in
+ * (`null` = the browser's own) and the extra zones shown beside the hour
+ * axis. Every zone is checked against `Intl` before anything is written, so
+ * a bad request changes nothing.
+ */
+export async function setTimeZones(
+  ports: SchedulingPorts,
+  callerId: UserId,
+  displayTimeZone: string | null,
+  secondaryTimeZones: readonly string[],
+): Promise<Result<UserPreferences, DomainError>> {
+  for (const zone of [displayTimeZone, ...secondaryTimeZones]) {
+    if (zone !== null && !isValidTimeZone(zone)) return err(invalidTimeZone(zone));
+  }
+
+  const current = await ports.preferences.find(callerId);
+  const next = withTimeZones(
+    current ?? emptyPreferences(callerId),
+    displayTimeZone,
+    secondaryTimeZones,
   );
   await ports.preferences.save(next);
   return ok(next);

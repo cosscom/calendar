@@ -34,6 +34,7 @@ import {
   markOnboarded,
   renameCalendar,
   setDefaultCalendar,
+  setTimeZones,
   updateEvent,
 } from "./application";
 import { type EventPatch } from "./domain";
@@ -114,6 +115,11 @@ export function makeSchedulingService(ports: SchedulingPorts) {
     getPreferences: (callerId: UserId) => getPreferences(ports, callerId),
     setDefaultCalendar: (callerId: UserId, calendarId: CalendarId) =>
       setDefaultCalendar(ports, callerId, calendarId),
+    setTimeZones: (
+      callerId: UserId,
+      displayTimeZone: string | null,
+      secondaryTimeZones: readonly string[],
+    ) => setTimeZones(ports, callerId, displayTimeZone, secondaryTimeZones),
     markOnboarded: (callerId: UserId) => markOnboarded(ports, callerId),
     ensureUserProvisioned: (callerId: UserId) =>
       ensureUserProvisioned(ports, callerId),

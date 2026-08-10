@@ -33,6 +33,7 @@
  */
 
 import { cn } from "../lib/utils";
+import { useIsClient } from "../lib/use-is-client";
 import { useKloqSettings } from "./settings-context";
 import {
   hourLabel,
@@ -139,8 +140,18 @@ export function MultiTimeZoneGutter({
 }: MultiTimeZoneGutterProps) {
   const g = useKloqSettings();
   const contextDate = useGutterDate();
+  const isClient = useIsClient();
   const columns = zones ? normalizeLocal(zones) : g.timeZones;
   const use12 = hour12 ?? g.hour12 ?? true;
+
+  /* With a display zone, every row's instant is pure zone math the server
+     and the browser agree on. WITHOUT one, the axis is the browser's own
+     clock — `fromDisplay` degrades to `getTime()` in the runtime's zone —
+     and a server in UTC resolves "8 AM on the grid" to a different instant
+     than a viewer in Denver, so every foreign cell (text AND the midnight
+     bolding) mismatches on hydration. Those readings wait a render; the
+     main column is plain hour arithmetic and never has to. */
+  const zonesReady = g.hasDisplayZone || isClient;
 
   /* The represented day, as a DISPLAY-ZONE date — i.e. one of `view.days`.
      Falling back to "now in the display zone" keeps a standalone render
@@ -162,6 +173,13 @@ export function MultiTimeZoneGutter({
 
   const width = multiZoneGutterWidth(columns, noonish, g.timeZone);
 
+  /* In-gutter headings survive ONLY on the hand-wired slot path (`zones`
+     passed explicitly): a standalone gutter has no header corner to speak
+     from. The built-in path labels its columns in the STICKY corner instead
+     (`GutterZoneLabels`) — headings drawn here scroll away with the canvas,
+     which is how three time columns ended up captionless under the all-day
+     bar the moment the grid was scrolled anywhere useful. */
+  const showHeadings = zones !== undefined;
   /* Only labelled when the host asked for a display zone: with none, the
      value would be the server's zone on the server and the viewer's in the
      browser, i.e. a hydration mismatch printed in the corner. */
@@ -173,20 +191,22 @@ export function MultiTimeZoneGutter({
       className="relative shrink-0 select-none"
       style={{ height, width }}
     >
-      {/* headings */}
-      <div className="absolute inset-x-0 top-1 flex items-baseline justify-between px-2">
-        {columns.map((c) => (
-          <span
-            key={c.timeZone}
-            className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground/50"
-          >
-            {c.label ?? zoneAbbrOf(noonish, c.timeZone)}
+      {showHeadings ? (
+        <div className="absolute inset-x-0 top-1 flex items-baseline justify-between px-2">
+          {columns.map((c) => (
+            <span
+              key={c.timeZone}
+              suppressHydrationWarning
+              className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground/50"
+            >
+              {c.label ?? zoneAbbrOf(noonish, c.timeZone)}
+            </span>
+          ))}
+          <span className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground/50">
+            {mainLabel}
           </span>
-        ))}
-        <span className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground/50">
-          {mainLabel}
-        </span>
-      </div>
+        </div>
+      ) : null}
 
       {hours.map((hour) => {
         const instant = instantAtHour(hour);
@@ -197,6 +217,9 @@ export function MultiTimeZoneGutter({
             style={{ top: minutesToPx(hour * 60) }}
           >
             {columns.map((c) => {
+              // pre-hydration placeholder: keeps the row's justify-between
+              // geometry so the labels fill in without a reflow
+              if (!zonesReady) return <span key={c.timeZone} />;
               const { hour: zh, minute: zm } = zoneTimeAt(instant, c.timeZone);
               return (
                 <span

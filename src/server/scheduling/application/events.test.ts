@@ -90,6 +90,8 @@ describe("createEvent", () => {
       userId: alice,
       defaultCalendarId: asCalendarId("cal_gone"),
       onboardedAt: null,
+      displayTimeZone: null,
+      secondaryTimeZones: [],
     });
     expect((await create()).calendarId).toBe(calendar.id);
   });

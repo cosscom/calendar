@@ -186,6 +186,14 @@ export const userPreferences = pgTable("user_preferences", {
   ),
   /** When the user finished (or skipped) first-run onboarding. */
   onboardedAt: timestamp("onboarded_at", { withTimezone: true }),
+  /** IANA zone the calendar grid is drawn in; null = the browser's own. */
+  displayTimeZone: text("display_time_zone"),
+  /**
+   * Extra IANA zones rendered as gutter columns beside the main axis.
+   * jsonb rather than text[]: it round-trips through the mapper as a plain
+   * string array with no driver-specific array handling.
+   */
+  secondaryTimeZones: jsonb("secondary_time_zones").$type<string[]>(),
   createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
     .notNull(),

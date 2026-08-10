@@ -11,6 +11,7 @@ import {
   getPreferences,
   resolveDefaultCalendar,
   setDefaultCalendar,
+  setTimeZones,
 } from "./preferences";
 import { ensureUserProvisioned } from "./provisioning";
 import { type FakePorts, makeFakePorts } from "./testing/fakes";
@@ -105,7 +106,13 @@ describe("preferences", () => {
   it("reads as empty for an unprovisioned user rather than missing", async () => {
     const r = await getPreferences(ports, alice);
     if (!r.ok) throw new Error(r.error.type);
-    expect(r.value).toEqual({ userId: alice, defaultCalendarId: null, onboardedAt: null });
+    expect(r.value).toEqual({
+      userId: alice,
+      defaultCalendarId: null,
+      onboardedAt: null,
+      displayTimeZone: null,
+      secondaryTimeZones: [],
+    });
   });
 
   it("sets the default calendar", async () => {
@@ -116,6 +123,41 @@ describe("preferences", () => {
     const read = await getPreferences(ports, alice);
     if (!read.ok) throw new Error(read.error.type);
     expect(read.value.defaultCalendarId).toBe(calendar.id);
+  });
+
+  it("saves and reads back the time-zone preferences", async () => {
+    const r = await setTimeZones(ports, alice, "Europe/London", [
+      "UTC",
+      "America/Denver",
+    ]);
+    expect(r.ok).toBe(true);
+
+    const read = await getPreferences(ports, alice);
+    if (!read.ok) throw new Error(read.error.type);
+    expect(read.value.displayTimeZone).toBe("Europe/London");
+    expect(read.value.secondaryTimeZones).toEqual(["UTC", "America/Denver"]);
+  });
+
+  it("accepts an automatic display zone and dedupes secondaries", async () => {
+    const r = await setTimeZones(ports, alice, null, ["UTC", "UTC"]);
+    if (!r.ok) throw new Error(r.error.type);
+    expect(r.value.displayTimeZone).toBeNull();
+    expect(r.value.secondaryTimeZones).toEqual(["UTC"]);
+  });
+
+  it("rejects an unknown zone without writing anything", async () => {
+    const r = await setTimeZones(ports, alice, "Mars/Olympus_Mons", ["UTC"]);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error.type).toBe("InvalidTimeZone");
+    expect(ports.preferences.rows.size).toBe(0);
+  });
+
+  it("keeps the rest of the preferences row intact", async () => {
+    const calendar = await mustCreate();
+    await setDefaultCalendar(ports, alice, calendar.id);
+    const r = await setTimeZones(ports, alice, null, ["UTC"]);
+    if (!r.ok) throw new Error(r.error.type);
+    expect(r.value.defaultCalendarId).toBe(calendar.id);
   });
 
   it("refuses to point the default at another user's calendar", async () => {
@@ -189,6 +231,8 @@ describe("ensureUserProvisioned", () => {
       userId: alice,
       defaultCalendarId: asCalendarId("cal_gone"),
       onboardedAt: null,
+      displayTimeZone: null,
+      secondaryTimeZones: [],
     });
 
     const again = await ensureUserProvisioned(ports, alice);

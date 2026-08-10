@@ -21,12 +21,15 @@ export function DayHeader({ date, isToday, nameShort }: DayHeaderProps) {
       >
         {nameShort}
       </span>
+      {/* Every day gets the size-5 box; only today paints it. A conditional
+          box made the header row 4px shorter the moment today left the view,
+          shifting the whole grid on navigation. */}
       <span
         suppressHydrationWarning
         className={
           isToday
             ? "flex size-5 items-center justify-center rounded-full bg-primary font-medium text-primary-foreground tabular-nums"
-            : "text-muted-foreground/70 tabular-nums"
+            : "flex size-5 items-center justify-center text-muted-foreground/70 tabular-nums"
         }
       >
         {date.getDate()}

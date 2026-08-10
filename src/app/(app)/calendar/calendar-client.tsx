@@ -36,7 +36,9 @@ import { LogOut, Settings } from "lucide-react";
 
 import {
   Kloq,
+  localZone,
   registerCalendarAccount,
+  registerCommands,
   type CalEvent,
   type CalendarColor,
   type CalEventPatch,
@@ -54,8 +56,10 @@ import {
   createEventAction,
   deleteEventAction,
   listEventsAction,
+  setTimeZonesAction,
   updateEventAction,
 } from "./actions";
+import { TimeZonesDialog } from "./timezones-dialog";
 import { requestSyncAction } from "./connections-actions";
 import type {
   ActionResult,
@@ -83,6 +87,16 @@ export interface CalendarClientProps {
      = "inherit the calendar's") and would be the wrong type here. */
   calendars: { id: string; name: string; color: CalendarColor }[];
   defaultCalendarId: string | null;
+  /** IANA zone the grid is drawn in; null = the device's own. From settings. */
+  displayTimeZone: string | null;
+  /** Extra IANA zones shown as gutter columns beside the hour axis. */
+  secondaryTimeZones: string[];
+  /**
+   * The viewer's own zone, echoed back from the `kloq-tz` cookie — the
+   * server's stand-in for `Intl` until the browser can speak. `null` on the
+   * very first visit only.
+   */
+  browserTimeZone: string | null;
   initialEvents: CalEvent[];
   /** The window `initialEvents` was read for, as ISO instants. */
   initialWindow: { start: string; end: string };
@@ -335,6 +349,9 @@ export function CalendarClient({
   accountLabel,
   calendars,
   defaultCalendarId,
+  displayTimeZone,
+  secondaryTimeZones,
+  browserTimeZone,
   initialEvents,
   initialWindow,
   connections,
@@ -342,6 +359,73 @@ export function CalendarClient({
 }: CalendarClientProps) {
   const router = useRouter();
   const [events, setEvents] = useState<CalEvent[]>(initialEvents);
+
+  /* ── time zones ──────────────────────────────────────────────────────
+     Owned as state (seeded from the server prefs) rather than read straight
+     off props: a change made in the dialog has to redraw the grid NOW, not
+     after a refresh. The server action runs behind the optimistic update
+     and a failure rolls it back. */
+  const [tzOpen, setTzOpen] = useState(false);
+  const [tz, setTz] = useState({
+    display: displayTimeZone ?? "",
+    secondary: secondaryTimeZones,
+  });
+  const changeTimeZones = useCallback(
+    (display: string, secondary: string[]) => {
+      const prev = tz;
+      setTz({ display, secondary });
+      void setTimeZonesAction(display || null, secondary).then((result) => {
+        if (!result.ok) {
+          setTz(prev);
+          toastManager.add({
+            title: "Couldn't save time zones",
+            description: result.error.message,
+          });
+        }
+      });
+    },
+    [tz],
+  );
+  const openTimeZones = useCallback(() => setTzOpen(true), []);
+
+  /* The device zone. Seeded from the cookie the server already rendered
+     with — NOT from `Intl` — so the first client render agrees with the
+     server's HTML; that agreement is what `ssr` below stands on. The effect
+     then reports the real zone: same value in the steady state, a corrective
+     repaint for a traveler or a first visit, and a refreshed cookie either
+     way so the NEXT load server-renders correctly. */
+  const [deviceZone, setDeviceZone] = useState(browserTimeZone ?? "");
+  useEffect(() => {
+    const zone = localZone();
+    if (!zone) return;
+    /* Reading `Intl` during render instead would desync the first client
+       render from the server HTML — this is the one place the browser is
+       allowed to correct the cookie's guess, and it must happen after
+       hydration. A no-op set in the steady state (same zone) re-renders
+       nothing. */
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDeviceZone(zone);
+    document.cookie = `kloq-tz=${zone}; path=/; max-age=31536000; samesite=lax`;
+  }, []);
+
+  /* What the grid is actually drawn in: the explicit preference, else the
+     device zone. Always naming a zone (rather than leaving the prop unset)
+     is what lets the gutter's zone columns and corner labels server-render. */
+  const effectiveZone = tz.display || deviceZone || undefined;
+
+  /* ⌘K completeness: the corner labels are the pointing device's way in;
+     this is the keyboard's. */
+  useEffect(
+    () =>
+      registerCommands({
+        id: "app:time-zones",
+        label: "Change time zones…",
+        keywords: "timezone time zone clock world secondary display",
+        group: "Preferences",
+        run: () => setTzOpen(true),
+      }),
+    [],
+  );
 
   /* Temporary create ids → the server ids that replaced them. */
   const aliases = useRef(new Map<string, string>());
@@ -759,6 +843,16 @@ export function CalendarClient({
         <Kloq
           events={events}
           onEventsChange={setEvents}
+          displayTimeZone={effectiveZone}
+          timeZones={tz.secondary}
+          onTimeZonesClick={openTimeZones}
+          /* SSR of the event layer stands on three server-known inputs: the
+             events (serialized above), the zone (preference or cookie), and
+             the anchor — `<Kloq>`'s own default, "today in the display
+             zone", which both sides compute identically once the zone is
+             named. The zone is only known once the cookie exists, so the
+             first-ever visit falls back to the deferred client render. */
+          ssr={Boolean(displayTimeZone || browserTimeZone)}
           onCommit={onCommit}
           onUndo={onUndo}
           onRedo={onRedo}
@@ -792,6 +886,16 @@ export function CalendarClient({
               </Button>
             </div>
           </Kloq.Toolbar>
+
+          {/* Portals out; a child of <Kloq> so a future version can read the
+              live store, same as the demo's settings dialog. */}
+          <TimeZonesDialog
+            open={tzOpen}
+            onOpenChange={setTzOpen}
+            displayTimeZone={tz.display}
+            secondaryTimeZones={tz.secondary}
+            onChange={changeTimeZones}
+          />
         </Kloq>
         <PeopleSurface peopleBeta={peopleBeta} />
       </div>

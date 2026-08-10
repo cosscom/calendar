@@ -81,7 +81,15 @@ export interface UnsupportedCalendarKind {
   readonly message: string;
 }
 
+/** A string that isn't an IANA time zone `Intl` recognises. */
+export interface InvalidTimeZone {
+  readonly type: "InvalidTimeZone";
+  readonly zone: string;
+  readonly message: string;
+}
+
 export type DomainError =
+  | InvalidTimeZone
   | InvalidInterval
   | MixedInstantKinds
   | MalformedInstant
@@ -154,6 +162,12 @@ export const eventNotFound = (eventId: string): EventNotFound => ({
 export const noDefaultCalendar = (): NoDefaultCalendar => ({
   type: "NoDefaultCalendar",
   message: "This user has no calendar to create events in.",
+});
+
+export const invalidTimeZone = (zone: string): InvalidTimeZone => ({
+  type: "InvalidTimeZone",
+  zone,
+  message: `"${zone}" is not a recognised time zone.`,
 });
 
 export const unsupportedCalendarKind = (

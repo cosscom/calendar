@@ -165,6 +165,8 @@ export function toPreferences(row: UserPreferencesRow): UserPreferences {
       ? asCalendarId(row.defaultCalendarId)
       : null,
     onboardedAt: row.onboardedAt,
+    displayTimeZone: row.displayTimeZone,
+    secondaryTimeZones: row.secondaryTimeZones ?? [],
   };
 }
 
@@ -175,5 +177,7 @@ export function toPreferencesRow(
     userId: preferences.userId,
     defaultCalendarId: preferences.defaultCalendarId,
     onboardedAt: preferences.onboardedAt,
+    displayTimeZone: preferences.displayTimeZone,
+    secondaryTimeZones: [...preferences.secondaryTimeZones],
   };
 }

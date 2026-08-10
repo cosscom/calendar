@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { getSession } from "@/server/identity";
@@ -20,6 +21,26 @@ export const metadata: Metadata = { title: "Calendar — kloq" };
  */
 const WINDOW_WEEKS = 6;
 const WINDOW_MS = WINDOW_WEEKS * 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * The browser's IANA zone, reported by the client on every visit (see the
+ * cookie effect in `calendar-client.tsx`). It is what lets this page
+ * server-render the grid in the VIEWER's zone rather than the server's —
+ * absent only on the very first visit, which falls back to the deferred
+ * client render.
+ */
+const TZ_COOKIE = "kloq-tz";
+
+/** A zone `Intl` recognises — a cookie is attacker-writable, so verify. */
+function validZone(zone: string | undefined): string | null {
+  if (!zone) return null;
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: zone });
+    return zone;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * The window to read, centred on now. A plain function rather than two lines in
@@ -60,6 +81,7 @@ export default async function CalendarPage() {
   if (!provisioned.ok) throw new Error(provisioned.error.message);
 
   const { start, end } = initialWindow();
+  const browserTimeZone = validZone((await cookies()).get(TZ_COOKIE)?.value);
 
   const [calendars, preferences, events, connections] = await Promise.all([
     scheduling.listCalendars(userId),
@@ -100,6 +122,9 @@ export default async function CalendarPage() {
       defaultCalendarId={
         preferences.value.defaultCalendarId ?? provisioned.value.calendar.id
       }
+      displayTimeZone={preferences.value.displayTimeZone}
+      secondaryTimeZones={[...preferences.value.secondaryTimeZones]}
+      browserTimeZone={browserTimeZone}
       initialEvents={events.value.map(toCalEvent)}
       initialWindow={{ start: start.toISOString(), end: end.toISOString() }}
       connections={connectionGroups}

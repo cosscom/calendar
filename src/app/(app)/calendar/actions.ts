@@ -162,3 +162,25 @@ export async function listEventsAction(
     ? { ok: true, data: result.value.map(toCalEvent) }
     : failure(result.error);
 }
+
+/* ── preferences ───────────────────────────────────────────────────── */
+
+/**
+ * The calendar's time-zone preferences: the zone the grid is drawn in
+ * (`null` = the device's own) and the extra zones beside the hour axis.
+ * Validation lives in the use case — an unknown zone rejects whole.
+ */
+export async function setTimeZonesAction(
+  displayTimeZone: string | null,
+  secondaryTimeZones: string[],
+): Promise<ActionResult<null>> {
+  const caller = await callerId();
+  if (!caller) return unauthenticated();
+
+  const result = await scheduling.setTimeZones(
+    caller,
+    displayTimeZone,
+    secondaryTimeZones,
+  );
+  return result.ok ? { ok: true, data: null } : failure(result.error);
+}

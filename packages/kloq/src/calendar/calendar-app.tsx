@@ -119,6 +119,7 @@ import {
 } from "./slots";
 import { JumpToNow } from "./jump-to-now";
 import { GutterDateProvider, gutterDateFor } from "./time-gutter";
+import { GutterZoneLabels } from "./gutter-zone-labels";
 import { GUTTER_WIDTH, multiZoneGutterWidth } from "./multi-tz-gutter";
 import type { WorkingHours } from "./time-shade";
 import { springLinear, useDragEngine } from "./use-drag-engine";
@@ -301,6 +302,39 @@ export interface KloqProps extends KloqConfig {
    * `PageUp`/`PageDown` always step the range. See `NavigationKeys`.
    */
   navigationKeys?: NavigationKeys;
+  /**
+   * The zone labels in the gutter corner were pressed. Provide it and the
+   * labels render as a real button — including a lone local-zone label when
+   * no zones are configured yet, so the feature is discoverable. The
+   * component owns no zone-picking UI; the host opens whatever surface edits
+   * `displayTimeZone` / `timeZones` and passes the result back as props.
+   */
+  onTimeZonesClick?: () => void;
+  /**
+   * Render the EVENT LAYER on the server too.
+   *
+   * Off by default because the first render is only hydration-safe when
+   * every input is knowable off the browser, and the component cannot verify
+   * that for you. Turn it on when ALL of these hold:
+   *
+   *  - `events` is CONTROLLED and serialized from the server — the
+   *    uncontrolled store's seeds and persistence are browser facts;
+   *  - `date`/`defaultDate` is supplied, so the anchor doesn't fall back to
+   *    the runtime's own clock (a UTC server and an evening viewer disagree
+   *    about which week "now" is in);
+   *  - `displayTimeZone` is supplied (a saved preference, or the viewer's
+   *    zone from a cookie), so every zone reading is pure math both sides
+   *    agree on. Naming the viewer's own zone is fine — the drawing is
+   *    identical to the local path.
+   *
+   * With those met, the grid ships from the server with its meetings, zone
+   * labels and extra gutter columns already in place — no first-paint
+   * flicker. The live overlays (now-line, past wash) still mount client-side;
+   * they track the real clock and have no server truth to ship. The one
+   * residual race is a render that straddles midnight, where React discards
+   * the server tree and redraws — rare, visible, and correct.
+   */
+  ssr?: boolean;
 }
 
 /**
@@ -529,6 +563,8 @@ interface InnerProps
   showWeekNumbers?: boolean;
   showDeclinedEvents?: boolean;
   navigationKeys?: NavigationKeys;
+  onTimeZonesClick?: () => void;
+  ssr?: boolean;
 }
 
 /** Stable empty density for every view that is not a year. */
@@ -560,6 +596,8 @@ function CalendarAppInner({
   showWeekNumbers = false,
   showDeclinedEvents = true,
   navigationKeys = "range",
+  onTimeZonesClick,
+  ssr = false,
   onUndo,
   onRedo,
   children,
@@ -779,9 +817,12 @@ function CalendarAppInner({
      for that scale. The year aggregates off the store instead; see
      `lib/year-grid.ts` and the `resolveView` header. */
   const isYear = view.kind === "year";
+  /* `ssr` is the host vouching that events, anchor and zone are all
+     server-knowable — see the prop's contract. It widens this gate only;
+     everything that tracks the live clock stays client-mounted. */
   const projected = useMemo(
     () =>
-      isClient && !isYear
+      (ssr || isClient) && !isYear
         ? // the clipped day range is a PROJECTION concern: an event outside
           // 7am–8pm isn't placed at all, rather than drawn off-canvas
           //
@@ -793,7 +834,7 @@ function CalendarAppInner({
             timeZone: g.displayZone,
           })
         : EMPTY_PROJECTION,
-    [coloured, view, isClient, isYear, g.dayStartMin, g.dayEndMin, g.displayZone],
+    [coloured, view, ssr, isClient, isYear, g.dayStartMin, g.dayEndMin, g.displayZone],
   );
 
   /** everything below the app bar — the element a range step slides */
@@ -1117,14 +1158,14 @@ function CalendarAppInner({
      "today" and a persisted store are both things the server cannot know. */
   const density = useMemo(
     () =>
-      isClient && isYear
+      (ssr || isClient) && isYear
         ? densityByDay(coloured, {
             start: range.start,
             end: range.end,
             timeZone: g.displayZone,
           })
         : EMPTY_DENSITY,
-    [isClient, isYear, coloured, range, g.displayZone],
+    [ssr, isClient, isYear, coloured, range, g.displayZone],
   );
 
   /* "Where am I" — the surface's accessible name and the live-region sentence,
@@ -1896,7 +1937,10 @@ function CalendarAppInner({
   useLayoutEffect(() => {
     calendarStore.hydrate();
     const scroll = scrollRef.current;
-    if (scroll) scroll.scrollTop = initialScrollTop();
+    // `=== 0` and not unconditional: with `ssr` the pre-paint script has
+    // already scrolled here, and the user may have moved since — hydration
+    // must not snap them back.
+    if (scroll && scroll.scrollTop === 0) scroll.scrollTop = initialScrollTop();
 
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     // month and agenda have no lane or canvas; fall back to the whole root so
@@ -2007,7 +2051,11 @@ function CalendarAppInner({
           tabIndex={-1}
           suppressHydrationWarning
           aria-label={`${viewLabel(viewSetting)}, ${rangeLabel}`}
-          className="flex min-h-0 flex-1 flex-col outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
+          /* No focus ring, deliberately: this is a `tabIndex={-1}` landing pad
+             — focus is PUT here after navigation clears the selection, it is
+             never tabbed to. A visible ring meant every ←/→ press outlined
+             the entire calendar. */
+          className="flex min-h-0 flex-1 flex-col outline-none">
           {view.kind === "year" ? (
             <YearView
               view={view}
@@ -2053,17 +2101,26 @@ function CalendarAppInner({
                     The ISO week of the FIRST visible day: an n-day view can
                     straddle two, and the one you are reading from is the one
                     that answers "which week is this". */}
-                {showWeekNumbers && view.days.length > 0 ? (
-                  <div className="absolute inset-y-0 left-0 flex w-[var(--kloq-gutter-width)] items-center justify-center">
+                {/* One corner, two tenants, stacked: the week number (about
+                    the range) and the zone labels (about the axis below).
+                    The labels are STICKY on purpose — they used to render
+                    inside the scrollable gutter, where any real scroll
+                    position left the zone columns unlabeled. */}
+                <div className="absolute inset-y-0 left-0 flex w-[var(--kloq-gutter-width)] flex-col items-stretch justify-center gap-0.5">
+                  {showWeekNumbers && view.days.length > 0 ? (
                     <abbr
                       suppressHydrationWarning
                       title={`ISO week ${isoWeek(view.days[0])}`}
-                      className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground/70 no-underline"
+                      className="self-center text-[10px] font-medium uppercase tracking-wide text-muted-foreground/70 no-underline"
                     >
                       W{isoWeek(view.days[0])}
                     </abbr>
-                  </div>
-                ) : null}
+                  ) : null}
+                  <GutterZoneLabels
+                    day={gutterDate}
+                    onPress={onTimeZonesClick}
+                  />
+                </div>
                 {view.days.map((d, i) => (
                   <C.DayHeader
                     key={d.toDateString()}
@@ -2117,6 +2174,23 @@ function CalendarAppInner({
                     rovingId={rovingId}
                   />
                 </div>
+                {ssr ? (
+                  /* Pre-paint scroll. The layout effect that opens the grid
+                     at 7:30am runs at HYDRATION — long after server HTML is
+                     on screen — so an SSR'd grid painted at midnight and
+                     then snapped to morning, which reads as broken loading.
+                     Same idiom as a theme-restore script: parse-blocking,
+                     right after the scroller, so the browser never paints
+                     the unscrolled state. `currentScript` is null on a
+                     dynamic client-side mount, which makes it inert exactly
+                     where the layout effect already handles the scroll; the
+                     `scrollTop` guard keeps a bfcache restore untouched. */
+                  <script
+                    dangerouslySetInnerHTML={{
+                      __html: `(function(){var s=document.currentScript;if(!s)return;var el=s.previousElementSibling;if(el&&!el.scrollTop)el.scrollTop=${initialScrollTop()};})()`,
+                    }}
+                  />
+                ) : null}
                 <JumpToNow scrollRef={scrollRef} todayIndex={view.todayIndex} />
               </div>
             </GutterDateProvider>
