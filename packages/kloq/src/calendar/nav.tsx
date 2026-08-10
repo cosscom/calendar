@@ -23,6 +23,12 @@
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
 import type { KloqView, ViewDescriptor } from "../lib/calendar-types";
+import {
+  displayKey,
+  resolveKeymap,
+  type KeyActionId,
+  type Keymap,
+} from "../lib/keymap";
 import { formatViewTitle, stepLabel, type StepDirection } from "../lib/navigation";
 import { isNarrowSafe } from "../lib/responsive";
 import { MonthYearPicker } from "./month-year-picker";
@@ -32,14 +38,24 @@ import { Menu, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "../
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { Kbd } from "../ui/kbd";
 
-/** The switcher's presets. Any `number` 2–14 is still a valid `view` prop. */
-export const VIEW_OPTIONS: { key: KloqView; label: string; hint: string }[] = [
-  { key: "day", label: "Day", hint: "d" },
-  { key: 3, label: "3 days", hint: "3" },
-  { key: "week", label: "Week", hint: "w" },
-  { key: "month", label: "Month", hint: "m" },
-  { key: "year", label: "Year", hint: "y" },
-  { key: "agenda", label: "Schedule", hint: "a" },
+/**
+ * The switcher's presets. Any `number` 2–14 is still a valid `view` prop.
+ *
+ * `action` names the keymap entry the hint resolves from — the hints used to
+ * be hard-coded strings, which made the menu LIE the moment a user remapped
+ * a view key (and made "3" a hint for a binding that never existed).
+ */
+export const VIEW_OPTIONS: {
+  key: KloqView;
+  label: string;
+  action: KeyActionId;
+}[] = [
+  { key: "day", label: "Day", action: "view-day" },
+  { key: 3, label: "3 days", action: "view-3days" },
+  { key: "week", label: "Week", action: "view-week" },
+  { key: "month", label: "Month", action: "view-month" },
+  { key: "year", label: "Year", action: "view-year" },
+  { key: "agenda", label: "Schedule", action: "view-agenda" },
 ];
 
 const reducedMotion = () =>
@@ -79,6 +95,8 @@ export interface CalendarNavProps {
   onGoToDate: (date: Date) => void;
   /** the direction of the last step, for the title's slide */
   lastStep?: StepDirection | null;
+  /** keymap overrides — the switcher hints and Today tooltip resolve here */
+  keymap?: Keymap;
   className?: string;
 }
 
@@ -93,8 +111,11 @@ export function CalendarNav({
   onGoToDate,
   lastStep,
   collapsed = false,
+  keymap,
   className,
 }: CalendarNavProps) {
+  const resolvedKeys = resolveKeymap(keymap);
+  const todayKey = resolvedKeys.byAction["today"];
   const title = formatViewTitle(view);
   const titleRef = useRef<HTMLSpanElement>(null);
   const lastTitle = useRef(title);
@@ -143,7 +164,8 @@ export function CalendarNav({
         />
         <TooltipPopup>
           <span className="flex items-center gap-1.5">
-            Jump to today <Kbd>t</Kbd>
+            Jump to today{" "}
+            {todayKey ? <Kbd>{displayKey(todayKey)}</Kbd> : null}
           </span>
         </TooltipPopup>
       </Tooltip>
@@ -191,6 +213,8 @@ export function CalendarNav({
                  `effectiveView` itself collapses on, so the disabled state
                  and the collapse can't disagree. */
               const unavailable = collapsed && !isNarrowSafe(opt.key);
+              // the LIVE binding — an unbound view simply shows no key
+              const hint = resolvedKeys.byAction[opt.action];
               return (
                 <MenuRadioItem
                   key={String(opt.key)}
@@ -206,9 +230,9 @@ export function CalendarNav({
                     <span className="text-xs text-muted-foreground">
                       too narrow
                     </span>
-                  ) : (
-                    <Kbd>{opt.hint}</Kbd>
-                  )}
+                  ) : hint ? (
+                    <Kbd>{displayKey(hint)}</Kbd>
+                  ) : null}
                 </MenuRadioItem>
               );
             })}

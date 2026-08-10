@@ -20,12 +20,12 @@
  *    the drag engine and selection model, and remapping one without the
  *    others produces a keyboard that half-works.
  *
- * Digits are DUAL-USE, not reserved: while an event is selected (the panel
- * is open) 1–5 recolor it, positionally — the keyboard layer checks that
- * BEFORE the keymap dispatch. With nothing selected, a digit fires whatever
- * binding claims it. So binding an action to "3" works everywhere except
- * mid-selection, which is the trade a user makes knowingly by picking a
- * digit.
+ * Digits are DUAL-USE, never blocked in the editor: with an event selected,
+ * 1–5 ALWAYS recolor it — the keyboard layer checks that before the keymap
+ * dispatch, so recolouring is not remappable-away. With nothing selected, a
+ * digit fires whatever binding claims it. Binding a view to "3" therefore
+ * works everywhere except mid-selection — a split that needs no explaining
+ * in the UI, because each half only ever fires where it makes sense.
  *
  * ## The binding grammar
  *
@@ -52,6 +52,12 @@ export const KEY_ACTIONS = [
     defaultKey: null,
   },
   { id: "view-day", label: "Day view", group: "Navigate", defaultKey: "d" },
+  {
+    id: "view-3days",
+    label: "3-day view",
+    group: "Navigate",
+    defaultKey: "3",
+  },
   { id: "view-week", label: "Week view", group: "Navigate", defaultKey: "w" },
   { id: "view-month", label: "Month view", group: "Navigate", defaultKey: "m" },
   { id: "view-year", label: "Year view", group: "Navigate", defaultKey: "y" },

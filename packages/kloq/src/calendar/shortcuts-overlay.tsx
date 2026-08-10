@@ -90,6 +90,7 @@ const SECTIONS: { title: string; rows: Row[] }[] = [
       { action: "next-period", label: actionLabel("next-period") },
       { action: "today", label: actionLabel("today") },
       { action: "view-day", label: actionLabel("view-day") },
+      { action: "view-3days", label: actionLabel("view-3days") },
       { action: "view-week", label: actionLabel("view-week") },
       { action: "view-month", label: actionLabel("view-month") },
       { action: "view-year", label: actionLabel("view-year") },

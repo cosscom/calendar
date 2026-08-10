@@ -143,10 +143,16 @@ describe("bindingFromEvent / isBindableKey", () => {
     // the keyboard layer checks recolour BEFORE the keymap dispatch, so a
     // digit binding fires only with no event selected; the key itself is
     // legal here
-    expect(bindingFromEvent(press("3"))).toBe("3");
-    const r = resolveKeymap({ today: "3" });
-    expect(r.byAction["today"]).toBe("3");
-    expect(actionForEvent(press("3"), r)).toBe("today");
+    expect(bindingFromEvent(press("1"))).toBe("1");
+    const r = resolveKeymap({ "view-day": "1" });
+    expect(r.byAction["view-day"]).toBe("1");
+    expect(actionForEvent(press("1"), r)).toBe("view-day");
+  });
+
+  it("ships the 3-day view on its long-advertised key", () => {
+    const r = resolveKeymap();
+    expect(r.byAction["view-3days"]).toBe("3");
+    expect(actionForEvent(press("3"), r)).toBe("view-3days");
   });
 });
 

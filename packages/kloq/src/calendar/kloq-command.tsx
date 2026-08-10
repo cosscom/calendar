@@ -86,6 +86,12 @@ import {
   CommandList,
 } from "../ui/command";
 import { Kbd } from "../ui/kbd";
+import {
+  displayKey,
+  resolveKeymap,
+  type KeyActionId,
+  type Keymap,
+} from "../lib/keymap";
 import { QuickAddInput } from "./quick-add-input";
 import { MoveToInput } from "./move-to-input";
 import { masterIdOf } from "../lib/recurrence";
@@ -155,6 +161,11 @@ export interface KloqCommandMenuProps {
    * simply doesn't appear, since there is nothing to move.
    */
   selectedEvent?: CalEvent | null;
+  /**
+   * Keymap overrides, so the rows' key hints show the REAL bindings — the
+   * same table the keyboard layer dispatches from. Omit for the defaults.
+   */
+  keymap?: Keymap;
 }
 
 export function KloqCommandMenu({
@@ -174,6 +185,7 @@ export function KloqCommandMenu({
   onSelectEvent,
   defaultDurationMin = DEFAULT_QUICK_ADD_MIN,
   selectedEvent,
+  keymap,
 }: KloqCommandMenuProps) {
   const { toggle: toggleDesignMode } = useDesignMode();
   const store = useKloqStore();
@@ -277,6 +289,13 @@ export function KloqCommandMenu({
   const commandActions = useMemo<Action[]>(() => {
     const out: Action[] = [];
     const trimmed = query.trim();
+    /* live hints — the same table the keyboard dispatches from, so a
+       remapped or unbound key never advertises the wrong thing here */
+    const bound = resolveKeymap(keymap).byAction;
+    const hintFor = (id: KeyActionId): string | undefined => {
+      const key = bound[id];
+      return key ? displayKey(key) : undefined;
+    };
 
     /* quick add — derived from what's typed, so it leads */
     if (trimmed) {
@@ -317,7 +336,7 @@ export function KloqCommandMenu({
         id: "new-event",
         search: "new event create",
         label: "New event",
-        hint: "c",
+        hint: hintFor("create"),
         icon: <CalendarPlus />,
         group: "Calendar",
         order: 0,
@@ -369,7 +388,7 @@ export function KloqCommandMenu({
         id: "today",
         search: "go to today now",
         label: "Go to today",
-        hint: "t",
+        hint: hintFor("today"),
         icon: <CalendarDays />,
         group: "Navigation",
         order: 0,
@@ -428,12 +447,12 @@ export function KloqCommandMenu({
     /* view */
     (
       [
-        ["day", "Day view", "d"],
-        [3, "3-day view", undefined],
-        ["week", "Week view", "w"],
-        ["month", "Month view", "m"],
-        ["year", "Year view", "y"],
-        ["agenda", "Schedule view", "a"],
+        ["day", "Day view", hintFor("view-day")],
+        [3, "3-day view", hintFor("view-3days")],
+        ["week", "Week view", hintFor("view-week")],
+        ["month", "Month view", hintFor("view-month")],
+        ["year", "Year view", hintFor("view-year")],
+        ["agenda", "Schedule view", hintFor("view-agenda")],
       ] as [KloqView, string, string | undefined][]
     ).forEach(([key, label, hint], order) => {
       out.push({
@@ -510,7 +529,7 @@ export function KloqCommandMenu({
         id: "shortcuts",
         search: "keyboard shortcuts help",
         label: "Keyboard shortcuts",
-        hint: "?",
+        hint: hintFor("shortcuts"),
         icon: <Keyboard />,
         group: "App",
         order: 1,
@@ -556,6 +575,7 @@ export function KloqCommandMenu({
     onShortcuts,
     registered,
     selectedEvent,
+    keymap,
   ]);
 
   /* Go to date… — the same parser the quick-add field uses, which is why

@@ -23,6 +23,7 @@ import {
   KEY_ACTIONS,
   bindingFromEvent,
   displayKey,
+  isBindableKey,
   resolveKeymap,
   type KeyActionId,
   type Keymap,
@@ -31,7 +32,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import { Label } from "@/components/ui/label";
-import { Radio, RadioGroup } from "@/components/ui/radio-group";
+import {
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 
@@ -58,10 +65,10 @@ function reservedReason(key: string): string {
   return "Reserved";
 }
 
-const WEEK_START_OPTIONS = [
-  { value: 1, label: "Monday" },
-  { value: 0, label: "Sunday" },
-  { value: 6, label: "Saturday" },
+const WEEK_START_ITEMS = [
+  { value: "1", label: "Monday" },
+  { value: "0", label: "Sunday" },
+  { value: "6", label: "Saturday" },
 ] as const;
 
 function Section({
@@ -108,8 +115,16 @@ export function PreferencesPanel({ value, onError }: PreferencesPanelProps) {
 
   /* ── keymap ──────────────────────────────────────────────────────── */
 
-  const [overrides, setOverrides] = useState<Keymap>(
-    () => value.keymap as Keymap,
+  /* Seeded THROUGH the bindable filter: a stored override the rules no
+     longer allow (e.g. a digit bound before digits became palette-only)
+     must not show a "reset" link for a binding that doesn't fire — and
+     must drop out of the next save rather than being faithfully re-stored. */
+  const [overrides, setOverrides] = useState<Keymap>(() =>
+    Object.fromEntries(
+      Object.entries(value.keymap).filter(
+        ([, key]) => key === null || isBindableKey(key),
+      ),
+    ),
   );
   /** the action currently listening for its next key, if any */
   const [recording, setRecording] = useState<KeyActionId | null>(null);
@@ -189,22 +204,25 @@ export function PreferencesPanel({ value, onError }: PreferencesPanelProps) {
         <div className="flex flex-col">
           <div className="flex items-center justify-between gap-3 px-4 py-3">
             <p className="text-sm">Start the week on</p>
-            <RadioGroup
-              aria-label="Start the week on"
-              className="flex items-center gap-4"
+            <Select
+              items={WEEK_START_ITEMS}
               value={String(view.weekStartsOn)}
               onValueChange={(v) => patchView({ weekStartsOn: Number(v) })}
             >
-              {WEEK_START_OPTIONS.map((option) => (
-                <Label
-                  key={option.value}
-                  className="flex cursor-pointer items-center gap-1.5 text-sm font-normal"
-                >
-                  <Radio value={String(option.value)} />
-                  {option.label}
-                </Label>
-              ))}
-            </RadioGroup>
+              <SelectTrigger
+                className="w-32 shrink-0"
+                aria-label="Start the week on"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectPopup>
+                {WEEK_START_ITEMS.map((it) => (
+                  <SelectItem key={it.value} value={it.value}>
+                    {it.label}
+                  </SelectItem>
+                ))}
+              </SelectPopup>
+            </Select>
           </div>
           <Separator />
           <Label className="flex cursor-pointer items-center justify-between gap-3 px-4 py-3">
@@ -239,7 +257,7 @@ export function PreferencesPanel({ value, onError }: PreferencesPanelProps) {
 
       <Section
         title="Keyboard shortcuts"
-        description="Click a shortcut, then press its new key. ⌫ unbinds it, esc cancels. Arrows and ⌘-combos are fixed; 1–5 recolor instead while an event is selected."
+        description="Click a shortcut, then press its new key. ⌫ unbinds it, esc cancels. Arrows and ⌘-combos are fixed."
       >
         <div className="flex flex-col">
           {KEY_ACTIONS.map((action, i) => {

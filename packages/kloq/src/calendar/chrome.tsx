@@ -48,6 +48,7 @@ import { createContext, useContext, type ReactNode } from "react";
 import type { KloqView, ViewDescriptor } from "../lib/calendar-types";
 import { DENSITIES, type KloqDensity } from "../lib/density";
 import type { StepDirection } from "../lib/navigation";
+import type { Keymap } from "../lib/keymap";
 import { cn } from "../lib/utils";
 import { Button } from "../ui/button";
 import { Kbd } from "../ui/kbd";
@@ -97,6 +98,12 @@ export interface KloqChrome {
   openCommand: () => void;
   /** open the `?` shortcuts overlay */
   openShortcuts: () => void;
+  /**
+   * The host's keymap overrides, so chrome that ADVERTISES a key (the view
+   * switcher's hints, the Today tooltip) shows the real binding rather than
+   * a default the user may have moved.
+   */
+  keymap?: Keymap;
 }
 
 const ChromeContext = createContext<KloqChrome | null>(null);
@@ -171,6 +178,7 @@ export function KloqNav({ className }: { className?: string }) {
       onGoToDate={k.goToDate}
       lastStep={k.lastStep}
       collapsed={k.collapsed}
+      keymap={k.keymap}
     />
   );
 }

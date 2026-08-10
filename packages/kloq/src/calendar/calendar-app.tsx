@@ -2031,6 +2031,7 @@ function CalendarAppInner({
     },
     openCommand: () => setCommandOpen((v) => !v),
     openShortcuts: () => setShortcutsOpen(true),
+    keymap,
   };
 
   return (
@@ -2243,6 +2244,7 @@ function CalendarAppInner({
         ) : null}
 
         <KloqCommandMenu
+          keymap={keymap}
           open={commandOpen}
           onOpenChange={setCommandOpen}
           selectedEvent={selectedEvent?.source ?? null}

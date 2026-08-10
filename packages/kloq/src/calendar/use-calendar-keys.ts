@@ -135,6 +135,7 @@ export interface CalendarKeysOpts {
  */
 const VIEW_ACTIONS: Partial<Record<KeyActionId, KloqView>> = {
   "view-day": "day",
+  "view-3days": 3,
   "view-week": "week",
   "view-month": "month",
   "view-agenda": "agenda",
@@ -316,9 +317,9 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
         : null;
 
       /* 1–5 — palette by keystroke. BEFORE the keymap dispatch on purpose:
-         digits are dual-use, recolouring while an event is selected (the
-         panel is open) and firing whatever binding claims them otherwise.
-         An event in hand wins — that's the moment the digits mean colour. */
+         with an event selected the digits ALWAYS recolor — that behaviour
+         is not remappable-away. A digit binding fires only in the other
+         half of the split, when nothing is selected. */
       if (selected && /^[1-5]$/.test(e.key)) {
         e.preventDefault();
         const color = COLOR_ORDER[Number(e.key) - 1];
