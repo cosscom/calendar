@@ -7,7 +7,8 @@ import { asUserId } from "@/server/shared";
 import { Button } from "@/components/ui/button";
 import { SiteHeader, SiteFooter } from "@/components/landing/site-chrome";
 import { CodeCard } from "@/components/landing/code-card";
-import { CheckoutButtons, ManageBillingButton } from "./pro-buttons";
+import { REGISTRY_ITEMS } from "@/registry/manifest";
+import { CheckoutButtons, LifetimeCheckoutButton, ManageBillingButton } from "./pro-buttons";
 
 export const metadata: Metadata = {
   title: "kloq — pricing",
@@ -22,7 +23,7 @@ const FREE_FEATURES = [
   "Quick add in plain English",
   "⌘K command palette",
   "Timezones in the gutter",
-  "16 themes, light and dark",
+  "14 themes, light and dark",
 ];
 
 const FAQ = [
@@ -35,8 +36,8 @@ const FAQ = [
     a: "No. The plan you're on today is the plan you keep — Pro will be for things that don't exist yet.",
   },
   {
-    q: "Can I self-host?",
-    a: "Yes — MIT license, one repo, your servers. The clone command is right above.",
+    q: "Do I own the component?",
+    a: "Yes — the registry copies the full source into your repo. It's your code from the moment it lands; lapsing only stops new installs, never what you have.",
   },
 ];
 
@@ -240,37 +241,80 @@ export default async function PricingPage({
           </div>
         </section>
 
-        {/* Self-hosting */}
+        {/* One-time payment + the registry */}
         <section className="py-24 sm:py-32">
-          <div className="mx-auto grid max-w-6xl items-center gap-6 px-6 lg:grid-cols-2 lg:gap-16">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 lg:grid-cols-2 lg:gap-16">
             <div>
               <h2 className="max-w-[20ch] font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-                Or pay with a server.
+                Or pay once, own the source.
               </h2>
               <p className="mt-4 max-w-xl text-pretty text-lg text-muted-foreground">
-                kloq is MIT-licensed, app and component alike. Clone it, bring
-                a Postgres, and the whole thing is yours — springs included.
+                The component isn&apos;t on npm. The whole calendar ships
+                through our shadcn registry as source copied into your repo —
+                engine, views, themes, design mode, springs included. One
+                payment, a registry token, one CLI command.
               </p>
-              <div className="mt-8">
-                <Button
-                  variant="outline"
-                  render={
-                    <a
-                      href="https://github.com/sean-brydon/chrono"
-                      target="_blank"
-                      rel="noreferrer"
+              <ul role="list" className="mt-6 flex flex-col gap-2.5">
+                {[
+                  "The full library, landing in your codebase as code you own",
+                  "Every add-on block, current and future",
+                  "Tokens you can rotate and revoke from Settings",
+                  "Whatever you've installed is yours forever",
+                ].map((f) => (
+                  <li key={f} className="flex items-center gap-2.5 text-base sm:text-sm">
+                    <Check
+                      aria-hidden
+                      className="size-4 shrink-0 text-violet-600 dark:text-violet-400"
                     />
-                  }
+                    {f}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                {configured ? (
+                  <LifetimeCheckoutButton signedIn={signedIn} />
+                ) : (
+                  <Button render={<Link href="/docs/registry" />}>
+                    Read how the registry works
+                  </Button>
+                )}
+                <Link
+                  href="/docs/registry"
+                  className="text-sm font-medium text-foreground underline-offset-4 hover:underline"
                 >
-                  View on GitHub
-                </Button>
+                  Registry docs →
+                </Link>
               </div>
             </div>
-            <CodeCard title="your-server">
-              {`$ git clone https://github.com/sean-brydon/chrono
-$ cd chrono && npm install
-$ npm run dev`}
-            </CodeCard>
+
+            {/* the mini registry */}
+            <div className="flex flex-col gap-4">
+              <div className="overflow-hidden rounded-2xl border bg-card shadow-lg">
+                <div className="flex items-center justify-between border-b px-4 py-2.5">
+                  <span className="font-mono text-xs text-muted-foreground">
+                    kloq.dev/r/registry.json
+                  </span>
+                  <span className="rounded-full bg-violet-500/12 px-2.5 py-0.5 text-xs font-medium text-violet-700 dark:bg-violet-400/16 dark:text-violet-300">
+                    pro
+                  </span>
+                </div>
+                <ul role="list" className="divide-y">
+                  {REGISTRY_ITEMS.map((item) => (
+                    <li key={item.name} className="flex items-baseline gap-3 px-4 py-3">
+                      <code className="shrink-0 font-mono text-sm font-medium">
+                        @kloq/{item.name}
+                      </code>
+                      <span className="min-w-0 truncate text-sm text-muted-foreground">
+                        {item.description}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <CodeCard title="terminal">
+                {`$ npx shadcn@latest add @kloq/kloq`}
+              </CodeCard>
+            </div>
           </div>
         </section>
 

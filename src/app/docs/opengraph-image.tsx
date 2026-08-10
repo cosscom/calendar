@@ -9,7 +9,7 @@ export default function Image() {
     title: "The component manual.",
     eyebrow: "kloq.dev/docs",
     event: {
-      label: "npm install kloq",
+      label: "npx shadcn add @kloq/kloq",
       detail: "takes about 30 seconds",
       color: "blue",
     },

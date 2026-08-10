@@ -84,5 +84,6 @@
     "timezone",
     "accessibility",
     "coss-ui"
-  ]
+  ],
+  "private": true
 }

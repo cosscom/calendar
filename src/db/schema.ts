@@ -27,3 +27,6 @@ export * from "../server/billing/infra/schema";
 
 // People — derived contacts, meetings, imported notes. (Pro P3)
 export * from "../server/people/infra/schema";
+
+// Registry — shadcn registry access tokens for the paid tier.
+export * from "../server/registry/infra/schema";

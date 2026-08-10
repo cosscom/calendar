@@ -76,3 +76,36 @@ export function ManageBillingButton() {
     </Button>
   );
 }
+
+/** The one-time-payment CTA — founders' lifetime, registry access included. */
+export function LifetimeCheckoutButton({ signedIn }: { signedIn: boolean }) {
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+
+  if (!signedIn) {
+    return (
+      <Button render={<Link href="/sign-up" />}>
+        Pay once — $129, founders&apos; lifetime
+      </Button>
+    );
+  }
+
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <Button
+        loading={pending}
+        onClick={() =>
+          startTransition(async () => {
+            setError(null);
+            const result = await startCheckoutAction("lifetime");
+            if (result.ok) window.location.assign(result.data.url);
+            else setError(result.error.message);
+          })
+        }
+      >
+        Pay once — $129, founders&apos; lifetime
+      </Button>
+      {error && <p className="text-sm text-destructive">{error}</p>}
+    </div>
+  );
+}

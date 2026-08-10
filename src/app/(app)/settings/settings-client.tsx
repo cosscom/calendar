@@ -41,6 +41,7 @@ import {
 import { setDefaultCalendarAction } from "../welcome/actions";
 import { AppGlyph } from "./app-glyph";
 import { PreferencesPanel, type PreferencesPanelProps } from "./preferences-panel";
+import { RegistryTokenPanel, type RegistryTokenPanelProps } from "./registry-token-panel";
 import { linkErrorMessage } from "../link-error";
 
 const CALENDAR_SCOPES = [
@@ -73,6 +74,7 @@ const TABS = [
   { id: "calendars", label: "Calendars" },
   { id: "apps", label: "Apps" },
   { id: "preferences", label: "Preferences" },
+  { id: "developer", label: "Developer" },
 ] as const;
 type SettingsTab = (typeof TABS)[number]["id"];
 const isSettingsTab = (v: string): v is SettingsTab =>
@@ -126,6 +128,8 @@ export interface SettingsClientProps {
   maxConnections: number | null;
   /** The Preferences pane's data — week shape + keymap, from the server. */
   preferences: PreferencesPanelProps["value"];
+  /** The Developer pane's data — registry-token state + entitlement. */
+  registry: RegistryTokenPanelProps;
 }
 
 function Section({
@@ -159,6 +163,7 @@ export function SettingsClient({
   googleEnabled,
   maxConnections,
   preferences,
+  registry,
 }: SettingsClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -848,6 +853,15 @@ export function SettingsClient({
 
           <TabsPanel value="preferences">
             <PreferencesPanel value={preferences} onError={fail} />
+          </TabsPanel>
+
+          <TabsPanel value="developer">
+            <Section
+              title="shadcn registry"
+              description="kloq blocks installed straight into your codebase — the Pro ones authenticate with this token."
+            >
+              <RegistryTokenPanel {...registry} />
+            </Section>
           </TabsPanel>
         </Tabs>
 

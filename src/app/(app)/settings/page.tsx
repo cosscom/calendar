@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-import { getEntitlements } from "@/server/billing";
+import { currentPlan, getEntitlements } from "@/server/billing";
 import { getSession } from "@/server/identity";
+import { getRegistryTokenInfo } from "@/server/registry";
 import { scheduling } from "@/server/scheduling";
 import { asUserId } from "@/server/shared";
 import { sync } from "@/server/sync";
@@ -23,12 +24,15 @@ export default async function SettingsPage() {
   const provisioned = await scheduling.ensureUserProvisioned(userId);
   if (!provisioned.ok) throw new Error(provisioned.error.message);
 
-  const [calendars, preferences, connections, entitlements] = await Promise.all([
-    scheduling.listCalendars(userId),
-    scheduling.getPreferences(userId),
-    sync.listConnections(userId),
-    getEntitlements(userId),
-  ]);
+  const [calendars, preferences, connections, entitlements, plan, tokenInfo] =
+    await Promise.all([
+      scheduling.listCalendars(userId),
+      scheduling.getPreferences(userId),
+      sync.listConnections(userId),
+      getEntitlements(userId),
+      currentPlan(userId),
+      getRegistryTokenInfo(userId),
+    ]);
   if (!calendars.ok) throw new Error(calendars.error.message);
   if (!preferences.ok) throw new Error(preferences.error.message);
 
@@ -87,6 +91,15 @@ export default async function SettingsPage() {
           ? entitlements.maxConnections
           : null
       }
+      registry={{
+        isPro: plan !== "free",
+        token: tokenInfo
+          ? {
+              createdAt: tokenInfo.createdAt.toISOString(),
+              lastUsedAt: tokenInfo.lastUsedAt?.toISOString() ?? null,
+            }
+          : null,
+      }}
     />
   );
 }

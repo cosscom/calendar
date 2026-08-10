@@ -92,6 +92,7 @@ export {
   dateOnlyAfter,
   dateOnlyAt,
   daysBetween,
+  formatInstant,
   instantAt,
   instantPlus,
   isDateOnly,
