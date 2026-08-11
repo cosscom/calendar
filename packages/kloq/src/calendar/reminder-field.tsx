@@ -159,8 +159,7 @@ export function ReminderField({
           />
         </PopoverTrigger>
 
-        {/* A portaled popover, like the calendar picker — growing the panel
-            inline shoved everything below out from under the pointer. */}
+        {/* Portaled, like the calendar picker — see calendar-field.tsx. */}
         <PopoverPopup side="bottom" align="start" className="w-64">
           <div className="-m-2 flex max-h-[min(18rem,40vh)] flex-col overflow-y-auto">
           {/* what's already on the event — including custom offsets, which

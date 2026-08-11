@@ -25,8 +25,10 @@ export function JumpToNow({ scrollRef, todayIndex }: JumpToNowProps) {
   const [dir, setDir] = useState<"up" | "down" | null>(null);
   const animRaf = useRef(0);
 
-  // visibility: rAF-coalesced scroll math against the live now px
-  useEffect(() => {
+  // visibility: rAF-coalesced scroll math against the live now px. The math
+  // reads through a ref so the scroll/resize listeners subscribe once per
+  // scroller instead of churning on every 30s clock tick.
+  const compute = () => {
     const scroll = scrollRef.current;
     // a clipped day range can exclude "now" from the canvas; there is then no
     // line to point at, so the pill stays away
@@ -36,19 +38,30 @@ export function JumpToNow({ scrollRef, todayIndex }: JumpToNowProps) {
       setDir(null);
       return;
     }
+    const nowPx = g.minutesToPx(minutes);
+    const margin = 24; // the line must be comfortably inside, not clipped
+    if (nowPx < scroll.scrollTop + margin) setDir("up");
+    else if (nowPx > scroll.scrollTop + scroll.clientHeight - margin)
+      setDir("down");
+    else setDir(null);
+  };
+  const computeRef = useRef(compute);
+  useEffect(() => {
+    computeRef.current = compute;
+  });
+
+  useEffect(() => {
+    computeRef.current();
+  }, [minutes, todayIndex, g]);
+
+  useEffect(() => {
+    const scroll = scrollRef.current;
+    if (!scroll) return;
     let raf = 0;
     const check = () => {
       cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const nowPx = g.minutesToPx(minutes);
-        const margin = 24; // the line must be comfortably inside, not clipped
-        if (nowPx < scroll.scrollTop + margin) setDir("up");
-        else if (nowPx > scroll.scrollTop + scroll.clientHeight - margin)
-          setDir("down");
-        else setDir(null);
-      });
+      raf = requestAnimationFrame(() => computeRef.current());
     };
-    check();
     scroll.addEventListener("scroll", check, { passive: true });
     window.addEventListener("resize", check, { passive: true });
     return () => {
@@ -56,7 +69,7 @@ export function JumpToNow({ scrollRef, todayIndex }: JumpToNowProps) {
       scroll.removeEventListener("scroll", check);
       window.removeEventListener("resize", check);
     };
-  }, [scrollRef, minutes, todayIndex, g]);
+  }, [scrollRef]);
 
   useEffect(() => () => cancelAnimationFrame(animRaf.current), []);
 

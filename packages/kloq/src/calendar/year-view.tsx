@@ -9,27 +9,14 @@
  * order to end up with one integer per day — see the `resolveView` header for
  * the full argument.
  *
- * Craft notes
- *  - **Density is a neutral wash, and never the only channel.** The ramp is
- *    `color-mix`ed from `--foreground` (theme token, no literal colour, same
- *    discipline as `lib/event-palette.ts`), and every cell's accessible name
- *    carries the real count. Colour summarises; the name informs.
- *  - **Adjacent-month days are omitted, not dimmed.** Twelve months on screen
- *    means 31 January would otherwise appear twice, wearing the same heat both
- *    times. See `buildYearGrid`.
- *  - **One tab stop for 365 buttons.** A roving tabindex (`lib/roving.ts`)
- *    keeps exactly one day tabbable; arrows walk the year, `Home`/`End` walk
- *    the month, `PageUp`/`PageDown` walk months. Each mini-month is a real
- *    `role="grid"`, which is what a multi-month date picker is.
- *  - **Arrows are claimed, not shared.** The handler `preventDefault()`s, and
- *    the document-level keyboard layer bails on `defaultPrevented` — so `←`
- *    steps the year when the grid does not have focus, and moves the cursor
- *    when it does, with no ordering games between the two listeners.
- *  - **The tiles stagger in.** 26ms apart on the shared snap easing, and not at
- *    all under `prefers-reduced-motion`, where the year simply appears.
+ * Invariants: the density wash is never the only channel (every cell's
+ * accessible name carries the real count); adjacent-month days are omitted,
+ * not dimmed, so a date never appears twice (`buildYearGrid`); one roving tab
+ * stop covers all ~365 buttons (`lib/roving.ts`) and the arrow handler
+ * `preventDefault()`s so the document-level keyboard layer yields to it.
  */
 
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type React from "react";
 import {
   addDays,
@@ -38,6 +25,7 @@ import {
   toDateOnlyString,
   type ViewDescriptor,
 } from "../lib/calendar-types";
+import { formatDate } from "../lib/date-format";
 import { rovingTarget } from "../lib/roving";
 import {
   buildYearGrid,
@@ -320,7 +308,16 @@ interface YearDayProps {
   onFocusDay: (key: string) => void;
 }
 
-function YearDay({
+const YEAR_DAY_FULL: Intl.DateTimeFormatOptions = {
+  weekday: "long",
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+};
+
+/* Memoised: walking the year with arrow keys re-renders only the two cells
+   whose `tabbable` flag changed, not all ~365. */
+const YearDay = memo(function YearDay({
   date,
   load,
   isToday,
@@ -331,12 +328,7 @@ function YearDay({
   onFocusDay,
 }: YearDayProps) {
   const key = toDateOnlyString(date);
-  const full = date.toLocaleDateString(locale, {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
+  const full = formatDate(date, locale, YEAR_DAY_FULL);
 
   return (
     <div role="gridcell" className="min-w-0 p-px">
@@ -369,7 +361,7 @@ function YearDay({
       </button>
     </div>
   );
-}
+});
 
 /**
  * Less → More.

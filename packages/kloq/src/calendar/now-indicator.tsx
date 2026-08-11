@@ -1,9 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useKloqSettings } from "./settings-context";
-
-
+import { useNowMinutes } from "./time-shade";
 
 /** Current-time line across today's column. Tracks real time, 30s cadence. */
 export interface NowIndicatorProps {
@@ -15,20 +13,7 @@ export interface NowIndicatorProps {
 
 export function NowIndicator({ todayIndex, dayCount }: NowIndicatorProps) {
   const g = useKloqSettings();
-  const [minutes, setMinutes] = useState<number | null>(null);
-
-  useEffect(() => {
-    const update = () => {
-      // `displayNow` is the DISPLAY zone's clock: with `displayTimeZone` set
-      // the line has to sit where that zone says it is, not where the
-      // browser does — otherwise it contradicts the axis beside it.
-      const now = g.displayNow();
-      setMinutes(now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60);
-    };
-    update();
-    const t = setInterval(update, 30_000);
-    return () => clearInterval(t);
-  }, [g]);
+  const minutes = useNowMinutes();
 
   // client-only — avoids SSR/client time mismatch
   if (minutes === null || todayIndex < 0) return null;

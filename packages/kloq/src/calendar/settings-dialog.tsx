@@ -21,10 +21,9 @@
  *
  * **No Select, no RadioGroup.** The primitives this package ships have
  * neither, so every "pick one of a few" control is a segmented control built
- * from buttons with a real `role="radiogroup"`/`role="radio"` pair — see
- * `SegmentedChoice` in `calendar-list.tsx`, and `design-mode-overlay.tsx` for
- * the pattern's first use. For 2–5 options this is the better control anyway:
- * every choice is visible and it costs one click, not two.
+ * from labelled `aria-pressed` toggle buttons — see `SegmentedChoice` in
+ * `calendar-list.tsx`. For 2–5 options every choice is visible and it costs
+ * one click, not two.
  */
 
 import * as React from "react";
@@ -40,6 +39,7 @@ import {
   type ConferencingProvider,
 } from "../lib/calendar-sources";
 import { CalendarList, SegmentedChoice } from "./calendar-list";
+import { useRovingRadioGroup } from "./use-roving-radiogroup";
 import { Button } from "../ui/button";
 import {
   Dialog,
@@ -223,11 +223,27 @@ export function SettingsDialog({
   className,
 }: SettingsDialogProps): React.ReactElement {
   const [section, setSection] = React.useState<SettingsSection>(defaultSection);
-  const set = React.useCallback(
-    <K extends keyof KloqPreferences>(key: K, next: KloqPreferences[K]) =>
-      onChange({ ...value, [key]: next }),
-    [onChange, value],
-  );
+  /* Re-sync on every open, DURING render rather than in an effect, so a
+     reopen aimed at a different pane never paints the last-visited one. */
+  const [wasOpen, setWasOpen] = React.useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setSection(defaultSection);
+  }
+
+  const set = <K extends keyof KloqPreferences>(
+    key: K,
+    next: KloqPreferences[K],
+  ) => onChange({ ...value, [key]: next });
+
+  /* The tablist's keyboard contract: one tab stop, arrows (either axis —
+     the list is horizontal on mobile, vertical from `sm:` up) move both
+     selection and focus. */
+  const tabProps = useRovingRadioGroup({
+    values: SECTIONS.map((s) => s.id),
+    checked: section,
+    onCheck: setSection,
+  });
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -244,15 +260,12 @@ export function SettingsDialog({
         </DialogHeader>
 
         <div className="flex min-h-0 flex-col gap-4 px-6 pb-6 sm:flex-row">
-          {/*
-            A tablist rather than four headings in one scroll: the sections are
-            unrelated, and scrolling past "Conferencing" to reach
-            "Notifications" is how a settings screen stops being findable.
-          */}
+          {/* A tablist rather than four headings in one scroll — the panes
+              are unrelated. No aria-orientation: it flips at the `sm:`
+              breakpoint, and both arrow axes work regardless. */}
           <nav
             role="tablist"
             aria-label="Settings sections"
-            aria-orientation="vertical"
             className="flex shrink-0 gap-1 overflow-x-auto sm:w-44 sm:flex-col sm:overflow-visible"
           >
             {SECTIONS.map((s) => {
@@ -265,6 +278,7 @@ export function SettingsDialog({
                   id={`kloq-settings-tab-${s.id}`}
                   aria-selected={active}
                   aria-controls={`kloq-settings-panel-${s.id}`}
+                  {...tabProps(s.id)}
                   onClick={() => setSection(s.id)}
                   className={cn(
                     "flex shrink-0 cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors outline-none",
@@ -574,9 +588,8 @@ function NotificationsSection({
 
       <SectionHeading>Delivery</SectionHeading>
       <p className="py-2 text-xs text-muted-foreground">
-        Nothing in `kloq` delivers a notification — see `lib/reminders.ts`.
-        These switches record intent; the host arms its own timer off
-        `nextReminderAt`, the same shape as `onCommit` for persistence.
+        These switches record your preferences. kloq surfaces reminders in the
+        calendar; delivering notifications is up to your app.
       </p>
     </div>
   );

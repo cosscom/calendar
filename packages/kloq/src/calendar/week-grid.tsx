@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import type React from "react";
 import type { EventLayout } from "./event-block";
 import { useSlots } from "./slots";
@@ -35,6 +35,8 @@ interface WeekGridProps {
   canvasRef: React.RefObject<HTMLDivElement | null>;
   draftRef: React.RefObject<HTMLDivElement | null>;
   registerNode: (id: string, node: HTMLElement | null) => void;
+  /** placement-id → node map shared with the engine — lets the marquee hit-test without DOM queries */
+  registry?: Map<string, HTMLElement>;
   onCanvasPointerDown: (e: React.PointerEvent<HTMLDivElement>) => void;
   onCanvasDoubleClick?: (e: React.MouseEvent<HTMLDivElement>) => void;
   onEventPointerDown: (e: React.PointerEvent<HTMLElement>, event: PlacedEvent) => void;
@@ -104,6 +106,7 @@ export function WeekGrid({
   canvasRef,
   draftRef,
   registerNode,
+  registry,
   onCanvasPointerDown,
   onCanvasDoubleClick,
   onEventPointerDown,
@@ -119,18 +122,19 @@ export function WeekGrid({
   const C = useSlots();
   const g = useKloqSettings();
   const selection = useKloqSelection();
-  // all-day events render in the lane, not the grid
-  const timed = events.filter((e) => !e.allDay);
-  /* One pass instead of `2 × dayCount` filters. The columns are needed three
-     times below — overlap layout, the column's accessible name, and the render
-     — and re-deriving them each time made this render O(events × dayCount).
-     See `bucketByDay`. */
-  const columnEvents = bucketByDay(timed, dayCount);
-  const layouts = new Map<string, EventLayout>();
-  for (let day = 0; day < dayCount; day++) {
-    const dayLayout = layoutDay(columnEvents[day]);
-    for (const [id, l] of dayLayout) layouts.set(id, l);
-  }
+  /* Overlap layout is O(events·log events); memoised so unrelated app state
+     (selection, palette, drafts) doesn't recluster every column. */
+  const { timed, columnEvents, layouts } = useMemo(() => {
+    // all-day events render in the lane, not the grid
+    const timed = events.filter((e) => !e.allDay);
+    const columnEvents = bucketByDay(timed, dayCount);
+    const layouts = new Map<string, EventLayout>();
+    for (let day = 0; day < dayCount; day++) {
+      const dayLayout = layoutDay(columnEvents[day]);
+      for (const [id, l] of dayLayout) layouts.set(id, l);
+    }
+    return { timed, columnEvents, layouts };
+  }, [events, dayCount]);
 
   // right-click layer — resolves its target off the same canvas the engine
   // measures against, so "new event here" snaps like drag-create does
@@ -143,14 +147,17 @@ export function WeekGrid({
 
   /* ── marquee ──────────────────────────────────────────────────────
      Read per rAF frame, so the hit test must not allocate: a ref, not the
-     render-time array. */
+     render-time array. Mirrored post-render, never during it. */
   const timedRef = useRef(timed);
-  timedRef.current = timed;
+  useEffect(() => {
+    timedRef.current = timed;
+  });
   const boxRef = useRef<HTMLDivElement>(null);
   const marquee = useMarquee({
     canvasRef,
     boxRef,
     scrollRef,
+    registry,
     dayCount,
     getEvents: () => timedRef.current,
     onCommit: (ids, additive) => selection?.applyMarquee(ids, additive),
@@ -221,16 +228,10 @@ export function WeekGrid({
   );
 
   /* ── the selection index ──────────────────────────────────────────
-     `selection.has` and `selection.indexOf` are `Array.includes` /
-     `Array.indexOf` over the selected ids. Called once per rendered block,
-     that is O(blocks × selected) — and ⌘A makes those the same number, so a
-     select-all over a dense week was a quadratic render. One Map, built once,
-     answers both in O(1). Falls back to `selectedId` when no selection
-     controller is mounted, exactly as before. */
-/* Keyed by EVENT KEY, not by placement id: a cross-midnight event is two
-     blocks and only one of them — the lead segment — is ever in the selection
-     (see `selectionOrder`). Selecting the 11pm half must light up the 1am half
-     too, or midnight looks like a selection boundary. */
+     One Map answers `has`/`indexOf` in O(1) per block (a select-all over a
+     dense week is otherwise quadratic). Keyed by EVENT KEY, not placement id:
+     a cross-midnight event is two blocks and only the lead segment is in the
+     selection — selecting the 11pm half must light up the 1am half too. */
   const selectedIndex = new Map<string, number>();
   if (selection) {
     for (let i = 0; i < selection.ids.length; i++)
@@ -291,21 +292,13 @@ export function WeekGrid({
         ))}
 
         {/* ── the event layer, one labelled list per day column ──────────
-            The blocks are absolutely positioned in canvas percentages, and a
-            custom `EventBlock` slot is documented to do the same — so the
-            column containers are each a FULL-SIZE `inset-0` layer rather than
-            a column-shaped box. Identical geometry, zero risk to the engine's
-            rect math, and the tree finally says which day an event is in.
-
-            `role="grid"` was the other option and is the wrong one twice
-            over: the DOM has no rows or cells to back it up, and
-            `lib/keyboard-scope` treats `[role="grid"]` as a widget that owns
-            its own keys — which would disable the calendar's entire keyboard
-            layer the moment focus entered the canvas.
-
-            The layer is `pointer-events-none` (blocks re-enable themselves) so
-            it never intercepts a drag, and the `listitem` wrappers are
-            `display: contents` so they add no box at all. */}
+            Blocks position in canvas percentages, so each column container is
+            a full-size `inset-0` layer — identical geometry, no risk to the
+            engine's rect math. NOT `role="grid"`: there are no rows/cells to
+            back it up, and `lib/keyboard-scope` treats `[role="grid"]` as a
+            widget owning its own keys, which would disable the calendar's
+            keyboard layer. `pointer-events-none` (blocks re-enable
+            themselves); `listitem` wrappers are `display: contents`. */}
         {Array.from({ length: dayCount }, (_, day) => {
           const column = columnEvents[day];
           return (
@@ -341,6 +334,7 @@ export function WeekGrid({
                     }
                     registerNode={registerNode}
                     onPointerDown={onBlockPointerDown}
+                    onActivate={(ev) => onSelect?.(ev.id)}
                   />
                 </div>
               ))}

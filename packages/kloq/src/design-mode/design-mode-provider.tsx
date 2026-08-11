@@ -45,10 +45,7 @@ export function DesignModeProvider({
   const [enabled, setEnabledState] = React.useState(false);
 
   const setEnabled = React.useCallback((on: boolean) => {
-    setEnabledState((prev) => {
-      if (prev === on) return prev;
-      return on;
-    });
+    setEnabledState(on);
   }, []);
 
   const toggle = React.useCallback(() => {
@@ -70,8 +67,7 @@ export function DesignModeProvider({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return;
       if (!(e.code === "KeyD" && e.altKey && !e.metaKey && !e.ctrlKey)) return;
-      // ⌥D used to fire (and preventDefault) while the user was typing an
-      // event title — ⌥d is a real character on some layouts.
+      // ⌥d types a character on some layouts, so keydown uses code — skip while typing.
       if (isTypingEvent(e)) return;
       if (!isGlobal && !scope.owns()) return;
       e.preventDefault();

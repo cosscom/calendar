@@ -26,6 +26,7 @@
 import { Check, ChevronDown, Lock } from "lucide-react";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
+import { useRovingRadioGroup } from "./use-roving-radiogroup";
 import { cn } from "../lib/utils";
 import { EVENT_COLORS } from "../lib/event-palette";
 import {
@@ -124,6 +125,18 @@ export function CalendarField({
   const current = findCalendar(resolvedSources, value);
   const groups = calendarChoices(resolvedAccounts, resolvedSources, value);
 
+  /* Roving tabindex across the whole list (disabled read-only rows are
+     skipped). Manual activation: picking closes the popover, so arrows only
+     move focus and Enter/Space commits via the button's own click. */
+  const optionProps = useRovingRadioGroup({
+    values: groups.flatMap((g) =>
+      g.calendars.filter((c) => !c.readOnly).map((c) => c.id),
+    ),
+    checked: value ?? null,
+    orientation: "vertical",
+    select: "manual",
+  });
+
   // Escape closes this, not the panel. The panel's listener is on `window`,
   // so the intercept has to be in the capture phase to win — same trick the
   // reminder field and the recurrence builder use. No containment check: the
@@ -198,9 +211,9 @@ export function CalendarField({
           />
         </PopoverTrigger>
 
-        {/* A portaled popover rather than an inline reveal: picking a
-            calendar is a moment, and growing the panel taller for it pushed
-            everything below out from under the pointer. */}
+        {/* A portaled popover rather than an inline reveal — growing the
+            panel taller pushed everything below out from under the pointer.
+            The reminder field and rrule builder share the pattern. */}
         <PopoverPopup
           side="bottom"
           align="start"
@@ -233,6 +246,7 @@ export function CalendarField({
                     aria-checked={on}
                     aria-label={`${cal.name} — ${group.account.label}`}
                     disabled={cal.readOnly}
+                    {...(cal.readOnly ? null : optionProps(cal.id))}
                     onClick={() => pick(cal)}
                     className={cn(
                       "flex items-center gap-2 rounded-md px-2 py-1 text-left text-xs transition-colors",

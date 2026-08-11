@@ -223,7 +223,7 @@ interface MoveDrag {
    * nothing when it is.
    */
   siblings: HTMLElement[];
-  ghost: HTMLElement;
+  ghost: HTMLElement | null;
   timeEl: HTMLElement | null;
   originTop: number;
   originLeft: number;
@@ -305,6 +305,8 @@ interface Shared {
   refused: boolean;
   /** has this gesture already said so out loud? at most once per drag */
   refusedSaid: boolean;
+  /** per-gesture cache of `alignCandidates` — placements can't change mid-drag */
+  alignCands: number[] | null;
 }
 
 /**
@@ -505,6 +507,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     scale: 0,
     refused: false,
     refusedSaid: false,
+    alignCands: null,
   }).current;
 
   const optsRef = useRef(opts);
@@ -1217,13 +1220,15 @@ export function useDragEngine(opts: DragEngineOpts) {
     }
   }
 
-  /** All other events' edge minutes — the alignment candidates. */
+  /** All other events' edge minutes — cached for the life of the gesture. */
   function alignCandidates(excludeId: string): number[] {
+    if (s.alignCands) return s.alignCands;
     const out: number[] = [];
     for (const e of optsRef.current.getTimedEvents()) {
       if (e.id === excludeId) continue;
       out.push(e.startMin, e.endMin);
     }
+    s.alignCands = out;
     return out;
   }
 
@@ -1856,7 +1861,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       event,
       node,
       siblings: segmentSiblings(event, node),
-      ghost: null as unknown as HTMLElement,
+      ghost: null,
       timeEl: node.querySelector<HTMLElement>("[data-slot=event-time]"),
       originTop,
       originLeft,
@@ -2011,6 +2016,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     s.scale = 0;
     s.refused = false;
     s.refusedSaid = false;
+    s.alignCands = null;
     /* The probe cache is per-gesture: a new drag may run against different
        constraints, a different view, or the same key with a different origin. */
     probe.key = "";
@@ -2070,11 +2076,22 @@ export function useDragEngine(opts: DragEngineOpts) {
       return;
     }
 
-    const t = createTargets(d);
     const frame = createFrame(d);
+    if (!commit) {
+      cleanup(d);
+      draft?.setAttribute("hidden", "");
+      endPublish(frame, true);
+      // a true click on empty grid — let the app deselect
+      if (!d.moved)
+        optsRef.current.onCanvasClick?.({
+          clientX: s.pointer.x,
+          clientY: s.pointer.y,
+        });
+      return;
+    }
+    const t = createTargets(d);
     cleanup(d);
     if (
-      commit &&
       releaseRefused({
         gesture: "create",
         target: tSlot(d.dayIndex, t.startMin, t.endMin),
@@ -2086,12 +2103,6 @@ export function useDragEngine(opts: DragEngineOpts) {
     if (!commit || t.endMin - t.startMin < g().minEventMinutes) {
       draft?.setAttribute("hidden", "");
       endPublish(frame, true);
-      // a true click on empty grid — let the app deselect
-      if (!d.moved)
-        optsRef.current.onCanvasClick?.({
-          clientX: s.pointer.x,
-          clientY: s.pointer.y,
-        });
       return;
     }
     const id = optsRef.current.commitCreate({
@@ -2148,10 +2159,6 @@ export function useDragEngine(opts: DragEngineOpts) {
 
   function finishLaneMove(d: LaneMoveDrag, cancelledIn: boolean) {
     let cancelled = cancelledIn;
-  /* A release the clamp could not anticipate — a `canDrop` that refuses
-     everywhere, or a gesture that never found a legal target at all. Spring
-     home on the same cancel spring Escape and the optimistic revert use;
-     never teleport, never silently commit. */
     if (
       !cancelled &&
       d.moved &&
@@ -2225,10 +2232,6 @@ export function useDragEngine(opts: DragEngineOpts) {
 
   function finishLaneResize(d: LaneResizeDrag, cancelledIn: boolean) {
     let cancelled = cancelledIn;
-  /* A release the clamp could not anticipate — a `canDrop` that refuses
-     everywhere, or a gesture that never found a legal target at all. Spring
-     home on the same cancel spring Escape and the optimistic revert use;
-     never teleport, never silently commit. */
     if (
       !cancelled &&
       d.moved &&
@@ -2322,10 +2325,6 @@ export function useDragEngine(opts: DragEngineOpts) {
     let cancelled = cancelledIn;
     const moveGesture: ConstraintGesture = d.dup ? "duplicate" : "move";
     const moveDuration = d.event.endMin - d.event.startMin;
-  /* A release the clamp could not anticipate — a `canDrop` that refuses
-     everywhere, or a gesture that never found a legal target at all. Spring
-     home on the same cancel spring Escape and the optimistic revert use;
-     never teleport, never silently commit. */
     if (
       !cancelled &&
       d.moved &&
@@ -2465,10 +2464,6 @@ export function useDragEngine(opts: DragEngineOpts) {
 
   function finishResize(d: ResizeDrag, cancelledIn: boolean) {
     let cancelled = cancelledIn;
-  /* A release the clamp could not anticipate — a `canDrop` that refuses
-     everywhere, or a gesture that never found a legal target at all. Spring
-     home on the same cancel spring Escape and the optimistic revert use;
-     never teleport, never silently commit. */
     if (
       !cancelled &&
       d.moved &&
@@ -2761,6 +2756,8 @@ export function useDragEngine(opts: DragEngineOpts) {
       stopLoop();
       pressElRef.current?.remove();
       pressElRef.current = null;
+      for (const el of guideEls) el.remove();
+      guideEls.length = 0;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

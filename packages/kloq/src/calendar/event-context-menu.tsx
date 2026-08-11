@@ -352,6 +352,13 @@ export function EventContextMenu({
   const askScope = useRecurrenceScope();
   const restore = useRef<(() => void) | null>(null);
   const [active, setActive] = useState<EventColor>(event.color);
+  /* Reset for a different event DURING render, not in an effect — the ring
+     must never paint a frame of the previous event's preview. */
+  const [forId, setForId] = useState(event.id);
+  if (forId !== event.id) {
+    setForId(event.id);
+    setActive(event.color);
+  }
 
   /* A multi-selection only claims the menu when the right-clicked block is
      PART of it. Right-clicking outside the selection is a normal single-event
@@ -473,12 +480,9 @@ export function EventContextMenu({
       store.remove(event.source.id);
     };
 
-    /* ── a recurring instance asks first ─────────────────────────────
-       This used to be `store.remove(master.id)` unconditionally: right-click →
-       Delete on one occurrence of a weekly standup removed the ENTIRE series,
-       with no prompt, while the panel two inches away asked properly. The
-       question is mounted at the calendar root (`use-recurrence-scope`)
-       precisely because this menu closes before it could be answered. */
+    /* A recurring instance asks the scope question first. The dialog is
+       mounted at the calendar root (`use-recurrence-scope`) because this
+       menu closes before it could be answered. */
     const occurrence = (event as Partial<PlacedOccurrence>).occurrence;
     if (occurrence && askScope) {
       const master = event.source;
@@ -499,14 +503,22 @@ export function EventContextMenu({
       drop();
       return;
     }
-    // let it go before it goes — the removal commits when the fade lands
-    node.animate(
+    // let it go before it goes — but the removal must land whether the fade
+    // finishes or is cancelled, so it hangs off the settled promise
+    const animation = node.animate(
       [
         { opacity: 1, transform: "none" },
         { opacity: 0, transform: "scale(0.96)" },
       ],
       { duration: 130, easing: "ease-in", fill: "forwards" },
-    ).onfinish = drop;
+    );
+    let dropped = false;
+    const commitDrop = () => {
+      if (dropped) return;
+      dropped = true;
+      drop();
+    };
+    animation.finished.then(commitDrop, commitDrop);
   };
 
   return (
@@ -549,9 +561,13 @@ export function EventContextMenu({
       <ContextMenuSeparator />
 
       {/* colour row — hover previews on the real block, click commits.
-          Enter commits whatever the arrows last previewed. */}
+          Enter commits whatever the arrows last previewed. ONE menuitem:
+          the swatches are presentational (interactive descendants inside a
+          menuitem are invalid ARIA), and the item's own label carries the
+          previewed colour instead. */}
       <ContextMenuItem
         className="gap-3"
+        aria-label={`Event color — ${active}`}
         onClick={() => commitColor(active)}
         onKeyDown={(e) => {
           // arrowing off the row hands the block its colour back
@@ -576,18 +592,11 @@ export function EventContextMenu({
           setActive(event.color);
         }}
       >
-        <span
-          className="flex items-center gap-1.5"
-          role="radiogroup"
-          aria-label="Event color"
-        >
+        <span aria-hidden className="flex items-center gap-1.5">
           {COLOR_KEYS.map((key) => (
             <button
               key={key}
               type="button"
-              role="radio"
-              aria-checked={event.color === key}
-              aria-label={key}
               data-color-swatch={key}
               tabIndex={-1}
               onMouseEnter={() => preview(key)}

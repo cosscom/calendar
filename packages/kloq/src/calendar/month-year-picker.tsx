@@ -14,7 +14,7 @@
  */
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "../ui/button";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { cn } from "../lib/utils";
@@ -52,7 +52,7 @@ export function MonthYearPicker({
   // The year being browsed is separate from the anchor: you should be able to
   // page to 2028 and change your mind without having moved the calendar.
   const [year, setYear] = useState(() => date.getFullYear());
-  const months = monthNames(locale);
+  const months = useMemo(() => monthNames(locale), [locale]);
   const today = new Date();
 
   const openChange = (next: boolean) => {
@@ -107,7 +107,7 @@ export function MonthYearPicker({
         </div>
 
         <div
-          role="grid"
+          role="group"
           aria-label={`Months of ${year}`}
           className="grid grid-cols-3 gap-1"
         >
@@ -120,8 +120,7 @@ export function MonthYearPicker({
               <button
                 key={name}
                 type="button"
-                role="gridcell"
-                aria-selected={selected}
+                aria-pressed={selected}
                 aria-current={isThisMonth ? "date" : undefined}
                 onClick={() => pick(m)}
                 className={cn(

@@ -8,25 +8,14 @@
  * placements into per-cell rows. Nothing about the store or the projection
  * knows a month view exists.
  *
- * Craft notes
- *  - **Cells carry real dates.** Every accessible name is built from the
- *    column's own `Date` and `view.namesLong`, never from a canonical weekday
- *    list indexed by column — that indirection is exactly the a11y bug the
- *    date model was refactored to kill.
- *  - **`+N more` is a real control.** The all-day lane's version is a
- *    `pointer-events-none` span: unreachable by mouse, keyboard and screen
- *    reader alike. This one is a `<button>` that opens a popover listing the
- *    hidden events, each of them focusable and selectable.
- *  - **Slot count is measured, not assumed.** The number of chip rows a cell
- *    can hold comes from its real height via a `ResizeObserver`, so the
- *    overflow count is honest at every container size. The first render uses
- *    a fixed default so server and client markup agree.
- *  - **Chips enter on the shared FLIP.** They carry `data-cal-event`, so the
- *    view-morph in `calendar-app` glides an event from its grid block to its
- *    month chip and back.
+ * Invariants: accessible names are built from each column's own `Date`, never
+ * a canonical weekday list indexed by column; the per-cell chip-row count is
+ * measured via `ResizeObserver` (first render uses a fixed default so server
+ * and client markup agree); chips carry `data-cal-event` so the view-morph
+ * FLIP can track them across views.
  */
 
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type React from "react";
 import {
   formatRange,
@@ -116,7 +105,10 @@ export function MonthView({
   }, []);
 
   const weeks = Math.max(1, Math.ceil(view.dayCount / 7));
-  const layout = layoutMonth(events, { dayCount: view.dayCount, slots });
+  const layout = useMemo(
+    () => layoutMonth(events, { dayCount: view.dayCount, slots }),
+    [events, view.dayCount, slots],
+  );
 
   const month = view.month?.getMonth();
   const inMonth = (d: Date) => month === undefined || d.getMonth() === month;
@@ -193,6 +185,7 @@ export function MonthView({
         </div>
 
         <div
+          role="rowgroup"
           className="grid min-h-0 flex-1"
           style={{ gridTemplateRows: `repeat(${weeks}, minmax(0, 1fr))` }}
         >
@@ -327,20 +320,28 @@ function MonthWeekRow({
         );
       })}
 
-      {/* Bars are absolutely positioned over the row, not nested in a cell:
-          a multi-day event is ONE element spanning columns, which is what
-          makes it read as a continuous banner instead of N repeats. */}
-      {chips.map((chip) => (
-        <MonthChipBar
-          key={`${chip.event.id}:${chip.week}`}
-          chip={chip}
-          view={view}
-          selected={chip.event.id === selectedId}
-          tabIndex={rovingTab(rovingId, chip.event.id)}
-          registerNode={registerNode}
-          onSelect={onSelect}
-        />
-      ))}
+      {/* Bars are absolutely positioned over the row, not nested in a day
+          cell: a multi-day event is ONE element spanning columns. The wrapper
+          is a `cell` so the row's children stay valid ARIA table structure;
+          `pointer-events-none` keeps the day cells clickable underneath and
+          the chips re-enable themselves. */}
+      <div
+        role="cell"
+        aria-label="Events"
+        className="pointer-events-none absolute inset-0"
+      >
+        {chips.map((chip) => (
+          <MonthChipBar
+            key={`${chip.event.id}:${chip.week}`}
+            chip={chip}
+            view={view}
+            selected={chip.event.id === selectedId}
+            tabIndex={rovingTab(rovingId, chip.event.id)}
+            registerNode={registerNode}
+            onSelect={onSelect}
+          />
+        ))}
+      </div>
     </div>
   );
 }
@@ -423,7 +424,7 @@ function MonthChipBar({
       tabIndex={tabIndex}
       aria-label={chipLabel(event, view.days[chip.startDay], g.timeFormat)}
       className={cn(
-        "absolute z-10 flex cursor-pointer items-center gap-1 overflow-hidden rounded-[4px] px-1 text-left text-[11px] leading-none outline-none transition-[background-color,box-shadow] duration-150",
+        "pointer-events-auto absolute z-10 flex cursor-pointer items-center gap-1 overflow-hidden rounded-[4px] px-1 text-left text-[11px] leading-none outline-none transition-[background-color,box-shadow] duration-150",
         "focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
         // a banner paints the tint, so it needs the derived ink; a dot chip
         // sits on the plain cell and keeps the theme's own foreground
@@ -470,24 +471,11 @@ interface MoreButtonProps {
 }
 
 /**
- * The overflow control. A real button with a real accessible name, opening a
- * real popover — the all-day lane's `pointer-events-none` count is the exact
- * mistake this exists not to repeat.
- *
- * ## The hidden list is built on open, not on render
- *
- * The popover's contents are portalled and are NOT mounted while it is closed
- * — but React still evaluates the children you hand it, and building them
- * means `hiddenOn` plus one `chipLabel` (a full localised date) per hidden
- * event. Every cell in a dense month overflows, so that was the entire store
- * formatted into accessible names, on every render, for a popup nobody opened.
- * Measured at 5,764 hidden events: **340ms per render**, the largest single
- * cost anywhere in the calendar — more than the projection that produced them.
- *
- * The count is the only thing the closed state needs, and `layout.overflow`
- * already has it. So the closed control costs one array read, and the list is
- * derived the moment it is actually asked for. Nothing about the rendered
- * markup, the accessible name, or the popover's contents changes.
+ * The overflow control. The hidden list is derived on OPEN, not on render:
+ * React evaluates a popover's children even while closed, and `hiddenOn` +
+ * one localised date per hidden event across a dense month is the most
+ * expensive render in the calendar. The closed state needs only the count,
+ * which `layout.overflow` already has.
  */
 function MoreButton({ day, view, layout, slots, onSelect }: MoreButtonProps) {
   const g = useKloqSettings();

@@ -11,6 +11,7 @@
  * unbound action drops out of the sheet instead of advertising a dead key.
  */
 
+import { useMemo } from "react";
 import {
   KEY_ACTIONS,
   displayKey,
@@ -150,7 +151,7 @@ export function ShortcutsOverlay({
   keymap,
   onCustomize,
 }: ShortcutsOverlayProps) {
-  const resolved = resolveKeymap(keymap);
+  const resolved = useMemo(() => resolveKeymap(keymap), [keymap]);
   const keysOf = (row: Row): string[] | null => {
     if (row.keys) return row.keys;
     const binding = row.action ? resolved.byAction[row.action] : null;

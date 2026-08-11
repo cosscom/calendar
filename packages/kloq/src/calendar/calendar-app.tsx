@@ -643,7 +643,6 @@ function CalendarAppInner({
     onCommit?: OnCommit;
     onReverted?: (ids: string[]) => void;
   }>({}).current;
-  seam.onCommit = onCommit;
 
   const internalRef = useRef<InternalStore | null>(null);
   if (!controlled && internalRef.current === null) {
@@ -653,9 +652,15 @@ function CalendarAppInner({
       seam,
     );
   }
-  const calendarStore = controlled
-    ? controlledStore(eventsProp, onEventsChange ?? (() => {}), seam)
-    : internalRef.current!;
+  /* Memoised: a per-render facade would resubscribe `useSyncExternalStore`
+     and invalidate every callback keyed on the store, on every host render. */
+  const calendarStore = useMemo(
+    () =>
+      controlled
+        ? controlledStore(eventsProp!, onEventsChange ?? (() => {}), seam)
+        : internalRef.current!,
+    [controlled, eventsProp, onEventsChange, seam],
+  );
   const events = useStoreEvents(calendarStore);
   /* selection lives in the controller — see `selection` below */
   /** id of the event created by the most recent drag-create — the panel
@@ -663,12 +668,9 @@ function CalendarAppInner({
   const [newId, setNewId] = useState<string | null>(null);
 
   /* ── view + anchor date: controlled when the prop is present ────────
-     The same pattern the store uses. A provided `view`/`date` is
-     AUTHORITATIVE — the switcher, ⌘K, the chevrons and the arrow keys all
-     route through `applyView`/`applyDate`, which report out and only touch
-     local state in the uncontrolled case. Before this, `viewSetting` and
-     `dateSetting` shadowed the props after mount and nothing was reported
-     out at all, so a consumer could neither observe nor veto a change. */
+     A provided `view`/`date` is AUTHORITATIVE — the switcher, ⌘K, the
+     chevrons and the arrow keys all route through `applyView`/`applyDate`,
+     which report out and only touch local state in the uncontrolled case. */
   const viewControlled = viewProp !== undefined;
   const [viewState, setViewState] = useState<KloqView>(defaultView ?? "week");
   const viewSetting = viewControlled ? viewProp : viewState;
@@ -728,10 +730,9 @@ function CalendarAppInner({
   const isTimeGrid = isTimeGridView(view.kind);
 
   /* ── the gutter's day, and how wide the gutter is ───────────────────
-     One axis serves every visible column, so a second time zone has to pick
-     ONE day's offsets — today's when today is on screen, else the first.
-     Before this the multi-zone gutter used *today* unconditionally, which is
-     an hour wrong for any week you navigate to across a changeover.
+     One axis serves every visible column, so a second time zone picks ONE
+     day's offsets — today's when today is on screen, else the first; using
+     today unconditionally is an hour wrong across a DST changeover.
 
      The width is published as a custom property because the day headers and
      the all-day lane indent by exactly the gutter's width and neither of them
@@ -760,23 +761,10 @@ function CalendarAppInner({
      The split into { all, timed, allDay } is not cosmetic: the engine's
      alignment guides call `getTimedEvents()` inside that loop, so the array
      has to be a stable reference rather than a fresh filter each frame. */
-  /**
-   * The event layer waits one render before appearing.
-   *
-   * Everything about placement is derived from *today*: the seeds are built
-   * from `new Date()` at module load, `resolveView` reads it for `todayIndex`
-   * and the default anchor, and a persistence adapter reads `localStorage`.
-   * The server can agree with the browser on none of that — a server in UTC
-   * at 23:40 and a browser in UTC+2 are on different days and place events in
-   * different columns. React treats that mismatch by throwing away the server
-   * tree and re-rendering, which reads as the calendar flashing and going
-   * blank.
-   *
-   * So the server renders the chrome, gutter and hour rules — none of which
-   * depend on today — and the events arrive on the first client render.
-   * `hydrate()` runs in a layout effect, i.e. before paint, so the empty state
-   * is never actually visible; the entrance stagger covers the rest.
-   */
+  /* The event layer waits one render: placement derives from *today* and
+     `localStorage`, which the server cannot know — rendering events on the
+     server guarantees a hydration mismatch. The server draws chrome, gutter
+     and hour rules; events arrive on the first client render, before paint. */
   const isClient = useIsClient();
   /* Registered calendars decide what is on screen and what colour it is.
      `filterVisibleEvents` returns the SAME array when nothing is hidden, so
@@ -987,12 +975,10 @@ function CalendarAppInner({
   // optimistic revert: called pre-revert, so we can FLIP — the block
   // springs back from where the failed commit put it (the same physics
   // that placed it un-places it), then shakes off the failure.
-  seam.onReverted = (ids) => {
+  const handleReverted = (ids: string[]) => {
     /* The ONE assertive announcement in the component, and it is assertive
        because it is the only signal at all: the visual tell is a shake, and
-       the reduced-motion branch two lines down removes the shake entirely.
-       Before this, a rejected commit under `prefers-reduced-motion` was
-       completely silent — the event moved, moved back, and nothing said so. */
+       the reduced-motion branch two lines down removes the shake entirely. */
     announce(
       announceReverted(ids.map((id) => eventOf(id))),
       "assertive",
@@ -1056,6 +1042,12 @@ function CalendarAppInner({
       }),
     );
   };
+  /* Mirrored into the seam post-render, never during it — an abandoned
+     concurrent render must not leave the store holding its callbacks. */
+  useEffect(() => {
+    seam.onCommit = onCommit;
+    seam.onReverted = handleReverted;
+  });
 
   const switchView = useCallback(
     (next: KloqView) => {
@@ -1443,12 +1435,8 @@ function CalendarAppInner({
               g.displayZone,
             )
           : instantAt(view, patch.dayIndex, patch.startMin, g.displayZone);
-        /* RETURNED, not called and dropped. The engine reads this: a promise
-           means "keep the block welded, I have to ask first". Swallowing it
-           made the engine treat a deferred commit as a finished one — it
-           cleared the weld immediately, so a recurring event snapped back to
-           where it started the instant you let go and only moved later, if at
-           all. From the outside: "I can't move it." */
+        /* RETURNED, not called and dropped — a promise tells the engine
+           "keep the block welded, I have to ask first". */
         return commitPlacement(
           id,
           { start, end: instantPlus(start, duration, g.displayZone) },
@@ -1742,16 +1730,9 @@ function CalendarAppInner({
 
   /**
    * Promote to / demote from the all-day lane — the keyboard's only route in.
-   *
-   * Promotion was a mid-drag gesture and nothing else: you had to pick a block
-   * up, carry it into the lane and let the morph land. Beautiful, and it made
-   * every all-day event in the calendar unreachable without a pointer.
-   *
-   * The conversion is view-space arithmetic, so it lives here with every other
-   * commit rather than in the panel: a promoted event becomes its start
-   * column's whole day, and a demoted one lands at the top of the working day
-   * — `dayStartMin` clamped to 9am, so a 7am–8pm calendar gets 9am and a
-   * 10am–6pm one gets 10am rather than an hour it does not draw.
+   * A promoted event becomes its start column's whole day; a demoted one
+   * lands at the top of the working day (`dayStartMin` clamped to 9am, so a
+   * calendar never gets an hour it does not draw).
    */
   const toggleAllDay = useCallback(
     (placed: PlacedEvent, allDay: boolean) => {
@@ -1812,7 +1793,9 @@ function CalendarAppInner({
         g.dayEndMin - DEFAULT_QUICK_ADD_MIN,
         Math.max(
           g.dayStartMin,
-          snapMinutes(g.pxToMinutes(e.clientY - rect.top) + g.dayStartMin, g.snapMinutes),
+          // `pxToMinutes` already restores the day-window offset — adding
+          // `dayStartMin` again shifted every slot on clipped-day calendars
+          snapMinutes(g.pxToMinutes(e.clientY - rect.top), g.snapMinutes),
         ),
       );
       const start = instantAt(view, col, min, g.displayZone);
@@ -1952,8 +1935,8 @@ function CalendarAppInner({
       default and 0 on a 7am-8pm calendar. */
   const initialScrollTop = () => Math.max(0, g.minutesToPx(7.5 * 60));
 
-  // First paint must be flawless: swap in persisted events and set the scroll
-  // position BEFORE the browser paints, then stagger the blocks in (once).
+  // Swap in persisted events and set the scroll position BEFORE the browser
+  // paints, then stagger the blocks in (once).
   useLayoutEffect(() => {
     calendarStore.hydrate();
     const scroll = scrollRef.current;
@@ -2009,30 +1992,48 @@ function CalendarAppInner({
     selection.setLead(id);
   };
 
-  /* What the chrome parts (and a host's `useKloq()`) see. Rebuilt whenever
-     any of it changes — it's render-time state for a handful of buttons, not
-     something the drag loop reads. */
-  const chrome: KloqChrome = {
-    view,
-    viewSetting: effectiveView,
-    intentView: viewSetting,
-    collapsed: responsiveView.collapsed,
-    date: anchorDate,
-    atToday: view.todayIndex >= 0,
-    lastStep,
-    step,
-    goToday,
-    switchView,
-    jumpToDay,
-    goToDate: applyDate,
-    reset: () => {
-      selection.clear();
-      calendarStore.reset();
-    },
-    openCommand: () => setCommandOpen((v) => !v),
-    openShortcuts: () => setShortcutsOpen(true),
-    keymap,
-  };
+  /* What the chrome parts (and a host's `useKloq()`) see. Memoised so
+     unrelated state (an open command palette, a fresh drag-create id) does
+     not re-render every `useKloq()` consumer. */
+  const chrome: KloqChrome = useMemo(
+    () => ({
+      view,
+      viewSetting: effectiveView,
+      intentView: viewSetting,
+      collapsed: responsiveView.collapsed,
+      date: anchorDate,
+      atToday: view.todayIndex >= 0,
+      lastStep,
+      step,
+      goToday,
+      switchView,
+      jumpToDay,
+      goToDate: applyDate,
+      reset: () => {
+        selection.clear();
+        calendarStore.reset();
+      },
+      openCommand: () => setCommandOpen((v) => !v),
+      openShortcuts: () => setShortcutsOpen(true),
+      keymap,
+    }),
+    [
+      view,
+      effectiveView,
+      viewSetting,
+      responsiveView.collapsed,
+      anchorDate,
+      lastStep,
+      step,
+      goToday,
+      switchView,
+      jumpToDay,
+      applyDate,
+      selection,
+      calendarStore,
+      keymap,
+    ],
+  );
 
   return (
     <DesignModeProvider scopeRef={rootRef} globalToggle={globalShortcuts}>
@@ -2183,6 +2184,7 @@ function CalendarAppInner({
                     scrollRef={scrollRef}
                     draftRef={draftRef}
                     registerNode={registerNode}
+                    registry={registry}
                     onCanvasPointerDown={onCanvasPointerDown}
                     onCanvasDoubleClick={onCanvasDoubleClick}
                     onEventPointerDown={onEventPointerDown}
@@ -2248,6 +2250,7 @@ function CalendarAppInner({
           open={commandOpen}
           onOpenChange={setCommandOpen}
           selectedEvent={selectedEvent?.source ?? null}
+          selectedOccurrence={selectedEvent?.occurrence ?? null}
           days={view.days}
           namesLong={view.namesLong}
           viewSetting={effectiveView}

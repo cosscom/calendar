@@ -80,6 +80,7 @@ import {
   applyPlan,
   deleteOccurrence,
   editOccurrence,
+  exdatesOf,
   nextOccurrence,
   occurrenceKey,
   previousOccurrence,
@@ -92,6 +93,7 @@ import {
   type RecurrenceScopeAction,
 } from "./recurrence-scope-dialog";
 import { RRuleBuilder } from "./rrule-builder";
+import { useRovingRadioGroup } from "./use-roving-radiogroup";
 import { ReminderField } from "./reminder-field";
 import { CalendarField } from "./calendar-field";
 import { useCalendarSources } from "../lib/calendar-sources";
@@ -210,6 +212,9 @@ function revealRow(el: HTMLElement | null) {
     { duration: 180, easing: EASE },
   );
 }
+
+const COLOR_KEYS = Object.keys(EVENT_COLORS) as EventColor[];
+const BUSY_KEYS = ["busy", "free"] as const;
 
 const STATUS_RING: Record<AttendeeStatus, string> = {
   accepted: "bg-emerald-500",
@@ -338,7 +343,6 @@ function AttendeeChip({
   );
 }
 
-/** Static value row — the read-only twin of an InputGroup row. */
 /**
  * One labelled property row — a muted fixed-width label column and the
  * control. The label column is what turns the panel's middle from a stack of
@@ -373,6 +377,7 @@ const SHORT_LABEL: Record<Field, string> = {
   attendees: "Guests",
 };
 
+/** Static value row — the read-only twin of an InputGroup row. */
 function ReadOnlyRow({
   icon,
   children,
@@ -552,9 +557,11 @@ export function EventPanel({
             next: nextOccurrence(master, occurrence.start),
           }
         : { prev: null, next: null },
-    // the master's identity + this occurrence is the whole input
+    // keyed on the fields the walk reads (rule, anchor, exdates), not the
+    // master's object identity — that changes per keystroke while the
+    // series' shape doesn't
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [master, occurrence?.start],
+    [master.id, master.rrule, master.start, exdatesOf(master).join(","), occurrence?.start],
   );
 
   /** Walk to another occurrence without leaving the panel. */
@@ -634,10 +641,14 @@ export function EventPanel({
    * double-booking. `viewer` lets a solo block of yours collide with a
    * meeting you're invited to. See `lib/conflicts.ts`.
    */
-  const conflicts = conflictsFor(event.source, allEvents, {
-    requireSharedAttendee: true,
-    viewer: currentUserEmail,
-  });
+  const conflicts = useMemo(
+    () =>
+      conflictsFor(event.source, allEvents, {
+        requireSharedAttendee: true,
+        viewer: currentUserEmail,
+      }),
+    [event.source, allEvents, currentUserEmail],
+  );
 
   /**
    * Disclosure + the guest draft are per-event, so the state carries the id it
@@ -802,6 +813,14 @@ export function EventPanel({
 
   // -- live drag binding ---------------------------------------------------
 
+  /* The subscription lives for the selection (`[eventId]`), but labels and
+     the time format can change under it — read them through a ref so the
+     frames never use stale ones. */
+  const liveRef = useRef({ dayNamesLong, spanLabel, formatRange: g.formatRange });
+  useEffect(() => {
+    liveRef.current = { dayNamesLong, spanLabel, formatRange: g.formatRange };
+  });
+
   useEffect(() => {
     let settleRaf = 0;
     const wrap = wrapRef.current;
@@ -820,23 +839,27 @@ export function EventPanel({
         }
         // the block's rect already reflects its transform — just re-anchor
         follow();
+        const live = liveRef.current;
         if (e.frame.endDayIndex !== undefined) {
           // all-day lane drag — a day span, not a time range
           if (dayRef.current)
-            dayRef.current.textContent = spanLabel(
+            dayRef.current.textContent = live.spanLabel(
               e.frame.dayIndex,
               e.frame.endDayIndex,
             );
           if (timeRef.current) timeRef.current.textContent = "All day";
         } else {
           if (timeRef.current)
-            timeRef.current.textContent = g.formatRange(e.frame.startMin, e.frame.endMin);
+            timeRef.current.textContent = live.formatRange(
+              e.frame.startMin,
+              e.frame.endMin,
+            );
           if (durRef.current)
             durRef.current.textContent = formatDuration(
               e.frame.endMin - e.frame.startMin,
             );
           if (dayRef.current)
-            dayRef.current.textContent = dayNamesLong[e.frame.dayIndex] ?? "";
+            dayRef.current.textContent = live.dayNamesLong[e.frame.dayIndex] ?? "";
         }
         return;
       }
@@ -928,14 +951,12 @@ export function EventPanel({
       const wrap = wrapRef.current;
       const target = e.target as Element | null;
       /* Escape belongs to the TOPMOST surface, and the panel is at the bottom
-         of the stack. It used to be a bare `window` listener, so one Escape
-         closed the ⌘K dialog *and* the panel underneath it.
+         of the stack.
          - Anything inside another layered surface (⌘K, the shortcuts overlay,
            a menu, a listbox) is that surface's key, not ours.
          - The rrule builder and the reminder field intercept in the CAPTURE
-           phase and `stopPropagation()`, so their Escapes never reach here at
-           all — deliberately, and this listener stays in the bubble phase so
-           that keeps working.
+           phase and `stopPropagation()`, so their Escapes never reach here —
+           deliberately; this listener MUST stay in the bubble phase.
          Everything else — a focused block, the grid background, `<body>` after
          a click on nothing — is ours. */
       if (
@@ -975,6 +996,34 @@ export function EventPanel({
   const own = event.color;
   const joinable = isJoinableUrl(event.meetingUrl);
   const busy = isBusy(event);
+
+  /* Roving tabindex + arrow keys for the panel's three radio groups — one
+     tab stop each, selection follows focus. */
+  const colorProps = useRovingRadioGroup({
+    values: COLOR_KEYS,
+    checked: own,
+    onCheck: (key) => {
+      calendarStore.update(storeId, { color: key });
+      announce(announceColor([event], key));
+    },
+    orientation: "horizontal",
+  });
+  const busyProps = useRovingRadioGroup({
+    values: BUSY_KEYS,
+    checked: busy ? "busy" : "free",
+    onCheck: (key) => calendarStore.update(storeId, { busy: key === "busy" }),
+    orientation: "horizontal",
+  });
+  const rsvpProps = useRovingRadioGroup({
+    values: RSVP_CHOICES.map((c) => c.status),
+    checked: me ? attendeeStatus(me) : null,
+    onCheck: (status) => {
+      if (!me) return;
+      const next = setAttendeeStatus(attendees, me.email, status);
+      if (next) calendarStore.update(storeId, { attendees: next });
+    },
+    orientation: "horizontal",
+  });
   /** secondary fields not yet on screen — offered as one-tap add buttons */
   const addable = ADDABLE.filter(([f]) => !shows(f));
   // Whether the Calendar row exists at all — `CalendarField` renders nothing
@@ -1037,9 +1086,8 @@ export function EventPanel({
             </InputGroup>
           )}
 
-          {/* When + how long. Second only to the title, so it sits directly
-              under it rather than at the foot of the panel. Live-bound: the
-              engine rewrites these two spans per frame during a drag. */}
+          {/* When + how long. Live-bound: the drag engine rewrites these
+              spans per frame. */}
           <div className="flex items-baseline gap-2 px-2.5 text-xs">
             <Clock aria-hidden className="size-3.5 shrink-0 self-center text-muted-foreground" />
             <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5 tabular-nums">
@@ -1087,10 +1135,7 @@ export function EventPanel({
             ) : null}
           </div>
 
-          {/* Double-booking. Quiet, never blocking: sometimes you mean it.
-              It sits directly under the time row because it's a fact about
-              *when*, and it names the other event so the warning is
-              actionable rather than ambient. */}
+          {/* Double-booking. Quiet, never blocking: sometimes you mean it. */}
           {conflicts.length ? (
             <div
               role="status"
@@ -1128,10 +1173,8 @@ export function EventPanel({
             </div>
           ) : null}
 
-          {/* The property stack. The calendar is always here (it's where the
-              event already IS, never an optional extra); colour and free/busy
-              moved up out of their own full-width bands; the optional fields
-              materialise as labelled rows via the Add row at the bottom. */}
+          {/* The property stack; optional fields materialise as labelled
+              rows via the Add row at the bottom. */}
           <div className="flex flex-col gap-px pt-0.5">
             {hasCalendars ? (
               <PropertyRow label="Calendar">
@@ -1157,7 +1200,7 @@ export function EventPanel({
                   role="radiogroup"
                   aria-label="Event color"
                 >
-                  {(Object.keys(EVENT_COLORS) as EventColor[]).map((key) => (
+                  {COLOR_KEYS.map((key) => (
                     <button
                       key={key}
                       type="button"
@@ -1165,6 +1208,7 @@ export function EventPanel({
                       aria-checked={own === key}
                       aria-label={key}
                       data-color-swatch={key}
+                      {...colorProps(key)}
                       onClick={() => {
                         calendarStore.update(storeId, { color: key });
                         announce(announceColor([event], key));
@@ -1205,6 +1249,7 @@ export function EventPanel({
                         type="button"
                         role="radio"
                         aria-checked={busy === value}
+                        {...busyProps(value ? "busy" : "free")}
                         onClick={() => calendarStore.update(storeId, { busy: value })}
                         className={cn(
                           "rounded-[calc(var(--radius-md)-2px)] px-2 py-px text-[11px] transition-colors",
@@ -1452,10 +1497,9 @@ export function EventPanel({
                 <Users aria-hidden className="size-3.5" />
                 <span>{summaryLabel(attendees)}</span>
               </div>
-              {/* Your own RSVP. Only shown when the host has told us who you
-                  are AND you're actually on the invite — an RSVP control on
-                  an event you're not invited to answers a question nobody
-                  asked. Read-only events show the answer, not the control. */}
+              {/* Your own RSVP — only when the host said who you are AND
+                  you're on the invite. Read-only shows the answer, not the
+                  control. */}
               {me ? (
                 readOnly ? (
                   <span className="px-0.5 text-[11px] text-muted-foreground">
@@ -1477,6 +1521,7 @@ export function EventPanel({
                           type="button"
                           role="radio"
                           aria-checked={attendeeStatus(me) === choice.status}
+                          {...rsvpProps(choice.status)}
                           onClick={() => {
                             const next = setAttendeeStatus(
                               attendees,

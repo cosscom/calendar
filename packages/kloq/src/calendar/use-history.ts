@@ -64,6 +64,9 @@ export function useHistory(
   const future = useRef<Entry[]>([]).current;
 
   useEffect(() => {
+    // a swapped store must not inherit the old store's snapshots
+    past.length = 0;
+    future.length = 0;
     if (!isHistoryCapable(store)) return;
     store.setChangeListener((change, before, after) => {
       past.push({ before, after, ids: idsOf(change) });

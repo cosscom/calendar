@@ -3,44 +3,16 @@
 /**
  * use-marquee — drag a box over the grid to select the events it touches.
  *
- * **Why ⌘/Ctrl-drag and not plain drag.** Dragging on empty grid CREATES an
- * event, and creating is by an order of magnitude the more common thing to
- * want; a calendar that marquee-selects by default is a calendar you can't
- * make an appointment in. So the marquee takes a modifier, and the choice is
- * forced almost all the way:
+ * ⌘/Ctrl-drag marquees (plain drag creates); add ⇧ to keep what was already
+ * selected. Matches the drag engine's discipline — pointer capture, one rAF
+ * loop, nothing visible before the intent threshold, direct DOM writes with a
+ * single React update on pointerup, capture-phase Escape cancel.
  *
- *  - `⌥` is spoken for twice over — fine snap during create/resize, duplicate
- *    during move — and the engine reads `altKey` every frame.
- *  - `⇧` is *extend the selection*, which the marquee needs as its own
- *    additive modifier. Spending it on "start a marquee" would leave no way
- *    to say "and also these".
- *  - `⌘/Ctrl` already means **toggle this into the selection** on click, so
- *    ⌘-drag reading as "select a region" is the same idea with a bigger
- *    target — the Figma and Finder reading. It also costs nothing: ⌘ has no
- *    meaning during create today, and the engine already refuses to arm a
- *    drag on `ctrlKey` (macOS fires it alongside the context menu).
- *
- * So: **⌘/Ctrl-drag marquees; add ⇧ to keep what was already selected.**
- *
- * Engine discipline, matched deliberately (see `use-drag-engine`):
- *  - pointerdown + `setPointerCapture`, one state object, one rAF loop
- *  - **nothing appears before the 4px intent threshold** — a ⌘-click that
- *    never moves is a ⌘-click, and must stay one
- *  - the box and the live highlight are DIRECT DOM WRITES; React sees exactly
- *    one state update, on pointerup
- *  - capture-phase Escape cancels, restoring the pre-drag selection
- *  - reduced motion drops the entrance fade (the box itself tracks the
- *    pointer 1:1 either way — magnetism would be a lie about where you're
- *    pointing)
- *
- * It is NOT inside `use-drag-engine`, and that's a considered call: the
- * marquee shares the *discipline* but none of the *machinery* — no snapping,
- * no ghost, no weld, no settle spring, and above all no store commit. Adding
- * a seventh member to that file's `Drag` union would mean threading a
- * non-mutating gesture through six `finish*` paths that all end in a commit.
- * The one thing the two must agree on is that only one of them runs, and that
- * is enforced where the pointer arrives: `week-grid` offers the event to the
- * marquee first, and only calls the engine if it declines.
+ * Deliberately NOT a member of the drag engine's `Drag` union: the marquee
+ * shares the discipline but none of the machinery (no snapping, ghost, or
+ * store commit). Mutual exclusion lives at the pointerdown: `week-grid`
+ * offers the event to the marquee first and only arms the engine if it
+ * declines.
  */
 
 import { useCallback, useEffect, useRef } from "react";
@@ -70,6 +42,8 @@ export interface MarqueeOptions {
   dayCount: number;
   /** live placements — read per frame, so this must be cheap */
   getEvents: () => readonly PlacedEvent[];
+  /** placement id → node; falls back to a querySelector lookup when absent */
+  registry?: Map<string, HTMLElement>;
   /** the one React update: the ids the box ended up touching */
   onCommit: (ids: string[], additive: boolean) => void;
 }
@@ -88,7 +62,7 @@ interface MarqueeState {
   cancelled: boolean;
   raf: number;
   /** ids currently painted as hits, and their pre-paint inline styles */
-  painted: Map<string, string>;
+  painted: Map<string, { outline: string; outlineOffset: string }>;
   hits: string[];
 }
 
@@ -109,52 +83,66 @@ const HIT_OUTLINE = "2px solid var(--color-ring)";
 export function useMarquee(opts: MarqueeOptions): MarqueeHandle {
   const g = useKloqSettings();
   const o = useRef(opts);
-  o.current = opts;
   const gRef = useRef(g);
-  gRef.current = g;
+  useEffect(() => {
+    o.current = opts;
+    gRef.current = g;
+  });
   const s = useRef<MarqueeState | null>(null);
 
-  const paint = useCallback((ids: string[]) => {
-    const st = s.current;
+  const nodeFor = useCallback((id: string): HTMLElement | null => {
+    const fromRegistry = o.current.registry?.get(id);
+    if (fromRegistry) return fromRegistry;
     const canvas = o.current.canvasRef.current;
-    if (!st || !canvas) return;
-    const next = new Set(ids);
-    for (const [id, prev] of st.painted) {
-      if (next.has(id)) continue;
-      const el = canvas.querySelector<HTMLElement>(
+    return (
+      canvas?.querySelector<HTMLElement>(
         `[data-cal-event="${CSS.escape(id)}"]`,
-      );
-      // restore the EXACT inline value we found, never a blanket ""
-      if (el) el.style.outline = prev;
-      st.painted.delete(id);
-    }
-    for (const id of ids) {
-      if (st.painted.has(id)) continue;
-      const el = canvas.querySelector<HTMLElement>(
-        `[data-cal-event="${CSS.escape(id)}"]`,
-      );
-      if (!el) continue;
-      st.painted.set(id, el.style.outline);
-      el.style.outline = HIT_OUTLINE;
-      el.style.outlineOffset = "1px";
-    }
+      ) ?? null
+    );
   }, []);
+
+  const paint = useCallback(
+    (ids: string[]) => {
+      const st = s.current;
+      if (!st) return;
+      const next = new Set(ids);
+      for (const [id, prev] of st.painted) {
+        if (next.has(id)) continue;
+        const el = nodeFor(id);
+        // restore the EXACT inline values we found, never a blanket ""
+        if (el) {
+          el.style.outline = prev.outline;
+          el.style.outlineOffset = prev.outlineOffset;
+        }
+        st.painted.delete(id);
+      }
+      for (const id of ids) {
+        if (st.painted.has(id)) continue;
+        const el = nodeFor(id);
+        if (!el) continue;
+        st.painted.set(id, {
+          outline: el.style.outline,
+          outlineOffset: el.style.outlineOffset,
+        });
+        el.style.outline = HIT_OUTLINE;
+        el.style.outlineOffset = "1px";
+      }
+    },
+    [nodeFor],
+  );
 
   const unpaint = useCallback(() => {
     const st = s.current;
-    const canvas = o.current.canvasRef.current;
     if (!st) return;
     for (const [id, prev] of st.painted) {
-      const el = canvas?.querySelector<HTMLElement>(
-        `[data-cal-event="${CSS.escape(id)}"]`,
-      );
+      const el = nodeFor(id);
       if (el) {
-        el.style.outline = prev;
-        el.style.outlineOffset = "";
+        el.style.outline = prev.outline;
+        el.style.outlineOffset = prev.outlineOffset;
       }
     }
     st.painted.clear();
-  }, []);
+  }, [nodeFor]);
 
   const teardown = useCallback(() => {
     const st = s.current;

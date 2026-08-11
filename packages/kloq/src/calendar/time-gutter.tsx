@@ -28,21 +28,13 @@ export interface TimeGutterProps {
   formatHour?: (hour: number) => string;
   /**
    * **The day this axis represents**, as a display-zone `Date` (i.e. one of
-   * `view.days`).
-   *
-   * A gutter that shows a second zone cannot be correct without it: whether
-   * London reads GMT or BST against a given hour rule depends on the date,
-   * and the answer changes mid-week twice a year. Before this existed the
-   * multi-zone gutter used *today's* offsets for every column, so the week of
-   * a changeover was an hour wrong on one side of it.
+   * `view.days`) — a multi-zone gutter's offsets depend on it, and it changes
+   * mid-week twice a year.
    *
    * `<Kloq>` supplies it through context whether or not the surface passes it
-   * as a prop, so a custom gutter can rely on it either way — a prop wins,
-   * and `useGutterDate()` is the fallback.
-   *
-   * One axis serves every visible column, so on a week that straddles a
-   * changeover it is necessarily ONE day's offsets. The choice is today's
-   * column when today is on screen, else the first — see `gutterDateFor`.
+   * as a prop — a prop wins, and `useGutterDate()` is the fallback. One axis
+   * serves every visible column, so it is necessarily ONE day's offsets:
+   * today's column when today is on screen, else the first — `gutterDateFor`.
    */
   date?: Date;
 }

@@ -1,46 +1,8 @@
 "use client";
 
 /**
- * Chrome — the app bar, as opt-in composable parts.
- *
- * `<Kloq>` used to render its own `<header>`: a wordmark, the nav, a Reset
- * button, at `h-dvh`. That made it an app, not a component — you could not
- * drop it into a page that already had a header, and the wordmark said
- * "Kloq" inside somebody else's product.
- *
- * Now `<Kloq>` renders NO chrome and fills its container, and these parts are
- * rendered as its children:
- *
- * ```tsx
- * <div className="h-dvh">
- *   <Kloq>
- *     <Kloq.Toolbar>
- *       <h1>My calendar</h1>
- *       <div className="flex items-center gap-2">
- *         <Kloq.Nav />
- *         <Kloq.Reset />
- *       </div>
- *     </Kloq.Toolbar>
- *   </Kloq>
- * </div>
- * ```
- *
- * ## Why children rather than siblings
- *
- * The parts read `useKloq()` — the same view, anchor date and store the grid
- * is using — so they have to be inside the provider. Rendering them as
- * children of `<Kloq>` (in a chrome slot above the surface) rather than
- * beside it buys three things that a sibling layout would have to re-solve:
- *
- *  - the keyboard layer's ownership test (`lib/keyboard-scope`) sees a click
- *    on Today as landing inside the calendar, so `t`/`←`/`→` keep working
- *  - design mode's scope, and its hover-inspect, cover the toolbar
- *  - a host never has to prop-drill `view`/`onViewChange` to reproduce the
- *    built-in bar
- *
- * A host that genuinely wants the bar somewhere else on the page can still
- * build one from the public `view`/`onViewChange`/`date`/`onDateChange`
- * props — that's what they're for.
+ * Chrome — the app bar, as opt-in composable parts. They read `useKloq()`,
+ * so they must be rendered as children of `<Kloq>` (inside the provider).
  */
 
 import { Minus, Plus, RotateCcw } from "lucide-react";
@@ -184,15 +146,7 @@ export function KloqNav({ className }: { className?: string }) {
 }
 
 /**
- * Zoom the hour scale — `−` / a percentage readout / `+`.
- *
- * The readout is a button, not a label: it is the reset, and `⇧⌘0` is the
- * shortcut it advertises. Putting reset behind the number rather than a
- * fourth icon keeps the control three-wide, and "click the current value to
- * go back to the default" is the same idiom a zoom control has everywhere
- * else. It renders `100%` in the default state rather than hiding, so the
- * target never moves and the group never reflows as you step.
- *
+ * Zoom the hour scale — `−` / a percentage readout (click to reset) / `+`.
  * State lives in the module store (`lib/density.ts`), so this button, ⌘K and
  * the keyboard layer all drive one thing and it persists like the theme.
  */
@@ -290,11 +244,8 @@ const DENSITY_LABELS: Record<KloqDensity, string> = {
 };
 
 /**
- * Compact / Comfortable. A group of pressed toggles rather than a
- * `radiogroup`, for the same reason the view switcher is: `role="radiogroup"`
- * promises arrow-key roving focus, and half-implementing that is worse for a
- * screen-reader user than a labelled group of toggles that behave like
- * buttons.
+ * Compact / Comfortable. A labelled group of pressed toggles, not a
+ * `radiogroup` — that role promises arrow-key roving focus.
  */
 export function KloqDensityToggle({ className }: { className?: string }) {
   const d = useDensity();

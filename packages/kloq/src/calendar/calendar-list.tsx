@@ -2,19 +2,9 @@
 
 /**
  * The sidebar calendar list — accounts grouped, each calendar a colour dot, a
- * name and a visibility toggle, with a Default badge and a lock on read-only
- * feeds. The surface Notion Calendar's sidebar has, drawn off
- * `lib/calendar-sources.ts`.
- *
- * **Standalone by construction.** The sidebar it eventually belongs in
- * doesn't exist yet (roadmap item 2 splits the app chrome out of the
- * component), so this renders anywhere: drop it in a `<aside>`, a popover, or
- * a settings dialog and it works. It reads the registry by default and takes
+ * name and a visibility toggle. It reads the registry by default and takes
  * `accounts`/`sources` props when a host would rather own the data — the same
  * controlled/uncontrolled split the store uses.
- *
- * Nothing renders when nothing is registered, matching the network-sim rule:
- * a component with no calendar sources should look exactly like it does today.
  */
 
 import * as React from "react";
@@ -263,14 +253,7 @@ export function CalendarList({
   );
 }
 
-/**
- * The account heading — an identity, not a calendar.
- *
- * The teardown puts the *account* above its calendars with its own avatar,
- * its own Default badge and its own conferencing, because that's where those
- * things actually live: you don't connect a calendar, you connect an account
- * that happens to have five of them.
- */
+/** The account heading — an identity, not a calendar. */
 function AccountHeader({
   account,
   calendars,
@@ -390,14 +373,10 @@ function AccountHeader({
 }
 
 /**
- * A radiogroup built out of buttons.
- *
- * There is no Select and no RadioGroup in the primitives this package ships,
- * and that turns out to be fine: with four options a segmented control is
- * *better* than a select — every choice is visible, it's one click instead of
- * two, and it needs no portal. The accessibility contract is the thing to get
- * right, so it's a real `radiogroup`/`radio` pair with `aria-checked`, the
- * same shape `design-mode-overlay.tsx` uses for its scheme picker.
+ * A segmented control built out of buttons: every choice visible, one click,
+ * no portal. A labelled group of pressed toggles rather than a
+ * `radiogroup`/`radio` pair — that role promises arrow-key roving focus —
+ * the same pattern `KloqDensityToggle` uses.
  */
 export function SegmentedChoice<T extends { id: string; label: string }>({
   label,
@@ -414,7 +393,7 @@ export function SegmentedChoice<T extends { id: string; label: string }>({
 }): React.ReactElement {
   return (
     <div
-      role="radiogroup"
+      role="group"
       aria-label={label}
       className={cn(
         "inline-flex flex-wrap items-center rounded-md border p-0.5",
@@ -427,8 +406,7 @@ export function SegmentedChoice<T extends { id: string; label: string }>({
           <button
             key={o.id}
             type="button"
-            role="radio"
-            aria-checked={active}
+            aria-pressed={active}
             onClick={() => onChange(o.id)}
             className={cn(
               "cursor-pointer rounded-[5px] px-1.5 py-0.5 text-[11px] text-muted-foreground transition-colors outline-none",

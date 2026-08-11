@@ -6,22 +6,10 @@
  * All of the date arithmetic lives in `lib/navigation`; this file is the
  * surface. It holds no state — the anchor date belongs to `calendar-app`,
  * which may itself be handing it straight through from a controlled prop.
- *
- * Craft notes
- *  - **The chevrons lean.** A press nudges the chevron a couple of px in the
- *    direction of travel and springs back, so the control confirms *which
- *    way* you went before the grid has finished re-rendering. Reduced motion
- *    gets the state change with no nudge.
- *  - **The title slides the way you moved.** Direction is carried in a ref
- *    rather than state: it's an animation input, not a render input, and
- *    storing it in state would re-render the whole toolbar to say nothing.
- *  - **Every control has a real name.** `Previous week` / `Next month` rather
- *    than a bare chevron — how far a step goes is the whole question, and it
- *    changes with the view.
  */
 
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import type { KloqView, ViewDescriptor } from "../lib/calendar-types";
 import {
   displayKey,
@@ -40,10 +28,8 @@ import { Kbd } from "../ui/kbd";
 
 /**
  * The switcher's presets. Any `number` 2–14 is still a valid `view` prop.
- *
- * `action` names the keymap entry the hint resolves from — the hints used to
- * be hard-coded strings, which made the menu LIE the moment a user remapped
- * a view key (and made "3" a hint for a binding that never existed).
+ * `action` names the keymap entry the hint resolves from, so the menu shows
+ * the live binding rather than a hard-coded key.
  */
 export const VIEW_OPTIONS: {
   key: KloqView;
@@ -114,7 +100,7 @@ export function CalendarNav({
   keymap,
   className,
 }: CalendarNavProps) {
-  const resolvedKeys = resolveKeymap(keymap);
+  const resolvedKeys = useMemo(() => resolveKeymap(keymap), [keymap]);
   const todayKey = resolvedKeys.byAction["today"];
   const title = formatViewTitle(view);
   const titleRef = useRef<HTMLSpanElement>(null);
@@ -170,13 +156,9 @@ export function CalendarNav({
         </TooltipPopup>
       </Tooltip>
 
-      {/* the title is a control: it announces the range AND jumps to one */}
-      <span
-        ref={titleRef}
-        className="min-w-40"
-        suppressHydrationWarning
-        aria-live="polite"
-      >
+      {/* the title is a control: it names the range AND jumps to one; range
+          changes are announced by calendar-app's single live-region seam */}
+      <span ref={titleRef} className="min-w-40" suppressHydrationWarning>
         <MonthYearPicker date={date} label={title} onPick={onGoToDate} />
       </span>
 

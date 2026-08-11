@@ -7,11 +7,11 @@
  */
 
 import type React from "react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { PlacedEvent } from "../lib/calendar-types";
 import { useSlots } from "./slots";
 import { cn } from "../lib/utils";
-import { EVENT_COLORS } from "./event-block";
+import { EVENT_COLORS } from "../lib/event-palette";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { ContextMenu, ContextMenuTrigger } from "../ui/context-menu";
 import {
@@ -90,12 +90,15 @@ export function AllDayLane({
   rovingId,
 }: AllDayLaneProps) {
   const C = useSlots();
-  const allDay = events.filter((e) => e.allDay);
-  const rows = layoutRows(allDay);
-  const usedRows = rows.size ? Math.max(...rows.values()) + 1 : 1;
-  const rowCount = Math.max(1, Math.min(MAX_ROWS, usedRows));
-  const hidden = allDay.filter((e) => (rows.get(e.id) ?? 0) >= MAX_ROWS);
-  const visible = allDay.filter((e) => (rows.get(e.id) ?? 0) < MAX_ROWS);
+  const { allDay, rows, rowCount, hidden, visible } = useMemo(() => {
+    const allDay = events.filter((e) => e.allDay);
+    const rows = layoutRows(allDay);
+    const usedRows = rows.size ? Math.max(...rows.values()) + 1 : 1;
+    const rowCount = Math.max(1, Math.min(MAX_ROWS, usedRows));
+    const hidden = allDay.filter((e) => (rows.get(e.id) ?? 0) >= MAX_ROWS);
+    const visible = allDay.filter((e) => (rows.get(e.id) ?? 0) < MAX_ROWS);
+    return { allDay, rows, rowCount, hidden, visible };
+  }, [events]);
 
   // right-click layer — the lane has no time axis, so every empty slot is an
   // all-day slot in the column under the pointer
@@ -146,7 +149,7 @@ export function AllDayLane({
         <div
           role="list"
           suppressHydrationWarning
-          aria-label={`All-day events, ${visible.length === 1 ? "1 event" : `${visible.length} events`}`}
+          aria-label={`All-day events, ${allDay.length === 1 ? "1 event" : `${allDay.length} events`}`}
           className="pointer-events-none absolute inset-0"
         >
           {visible.map((event) => (
@@ -167,6 +170,7 @@ export function AllDayLane({
                 }
                 registerNode={registerNode}
                 onPointerDown={onEventPointerDown}
+                onActivate={(ev) => onSelect?.(ev.id)}
               />
             </div>
           ))}
@@ -206,14 +210,7 @@ export function AllDayLane({
   );
 }
 
-/**
- * The lane's overflow control.
- *
- * This used to be a `pointer-events-none` span that merely *counted* the
- * hidden chips — so past `MAX_ROWS` an event was unreachable by mouse,
- * keyboard and screen reader alike. The month view already does this
- * properly; this is the same treatment, so the two agree.
- */
+/** The lane's overflow control — same treatment as the month view's. */
 function LaneMoreButton({
   hidden,
   onSelect,

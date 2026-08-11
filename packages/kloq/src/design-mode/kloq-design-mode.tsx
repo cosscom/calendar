@@ -1,9 +1,25 @@
 "use client";
 
-import type { ReactNode } from "react";
+import * as React from "react";
 import { DesignModeHint } from "./design-mode-hint";
-import { DesignModeOverlay } from "./design-mode-overlay";
-import { DesignModeProvider } from "./design-mode-provider";
+import { DesignModeProvider, useDesignMode } from "./design-mode-provider";
+
+const DesignModeOverlay = React.lazy(() =>
+  import("./design-mode-overlay").then((m) => ({
+    default: m.DesignModeOverlay,
+  })),
+);
+
+// Loads the overlay chunk only once design mode is first enabled.
+function LazyOverlay(): React.ReactElement | null {
+  const { enabled } = useDesignMode();
+  if (!enabled) return null;
+  return (
+    <React.Suspense fallback={null}>
+      <DesignModeOverlay />
+    </React.Suspense>
+  );
+}
 
 /**
  * Standalone design mode — wrap any subtree (not just <Kloq>) to get the
@@ -14,13 +30,13 @@ export function KloqDesignMode({
   children,
   hint = true,
 }: {
-  children?: ReactNode;
+  children?: React.ReactNode;
   hint?: boolean;
 }) {
   return (
     <DesignModeProvider>
       {children}
-      <DesignModeOverlay />
+      <LazyOverlay />
       {hint ? <DesignModeHint /> : null}
     </DesignModeProvider>
   );

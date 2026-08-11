@@ -24,11 +24,13 @@
 import { Check, ChevronDown, ChevronLeft, Repeat } from "lucide-react";
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
   type RefObject,
 } from "react";
+import { useRovingRadioGroup } from "./use-roving-radiogroup";
 import { Input } from "../ui/input";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { Separator } from "../ui/separator";
@@ -283,6 +285,12 @@ function Segmented({
   onSelect: (key: string) => void;
   className?: string;
 }) {
+  const itemProps = useRovingRadioGroup({
+    values: options.map((o) => o.key),
+    checked: value,
+    onCheck: onSelect,
+    orientation: "horizontal",
+  });
   return (
     <div
       role="radiogroup"
@@ -300,6 +308,7 @@ function Segmented({
           aria-checked={value === o.key}
           title={o.title}
           onClick={() => onSelect(o.key)}
+          {...itemProps(o.key)}
           className={SEGMENT}
         >
           {o.label}
@@ -350,11 +359,54 @@ export function RRuleBuilder({
   const [typing, setTyping] = useState<{ interval?: string; count?: string }>({});
   const rootRef = useRef<HTMLDivElement>(null);
 
-  const parts = value ? parseRRule(value) : null;
+  /* Parsing and describing are memoised — they otherwise re-run on every
+     panel keystroke. `date` is re-created by the caller per render, so the
+     memos key on its epoch value instead. */
+  const dateMs = date.getTime();
+  const parts = useMemo(() => (value ? parseRRule(value) : null), [value]);
   const editable = !value || (parts !== null && isExpressible(parts));
-  const summary = value
-    ? describeRRule(value, describeOptions)
-    : (describeOptions?.noneLabel ?? "Does not repeat");
+  const summary = useMemo(
+    () =>
+      value
+        ? describeRRule(value, describeOptions)
+        : (describeOptions?.noneLabel ?? "Does not repeat"),
+    [value, describeOptions],
+  );
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const presets = useMemo(() => presetsFor(date, describeOptions), [dateMs, describeOptions]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const activeId = useMemo(() => presetIdFor(value ?? null, date), [value, dateMs]);
+  /** Every control edits the live rule; `parts` is null only for "no rule". */
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const current = useMemo(() => parts ?? defaultPartsFor(date), [parts, dateMs]);
+  const liveSummary = useMemo(
+    () => describeRRule(current, describeOptions),
+    [current, describeOptions],
+  );
+
+  const commit = (next: RRuleParts) => onChange(serializeRRule(next));
+  const monthlyMode = monthlyModeOf(current);
+
+  /* Roving tabindex for the popover's radio groups. The preset list and the
+     calendar-style pickers that COMMIT-and-close use manual activation
+     (arrows move focus, Enter/Space picks); cheap commits follow focus. */
+  const presetProps = useRovingRadioGroup({
+    values: presets.map((p) => p.id),
+    checked: activeId ?? null,
+    orientation: "vertical",
+    select: "manual",
+  });
+  const monthProps = useRovingRadioGroup({
+    values: MONTHS_SHORT,
+    checked: MONTHS_SHORT[((current.byMonth ?? [])[0] ?? 0) - 1] ?? null,
+    onCheck: (m) => commit({ ...current, byMonth: [MONTHS_SHORT.indexOf(m) + 1] }),
+  });
+  const modeProps = useRovingRadioGroup({
+    values: ["day", "nth", "last"] as const,
+    checked: monthlyMode,
+    onCheck: (mode) => commit(setMonthlyMode(current, mode, date)),
+    orientation: "vertical",
+  });
 
   // Escape closes the builder, not the panel. The panel's own listener is on
   // `window`, so this has to intercept in the capture phase to win.
@@ -394,14 +446,8 @@ export function RRuleBuilder({
 
   /* ── commits ────────────────────────────────────────────────────────── */
 
-  const commit = (next: RRuleParts) => onChange(serializeRRule(next));
-  /** Every control edits the live rule; `parts` is null only for "no rule". */
-  const current = parts ?? defaultPartsFor(date);
   const end = endOf(current);
   const setEnd = (next: RRuleEnd) => commit(withEnd(current, next));
-
-  const presets = presetsFor(date, describeOptions);
-  const activeId = presetIdFor(value ?? null, date);
 
   const pickPreset = (id: string, rule: string | null) => {
     if (id === "custom") {
@@ -416,7 +462,6 @@ export function RRuleBuilder({
   };
 
   const interval = current.interval ?? 1;
-  const monthlyMode = monthlyModeOf(current);
   const anchorWeekday = WEEKDAY_NAMES[date.getDay()];
   const nthWord = ORDINAL_WORDS[forwardNth(date) - 1] ?? "fifth";
 
@@ -454,8 +499,7 @@ export function RRuleBuilder({
           />
         </PopoverTrigger>
 
-        {/* A portaled popover, like the calendar picker — growing the panel
-            inline shoved everything below out from under the pointer. */}
+        {/* Portaled, like the calendar picker — see calendar-field.tsx. */}
         <PopoverPopup side="bottom" align="start" className="w-72">
           <div className="-m-2 flex max-h-[min(20rem,45vh)] flex-col overflow-y-auto">
           {page === "presets" ? (
@@ -466,6 +510,7 @@ export function RRuleBuilder({
                   type="button"
                   role="radio"
                   aria-checked={activeId === p.id}
+                  {...presetProps(p.id)}
                   onClick={() => pickPreset(p.id, p.rule)}
                   className={cn(
                     "flex items-center gap-2 rounded-md px-2 py-1 text-left text-xs transition-colors",
@@ -577,6 +622,7 @@ export function RRuleBuilder({
                         type="button"
                         role="radio"
                         aria-checked={on}
+                        {...monthProps(m)}
                         onClick={() => commit({ ...current, byMonth: [i + 1] })}
                         className={cn(
                           "rounded-md py-0.5 text-[11px] transition-colors",
@@ -611,6 +657,7 @@ export function RRuleBuilder({
                       type="button"
                       role="radio"
                       aria-checked={monthlyMode === mode}
+                      {...modeProps(mode)}
                       onClick={() =>
                         commit(setMonthlyMode(current, mode, date))
                       }
@@ -713,7 +760,7 @@ export function RRuleBuilder({
                 aria-live="polite"
                 className="rounded-md bg-muted/60 px-2 py-1 text-[11px] text-muted-foreground"
               >
-                {describeRRule(current, describeOptions)}
+                {liveSummary}
               </p>
 
               <button

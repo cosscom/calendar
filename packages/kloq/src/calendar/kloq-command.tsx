@@ -94,8 +94,16 @@ import {
 } from "../lib/keymap";
 import { QuickAddInput } from "./quick-add-input";
 import { MoveToInput } from "./move-to-input";
-import { masterIdOf } from "../lib/recurrence";
+import {
+  applyPlan,
+  editOccurrence,
+  masterIdOf,
+  occurrenceAt,
+  type Occurrence,
+} from "../lib/recurrence";
 import { useKloqStore } from "./store-context";
+import { useKloqSettings } from "./settings-context";
+import { useRecurrenceScope } from "./use-recurrence-scope";
 
 /** Default length of an event created from ⌘K, matching quick-create. */
 export const DEFAULT_QUICK_ADD_MIN = 30;
@@ -162,6 +170,11 @@ export interface KloqCommandMenuProps {
    */
   selectedEvent?: CalEvent | null;
   /**
+   * Which occurrence of a recurring series is selected. Without it a scoped
+   * "Move to…" falls back to the series' first occurrence.
+   */
+  selectedOccurrence?: Occurrence | null;
+  /**
    * Keymap overrides, so the rows' key hints show the REAL bindings — the
    * same table the keyboard layer dispatches from. Omit for the defaults.
    */
@@ -185,10 +198,13 @@ export function KloqCommandMenu({
   onSelectEvent,
   defaultDurationMin = DEFAULT_QUICK_ADD_MIN,
   selectedEvent,
+  selectedOccurrence,
   keymap,
 }: KloqCommandMenuProps) {
   const { toggle: toggleDesignMode } = useDesignMode();
   const store = useKloqStore();
+  const g = useKloqSettings();
+  const askScope = useRecurrenceScope();
 
   const [mode, setMode] = useState<MenuMode>("commands");
   const [query, setQuery] = useState("");
@@ -741,12 +757,45 @@ export function KloqCommandMenu({
               event={selectedEvent}
               now={now}
               onCommit={(target) => {
-                store.update(masterIdOf(selectedEvent.id), {
-                  start: formatInstant(target.start),
-                  end: formatInstant(target.end),
-                } as never);
+                // MoveToInput built the target from display-zone wall time
+                // (`g.toDisplay`), so the inverse is formatInstant WITH the
+                // display zone — without it a zoned calendar shifts every
+                // move by the zone offset.
+                const patch = {
+                  start: formatInstant(target.start, g.displayZone),
+                  end: formatInstant(target.end, g.displayZone),
+                };
                 setMoveValue("");
                 onOpenChange(false);
+                // A recurring event asks the scope question first — writing
+                // the patch straight onto the master would rewrite the whole
+                // series with no prompt. The dialog lives at the calendar
+                // root (`use-recurrence-scope`), so it survives this menu
+                // closing.
+                // the SELECTED occurrence, so "this event" moves the instance
+                // the user acted on; the first-occurrence fallback covers a
+                // host that never passes it
+                const occurrence = selectedEvent.rrule
+                  ? (selectedOccurrence ??
+                    occurrenceAt(selectedEvent, selectedEvent.start))
+                  : null;
+                if (occurrence && askScope) {
+                  void askScope({
+                    action: "edit",
+                    event: selectedEvent,
+                    occurrence,
+                  }).then((scope) => {
+                    if (!scope) return;
+                    applyPlan(
+                      store,
+                      editOccurrence(selectedEvent, occurrence, patch, scope, {
+                        makeId: newEventId,
+                      }),
+                    );
+                  });
+                  return;
+                }
+                store.update(masterIdOf(selectedEvent.id), patch);
               }}
               onBack={back}
             />

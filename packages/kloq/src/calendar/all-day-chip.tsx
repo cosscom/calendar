@@ -37,6 +37,11 @@ export interface AllDayChipProps {
    */
   registerNode: (id: string, node: HTMLElement | null) => void;
   onPointerDown: (e: React.PointerEvent<HTMLElement>, event: PlacedEvent) => void;
+  /**
+   * Keyboard/AT activation — Enter, Space, and synthesised clicks. Pointer
+   * gestures never reach this; they go through `onPointerDown` and the engine.
+   */
+  onActivate?: (event: PlacedEvent) => void;
 }
 
 export function AllDayChip({
@@ -49,6 +54,7 @@ export function AllDayChip({
   tabIndex,
   registerNode,
   onPointerDown,
+  onActivate,
 }: AllDayChipProps) {
   const c = EVENT_COLORS[event.color];
   const startDay = event.dayIndex;
@@ -69,6 +75,17 @@ export function AllDayChip({
       tabIndex={tabIndex ?? (selected ? 0 : -1)}
       ref={(node) => registerNode(event.id, node)}
       onPointerDown={(e) => onPointerDown(e, event)}
+      // `detail === 0` marks a click no pointer produced (AT double-tap,
+      // dispatched activation) — real pointer sequences go through the engine
+      onClick={(e) => {
+        if (e.detail === 0) onActivate?.(event);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onActivate?.(event);
+        }
+      }}
       className={cn(
         "group absolute flex h-[22px] cursor-grab items-center overflow-hidden rounded-md pl-2.5 pr-2 outline-none transition-[background-color,box-shadow] duration-150",
         // the lane's chips sit inside a `pointer-events-none` list wrapper

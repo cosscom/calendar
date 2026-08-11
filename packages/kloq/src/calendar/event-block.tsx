@@ -17,15 +17,9 @@ import {
   EVENT_TIME_CSS,
 } from "../lib/event-palette";
 
-/**
- * The palette moved to `lib/event-palette.ts` so the node test suite can score
- * its contrast across every theme without importing React. Re-exported here
- * because this module is where `EVENT_COLORS` has always been imported from —
- * including by the package entry point.
- */
+/* Re-exported for the package entry point; the palette lives in
+   `lib/event-palette.ts` so tests can score contrast without React. */
 export { EVENT_COLORS };
-
-
 
 export interface EventLayout {
   /** column within an overlap cluster */
@@ -65,6 +59,11 @@ export interface EventBlockProps {
   tabIndex?: number;
   registerNode: (id: string, node: HTMLElement | null) => void;
   onPointerDown: (e: React.PointerEvent<HTMLElement>, event: PlacedEvent) => void;
+  /**
+   * Keyboard/AT activation — Enter, Space, and synthesised clicks. Pointer
+   * gestures never reach this; they go through `onPointerDown` and the engine.
+   */
+  onActivate?: (event: PlacedEvent) => void;
 }
 
 // design-mode annotation anchors — pins attach to these seed events
@@ -75,13 +74,10 @@ const CRAFT_PINS: Record<string, string> = {
   "seed-oneone": "ghost",
   "seed-lunch": "align-guides",
   "seed-interview": "keyboard-spring",
-  // It used to hang off the demo's floating control pill, which was the wrong
-  // anchor twice over: the pill is consumer-land, and the pin describes what
-  // happens to a BLOCK when a commit is rejected. Now it points at one.
   "seed-vendor": "optimistic-revert",
 };
 
-export function EventBlock({ event, dayCount, dayNamesShort, layout, selected, selection, tabIndex, registerNode, onPointerDown }: EventBlockProps) {
+export function EventBlock({ event, dayCount, dayNamesShort, layout, selected, selection, tabIndex, registerNode, onPointerDown, onActivate }: EventBlockProps) {
   const g = useKloqSettings();
   const c = EVENT_COLORS[event.color];
   const title = event.title || "Untitled";
@@ -116,6 +112,17 @@ export function EventBlock({ event, dayCount, dayNamesShort, layout, selected, s
       data-craft={CRAFT_PINS[masterIdOf(event.id)]}
       ref={(node) => registerNode(event.id, node)}
       onPointerDown={(e) => onPointerDown(e, event)}
+      // `detail === 0` marks a click no pointer produced (AT double-tap,
+      // dispatched activation) — real pointer sequences go through the engine
+      onClick={(e) => {
+        if (e.detail === 0) onActivate?.(event);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onActivate?.(event);
+        }
+      }}
       data-selected={selected || undefined}
       /* a second, non-colour channel for "this is one of several": the ring
          alone reads identically at 1 and at 5 */

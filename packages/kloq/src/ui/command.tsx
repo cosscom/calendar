@@ -43,11 +43,7 @@ export function CommandDialogBackdrop({
   return (
     <CommandDialogPrimitive.Backdrop
       className={cn(
-        // The command palette ACTS ON the calendar behind it — "Move 'Deep
-        // work' to…", "Jump to Monday 3". Blurring that into abstraction
-        // hides the thing you're deciding about, so the scrim here is barely
-        // more than a tint: enough to seat the popup, not enough to erase
-        // your week. Dialogs that replace context (settings) blur harder.
+        // Barely a tint: the palette acts on the calendar behind it, which must stay legible.
         "fixed inset-0 z-50 bg-black/12 backdrop-blur-[1px] transition-all duration-200 dark:bg-black/32 data-ending-style:opacity-0 data-starting-style:opacity-0",
         className,
       )}
@@ -118,7 +114,6 @@ export function Command({
 
 export function CommandInput({
   className,
-  placeholder = undefined,
   ...props
 }: React.ComponentProps<typeof AutocompleteInput>): React.ReactElement {
   return (
@@ -129,7 +124,6 @@ export function CommandInput({
           "border-transparent! bg-transparent! shadow-none before:hidden has-focus-visible:ring-0",
           className,
         )}
-        placeholder={placeholder}
         size="lg"
         startAddon={<SearchIcon />}
         {...props}
@@ -174,6 +168,7 @@ export function CommandPanel({
         "relative -mx-px not-has-[+[data-slot=command-footer]]:-mb-px min-h-0 rounded-t-xl not-has-[+[data-slot=command-footer]]:rounded-b-2xl border border-b-0 bg-popover bg-clip-padding shadow-xs/5 [clip-path:inset(0_1px)] not-has-[+[data-slot=command-footer]]:[clip-path:inset(0_1px_1px_1px_round_0_0_calc(var(--radius-2xl)-1px)_calc(var(--radius-2xl)-1px))] before:pointer-events-none before:absolute before:inset-0 before:rounded-t-[calc(var(--radius-xl)-1px)] **:data-[slot=scroll-area-scrollbar]:mt-2",
         className,
       )}
+      data-slot="command-panel"
       {...props}
     />
   );

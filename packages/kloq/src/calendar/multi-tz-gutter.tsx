@@ -3,33 +3,17 @@
 /**
  * multi-tz-gutter — the hour axis in several zones at once.
  *
- * Reached two ways, and the first is now the normal one:
+ * Reached two ways: `<Kloq timeZones={[...]} />` (the built-in `TimeGutter`
+ * delegates here as soon as the prop is set — the normal path), or
+ * `components={{ TimeGutter: createMultiTimeZoneGutter([...]) }}` (the
+ * original hand-wired slot, kept working).
  *
- *  1. `<Kloq timeZones={["America/Los_Angeles", "Asia/Tokyo"]} />` — the
- *     built-in `TimeGutter` delegates here as soon as the prop is set.
- *  2. `components={{ TimeGutter: createMultiTimeZoneGutter([...]) }}` — the
- *     original hand-wired slot, kept working for anyone already on it.
- *
- * Three things make this different from the naive version:
- *
- * 1. **Offsets come from `Intl`, not arithmetic.** Rounding
- *    `getTimezoneOffset() / 60` is wrong for every half- and quarter-hour
- *    zone — Asia/Kolkata (+5:30), Asia/Kathmandu (+5:45),
- *    Pacific/Chatham (+12:45) — and wrong for everyone twice a year at a DST
- *    boundary. Every reading here goes through `lib/timezone`.
- *
- * 2. **The main column stays the source of truth.** Label rows are
- *    positioned with the `minutesToPx` the grid hands in, so that column
- *    always lines up with the hour rules. Foreign zones with a fractional
- *    offset legitimately read `:30`/`:45` against those lines — that's the
- *    correct answer, not a bug to round away.
- *
- * 3. **Each row is resolved from a REAL INSTANT on the represented day.**
- *    The axis is wall-clock, so "09:00 on the grid" is not a moment until you
- *    say which day and which zone — `settings.fromDisplay` turns the row back
- *    into an instant, and that instant is what each foreign zone formats.
- *    This is what makes a week containing a changeover come out right; the
- *    date arrives as `TimeGutterProps.date` or through `useGutterDate()`.
+ * Offsets come from `Intl` via `lib/timezone`, never `getTimezoneOffset`
+ * arithmetic — fractional zones (+5:30, +5:45, +12:45) and DST boundaries
+ * make hour-rounding wrong. Each row is resolved from a real instant on the
+ * represented day (`settings.fromDisplay`), which is what makes a week
+ * containing a changeover come out right; the date arrives as
+ * `TimeGutterProps.date` or through `useGutterDate()`.
  */
 
 import { cn } from "../lib/utils";
@@ -167,19 +151,27 @@ export function MultiTimeZoneGutter({
     return g.fromDisplay(d);
   };
 
+  /* In-gutter headings survive ONLY on the hand-wired slot path (`zones`
+     passed explicitly): the built-in path labels its columns in the sticky
+     corner (`GutterZoneLabels`) — headings drawn here scroll away with the
+     canvas. */
+  const showHeadings = zones !== undefined;
+
   const hours: number[] = [];
-  for (let h = Math.max(1, startHour); h < endHour; h++) hours.push(h);
+  // hour 0's label would collide with the in-gutter headings, so it is only
+  // skipped on that path; otherwise midnight renders like the single-zone axis
+  const firstHour = showHeadings ? Math.max(1, startHour) : startHour;
+  for (let h = firstHour; h < endHour; h++) hours.push(h);
   const noonish = instantAtHour(12); // a stable instant for the headings
 
-  const width = multiZoneGutterWidth(columns, noonish, g.timeZone);
+  /* Without a display zone, fractional-offset detection reads the RUNTIME's
+     zone — a UTC server and a +5:30 viewer would disagree on the width and
+     mismatch on hydration. Until the client resolves, use the whole-hour
+     width; the fractional widening lands with the labels. */
+  const width = zonesReady
+    ? multiZoneGutterWidth(columns, noonish, g.timeZone)
+    : GUTTER_WIDTH + columns.length * 46;
 
-  /* In-gutter headings survive ONLY on the hand-wired slot path (`zones`
-     passed explicitly): a standalone gutter has no header corner to speak
-     from. The built-in path labels its columns in the STICKY corner instead
-     (`GutterZoneLabels`) — headings drawn here scroll away with the canvas,
-     which is how three time columns ended up captionless under the all-day
-     bar the moment the grid was scrolled anywhere useful. */
-  const showHeadings = zones !== undefined;
   /* Only labelled when the host asked for a display zone: with none, the
      value would be the server's zone on the server and the viewer's in the
      browser, i.e. a hydration mismatch printed in the corner. */

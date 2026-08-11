@@ -157,9 +157,9 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
      push an event outside the window, where `projectEvents` then drops it —
      the block simply vanishes. */
   const g = useKloqSettings();
-  const o = useRef(opts);
+  const o = useRef({ ...opts, g });
   useEffect(() => {
-    o.current = opts;
+    o.current = { ...opts, g };
   });
 
   useEffect(() => {
@@ -238,7 +238,7 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
 
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return;
-      const { selectedId, projected, view } = o.current;
+      const { selectedId, projected, view, g } = o.current;
       // Does this keystroke belong to us at all? Everything below the two
       // global shortcuts is hard-gated on it.
       const owned = scope.owns();
@@ -352,9 +352,9 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
       const mnemonic = actionForEvent(e, resolveKeymap(o.current.keymap));
       if (mnemonic) {
         e.preventDefault();
-        const view = VIEW_ACTIONS[mnemonic];
-        if (view) {
-          o.current.switchView(view);
+        const nextView = VIEW_ACTIONS[mnemonic];
+        if (nextView) {
+          o.current.switchView(nextView);
         } else if (mnemonic === "today") {
           o.current.goToday();
         } else if (mnemonic === "create") {
@@ -416,10 +416,7 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
           return;
         }
         const duration = selected.endMin - selected.startMin;
-        // ⌥⇧⌘↑/↓ — the START edge. ⌥⇧ alone moves the end, so the start
-        // needed its own chord: without one, an event's beginning was
-        // reachable only with a pointer, which made "shift this meeting
-        // 15 minutes earlier but keep the end" a mouse-only operation.
+        // ⌥⇧⌘↑/↓ — the START edge (⌥⇧ alone moves the end)
         if (
           e.shiftKey &&
           (e.metaKey || e.ctrlKey) &&

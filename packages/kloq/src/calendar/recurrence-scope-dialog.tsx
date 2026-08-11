@@ -23,6 +23,7 @@
  */
 
 import { useState } from "react";
+import { useRovingRadioGroup } from "./use-roving-radiogroup";
 import {
   Dialog,
   DialogDescription,
@@ -118,6 +119,14 @@ export function RecurrenceScopeDialog({
 
   const label = title?.trim() || "Untitled";
 
+  // one tab stop; arrows move the selection AND focus together
+  const radioProps = useRovingRadioGroup({
+    values: scopes,
+    checked: scope,
+    onCheck: setScope,
+    orientation: "vertical",
+  });
+
   return (
     <Dialog
       open={open}
@@ -151,21 +160,8 @@ export function RecurrenceScopeDialog({
                   type="button"
                   role="radio"
                   aria-checked={checked}
-                  // Arrow keys move between radios in a radiogroup; a roving
-                  // tabindex is what makes the group ONE tab stop.
-                  tabIndex={checked ? 0 : -1}
                   onClick={() => setScope(value)}
-                  onKeyDown={(e) => {
-                    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
-                    e.preventDefault();
-                    const i = scopes.indexOf(value);
-                    const next =
-                      scopes[
-                        (i + (e.key === "ArrowDown" ? 1 : scopes.length - 1)) %
-                          scopes.length
-                      ];
-                    setScope(next);
-                  }}
+                  {...radioProps(value)}
                   className={cn(
                     "flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2 text-left outline-none transition-colors",
                     "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",

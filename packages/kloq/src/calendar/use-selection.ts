@@ -4,11 +4,9 @@
  * use-selection — the one piece of selection *state*, plus everything that
  * acts on it.
  *
- * Selection used to be `selectedId: string | null` in `calendar-app`. It is
- * now a {@link SelectionState} (see `lib/selection`), and `selectedId` is
- * simply its `lead` — so the event panel, the roving tabindex and every
- * existing `selected` prop keep working unchanged while the set behind them
- * grows.
+ * Selection is a {@link SelectionState} (see `lib/selection`); `selectedId`
+ * is its `lead`, so the event panel, the roving tabindex and every `selected`
+ * prop work off the same value while the set behind them grows.
  *
  * The hook is called ONCE, by `calendar-app`, and published through a context
  * so the grid, the context menus and the keyboard layer can reach it without
@@ -17,7 +15,7 @@
  * write, one `onCommit`, one undo step.
  */
 
-import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { RefObject } from "react";
 import {
   addDays,
@@ -192,7 +190,9 @@ export function useSelectionController({
   /* Latest-values ref: the callbacks below are handed to a keyboard layer and
      a context menu that keep them for the life of the mount. */
   const latest = useRef({ store, view, projected, order, state: live, g, registry });
-  latest.current = { store, view, projected, order, state: live, g, registry };
+  useEffect(() => {
+    latest.current = { store, view, projected, order, state: live, g, registry };
+  });
 
   const popIn = useCallback((ids: readonly string[]) => {
     if (reducedMotion()) return;
@@ -220,39 +220,19 @@ export function useSelectionController({
    */
   const resolve = useCallback((ids?: readonly string[]): CalEvent[] => {
     const { state: s, store: st, order: ord } = latest.current;
-    /* Ranked by PLACEMENT id, and therefore sorted BEFORE resolving. Ranking
-       the resolved events instead — `rank.get(event.id)` — silently gave every
-       recurring instance rank 0, because a store id is never a key of the
-       reading order once the placement carries an occurrence or a segment
-       suffix. The branded id is what surfaced it. */
+    // ranked by PLACEMENT id, so sorted BEFORE resolving to store events
     const rank = new Map<string, number>(ord.map((id, i) => [id, i]));
     return [...(ids ?? s.ids)]
       .sort((a, b) => (rank.get(a) ?? 0) - (rank.get(b) ?? 0))
-      /* `withoutSegment`, NOT `masterIdOf`. A cross-midnight event is placed
-         once per day it touches and the lead placement is `${id}@0`, which
-         the store has never heard of — so without this, ⌥-arrow nudge, ⌘C,
-         ⌘D, Delete and the colour keys all silently did nothing on an
-         11pm–1am event. (The sixth instance of the placement-id/store-id
-         bug, and the reason the ids are branded.)
-
-         Stripping only the SEGMENT suffix is deliberate: a recurring
-         instance still resolves to nothing here, which is what keeps
-         `resolveForCopy` and the scope dialog in charge of those. */
+      // strip only the SEGMENT suffix, so cross-midnight placements resolve
+      // but recurring instances fall through to `resolveForCopy`
       .map((id) => st.get(id) ?? st.get(withoutSegment(id)))
       .filter((e): e is CalEvent => e !== undefined);
   }, []);
 
   /**
-   * Resolve for READING — copy, cut's clipboard half, duplicate.
-   *
-   * `store.get(placementId)` misses every recurring instance: its id is
-   * `master#occurrenceStart`, which the store has never heard of, so ⌘C and
-   * ⌘D were silently doing nothing on a repeating event. Resolving to the
-   * master instead would be worse — you'd copy the whole series and paste
-   * something that repeats forever.
-   *
-   * So an instance materialises as what it looks like: that occurrence, at
-   * its own instants, DETACHED. Copying one standup gives you one standup.
+   * Resolve for READING — copy, cut's clipboard half, duplicate. A recurring
+   * instance materialises as that occurrence, at its own instants, DETACHED.
    */
   const resolveForCopy = useCallback((ids?: readonly string[]): CalEvent[] => {
     const { state: s, store: st, order: ord, projected: proj } = latest.current;
@@ -389,7 +369,7 @@ export function useSelectionController({
       minutesOfDate(new Date(startMs)) + 2 * span <= latest.current.g.dayEndMin;
     const target = fits ? shiftInstant(anchor.start, { minutes: span }) : anchor.start;
     insert(rebaseEvents(events, { target }));
-  }, [selectedEvents, insert]);
+  }, [resolveForCopy, insert]);
 
   const recolor = useCallback(
     (color: CalEvent["color"]) => {

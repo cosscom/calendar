@@ -47,6 +47,7 @@ export function InputGroup({
 export function InputGroupAddon({
   className,
   align = "inline-start",
+  onMouseDown,
   ...props
 }: React.ComponentProps<"div"> &
   VariantProps<typeof inputGroupAddonVariants>): React.ReactElement {
@@ -56,6 +57,8 @@ export function InputGroupAddon({
       data-align={align}
       data-slot="input-group-addon"
       onMouseDown={(e: React.MouseEvent<HTMLDivElement>) => {
+        onMouseDown?.(e);
+        if (e.defaultPrevented) return;
         const target = e.target as HTMLElement;
         const isInteractive = target.closest(
           "button, a, input, select, textarea, [role='button'], [role='combobox'], [role='listbox'], [data-slot='select-trigger']",
@@ -85,6 +88,7 @@ export function InputGroupText({
         "flex items-center gap-2 truncate text-muted-foreground in-[[data-slot=input-group]:has([data-slot=input-control],[data-slot=textarea-control])]:[&_svg:not([class*='size-'])]:size-4.5 sm:in-[[data-slot=input-group]:has([data-slot=input-control],[data-slot=textarea-control])]:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:-mx-0.5",
         className,
       )}
+      data-slot="input-group-text"
       {...props}
     />
   );

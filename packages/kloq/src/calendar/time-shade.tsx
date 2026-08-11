@@ -32,20 +32,26 @@ export interface WorkingHours {
   end: number;
 }
 
-/** Same cadence as the now indicator — the shade and the line move together. */
+/**
+ * "Now" in the DISPLAY zone's clock, as minutes into the day. Null until the
+ * first client tick (now is unknowable on the server). Ticks are aligned to
+ * wall-clock 30s boundaries so every consumer — shade, now-line, jump pill —
+ * moves in the same frame instead of drifting up to a full interval apart.
+ */
 export function useNowMinutes(): number | null {
+  const g = useKloqSettings();
   const [minutes, setMinutes] = useState<number | null>(null);
+  const displayNow = g.displayNow;
   useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
     const update = () => {
-      const now = new Date();
-      setMinutes(
-        now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60,
-      );
+      const now = displayNow();
+      setMinutes(now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60);
+      timer = setTimeout(update, 30_000 - (Date.now() % 30_000));
     };
     update();
-    const t = setInterval(update, 30_000);
-    return () => clearInterval(t);
-  }, []);
+    return () => clearTimeout(timer);
+  }, [displayNow]);
   return minutes;
 }
 
@@ -94,7 +100,7 @@ export function TimeShade({ todayIndex, dayCount, workingHours }: TimeShadeProps
         stepMinutes: g.snapMinutes,
         toInstant: g.fromDisplay,
       }),
-    [days, constraints, g],
+    [days, constraints, g.dayStartMin, g.dayEndMin, g.snapMinutes, g.fromDisplay],
   );
   // every band is clamped into the visible window first: with a clipped day
   // range (7am-8pm) the 9-17 tint has nothing to draw above 7am, and an

@@ -9,7 +9,21 @@ import { cn } from "../lib/utils";
 
 export const Menu: typeof MenuPrimitive.Root = MenuPrimitive.Root;
 
-export const MenuTrigger: typeof MenuPrimitive.Trigger = MenuPrimitive.Trigger;
+export function MenuTrigger({
+  className,
+  children,
+  ...props
+}: MenuPrimitive.Trigger.Props): React.ReactElement {
+  return (
+    <MenuPrimitive.Trigger
+      className={className}
+      data-slot="menu-trigger"
+      {...props}
+    >
+      {children}
+    </MenuPrimitive.Trigger>
+  );
+}
 
 export function MenuPopup({
   children,
@@ -18,18 +32,23 @@ export function MenuPopup({
   align = "center",
   alignOffset,
   side = "bottom",
+  anchor,
+  portalProps,
   ...props
 }: MenuPrimitive.Popup.Props & {
   align?: MenuPrimitive.Positioner.Props["align"];
   sideOffset?: MenuPrimitive.Positioner.Props["sideOffset"];
   alignOffset?: MenuPrimitive.Positioner.Props["alignOffset"];
   side?: MenuPrimitive.Positioner.Props["side"];
+  anchor?: MenuPrimitive.Positioner.Props["anchor"];
+  portalProps?: MenuPrimitive.Portal.Props;
 }): React.ReactElement {
   return (
-    <MenuPrimitive.Portal>
+    <MenuPrimitive.Portal {...portalProps}>
       <MenuPrimitive.Positioner
         align={align}
         alignOffset={alignOffset}
+        anchor={anchor}
         className="z-50"
         data-slot="menu-positioner"
         side={side}

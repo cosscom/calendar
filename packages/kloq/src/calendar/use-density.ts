@@ -1,41 +1,21 @@
 "use client";
 
 /**
- * use-density — the React binding for `lib/density.ts`, plus the one detail
- * that decides whether zoom feels good or broken: where you are afterwards.
- *
- * Two hooks:
+ * use-density — the React binding for `lib/density.ts`.
  *
  *  - `useDensity()` — subscribe to the persisted density/zoom store and get
- *    the actions (`zoomIn`, `zoomOut`, `resetZoom`, `setDensity`). SSR-safe:
- *    the server snapshot is always the defaults, and the persisted value is
- *    adopted in a layout effect, which is still before paint.
+ *    the actions. SSR-safe: the server snapshot is the defaults; the
+ *    persisted value is adopted in a layout effect, before paint.
  *  - `useZoomAnchoredScroll(scrollRef, settings)` — keep the time you were
- *    looking at where it was when `hourHeight` changes.
- *
- * ## The anchoring, and why it is not optional
- *
- * A scroller keeps its `scrollTop` in PIXELS across a content-height change.
- * Double the hour height and 480px still means 480px — which used to be 7:30am
- * and is now 3:45am. Every zoom step throws you toward the top of the day, and
- * three steps in you have no idea where you are. It reads as a bug even though
- * every number involved is "correct".
- *
- * So: read the minute under an anchor point BEFORE the change, and put that
- * minute back under the same anchor point after. The anchor is the pointer
- * when a pointer is actually over the grid (⌘K's zoom entries and the toolbar
- * buttons are clicked with one), and the viewport's vertical centre otherwise
- * (a keyboard `⇧⌘.` has no cursor to speak of, and the centre is what you are
- * reading). Not the top edge: anchoring to the top makes the thing you are
- * looking at drift downward off the screen as you zoom in.
- *
- * The pre-change `scrollTop` has to be captured before React mutates the DOM,
- * because a layout effect already runs after it — hence the passive scroll
- * listener maintaining `lastScroll`. It costs one ref write per scroll event
- * and nothing per frame.
+ *    looking at in place when `hourHeight` changes. `scrollTop` is in pixels,
+ *    so without re-anchoring every zoom step shifts the visible time. The
+ *    anchor is the pointer when it is over the grid, else the viewport's
+ *    vertical centre — never the top edge. The pre-change `scrollTop` must be
+ *    captured before React mutates the DOM (a layout effect is already too
+ *    late), hence the passive scroll listener maintaining `lastScroll`.
  */
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { KloqSettings } from "../lib/calendar-config";
 import {
   anchoredScrollTop,
@@ -149,8 +129,15 @@ export function useZoomAnchoredScroll(
     dayStartMin: settings.dayStartMin,
   });
 
+  // track the ELEMENT, not the ref: a ref never changes identity, so a
+  // scroller remount (view switch) must re-run the subscription below
+  const [scrollEl, setScrollEl] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
-    const el = scrollRef.current;
+    setScrollEl(scrollRef.current);
+  });
+
+  useEffect(() => {
+    const el = scrollEl;
     if (!el) return;
     lastScroll.current = el.scrollTop;
     const onScroll = () => {
@@ -165,8 +152,7 @@ export function useZoomAnchoredScroll(
       el.removeEventListener("scroll", onScroll);
       el.removeEventListener("pointermove", onPointer);
     };
-    // re-bound whenever the scroller element itself is replaced (view switch)
-  }, [scrollRef, settings.hourHeight]);
+  }, [scrollEl]);
 
   useLayoutEffect(() => {
     const before = prev.current;

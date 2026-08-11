@@ -30,11 +30,8 @@ import type { QuickAddResult, QuickAddTokenKind } from "../lib/quick-add";
 import { Kbd } from "../ui/kbd";
 
 /**
- * One colour per kind, drawn from the same tailwind scale the event palette
- * uses (`EVENT_COLORS`) so the whole product speaks one colour language:
- * date/time are the calendar's own blue and violet, duration green, location
- * amber, people rose. Text stays `currentColor` — only the *decoration* is
- * tinted, so contrast is the input's, not the highlight's.
+ * One colour per kind, from the event palette's tailwind scale. Text stays
+ * `currentColor` — only the decoration is tinted, so contrast is the input's.
  */
 const KIND_STYLE: Record<QuickAddTokenKind, string> = {
   date: "decoration-blue-500 dark:decoration-blue-400 bg-blue-500/10 dark:bg-blue-400/15",

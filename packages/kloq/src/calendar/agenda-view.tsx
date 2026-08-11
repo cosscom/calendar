@@ -9,20 +9,12 @@
  * decisions that matter (which days show, what order inside a day) are
  * testable without rendering.
  *
- * Craft notes
- *  - **Sticky day headings.** The date you're reading under stays pinned, so
- *    a long scroll never leaves you without an answer to "which day is this".
- *  - **Rows are buttons in a list.** `role="list"`/`role="listitem"` with a
- *    per-row accessible name built from the row's own real date — not a
- *    canonical weekday indexed by column.
- *  - **Continuations are labelled, not repeated silently.** A multi-day event
- *    appears on every day it covers (that's the point of an agenda), and the
- *    repeats say "continues" rather than reading as separate events.
- *  - **Chips carry `data-cal-event`**, so the view-morph FLIP in
- *    `calendar-app` glides events between the grid and the list.
+ * Invariants: per-row accessible names come from the row's own real date;
+ * multi-day events repeat on every covered day and the repeats say
+ * "continues"; rows carry `data-cal-event` for the view-morph FLIP.
  */
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type React from "react";
 import { groupAgenda, type AgendaEntry } from "../lib/agenda";
 import {
@@ -77,7 +69,7 @@ export function AgendaView({
 }: AgendaViewProps) {
   const g = useKloqSettings();
   const hostRef = useRef<HTMLDivElement>(null);
-  const agenda = groupAgenda(events, view);
+  const agenda = useMemo(() => groupAgenda(events, view), [events, view]);
 
   const [target, setTarget] = useState<CalendarMenuTarget | null>(null);
   const pending = useRef<CalendarMenuTarget | null>(null);

@@ -69,6 +69,7 @@ function Pins(): React.ReactElement {
   React.useEffect(() => {
     let raf = 0;
     let dragging = false;
+    let settleTimer: ReturnType<typeof setTimeout> | undefined;
     const rescan = () => {
       if (dragging) return;
       cancelAnimationFrame(raf);
@@ -82,7 +83,8 @@ function Pins(): React.ReactElement {
       } else if (e.type === "drag:end") {
         dragging = false;
         // wait out the settle spring before pins land back
-        setTimeout(() => {
+        clearTimeout(settleTimer);
+        settleTimer = setTimeout(() => {
           containerRef.current?.removeAttribute("data-dragging");
           rescan();
         }, 250);
@@ -99,6 +101,7 @@ function Pins(): React.ReactElement {
     window.addEventListener("resize", rescan, { passive: true });
     return () => {
       cancelAnimationFrame(raf);
+      clearTimeout(settleTimer);
       unsub();
       mo.disconnect();
       window.removeEventListener("scroll", rescan, { capture: true });
@@ -134,7 +137,7 @@ function Pins(): React.ReactElement {
   const hoveredNote = hoveredPin ? PINS[hoveredPin.id] : null;
 
   return (
-    <div ref={containerRef}>
+    <div ref={containerRef} aria-hidden>
       {pins.map((pin) => (
         <div
           key={pin.id}
@@ -274,7 +277,7 @@ function HoverInspect(): React.ReactElement {
   }, []);
 
   return (
-    <div ref={outlineRef} className="dm-inspect-outline left-0 top-0">
+    <div ref={outlineRef} className="dm-inspect-outline left-0 top-0" aria-hidden>
       <div ref={badgeRef} className="dm-inspect-badge" />
     </div>
   );
@@ -363,7 +366,7 @@ function InspectorPanel({
           <Switch
             id="dm-8pt"
             checked={showGrid}
-            onCheckedChange={(checked) => setShowGrid(checked === true)}
+            onCheckedChange={setShowGrid}
           />
         </div>
         <div className="flex items-center justify-between">
@@ -373,7 +376,7 @@ function InspectorPanel({
           <Switch
             id="dm-dim"
             checked={dim}
-            onCheckedChange={(checked) => onDimChange(checked === true)}
+            onCheckedChange={onDimChange}
           />
         </div>
         <NetworkSection />
@@ -403,6 +406,9 @@ function NetworkSection(): React.ReactElement | null {
     const wire = () => {
       const s = getNetworkSim();
       if (!s) return undefined;
+      let latency = s.getLatency();
+      let failureRate = s.getFailureRate();
+      let enabled = s.getEnabled?.() ?? true;
       return s.subscribe(() => {
         if (inFlightRef.current)
           inFlightRef.current.textContent = String(s.getInFlight());
@@ -412,7 +418,19 @@ function NetworkSection(): React.ReactElement | null {
           lastRef.current.style.color =
             last === "fail" ? "var(--color-red-500)" : "";
         }
-        force();
+        const nextLatency = s.getLatency();
+        const nextFailureRate = s.getFailureRate();
+        const nextEnabled = s.getEnabled?.() ?? true;
+        if (
+          nextLatency !== latency ||
+          nextFailureRate !== failureRate ||
+          nextEnabled !== enabled
+        ) {
+          latency = nextLatency;
+          failureRate = nextFailureRate;
+          enabled = nextEnabled;
+          force();
+        }
       });
     };
     let unsubStats = wire();
@@ -435,8 +453,6 @@ function NetworkSection(): React.ReactElement | null {
     <div className="mt-1 flex flex-col gap-2 border-t pt-2.5">
       <div className="flex items-center justify-between">
         <span className="font-sans text-xs font-semibold">Network</span>
-        {/* A sim that can be switched here is registered from mount, so the
-            readout only means something while it's on. */}
         {enabled ? (
           <span className="text-muted-foreground">
             <span ref={inFlightRef}>{sim.getInFlight()}</span> in flight ·{" "}
@@ -454,7 +470,7 @@ function NetworkSection(): React.ReactElement | null {
           <Switch
             id="dm-async"
             checked={enabled}
-            onCheckedChange={(checked) => sim.setEnabled?.(checked === true)}
+            onCheckedChange={(checked) => sim.setEnabled?.(checked)}
           />
         </div>
       ) : null}
@@ -512,12 +528,8 @@ const SCHEMES: { key: KloqScheme; label: string }[] = [
 ];
 
 function ThemeSection(): React.ReactElement {
-  const [active, setActive] = React.useState("coss");
-  const [scheme, setSchemeState] = React.useState<KloqScheme>("system");
-  React.useEffect(() => {
-    setActive(getTheme());
-    setSchemeState(getScheme());
-  }, []);
+  const [active, setActive] = React.useState(() => getTheme());
+  const [scheme, setSchemeState] = React.useState<KloqScheme>(() => getScheme());
 
   return (
     <div className="mt-1 border-t pt-2.5">
@@ -527,7 +539,7 @@ function ThemeSection(): React.ReactElement {
           Appearance
         </span>
         <div
-          role="radiogroup"
+          role="group"
           aria-label="Colour scheme"
           className="flex items-center rounded-md border p-0.5"
         >
@@ -535,8 +547,7 @@ function ThemeSection(): React.ReactElement {
             <button
               key={s.key}
               type="button"
-              role="radio"
-              aria-checked={scheme === s.key}
+              aria-pressed={scheme === s.key}
               onClick={() => {
                 setScheme(s.key);
                 setSchemeState(s.key);
@@ -650,9 +661,7 @@ function Row({
 
 export function DesignModeOverlay(): React.ReactElement | null {
   const { enabled } = useDesignMode();
-  // The tint desaturates and blue-shifts the whole page, which makes it
-  // useless for judging a theme — so it's off by default now that themes are
-  // a first-class surface. Pins, grid and inspector already signal the mode.
+  // Dim is off by default: the tint desaturates the page and skews theme judgment.
   const [dim, setDim] = React.useState(false);
   if (!enabled) return null;
   return (
