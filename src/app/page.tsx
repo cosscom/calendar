@@ -297,6 +297,16 @@ export default async function Home() {
                 Try the live demo
               </Button>
             </div>
+            <p className="landing-rise mt-5 text-sm text-muted-foreground [animation-delay:300ms]">
+              A free calendar app — built on a component you can{" "}
+              <Link
+                href="/docs/registry"
+                className="font-medium text-foreground underline-offset-4 hover:underline"
+              >
+                install in your own product
+              </Link>
+              .
+            </p>
           </div>
 
           <div className="mx-auto mt-14 max-w-6xl px-6">
@@ -353,6 +363,69 @@ export default async function Home() {
                 </li>
               ))}
             </ul>
+          </div>
+        </section>
+
+        {/* App vs. library — the one calendar, both ways to have it */}
+        <section className="border-t bg-muted/30 py-24 sm:py-32">
+          <div className="mx-auto max-w-6xl px-6">
+            <h2 className="max-w-[22ch] font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+              One calendar. Use it, or ship it.
+            </h2>
+            <p className="mt-4 max-w-2xl text-pretty text-lg text-muted-foreground">
+              Everything on this page is the same component. kloq the app is
+              our calendar built on it — free. kloq the library is that exact
+              component, delivered as source you own.
+            </p>
+
+            <div className="mt-12 grid gap-6 lg:grid-cols-2">
+              <div className="landing-reveal flex flex-col rounded-xl border bg-card p-6 shadow-xs">
+                <p className="w-fit rounded-full border bg-background px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+                  The app · free
+                </p>
+                <h3 className="mt-4 font-heading text-xl font-semibold">
+                  A calendar you&apos;d actually switch to
+                </h3>
+                <p className="mt-2 flex-1 text-pretty text-muted-foreground">
+                  Sign up and it&apos;s yours: Google Calendar sync, natural-
+                  language quick add, ⌘K, timezones, themes. One plan, every
+                  feature, zero dollars.
+                </p>
+                <div className="mt-6 flex items-center gap-3">
+                  {primaryCta}
+                  <Button variant="ghost" render={<Link href="/pricing" />}>
+                    Why it&apos;s free
+                  </Button>
+                </div>
+              </div>
+
+              <div className="landing-reveal flex flex-col rounded-xl border bg-card p-6 shadow-xs">
+                <p className="w-fit rounded-full border bg-background px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+                  The library · pro
+                </p>
+                <h3 className="mt-4 font-heading text-xl font-semibold">
+                  The same calendar, in your product
+                </h3>
+                <p className="mt-2 text-pretty text-muted-foreground">
+                  No npm package — the shadcn CLI copies the full source into
+                  your repo: drag engine, every view, themes, the palette.
+                  Edit anything. You own the code from the moment it lands.
+                </p>
+                <div className="mt-4 flex-1">
+                  <pre className="overflow-x-auto rounded-lg border bg-background px-4 py-3 font-mono text-xs text-muted-foreground">
+                    <code>npx shadcn@latest add @kloq/kloq</code>
+                  </pre>
+                </div>
+                <div className="mt-6 flex items-center gap-3">
+                  <Button variant="outline" render={<Link href="/docs/registry" />}>
+                    Read the registry docs
+                  </Button>
+                  <Button variant="ghost" render={<Link href="/docs/playground" />}>
+                    Play with the props
+                  </Button>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
