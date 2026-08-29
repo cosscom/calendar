@@ -47,7 +47,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         */}
         <script dangerouslySetInnerHTML={{ __html: THEME_RESTORE_SCRIPT }} />
       </head>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body data-kloq-root className="min-h-full flex flex-col">
+        {children}
+      </body>
     </html>
   );
 }

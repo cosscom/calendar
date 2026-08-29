@@ -1,6 +1,7 @@
 "use client";
 
 import { Dialog as CommandDialogPrimitive } from "@base-ui/react/dialog";
+import { ScopedPortal } from "./portal-container";
 import { SearchIcon } from "lucide-react";
 import type * as React from "react";
 import { cn } from "../lib/utils";
@@ -78,7 +79,7 @@ export function CommandDialogPopup({
   portalProps?: CommandDialogPrimitive.Portal.Props;
 }): React.ReactElement {
   return (
-    <CommandDialogPortal {...portalProps}>
+    <ScopedPortal as={CommandDialogPortal} {...portalProps}>
       <CommandDialogBackdrop />
       <CommandDialogViewport>
         <CommandDialogPrimitive.Popup
@@ -92,7 +93,7 @@ export function CommandDialogPopup({
           {children}
         </CommandDialogPrimitive.Popup>
       </CommandDialogViewport>
-    </CommandDialogPortal>
+    </ScopedPortal>
   );
 }
 

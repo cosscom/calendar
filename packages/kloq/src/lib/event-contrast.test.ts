@@ -73,24 +73,25 @@ const PALETTE: Vars = (() => {
   return vars;
 })();
 
-/** Every `html[data-kloq-theme="x"]` in the sheet, plus the built-in default. */
+/** Every `[data-kloq-theme="x"]` block in the sheet, plus the built-in default. */
 function themeIds(): string[] {
   const ids = new Set<string>();
-  for (const [, id] of css.matchAll(/html\[data-kloq-theme="([\w-]+)"\]/g))
+  for (const [, id] of css.matchAll(/\[data-kloq-theme="([\w-]+)"\]\[data-kloq-root\]/g))
     ids.add(id);
   return [...ids];
 }
 
 /** Token scope for a (theme, scheme): the base block with the theme layered on. */
 function scope(theme: string | null, scheme: "light" | "dark"): Vars {
-  const base = block(css, scheme === "dark" ? ".dark" : ":root");
+  // tokens are scoped to [data-kloq-root]; `block` keys on the selector that ends each list
+  const base = block(css, scheme === "dark" ? "[data-kloq-root].dark" : "[data-kloq-root]");
   const vars = new Map(base);
   if (theme)
     for (const [k, v] of block(
       css,
       scheme === "dark"
-        ? `html.dark[data-kloq-theme="${theme}"]`
-        : `html[data-kloq-theme="${theme}"]`,
+        ? `[data-kloq-theme="${theme}"] .dark [data-kloq-root]`
+        : `[data-kloq-theme="${theme}"][data-kloq-root]`,
     ))
       vars.set(k, v);
   return vars;

@@ -7,6 +7,8 @@
 /* The library's stylesheet: coss tokens, calendar engine surfaces, themes,
    design mode. */
 @import "../../packages/kloq/src/styles/kloq.css";
+/* page-level resets; <body data-kloq-root> in layout.tsx makes the tokens page-wide */
+@import "../../packages/kloq/src/styles/tokens.css";
 
 /* Landing micro-animations. `landing-rise` staggers the hero on load (delay
    set per element); `landing-reveal` is a scroll-driven fade-up that only

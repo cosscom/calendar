@@ -1,6 +1,7 @@
 "use client";
 
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
+import { ScopedPortal } from "./portal-container";
 import type React from "react";
 import { cn } from "../lib/utils";
 
@@ -48,7 +49,7 @@ export function PopoverPopup({
   collisionAvoidance?: PopoverPrimitive.Positioner.Props["collisionAvoidance"];
 }): React.ReactElement {
   return (
-    <PopoverPrimitive.Portal {...portalProps}>
+    <ScopedPortal as={PopoverPrimitive.Portal} {...portalProps}>
       <PopoverPrimitive.Positioner
         align={align}
         alignOffset={alignOffset}
@@ -82,7 +83,7 @@ export function PopoverPopup({
           </PopoverPrimitive.Viewport>
         </PopoverPrimitive.Popup>
       </PopoverPrimitive.Positioner>
-    </PopoverPrimitive.Portal>
+    </ScopedPortal>
   );
 }
 

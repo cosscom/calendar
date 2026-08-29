@@ -1,6 +1,7 @@
 "use client";
 
 import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu";
+import { ScopedPortal } from "./portal-container";
 import { ChevronRightIcon } from "lucide-react";
 import type * as React from "react";
 import { cn } from "../lib/utils";
@@ -46,7 +47,7 @@ export function ContextMenuPopup({
   portalProps?: ContextMenuPrimitive.Portal.Props;
 }): React.ReactElement {
   return (
-    <ContextMenuPortal {...portalProps}>
+    <ScopedPortal as={ContextMenuPortal} {...portalProps}>
       <ContextMenuPrimitive.Positioner
         align={align}
         alignOffset={alignOffset}
@@ -69,7 +70,7 @@ export function ContextMenuPopup({
           </div>
         </ContextMenuPrimitive.Popup>
       </ContextMenuPrimitive.Positioner>
-    </ContextMenuPortal>
+    </ScopedPortal>
   );
 }
 

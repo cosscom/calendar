@@ -1,6 +1,7 @@
 "use client";
 
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
+import { ScopedPortal } from "./portal-container";
 import { CheckIcon } from "lucide-react";
 import type * as React from "react";
 import { cn } from "../lib/utils";
@@ -44,7 +45,7 @@ export function MenuPopup({
   portalProps?: MenuPrimitive.Portal.Props;
 }): React.ReactElement {
   return (
-    <MenuPrimitive.Portal {...portalProps}>
+    <ScopedPortal as={MenuPrimitive.Portal} {...portalProps}>
       <MenuPrimitive.Positioner
         align={align}
         alignOffset={alignOffset}
@@ -67,7 +68,7 @@ export function MenuPopup({
           </div>
         </MenuPrimitive.Popup>
       </MenuPrimitive.Positioner>
-    </MenuPrimitive.Portal>
+    </ScopedPortal>
   );
 }
 

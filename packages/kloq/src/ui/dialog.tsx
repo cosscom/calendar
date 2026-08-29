@@ -1,6 +1,7 @@
 "use client";
 
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
+import { ScopedPortal } from "./portal-container";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { XIcon } from "lucide-react";
@@ -76,7 +77,7 @@ export function DialogPopup({
   portalProps?: DialogPrimitive.Portal.Props;
 }): React.ReactElement {
   return (
-    <DialogPortal {...portalProps}>
+    <ScopedPortal as={DialogPortal} {...portalProps}>
       <DialogBackdrop />
       <DialogViewport
         className={cn(
@@ -107,7 +108,7 @@ export function DialogPopup({
           )}
         </DialogPrimitive.Popup>
       </DialogViewport>
-    </DialogPortal>
+    </ScopedPortal>
   );
 }
 

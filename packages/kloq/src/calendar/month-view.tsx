@@ -445,7 +445,7 @@ function MonthChipBar({
       transformOrigin: "50% 50%",
       opacity: "1",
     } satisfies Partial<CSSStyleDeclaration>);
-    lift.style.setProperty("--lift", d.reduced ? "1" : "0");
+    lift.style.setProperty("--kloq-lift", d.reduced ? "1" : "0");
     // dark mode is a class on an ancestor; the clone has to land inside it
     (node.closest(".dark") ?? document.body).appendChild(lift);
     node.setAttribute("data-cal-lifted", "");
@@ -469,7 +469,7 @@ function MonthChipBar({
       if (!dd.reduced) {
         stepJiggle(dd.jiggle, { vx: dd.vx, vy: dd.vy, dt, tilt: true });
         tf += jiggleTransform(dd.jiggle);
-        lift.style.setProperty("--lift", liftOf(dd.jiggle).toFixed(3));
+        lift.style.setProperty("--kloq-lift", liftOf(dd.jiggle).toFixed(3));
       }
       lift.style.transform = tf;
       dd.raf = requestAnimationFrame(frame);
@@ -507,7 +507,7 @@ function MonthChipBar({
     const lift = d.lift;
     const origin = d.origin;
     const from = lift.style.transform;
-    const lifted = lift.style.getPropertyValue("--lift") || "1";
+    const lifted = lift.style.getPropertyValue("--kloq-lift") || "1";
 
     const home = () => {
       const finish = () => {
@@ -517,8 +517,8 @@ function MonthChipBar({
       if (d.reduced) return finish();
       const anim = lift.animate(
         [
-          { transform: from, "--lift": lifted },
-          { transform: `translate(0px, 0px)${JIGGLE_REST}`, "--lift": "0" },
+          { transform: from, "--kloq-lift": lifted },
+          { transform: `translate(0px, 0px)${JIGGLE_REST}`, "--kloq-lift": "0" },
         ],
         { duration: SPRING_MS, easing: SPRING },
       );
@@ -550,11 +550,11 @@ function MonthChipBar({
         if (d.reduced) return finish();
         const anim = lift.animate(
           [
-            { transform: lift.style.transform, width: `${origin.width}px`, "--lift": lifted },
+            { transform: lift.style.transform, width: `${origin.width}px`, "--kloq-lift": lifted },
             {
               transform: `translate(${to.left - origin.left}px, ${to.top - origin.top}px)${JIGGLE_REST}`,
               width: `${to.width}px`,
-              "--lift": "0",
+              "--kloq-lift": "0",
             },
           ],
           { duration: SPRING_MS * 0.6, easing: SPRING },

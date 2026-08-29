@@ -1,6 +1,7 @@
 "use client";
 
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
+import { ScopedPortal } from "./portal-container";
 import type React from "react";
 import { cn } from "../lib/utils";
 
@@ -35,7 +36,7 @@ export function TooltipPopup({
   portalProps?: TooltipPrimitive.Portal.Props;
 }): React.ReactElement {
   return (
-    <TooltipPrimitive.Portal {...portalProps}>
+    <ScopedPortal as={TooltipPrimitive.Portal} {...portalProps}>
       <TooltipPrimitive.Positioner
         align={align}
         anchor={anchor}
@@ -60,7 +61,7 @@ export function TooltipPopup({
           </TooltipPrimitive.Viewport>
         </TooltipPrimitive.Popup>
       </TooltipPrimitive.Positioner>
-    </TooltipPrimitive.Portal>
+    </ScopedPortal>
   );
 }
 

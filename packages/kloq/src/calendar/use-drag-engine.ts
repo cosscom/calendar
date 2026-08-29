@@ -292,8 +292,8 @@ function springHomeFrom(
     node,
     siblings,
     [
-      { transform: from, "--lift": node.style.getPropertyValue("--lift") || "1" },
-      { transform: "none", "--lift": "0" },
+      { transform: from, "--kloq-lift": node.style.getPropertyValue("--kloq-lift") || "1" },
+      { transform: "none", "--kloq-lift": "0" },
     ],
     { duration: SPRING_MS, easing: SPRING },
   );
@@ -303,8 +303,8 @@ function springHomeFrom(
   };
 }
 
-const liftFrom = (j: JiggleState) => ({ "--lift": liftOf(j).toFixed(3) });
-const LIFT_REST = { "--lift": "0" };
+const liftFrom = (j: JiggleState) => ({ "--kloq-lift": liftOf(j).toFixed(3) });
+const LIFT_REST = { "--kloq-lift": "0" };
 
 export interface DragEngineOpts {
   /** the engine works in column space; the caller materialises instants at commit */
@@ -1094,8 +1094,8 @@ export function useDragEngine(opts: DragEngineOpts) {
     d.jiggleT = now;
     stepJiggle(d.jiggle, { vx: s.vx, vy: s.vy, dt, tilt });
     const lift = liftOf(d.jiggle).toFixed(3);
-    d.node.style.setProperty("--lift", lift);
-    if (d.kind === "move") for (const sib of d.siblings) sib.style.setProperty("--lift", lift);
+    d.node.style.setProperty("--kloq-lift", lift);
+    if (d.kind === "move") for (const sib of d.siblings) sib.style.setProperty("--kloq-lift", lift);
     return jiggleTransform(d.jiggle);
   }
 
@@ -1765,7 +1765,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       fadeGhostIn(ghost);
       d.ghost = ghost;
       node.setAttribute("data-dragging", "");
-      if (!s.reduced) node.style.setProperty("--lift", "0");
+      if (!s.reduced) node.style.setProperty("--kloq-lift", "0");
       document.body.setAttribute("data-cal-grabbing", "");
       publish("drag:start", laneMoveFrame(d));
     } else if (d.kind === "resize") {
@@ -1785,11 +1785,11 @@ export function useDragEngine(opts: DragEngineOpts) {
       fadeGhostIn(ghost);
       d.ghost = ghost;
       node.setAttribute("data-dragging", "");
-      if (!s.reduced) node.style.setProperty("--lift", "0");
+      if (!s.reduced) node.style.setProperty("--kloq-lift", "0");
       // siblings take the drag treatment too, but get no ghost of their own
       for (const sib of d.siblings) {
         sib.setAttribute("data-dragging", "");
-        if (!s.reduced) sib.style.setProperty("--lift", "0");
+        if (!s.reduced) sib.style.setProperty("--kloq-lift", "0");
       }
       document.body.setAttribute("data-cal-grabbing", "");
       if (s.altHeld) setDup(d, true);
@@ -1989,7 +1989,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     cleanup(d);
     const done = () => {
       node.removeAttribute("data-dragging");
-      node.style.removeProperty("--lift");
+      node.style.removeProperty("--kloq-lift");
       d.ghost?.remove();
     };
 
@@ -2165,11 +2165,11 @@ export function useDragEngine(opts: DragEngineOpts) {
     const done = () => {
       node.removeAttribute("data-dragging");
       node.removeAttribute("data-duplicating");
-      node.style.removeProperty("--lift");
+      node.style.removeProperty("--kloq-lift");
       for (const sib of sibs) {
         sib.removeAttribute("data-dragging");
         sib.removeAttribute("data-duplicating");
-        sib.style.removeProperty("--lift");
+        sib.style.removeProperty("--kloq-lift");
       }
       d.ghost?.remove();
     };

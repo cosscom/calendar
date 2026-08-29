@@ -48,6 +48,7 @@ import {
 import { createSettings, type KloqConfig } from "../lib/calendar-config";
 import { validateEventIds } from "../lib/ids";
 import { configureStorage, type StorageSetting } from "../lib/storage";
+import { PortalContainerProvider } from "../ui/portal-container";
 
 const UNSET = Symbol("unset");
 const NO_EVENTS: CalEvent[] = [];
@@ -411,6 +412,18 @@ export function CalendarApp({
     () => ({ ...DEFAULT_COMPONENTS, ...components }),
     [components],
   );
+  // a body-level home for portals that still carries the calendar's tokens
+  const [portalEl, setPortalEl] = useState<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    const el = document.createElement("div");
+    el.setAttribute("data-kloq-root", "");
+    el.setAttribute("data-kloq-portal", "");
+    document.body.appendChild(el);
+    setPortalEl(el);
+    return () => {
+      el.remove();
+    };
+  }, []);
   // during render, not an effect: children hydrate theme/density in their own layout effects, which run first
   const storageSeen = useRef<StorageSetting | symbol>(UNSET);
   if (storageSeen.current !== storage) {
@@ -462,6 +475,7 @@ export function CalendarApp({
     ],
   );
   return (
+    <PortalContainerProvider value={portalEl}>
     <SettingsProvider value={settings}>
       <SlotsProvider value={slots}>
         {/* above CalendarAppInner because it calls `useRecurrenceScope()` itself */}
@@ -477,6 +491,7 @@ export function CalendarApp({
         </RecurrenceScopeProvider>
       </SlotsProvider>
     </SettingsProvider>
+    </PortalContainerProvider>
   );
 }
 

@@ -135,7 +135,8 @@
   }
 }
 
-:root {
+/* tokens live on [data-kloq-root] — the calendar, its portal container, or a host's <body> — never the document root */
+[data-kloq-root] {
   --destructive-foreground: var(--color-red-700);
   --info: var(--color-blue-500);
   --info-foreground: var(--color-blue-700);
@@ -180,7 +181,8 @@
   --sidebar-ring: var(--color-neutral-400);
 }
 
-.dark {
+.dark [data-kloq-root],
+[data-kloq-root].dark {
   --destructive-foreground: var(--color-red-400);
   --info: var(--color-blue-500);
   --info-foreground: var(--color-blue-400);
@@ -224,19 +226,24 @@
   --sidebar-ring: var(--color-neutral-400);
 }
 
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
-  code, kbd, samp, pre {
-    font-family: var(--font-mono);
-  }
-  html {
-    @apply font-sans font-mono;
-  }
+/* the calendar paints its own ground; page-level resets are in tokens.css (opt-in) */
+[data-kloq-root] {
+  background: var(--background);
+  color: var(--foreground);
+  border-color: var(--border);
+  outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
+}
+[data-kloq-root] *,
+[data-kloq-root] *::before,
+[data-kloq-root] *::after {
+  border-color: var(--border);
+  outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
+}
+[data-kloq-root] code,
+[data-kloq-root] kbd,
+[data-kloq-root] samp,
+[data-kloq-root] pre {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
 }
 
 /* kloq calendar — imperative drag-engine surfaces */
@@ -291,8 +298,8 @@
   bottom: calc(100% + 4px);
 }
 
-/* mid-move: transitions off so the engine owns every frame; `--lift` (0..1) is written per frame */
-@property --lift {
+/* mid-move: transitions off so the engine owns every frame; `--kloq-lift` (0..1) is written per frame */
+@property --kloq-lift {
   syntax: "<number>";
   inherits: false;
   initial-value: 1;
@@ -303,21 +310,21 @@
   cursor: grabbing;
   transition: none;
   box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--color-black) calc(4% * var(--lift)), transparent),
-    0 calc(4px * var(--lift)) calc(12px * var(--lift))
-      color-mix(in oklab, var(--color-black) calc(12% * var(--lift)), transparent),
-    0 calc(12px * var(--lift)) calc(32px * var(--lift))
-      color-mix(in oklab, var(--color-black) calc(10% * var(--lift)), transparent);
+    0 0 0 1px color-mix(in oklab, var(--color-black) calc(4% * var(--kloq-lift)), transparent),
+    0 calc(4px * var(--kloq-lift)) calc(12px * var(--kloq-lift))
+      color-mix(in oklab, var(--color-black) calc(12% * var(--kloq-lift)), transparent),
+    0 calc(12px * var(--kloq-lift)) calc(32px * var(--kloq-lift))
+      color-mix(in oklab, var(--color-black) calc(10% * var(--kloq-lift)), transparent);
   will-change: transform;
 }
 .dark [data-cal-event][data-dragging],
 .dark [data-cal-lift] {
   box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--color-white) calc(6% * var(--lift)), transparent),
-    0 calc(4px * var(--lift)) calc(12px * var(--lift))
-      color-mix(in oklab, var(--color-black) calc(40% * var(--lift)), transparent),
-    0 calc(12px * var(--lift)) calc(32px * var(--lift))
-      color-mix(in oklab, var(--color-black) calc(32% * var(--lift)), transparent);
+    0 0 0 1px color-mix(in oklab, var(--color-white) calc(6% * var(--kloq-lift)), transparent),
+    0 calc(4px * var(--kloq-lift)) calc(12px * var(--kloq-lift))
+      color-mix(in oklab, var(--color-black) calc(40% * var(--kloq-lift)), transparent),
+    0 calc(12px * var(--kloq-lift)) calc(32px * var(--kloq-lift))
+      color-mix(in oklab, var(--color-black) calc(32% * var(--kloq-lift)), transparent);
 }
 
 /* origin ghost, engine-cloned */
@@ -327,6 +334,8 @@
 
 body[data-cal-grabbing] {
   cursor: grabbing;
+}
+body[data-cal-grabbing] [data-kloq-root] {
   user-select: none;
 }
 body[data-cal-grabbing] [data-cal-event] {
@@ -413,13 +422,13 @@ body[data-cal-duplicating] [data-cal-event] {
     transition-property: opacity !important;
   }
 }
-/* kloq themes — coss token overrides on html[data-kloq-theme] / html.dark[data-kloq-theme] */
+/* kloq themes — token overrides for a [data-kloq-root] under [data-kloq-theme] / .dark[data-kloq-theme] (html, usually) */
 
 /* theme swap crossfade, added briefly by setTheme() */
-.kloq-theme-fading,
-.kloq-theme-fading *,
-.kloq-theme-fading *::before,
-.kloq-theme-fading *::after {
+.kloq-theme-fading [data-kloq-root],
+.kloq-theme-fading [data-kloq-root] *,
+.kloq-theme-fading [data-kloq-root] *::before,
+.kloq-theme-fading [data-kloq-root] *::after {
   transition:
     background-color 200ms ease-out,
     border-color 200ms ease-out,
@@ -429,7 +438,8 @@ body[data-cal-duplicating] [data-cal-event] {
 }
 
 /* ── Midnight — deep blue-black, electric indigo ─────────────────────────── */
-html[data-kloq-theme="midnight"] {
+[data-kloq-theme="midnight"] [data-kloq-root],
+[data-kloq-theme="midnight"][data-kloq-root] {
   --background: color-mix(in srgb, var(--color-slate-100) 92%, var(--color-indigo-500));
   --foreground: var(--color-slate-900);
   --card: var(--color-white);
@@ -446,7 +456,9 @@ html[data-kloq-theme="midnight"] {
   --input: --alpha(var(--color-indigo-950) / 12%);
   --ring: var(--color-indigo-400);
 }
-html.dark[data-kloq-theme="midnight"] {
+.dark[data-kloq-theme="midnight"] [data-kloq-root],
+.dark [data-kloq-theme="midnight"] [data-kloq-root],
+[data-kloq-theme="midnight"] .dark [data-kloq-root] {
   --background: color-mix(in srgb, var(--color-slate-950) 82%, var(--color-indigo-950));
   --foreground: var(--color-slate-100);
   --card: color-mix(in srgb, var(--color-slate-950) 72%, var(--color-indigo-950));
@@ -465,7 +477,8 @@ html.dark[data-kloq-theme="midnight"] {
 }
 
 /* ── Paper — warm cream, ink, serif headings, sharp corners ──────────────── */
-html[data-kloq-theme="paper"] {
+[data-kloq-theme="paper"] [data-kloq-root],
+[data-kloq-theme="paper"][data-kloq-root] {
   --font-heading: Georgia, "Times New Roman", serif;
   --radius: 0.25rem;
   --background: color-mix(in srgb, var(--color-stone-50) 78%, var(--color-amber-100));
@@ -484,7 +497,9 @@ html[data-kloq-theme="paper"] {
   --input: --alpha(var(--color-stone-800) / 14%);
   --ring: var(--color-amber-700);
 }
-html.dark[data-kloq-theme="paper"] {
+.dark[data-kloq-theme="paper"] [data-kloq-root],
+.dark [data-kloq-theme="paper"] [data-kloq-root],
+[data-kloq-theme="paper"] .dark [data-kloq-root] {
   --font-heading: Georgia, "Times New Roman", serif;
   --radius: 0.25rem;
   --background: color-mix(in srgb, var(--color-stone-950) 94%, var(--color-amber-400));
@@ -505,7 +520,8 @@ html.dark[data-kloq-theme="paper"] {
 }
 
 /* ── Forest — mossy neutrals, evergreen primary ──────────────────────────── */
-html[data-kloq-theme="forest"] {
+[data-kloq-theme="forest"] [data-kloq-root],
+[data-kloq-theme="forest"][data-kloq-root] {
   --radius: 0.5rem;
   --background: color-mix(in srgb, var(--color-neutral-50) 88%, var(--color-emerald-200));
   --foreground: color-mix(in srgb, var(--color-neutral-800) 85%, var(--color-emerald-900));
@@ -523,7 +539,9 @@ html[data-kloq-theme="forest"] {
   --input: --alpha(var(--color-emerald-950) / 14%);
   --ring: var(--color-emerald-600);
 }
-html.dark[data-kloq-theme="forest"] {
+.dark[data-kloq-theme="forest"] [data-kloq-root],
+.dark [data-kloq-theme="forest"] [data-kloq-root],
+[data-kloq-theme="forest"] .dark [data-kloq-root] {
   --radius: 0.5rem;
   --background: color-mix(in srgb, var(--color-neutral-950) 88%, var(--color-emerald-900));
   --foreground: color-mix(in srgb, var(--color-neutral-100) 88%, var(--color-emerald-200));
@@ -543,7 +561,8 @@ html.dark[data-kloq-theme="forest"] {
 }
 
 /* ── Ultraviolet — violet everything, pillowy corners ────────────────────── */
-html[data-kloq-theme="ultraviolet"] {
+[data-kloq-theme="ultraviolet"] [data-kloq-root],
+[data-kloq-theme="ultraviolet"][data-kloq-root] {
   --radius: 0.875rem;
   --background: color-mix(in srgb, var(--color-white) 92%, var(--color-violet-300));
   --foreground: color-mix(in srgb, var(--color-neutral-900) 80%, var(--color-violet-950));
@@ -561,7 +580,9 @@ html[data-kloq-theme="ultraviolet"] {
   --input: --alpha(var(--color-violet-950) / 13%);
   --ring: var(--color-violet-500);
 }
-html.dark[data-kloq-theme="ultraviolet"] {
+.dark[data-kloq-theme="ultraviolet"] [data-kloq-root],
+.dark [data-kloq-theme="ultraviolet"] [data-kloq-root],
+[data-kloq-theme="ultraviolet"] .dark [data-kloq-root] {
   --radius: 0.875rem;
   --background: color-mix(in srgb, var(--color-neutral-950) 80%, var(--color-violet-950));
   --foreground: var(--color-violet-50);
@@ -581,7 +602,8 @@ html.dark[data-kloq-theme="ultraviolet"] {
 }
 
 /* ── Terminal — phosphor green, mono type, near-square corners ───────────── */
-html[data-kloq-theme="terminal"] {
+[data-kloq-theme="terminal"] [data-kloq-root],
+[data-kloq-theme="terminal"][data-kloq-root] {
   --font-sans: var(--font-geist-mono), ui-monospace, monospace;
   --font-heading: var(--font-geist-mono), ui-monospace, monospace;
   --radius: 0.125rem;
@@ -601,7 +623,9 @@ html[data-kloq-theme="terminal"] {
   --input: --alpha(var(--color-green-950) / 16%);
   --ring: var(--color-green-600);
 }
-html.dark[data-kloq-theme="terminal"] {
+.dark[data-kloq-theme="terminal"] [data-kloq-root],
+.dark [data-kloq-theme="terminal"] [data-kloq-root],
+[data-kloq-theme="terminal"] .dark [data-kloq-root] {
   --font-sans: var(--font-geist-mono), ui-monospace, monospace;
   --font-heading: var(--font-geist-mono), ui-monospace, monospace;
   --radius: 0.125rem;
@@ -623,7 +647,8 @@ html.dark[data-kloq-theme="terminal"] {
 }
 
 /* ── Rosé — soft pink, generous corners ──────────────────────────────────── */
-html[data-kloq-theme="rose"] {
+[data-kloq-theme="rose"] [data-kloq-root],
+[data-kloq-theme="rose"][data-kloq-root] {
   --radius: 0.875rem;
   --background: color-mix(in srgb, var(--color-white) 90%, var(--color-rose-200));
   --foreground: color-mix(in srgb, var(--color-neutral-800) 82%, var(--color-rose-950));
@@ -641,7 +666,9 @@ html[data-kloq-theme="rose"] {
   --input: --alpha(var(--color-rose-950) / 13%);
   --ring: var(--color-rose-400);
 }
-html.dark[data-kloq-theme="rose"] {
+.dark[data-kloq-theme="rose"] [data-kloq-root],
+.dark [data-kloq-theme="rose"] [data-kloq-root],
+[data-kloq-theme="rose"] .dark [data-kloq-root] {
   --radius: 0.875rem;
   --background: color-mix(in srgb, var(--color-neutral-950) 88%, var(--color-rose-900));
   --foreground: var(--color-rose-50);
@@ -663,7 +690,8 @@ html.dark[data-kloq-theme="rose"] {
 /* Editor ports — published palettes mapped onto coss tokens; literal hex is allowed here for fidelity */
 
 /* ── Dracula — Alucard (light) / Dracula (dark) ──────────────────────────── */
-html[data-kloq-theme="dracula"] {
+[data-kloq-theme="dracula"] [data-kloq-root],
+[data-kloq-theme="dracula"][data-kloq-root] {
   --background: #fffbeb;
   --foreground: #1f1f1f;
   --card: #fffdf5;
@@ -680,7 +708,9 @@ html[data-kloq-theme="dracula"] {
   --input: --alpha(#6c664b / 26%);
   --ring: #a3144d;
 }
-html.dark[data-kloq-theme="dracula"] {
+.dark[data-kloq-theme="dracula"] [data-kloq-root],
+.dark [data-kloq-theme="dracula"] [data-kloq-root],
+[data-kloq-theme="dracula"] .dark [data-kloq-root] {
   --background: #282a36;
   --foreground: #f8f8f2;
   --card: #2f3240;
@@ -699,7 +729,8 @@ html.dark[data-kloq-theme="dracula"] {
 }
 
 /* ── Nord — Snow Storm (light) / Polar Night (dark) ──────────────────────── */
-html[data-kloq-theme="nord"] {
+[data-kloq-theme="nord"] [data-kloq-root],
+[data-kloq-theme="nord"][data-kloq-root] {
   --background: #eceff4;
   --foreground: #2e3440;
   --card: #f4f6f9;
@@ -716,7 +747,9 @@ html[data-kloq-theme="nord"] {
   --input: --alpha(#4c566a / 26%);
   --ring: #88c0d0;
 }
-html.dark[data-kloq-theme="nord"] {
+.dark[data-kloq-theme="nord"] [data-kloq-root],
+.dark [data-kloq-theme="nord"] [data-kloq-root],
+[data-kloq-theme="nord"] .dark [data-kloq-root] {
   --background: #2e3440;
   --foreground: #eceff4;
   --card: #3b4252;
@@ -735,7 +768,8 @@ html.dark[data-kloq-theme="nord"] {
 }
 
 /* ── Tokyo Night — Day (light) / Night (dark) ────────────────────────────── */
-html[data-kloq-theme="tokyo-night"] {
+[data-kloq-theme="tokyo-night"] [data-kloq-root],
+[data-kloq-theme="tokyo-night"][data-kloq-root] {
   --background: #e1e2e7;
   --foreground: #3760bf;
   --card: #eaeaef;
@@ -752,7 +786,9 @@ html[data-kloq-theme="tokyo-night"] {
   --input: --alpha(#848cb5 / 38%);
   --ring: #9854f1;
 }
-html.dark[data-kloq-theme="tokyo-night"] {
+.dark[data-kloq-theme="tokyo-night"] [data-kloq-root],
+.dark [data-kloq-theme="tokyo-night"] [data-kloq-root],
+[data-kloq-theme="tokyo-night"] .dark [data-kloq-root] {
   --background: #1a1b26;
   --foreground: #c0caf5;
   --card: #24283b;
@@ -771,7 +807,8 @@ html.dark[data-kloq-theme="tokyo-night"] {
 }
 
 /* ── Catppuccin — Latte (light) / Mocha (dark) ───────────────────────────── */
-html[data-kloq-theme="catppuccin"] {
+[data-kloq-theme="catppuccin"] [data-kloq-root],
+[data-kloq-theme="catppuccin"][data-kloq-root] {
   --background: #eff1f5;
   --foreground: #4c4f69;
   --card: #f6f7fa;
@@ -788,7 +825,9 @@ html[data-kloq-theme="catppuccin"] {
   --input: --alpha(#9ca0b0 / 44%);
   --ring: #1e66d5;
 }
-html.dark[data-kloq-theme="catppuccin"] {
+.dark[data-kloq-theme="catppuccin"] [data-kloq-root],
+.dark [data-kloq-theme="catppuccin"] [data-kloq-root],
+[data-kloq-theme="catppuccin"] .dark [data-kloq-root] {
   --background: #1e1e2e;
   --foreground: #cdd6f4;
   --card: #313244;
@@ -807,7 +846,8 @@ html.dark[data-kloq-theme="catppuccin"] {
 }
 
 /* ── Gruvbox — light hard / dark hard, the retro-groove warmth ───────────── */
-html[data-kloq-theme="gruvbox"] {
+[data-kloq-theme="gruvbox"] [data-kloq-root],
+[data-kloq-theme="gruvbox"][data-kloq-root] {
   --radius: 0.25rem;
   --background: #fbf1c7;
   --foreground: #3c3836;
@@ -825,7 +865,9 @@ html[data-kloq-theme="gruvbox"] {
   --input: --alpha(#7c6f64 / 38%);
   --ring: #b57614;
 }
-html.dark[data-kloq-theme="gruvbox"] {
+.dark[data-kloq-theme="gruvbox"] [data-kloq-root],
+.dark [data-kloq-theme="gruvbox"] [data-kloq-root],
+[data-kloq-theme="gruvbox"] .dark [data-kloq-root] {
   --radius: 0.25rem;
   --background: #282828;
   --foreground: #ebdbb2;
@@ -845,7 +887,8 @@ html.dark[data-kloq-theme="gruvbox"] {
 }
 
 /* ── Solarized — the canonical dual-scheme palette, shared accents ───────── */
-html[data-kloq-theme="solarized"] {
+[data-kloq-theme="solarized"] [data-kloq-root],
+[data-kloq-theme="solarized"][data-kloq-root] {
   --background: #fdf6e3;
   --foreground: #657b83;
   --card: #fefaef;
@@ -862,7 +905,9 @@ html[data-kloq-theme="solarized"] {
   --input: --alpha(#93a1a1 / 52%);
   --ring: #b58900;
 }
-html.dark[data-kloq-theme="solarized"] {
+.dark[data-kloq-theme="solarized"] [data-kloq-root],
+.dark [data-kloq-theme="solarized"] [data-kloq-root],
+[data-kloq-theme="solarized"] .dark [data-kloq-root] {
   --background: #002b36;
   --foreground: #839496;
   --card: #073642;
@@ -881,7 +926,8 @@ html.dark[data-kloq-theme="solarized"] {
 }
 
 /* ── One — One Light / One Dark, the Atom classic ────────────────────────── */
-html[data-kloq-theme="one"] {
+[data-kloq-theme="one"] [data-kloq-root],
+[data-kloq-theme="one"][data-kloq-root] {
   --background: #fafafa;
   --foreground: #383a42;
   --card: #ffffff;
@@ -898,7 +944,9 @@ html[data-kloq-theme="one"] {
   --input: --alpha(#a0a1a7 / 42%);
   --ring: #a626a4;
 }
-html.dark[data-kloq-theme="one"] {
+.dark[data-kloq-theme="one"] [data-kloq-root],
+.dark [data-kloq-theme="one"] [data-kloq-root],
+[data-kloq-theme="one"] .dark [data-kloq-root] {
   --background: #282c34;
   --foreground: #abb2bf;
   --card: #31353f;
@@ -992,8 +1040,8 @@ html.dark[data-kloq-theme="one"] {
 }
 
 /* pins retreat while a drag is live: they can't track per-frame transforms */
-[data-dragging] .dm-pin,
-[data-dragging] .dm-pin-card {
+[data-kloq-root] [data-dragging] .dm-pin,
+[data-kloq-root] [data-dragging] .dm-pin-card {
   opacity: 0 !important;
   transition: opacity 120ms ease-out;
   pointer-events: none !important;
@@ -1024,7 +1072,6 @@ html.dark[data-kloq-theme="one"] {
   user-select: none;
 }
 
-:root[data-theme="dark"] .dm-pin,
 .dark .dm-pin {
   box-shadow:
     0 0 0 2px color-mix(in oklab, #000 55%, transparent),
@@ -1314,12 +1361,12 @@ body[data-cal-refused] [data-cal-event] {
   }
 
   /* menu rows go to the 44px comfort size */
-  [data-slot="context-menu-item"],
-  [data-slot="context-menu-link-item"],
-  [data-slot="context-menu-checkbox-item"],
-  [data-slot="context-menu-radio-item"],
-  [data-slot="context-menu-sub-trigger"],
-  [data-slot="command-item"] {
+  [data-kloq-root] [data-slot="context-menu-item"],
+  [data-kloq-root] [data-slot="context-menu-link-item"],
+  [data-kloq-root] [data-slot="context-menu-checkbox-item"],
+  [data-kloq-root] [data-slot="context-menu-radio-item"],
+  [data-kloq-root] [data-slot="context-menu-sub-trigger"],
+  [data-kloq-root] [data-slot="command-item"] {
     min-height: 44px;
   }
 
@@ -1328,7 +1375,7 @@ body[data-cal-refused] [data-cal-event] {
 
 /* density: keyed on `<html data-kloq-density>` (stamped by `lib/density.ts`).
    Vertical padding is deliberately not set here: it would clip `event-block.tsx`'s `py-0` on short blocks. */
-:root {
+[data-kloq-root] {
   --kloq-event-font-size: 13px;
   --kloq-event-time-font-size: 11px;
   --kloq-event-padding-start: 10px;
@@ -1336,7 +1383,8 @@ body[data-cal-refused] [data-cal-event] {
   --kloq-chip-font-size: 12px;
 }
 
-:root[data-kloq-density="compact"] {
+[data-kloq-density="compact"] [data-kloq-root],
+[data-kloq-root][data-kloq-density="compact"] {
   --kloq-event-font-size: 12px;
   --kloq-event-time-font-size: 10px;
   --kloq-event-padding-start: 7px;

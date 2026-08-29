@@ -1,6 +1,7 @@
 "use client";
 
 import { Autocomplete as AutocompletePrimitive } from "@base-ui/react/autocomplete";
+import { ScopedPortal } from "./portal-container";
 import { ChevronsUpDownIcon, XIcon } from "lucide-react";
 import type React from "react";
 import { cn } from "../lib/utils";
@@ -106,7 +107,7 @@ export function AutocompletePopup({
   portalProps?: AutocompletePrimitive.Portal.Props;
 }): React.ReactElement {
   return (
-    <AutocompletePrimitive.Portal {...portalProps}>
+    <ScopedPortal as={AutocompletePrimitive.Portal} {...portalProps}>
       <AutocompletePrimitive.Positioner
         align={align}
         alignOffset={alignOffset}
@@ -131,7 +132,7 @@ export function AutocompletePopup({
           </AutocompletePrimitive.Popup>
         </span>
       </AutocompletePrimitive.Positioner>
-    </AutocompletePrimitive.Portal>
+    </ScopedPortal>
   );
 }
 

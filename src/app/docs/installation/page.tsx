@@ -60,10 +60,13 @@ export default function InstallationPage() {
           code={`import "@/components/kloq/styles/kloq.css";`}
         />
         <Callout>
-          The stylesheet is scoped: kloq&apos;s tokens live on its own root
-          element and its themes are activated by a{" "}
-          <code>data-kloq-theme</code> attribute, so it will not restyle the
-          rest of your page.
+          The stylesheet is scoped: every token lives on{" "}
+          <code>[data-kloq-root]</code> — the calendar and the container its
+          menus render into — and it never writes to <code>:root</code>,{" "}
+          <code>html</code>, <code>body</code> or <code>*</code>. To give your
+          whole page kloq&apos;s look instead, put <code>data-kloq-root</code>{" "}
+          on <code>&lt;body&gt;</code> and import{" "}
+          <code>styles/tokens.css</code> for the page-level resets.
         </Callout>
       </Section>
 
