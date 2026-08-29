@@ -34,7 +34,7 @@ import { resetZoom, zoomBy } from "../lib/density";
 const COLOR_ORDER = Object.keys(EVENT_COLORS) as EventColor[];
 
 /** Column-space patch; `updateEvent`'s implementer converts to store space. */
-type PlacedEventPatch = Partial<
+export type PlacedEventPatch = Partial<
   Pick<PlacedEvent, "dayIndex" | "endDayIndex" | "startMin" | "endMin" | "color">
 >;
 

@@ -26,8 +26,6 @@ import {
 import { watchSystemScheme } from "../lib/themes";
 import { StoreProvider } from "./store-context";
 import {
-  dateOnlyAfter,
-  dateOnlyAt,
   displayDate,
   instantAt,
   instantPlus,
@@ -36,11 +34,8 @@ import {
   isTimeGridView,
   snapMinutes,
   startOfLocalDay,
-  wallMinutesBetween,
   type CalEvent,
-  type CalEventPatch,
   type KloqView,
-  type PlacedEvent,
 } from "../lib/calendar-types";
 import { createSettings, type KloqConfig } from "../lib/calendar-config";
 import { validateEventIds } from "../lib/ids";
@@ -73,17 +68,11 @@ import { projectEvents, type Projection } from "../lib/projection";
 import {
   applyPlan,
   deleteOccurrence,
-  editOccurrence,
   entriesFor,
   masterIdOf,
   withoutSegment,
   nodeFor,
-  type Occurrence,
-  type RecurrenceFields,
-  type RecurrencePlan,
-  type RecurrenceScope,
 } from "../lib/recurrence";
-import { flushSync } from "react-dom";
 import {
   SelectionProvider,
   useSelectionController,
@@ -91,6 +80,7 @@ import {
 } from "./use-selection";
 import { captureSnapshot } from "./view-morph";
 import { useViewNavigation, useViewTransitions, viewLabel } from "./use-view-navigation";
+import { usePlacementCommits } from "./use-placement-commits";
 import { effectiveView as resolveEffectiveView, type ResponsiveSetting } from "../lib/responsive";
 import {
   filterVisibleEvents,
@@ -111,7 +101,6 @@ import {
   useRecurrenceScope,
 } from "./use-recurrence-scope";
 import { useHistory } from "./use-history";
-import type { CommitResult } from "./use-drag-engine";
 import {
   DEFAULT_COMPONENTS,
   SlotsProvider,
@@ -128,17 +117,14 @@ import { WeekGrid } from "./week-grid";
 import { cn } from "../lib/utils";
 import { AnnounceProvider, LiveRegions, useAnnouncer } from "./live-region";
 import {
-  announceAllDay,
   announceColor,
   announceCreated,
   announceDeleted,
   announceDuplicated,
-  announceMoved,
   announceRedo,
   announceResized,
   announceReverted,
   announceSelection,
-  announceSpanned,
   announceUndo,
   type WhenRef,
 } from "../lib/announce";
@@ -255,8 +241,6 @@ function warnOnce(message: string) {
   warned.add(message);
   console.warn(message);
 }
-
-const DEMOTED_START_MIN = 9 * 60;
 
 /** Stable empty projection for the pre-hydration render — see `isClient`. */
 const EMPTY_PROJECTION: Projection = { all: [], timed: [], allDay: [] };
@@ -821,81 +805,36 @@ function CalendarAppInner({
   const projectedRef = useRef(projected);
   projectedRef.current = projected;
 
-  // Every move/resize/span commit lands in `commitPlacement`. An absolute write onto a recurring
-  // master moves the SERIES START and silently deletes earlier occurrences — so instances go
-  // through `editOccurrence` (a delta), and a promise keeps the block welded until the scope is answered.
   const askScope = useRecurrenceScope();
-
-  const commitPlacement = useCallback(
-    (
-      placementId: string,
-      patch: CalEventPatch,
-      // announced only once the change lands — a deferred commit may be dismissed
-      say?: string,
-    ): CommitResult => {
-      const masterId = masterIdOf(placementId);
-      const master = calendarStore.get(masterId);
-      const occurrence: Occurrence | undefined = projectedRef.current.all.find(
-        (e) => e.id === placementId,
-      )?.occurrence;
-      // a colour-only patch is not ambiguous and never asks
-      const movesInTime = patch.start !== undefined || patch.end !== undefined;
-
-      // snapshot immediately before each mutation: a deferred commit morphs from wherever blocks are THEN
-      const snap = () => {
-        if (movesInTime)
-          pendingMorph.current = captureSnapshot(rootRef.current, true, masterId);
-      };
-
-      if (!master || !occurrence || !movesInTime) {
-        snap();
-        calendarStore.update(masterId, patch);
-        if (say) announce(say);
-        return;
-      }
-
-      const apply = (scope: RecurrenceScope) => {
-        const plan = editOccurrence(
-          master,
-          occurrence,
-          patch as CalEventPatch & RecurrenceFields,
-          scope,
-          { makeId: g.makeId },
-        );
-        applyPlan(calendarStore, plan);
-        return plan;
-      };
-
-      // no asker mounted: fall back to the lossless whole-series shift
-      if (!askScope) {
-        snap();
-        apply("all");
-        if (say) announce(say);
-        return;
-      }
-
-      return askScope({ action: "edit", event: master, occurrence }).then(
-        (scope) => {
-          if (!scope) return false;
-          // flush before resolving: the engine clears its transform on `true`
-          let plan: RecurrencePlan | undefined;
-          snap();
-          flushSync(() => {
-            plan = apply(scope);
-          });
-          // "this" / "this and following" mint a new event; select it or the panel points at a dead id
-          if (plan?.selectId) {
-            selection.setLead(plan.selectId);
-            const to = plan.selectId;
-            setPanelId((cur) => (cur === placementId ? to : cur));
-          }
-          if (say) announce(say);
-          return true;
-        },
-      );
+  const {
+    commitPlacement,
+    commitCreate,
+    commitMove,
+    commitResize,
+    commitSpan,
+    commitDuplicate,
+    toggleAllDay,
+    moveByDays,
+    keyboardPatch,
+  } = usePlacementCommits({
+    store: calendarStore,
+    view,
+    projectedRef,
+    askScope,
+    announce,
+    whenOf,
+    eventOf,
+    onDefaultCalendar,
+    authoredZone,
+    snapshot: (masterId) => {
+      pendingMorph.current = captureSnapshot(rootRef.current, true, masterId);
     },
-    [calendarStore, askScope, announce, selection],
-  );
+    onPlanSelected: (from, to) => {
+      selection.setLead(to);
+      setPanelId((cur) => (cur === from ? to : cur));
+    },
+    onCreated: setNewId,
+  });
 
   const { onCanvasPointerDown, onEventPointerDown, onLanePointerDown, flashEdges } =
     useDragEngine({
@@ -922,181 +861,11 @@ function CalendarAppInner({
           if (slot) onSlotClick(slot);
         }
       },
-      commitCreate: (draft) => {
-        const id = g.makeId();
-        calendarStore.add(
-          draft.allDay
-            ? {
-                id,
-                title: "",
-                ...onDefaultCalendar,
-                allDay: true,
-                start: dateOnlyAt(view, draft.dayIndex),
-                end: dateOnlyAfter(view, draft.endDayIndex ?? draft.dayIndex),
-              }
-            : {
-                id,
-                title: "",
-                ...onDefaultCalendar,
-                ...authoredZone,
-                start: instantAt(view, draft.dayIndex, draft.startMin, g.displayZone),
-                end: instantAt(view, draft.dayIndex, draft.endMin, g.displayZone),
-              },
-        );
-        setNewId(id);
-        announce(
-          announceCreated(
-            { title: "" },
-            whenOf({
-              dayIndex: draft.dayIndex,
-              endDayIndex: draft.endDayIndex,
-              startMin: draft.startMin,
-              endMin: draft.endMin,
-              allDay: draft.allDay,
-            }),
-          ),
-        );
-        return id;
-      },
-      commitMove: (id, patch) => {
-        const ev = calendarStore.get(masterIdOf(id));
-        if (!ev || ev.allDay) return;
-        const placed = projectedRef.current.timed.find((e) => e.id === id);
-        // wall-clock duration, never `end - start` ms: a 1h meeting across a DST change stays 1h
-        const duration = wallMinutesBetween(ev.start, ev.end, g.displayZone);
-        // a cross-midnight segment commits a DELTA from its own start, or the event becomes the segment
-        const split = placed !== undefined && placed.segment.n > 1;
-        const start = split
-          ? instantPlus(
-              placed.start,
-              (patch.dayIndex - placed.dayIndex) * MINUTES_PER_DAY +
-                (patch.startMin - placed.startMin),
-              g.displayZone,
-            )
-          : instantAt(view, patch.dayIndex, patch.startMin, g.displayZone);
-        // returned: a promise tells the engine to keep the block welded until the scope is answered
-        return commitPlacement(
-          id,
-          { start, end: instantPlus(start, duration, g.displayZone) },
-          announceMoved(
-            ev,
-            // where the EVENT landed, not where the grabbed segment did
-            whenOf(
-              split
-                ? (() => {
-                    const was = minutesOfDate(
-                      displayDate(parseInstant(placed!.start), g.displayZone),
-                    );
-                    const now =
-                      was + (patch.startMin - placed!.startMin);
-                    return {
-                      dayIndex:
-                        patch.dayIndex - placed!.segment.i,
-                      startMin: now,
-                      endMin: now + duration,
-                    };
-                  })()
-                : {
-                    dayIndex: patch.dayIndex,
-                    startMin: patch.startMin,
-                    endMin: patch.startMin + duration,
-                  },
-            ),
-          ),
-        );
-      },
-      commitResize: (id, patch) => {
-        const placed = projectedRef.current.timed.find((e) => e.id === id);
-        if (!placed) return;
-        // on a segment only the edge that is really the event's edge may be written; midnight is a cut
-        const first = placed.segment.i === 0;
-        const last = placed.segment.i === placed.segment.n - 1;
-        return commitPlacement(
-          id,
-          {
-            start: first
-              ? instantAt(view, placed.dayIndex, patch.startMin, g.displayZone)
-              : placed.start,
-            end: last
-              ? instantAt(view, placed.dayIndex, patch.endMin, g.displayZone)
-              : placed.end,
-          },
-          announceResized(eventOf(id), {
-            time: g.formatRange(patch.startMin, patch.endMin),
-          }),
-        );
-      },
-      commitSpan: (id, patch) => {
-        return commitPlacement(
-          id,
-          {
-            start: dateOnlyAt(view, patch.dayIndex),
-            end: dateOnlyAfter(view, patch.endDayIndex),
-          },
-          announceSpanned(
-            eventOf(id),
-            whenOf({
-              dayIndex: patch.dayIndex,
-              endDayIndex: patch.endDayIndex,
-              allDay: true,
-            }),
-          ),
-        );
-      },
-      commitDuplicate: (sourceId, patch) => {
-        const src = calendarStore.get(masterIdOf(sourceId));
-        const id = g.makeId();
-        if (!src || src.allDay) return id;
-        const duration = wallMinutesBetween(src.start, src.end, g.displayZone);
-        // same segment rule as commitMove: the copy starts where the event would have
-        const placed = projectedRef.current.timed.find((e) => e.id === sourceId);
-        const split = placed !== undefined && placed.segment.n > 1;
-        const start = split
-          ? instantPlus(
-              placed.start,
-              (patch.dayIndex - placed.dayIndex) * MINUTES_PER_DAY +
-                (patch.startMin - placed.startMin),
-              g.displayZone,
-            )
-          : instantAt(view, patch.dayIndex, patch.startMin, g.displayZone);
-        // copy THAT occurrence, not the series: `...src` would carry the master's `rrule`
-        const detach = src.rrule
-          ? ({ rrule: undefined, exdates: undefined, recurrenceId: undefined } as const)
-          : null;
-        calendarStore.add({
-          ...src,
-          ...detach,
-          id,
-          start,
-          end: instantPlus(start, duration, g.displayZone),
-        });
-        announce(
-          announceDuplicated(
-            src,
-            // where the COPY starts, not where the grabbed block landed
-            whenOf(
-              split
-                ? (() => {
-                    const was = minutesOfDate(
-                      displayDate(parseInstant(placed!.start), g.displayZone),
-                    );
-                    const now = was + (patch.startMin - placed!.startMin);
-                    return {
-                      dayIndex: patch.dayIndex - placed!.segment.i,
-                      startMin: now,
-                      endMin: now + duration,
-                    };
-                  })()
-                : {
-                    dayIndex: patch.dayIndex,
-                    startMin: patch.startMin,
-                    endMin: patch.startMin + duration,
-                  },
-            ),
-          ),
-        );
-        return id;
-      },
+      commitCreate,
+      commitMove,
+      commitResize,
+      commitSpan,
+      commitDuplicate,
       getTimedEvents: () => projectedRef.current.timed,
     });
 
@@ -1240,45 +1009,6 @@ function CalendarAppInner({
   );
 
   // promote to / demote from the all-day lane — the keyboard's only route in
-  const toggleAllDay = useCallback(
-    (placed: PlacedEvent, allDay: boolean) => {
-      // the placement id, not `source.id`: `commitPlacement` needs the occurrence
-      const id = placed.id;
-      if (placed.source.readOnly) return;
-      if (allDay) {
-        void commitPlacement(
-          id,
-          {
-            allDay: true,
-            start: dateOnlyAt(view, placed.dayIndex),
-            end: dateOnlyAfter(view, placed.endDayIndex),
-          } as CalEventPatch,
-          announceAllDay(placed.source, true, {
-            day: view.namesLong[placed.dayIndex],
-          }),
-        );
-        return;
-      }
-      const startMin = g.clampMinutes(DEMOTED_START_MIN);
-      const endMin = Math.min(
-        g.dayEndMin,
-        startMin + Math.max(g.minEventMinutes, DEFAULT_QUICK_ADD_MIN),
-      );
-      void commitPlacement(
-        id,
-        {
-          allDay: false,
-          start: instantAt(view, placed.dayIndex, startMin, g.displayZone),
-          end: instantAt(view, placed.dayIndex, endMin, g.displayZone),
-        } as CalEventPatch,
-        announceAllDay(placed.source, false, {
-          day: view.namesLong[placed.dayIndex],
-          time: g.formatRange(startMin, endMin),
-        }),
-      );
-    },
-    [commitPlacement, view, g, announce],
-  );
 
   // snap a pointer position on the canvas to a slot, exactly as drag-create does
   const slotAtPointer = useCallback(
@@ -1357,123 +1087,7 @@ function CalendarAppInner({
       setPanelId(null);
       selection.clear();
     },
-    updateEvent: (id, patch) => {
-      // the keyboard patch is partial column space; reconstitute it against the full placement
-      const placed = projected.all.find((e) => e.id === id);
-      if (!placed || placed.readOnly) return;
-      const next: CalEventPatch = {};
-      if (patch.color !== undefined) next.color = patch.color;
-      const movesInTime =
-        patch.dayIndex !== undefined ||
-        patch.endDayIndex !== undefined ||
-        patch.startMin !== undefined ||
-        patch.endMin !== undefined;
-      if (movesInTime) {
-        const col = patch.dayIndex ?? placed.dayIndex;
-        if (placed.allDay) {
-          const endCol = patch.endDayIndex ?? placed.endDayIndex;
-          next.start = dateOnlyAt(view, col);
-          next.end = dateOnlyAfter(view, endCol);
-        } else if (placed.segment.n > 1) {
-          // one day of a cross-midnight event: same delta/edge rules as the drag commits
-          const first = placed.segment.i === 0;
-          const last = placed.segment.i === placed.segment.n - 1;
-          const startEdgeOnly =
-            patch.startMin !== undefined &&
-            patch.endMin === undefined &&
-            patch.dayIndex === undefined;
-          const endEdgeOnly =
-            patch.endMin !== undefined &&
-            patch.startMin === undefined &&
-            patch.dayIndex === undefined;
-          if (startEdgeOnly || endEdgeOnly) {
-            if (startEdgeOnly && !first) return;
-            if (endEdgeOnly && !last) return;
-            next.start = startEdgeOnly
-              ? instantAt(view, placed.dayIndex, patch.startMin!, g.displayZone)
-              : placed.start;
-            next.end = endEdgeOnly
-              ? instantAt(view, placed.dayIndex, patch.endMin!, g.displayZone)
-              : placed.end;
-          } else {
-            const delta =
-              (col - placed.dayIndex) * MINUTES_PER_DAY +
-              ((patch.startMin ?? placed.startMin) - placed.startMin);
-            if (delta === 0) return;
-            const duration = wallMinutesBetween(
-              placed.start,
-              placed.end,
-              g.displayZone,
-            );
-            next.start = instantPlus(placed.start, delta, g.displayZone);
-            next.end = instantPlus(next.start, duration, g.displayZone);
-          }
-        } else {
-          next.start = instantAt(view, col, patch.startMin ?? placed.startMin, g.displayZone);
-          next.end = instantAt(view, col, patch.endMin ?? placed.endMin, g.displayZone);
-        }
-      }
-      // the announcement is handed to the commit, which may be deferred behind the scope dialog
-      const col = patch.dayIndex ?? placed.dayIndex;
-      const resizeOnly =
-        patch.startMin === undefined &&
-        patch.endMin !== undefined &&
-        patch.dayIndex === undefined;
-      const say =
-        patch.color !== undefined
-          ? announceColor([placed.source], patch.color)
-          : !movesInTime
-            ? undefined
-            : placed.allDay
-              ? announceMoved(
-                  placed.source,
-                  whenOf({
-                    dayIndex: col,
-                    endDayIndex: patch.endDayIndex ?? placed.endDayIndex,
-                    allDay: true,
-                  }),
-                )
-              : resizeOnly
-                ? announceResized(placed.source, {
-                    time: g.formatRange(placed.startMin, patch.endMin!),
-                  })
-                : announceMoved(
-                    placed.source,
-                    // on a split event, where the EVENT landed, not the selected block
-                    whenOf(
-                      placed.segment.n > 1
-                        ? (() => {
-                            const was = minutesOfDate(
-                              displayDate(
-                                parseInstant(placed.start),
-                                g.displayZone,
-                              ),
-                            );
-                            const now =
-                              was +
-                              ((patch.startMin ?? placed.startMin) -
-                                placed.startMin);
-                            const duration = wallMinutesBetween(
-                              placed.start,
-                              placed.end,
-                              g.displayZone,
-                            );
-                            return {
-                              dayIndex: col - placed.segment.i,
-                              startMin: now,
-                              endMin: now + duration,
-                            };
-                          })()
-                        : {
-                            dayIndex: col,
-                            startMin: patch.startMin ?? placed.startMin,
-                            endMin: patch.endMin ?? placed.endMin,
-                          },
-                    ),
-                  );
-
-      void commitPlacement(id, next, say);
-    },
+    updateEvent: keyboardPatch,
     quickCreate: () => quickCreate(),
     undo,
     redo,
@@ -1668,64 +1282,7 @@ function CalendarAppInner({
               viewSetting={effectiveView}
               onSwitchView={switchView}
               rovingId={rovingId}
-              onMoveByDays={(id, days) => {
-                const placed = projectedRef.current.all.find(
-                  (e) => e.id === id,
-                );
-                if (!placed || placed.source.readOnly || days === 0) return;
-                if (placed.allDay) {
-                  // clamp so the whole span stays on the 42-cell grid
-                  const lo = Math.max(
-                    -placed.dayIndex,
-                    Math.min(view.dayCount - 1 - placed.endDayIndex, days),
-                  );
-                  if (lo === 0) return;
-                  return commitPlacement(
-                    id,
-                    {
-                      start: dateOnlyAt(view, placed.dayIndex + lo),
-                      end: dateOnlyAfter(view, placed.endDayIndex + lo),
-                    },
-                    announceMoved(
-                      placed.source,
-                      whenOf({
-                        dayIndex: placed.dayIndex + lo,
-                        endDayIndex: placed.endDayIndex + lo,
-                        allDay: true,
-                      }),
-                    ),
-                  );
-                }
-                // timed: shift the event's own instants by whole wall-clock days, anchored off the placement
-                const duration = wallMinutesBetween(
-                  placed.start,
-                  placed.end,
-                  g.displayZone,
-                );
-                const start = instantPlus(
-                  placed.start,
-                  days * MINUTES_PER_DAY,
-                  g.displayZone,
-                );
-                const ownStartMin = minutesOfDate(
-                  displayDate(parseInstant(placed.start), g.displayZone),
-                );
-                return commitPlacement(
-                  id,
-                  {
-                    start,
-                    end: instantPlus(start, duration, g.displayZone),
-                  },
-                  announceMoved(
-                    placed.source,
-                    whenOf({
-                      dayIndex: placed.dayIndex - placed.segment.i + days,
-                      startMin: ownStartMin,
-                      endMin: ownStartMin + duration,
-                    }),
-                  ),
-                );
-              }}
+              onMoveByDays={moveByDays}
             />
           ) : view.kind === "agenda" ? (
             <AgendaView

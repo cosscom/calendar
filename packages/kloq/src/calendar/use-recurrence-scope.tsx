@@ -29,7 +29,7 @@ interface RecurrenceScopeRequest {
 }
 
 /** Ask, and get an answer or `null` for "they dismissed it". */
-type AskRecurrenceScope = (
+export type AskRecurrenceScope = (
   request: RecurrenceScopeRequest,
 ) => Promise<RecurrenceScope | null>;
 
