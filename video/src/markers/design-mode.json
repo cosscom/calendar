@@ -1,0 +1,18 @@
+{
+ "frames": 300,
+ "markers": [
+  {
+   "frame": 15,
+   "label": "toggle"
+  },
+  {
+   "frame": 15,
+   "label": "⌥ D",
+   "keys": [
+    "⌥",
+    "D"
+   ],
+   "hint": "design mode"
+  }
+ ]
+}

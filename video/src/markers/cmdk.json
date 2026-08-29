@@ -1,0 +1,52 @@
+{
+ "frames": 441,
+ "markers": [
+  {
+   "frame": 12,
+   "label": "⌘ K",
+   "keys": [
+    "Meta",
+    "k"
+   ]
+  },
+  {
+   "frame": 168,
+   "label": "↵",
+   "keys": [
+    "Enter"
+   ],
+   "hint": "quick add"
+  },
+  {
+   "frame": 212,
+   "label": "↵",
+   "keys": [
+    "Enter"
+   ],
+   "hint": "create"
+  },
+  {
+   "frame": 277,
+   "label": "⌘ K",
+   "keys": [
+    "Meta",
+    "k"
+   ]
+  },
+  {
+   "frame": 332,
+   "label": "move to…",
+   "keys": [
+    "click"
+   ],
+   "hint": "move “lunch” to…"
+  },
+  {
+   "frame": 391,
+   "label": "↵",
+   "keys": [
+    "Enter"
+   ]
+  }
+ ]
+}

@@ -1,16 +1,26 @@
 import React from "react";
-import { Composition } from "remotion";
-import { Main, TOTAL } from "./Main";
+import { Composition, Folder } from "remotion";
+import { AbsoluteFill } from "remotion";
+import { Main, SCENES, TOTAL } from "./Main";
+import { loadFonts } from "./fonts";
+import { FONT_STACK } from "./ui";
 
-export const Root: React.FC = () => {
+const solo = (C: React.FC): React.FC => () => {
+  loadFonts();
   return (
-    <Composition
-      id="kloq-launch"
-      component={Main}
-      durationInFrames={TOTAL}
-      fps={30}
-      width={1920}
-      height={1080}
-    />
+    <AbsoluteFill style={{ fontFamily: FONT_STACK }}>
+      <C />
+    </AbsoluteFill>
   );
 };
+
+export const Root: React.FC = () => (
+  <>
+    <Composition id="kloq-launch" component={Main} durationInFrames={TOTAL} fps={30} width={1920} height={1080} />
+    <Folder name="scenes">
+      {SCENES.map((s) => (
+        <Composition key={s.id} id={s.id} component={solo(s.C)} durationInFrames={s.frames} fps={30} width={1920} height={1080} />
+      ))}
+    </Folder>
+  </>
+);

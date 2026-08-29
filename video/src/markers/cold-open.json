@@ -1,0 +1,13 @@
+{
+ "frames": 152,
+ "markers": [
+  {
+   "frame": 29,
+   "label": "pickup"
+  },
+  {
+   "frame": 68,
+   "label": "release"
+  }
+ ]
+}

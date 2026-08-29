@@ -3,85 +3,72 @@ import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } fr
 import { Scene } from "../Scene";
 import { FadeIn, MONO_STACK } from "../ui";
 
-const FEATURES = [
-  "drag physics",
-  "quick add",
-  "⌘K everywhere",
-  "screen-reader native",
-  "14 themes",
-  "undo everything",
-];
-
 export const Outro: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const pop = spring({ frame: frame - 40, fps, config: { damping: 15, mass: 0.9 } });
-
+  const pop = spring({ frame: frame - 44, fps, config: { damping: 15, mass: 0.9 } });
+  const live = interpolate(frame, [6, 20], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
     <Scene fade={16}>
-      <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 44 }}>
-        <div style={{ display: "flex", gap: 14, flexWrap: "wrap", justifyContent: "center", maxWidth: 1100 }}>
-          {FEATURES.map((f, i) => {
-            const t = interpolate(frame, [6 + i * 5, 16 + i * 5], [0, 1], {
-              extrapolateLeft: "clamp",
-              extrapolateRight: "clamp",
-            });
-            return (
-              <div
-                key={f}
-                style={{
-                  opacity: t,
-                  transform: `translateY(${(1 - t) * 12}px)`,
-                  padding: "10px 22px",
-                  borderRadius: 999,
-                  border: "1px solid rgba(255,255,255,0.12)",
-                  background: "rgba(255,255,255,0.04)",
-                  color: "#aab0c2",
-                  fontSize: 24,
-                  fontWeight: 500,
-                }}
-              >
-                {f}
-              </div>
-            );
-          })}
+      <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 40 }}>
+        <div
+          style={{
+            opacity: live,
+            transform: `translateY(${(1 - live) * 10}px)`,
+            display: "flex",
+            alignItems: "center",
+            gap: 16,
+            padding: "12px 24px",
+            borderRadius: 999,
+            border: "1px solid rgba(255,255,255,0.12)",
+            background: "rgba(255,255,255,0.04)",
+            fontFamily: MONO_STACK,
+            fontSize: 24,
+            color: "#aab0c2",
+          }}
+        >
+          <span style={{ color: "#6b7080" }}>aria-live</span>
+          <span style={{ color: "#e6e7ef" }}>“Design review moved to Thursday, 2 PM – 3 PM”</span>
+          <span style={{ color: "#6b7080" }}>· announced once, on drop</span>
         </div>
 
         <div
           style={{
-            opacity: interpolate(frame, [38, 50], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
-            transform: `scale(${0.85 + pop * 0.15})`,
+            opacity: interpolate(frame, [40, 52], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
+            transform: `scale(${0.88 + pop * 0.12})`,
             color: "#f4f4f8",
-            fontSize: 88,
+            fontSize: 96,
             fontWeight: 800,
-            letterSpacing: -2,
+            letterSpacing: -3,
             textAlign: "center",
+            lineHeight: 1,
           }}
         >
           Put it on your calendar.
         </div>
 
-        <FadeIn delay={70} rise={16}>
+        <FadeIn delay={72} rise={16}>
           <div
             style={{
               fontFamily: MONO_STACK,
-              fontSize: 40,
-              color: "#818cf8",
+              fontSize: 38,
+              color: "#e6e7ef",
               fontWeight: 600,
-              padding: "16px 40px",
+              padding: "18px 40px",
               borderRadius: 16,
               border: "1px solid rgba(129,140,248,0.35)",
-              background: "rgba(99,102,241,0.08)",
+              background: "rgba(99,102,241,0.10)",
             }}
           >
-            kloq.dev
+            <span style={{ color: "#6b7080" }}>$ </span>npx shadcn@latest add @kloq/kloq
           </div>
         </FadeIn>
 
-        <FadeIn delay={95} rise={10}>
-          <div style={{ fontFamily: MONO_STACK, fontSize: 24, color: "#565f7a" }}>
-            npm install kloq
-          </div>
+        <FadeIn delay={96} rise={10}>
+          <div style={{ fontSize: 34, color: "#818cf8", fontWeight: 600 }}>kloq.dev</div>
+        </FadeIn>
+        <FadeIn delay={120} rise={8}>
+          <div style={{ fontSize: 20, color: "#565f7a" }}>MIT · built on coss ui · every interaction hand-tuned</div>
         </FadeIn>
       </AbsoluteFill>
     </Scene>
