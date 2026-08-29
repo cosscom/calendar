@@ -1,8 +1,7 @@
 import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 
-export const FONT_STACK =
-  '-apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif';
+export const FONT_STACK = '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
 export const MONO_STACK =
   '"SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, monospace';
 
