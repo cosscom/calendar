@@ -91,3 +91,6 @@ export function prefersReducedMotion(): boolean {
     matchMedia("(prefers-reduced-motion: reduce)").matches
   );
 }
+
+/** The house ease for UI motion — panels, rows, menus. */
+export const EASE_OUT = "cubic-bezier(0.2, 0.8, 0.2, 1)";
