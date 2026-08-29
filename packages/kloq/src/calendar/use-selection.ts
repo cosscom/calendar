@@ -23,7 +23,12 @@ import {
   type ViewDescriptor,
 } from "../lib/calendar-types";
 import type { KloqBatchOp, KloqStore } from "../lib/calendar-store";
-import { masterIdOf, nodesFor, withoutSegment } from "../lib/recurrence";
+import {
+  masterIdOf,
+  nodesFor,
+  occurrenceStartOf,
+  withoutSegment,
+} from "../lib/recurrence";
 import type { PlacedOccurrence } from "../lib/projection";
 import {
   applySelectionClick,
@@ -31,6 +36,7 @@ import {
   EMPTY_SELECTION,
   eventKeyOf,
   isSelected,
+  nearestOfSeries,
   remapSelection,
   removeFromSelection,
   replaceSelection,
@@ -54,12 +60,12 @@ import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS } from "../lib/springs";
 import { useLatest } from "../lib/use-latest";
 
 
-export interface PasteAnchor {
+interface PasteAnchor {
   col: number;
   startMin: number;
 }
 
-export interface NudgeDelta {
+interface NudgeDelta {
   days?: number;
   minutes?: number;
 }
@@ -97,7 +103,7 @@ export interface KloqSelectionHandle {
   nudge(delta: NudgeDelta): void;
 }
 
-export interface SelectionControllerOptions {
+interface SelectionControllerOptions {
   store: KloqStore;
   view: ViewDescriptor;
   projected: readonly PlacedEvent[];
@@ -150,12 +156,18 @@ export function useSelectionController({
     return m;
   }, [order, projected]);
 
-  // render-phase prune; both helpers return the same object when unchanged, so this doesn't loop
+  // render-phase prune; both helpers return the same object when unchanged, so this doesn't loop.
+  // An id that vanished under a rule edit follows its series to the nearest occurrence.
   const live = retainSelection(
     remapSelection(state, (id) =>
       visible.has(asPlacementId(id))
         ? undefined
-        : leadByKey.get(withoutSegment(id)),
+        : (leadByKey.get(withoutSegment(id)) ??
+          nearestOfSeries(
+            projected,
+            id,
+            occurrenceStartOf(id) ?? store.get(masterIdOf(id))?.start ?? null,
+          )),
     ),
     visible,
   );
@@ -394,7 +406,7 @@ interface ModifierEvent {
   shiftKey: boolean;
 }
 
-export function isAppleLike(): boolean {
+function isAppleLike(): boolean {
   if (typeof navigator === "undefined") return false;
   const nav = navigator as Navigator & { userAgentData?: { platform?: string } };
   return /mac|iphone|ipad|ipod/i.test(

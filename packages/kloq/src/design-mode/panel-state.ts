@@ -22,7 +22,7 @@ export interface PanelState {
 
 const KEY = "kloq:design-panel:v1";
 
-export const DEFAULT_PANEL: PanelState = {
+const DEFAULT_PANEL: PanelState = {
   corner: "br",
   collapsed: false,
   open: { inspect: true, motion: true, tour: false, overlays: false, theme: false, network: false },
@@ -33,7 +33,7 @@ export const DEFAULT_PANEL: PanelState = {
 function load(): PanelState {
   try {
     const raw = localStorage.getItem(KEY);
-    if (!raw) return DEFAULT_PANEL;
+    if (!raw) return innerWidth < 640 ? { ...DEFAULT_PANEL, collapsed: true } : DEFAULT_PANEL;
     const saved = JSON.parse(raw) as Partial<PanelState>;
     return {
       ...DEFAULT_PANEL,

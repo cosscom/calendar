@@ -11,13 +11,13 @@ import {
   effectiveView,
   isNarrow,
   resolveResponsive,
-  restoreIntent,
+  reconcileIntent,
   type EffectiveView,
   type ResolvedResponsive,
   type ResponsiveSetting,
 } from "../lib/responsive";
 
-export interface UseResponsiveViewOptions {
+interface UseResponsiveViewOptions {
   hostRef: React.RefObject<HTMLElement | null>;
   view: KloqView;
   /** `<Kloq responsive>`; on by default, `false` opts out entirely */
@@ -26,7 +26,7 @@ export interface UseResponsiveViewOptions {
   onRequestView: (view: KloqView) => void;
 }
 
-export interface ResponsiveState extends EffectiveView {
+interface ResponsiveState extends EffectiveView {
   /** measured width of the host box, or 0 before the first observation */
   readonly width: number;
   readonly narrow: boolean;
@@ -69,30 +69,23 @@ export function useResponsiveView({
     const { view: intent, onRequestView: request, config: cfg } = live.current;
     if (!cfg.enabled || width <= 0) return;
 
-    const back = restoreIntent(
-      width,
-      intent,
-      collapsed.current?.from ?? null,
-      collapsed.current?.to ?? null,
-      cfg,
-    );
-    if (back !== null) {
-      collapsed.current = null;
+    const memo = collapsed.current;
+    if (memo && intent === memo.to) {
+      // we're driving: re-resolve from the original intent across the tiers
+      const back = reconcileIntent(width, intent, memo.from, memo.to, cfg);
+      if (back === null) return;
+      if (back === memo.from) collapsed.current = null;
+      else memo.to = back;
       request(back);
-      return;
-    }
-    // wide again: forget the collapse so a later narrowing remembers the then-current view
-    if (width >= cfg.breakpoint) {
-      collapsed.current = null;
       return;
     }
 
     const next = effectiveView(width, intent, cfg);
     if (next.collapsed) {
-      // first collapse only: a resize drag crossing twice must not overwrite the intent
-      collapsed.current ??= { from: intent, to: next.effective };
-      collapsed.current.to = next.effective;
-      if (intent !== next.effective) request(next.effective);
+      collapsed.current = { from: intent, to: next.effective };
+      request(next.effective);
+    } else {
+      collapsed.current = null;
     }
   }, [width]);
 

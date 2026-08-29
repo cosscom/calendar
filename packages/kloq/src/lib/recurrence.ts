@@ -39,7 +39,7 @@ export interface RecurrenceFields {
 export type RecurringEvent = CalEvent & RecurrenceFields;
 
 /** Half-open window `[start, end)` an expansion is asked about. */
-export interface DateRange {
+interface DateRange {
   start: Date;
   end: Date;
 }
@@ -54,7 +54,7 @@ export interface Occurrence {
   isFirst: boolean;
 }
 
-export interface ExpandOptions {
+interface ExpandOptions {
   /** max occurrences returned */
   limit?: number;
   /** max candidate periods walked */
@@ -524,7 +524,7 @@ export const RECURRENCE_SCOPES: readonly RecurrenceScope[] = [
 ];
 
 /** One store operation; a plan is a list of these, applied through the ordinary commit path. */
-export type RecurrenceOp =
+type RecurrenceOp =
   | { type: "add"; event: RecurringEvent }
   | { type: "update"; id: StoreId; patch: CalEventPatch & RecurrenceFields }
   | { type: "remove"; id: StoreId };
@@ -535,7 +535,7 @@ export interface RecurrencePlan {
   selectId?: string;
 }
 
-export interface ScopeOptions {
+interface ScopeOptions {
   /** id factory for the detached / split event */
   makeId?: () => string;
 }
@@ -567,8 +567,6 @@ export function applyPlan(target: PlanTarget, plan: RecurrencePlan): void {
     else target.remove(op.id);
   }
 }
-
-const EMPTY_PLAN: RecurrencePlan = { ops: [] };
 
 const defaultMakeId = () => randomId("ev");
 
@@ -745,5 +743,3 @@ function shiftAll(
   return { ...patch, start, end: endFrom(allDay, start, duration) };
 }
 
-/** Nothing to do. */
-export const emptyPlan = (): RecurrencePlan => EMPTY_PLAN;

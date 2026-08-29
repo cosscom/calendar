@@ -42,13 +42,15 @@ const CELL_HEAD = 24;
 const DEFAULT_SLOTS = 3;
 const MONTH_NEW_EVENT_MIN = 9 * 60;
 
-export interface MonthViewProps {
+interface MonthViewProps {
   view: ViewDescriptor;
   events: PlacedEvent[];
   selectedId: string | null;
   registerNode: (id: string, node: HTMLElement | null) => void;
   onSelect: (id: string | null, opts?: { isNew?: boolean }) => void;
   onOpenDay: (date: Date) => void;
+  /** phone width: dots per day instead of titled chips */
+  compact?: boolean;
   viewSetting: KloqView;
   onSwitchView: (view: KloqView) => void;
   /** The one event carrying `tabIndex={0}` — see `lib/roving.ts`. */
@@ -68,6 +70,7 @@ export function MonthView({
   onSwitchView,
   rovingId,
   onMoveByDays,
+  compact = false,
 }: MonthViewProps) {
   const g = useKloqSettings();
   const gridRef = useRef<HTMLDivElement>(null);
@@ -173,6 +176,7 @@ export function MonthView({
             <MonthWeekRow
               key={w}
               week={w}
+              compact={compact}
               view={view}
               layout={layout}
               slots={slots}
@@ -220,6 +224,7 @@ const COLS: React.CSSProperties = {
 
 interface WeekRowProps {
   week: number;
+  compact?: boolean;
   view: ViewDescriptor;
   layout: ReturnType<typeof layoutMonth>;
   slots: number;
@@ -244,6 +249,7 @@ function MonthWeekRow({
   onOpenDay,
   rovingId,
   onMoveByDays,
+  compact = false,
 }: WeekRowProps) {
   const g = useKloqSettings();
   const first = week * 7;
@@ -289,7 +295,9 @@ function MonthWeekRow({
               </button>
             </div>
 
-            {layout.overflow[day] > 0 ? (
+            {compact ? (
+              <CompactDay events={layout.byDay[day] ?? []} onOpen={() => onOpenDay(date)} />
+            ) : layout.overflow[day] > 0 ? (
               <MoreButton
                 day={day}
                 view={view}
@@ -308,7 +316,7 @@ function MonthWeekRow({
         aria-label="Events"
         className="pointer-events-none absolute inset-0"
       >
-        {chips.map((chip) => (
+        {compact ? null : chips.map((chip) => (
           <MonthChipBar
             key={`${chip.event.id}:${chip.week}`}
             chip={chip}
@@ -322,6 +330,29 @@ function MonthWeekRow({
         ))}
       </div>
     </div>
+  );
+}
+
+const COMPACT_DOTS = 4;
+
+function CompactDay({ events, onOpen }: { events: PlacedEvent[]; onOpen: () => void }) {
+  if (events.length === 0) return null;
+  const extra = events.length - COMPACT_DOTS;
+  return (
+    <button
+      type="button"
+      tabIndex={-1}
+      aria-hidden
+      onClick={onOpen}
+      className="absolute inset-x-0 top-6 bottom-0 flex cursor-pointer flex-wrap content-start justify-center gap-1 px-1 pt-0.5"
+    >
+      {events.slice(0, COMPACT_DOTS).map((e) => (
+        <span key={e.id} className={cn("size-1.5 rounded-full", EVENT_COLORS[e.color].bar)} />
+      ))}
+      {extra > 0 ? (
+        <span className="basis-full text-center text-[9px] leading-none text-muted-foreground">+{extra}</span>
+      ) : null}
+    </button>
   );
 }
 

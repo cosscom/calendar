@@ -36,13 +36,17 @@ export const VIEW_OPTIONS: {
 ];
 
 
-export interface CalendarNavProps {
+interface CalendarNavProps {
   /** the EFFECTIVE view descriptor — what is on screen, not what was asked for */
   view: ViewDescriptor;
   /** the EFFECTIVE view setting — `"day"` when a narrow box forced it */
   viewSetting: KloqView;
   /** the view is forced narrow; multi-column presets show disabled */
   collapsed?: boolean;
+  /** which views fit the box right now; falls back to `isNarrowSafe` when absent */
+  fits?: (view: KloqView) => boolean;
+  /** the box is phone-width: short title, no minimum width */
+  narrow?: boolean;
   /** step the range by one of the current view's units */
   onStep: (dir: StepDirection) => void;
   /** jump the range back onto today */
@@ -72,12 +76,14 @@ export function CalendarNav({
   onGoToDate,
   lastStep,
   collapsed = false,
+  fits,
+  narrow = false,
   keymap,
   className,
 }: CalendarNavProps) {
   const resolvedKeys = useMemo(() => resolveKeymap(keymap), [keymap]);
   const todayKey = resolvedKeys.byAction["today"];
-  const title = formatViewTitle(view);
+  const title = formatViewTitle(view, undefined, { short: narrow });
   const titleRef = useRef<HTMLSpanElement>(null);
   const lastTitle = useRef(title);
 
@@ -99,7 +105,7 @@ export function CalendarNav({
   }, [title, lastStep]);
 
   return (
-    <div className={cn("flex items-center gap-2", className)}>
+    <div className={cn("flex flex-wrap items-center gap-2", className)}>
       <div className="flex items-center">
         <StepButton dir={-1} view={viewSetting} onStep={onStep} hint={resolvedKeys.byAction["prev-period"]} />
         <StepButton dir={1} view={viewSetting} onStep={onStep} hint={resolvedKeys.byAction["next-period"]} />
@@ -128,7 +134,7 @@ export function CalendarNav({
         </TooltipPopup>
       </Tooltip>
 
-      <span ref={titleRef} className="min-w-40" suppressHydrationWarning>
+      <span ref={titleRef} className={narrow ? "min-w-0 whitespace-nowrap" : "min-w-40"} suppressHydrationWarning>
         <MonthYearPicker date={date} label={title} onPick={onGoToDate} />
       </span>
 
@@ -156,7 +162,7 @@ export function CalendarNav({
           >
             {VIEW_OPTIONS.map((opt) => {
               // `isNarrowSafe` is the same predicate `effectiveView` collapses on
-              const unavailable = collapsed && !isNarrowSafe(opt.key);
+              const unavailable = fits ? !fits(opt.key) : collapsed && !isNarrowSafe(opt.key);
               const hint = resolvedKeys.byAction[opt.action];
               return (
                 <MenuRadioItem

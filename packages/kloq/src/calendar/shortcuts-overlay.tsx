@@ -126,7 +126,7 @@ const SECTIONS: { title: string; rows: Row[] }[] = [
   },
 ];
 
-export interface ShortcutsOverlayProps {
+interface ShortcutsOverlayProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Host keymap overrides. */

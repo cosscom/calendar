@@ -193,7 +193,7 @@ export type KloqBatchOp =
 /** Optimistic seam: commits apply instantly; a rejection reverts and reports the ids. */
 export type OnCommit = (change: KloqChange) => void | Promise<void>;
 /** Called with the affected ids immediately before a revert, so the UI can capture geometry. */
-export type OnReverted = (ids: string[]) => void;
+type OnReverted = (ids: string[]) => void;
 
 export interface KloqStore {
   subscribe(l: () => void): () => void;
@@ -217,7 +217,7 @@ export interface KloqStore {
  * History hooks, InternalStore only. `replaceAll` persists + notifies but skips
  * the change listener and the seam (an undo is not a new commit).
  */
-export interface HistoryCapableStore extends KloqStore {
+interface HistoryCapableStore extends KloqStore {
   setChangeListener(
     l:
       | ((change: KloqChange, before: CalEvent[], after: CalEvent[]) => void)

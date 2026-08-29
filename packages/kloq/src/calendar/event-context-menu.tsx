@@ -83,7 +83,7 @@ export function fallbackDays(dayCount: number, todayIndex: number): Date[] {
   });
 }
 
-export interface CalendarContextMenuOptions {
+interface CalendarContextMenuOptions {
   hostRef: React.RefObject<HTMLElement | null>;
   events: PlacedEvent[];
   dayCount: number;
@@ -91,7 +91,7 @@ export interface CalendarContextMenuOptions {
   allDay?: boolean;
 }
 
-export interface CalendarContextMenuState {
+interface CalendarContextMenuState {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   close: () => void;
@@ -249,7 +249,7 @@ function scrollParent(el: HTMLElement | null): HTMLElement | null {
   return null;
 }
 
-export interface CalendarMenuHostProps {
+interface CalendarMenuHostProps {
   host: React.RefObject<HTMLElement | null>;
   /** Real date per visible column (`view.days`); see `fallbackDays`. */
   days: Date[];
@@ -268,7 +268,7 @@ function Hint({ keys }: { keys: string[] }) {
   );
 }
 
-export interface EventContextMenuProps extends CalendarMenuHostProps {
+interface EventContextMenuProps extends CalendarMenuHostProps {
   event: PlacedEvent;
   /** Whether this is the selected event (the 1–5 colour hints only apply then). */
   selected: boolean;
@@ -563,7 +563,7 @@ const VIEW_OPTIONS: { key: KloqView; label: string; icon: typeof Columns3 }[] =
     { key: "agenda", label: "Schedule", icon: CalendarRange },
   ];
 
-export interface GridContextMenuProps extends CalendarMenuHostProps {
+interface GridContextMenuProps extends CalendarMenuHostProps {
   slot: Extract<CalendarMenuTarget, { kind: "slot" }>;
   /** Column showing today, or -1. */
   todayIndex: number;

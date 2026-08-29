@@ -73,24 +73,30 @@ const monthYear = (d: Date, locale?: string) =>
 export function formatViewTitle(
   view: Pick<ViewDescriptor, "kind" | "days" | "month" | "year">,
   locale?: string,
+  opts: { short?: boolean } = {},
 ): string {
   const l = locale ?? "en-US";
   const days = view.days;
+  const short = opts.short === true;
+  const my = (d: Date) =>
+    short ? d.toLocaleDateString(l, { month: "short", year: "numeric" }) : monthYear(d, l);
   if (view.kind === "year" && view.year)
     return view.year.toLocaleDateString(l, { year: "numeric" });
   if (!days.length) return "";
-  if (view.kind === "month" && view.month) return monthYear(view.month, l);
+  if (view.kind === "month" && view.month) return my(view.month);
   const first = days[0];
   const last = days[days.length - 1];
   if (days.length === 1)
-    return first.toLocaleDateString(l, {
-      weekday: "long",
-      month: "long",
-      day: "numeric",
-      year: "numeric",
-    });
+    return short
+      ? first.toLocaleDateString(l, { weekday: "short", month: "short", day: "numeric" })
+      : first.toLocaleDateString(l, {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+          year: "numeric",
+        });
   if (first.getFullYear() === last.getFullYear()) {
-    if (first.getMonth() === last.getMonth()) return monthYear(first, l);
+    if (first.getMonth() === last.getMonth()) return my(first);
     const a = first.toLocaleDateString(l, { month: "short" });
     const b = last.toLocaleDateString(l, { month: "short" });
     return `${a} – ${b} ${last.getFullYear()}`;

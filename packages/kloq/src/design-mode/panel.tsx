@@ -20,7 +20,7 @@ const CORNER_CLASS: Record<Corner, string> = {
   br: "bottom-4 right-4",
 };
 
-export interface PanelProps {
+interface PanelProps {
   state: PanelState;
   patch: (p: Partial<PanelState>) => void;
   onClose: () => void;

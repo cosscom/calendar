@@ -19,7 +19,7 @@ const EDGE_ZONE = 56;
 const EDGE_MAX_V = 14;
 
 
-export interface MarqueeOptions {
+interface MarqueeOptions {
   canvasRef: RefObject<HTMLElement | null>;
   boxRef: RefObject<HTMLElement | null>;
   scrollRef?: RefObject<HTMLElement | null>;
@@ -46,7 +46,7 @@ interface MarqueeState {
   hits: string[];
 }
 
-export interface MarqueeHandle {
+interface MarqueeHandle {
   /** Returns `true` when it took the gesture — the caller must then not arm the drag engine. */
   tryStart(e: React.PointerEvent<HTMLElement>): boolean;
   isActive(): boolean;

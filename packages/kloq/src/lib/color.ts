@@ -18,11 +18,11 @@ const clamp01 = (n: number) => (n < 0 ? 0 : n > 1 ? 1 : n);
 
 export const rgb = (r: number, g: number, b: number): RGB => ({ r, g, b });
 
-export function srgbToLinear(c: number): number {
+function srgbToLinear(c: number): number {
   return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
 }
 
-export function linearToSrgb(c: number): number {
+function linearToSrgb(c: number): number {
   return c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
 }
 
@@ -34,7 +34,7 @@ interface Lab {
   b: number;
 }
 
-export function srgbToOklab({ r, g, b }: RGB): Lab {
+function srgbToOklab({ r, g, b }: RGB): Lab {
   const lr = srgbToLinear(r);
   const lg = srgbToLinear(g);
   const lb = srgbToLinear(b);
@@ -48,7 +48,7 @@ export function srgbToOklab({ r, g, b }: RGB): Lab {
   };
 }
 
-export function oklabToSrgb({ L, a, b }: Lab): RGB {
+function oklabToSrgb({ L, a, b }: Lab): RGB {
   const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
   const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
   const s_ = L - 0.0894841775 * a - 1.291485548 * b;
@@ -195,7 +195,7 @@ export function over(layer: RGBA, backdrop: RGB): RGB {
 }
 
 /** WCAG 2.x relative luminance. */
-export function relativeLuminance({ r, g, b }: RGB): number {
+function relativeLuminance({ r, g, b }: RGB): number {
   return (
     0.2126 * srgbToLinear(r) +
     0.7152 * srgbToLinear(g) +

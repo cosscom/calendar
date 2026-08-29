@@ -9,7 +9,7 @@ import { localZone, zoneAbbr } from "../lib/timezone";
 import { useKloqSettings } from "./settings-context";
 import { useGutterDate } from "./time-gutter";
 
-export interface GutterZoneLabelsProps {
+interface GutterZoneLabelsProps {
   /** The day the axis represents (see `gutterDateFor`). */
   day: Date | undefined;
   /** Present ⇒ the labels render as a button and this fires on press. */

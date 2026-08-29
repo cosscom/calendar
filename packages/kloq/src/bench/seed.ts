@@ -29,7 +29,7 @@ export function rng(seed: number): () => number {
   };
 }
 
-export interface SeedOptions {
+interface SeedOptions {
   /** how many events */
   count: number;
   /** the day the spread is centred on */

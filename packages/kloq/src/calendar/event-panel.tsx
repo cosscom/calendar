@@ -7,7 +7,6 @@
 
 import {
   AlignLeft,
-  Asterisk,
   Bell,
   CalendarArrowDown,
   ChevronLeft,
@@ -22,17 +21,11 @@ import {
   UserPlus,
   Users,
   Video,
-  X,
 } from "lucide-react";
 import {
-  useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
-  useState,
   useSyncExternalStore,
-  type ReactNode,
-  type Ref,
 } from "react";
 import { Button } from "../ui/button";
 import { Card } from "../ui/card";
@@ -42,19 +35,14 @@ import { Kbd } from "../ui/kbd";
 import { Separator } from "../ui/separator";
 import { Textarea } from "../ui/textarea";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
-import { craftBus } from "../lib/craft-bus";
 import { downloadICS } from "../lib/ics";
-import { parseQuickAdd } from "../lib/quick-add";
 import { useKloqStore } from "./store-context";
 import { useKloqSettings } from "./settings-context";
 import {
   addAttendees,
-  attendeeLabel,
   attendeeStatus,
-  avatarHue,
   cycleStatus,
   findAttendee,
-  initialsFor,
   isJoinableUrl,
   isOrganizer,
   removeAttendee,
@@ -67,7 +55,6 @@ import {
 } from "../lib/attendees";
 import { conflictsFor, describeConflicts } from "../lib/conflicts";
 import { eventWindow, mayOverlapWindow } from "../lib/event-window";
-import { describeRRule } from "../lib/rrule";
 import {
   applyPlan,
   deleteOccurrence,
@@ -77,13 +64,11 @@ import {
   occurrenceKey,
   previousOccurrence,
   type Occurrence,
-  type RecurrenceScope,
 } from "../lib/recurrence";
 import type { PlacedOccurrence } from "../lib/projection";
-import {
-  RecurrenceScopeDialog,
-  type RecurrenceScopeAction,
-} from "./recurrence-scope-dialog";
+import type { RecurrenceScopeAction } from "./recurrence-scope-dialog";
+import { useRecurrenceScope } from "./use-recurrence-scope";
+import { useDisclosure, type Field } from "./use-disclosure";
 import { RRuleBuilder } from "./rrule-builder";
 import { useRovingRadioGroup } from "./use-roving-radiogroup";
 import { ReminderField } from "./reminder-field";
@@ -94,69 +79,19 @@ import {
   minutesOfDate,
   parseInstant,
   wallMinutesBetween,
-  type Attendee,
-  type AttendeeStatus,
   type EventColor,
 } from "../lib/calendar-types";
 import { cn } from "../lib/utils";
 import { EVENT_COLORS } from "../lib/event-palette";
 import { announceCalendar, announceColor, announceDeleted } from "../lib/announce";
 import { useAnnounce } from "./live-region";
-import { prefersReducedMotion } from "../lib/springs";
-import { MS_PER_MINUTE } from "../lib/date-math";
-import { useLatest } from "../lib/use-latest";
-import { eventTitle } from "../lib/event-text";
-
-const PANEL_W = 320;
-const GAP = 10;
-const MARGIN = 8;
-const EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
-
-interface Pos {
-  x: number;
-  y: number;
-  /** which side of the block the panel sits on */
-  side: "right" | "left";
-}
-
-// surfaces above the panel that answer Escape first
-const OVERLAY_SELECTOR =
-  '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-popup]';
-
-// field chrome only appears on hover/focus
-const GHOST_FIELD = cn(
-  "border-transparent bg-transparent shadow-none before:hidden dark:bg-transparent",
-  "transition-[background-color,border-color] duration-150",
-  "hover:border-input hover:bg-background dark:hover:bg-input/32",
-  "has-[input:focus-visible,textarea:focus-visible]:border-input",
-  "has-[input:focus-visible,textarea:focus-visible]:bg-background",
-  "dark:has-[input:focus-visible,textarea:focus-visible]:bg-input/32",
-);
-
-/** Compact duration: 30min, 1h, 1h 30min. */
-function formatDuration(minutes: number): string {
-  const m = Math.max(0, Math.round(minutes));
-  const h = Math.floor(m / 60);
-  const rest = m % 60;
-  if (h === 0) return `${rest}min`;
-  return rest === 0 ? `${h}h` : `${h}h ${rest}min`;
-}
-
-type Field = "rrule" | "reminders" | "location" | "meetingUrl" | "attendees";
-
-interface Disclosure {
-  id: string;
-  fields: Partial<Record<Field, boolean>>;
-  draft: string;
-  invalid: boolean;
-}
-
-const freshDisclosure = (id: string): Disclosure => ({
-  id,
-  fields: {},
-  draft: "",
-  invalid: false,
-});
+import { eventTitle, formatDuration } from "../lib/event-text";
+import { AttendeeChip } from "./attendee-chip";
+import { GHOST_FIELD, PropertyRow, ReadOnlyRow, revealRow } from "./panel-rows";
+import { useAnchoredPanel } from "./use-anchored-panel";
+import { useFollowDrag } from "./use-follow-drag";
+import { usePanelKeys } from "./use-panel-keys";
+import { useTimeEdit } from "./use-time-edit";
 
 const ADDABLE: readonly [Field, typeof MapPin, string][] = [
   ["rrule", Repeat, "Add recurrence"],
@@ -166,160 +101,8 @@ const ADDABLE: readonly [Field, typeof MapPin, string][] = [
   ["attendees", UserPlus, "Add guests"],
 ];
 
-function revealRow(el: HTMLElement | null) {
-  if (!el || prefersReducedMotion() || el.dataset.revealed !== undefined) return;
-  el.dataset.revealed = "";
-  el.animate(
-    [
-      { opacity: 0, transform: "translateY(-4px)" },
-      { opacity: 1, transform: "none" },
-    ],
-    { duration: 180, easing: EASE },
-  );
-}
-
 const COLOR_KEYS = Object.keys(EVENT_COLORS) as EventColor[];
 const BUSY_KEYS = ["busy", "free"] as const;
-
-const STATUS_RING: Record<AttendeeStatus, string> = {
-  accepted: "bg-emerald-500",
-  declined: "bg-rose-500",
-  tentative: "bg-amber-500",
-  pending: "bg-muted-foreground/40",
-};
-
-function AttendeeChip({
-  attendee,
-  readOnly,
-  organizer,
-  you,
-  onRemove,
-  onCycle,
-  onToggleOptional,
-}: {
-  attendee: Attendee;
-  readOnly: boolean;
-  /** RFC 5545 ORGANIZER */
-  organizer: boolean;
-  you: boolean;
-  onRemove: () => void;
-  onCycle: () => void;
-  onToggleOptional: () => void;
-}) {
-  const hue = avatarHue(attendee.email);
-  const status = attendeeStatus(attendee);
-  const label = attendeeLabel(attendee);
-  return (
-    <li
-      className="group/att flex items-center gap-2 rounded-md py-0.5 ps-2.5 pe-1 transition-colors hover:bg-accent/60"
-      title={attendee.name ? `${attendee.name} — ${attendee.email}` : attendee.email}
-    >
-      <span className="relative shrink-0">
-        <span
-          aria-hidden
-          className={cn(
-            "grid size-6 place-items-center rounded-full text-[10px] font-medium tabular-nums",
-            status === "declined" && "opacity-56",
-          )}
-          style={{
-            backgroundColor: `color-mix(in oklab, hsl(${hue} 68% 50%) 18%, transparent)`,
-            color: `color-mix(in oklab, hsl(${hue} 68% 46%) 72%, var(--foreground))`,
-          }}
-        >
-          {initialsFor(attendee)}
-        </span>
-        <span
-          aria-hidden
-          className={cn(
-            "absolute -right-px -bottom-px size-2 rounded-full ring-2 ring-card",
-            STATUS_RING[status],
-          )}
-        />
-      </span>
-
-      <span className="min-w-0 flex-1 leading-tight">
-        <span
-          className={cn(
-            "block truncate text-xs text-foreground",
-            status === "declined" && "line-through opacity-64",
-          )}
-        >
-          {label}
-          {you ? (
-            <span className="ml-1 text-[10px] text-muted-foreground">you</span>
-          ) : null}
-        </span>
-        <span className="block truncate text-[10px] text-muted-foreground">
-          {STATUS_LABEL[status]}
-          {organizer ? " · Organiser" : ""}
-          {attendee.optional ? " · Optional" : ""}
-        </span>
-      </span>
-
-      {readOnly ? null : (
-        <span className="flex items-center opacity-0 transition-opacity group-hover/att:opacity-100 focus-within:opacity-100">
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            aria-label={
-              attendee.optional
-                ? `Mark ${label} as required`
-                : `Mark ${label} as optional`
-            }
-            aria-pressed={attendee.optional === true}
-            className={cn(
-              "text-muted-foreground",
-              attendee.optional && "text-foreground",
-            )}
-            onClick={onToggleOptional}
-          >
-            <Asterisk />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            aria-label={`Set RSVP for ${label} — currently ${STATUS_LABEL[status]}`}
-            className="text-muted-foreground"
-            onClick={onCycle}
-          >
-            <span
-              aria-hidden
-              className={cn("size-2.5 rounded-full", STATUS_RING[status])}
-            />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            aria-label={`Remove ${label}`}
-            className="text-muted-foreground hover:text-destructive-foreground"
-            onClick={onRemove}
-          >
-            <X />
-          </Button>
-        </span>
-      )}
-    </li>
-  );
-}
-
-function PropertyRow({
-  label,
-  rowRef,
-  children,
-}: {
-  label: string;
-  rowRef?: Ref<HTMLDivElement>;
-  children: ReactNode;
-}) {
-  return (
-    <div ref={rowRef} className="flex items-start gap-1">
-      <span className="w-16 shrink-0 pt-[5px] ps-2.5 text-[11px] leading-4 text-muted-foreground">
-        {label}
-      </span>
-      <div className="min-w-0 flex-1">{children}</div>
-    </div>
-  );
-}
 
 const SHORT_LABEL: Record<Field, string> = {
   rrule: "Repeat",
@@ -328,23 +111,6 @@ const SHORT_LABEL: Record<Field, string> = {
   meetingUrl: "Meet",
   attendees: "Guests",
 };
-
-function ReadOnlyRow({
-  icon,
-  children,
-}: {
-  icon: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <div className="flex items-start gap-2 px-0.5 text-sm text-foreground">
-      <span aria-hidden className="mt-0.5 shrink-0 text-muted-foreground [&_svg]:size-4">
-        {icon}
-      </span>
-      <span className="min-w-0 flex-1 break-words">{children}</span>
-    </div>
-  );
-}
 
 export interface EventPanelProps {
   /** The selected placement; `event.id` is the placement key, `event.source.id` the store id. */
@@ -391,8 +157,6 @@ export function EventPanel({
   const timeRef = useRef<HTMLSpanElement>(null);
   const dayRef = useRef<HTMLSpanElement>(null);
   const durRef = useRef<HTMLSpanElement>(null);
-  const posRef = useRef<Pos>({ x: 0, y: 0, side: "right" });
-  const mountedRef = useRef(false);
   // eventId is the placement id (anchoring, drag frames); storeId is what calendarStore is keyed by
   const eventId = event.id;
   const storeId = event.source.id;
@@ -410,39 +174,18 @@ export function EventPanel({
 
   const readOnly = event.readOnly === true;
 
-  const [timeEditing, setTimeEditing] = useState(false);
-  const [timeDraft, setTimeDraft] = useState("");
-  const [timeInvalid, setTimeInvalid] = useState(false);
-  const timeInputRef = useRef<HTMLInputElement>(null);
   const canEditTime = Boolean(onEditTime) && !readOnly && !event.allDay;
-  const beginTimeEdit = () => {
-    if (!canEditTime) return;
-    setTimeDraft(g.formatRange(spanStartMin, spanEndMin));
-    setTimeInvalid(false);
-    setTimeEditing(true);
-    requestAnimationFrame(() => timeInputRef.current?.select());
-  };
-  const commitTimeEdit = () => {
-    const r = parseQuickAdd(timeDraft, g.displayNow());
-    const heardATime =
-      r.start !== null &&
-      !r.allDay &&
-      r.tokens.some((t) => t.kind === "time");
-    if (!heardATime) {
-      setTimeInvalid(true);
-      return;
-    }
-    const startMin = r.start!.getHours() * 60 + r.start!.getMinutes();
-    const duration = r.end
-      ? Math.round((r.end.getTime() - r.start!.getTime()) / MS_PER_MINUTE)
-      : spanEndMin - spanStartMin;
-    if (duration <= 0) {
-      setTimeInvalid(true);
-      return;
-    }
-    onEditTime!(startMin, startMin + duration);
-    setTimeEditing(false);
-  };
+  const {
+    editing: timeEditing,
+    draft: timeDraft,
+    invalid: timeInvalid,
+    inputRef: timeInputRef,
+    begin: beginTimeEdit,
+    commit: commitTimeEdit,
+    setDraft: setTimeDraft,
+    setEditing: setTimeEditing,
+    setInvalid: setTimeInvalid,
+  } = useTimeEdit({ enabled: canEditTime, spanStartMin, spanEndMin, onEditTime });
   const attendees = event.attendees ?? [];
   const locationRef = useRef<HTMLInputElement>(null);
   const urlRef = useRef<HTMLInputElement>(null);
@@ -479,31 +222,30 @@ export function EventPanel({
     );
   };
 
-  // "this"/"following" detach or split with an empty patch, then select the result
-  const [scopeAsk, setScopeAsk] = useState<RecurrenceScopeAction | null>(null);
-
-  const runScope = (scope: RecurrenceScope) => {
-    if (!occurrence) return;
-    if (scopeAsk === "delete") {
-      applyPlan(calendarStore, deleteOccurrence(master, occurrence, scope));
-      announce(announceDeleted([event]));
-      onClose();
-      return;
-    }
-    const plan = editOccurrence(master, occurrence, {}, scope, { makeId: g.makeId });
-    applyPlan(calendarStore, plan);
-    if (plan.selectId) {
-      const ms = parseInstant(occurrence.start);
-      onSelectOccurrence?.(
-        plan.selectId,
-        new Date(Number.isNaN(ms) ? Date.now() : ms),
-      );
-    }
+  const askScope = useRecurrenceScope();
+  // the panel commits per keystroke, so the scope is chosen up front via the shared prompt
+  const changeScope = (action: RecurrenceScopeAction) => {
+    if (!occurrence || !askScope) return;
+    void askScope({ action, event: master, occurrence }).then((scope) => {
+      if (!scope) return;
+      if (action === "delete") {
+        applyPlan(calendarStore, deleteOccurrence(master, occurrence, scope));
+        announce(announceDeleted([event]));
+        onClose();
+        return;
+      }
+      const plan = editOccurrence(master, occurrence, {}, scope, { makeId: g.makeId });
+      applyPlan(calendarStore, plan);
+      if (plan.selectId) {
+        const ms = parseInstant(occurrence.start);
+        onSelectOccurrence?.(plan.selectId, new Date(Number.isNaN(ms) ? Date.now() : ms));
+      }
+    });
   };
 
   const requestDelete = () => {
-    if (series) {
-      setScopeAsk("delete");
+    if (series && askScope) {
+      changeScope("delete");
       return;
     }
     calendarStore.remove(storeId);
@@ -540,11 +282,6 @@ export function EventPanel({
     [event.source, nearby, currentUserEmail],
   );
 
-  // per-event state keyed by id, so switching events needs no reset effect
-  const [disc, setDisc] = useState<Disclosure>(() => freshDisclosure(eventId));
-  const d = disc.id === eventId ? disc : freshDisclosure(eventId);
-  const { draft, invalid: draftInvalid } = d;
-
   const hasValue: Record<Field, boolean> = {
     rrule: Boolean(rrule),
     reminders: (reminders?.length ?? 0) > 0,
@@ -552,8 +289,6 @@ export function EventPanel({
     meetingUrl: Boolean(event.meetingUrl),
     attendees: attendees.length > 0,
   };
-  const shows = (f: Field) => hasValue[f] || d.fields[f] === true;
-
   const focusField = (f: Field) => {
     if (f === "rrule") repeatRef.current?.focus();
     else if (f === "reminders") reminderRef.current?.focus();
@@ -561,11 +296,11 @@ export function EventPanel({
     else if (f === "meetingUrl") urlRef.current?.focus();
     else guestRef.current?.focus();
   };
-
-  const reveal = (f: Field) => {
-    setDisc({ ...d, fields: { ...d.fields, [f]: true } });
-    requestAnimationFrame(() => focusField(f));
-  };
+  const { d, draft, invalid: draftInvalid, setDisc, shows, reveal } = useDisclosure(
+    eventId,
+    hasValue,
+    focusField,
+  );
 
   const commitGuests = (raw: string) => {
     const next = addAttendees(attendees, raw);
@@ -578,241 +313,24 @@ export function EventPanel({
     return true;
   };
 
-  const computePos = (anchor: DOMRect): Pos => {
-    const wrap = wrapRef.current;
-    const h = wrap?.offsetHeight ?? 200;
-    let side: Pos["side"] = "right";
-    let x = anchor.right + GAP;
-    if (x + PANEL_W > window.innerWidth - MARGIN) {
-      side = "left";
-      x = anchor.left - GAP - PANEL_W;
-      if (x < MARGIN) x = MARGIN; // extreme narrow: best effort
-    }
-    const y = Math.min(
-      Math.max(anchor.top, MARGIN),
-      Math.max(MARGIN, window.innerHeight - h - MARGIN),
-    );
-    return { x, y, side };
-  };
-
-  const applyPos = (p: Pos) => {
-    const wrap = wrapRef.current;
-    if (!wrap) return;
-    posRef.current = p;
-    wrap.style.transform = `translate(${p.x}px, ${p.y}px)`;
-    wrap.dataset.side = p.side;
-  };
-
-  const reanchor = (animate: boolean) => {
-    const anchor = getAnchor(eventId);
-    const wrap = wrapRef.current;
-    if (!anchor || !wrap) return;
-    const prev = posRef.current;
-    const next = computePos(anchor.getBoundingClientRect());
-    if (animate && !prefersReducedMotion()) {
-      wrap.animate(
-        [
-          { transform: `translate(${prev.x}px, ${prev.y}px)` },
-          { transform: `translate(${next.x}px, ${next.y}px)` },
-        ],
-        { duration: 200, easing: EASE },
-      );
-    }
-    applyPos(next);
-  };
-
-  // entrance on first mount, morph on anchor change
-  useLayoutEffect(() => {
-    const wrap = wrapRef.current;
-    const anchor = getAnchor(eventId);
-    if (!wrap || !anchor) return;
-
-    if (!mountedRef.current) {
-      mountedRef.current = true;
-      const p = computePos(anchor.getBoundingClientRect());
-      applyPos(p);
-      const card = wrap.querySelector<HTMLElement>("[data-slot=card]");
-      if (card) {
-        card.style.transformOrigin = p.side === "right" ? "left top" : "right top";
-        card.animate(
-          prefersReducedMotion()
-            ? [{ opacity: 0 }, { opacity: 1 }]
-            : [
-                {
-                  opacity: 0,
-                  transform: `scale(0.92) translateX(${p.side === "right" ? -8 : 8}px)`,
-                },
-                { opacity: 1, transform: "none" },
-              ],
-          { duration: prefersReducedMotion() ? 120 : 240, easing: EASE },
-        );
-      }
-    } else {
-      reanchor(true);
-      const card = wrap.querySelector<HTMLElement>("[data-slot=card]");
-      card?.animate([{ opacity: 0.5 }, { opacity: 1 }], {
-        duration: 160,
-        easing: "ease-out",
-      });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [eventId]);
-
-  useEffect(() => {
-    const onShift = () => reanchor(false);
-    window.addEventListener("scroll", onShift, { capture: true, passive: true });
-    window.addEventListener("resize", onShift, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onShift, { capture: true });
-      window.removeEventListener("resize", onShift);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [eventId]);
-
-  // re-anchor on resize so the y clamp sees the new height; skipped while a drag drives position
-  useEffect(() => {
-    const wrap = wrapRef.current;
-    if (!wrap || typeof ResizeObserver === "undefined") return;
-    let first = true;
-    const ro = new ResizeObserver(() => {
-      if (first) {
-        first = false;
-        return;
-      }
-      if (wrap.dataset.following !== undefined) return;
-      reanchor(false);
-    });
-    ro.observe(wrap);
-    return () => ro.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // labels/format can change under the [eventId] subscription; read via ref
-  const liveRef = useLatest({ dayNamesLong, spanLabel, formatRange: g.formatRange });
-
-  useEffect(() => {
-    let settleRaf = 0;
-    const wrap = wrapRef.current;
-
-    const follow = () => reanchor(false);
-
-    const unsub = craftBus.subscribe((e) => {
-      if (e.type === "design-mode") return;
-      if (e.frame.id !== eventId) return;
-
-      if (e.type === "drag:start" || e.type === "drag:frame") {
-        if (wrap && !wrap.dataset.following) {
-          wrap.dataset.following = "";
-          wrap.style.pointerEvents = "none";
-          wrap.style.opacity = "0.85";
-        }
-        follow();
-        const live = liveRef.current;
-        if (e.frame.endDayIndex !== undefined) {
-          if (dayRef.current)
-            dayRef.current.textContent = live.spanLabel(
-              e.frame.dayIndex,
-              e.frame.endDayIndex,
-            );
-          if (timeRef.current) timeRef.current.textContent = "All day";
-        } else {
-          if (timeRef.current)
-            timeRef.current.textContent = live.formatRange(
-              e.frame.startMin,
-              e.frame.endMin,
-            );
-          if (durRef.current)
-            durRef.current.textContent = formatDuration(
-              e.frame.endMin - e.frame.startMin,
-            );
-          if (dayRef.current)
-            dayRef.current.textContent = live.dayNamesLong[e.frame.dayIndex] ?? "";
-        }
-        return;
-      }
-
-      // ride along with the settle spring, then let go
-      const start = performance.now();
-      const settle = () => {
-        follow();
-        if (performance.now() - start < 320) {
-          settleRaf = requestAnimationFrame(settle);
-        } else if (wrap) {
-          delete wrap.dataset.following;
-          wrap.style.pointerEvents = "";
-          wrap.style.opacity = "";
-          follow();
-        }
-      };
-      settleRaf = requestAnimationFrame(settle);
-    });
-    return () => {
-      cancelAnimationFrame(settleRaf);
-      unsub();
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [eventId]);
-
-  // only a new event pulls focus; otherwise the grid's roving tabindex keeps it (non-modal)
-  useEffect(() => {
-    if (!isNew || readOnly) return;
-    const t = requestAnimationFrame(() => {
-      inputRef.current?.focus();
-      inputRef.current?.select();
-    });
-    return () => cancelAnimationFrame(t);
-  }, [isNew, eventId, readOnly]);
-
-  useEffect(() => {
-    if (isNew) return;
-    announce("Event details open, press Tab to edit");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // on unmount, return focus to the block only if the panel still held it
-  const restoreRef = useLatest({ getAnchor, eventId });
-  useEffect(() => {
-    const wrap = wrapRef.current;
-    return () => {
-      const active = document.activeElement;
-      if (!wrap || !active || !wrap.contains(active)) return;
-      const { getAnchor: get, eventId: id } = restoreRef.current;
-      get(id)?.focus();
-    };
-  }, []);
-
-  // Escape abandons; a drag-created event is discarded rather than left untitled
-  const cancelRef = useLatest(onCancel ?? onClose);
-  useEffect(() => {
-    if (scopeAsk !== null) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.defaultPrevented) return;
-      const wrap = wrapRef.current;
-      const target = e.target as Element | null;
-      // topmost surface owns Escape; rrule/reminder fields stop it in capture — stay in bubble phase
-      if (
-        target?.closest?.(OVERLAY_SELECTOR) &&
-        !(wrap && wrap.contains(target))
-      )
-        return;
-      cancelRef.current();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [scopeAsk]);
-
-  // ⌘⇧E exports the selected event as .ics
-  const eventRef = useLatest(event);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.code === "KeyE" && e.shiftKey && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault();
-        downloadICS(eventRef.current);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  const { reanchor } = useAnchoredPanel(wrapRef, getAnchor, eventId);
+  useFollowDrag({
+    wrapRef,
+    eventId,
+    reanchor,
+    refs: { timeRef, dayRef, durRef },
+    live: { dayNamesLong, spanLabel, formatRange: g.formatRange },
+  });
+  usePanelKeys({
+    wrapRef,
+    inputRef,
+    eventId,
+    event,
+    isNew,
+    readOnly,
+    getAnchor,
+    onCancel: onCancel ?? onClose,
+  });
 
   const c = EVENT_COLORS[event.color];
   const own = event.color;
@@ -997,7 +515,6 @@ export function EventPanel({
             </div>
           ) : null}
 
-          {/* the panel commits per keystroke, so scope is chosen up front, not on save */}
           {series && !readOnly ? (
             <div className="flex items-center justify-between gap-2 px-2.5 text-[11px] text-muted-foreground">
               <span className="min-w-0 flex-1 truncate">
@@ -1009,7 +526,7 @@ export function EventPanel({
               <button
                 type="button"
                 className="shrink-0 rounded-sm underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-                onClick={() => setScopeAsk("edit")}
+                onClick={() => changeScope("edit")}
               >
                 Change…
               </button>
@@ -1514,18 +1031,6 @@ export function EventPanel({
         </div>
       </Card>
 
-      <RecurrenceScopeDialog
-        open={scopeAsk !== null}
-        onOpenChange={(next) => setScopeAsk(next ? scopeAsk : null)}
-        action={scopeAsk ?? "edit"}
-        title={event.title}
-        summary={rrule ? describeRRule(rrule) : undefined}
-        // the first occurrence has no "and following": it would mean "all events"
-        scopes={
-          occurrence?.isFirst ? (["this", "all"] as const) : undefined
-        }
-        onChoose={runScope}
-      />
     </div>
   );
 }

@@ -15,7 +15,7 @@ import { cn } from "../lib/utils";
 import { Kbd } from "../ui/kbd";
 import { eventTitle } from "../lib/event-text";
 
-export interface MoveToInputProps {
+interface MoveToInputProps {
   value: string;
   onValueChange: (value: string) => void;
   event: CalEvent;

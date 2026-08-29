@@ -10,7 +10,7 @@ import { Kbd } from "../ui/kbd";
 import { Row, Section, Toggle } from "./panel";
 import { composite, contrastLabel, hex, pageBackground, resolveColor } from "./resolve-color";
 
-export interface InspectInfo {
+interface InspectInfo {
   kind: "event" | "slot" | "lane" | "element";
   /** headline in the badge */
   label: string;
@@ -27,7 +27,7 @@ let state: InspectState = { info: null, frozen: false };
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((l) => l());
 
-export const inspectStore = {
+const inspectStore = {
   get: () => state,
   subscribe(l: () => void) {
     listeners.add(l);
@@ -141,7 +141,7 @@ function describeSlot(canvas: HTMLElement, x: number, y: number, g: KloqSettings
   };
 }
 
-export function describeAt(x: number, y: number, store: KloqStore | null, g: KloqSettings): InspectInfo | null {
+function describeAt(x: number, y: number, store: KloqStore | null, g: KloqSettings): InspectInfo | null {
   const hit = document.elementFromPoint(x, y) as HTMLElement | null;
   if (!hit || hit.closest("[data-design-overlay]") || hit === document.documentElement || hit === document.body) return null;
   const block = hit.closest<HTMLElement>("[data-cal-event]");

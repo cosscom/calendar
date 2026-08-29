@@ -3,7 +3,7 @@
  * spoken by `calendar/live-region.tsx`, on commit, never per frame.
  */
 
-export interface EventRef {
+interface EventRef {
   title?: string;
 }
 

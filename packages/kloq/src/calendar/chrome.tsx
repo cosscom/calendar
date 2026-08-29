@@ -22,6 +22,10 @@ export interface KloqChrome {
   viewSetting: KloqView;
   /** true when a narrow box is overriding the consumer's view */
   collapsed?: boolean;
+  /** true below the narrow breakpoint (phone width) */
+  narrow?: boolean;
+  /** whether a view fits the box at its current width */
+  fits?: (view: KloqView) => boolean;
   /** anchor date the view is resolved around */
   date: Date;
   /** true when today is inside the visible range */
@@ -98,6 +102,8 @@ export function KloqNav({ className }: { className?: string }) {
       onGoToDate={k.goToDate}
       lastStep={k.lastStep}
       collapsed={k.collapsed}
+      narrow={k.narrow}
+      fits={k.fits}
       keymap={k.keymap}
     />
   );

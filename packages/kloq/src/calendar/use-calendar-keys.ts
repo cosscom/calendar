@@ -34,11 +34,11 @@ import { resetZoom, zoomBy } from "../lib/density";
 const COLOR_ORDER = Object.keys(EVENT_COLORS) as EventColor[];
 
 /** Column-space patch; `updateEvent`'s implementer converts to store space. */
-export type PlacedEventPatch = Partial<
+type PlacedEventPatch = Partial<
   Pick<PlacedEvent, "dayIndex" | "endDayIndex" | "startMin" | "endMin" | "color">
 >;
 
-export interface CalendarKeysOpts {
+interface CalendarKeysOpts {
   rootRef: RefObject<HTMLElement | null>;
   /** Let ⌘K / ⌘Z / ⇧⌘Z fire without focus. Off by default — embedded calendars must not steal undo. */
   globalShortcuts?: boolean;
@@ -197,7 +197,7 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
 
       // with an empty selection ⌘C falls through to the browser's own copy
       const sel = o.current.selection;
-      if (sel && (e.metaKey || e.ctrlKey)) {
+      if (sel && (e.metaKey || e.ctrlKey) && !e.altKey) {
         const key = e.key.toLowerCase();
         if (key === "a") {
           e.preventDefault();
@@ -227,7 +227,8 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
         }
         return;
       }
-      if (e.metaKey || e.ctrlKey) return;
+      // ⌥⇧⌘↑↓ (start-edge resize) is the one ⌘ chord that belongs to the ⌥ layer below
+      if ((e.metaKey || e.ctrlKey) && !e.altKey) return;
 
       if (sel && sel.count > 0 && (e.key === "Backspace" || e.key === "Delete")) {
         e.preventDefault();

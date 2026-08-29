@@ -19,7 +19,7 @@ import {
   type RecurrenceScopeAction,
 } from "./recurrence-scope-dialog";
 
-export interface RecurrenceScopeRequest {
+interface RecurrenceScopeRequest {
   /** what the answer will be used for — copy and button colour hang off it */
   action: RecurrenceScopeAction;
   /** the MASTER store event, never a placement */
@@ -29,7 +29,7 @@ export interface RecurrenceScopeRequest {
 }
 
 /** Ask, and get an answer or `null` for "they dismissed it". */
-export type AskRecurrenceScope = (
+type AskRecurrenceScope = (
   request: RecurrenceScopeRequest,
 ) => Promise<RecurrenceScope | null>;
 

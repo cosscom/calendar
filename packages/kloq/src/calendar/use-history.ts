@@ -38,7 +38,7 @@ function idsOf(change: KloqChange): string[] {
   }
 }
 
-export interface HistoryHandle {
+interface HistoryHandle {
   undo(): void;
   redo(): void;
 }

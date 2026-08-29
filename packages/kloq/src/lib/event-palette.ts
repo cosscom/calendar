@@ -86,14 +86,14 @@ export const EVENT_TIME_CSS = `color-mix(in oklab, ${EVENT_TEXT_CSS} ${Math.roun
 )}%, var(--background))`;
 
 /** One `bg-<ramp>/<alpha>` layer. */
-export interface TintLayer {
+interface TintLayer {
   /** e.g. `blue-500` */
   ramp: string;
   /** 0–1 */
   alpha: number;
 }
 
-export interface TintSpec {
+interface TintSpec {
   rest: TintLayer;
   hover: TintLayer;
 }

@@ -25,7 +25,7 @@ import {
   type KloqDensity,
 } from "../lib/density";
 
-export interface DensityControls extends DensityState {
+interface DensityControls extends DensityState {
   /** `"125%"` — for a readout or a ⌘K item's trailing hint */
   readonly zoomLabel: string;
   readonly canZoomIn: boolean;

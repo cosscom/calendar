@@ -1,6 +1,6 @@
 /** Annotation pins for design mode, matched to elements by `data-craft="<pin-id>"`. */
 
-export interface PinNote {
+interface PinNote {
   title: string;
   note: string;
 }

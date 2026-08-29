@@ -57,3 +57,6 @@ packages/kloq/dist/
 # remotion render output
 video/out/
 video/stills/
+
+# claude worktrees
+.claude/worktrees/

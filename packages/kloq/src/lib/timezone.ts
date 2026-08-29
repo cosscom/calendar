@@ -3,7 +3,7 @@
  * the zoned proxy `Date` (local getters read another zone's clock), and cached formatters.
  */
 
-import type { Instant } from "./calendar-types";
+import type { Instant } from "./instant";
 import { MS_PER_DAY, MS_PER_MINUTE, pad2 } from "./date-math";
 
 /** Anything that names a moment: epoch ms, a `Date`, or a parseable string. */

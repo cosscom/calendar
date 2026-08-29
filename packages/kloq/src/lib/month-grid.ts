@@ -55,7 +55,7 @@ function compareForPacking(a: PlacedEvent, b: PlacedEvent): number {
   return compareForDay(a, b);
 }
 
-export interface MonthLayoutOptions {
+interface MonthLayoutOptions {
   /** columns in the grid */
   dayCount: number;
   /** chip rows a cell can show */

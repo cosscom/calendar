@@ -5,7 +5,7 @@ import { DRAG_THRESHOLD_PX } from "./calendar-types";
 /** Matches base-ui's context-menu delay. */
 export const LONG_PRESS_MS = 500;
 
-export type LongPressPhase = "pending" | "armed" | "cancelled";
+type LongPressPhase = "pending" | "armed" | "cancelled";
 
 export interface LongPressState {
   readonly phase: LongPressPhase;
@@ -16,7 +16,7 @@ export interface LongPressState {
   readonly movePx: number;
 }
 
-export interface LongPressOptions {
+interface LongPressOptions {
   delayMs?: number;
   movePx?: number;
 }

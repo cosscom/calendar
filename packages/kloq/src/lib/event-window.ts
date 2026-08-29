@@ -10,7 +10,7 @@ import { pad2 } from "./date-math";
 export const WINDOW_SLACK_DAYS = 2;
 
 /** Half-open `[lo, hi)` bound pair, as `"YYYY-MM-DD"` day keys. */
-export interface EventWindow {
+interface EventWindow {
   /** first day an event may touch */
   lo: string;
   /** first day it may NOT touch — exclusive */

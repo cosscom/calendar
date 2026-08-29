@@ -1,7 +1,7 @@
 /** selection — the multi-select model as pure data: an ordered id set, an `anchor` pivot and a `lead`. */
 
-import type { PlacedEvent, PlacementId } from "./calendar-types";
-import { withoutSegment } from "./recurrence";
+import { parseInstant, type Instant, type PlacedEvent, type PlacementId } from "./calendar-types";
+import { masterIdOf, occurrenceStartOf, withoutSegment } from "./recurrence";
 
 /** The event id behind a placement, `@segment` suffix removed (guarded on `segment.n`, not the string). */
 export const eventKeyOf = (e: PlacedEvent): string =>
@@ -165,6 +165,31 @@ export function remapSelection(
   const anchor = sel.anchor === null ? null : map(sel.anchor);
   const lead = sel.lead === null ? null : map(sel.lead);
   return changed ? selectionFrom(ids, { anchor, lead }) : sel;
+}
+
+/**
+ * The placement of the same series closest to `near` — where a selection lands
+ * when a rule edit renames its occurrence (`id` → `id#instant`) or removes it.
+ */
+export function nearestOfSeries(
+  events: readonly PlacedEvent[],
+  id: string,
+  near: Instant | null,
+): PlacementId | undefined {
+  const master = masterIdOf(id);
+  const at = near === null ? null : parseInstant(near);
+  let best: PlacementId | undefined;
+  let bestGap = Infinity;
+  for (const e of events) {
+    if (masterIdOf(e.id) !== master) continue;
+    const start = occurrenceStartOf(e.id) ?? e.source.start;
+    const gap = at === null ? 0 : Math.abs(parseInstant(start) - at);
+    if (gap < bestGap) {
+      best = e.id;
+      bestGap = gap;
+    }
+  }
+  return best;
 }
 
 /** Drop ids no longer in `existing`. Returns the SAME object when nothing changed. */

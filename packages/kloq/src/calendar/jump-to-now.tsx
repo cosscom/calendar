@@ -104,7 +104,7 @@ export function JumpToNow({ scrollRef, todayIndex }: JumpToNowProps) {
   };
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-3 z-30 flex justify-center">
+    <div className="pointer-events-none absolute inset-x-0 bottom-3 z-30 flex justify-center max-sm:justify-end max-sm:pr-3">
       <Button
         variant="outline"
         size="xs"
