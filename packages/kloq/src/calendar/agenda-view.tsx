@@ -107,7 +107,7 @@ export function AgendaView({
             Nothing scheduled in this range.
           </p>
         ) : (
-          <div role="list" aria-label="Schedule">
+          <div role="list" aria-label="Schedule" className="mx-auto w-full max-w-3xl">
             {agenda.days.map((day) => {
               const dateLabel = fullDate(day.date, g.locale);
               return (

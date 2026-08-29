@@ -114,8 +114,12 @@ const title = formatViewTitle(view);         // "Feb – Mar 2026"`}
           ~43px, narrower than a fingertip. So below 640px of the{" "}
           <em>component&apos;s own box</em> (a ResizeObserver, not a media
           query — a 400px calendar in a desktop sidebar is narrow no matter
-          the viewport) the time-grid views collapse to a single day. On by
-          default; <code>responsive=&#123;false&#125;</code> opts out.
+          the viewport) the time-grid views collapse to a single day, the
+          month draws a dot per event instead of titled chips, and the year
+          becomes a month. Between 640px and 900px a week squeezes to three
+          days instead. On by default; <code>responsive=&#123;false&#125;</code>{" "}
+          opts out, and <code>responsive=&#123;&#123; breakpoint, mediumBreakpoint, mediumDays, collapseTo &#125;&#125;</code>{" "}
+          tunes the tiers.
         </P>
         <Callout>
           The collapse never rewrites a controlled <code>view</code>. Your

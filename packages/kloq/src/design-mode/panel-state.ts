@@ -33,7 +33,7 @@ const DEFAULT_PANEL: PanelState = {
 function load(): PanelState {
   try {
     const raw = localStorage.getItem(KEY);
-    if (!raw) return DEFAULT_PANEL;
+    if (!raw) return innerWidth < 640 ? { ...DEFAULT_PANEL, collapsed: true } : DEFAULT_PANEL;
     const saved = JSON.parse(raw) as Partial<PanelState>;
     return {
       ...DEFAULT_PANEL,

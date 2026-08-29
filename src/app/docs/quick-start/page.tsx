@@ -78,8 +78,9 @@ export default function Calendar() {
           whatever box you give it and never reaches for the window. Give it
           a real height (<code>h-dvh</code>, a grid row, a flex column) or it
           will collapse to nothing — the one mistake everyone makes first.
-          When its own box gets too narrow for a multi-column grid it
-          collapses to a single-day view on its own; <code>responsive=&#123;false&#125;</code>{" "}
+          When its own box gets too narrow for a seven-column grid it
+          collapses on its own — three days below ~900px, a single day (or a
+          compact month) below 640px; <code>responsive=&#123;false&#125;</code>{" "}
           opts out.
         </P>
       </Section>

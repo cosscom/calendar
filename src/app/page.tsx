@@ -267,7 +267,7 @@ export default function Home() {
             <p className="landing-rise rounded-full border bg-card px-3 py-1 text-sm text-muted-foreground shadow-xs">
               It&apos;s about time.
             </p>
-            <h1 className="landing-rise mt-6 font-heading text-5xl font-semibold tracking-tight text-balance [animation-delay:80ms] sm:text-6xl md:text-7xl">
+            <h1 className="landing-rise mt-6 max-w-full font-heading text-[clamp(2rem,10.5vw,4.5rem)] font-semibold tracking-tight text-balance [animation-delay:80ms] [overflow-wrap:anywhere]">
               <span className="sr-only">
                 A calendar obsessed with micro-perfection.
               </span>
@@ -285,7 +285,7 @@ export default function Home() {
               and a command palette that reaches everything. Scheduling, taken
               unreasonably seriously.
             </p>
-            <div className="landing-rise mt-8 flex items-center gap-3 [animation-delay:240ms]">
+            <div className="landing-rise mt-8 flex flex-wrap items-center justify-center gap-3 [animation-delay:240ms]">
               {primaryCta}
               <Button variant="outline" render={<Link href="/demo" />}>
                 Try the live demo
@@ -376,7 +376,7 @@ export default function Home() {
                 <code>npx shadcn@latest add @kloq/kloq</code>
               </pre>
             </div>
-            <div className="landing-reveal mt-6 flex items-center gap-3">
+            <div className="landing-reveal mt-6 flex flex-wrap items-center gap-3">
               <Button render={<Link href="/docs/registry" />}>
                 Read the registry docs
               </Button>

@@ -1,18 +1,27 @@
 /**
- * responsive — pure narrow-collapse decision: `intent` (what the host asked for)
- * vs `effective` (what renders). Everything reading "the current view" must use effective.
+ * responsive — pure collapse decision: `intent` (what the host asked for) vs
+ * `effective` (what renders). Everything reading "the current view" must use effective.
+ *
+ * Two tiers: below `breakpoint` (narrow) only day, agenda and a compact month
+ * fit; below `mediumBreakpoint` a seven-column week squeezes to three days.
  */
 
 import { MIN_N_DAY_VIEW, viewKind, type KloqView } from "./calendar-types";
 
 /** Tailwind's `sm`; below it a week column is ~83px and can't fit time + title on one line. */
 export const NARROW_BREAKPOINT = 640;
+/** Below this a 7-column week still truncates every title; three days read fine. */
+export const MEDIUM_BREAKPOINT = 900;
+export const MEDIUM_DAYS = 3;
 
-const NARROW_SAFE_VIEWS: readonly KloqView[] = ["day", "agenda"];
+const NARROW_SAFE_VIEWS: readonly KloqView[] = ["day", "agenda", "month"];
 
 interface ResponsiveConfig {
   breakpoint?: number;
   collapseTo?: KloqView;
+  /** width under which a week becomes `mediumDays`; `0` disables the tier */
+  mediumBreakpoint?: number;
+  mediumDays?: number;
 }
 
 export type ResponsiveSetting = boolean | ResponsiveConfig | undefined;
@@ -21,12 +30,16 @@ export interface ResolvedResponsive {
   readonly enabled: boolean;
   readonly breakpoint: number;
   readonly collapseTo: KloqView;
+  readonly mediumBreakpoint: number;
+  readonly mediumDays: number;
 }
 
 export const RESPONSIVE_DEFAULT: ResolvedResponsive = {
   enabled: true,
   breakpoint: NARROW_BREAKPOINT,
   collapseTo: "day",
+  mediumBreakpoint: MEDIUM_BREAKPOINT,
+  mediumDays: MEDIUM_DAYS,
 };
 
 export const RESPONSIVE_OFF: ResolvedResponsive = {
@@ -42,14 +55,26 @@ export function resolveResponsive(
   const bp = Number.isFinite(setting.breakpoint)
     ? Math.max(1, setting.breakpoint as number)
     : NARROW_BREAKPOINT;
+  const medium = Number.isFinite(setting.mediumBreakpoint)
+    ? Math.max(0, setting.mediumBreakpoint as number)
+    : MEDIUM_BREAKPOINT;
+  const days = Number.isFinite(setting.mediumDays)
+    ? Math.max(MIN_N_DAY_VIEW, Math.floor(setting.mediumDays as number))
+    : MEDIUM_DAYS;
+  const collapseTo =
+    setting.collapseTo !== undefined && isNarrowSafe(setting.collapseTo) && setting.collapseTo !== "month"
+      ? setting.collapseTo
+      : "day";
   return {
     enabled: true,
     breakpoint: bp,
-    collapseTo: isNarrowSafe(setting.collapseTo) ? setting.collapseTo! : "day",
+    collapseTo,
+    mediumBreakpoint: Math.max(bp, medium),
+    mediumDays: days,
   };
 }
 
-/** Day and agenda read well narrow; a numeric `1` is the day view spelled differently. */
+/** Day, agenda and (compact) month read well narrow; a numeric `1` is the day view spelled differently. */
 export function isNarrowSafe(view: KloqView | undefined): boolean {
   if (view === undefined) return false;
   if (typeof view === "number") return view < MIN_N_DAY_VIEW;
@@ -86,13 +111,25 @@ export function effectiveView(
   const same = { intent, effective: intent, collapsed: false } as const;
   if (!cfg.enabled) return same;
   if (!Number.isFinite(width) || width <= 0) return same;
-  if (width >= cfg.breakpoint) return same;
-  if (isNarrowSafe(intent)) return same;
-  return { intent, effective: cfg.collapseTo, collapsed: true };
+  if (width < cfg.breakpoint) {
+    if (isNarrowSafe(intent)) return same;
+    return { intent, effective: intent === "year" ? "month" : cfg.collapseTo, collapsed: true };
+  }
+  if (cfg.mediumBreakpoint > 0 && width < cfg.mediumBreakpoint) {
+    const wide =
+      intent === "week" || (typeof intent === "number" && intent > cfg.mediumDays);
+    if (wide) return { intent, effective: cfg.mediumDays, collapsed: true };
+  }
+  return same;
 }
 
-/** View to hand back when the box widens, or `null`; only while intent is still what we collapsed to. */
-export function restoreIntent(
+/**
+ * What to request now for a host that adopted an earlier collapse: the original
+ * intent once it fits again, the next tier's view when the box moved between
+ * tiers, or `null` when nothing should change. Stands down as soon as the host
+ * picks something other than what we reported.
+ */
+export function reconcileIntent(
   width: number,
   intent: KloqView,
   collapsedFrom: KloqView | null,
@@ -100,8 +137,12 @@ export function restoreIntent(
   cfg: ResolvedResponsive,
 ): KloqView | null {
   if (!cfg.enabled || collapsedFrom === null) return null;
-  if (!Number.isFinite(width) || width < cfg.breakpoint) return null;
+  if (!Number.isFinite(width) || width <= 0) return null;
   if (collapsedTo !== null && intent !== collapsedTo) return null;
-  if (intent === collapsedFrom) return null;
-  return collapsedFrom;
+  const next = effectiveView(width, collapsedFrom, cfg);
+  if (!next.collapsed) return intent === collapsedFrom ? null : collapsedFrom;
+  return next.effective === intent ? null : next.effective;
 }
+
+/** @deprecated use {@link reconcileIntent} */
+export const restoreIntent = reconcileIntent;

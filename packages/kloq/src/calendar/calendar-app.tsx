@@ -87,7 +87,7 @@ import {
   type KloqSelectionHandle,
 } from "./use-selection";
 import { useResponsiveView } from "./use-responsive";
-import type { ResponsiveSetting } from "../lib/responsive";
+import { effectiveView as resolveEffectiveView, type ResponsiveSetting } from "../lib/responsive";
 import {
   filterVisibleEvents,
   resolveDefaultCalendar,
@@ -1727,6 +1727,9 @@ function CalendarAppInner({
       view,
       viewSetting: effectiveView,
       collapsed: responsiveView.collapsed,
+      narrow: responsiveView.narrow,
+      fits: (v: KloqView) =>
+        !resolveEffectiveView(responsiveView.width, v, responsiveView.config).collapsed,
       date: anchorDate,
       atToday: view.todayIndex >= 0,
       lastStep,
@@ -1748,6 +1751,9 @@ function CalendarAppInner({
       effectiveView,
       viewSetting,
       responsiveView.collapsed,
+      responsiveView.narrow,
+      responsiveView.width,
+      responsiveView.config,
       anchorDate,
       lastStep,
       step,
@@ -1803,6 +1809,7 @@ function CalendarAppInner({
           ) : view.kind === "month" ? (
             <MonthView
               view={view}
+              compact={responsiveView.narrow}
               events={projected.all}
               selectedId={selectedId}
               registerNode={registerNode}

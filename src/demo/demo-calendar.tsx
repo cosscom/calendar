@@ -241,11 +241,14 @@ export function DemoCalendar({ stress }: { stress?: StressOptions | null }) {
               )}
               <div className="flex items-center gap-2">
                 <Kloq.Nav />
-                <Kloq.Reset />
-                <Separator orientation="vertical" className="mx-1 h-5" />
-                <Button size="sm" render={<Link href="/docs/installation" />}>
-                  Install
-                </Button>
+                {/* reset lives in ⌘K too, and install is a docs link — neither earns phone width */}
+                <div className="hidden items-center gap-2 min-[480px]:flex">
+                  <Kloq.Reset />
+                  <Separator orientation="vertical" className="mx-1 h-5" />
+                  <Button size="sm" render={<Link href="/docs/installation" />}>
+                    Install
+                  </Button>
+                </div>
               </div>
             </Kloq.Toolbar>
 

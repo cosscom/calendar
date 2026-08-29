@@ -170,7 +170,7 @@ export function YearView({
       onKeyDown={onKeyDown}
     >
       <div
-        className="grid gap-4 p-4"
+        className="mx-auto grid w-full max-w-7xl gap-4 p-4"
         style={{ gridTemplateColumns: "repeat(auto-fill, minmax(11rem, 1fr))" }}
       >
         {months.map((m) => {
