@@ -2,7 +2,7 @@
  * The contrast matrix — every event colour, on every theme, in both schemes.
  *
  * The audit's finding was that event text was a hardcoded Tailwind step over a
- * theme-token background with "no contrast guarantee across 5 colours × 14
+ * theme-token background with "no contrast guarantee across 5 colours × 19
  * themes × 2 modes". This is that guarantee, and it is a real one: the test
  * reads the SHIPPED stylesheet, resolves the theme tokens the way a browser
  * would (`var()`, `color-mix()`, Tailwind's oklch palette), paints the tint
@@ -205,8 +205,8 @@ const SCHEMES = ["light", "dark"] as const;
 
 describe("event text contrast", () => {
   it("covers every theme the stylesheet ships", () => {
-    // 13 named themes + the built-in default = 14, per the audit
-    expect(THEMES.length).toBe(14);
+    // 18 named themes + the built-in default = 19
+    expect(THEMES.length).toBe(19);
   });
 
   for (const theme of THEMES) {

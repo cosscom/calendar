@@ -383,7 +383,7 @@ export function EventPanel({
         }
       }}
     >
-      <Card className="gap-0 overflow-hidden p-0 shadow-lg/10">
+      <Card className="gap-0 overflow-hidden p-0 shadow-(--shadow-lg)">
         <div className="flex flex-col gap-2 p-3 pb-2.5">
           {readOnly ? (
             <div className="flex items-center gap-2 px-0.5">
@@ -608,7 +608,7 @@ export function EventPanel({
                         className={cn(
                           "rounded-[calc(var(--radius-md)-2px)] px-2 py-px text-[11px] transition-colors",
                           busy === value
-                            ? "bg-background text-foreground shadow-xs/5"
+                            ? "bg-background text-foreground shadow-(--shadow-xs)"
                             : "text-muted-foreground hover:text-foreground",
                         )}
                       >
@@ -878,7 +878,7 @@ export function EventPanel({
                           className={cn(
                             "rounded-[calc(var(--radius-md)-2px)] px-2 py-0.5 text-[11px] transition-colors",
                             attendeeStatus(me) === choice.status
-                              ? "bg-background text-foreground shadow-xs/5"
+                              ? "bg-background text-foreground shadow-(--shadow-xs)"
                               : "text-muted-foreground hover:text-foreground",
                           )}
                         >

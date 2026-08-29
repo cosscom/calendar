@@ -76,7 +76,7 @@ export const AllDayChip = memo(function AllDayChip({
         "focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
         c.tint,
         c.ink,
-        selected && cn("z-20 shadow-md ring-2", c.ring),
+        selected && cn("z-20 shadow-(--shadow-md) ring-2", c.ring),
       )}
       style={{
         top: row * rowHeight + 3,

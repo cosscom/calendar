@@ -72,7 +72,7 @@ export const Panel = React.forwardRef<HTMLDivElement, PanelProps>(function Panel
         ref={innerRef}
         data-dm-panel
         className={cn(
-          "pointer-events-auto fixed z-[3] flex w-72 max-h-[calc(100dvh-2rem)] flex-col overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-lg",
+          "pointer-events-auto fixed z-[3] flex w-72 max-h-[calc(100dvh-2rem)] flex-col overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-(--shadow-lg)",
           CORNER_CLASS[state.corner],
           drag ? "transition-none" : "transition-[top,left,right,bottom] duration-200",
         )}

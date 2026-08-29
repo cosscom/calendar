@@ -10,7 +10,6 @@ import { NetworkSection } from "./network";
 import { OverlayLayers, OverlaysSection } from "./overlays";
 import { Panel } from "./panel";
 import { usePanelState } from "./panel-state";
-import { PinsLayer, TourSection } from "./pins-layer";
 import { ThemeSection } from "./theme";
 
 export function DesignModeOverlay(): React.ReactElement | null {
@@ -24,11 +23,9 @@ export function DesignModeOverlay(): React.ReactElement | null {
     <div data-design-overlay className="pointer-events-none fixed inset-0 z-50">
       <OverlayLayers overlays={state.overlays} width={state.width} settings={settings} />
       <InspectLayer store={store} settings={settings} />
-      <PinsLayer />
       <Panel state={state} patch={patch} onClose={() => setEnabled(false)}>
         <InspectSection />
         <MotionSection settings={settings} />
-        <TourSection />
         <OverlaysSection state={state} patch={patch} />
         <ThemeSection />
         <NetworkSection />

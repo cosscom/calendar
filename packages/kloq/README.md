@@ -2,7 +2,7 @@
 
 A calendar obsessed with micro-perfection, built on [coss ui](https://coss.com/ui).
 Hand-tuned drag physics (create / move / resize / all-day spans), a Cron-grade
-event panel, fourteen themes (including ports of Dracula, Nord, Tokyo Night,
+event panel, nineteen themes (including ports of Dracula, Nord, Tokyo Night,
 Catppuccin, Gruvbox, Solarized and One), and a Figma-style design mode — all
 swappable through typed component slots.
 
@@ -552,22 +552,35 @@ panel writes. Calling it outside `<Kloq>` throws.
 
 ## Themes
 
-Fourteen themes, each defined for **both light and dark**, varying colours,
-radius and font. They are CSS blocks (`html[data-kloq-theme="…"]`) shipped in
-`styles.css`; this module is just the metadata and the apply/persist side.
+Nineteen themes, each defined for **both light and dark**, varying colours,
+radius, font and shadow. They are CSS blocks (`html[data-kloq-theme="…"]`)
+shipped in `styles.css`; this module is just the metadata and the apply/persist
+side.
 
-Two families, distinguished by `theme.family`:
+Three families, distinguished by `theme.family`:
 
 | family   | ids |
 | -------- | --- |
 | `coss`   | `coss` `midnight` `paper` `forest` `ultraviolet` `terminal` `rose` |
 | `editor` | `dracula` `nord` `tokyo-night` `catppuccin` `gruvbox` `solarized` `one` |
+| `saas`   | `calcom` `graphite` `ember` `geist` `ivory` |
 
 The `editor` set are ports of well-known code-editor palettes, mapped onto the
 same semantic tokens. Each one has a genuine upstream light *and* dark palette
 — Alucard for Dracula, Tokyo Night Day, Catppuccin Latte, One Light, and so on
 — so none of the light variants are invented. `theme.credit` names the
 upstream project.
+
+The `saas` set rebuilds the look of well-known products — Cal.com, and
+Linear / Raycast / Vercel / ChatGPT under neutral names — from their public
+CSS: radius, border alpha, shadow stacks and type were measured rather than
+guessed. Geist reads `--font-geist-sans` and Cal.com reads `--font-cal-sans`
+when the host defines them, and fall back to the theme's stack otherwise.
+
+Every theme also sets `--shadow-xs` / `--shadow-sm` / `--shadow-md` /
+`--shadow-lg` (built on `--shadow-color`), which every elevated surface —
+popovers, menus, dialogs, cards, form controls, the drag lift — reads at
+runtime. A flat theme sets them near-transparent; a heavy one stacks them.
 
 ```tsx
 import {
@@ -619,8 +632,7 @@ for free even without wiring your own UI.
 
 ## Design mode
 
-`⌥D` toggles a Figma-style inspector over the calendar: annotation pins on the
-craft details, hover inspection with a live computed-style readout (size, radius,
+`⌥D` toggles a Figma-style inspector over the calendar: hover inspection with a live computed-style readout (size, radius,
 padding, type, gap), a craft-bus panel streaming drag state / time / velocity in
 real time, an 8pt grid toggle, and the theme picker. It's on by default.
 
@@ -888,7 +900,7 @@ From `kloq/themes`: `THEMES`, `getTheme`, `setTheme`,
 From `kloq/design-mode`: `KloqDesignMode`,
 `DesignModeProvider`, `DesignModeOverlay`, `DesignModeHint`, `useDesignMode`,
 `registerNetworkSim`, `getNetworkSim`, `subscribeNetworkSim`,
-`NetworkSimHandle`, `PINS`, `PIN_ORDER`.
+`NetworkSimHandle`.
 
 ## Not yet supported
 

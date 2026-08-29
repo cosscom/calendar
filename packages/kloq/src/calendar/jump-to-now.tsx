@@ -108,7 +108,7 @@ export function JumpToNow({ scrollRef, todayIndex }: JumpToNowProps) {
       <Button
         variant="outline"
         size="xs"
-        className="pointer-events-auto rounded-full shadow-md"
+        className="pointer-events-auto rounded-full shadow-(--shadow-md)"
         onClick={jump}
       >
         {dir === "up" ? <ArrowUp /> : <ArrowDown />}

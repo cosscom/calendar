@@ -98,19 +98,4 @@ export const REGISTRY_ITEMS: RegistryItemDef[] = [
       },
     ],
   },
-  {
-    name: "booking-picker",
-    title: "Booking picker",
-    description:
-      "A booking-page slot picker: busy times as the backdrop, snapped slot clicks, a draft block you can re-place, confirm.",
-    type: "registry:block",
-    dependencies: [],
-    registryDependencies: [CORE_ITEM_URL],
-    files: [
-      {
-        path: "src/registry/booking-picker/booking-picker.tsx",
-        target: "components/kloq-blocks/booking-picker.tsx",
-      },
-    ],
-  },
 ];

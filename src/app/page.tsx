@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import { HeroCalendarLazy } from "@/components/landing/hero-calendar-lazy";
@@ -259,30 +260,46 @@ const FACTS = [
   "React 19 · Tailwind v4",
 ];
 
-const STEPS = [
+function Code({ children }: { children: ReactNode }) {
+  return (
+    <code className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[0.8125em] text-foreground">
+      {children}
+    </code>
+  );
+}
+
+const STEPS: { title: string; body: ReactNode }[] = [
   {
-    title: "Install the source",
-    body: "One command. The whole source lands under components/kloq — yours to edit.",
-    file: "terminal",
-    code: "npx shadcn@latest add @kloq/kloq",
+    title: "Run the command",
+    body: (
+      <>
+        The whole source lands under <Code>components/kloq</Code> — drag engine, views, themes, palette. Yours to edit.
+      </>
+    ),
   },
   {
     title: "Import the stylesheet once",
-    body: "Tokens, springs and all nineteen themes, scoped so nothing else on the page changes.",
-    file: "app/layout.tsx",
-    code: 'import "@/components/kloq/styles/kloq.css";',
+    body: (
+      <>
+        <Code>import &quot;@/components/kloq/styles/kloq.css&quot;</Code> in your root layout. Tokens, springs and all nineteen themes, scoped so nothing else on the page changes.
+      </>
+    ),
   },
   {
     title: "Give it a box",
     body: "It fills whatever height you hand it. No props gets you a week view with sample events.",
-    file: "app/calendar.tsx",
-    code: `import { Kloq } from "@/components/kloq";
-
-export default function Calendar() {
-  return <div className="h-dvh"><Kloq /></div>;
-}`,
   },
 ];
+
+const USAGE = `import { Kloq } from "@/components/kloq";
+
+export default function Calendar() {
+  return (
+    <div className="h-dvh">
+      <Kloq />
+    </div>
+  );
+}`;
 
 export default function Home() {
   const primaryCta = <Button render={<a href="#install" />}>Install it</Button>;
@@ -414,28 +431,31 @@ export default function Home() {
             </p>
             <InstallCommand className="landing-reveal mt-8 max-w-xl" />
 
-            <div className="mt-12 grid gap-8 lg:grid-cols-[minmax(0,26rem)_1fr] lg:gap-12">
-              <ol className="flex flex-col gap-6">
-                {STEPS.map(({ title, body, code, file }, i) => (
-                  <li key={title} className="landing-reveal flex gap-4">
-                    <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border bg-card font-mono text-xs">
-                      {i + 1}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="font-medium">{title}</h3>
-                      <p className="mt-1 text-sm text-muted-foreground">{body}</p>
-                      <CodeCard title={file} className="mt-3 text-xs [&_pre]:p-3 [&_pre]:leading-5">
-                        {code}
-                      </CodeCard>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-              <div className="landing-reveal min-w-0">
-                <p className="mb-3 text-sm text-muted-foreground">
-                  …and this is what that gives you. Live, not a screenshot.
+            <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,24rem)_1fr] lg:gap-14">
+              <div className="flex flex-col gap-8">
+                <ol className="flex flex-col gap-5">
+                  {STEPS.map(({ title, body }, i) => (
+                    <li key={title} className="landing-reveal flex gap-4">
+                      <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border bg-card font-mono text-xs">
+                        {i + 1}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="font-medium">{title}</h3>
+                        <p className="mt-1 text-pretty text-sm leading-6 text-muted-foreground">{body}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+                <CodeCard title="app/calendar.tsx" className="landing-reveal text-[13px] [&_pre]:leading-6">
+                  {USAGE}
+                </CodeCard>
+              </div>
+              <div className="landing-reveal flex min-w-0 flex-col">
+                <p className="mb-3 flex items-center gap-2 text-sm text-muted-foreground">
+                  <span className="size-1.5 rounded-full bg-emerald-500" />
+                  What that file renders — live, not a screenshot.
                 </p>
-                <SampleCalendar />
+                <SampleCalendar height="36rem" />
               </div>
             </div>
 

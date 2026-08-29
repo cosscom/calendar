@@ -12,8 +12,8 @@ export interface KloqTheme {
   name: string;
   /** picker chip colors: [background, primary, accent] */
   swatch: [string, string, string];
-  /** "editor" = a port of a well-known code-editor theme */
-  family: "coss" | "editor";
+  /** "editor" = a port of a well-known code-editor theme; "saas" = the look of a well-known product, rebuilt from its public CSS */
+  family: "coss" | "editor" | "saas";
   /** the scheme the theme was designed in — the picker leads with it */
   origin?: "light" | "dark";
   credit?: string;
@@ -43,6 +43,18 @@ export const THEMES: KloqTheme[] = [
     credit: "Solarized", swatch: ["#fdf6e3", "#268bd2", "#2aa198"] },
   { id: "one", name: "One", family: "editor", origin: "dark",
     credit: "One Dark / One Light", swatch: ["#282c34", "#61afef", "#c678dd"] },
+
+  // saas looks: radius, borders, shadow stacks and type measured from each product's public site
+  { id: "calcom", name: "Cal.com", family: "saas", origin: "light",
+    credit: "Cal.com", swatch: ["#ffffff", "#111827", "#6b7280"] },
+  { id: "graphite", name: "Graphite", family: "saas", origin: "dark",
+    credit: "Inspired by Linear", swatch: ["#08090a", "#5e6ad2", "#8a8f98"] },
+  { id: "ember", name: "Ember", family: "saas", origin: "dark",
+    credit: "Inspired by Raycast", swatch: ["#07080a", "#e6e6e6", "#ff6363"] },
+  { id: "geist", name: "Geist", family: "saas", origin: "dark",
+    credit: "Inspired by Vercel", swatch: ["#000000", "#ededed", "#0070f3"] },
+  { id: "ivory", name: "Ivory", family: "saas", origin: "light",
+    credit: "Inspired by ChatGPT", swatch: ["#f9f9f9", "#0d0d0d", "#b4b4b4"] },
 ];
 
 export function getTheme(): string {

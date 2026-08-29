@@ -169,7 +169,7 @@ const SEGMENT = cn(
   "flex-1 cursor-pointer rounded-[calc(var(--radius-md)-2px)] px-2 py-1 text-center text-[11px] leading-4",
   "text-muted-foreground transition-colors hover:text-foreground",
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-  "aria-checked:bg-background aria-checked:text-foreground aria-checked:shadow-xs/5",
+  "aria-checked:bg-background aria-checked:text-foreground aria-checked:shadow-(--shadow-xs)",
 );
 
 const PILL = cn(

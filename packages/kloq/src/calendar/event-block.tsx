@@ -3,8 +3,6 @@
 import { memo } from "react";
 import type React from "react";
 import { cn } from "../lib/utils";
-import { masterIdOf } from "../lib/recurrence";
-import { craftPinFor } from "../lib/craft-pins";
 import {
   continuesAfter,
   continuesBefore,
@@ -93,8 +91,6 @@ export const EventBlock = memo(function EventBlock({ event, dayCount, dayNamesSh
       data-day={event.dayIndex}
       data-col={layout.col}
       data-cols={layout.cols}
-      // recurring instance ids are `${masterId}#${occurrenceStart}`; key pins by master
-      data-craft={craftPinFor(masterIdOf(event.id))}
       ref={(node) => registerNode(event.id, node)}
       onPointerDown={(e) => onPointerDown(e, event)}
       // `detail === 0` marks a click no pointer produced (AT activation)
@@ -128,7 +124,7 @@ export const EventBlock = memo(function EventBlock({ event, dayCount, dayNamesSh
         compact ? "justify-center py-0" : "gap-0.5 py-1.5",
         c.tint,
         c.ink,
-        selected && cn("z-20 shadow-lg ring-2", c.ring),
+        selected && cn("z-20 shadow-(--shadow-lg) ring-2", c.ring),
         multi && "ring-ring ring-offset-1 ring-offset-background",
       )}
       style={{

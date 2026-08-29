@@ -586,7 +586,7 @@ export function KloqCommandMenu({
       search: `${t.name} ${t.credit ?? ""} ${t.family} theme`,
       label: t.name,
       meta: t.credit,
-      hint: t.family === "editor" ? "editor" : undefined,
+      hint: t.family === "coss" ? undefined : t.family,
       icon: <Palette />,
       group: "Theme",
       order: i,

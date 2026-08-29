@@ -171,6 +171,11 @@
   --code-foreground: var(--foreground);
   --code-highlight: --alpha(var(--color-black) / 4%);
   --radius: 0.625rem;
+  --shadow-color: var(--color-black);
+  --shadow-xs: 0 1px 2px 0 --alpha(var(--shadow-color) / 5%);
+  --shadow-sm: 0 1px 3px 0 --alpha(var(--shadow-color) / 5%), 0 1px 2px -1px --alpha(var(--shadow-color) / 5%);
+  --shadow-md: 0 4px 6px -1px --alpha(var(--shadow-color) / 5%), 0 2px 4px -2px --alpha(var(--shadow-color) / 5%);
+  --shadow-lg: 0 10px 15px -3px --alpha(var(--shadow-color) / 5%), 0 4px 6px -4px --alpha(var(--shadow-color) / 5%);
   --sidebar: var(--color-neutral-50);
   --sidebar-accent: --alpha(var(--color-black) / 4%);
   --sidebar-accent-foreground: var(--color-neutral-800);
@@ -232,6 +237,7 @@
   [data-kloq-root] {
     background: var(--background);
     color: var(--foreground);
+    font-family: var(--font-sans);
     border-color: var(--border);
     outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
   }
@@ -313,11 +319,11 @@
   cursor: grabbing;
   transition: none;
   box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--color-black) calc(4% * var(--kloq-lift)), transparent),
+    0 0 0 1px color-mix(in oklab, var(--shadow-color) calc(4% * var(--kloq-lift)), transparent),
     0 calc(4px * var(--kloq-lift)) calc(12px * var(--kloq-lift))
-      color-mix(in oklab, var(--color-black) calc(12% * var(--kloq-lift)), transparent),
+      color-mix(in oklab, var(--shadow-color) calc(12% * var(--kloq-lift)), transparent),
     0 calc(12px * var(--kloq-lift)) calc(32px * var(--kloq-lift))
-      color-mix(in oklab, var(--color-black) calc(10% * var(--kloq-lift)), transparent);
+      color-mix(in oklab, var(--shadow-color) calc(10% * var(--kloq-lift)), transparent);
   will-change: transform;
 }
 .dark [data-cal-event][data-dragging],
@@ -325,9 +331,9 @@
   box-shadow:
     0 0 0 1px color-mix(in oklab, var(--color-white) calc(6% * var(--kloq-lift)), transparent),
     0 calc(4px * var(--kloq-lift)) calc(12px * var(--kloq-lift))
-      color-mix(in oklab, var(--color-black) calc(40% * var(--kloq-lift)), transparent),
+      color-mix(in oklab, var(--shadow-color) calc(40% * var(--kloq-lift)), transparent),
     0 calc(12px * var(--kloq-lift)) calc(32px * var(--kloq-lift))
-      color-mix(in oklab, var(--color-black) calc(32% * var(--kloq-lift)), transparent);
+      color-mix(in oklab, var(--shadow-color) calc(32% * var(--kloq-lift)), transparent);
 }
 
 /* origin ghost, engine-cloned */
@@ -425,7 +431,8 @@ body[data-cal-duplicating] [data-cal-event] {
     transition-property: opacity !important;
   }
 }
-/* kloq themes — token overrides for a [data-kloq-root] under [data-kloq-theme] / .dark[data-kloq-theme] (html, usually) */
+/* kloq themes — token overrides for a [data-kloq-root] under [data-kloq-theme] / .dark[data-kloq-theme] (html, usually).
+   Colours, --radius, fonts and the --shadow-xs/sm/md/lg stacks (which every elevated surface reads at runtime). */
 
 /* theme swap crossfade, added briefly by setTheme() */
 .kloq-theme-fading [data-kloq-root],
@@ -965,6 +972,263 @@ body[data-cal-duplicating] [data-cal-event] {
   --border: --alpha(#5c6370 / 46%);
   --input: --alpha(#5c6370 / 58%);
   --ring: #c678dd;
+}
+
+/* ── Cal.com — black on white, Cal Sans headings, 6px, hairline gray borders ── */
+[data-kloq-theme="calcom"] [data-kloq-root],
+[data-kloq-theme="calcom"][data-kloq-root] {
+  --font-heading: var(--font-cal-sans, "Cal Sans"), var(--font-sans);
+  --radius: 0.5rem;
+  --background: #ffffff;
+  --foreground: #111827;
+  --card: #ffffff;
+  --card-foreground: #111827;
+  --popover: #ffffff;
+  --popover-foreground: #111827;
+  --primary: #111827;
+  --primary-foreground: #ffffff;
+  --accent: #f3f4f6;
+  --accent-foreground: #111827;
+  --muted: #f3f4f6;
+  --muted-foreground: #6b7280;
+  --border: #e5e7eb;
+  --input: #d1d5db;
+  --ring: #9ca3af;
+  --shadow-xs: 0 1px 2px 0 --alpha(var(--shadow-color) / 6%);
+  --shadow-sm: 0 1px 3px 0 --alpha(var(--shadow-color) / 8%);
+  --shadow-md: 0 2px 6px -1px --alpha(var(--shadow-color) / 8%);
+  --shadow-lg: 0 2px 6px -1px --alpha(var(--shadow-color) / 8%), 0 8px 24px -4px --alpha(var(--shadow-color) / 8%);
+}
+.dark[data-kloq-theme="calcom"] [data-kloq-root],
+.dark [data-kloq-theme="calcom"] [data-kloq-root],
+[data-kloq-theme="calcom"] .dark [data-kloq-root] {
+  --font-heading: var(--font-cal-sans, "Cal Sans"), var(--font-sans);
+  --radius: 0.5rem;
+  --background: #101010;
+  --foreground: #f3f4f6;
+  --card: #161616;
+  --card-foreground: #f3f4f6;
+  --popover: #1c1c1c;
+  --popover-foreground: #f3f4f6;
+  --primary: #f3f4f6;
+  --primary-foreground: #101010;
+  --accent: #2b2b2b;
+  --accent-foreground: #f3f4f6;
+  --muted: #1c1c1c;
+  --muted-foreground: #a5a5a5;
+  --border: #2b2b2b;
+  --input: #4a4a4a;
+  --ring: #757575;
+  --shadow-xs: 0 1px 2px 0 --alpha(var(--shadow-color) / 30%);
+  --shadow-sm: 0 1px 3px 0 --alpha(var(--shadow-color) / 35%);
+  --shadow-md: 0 2px 6px -1px --alpha(var(--shadow-color) / 40%);
+  --shadow-lg: 0 2px 6px -1px --alpha(var(--shadow-color) / 40%), 0 8px 24px -4px --alpha(var(--shadow-color) / 45%);
+}
+
+/* ── Graphite — Linear-style near-black, indigo, tight tracking, deep soft shadows ── */
+[data-kloq-theme="graphite"] [data-kloq-root],
+[data-kloq-theme="graphite"][data-kloq-root] {
+  --radius: 0.5rem;
+  --background: #fcfcfc;
+  --foreground: #282a30;
+  --card: #ffffff;
+  --card-foreground: #282a30;
+  --popover: #ffffff;
+  --popover-foreground: #282a30;
+  --primary: #5e6ad2;
+  --primary-foreground: #ffffff;
+  --accent: --alpha(#5e6ad2 / 8%);
+  --accent-foreground: #282a30;
+  --muted: --alpha(#282a30 / 5%);
+  --muted-foreground: #6b6f76;
+  --border: --alpha(#282a30 / 9%);
+  --input: --alpha(#282a30 / 13%);
+  --ring: #5e6ad2;
+  --shadow-color: #1e1f3d;
+  --shadow-xs: 0 1px 2px 0 --alpha(var(--shadow-color) / 6%);
+  --shadow-sm: 0 1px 3px 0 --alpha(var(--shadow-color) / 8%);
+  --shadow-md: 0 2px 4px 0 --alpha(var(--shadow-color) / 6%), 0 6px 12px -4px --alpha(var(--shadow-color) / 8%);
+  --shadow-lg: 0 4px 8px -4px --alpha(var(--shadow-color) / 10%), 0 12px 32px -8px --alpha(var(--shadow-color) / 14%);
+}
+.dark[data-kloq-theme="graphite"] [data-kloq-root],
+.dark [data-kloq-theme="graphite"] [data-kloq-root],
+[data-kloq-theme="graphite"] .dark [data-kloq-root] {
+  --radius: 0.5rem;
+  --background: #08090a;
+  --foreground: #f7f8f8;
+  --card: #0f1011;
+  --card-foreground: #f7f8f8;
+  --popover: #191a1c;
+  --popover-foreground: #f7f8f8;
+  --primary: #5e6ad2;
+  --primary-foreground: #ffffff;
+  --accent: --alpha(#6e79d6 / 14%);
+  --accent-foreground: #e2e4e7;
+  --muted: --alpha(#ffffff / 5%);
+  --muted-foreground: #8a8f98;
+  --border: --alpha(#ffffff / 8%);
+  --input: --alpha(#ffffff / 12%);
+  --ring: #6e79d6;
+  --shadow-color: #000000;
+  --shadow-xs: 0 1px 2px 0 --alpha(var(--shadow-color) / 25%);
+  --shadow-sm: 0 1px 3px 0 --alpha(var(--shadow-color) / 30%);
+  --shadow-md: 0 2px 6px 0 --alpha(var(--shadow-color) / 30%), 0 6px 16px -4px --alpha(var(--shadow-color) / 30%);
+  --shadow-lg: 0 4px 8px -4px --alpha(var(--shadow-color) / 35%), 0 8px 24px 0 --alpha(var(--shadow-color) / 35%);
+}
+
+/* ── Ember — Raycast-style jet black, translucent panels, red accent, heavy shadows ── */
+[data-kloq-theme="ember"] [data-kloq-root],
+[data-kloq-theme="ember"][data-kloq-root] {
+  --radius: 0.75rem;
+  --background: #f5f5f7;
+  --foreground: #1c1c1e;
+  --card: #ffffff;
+  --card-foreground: #1c1c1e;
+  --popover: #ffffff;
+  --popover-foreground: #1c1c1e;
+  --primary: #2f3031;
+  --primary-foreground: #ffffff;
+  --accent: --alpha(#ff6363 / 10%);
+  --accent-foreground: #1c1c1e;
+  --muted: --alpha(#1c1c1e / 5%);
+  --muted-foreground: #6b6b6e;
+  --border: --alpha(#1c1c1e / 8%);
+  --input: --alpha(#1c1c1e / 12%);
+  --ring: #ff6363;
+  --shadow-xs: 0 1px 3px 0 --alpha(var(--shadow-color) / 8%);
+  --shadow-sm: 0 2px 6px 0 --alpha(var(--shadow-color) / 8%);
+  --shadow-md: 0 4px 16px -2px --alpha(var(--shadow-color) / 12%);
+  --shadow-lg: 0 2px 8px 0 --alpha(var(--shadow-color) / 8%), 0 8px 32px -4px --alpha(var(--shadow-color) / 18%);
+}
+.dark[data-kloq-theme="ember"] [data-kloq-root],
+.dark [data-kloq-theme="ember"] [data-kloq-root],
+[data-kloq-theme="ember"] .dark [data-kloq-root] {
+  --radius: 0.75rem;
+  --background: #07080a;
+  --foreground: #f5f5f5;
+  --card: #16171a;
+  --card-foreground: #f5f5f5;
+  --popover: #1c1d20;
+  --popover-foreground: #f5f5f5;
+  --primary: #e6e6e6;
+  --primary-foreground: #1c1c1c;
+  --accent: --alpha(#ff6363 / 14%);
+  --accent-foreground: #ffb4b4;
+  --muted: --alpha(#ffffff / 6%);
+  --muted-foreground: #9c9c9d;
+  --border: --alpha(#ffffff / 8%);
+  --input: --alpha(#ffffff / 10%);
+  --ring: #ff6363;
+  --shadow-xs: 0 1px 3px 0 --alpha(var(--shadow-color) / 40%);
+  --shadow-sm: 0 2px 6px 0 --alpha(var(--shadow-color) / 40%);
+  --shadow-md: 0 4px 16px -2px --alpha(var(--shadow-color) / 50%);
+  --shadow-lg: 0 2px 8px 0 --alpha(var(--shadow-color) / 40%), 0 8px 32px -4px --alpha(var(--shadow-color) / 60%);
+}
+
+/* ── Geist — Vercel's black/white, Geist Sans, 6px, whisper-thin shadows ─── */
+[data-kloq-theme="geist"] [data-kloq-root],
+[data-kloq-theme="geist"][data-kloq-root] {
+  --font-sans: var(--font-geist-sans, "Geist"), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-geist-sans, "Geist"), ui-sans-serif, system-ui, sans-serif;
+  --radius: 0.375rem;
+  --background: #fafafa;
+  --foreground: #171717;
+  --card: #ffffff;
+  --card-foreground: #171717;
+  --popover: #ffffff;
+  --popover-foreground: #171717;
+  --primary: #171717;
+  --primary-foreground: #ffffff;
+  --accent: --alpha(#000000 / 4%);
+  --accent-foreground: #171717;
+  --muted: --alpha(#000000 / 5%);
+  --muted-foreground: #666666;
+  --border: --alpha(#000000 / 8%);
+  --input: --alpha(#000000 / 10%);
+  --ring: #0070f3;
+  --shadow-xs: 0 1px 2px 0 --alpha(var(--shadow-color) / 4%);
+  --shadow-sm: 0 2px 2px 0 --alpha(var(--shadow-color) / 4%);
+  --shadow-md: 0 2px 2px 0 --alpha(var(--shadow-color) / 4%), 0 8px 8px -8px --alpha(var(--shadow-color) / 4%);
+  --shadow-lg: 0 1px 1px 0 --alpha(var(--shadow-color) / 2%), 0 4px 8px -4px --alpha(var(--shadow-color) / 4%), 0 16px 24px -8px --alpha(var(--shadow-color) / 6%);
+}
+.dark[data-kloq-theme="geist"] [data-kloq-root],
+.dark [data-kloq-theme="geist"] [data-kloq-root],
+[data-kloq-theme="geist"] .dark [data-kloq-root] {
+  --font-sans: var(--font-geist-sans, "Geist"), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-geist-sans, "Geist"), ui-sans-serif, system-ui, sans-serif;
+  --radius: 0.375rem;
+  --background: #000000;
+  --foreground: #ededed;
+  --card: #0a0a0a;
+  --card-foreground: #ededed;
+  --popover: #0a0a0a;
+  --popover-foreground: #ededed;
+  --primary: #ededed;
+  --primary-foreground: #0a0a0a;
+  --accent: --alpha(#ffffff / 6%);
+  --accent-foreground: #ededed;
+  --muted: --alpha(#ffffff / 5%);
+  --muted-foreground: #a1a1a1;
+  --border: --alpha(#ffffff / 12%);
+  --input: --alpha(#ffffff / 18%);
+  --ring: #3291ff;
+  --shadow-xs: 0 1px 2px 0 --alpha(var(--shadow-color) / 30%);
+  --shadow-sm: 0 2px 2px 0 --alpha(var(--shadow-color) / 30%);
+  --shadow-md: 0 2px 2px 0 --alpha(var(--shadow-color) / 30%), 0 8px 8px -8px --alpha(var(--shadow-color) / 40%);
+  --shadow-lg: 0 1px 1px 0 --alpha(var(--shadow-color) / 40%), 0 4px 8px -4px --alpha(var(--shadow-color) / 40%), 0 16px 24px -8px --alpha(var(--shadow-color) / 50%);
+}
+
+/* ── Ivory — ChatGPT-style paper white, system sans, generous 12px, fill-on-fill ── */
+[data-kloq-theme="ivory"] [data-kloq-root],
+[data-kloq-theme="ivory"][data-kloq-root] {
+  --font-sans: ui-sans-serif, -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-heading: ui-sans-serif, -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
+  --radius: 0.75rem;
+  --background: #ffffff;
+  --foreground: #0d0d0d;
+  --card: #f9f9f9;
+  --card-foreground: #0d0d0d;
+  --popover: #ffffff;
+  --popover-foreground: #0d0d0d;
+  --primary: #0d0d0d;
+  --primary-foreground: #ffffff;
+  --accent: --alpha(#000000 / 5%);
+  --accent-foreground: #0d0d0d;
+  --muted: --alpha(#000000 / 5%);
+  --muted-foreground: #5d5d5d;
+  --border: --alpha(#000000 / 8%);
+  --input: --alpha(#000000 / 12%);
+  --ring: #0d0d0d;
+  --shadow-xs: 0 1px 2px 0 --alpha(var(--shadow-color) / 4%);
+  --shadow-sm: 0 1px 3px 0 --alpha(var(--shadow-color) / 5%);
+  --shadow-md: 0 4px 12px 0 --alpha(var(--shadow-color) / 6%);
+  --shadow-lg: 0 1px 2px 0 --alpha(var(--shadow-color) / 4%), 0 8px 24px 0 --alpha(var(--shadow-color) / 8%);
+}
+.dark[data-kloq-theme="ivory"] [data-kloq-root],
+.dark [data-kloq-theme="ivory"] [data-kloq-root],
+[data-kloq-theme="ivory"] .dark [data-kloq-root] {
+  --font-sans: ui-sans-serif, -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-heading: ui-sans-serif, -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
+  --radius: 0.75rem;
+  --background: #212121;
+  --foreground: #ececec;
+  --card: #262626;
+  --card-foreground: #ececec;
+  --popover: #2f2f2f;
+  --popover-foreground: #ececec;
+  --primary: #ececec;
+  --primary-foreground: #0d0d0d;
+  --accent: --alpha(#ffffff / 6%);
+  --accent-foreground: #ececec;
+  --muted: --alpha(#ffffff / 5%);
+  --muted-foreground: #b4b4b4;
+  --border: --alpha(#ffffff / 10%);
+  --input: --alpha(#ffffff / 15%);
+  --ring: #ececec;
+  --shadow-xs: 0 1px 2px 0 --alpha(var(--shadow-color) / 25%);
+  --shadow-sm: 0 1px 3px 0 --alpha(var(--shadow-color) / 30%);
+  --shadow-md: 0 4px 12px 0 --alpha(var(--shadow-color) / 30%);
+  --shadow-lg: 0 0 0 1px --alpha(var(--shadow-color) / 20%), 0 8px 24px 0 --alpha(var(--shadow-color) / 40%);
 }
 
 /* free/busy — a "free" block is an outline + hatch over the existing tint */

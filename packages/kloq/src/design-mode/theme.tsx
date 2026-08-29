@@ -14,6 +14,8 @@ const SCHEMES: { value: KloqScheme; label: string }[] = [
   { value: "system", label: "Auto" },
 ];
 
+const FAMILY_LABELS = { coss: "Kloq originals", editor: "Editor ports", saas: "SaaS looks" } as const;
+
 const TOKENS = ["background", "foreground", "primary", "accent", "muted-foreground", "border"] as const;
 
 /** Re-render whenever the theme or scheme attributes on <html> change. */
@@ -87,10 +89,10 @@ export function ThemeSection() {
           />
         </div>
       </div>
-      {(["coss", "editor"] as const).map((family) => (
+      {(["coss", "editor", "saas"] as const).map((family) => (
         <div key={family}>
           <span className="block font-sans text-[10px] uppercase tracking-wide text-muted-foreground/70">
-            {family === "coss" ? "Kloq originals" : "Editor ports"}
+            {FAMILY_LABELS[family]}
           </span>
           <div className="mt-1 flex flex-wrap gap-1">
             {THEMES.filter((t) => t.family === family).map((t) => (

@@ -11,7 +11,7 @@ export function DesignModeHint(): React.ReactElement {
     <button
       type="button"
       onClick={toggle}
-      className="fixed bottom-4 left-4 z-50 inline-flex items-center gap-1.5 rounded-full border bg-background/80 py-1.5 pr-3 pl-2 text-muted-foreground text-xs shadow-xs backdrop-blur transition-colors hover:text-foreground"
+      className="fixed bottom-4 left-4 z-50 inline-flex items-center gap-1.5 rounded-full border bg-background/80 py-1.5 pr-3 pl-2 text-muted-foreground text-xs shadow-(--shadow-xs) backdrop-blur transition-colors hover:text-foreground"
       aria-pressed={enabled}
     >
       <KbdGroup>
