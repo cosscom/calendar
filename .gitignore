@@ -60,3 +60,6 @@ video/stills/
 
 # claude worktrees
 .claude/worktrees/
+
+# fumadocs-mdx output
+.source/

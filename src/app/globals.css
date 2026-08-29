@@ -1,4 +1,7 @@
 @import "tailwindcss";
+@import "fumadocs-ui/css/neutral.css";
+@import "fumadocs-ui/css/preset.css";
+@source "../../node_modules/fumadocs-ui/dist/**/*.js";
 
 /* Generate utilities for the library's source (workspace dev consumes the
    package as source; its class names must be part of this app's scan). */
@@ -9,6 +12,28 @@
 @import "../../packages/kloq/src/styles/kloq.css";
 /* page-level resets; <body data-kloq-root> in layout.tsx makes the tokens page-wide */
 @import "../../packages/kloq/src/styles/tokens.css";
+
+/* Fumadocs reads `--color-fd-*`; kloq scopes its tokens to [data-kloq-root], so the
+   mapping lives there too (fumadocs-ui/css/shadcn.css maps at :root, which never sees them). */
+[data-kloq-root],
+.dark [data-kloq-root] {
+  --color-fd-background: var(--background);
+  --color-fd-foreground: var(--foreground);
+  --color-fd-muted: var(--muted);
+  --color-fd-muted-foreground: var(--muted-foreground);
+  --color-fd-popover: var(--popover);
+  --color-fd-popover-foreground: var(--popover-foreground);
+  --color-fd-card: var(--card);
+  --color-fd-card-foreground: var(--card-foreground);
+  --color-fd-border: var(--border);
+  --color-fd-primary: var(--primary);
+  --color-fd-primary-foreground: var(--primary-foreground);
+  --color-fd-secondary: var(--muted);
+  --color-fd-secondary-foreground: var(--foreground);
+  --color-fd-accent: var(--accent);
+  --color-fd-accent-foreground: var(--accent-foreground);
+  --color-fd-ring: var(--ring);
+}
 
 /* Landing micro-animations. `landing-rise` staggers the hero on load (delay
    set per element); `landing-reveal` is a scroll-driven fade-up that only

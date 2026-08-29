@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
+import { createMDX } from "fumadocs-mdx/next";
 
 const nextConfig: NextConfig = {
-  // The demo consumes the library as TypeScript source (tsconfig paths →
-  // packages/chrono/src) so edits hot-reload; Next must transpile it.
-  transpilePackages: ["@sean-brydon/chrono"],
+  // the demo consumes the library as TypeScript source (tsconfig paths) so edits hot-reload
+  transpilePackages: ["kloq"],
 };
 
-export default nextConfig;
+export default createMDX()(nextConfig);

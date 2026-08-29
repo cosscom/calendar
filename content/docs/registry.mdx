@@ -1,0 +1,54 @@
+---
+title: The registry
+description: "How kloq ships: blocks delivered by the shadcn CLI as source you own. No npm package."
+---
+
+kloq has no npm package — the registry *is* the product. Every item is a
+block delivered by the shadcn CLI as source files copied into your project:
+the calendar itself, and the add-on blocks built around it. You own the code
+from the moment it lands.
+
+## Point the CLI at kloq
+
+Add the registry to your `components.json` once, then install items by name
+with the `@kloq` namespace.
+
+```json title="components.json"
+{
+  "registries": {
+    "@kloq": "https://kloq.dev/r/{name}.json"
+  }
+}
+```
+
+```bash title="terminal"
+npx shadcn@latest add @kloq/kloq            # the calendar
+npx shadcn@latest add @kloq/booking-picker  # blocks built on it
+```
+
+## The catalog
+
+| Item | Type | Notes |
+| --- | --- | --- |
+| `@kloq/kloq` | component | The calendar itself — the full library source (drag engine, views, themes, ⌘K, design mode) copied into your repo as code you own. |
+| `@kloq/calendar` | block | A full-page kloq calendar with the stock toolbar — the quick start as a drop-in block. |
+| `@kloq/utc-gutter` | component | A two-column time axis (UTC + local) for the TimeGutter slot — the slot contract in its simplest useful form. |
+| `@kloq/zone-gutter` | component | A time axis with extra columns for any IANA zones, DST-correct against the represented day. |
+| `@kloq/booking-picker` | block | A booking-page slot picker: busy times as the backdrop, snapped slot clicks, a draft block you can re-place, confirm. |
+
+`@kloq/kloq` is the whole library — the drag engine, every view, themes, the
+⌘K palette, design mode — landing under `components/kloq/`. The other items
+declare it as a registry dependency, so the CLI pulls the calendar in
+automatically the first time you install any block.
+
+<Callout>
+  The machine-readable index lives at `https://kloq.dev/r/registry.json`.
+</Callout>
+
+## Why source, not a dependency
+
+A calendar this opinionated is *meant* to be edited — a package would put a
+wall between you and the springs. Source in your repo means a custom slot is
+just another file, a theme tweak is a CSS edit, and nothing updates under you
+unless you re-run the CLI on purpose. The trade is honest: you take
+ownership, and ownership is the feature.

@@ -1,0 +1,87 @@
+---
+title: Design mode
+description: "⌥D: a calendar-aware inspector, live spring tuning with slow motion, a pin tour, geometry overlays, and a contrast-scoring theme picker."
+---
+
+Press `⌥D` and the calendar opens its own design tool: a calendar-aware inspector, live spring tuning with slow motion, a guided tour of the craft pins, overlays for the grid's hidden geometry, and a theme picker that scores its own contrast. It ships on by default because it *is* the product pitch — and turns off with one prop.
+
+## The prop
+
+```tsx
+<Kloq designMode />                  // default: on, with the hint pill
+<Kloq designMode={{ hint: false }} />  // on, but no ⌥D hint pill
+<Kloq designMode={false} />            // off entirely
+```
+
+The toggle follows the same keyboard-scope rules as everything else: `⌥D` fires when the calendar owns the keyboard, or page-wide with `globalShortcuts`.
+
+## The panel
+
+A single draggable panel — drop it on any corner, collapse it to a strip, open only the sections you need. Position and open sections persist per browser. Everything in it writes to the DOM directly; nothing re-renders the calendar per frame.
+
+| Section | Type | Notes |
+| --- | --- | --- |
+| Inspect | hover | An event shows its store record, column and overlap slot, painted background, ink, and WCAG contrast; a grid cell shows the pointer time and the slot it snaps to. ⌥-click freezes the readout. |
+| Motion | live | Velocity sparkline and frame count for the last gesture, playback at ½ / ¼ / ⅒ speed, a reduced-motion simulator, and stiffness / damping / duration sliders for the drag, resize and keyboard springs — applied to the next gesture. |
+| Tour | list | Every pin on screen, numbered; hover to highlight, click to scroll to it, ‹ › to walk them. |
+| Overlays | toggles | 8pt grid, snap lines at the configured step, resize hit areas, page dim, and a host-width slider to walk the responsive breakpoints. |
+| Theme | picker | Named themes, the resolved core tokens as hex, and the contrast of every event colour against the current theme. |
+| Network | sim | Appears when the host registers a network sim — latency and failure knobs for the optimistic seam. |
+
+## Tuning motion from code
+
+The sliders drive a small registry the whole engine reads from, and it is exported — set a house spring once and every settle, cancel and nudge follows it:
+
+```tsx
+import { setMotion, getMotion, resetMotion, subscribeMotion } from "kloq";
+
+setMotion({ drag: { stiffness: 500, damping: 34, ms: 280 } });
+setMotion({ scale: 4 });            // quarter speed, every animation
+setMotion({ reducedMotion: true }); // as if the OS asked for it
+resetMotion();
+```
+
+## Annotation pins
+
+The calendar marks elements with `data-craft` attributes; the overlay finds them and renders authored notes beside them — "4px of intent", "Visible magnetism", "The weld", "Origin ghost". Ids present in the table but absent from the DOM are simply skipped, so a host that swapped a slot loses only that slot's pins.
+
+## The craft bus
+
+Every drag publishes to `craftBus` at rAF cadence with zero React involvement — the inspector reads it imperatively, and so can you:
+
+```tsx
+import { craftBus, type CraftEvent } from "@/components/kloq";
+
+const off = craftBus.subscribe((e: CraftEvent) => {
+  if (e.type === "drag:frame") {
+    // e.frame: kind, id, velocity (px/s, smoothed),
+    // rect, startMin/endMin (snapped), dayIndex, pointer
+  }
+  if (e.type === "drag:end") console.log("cancelled:", e.cancelled);
+});
+```
+
+Events are `drag:start`, `drag:frame`, `drag:end` (with `cancelled`), and `design-mode`; `craftBus.frame` holds the last published frame, `null` when idle. `DragKind` is `"create" | "move" | "resize-start" | "resize-end"`. Subscribers should write to refs or the DOM — never `setState` per frame.
+
+<Callout>
+  The settle and cancel animations run through WAAPI with a damped spring
+  sampled into a CSS `linear()` easing — `springLinear(stiffness?, damping?, samples?)`
+  is exported, so the exact curves the engine uses are yours too.
+</Callout>
+
+## The network panel
+
+Design mode stays generic: an app that runs a simulated (or real) network can register a handle and the inspector grows a Network section — latency and failure-rate controls, in-flight count, last result. Nothing renders when no sim is registered.
+
+```tsx
+import { registerNetworkSim, type NetworkSimHandle } from "@/components/kloq/design-mode";
+
+registerNetworkSim(myHandle); // once at mount
+registerNetworkSim(null);     // teardown
+```
+
+The handle exposes `getLatency`/`setLatency`, `getFailureRate`/`setFailureRate`, `getInFlight`, `getLastResult`, a `subscribe`, and optional `getEnabled`/`setEnabled` so design mode can switch the sim itself — register once, let the inspector drive.
+
+## The design-mode module
+
+The full surface is importable on its own for custom tooling: `DesignModeProvider` / `useDesignMode`, `DesignModeOverlay`, `DesignModeHint`, `KloqDesignMode`, and the network-sim registry. You only need it for building surfaces of your own — `⌥D` inside `<Kloq>` works with no imports at all.

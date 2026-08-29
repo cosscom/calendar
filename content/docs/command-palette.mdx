@@ -1,0 +1,88 @@
+---
+title: Command palette
+description: ⌘K ships with the component, and the registry is open. Register your own commands and they rank alongside the built-ins.
+---
+
+<kbd>⌘K</kbd> ships with the component, built on one rule borrowed from Notion
+Calendar: *if it's an action, it's in ⌘K*. The registry is open — your
+commands appear grouped alongside the built-ins, and registering one is a
+plain function call, no provider, no prop threading.
+
+## Registering commands
+
+`registerCommands` is variadic — pass one command or several — and returns an
+unregister function covering exactly what that call added, which makes it a
+one-liner from an effect:
+
+```tsx
+import { registerCommands } from "@/components/kloq";
+
+useEffect(() => registerCommands(
+  {
+    id: "app:invite",
+    label: "Invite a teammate",
+    keywords: "share add member",
+    group: "Team",
+    run: () => openInviteDialog(),
+  },
+), []);
+```
+
+Ids are stable identity: re-registering an id replaces the command *in
+place*, keeping its original slot in the menu — which is what stops a toggling
+command from jumping around as you use it.
+
+## The command shape
+
+<TypeTable
+  type={{
+    id: { type: "string", description: "Stable identity — re-registering the same id replaces it in place." },
+    label: { type: "string", description: "What the row says. For a toggle, describe the action (“Hide weekends”), not the state." },
+    keywords: { type: "string", description: "Extra words to match on that aren't in the label — synonyms, whatever the user might actually type." },
+    hint: { type: "string", description: "Shortcut hint rendered on the right, e.g. `\"⌘K\"`. Purely cosmetic — it binds nothing." },
+    group: { type: "string", description: "Group heading. Unknown groups render after the built-in ones, in registration order." },
+    order: { type: "number", description: "Sort key within a group; lower first, default 0. The sort is stable, so untouched commands hold their slot." },
+    checked: { type: "boolean", description: "Live state for toggle-ish commands — the row renders a check when present." },
+    disabled: { type: "boolean", description: "Rendered dimmed and non-selectable." },
+    run: { type: "() => void", description: "The action." },
+  }}
+/>
+
+## Grouping and ranking
+
+Built-in groups have a fixed order — `Quick add, Events, Calendar, Navigation,
+View, Appearance, App` (`COMMAND_GROUPS`) — and everything else follows, in
+the order the groups were first seen. A host registering a "Demo" group can
+never reshuffle itself above Navigation, and two host groups keep their
+registration order. A command that names no group lands in
+`DEFAULT_COMMAND_GROUP` ("Commands"). Empty groups are never emitted.
+
+Matching is deliberately simple: the query is folded (lowercased, diacritics
+stripped — "Rosé" is findable by typing "rose"), then every
+whitespace-separated token must appear somewhere in the label + keywords. AND
+across tokens, substring within one, order never matters — and an empty query
+matches everything, so the unfiltered menu is the same code path as the
+filtered one.
+
+## The pure half, exported
+
+Grouping and matching live outside React so the rules that decide what the
+menu looks like are unit-testable without rendering. They're exported for
+hosts building their own palette surfaces:
+
+```tsx
+import {
+  getCommands,       // current commands, in registration order
+  subscribeCommands, // fires when the set changes
+  clearCommands,     // test/teardown helper — drops everything
+  groupCommands,     // bucket into ordered CommandGroupModel[]
+  matchesQuery,      // the AND-of-tokens matcher
+  normalizeQuery,    // lowercase, diacritics stripped, whitespace collapsed
+} from "@/components/kloq";
+```
+
+<Callout>
+  The registry is module-level, like the design-mode network sim: one per
+  page, shared by every `<Kloq>` on it. That is the point — a page has one
+  <kbd>⌘K</kbd>, and everything actionable belongs in it.
+</Callout>

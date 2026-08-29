@@ -1,37 +1,16 @@
-import type { ReactNode } from "react";
+import { DocsLayout } from "fumadocs-ui/layouts/docs";
+import { RootProvider } from "fumadocs-ui/provider/next";
+import { source } from "@/lib/source";
+import { baseOptions } from "@/lib/layout.shared";
 
-import { SiteHeader, SiteFooter } from "@/components/landing/site-chrome";
-import { DocsSidebar } from "@/components/docs/docs-sidebar";
-
-export default function DocsLayout({
-  children,
-}: {
-  children: ReactNode;
-}) {
+export default function Layout({ children }: LayoutProps<"/docs">) {
+  // scoped to /docs so the search ⌘K never reaches the demo or landing page;
+  // kloq's restore script owns `.dark`, so next-themes stays off
   return (
-    <div className="flex flex-1 flex-col">
-      <SiteHeader />
-      <main className="flex-1">
-        <div className="mx-auto max-w-6xl px-6 py-12">
-          <div className="grid gap-12 lg:grid-cols-[13rem_1fr]">
-            <aside className="max-lg:hidden">
-              <div className="sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto pb-8 pr-2">
-                <DocsSidebar />
-              </div>
-            </aside>
-            <details className="group rounded-xl border px-4 py-3 lg:hidden">
-              <summary className="cursor-pointer select-none text-sm font-medium">
-                Docs navigation
-              </summary>
-              <div className="pt-4">
-                <DocsSidebar />
-              </div>
-            </details>
-            <div className="min-w-0">{children}</div>
-          </div>
-        </div>
-      </main>
-      <SiteFooter />
-    </div>
+    <RootProvider theme={{ enabled: false }}>
+      <DocsLayout tree={source.getPageTree()} {...baseOptions()}>
+        {children}
+      </DocsLayout>
+    </RootProvider>
   );
 }

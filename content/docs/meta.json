@@ -1,0 +1,33 @@
+{
+  "title": "Docs",
+  "pages": [
+    "---Getting started---",
+    "index",
+    "installation",
+    "quick-start",
+    "playground",
+    "---Registry---",
+    "registry",
+    "---Core concepts---",
+    "events",
+    "controlled-state",
+    "persistence",
+    "optimistic-sync",
+    "views",
+    "---Customization---",
+    "theming",
+    "slots",
+    "chrome",
+    "settings",
+    "---Interaction---",
+    "command-palette",
+    "keyboard",
+    "quick-add",
+    "design-mode",
+    "---Advanced---",
+    "time-zones",
+    "recurrence",
+    "ics",
+    "api"
+  ]
+}
