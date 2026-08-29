@@ -51,7 +51,6 @@ import {
   snapMinutes,
   wallMinutesBetween,
   type EventColor,
-  type CalEvent,
   type KloqView,
   type PlacedEvent,
 } from "../lib/calendar-types";

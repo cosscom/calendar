@@ -24,7 +24,7 @@
  */
 
 import { Check, ChevronDown, Lock } from "lucide-react";
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useRef, useState, type RefObject } from "react";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { useRovingRadioGroup } from "./use-roving-radiogroup";
 import { cn } from "../lib/utils";
@@ -37,6 +37,7 @@ import {
   type CalendarAccountGroup,
   type CalendarSource,
 } from "../lib/calendar-sources";
+import { useEscapeCapture } from "../lib/use-escape-capture";
 
 /** Same ghost-row treatment as `reminder-field` and `rrule-builder`. */
 const GHOST_ROW = cn(
@@ -142,18 +143,10 @@ export function CalendarField({
   // reminder field and the recurrence builder use. No containment check: the
   // popup is PORTALED now, and while it's open it is the topmost surface, so
   // any Escape belongs to it.
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      e.preventDefault();
-      e.stopPropagation();
-      setOpen(false);
-      triggerRef?.current?.focus();
-    };
-    document.addEventListener("keydown", onKey, true);
-    return () => document.removeEventListener("keydown", onKey, true);
-  }, [open, triggerRef]);
+  useEscapeCapture(open, () => {
+    setOpen(false);
+    triggerRef?.current?.focus();
+  });
 
   // Nothing registered → no row at all, not an empty one.
   if (groups.length === 0) return null;

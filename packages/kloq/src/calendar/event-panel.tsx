@@ -100,7 +100,6 @@ import { ReminderField } from "./reminder-field";
 import { CalendarField } from "./calendar-field";
 import { useCalendarSources } from "../lib/calendar-sources";
 import {
-  formatRange,
   isBusy,
   minutesOfDate,
   parseInstant,
@@ -108,7 +107,6 @@ import {
   type Attendee,
   type AttendeeStatus,
   type EventColor,
-  type CalEvent,
 } from "../lib/calendar-types";
 import { cn } from "../lib/utils";
 import { EVENT_COLORS } from "../lib/event-palette";
@@ -116,6 +114,7 @@ import { announceCalendar, announceColor, announceDeleted } from "../lib/announc
 import { useAnnounce } from "./live-region";
 import { prefersReducedMotion } from "../lib/springs";
 import { MS_PER_MINUTE } from "../lib/date-math";
+import { useLatest } from "../lib/use-latest";
 
 // day labels come from the view descriptor (column space)
 const PANEL_W = 320;
@@ -878,10 +877,7 @@ export function EventPanel({
   /* The subscription lives for the selection (`[eventId]`), but labels and
      the time format can change under it — read them through a ref so the
      frames never use stale ones. */
-  const liveRef = useRef({ dayNamesLong, spanLabel, formatRange: g.formatRange });
-  useEffect(() => {
-    liveRef.current = { dayNamesLong, spanLabel, formatRange: g.formatRange };
-  });
+  const liveRef = useLatest({ dayNamesLong, spanLabel, formatRange: g.formatRange });
 
   useEffect(() => {
     let settleRaf = 0;
@@ -987,8 +983,7 @@ export function EventPanel({
      only if the panel still had it, so closing by clicking somewhere else
      doesn't teleport focus back into the grid. `getAnchor` is read from a ref
      because this runs at unmount, when the prop is already stale. */
-  const restoreRef = useRef({ getAnchor, eventId });
-  restoreRef.current = { getAnchor, eventId };
+  const restoreRef = useLatest({ getAnchor, eventId });
   useEffect(() => {
     const wrap = wrapRef.current;
     return () => {
@@ -1002,8 +997,7 @@ export function EventPanel({
   // Escape abandons the edit. A drag-created event is provisional until it's
   // confirmed (⌘↵ / Done / clicking away), so escaping out of one discards it
   // rather than leaving an untitled block behind.
-  const cancelRef = useRef(onCancel ?? onClose);
-  cancelRef.current = onCancel ?? onClose;
+  const cancelRef = useLatest(onCancel ?? onClose);
   useEffect(() => {
     /* While the scope dialog is up the listener isn't attached at all — it
        owns the key. */
@@ -1034,8 +1028,7 @@ export function EventPanel({
 
   // ⌘⇧E exports the selected event as .ics. No dates are passed: `toICS`
   // reads them off `event.source`, the store event, which carries instants.
-  const eventRef = useRef(event);
-  eventRef.current = event;
+  const eventRef = useLatest(event);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.code === "KeyE" && e.shiftKey && (e.metaKey || e.ctrlKey)) {

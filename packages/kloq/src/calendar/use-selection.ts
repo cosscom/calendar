@@ -15,7 +15,7 @@
  * write, one `onCommit`, one undo step.
  */
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 import type { RefObject } from "react";
 import {
   addDays,
@@ -62,6 +62,7 @@ import { useKloqSettings } from "./settings-context";
 import type { KloqSettings } from "../lib/calendar-config";
 import { prefersReducedMotion } from "../lib/springs";
 import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS } from "../lib/springs";
+import { useLatest } from "../lib/use-latest";
 
 
 /** Where a paste lands when the pointer is somewhere over the grid. */
@@ -213,10 +214,7 @@ export function useSelectionController({
 
   /* Latest-values ref: the callbacks below are handed to a keyboard layer and
      a context menu that keep them for the life of the mount. */
-  const latest = useRef({ store, view, projected, order, state: live, g, registry });
-  useEffect(() => {
-    latest.current = { store, view, projected, order, state: live, g, registry };
-  });
+  const latest = useLatest({ store, view, projected, order, state: live, g, registry });
 
   const popIn = useCallback((ids: readonly string[]) => {
     if (prefersReducedMotion()) return;

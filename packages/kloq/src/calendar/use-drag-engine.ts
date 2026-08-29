@@ -55,6 +55,7 @@ import {
 } from "../lib/long-press";
 import { SPRING, SPRING_MS, RESIZE_SPRING, prefersReducedMotion } from "../lib/springs";
 import { MINUTES_PER_DAY } from "../lib/date-math";
+import { useLatest } from "../lib/use-latest";
 
 // column count comes from the live view descriptor (see DragEngineOpts.view)
 const EDGE_ZONE = 56; // px from scroll edge where auto-scroll engages
@@ -516,10 +517,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     alignCands: null,
   }).current;
 
-  const optsRef = useRef(opts);
-  useEffect(() => {
-    optsRef.current = opts;
-  });
+  const optsRef = useLatest(opts);
 
   /** visible column count, always current */
   const vc = () => optsRef.current.view.dayCount;

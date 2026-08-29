@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import type React from "react";
 import type { EventLayout } from "./event-block";
 import { useSlots } from "./slots";
@@ -24,6 +24,7 @@ import {
   GridContextMenu,
   useCalendarContextMenu,
 } from "./event-context-menu";
+import { useLatest } from "../lib/use-latest";
 
 interface WeekGridProps {
   events: PlacedEvent[];
@@ -149,10 +150,7 @@ export function WeekGrid({
   /* ── marquee ──────────────────────────────────────────────────────
      Read per rAF frame, so the hit test must not allocate: a ref, not the
      render-time array. Mirrored post-render, never during it. */
-  const timedRef = useRef(timed);
-  useEffect(() => {
-    timedRef.current = timed;
-  });
+  const timedRef = useLatest(timed);
   const boxRef = useRef<HTMLDivElement>(null);
   const marquee = useMarquee({
     canvasRef,
@@ -218,10 +216,7 @@ export function WeekGrid({
   /* Read through refs so the handlers are stable: the selection handle and
      `onSelect` change on every selection, and a new callback per block would
      re-render all of them (750 in a dense week) to move one highlight. */
-  const latest = useRef({ selection, onEventPointerDown, onSelect });
-  useEffect(() => {
-    latest.current = { selection, onEventPointerDown, onSelect };
-  });
+  const latest = useLatest({ selection, onEventPointerDown, onSelect });
   const onBlockPointerDown = useCallback(
     (e: React.PointerEvent<HTMLElement>, event: PlacedEvent) => {
       const { selection, onEventPointerDown } = latest.current;

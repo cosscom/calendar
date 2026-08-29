@@ -22,14 +22,7 @@
  */
 
 import { Check, ChevronDown, ChevronLeft, Repeat } from "lucide-react";
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-  type RefObject,
-} from "react";
+import { useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useRovingRadioGroup } from "./use-roving-radiogroup";
 import { Input } from "../ui/input";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
@@ -54,6 +47,7 @@ import {
   type RRuleWeekday,
 } from "../lib/rrule";
 import { pad2 } from "../lib/date-math";
+import { useEscapeCapture } from "../lib/use-escape-capture";
 
 /* -------------------------------------------------------------------------
  * Pure builder-state helpers (unit-tested in rrule-builder.test.ts)
@@ -409,18 +403,10 @@ export function RRuleBuilder({
 
   // Escape closes the builder, not the panel. The panel's own listener is on
   // `window`, so this has to intercept in the capture phase to win.
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      e.preventDefault();
-      e.stopPropagation();
-      setOpen(false);
-      triggerRef?.current?.focus();
-    };
-    document.addEventListener("keydown", onKey, true);
-    return () => document.removeEventListener("keydown", onKey, true);
-  }, [open, triggerRef]);
+  useEscapeCapture(open, () => {
+    setOpen(false);
+    triggerRef?.current?.focus();
+  });
 
   /* ── read-only paths ────────────────────────────────────────────────── */
 

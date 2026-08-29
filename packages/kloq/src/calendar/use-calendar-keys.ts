@@ -25,10 +25,9 @@
  */
 
 import type { RefObject } from "react";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { flushSync } from "react-dom";
 import type {
-  CalEvent,
   EventColor,
   KloqView,
   PlacedEvent,
@@ -48,6 +47,7 @@ import { EVENT_COLORS } from "./event-block";
 import type { KloqSelectionHandle } from "./use-selection";
 import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS, prefersReducedMotion } from "../lib/springs";
 import { MINUTES_PER_DAY } from "../lib/date-math";
+import { useLatest } from "../lib/use-latest";
 
 const COLOR_ORDER = Object.keys(EVENT_COLORS) as EventColor[];
 
@@ -165,10 +165,7 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
      push an event outside the window, where `projectEvents` then drops it —
      the block simply vanishes. */
   const g = useKloqSettings();
-  const o = useRef({ ...opts, g });
-  useEffect(() => {
-    o.current = { ...opts, g };
-  });
+  const o = useLatest({ ...opts, g });
 
   useEffect(() => {
     const scope = watchKeyboardScope(() => o.current.rootRef.current);

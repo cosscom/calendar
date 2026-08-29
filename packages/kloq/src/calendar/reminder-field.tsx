@@ -18,12 +18,7 @@
  */
 
 import { Bell, ChevronDown, Plus, X } from "lucide-react";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type RefObject,
-} from "react";
+import { useRef, useState, type RefObject } from "react";
 import { Input } from "../ui/input";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { cn } from "../lib/utils";
@@ -40,6 +35,7 @@ import {
   type ReminderUnit,
 } from "../lib/reminders";
 import type { Reminder } from "../lib/calendar-types";
+import { useEscapeCapture } from "../lib/use-escape-capture";
 
 /** Same ghost-row treatment as `rrule-builder`; they're deliberately twins. */
 const GHOST_ROW = cn(
@@ -87,18 +83,10 @@ export function ReminderField({
   // Escape closes this, not the panel. The panel's listener is on `window`,
   // so the intercept has to be in the capture phase to win — same trick the
   // recurrence builder uses.
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      e.preventDefault();
-      e.stopPropagation();
-      setOpen(false);
-      triggerRef?.current?.focus();
-    };
-    document.addEventListener("keydown", onKey, true);
-    return () => document.removeEventListener("keydown", onKey, true);
-  }, [open, triggerRef]);
+  useEscapeCapture(open, () => {
+    setOpen(false);
+    triggerRef?.current?.focus();
+  });
 
   if (readOnly) {
     if (reminders.length === 0) return null;

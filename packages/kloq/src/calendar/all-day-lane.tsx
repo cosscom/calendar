@@ -7,7 +7,7 @@
  */
 
 import type React from "react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import type { PlacedEvent } from "../lib/calendar-types";
 import { useSlots } from "./slots";
 import { cn } from "../lib/utils";
@@ -20,6 +20,7 @@ import {
   GridContextMenu,
   useCalendarContextMenu,
 } from "./event-context-menu";
+import { useLatest } from "../lib/use-latest";
 
 
 const ROW_H = 24; // chip height (22) + 2px gap
@@ -90,10 +91,7 @@ export function AllDayLane({
   rovingId,
 }: AllDayLaneProps) {
   const C = useSlots();
-  const onSelectRef = useRef(onSelect);
-  useEffect(() => {
-    onSelectRef.current = onSelect;
-  });
+  const onSelectRef = useLatest(onSelect);
   const onChipActivate = useCallback(
     (ev: PlacedEvent) => onSelectRef.current?.(ev.id),
     [],

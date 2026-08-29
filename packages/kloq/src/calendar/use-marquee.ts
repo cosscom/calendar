@@ -23,6 +23,7 @@ import { eventsInMarquee, type MarqueeRect } from "../lib/selection";
 import { useKloqSettings } from "./settings-context";
 import { isToggleModifier } from "./use-selection";
 import { prefersReducedMotion } from "../lib/springs";
+import { useLatest } from "../lib/use-latest";
 
 /** px from the scroll edge where auto-scroll engages (engine constants). */
 const EDGE_ZONE = 56;
@@ -80,12 +81,8 @@ const HIT_OUTLINE = "2px solid var(--color-ring)";
 
 export function useMarquee(opts: MarqueeOptions): MarqueeHandle {
   const g = useKloqSettings();
-  const o = useRef(opts);
-  const gRef = useRef(g);
-  useEffect(() => {
-    o.current = opts;
-    gRef.current = g;
-  });
+  const o = useLatest(opts);
+  const gRef = useLatest(g);
   const s = useRef<MarqueeState | null>(null);
 
   const nodeFor = useCallback((id: string): HTMLElement | null => {
