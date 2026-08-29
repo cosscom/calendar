@@ -407,6 +407,7 @@ export function parseQuickAdd(
         qualWord === "next" ? "next" : qualWord === "last" ? "last" : null;
       const target = WEEKDAYS[m[2].toLowerCase()];
       if (target === undefined) return;
+      if (!m[1] && looksLikeVenue(input, m)) return;
       const day = resolveWeekday(today, target, qualifier);
       if (claims.claim(m.index, m.index + m[0].length, "date")) found.day = day;
     },
@@ -498,25 +499,28 @@ export function parseQuickAdd(
     takeTime(parseAtom(`${m[1]}${m[2] ? `:${m[2]}` : ""}${m[3]}`), m),
   );
   // a bare number has to be introduced by `at`
-  scan(/\bat\s+(\d{1,2})(?::(\d{2}))?\b/gi, (m) =>
+  scan(/\bat\s+(\d{1,2})(?::(\d{2}))?\b(?!\s+[A-Z][a-z])/g, (m) =>
     takeTime(parseAtom(`${m[1]}${m[2] ? `:${m[2]}` : ""}`), m),
   );
   scan(/\b(\d{1,2}):(\d{2})\b/g, (m) => takeTime(parseAtom(`${m[1]}:${m[2]}`), m));
   scan(/\b(noon|midday|midnight)\b/gi, (m) => takeTime(parseAtom(m[1]), m));
 
   // location runs last: every time-shaped `at` is already claimed, so a remaining `at` is a place
-  const conn = /(^|\s)(at|@)(\s+|(?=\S))/gi;
+  // `at` needs whitespace after it (Atlas, Attend); `@` may be glued (@Padella, dinner@Padella)
+  const conn = /(^|\s)at\s+|@\s*/gi;
   let cm: RegExpExecArray | null;
   while ((cm = conn.exec(input))) {
-    const connStart = cm.index + cm[1].length;
+    const connStart = cm.index + (cm[1]?.length ?? 0);
     const textStart = cm.index + cm[0].length;
     if (!claims.free(connStart, textStart) || claims.isTaken(textStart)) continue;
     let stop = claims.nextClaimFrom(textStart);
-    const cut = input.slice(textStart, stop).search(/[,;]|\s(?:with|at)\s|\s@\s/i);
+    const cut = input
+      .slice(textStart, stop)
+      .search(/[,;(]|\s(?:with|w\/|at|for|on|from)\s|\s@/i);
     if (cut >= 0) stop = textStart + cut;
     const raw = input.slice(textStart, stop);
     const value = raw.replace(/[\s.,;]+$/, "");
-    if (!value || /^\d/.test(value)) continue;
+    if (!value || /^\d[\d:.]*(?:\s*(?:am|pm))?$/i.test(value)) continue;
     if (!value.split(/\s+/).some((w) => !LOCATION_STOP.has(w.toLowerCase().replace(/[^a-z]/g, ""))))
       continue;
     const token = claims.claim(connStart, textStart + value.length, "location");
@@ -601,6 +605,19 @@ function resolveYear(today: Day, month: number, dayNum: number, year: number | n
   return daySerial(thisYear) >= daySerial(today) ? thisYear : build(today.y + 1);
 }
 
+/** `at Sat Bains`, `@ May Fair`: a day-word right after a place connector, followed by a capitalised word. */
+function looksLikeVenue(input: string, m: RegExpExecArray): boolean {
+  return (
+    /(?:\bat|@)\s*$/i.test(input.slice(0, m.index)) &&
+    /^\s+[A-Z][a-z]/.test(input.slice(m.index + m[0].length))
+  );
+}
+
+const CONNECTOR = "and|with|w\\/|on|at|from|for|to|in|@";
+const ORPHAN_BEFORE = new RegExp(String.raw`(?:^|\s)(?:${CONNECTOR})\s*$`, "i");
+const EDGE = new RegExp(String.raw`^(?:(?:and|on|at|from|for|to|in|@)(?=\s|$)|[-–—,;.:])\s*`, "i");
+const EDGE_END = new RegExp(String.raw`\s*(?:(?<=\s|^)(?:${CONNECTOR})|[-–—,;.:])$`, "i");
+
 function stripTitle(input: string, tokens: QuickAddToken[]): string {
   // nothing consumed means nothing can be an orphan; "at at at" must not tidy to nothing
   if (tokens.length === 0) return input.replace(/\s+/g, " ").trim();
@@ -608,19 +625,22 @@ function stripTitle(input: string, tokens: QuickAddToken[]): string {
   let out = "";
   let cursor = 0;
   for (const t of [...tokens].sort((a, b) => a.start - b.start)) {
-    out += input.slice(cursor, t.start);
+    // a connector left dangling right before a claimed span was introducing it
+    out += input.slice(cursor, t.start).replace(ORPHAN_BEFORE, " ");
     out += " ";
     cursor = t.end;
   }
   out += input.slice(cursor);
 
-  out = out.replace(/\s+/g, " ").trim();
-  const edge = /^(?:and|with|w\/|on|at|from|for|to|in|@|[-–—,;.:])\s*/i;
-  const edgeEnd = /\s*(?:and|with|w\/|on|at|from|for|to|in|@|[-–—,;.:])$/i;
+  out = out
+    .replace(/[(\[<]\s*[)\]>]/g, " ")
+    .replace(/(?:\s*[,;])+/g, ",")
+    .replace(/\s+/g, " ")
+    .trim();
   let prev: string;
   do {
     prev = out;
-    out = out.replace(edge, "").replace(edgeEnd, "").trim();
+    out = out.replace(EDGE, "").replace(EDGE_END, "").trim();
   } while (out !== prev);
   return out.replace(/\s+/g, " ").trim();
 }

@@ -844,6 +844,77 @@ describe("title stripping", () => {
 
 /* -------------------------------------------------------------------------- */
 
+describe("regressions from the ⌘K fuzz", () => {
+  it("keeps `with <Name>` in the title next to a location", () => {
+    expect(parse("@Padella with Sam")).toMatchObject({ title: "with Sam", location: "Padella" });
+    expect(parse("with Sam @Padella")).toMatchObject({ title: "with Sam", location: "Padella" });
+    expect(parse("at Padella with Sam")).toMatchObject({ title: "with Sam", location: "Padella" });
+    expect(parse("@Padella with Sam and Jo")).toMatchObject({ title: "with Sam and Jo" });
+    expect(parse("@Borough Market with Sam tomorrow 1pm")).toMatchObject({
+      title: "with Sam",
+      location: "Borough Market",
+    });
+    expect(parse("with Sam tomorrow 1pm").title).toBe("with Sam");
+    expect(parse("w/ Sam tomorrow").title).toBe("w/ Sam");
+    expect(parse("with sam@x.com at Padella with Jo")).toMatchObject({
+      title: "with Jo",
+      attendees: ["sam@x.com"],
+      location: "Padella",
+    });
+  });
+
+  it("only strips connectors as whole words", () => {
+    for (const [input, title] of [
+      ["meet with Pat tomorrow", "meet with Pat"],
+      ["Onboarding call with Pat @Padella", "Onboarding call with Pat"],
+      ["Onboarding tomorrow", "Onboarding"],
+      ["Format tomorrow", "Format"],
+      ["Tokyo trip tomorrow", "Tokyo trip"],
+      ["Interview tomorrow 2pm", "Interview"],
+      ["Chat tomorrow", "Chat"],
+      ["call Anton tomorrow", "call Anton"],
+      ["Withdraw cash tomorrow", "Withdraw cash"],
+      ["Fromage tasting tomorrow", "Fromage tasting"],
+      ["lunch at Padella at Brat", "lunch at Brat"],
+      ["lunch on tomorrow", "lunch"],
+      ["lunch tomorrow at", "lunch"],
+    ] as const) {
+      expect(parse(input).title, input).toBe(title);
+    }
+  });
+
+  it("does not read `at` glued to a word as a place, but does take a glued `@`", () => {
+    expect(parse("Atlas review tomorrow")).toMatchObject({ title: "Atlas review", location: null });
+    expect(parse("Attend standup tomorrow")).toMatchObject({ title: "Attend standup", location: null });
+    expect(parse("lunch atPadella").location).toBeNull();
+    expect(parse("dinner@Padella with Sam")).toMatchObject({ title: "dinner with Sam", location: "Padella" });
+  });
+
+  it("ends a place at w/, for, on and from", () => {
+    expect(parse("lunch @Padella w/ Sam")).toMatchObject({ title: "lunch w/ Sam", location: "Padella" });
+    expect(parse("lunch at Padella for lunch")).toMatchObject({ title: "lunch for lunch", location: "Padella" });
+  });
+
+  it("keeps street numbers and day-named venues as places", () => {
+    expect(parse("meet at 10 Downing Street")).toMatchObject({ title: "meet", location: "10 Downing Street" });
+    expect(parse("meet at 1 Poultry")).toMatchObject({ title: "meet", location: "1 Poultry" });
+    expect(parse("dinner at Sat Bains")).toMatchObject({ title: "dinner", location: "Sat Bains", allDay: false });
+    expect(parse("record at Sun Studios")).toMatchObject({ title: "record", location: "Sun Studios" });
+    expect(parse("meet at 3 tomorrow")).toMatchObject({ title: "meet", location: null });
+    expect(parse("meet at 3 tomorrow").start).toEqual(local(2026, 8, 8, 15, 0));
+    expect(parse("lunch at Bar 42 tomorrow")).toMatchObject({ title: "lunch", location: "Bar 42" });
+  });
+
+  it("tidies the punctuation left behind by consumed phrases", () => {
+    expect(parse("Lunch, tomorrow, 1pm, at Padella, with Sam").title).toBe("Lunch, with Sam");
+    expect(parse("dinner @Padella, with Sam").title).toBe("dinner, with Sam");
+    expect(parse("lunch at Padella, bring notes").title).toBe("lunch, bring notes");
+    expect(parse("lunch with Sam (sam@x.com)")).toMatchObject({ title: "lunch with Sam", attendees: ["sam@x.com"] });
+    expect(parse("lunch <sam@x.com>").title).toBe("lunch");
+    expect(parse("lunch (tomorrow 1pm)").title).toBe("lunch");
+  });
+});
+
 describe("confidence", () => {
   it("is `none` when nothing was recognised", () => {
     expect(parse("book flight").confidence).toBe("none");
