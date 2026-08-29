@@ -26,7 +26,6 @@ import {
 import { watchSystemScheme } from "../lib/themes";
 import { StoreProvider } from "./store-context";
 import {
-  addDays,
   dateOnlyAfter,
   dateOnlyAt,
   displayDate,
@@ -35,7 +34,6 @@ import {
   minutesOfDate,
   parseInstant,
   isTimeGridView,
-  resolveView,
   snapMinutes,
   startOfLocalDay,
   wallMinutesBetween,
@@ -65,13 +63,8 @@ import {
   type KloqChrome,
 } from "./chrome";
 import {
-  formatViewTitle,
   isoWeek,
-  rangeOfView,
-  stepAnchor,
-  todayAnchor,
   type NavigationKeys,
-  type StepDirection,
 } from "../lib/navigation";
 import type { Keymap } from "../lib/keymap";
 import { densityByDay, type DayLoad } from "../lib/year-grid";
@@ -96,7 +89,8 @@ import {
   useSelectionController,
   type KloqSelectionHandle,
 } from "./use-selection";
-import { useResponsiveView } from "./use-responsive";
+import { captureSnapshot } from "./view-morph";
+import { useViewNavigation, useViewTransitions, viewLabel } from "./use-view-navigation";
 import { effectiveView as resolveEffectiveView, type ResponsiveSetting } from "../lib/responsive";
 import {
   filterVisibleEvents,
@@ -146,8 +140,6 @@ import {
   announceSelection,
   announceSpanned,
   announceUndo,
-  announceView,
-  describeRange,
   type WhenRef,
 } from "../lib/announce";
 import { focusAfterRemoval, rovingTarget, shouldFollowFocus } from "../lib/roving";
@@ -158,11 +150,6 @@ import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS, SPRING, SPRING_MS, ms, prefersRedu
 import { MINUTES_PER_DAY } from "../lib/date-math";
 
 /** How a view names itself out loud. */
-function viewLabel(view: KloqView): string {
-  if (typeof view === "number") return `${view} day view`;
-  return `${view[0].toUpperCase()}${view.slice(1)} view`;
-}
-
 export interface KloqProps extends KloqConfig {
   /** Your own chrome, rendered above the surface inside the root; it can read view state via `useKloq()`. */
   children?: ReactNode;
@@ -262,16 +249,6 @@ function hasDeclined(e: CalEvent, email: string): boolean {
 
 // View-switch FLIP: capture geometry before the switch, morph after.
 
-interface Snapshot {
-  rects: Map<string, DOMRect>;
-  headerRects: DOMRect[];
-  /** a commit morph: the blocks around a landed drop make room on a spring */
-  commit?: boolean;
-  /** master id of the event that landed — it animates itself; only its neighbours morph */
-  except?: string;
-  at: number;
-}
-
 const warned = new Set<string>();
 function warnOnce(message: string) {
   if (warned.has(message)) return;
@@ -279,80 +256,6 @@ function warnOnce(message: string) {
   console.warn(message);
 }
 
-// a commit snapshot older than this (scope dialog left open) would glide from stale rects
-const SNAPSHOT_TTL_MS = 1500;
-const COMMIT_SPRING_MS = 260;
-
-function captureSnapshot(
-  root: HTMLElement | null,
-  commit = false,
-  except?: string,
-): Snapshot {
-  const rects = new Map<string, DOMRect>();
-  root
-    ?.querySelectorAll<HTMLElement>("[data-cal-event]:not([data-cal-lifted])")
-    .forEach((el) =>
-      rects.set(el.dataset.calEvent!, el.getBoundingClientRect()),
-    );
-  const headerRects: DOMRect[] = [];
-  root
-    ?.querySelectorAll<HTMLElement>("[data-cal-day-header]")
-    .forEach((el) => headerRects.push(el.getBoundingClientRect()));
-  return { rects, headerRects, commit, except, at: performance.now() };
-}
-
-function playViewMorph(root: HTMLElement | null, before: Snapshot) {
-  if (!root || prefersReducedMotion()) return;
-  if (before.commit && performance.now() - before.at > SNAPSHOT_TTL_MS) return;
-  const EASE = before.commit ? SPRING : "cubic-bezier(0.2, 0.8, 0.2, 1)";
-  const MS = ms(before.commit ? COMMIT_SPRING_MS : 220);
-  root.querySelectorAll<HTMLElement>("[data-cal-event]").forEach((el) => {
-    // after a commit the landed block has already been animated into place
-    if (
-      before.commit &&
-      (masterIdOf(el.dataset.calEvent!) === before.except ||
-        el.hasAttribute("data-dragging") ||
-        el.hasAttribute("data-resizing") ||
-        el.getAnimations().some((a) => a.playState === "running"))
-    )
-      return;
-    const old = before.rects.get(el.dataset.calEvent!);
-    const now = el.getBoundingClientRect();
-    if (!old) {
-      if (before.commit) return;
-      el.animate([{ opacity: 0 }, { opacity: 1 }], {
-        duration: ms(200),
-        easing: "ease-out",
-      });
-      return;
-    }
-    const dx = old.left - now.left;
-    const dy = old.top - now.top;
-    const sw = now.width > 0 ? old.width / now.width : 1;
-    if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(sw - 1) < 0.01) return;
-    el.animate(
-      [
-        { transform: `translate(${dx}px, ${dy}px) scaleX(${sw})`, transformOrigin: "left top" },
-        { transform: "none", transformOrigin: "left top" },
-      ],
-      { duration: MS, easing: EASE },
-    );
-  });
-}
-
-// Range step: a slide, not the view morph — a step swaps the whole event set, so blocks don't correspond.
-function playRangeSlide(surface: HTMLElement | null, dir: StepDirection) {
-  if (!surface || prefersReducedMotion()) return;
-  surface.animate(
-    [
-      { transform: `translateX(${dir * 12}px)`, opacity: 0.4 },
-      { transform: "none", opacity: 1 },
-    ],
-    { duration: ms(220), easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
-  );
-}
-
-/** Where a demoted all-day event lands, clamped into the drawn day window. */
 const DEMOTED_START_MIN = 9 * 60;
 
 /** Stable empty projection for the pre-hydration render — see `isClient`. */
@@ -601,55 +504,46 @@ function CalendarAppInner({
   // the panel is not the selection: it shows only while `panelId` is also the selection lead
   const [panelId, setPanelId] = useState<string | null>(null);
 
-  // view + anchor date: controlled when the prop is present
-  const viewControlled = viewProp !== undefined;
-  const [viewState, setViewState] = useState<KloqView>(defaultView ?? "week");
-  const viewSetting = viewControlled ? viewProp : viewState;
-
-  // responsive collapse: `viewSetting` is the intent, `effectiveView` is what renders
   const rootRef = useRef<HTMLDivElement>(null);
-  const switchViewRef = useRef<(v: KloqView) => void>(() => {});
-  const responsiveView = useResponsiveView({
-    hostRef: rootRef,
-    view: viewSetting,
+  const nav = useViewNavigation({
+    viewProp,
+    defaultView,
+    onViewChange,
+    dateProp,
+    defaultDate,
+    onDateChange,
     responsive,
-    onRequestView: (v) => switchViewRef.current(v),
+    weekStartsOn,
+    rangePadding,
+    onRangeChange,
+    rootRef,
+    // invoked at event time, after everything below is initialised
+    onNavigate: () => {
+      selection.clear();
+      setNewId(null);
+    },
+    onViewSwitched: () => requestAnimationFrame(() => focusEvent(null)),
+    announce: (m) => announce(m),
   });
-  const effectiveView = responsiveView.effective;
-
-  const dateControlled = dateProp !== undefined;
-  // the uncontrolled anchor starts on the display zone's today, not the browser's
-  const [dateState, setDateState] = useState<Date>(
-    () => defaultDate ?? g.displayNow(),
-  );
-  const anchorDate = dateControlled ? dateProp : dateState;
-
-  const applyView = useCallback(
-    (next: KloqView) => {
-      if (!viewControlled) setViewState(next);
-      onViewChange?.(next);
-    },
-    [viewControlled, onViewChange],
-  );
-  const applyDate = useCallback(
-    (next: Date) => {
-      if (!dateControlled) setDateState(next);
-      onDateChange?.(next);
-    },
-    [dateControlled, onDateChange],
-  );
-
-  const dateKey = anchorDate.toDateString();
-  const view = useMemo(
-    () =>
-      resolveView(effectiveView, weekStartsOn, anchorDate, {
-        locale: g.locale,
-        // decides which column is "today"
-        timeZone: g.displayZone,
-      }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [effectiveView, weekStartsOn, dateKey, g.locale, g.displayZone],
-  );
+  const {
+    viewSetting,
+    effectiveView,
+    responsiveView,
+    anchorDate,
+    view,
+    lastStep,
+    switchView,
+    jumpToDay,
+    openMonth,
+    step,
+    stepDay,
+    goToday,
+    applyDate,
+    range,
+    rangeLabel,
+    pending,
+  } = nav;
+  const pendingMorph = pending.morph;
   const isTimeGrid = isTimeGridView(view.kind);
 
   // a second zone reads ONE day's offsets — today's if visible, else the first (DST can differ by day)
@@ -752,7 +646,6 @@ function CalendarAppInner({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selection.ids]);
   const selectedId = selection.lead;
-  const pendingMorph = useRef<Snapshot | null>(null);
 
   // announcements happen on commit, never per frame
   const { announce, politeRef, assertiveRef } = useAnnouncer();
@@ -902,96 +795,7 @@ function CalendarAppInner({
     seam.onReverted = handleReverted;
   });
 
-  const switchView = useCallback(
-    (next: KloqView) => {
-      if (next === viewSetting) return;
-      pendingMorph.current = captureSnapshot(rootRef.current);
-      selection.clear();
-      setNewId(null);
-      applyView(next);
-      // selection is gone, so focus would land on <body>; the surface takes it instead
-      requestAnimationFrame(() => focusEvent(null));
-    },
-    [viewSetting, applyView, focusEvent],
-  );
-  switchViewRef.current = switchView;
-
-  /** ⌘K "Jump to day" / a month or agenda date — day view on that date. */
-  const jumpToDay = useCallback(
-    (d: Date) => {
-      pendingMorph.current = captureSnapshot(rootRef.current);
-      selection.clear();
-      setNewId(null);
-      applyDate(d);
-      applyView("day");
-    },
-    [applyDate, applyView],
-  );
-
-  /** A year view's month heading — the other half of drilling in. */
-  const openMonth = useCallback(
-    (month: Date) => {
-      pendingMorph.current = captureSnapshot(rootRef.current);
-      selection.clear();
-      setNewId(null);
-      applyDate(new Date(month.getFullYear(), month.getMonth(), 1));
-      applyView("month");
-    },
-    [applyDate, applyView],
-  );
-
-  // `lastStep` is state because the nav reads it during render to pick its title's slide direction
-  const [lastStep, setLastStep] = useState<StepDirection | null>(null);
-  const pendingSlide = useRef<StepDirection | null>(null);
-
-  const step = useCallback(
-    (dir: StepDirection) => {
-      setLastStep(dir);
-      pendingSlide.current = dir;
-      selection.clear();
-      setNewId(null);
-      applyDate(stepAnchor(effectiveView, anchorDate, dir));
-    },
-    [effectiveView, anchorDate, applyDate],
-  );
-
-  // one day, whatever the view — `navigationKeys: "day"`
-  const stepDay = useCallback(
-    (dir: StepDirection) => {
-      setLastStep(dir);
-      pendingSlide.current = dir;
-      selection.clear();
-      setNewId(null);
-      applyDate(addDays(startOfLocalDay(anchorDate), dir));
-    },
-    [anchorDate, applyDate],
-  );
-
-  const goToday = useCallback(() => {
-    const next = todayAnchor(effectiveView);
-    const dir: StepDirection =
-      next.getTime() < startOfLocalDay(anchorDate).getTime() ? -1 : 1;
-    setLastStep(dir);
-    pendingSlide.current = dir;
-    applyDate(next);
-  }, [effectiveView, anchorDate, applyDate]);
-
-  useLayoutEffect(() => {
-    if (pendingMorph.current) {
-      const snap = pendingMorph.current;
-      pendingMorph.current = null;
-      pendingSlide.current = null;
-      playViewMorph(rootRef.current, snap);
-      return;
-    }
-    const dir = pendingSlide.current;
-    pendingSlide.current = null;
-    if (dir) playRangeSlide(surfaceRef.current, dir);
-    // `projected` so a commit morph plays on the render that lands it
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, projected]);
-
-  const range = useMemo(() => rangeOfView(view), [view]);
+  useViewTransitions({ rootRef, surfaceRef, pending, view, projected });
 
   const density = useMemo(
     () =>
@@ -1004,48 +808,6 @@ function CalendarAppInner({
         : EMPTY_DENSITY,
     [ssr, isClient, isYear, coloured, range, g.displayZone],
   );
-
-  // the surface's accessible name and the live-region sentence, built once so they can't drift
-  const rangeLabel = useMemo(
-    () =>
-      view.kind === "year"
-        ? formatViewTitle(view, g.locale)
-        : describeRange(view.days, (d) =>
-            d.toLocaleDateString(g.locale, { month: "long", day: "numeric" }),
-          ),
-    [view, g.locale],
-  );
-  const rangeCb = useRef(onRangeChange);
-  // declared BEFORE the effect that reads it, so the mount fire sees the real callback
-  useEffect(() => {
-    rangeCb.current = onRangeChange;
-  });
-  const rangeKey = `${range.start.getTime()}:${range.end.getTime()}`;
-  const padBefore =
-    typeof rangePadding === "number" ? rangePadding : rangePadding.before;
-  const padAfter =
-    typeof rangePadding === "number" ? rangePadding : rangePadding.after;
-  useEffect(() => {
-    rangeCb.current?.(
-      addDays(range.start, -padBefore),
-      addDays(range.end, padAfter),
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rangeKey, padBefore, padAfter]);
-
-  // one "where am I" announcement watching the result, not the six call sites; silent on mount
-  const lastWhere = useRef<string | null>(null);
-  useEffect(() => {
-    const key = `${effectiveView}:${rangeKey}`;
-    if (lastWhere.current === null) {
-      lastWhere.current = key;
-      return;
-    }
-    if (lastWhere.current === key) return;
-    lastWhere.current = key;
-    announce(announceView(viewLabel(effectiveView), rangeLabel));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [effectiveView, rangeKey]);
 
   const registerNode = useCallback(
     (id: string, node: HTMLElement | null) => {
