@@ -17,6 +17,7 @@ import {
   type PlacementId,
   type StoreId,
 } from "./calendar-types";
+import { randomId } from "./ids";
 import {
   parseRRule,
   serializeRRule,
@@ -79,6 +80,7 @@ export const DEFAULT_MAX_ITERATIONS = 10_000;
 
 // Placement ids: `${masterId}#${occurrenceStart}` for an instance, `…@${segment}` for a day-slice.
 const KEY_SEP = "#";
+const INSTANT_TAIL = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2}))?$/;
 
 // `@` is not a character `formatInstant` can emit, so it never collides with the occurrence half.
 const SEG_SEP = "@";
@@ -122,6 +124,8 @@ export function occurrenceStartOf(key: string): Instant | null {
   const at = base.lastIndexOf(KEY_SEP);
   if (at <= 0) return null;
   const candidate = base.slice(at + 1);
+  // the exact shapes the package writes — never Date.parse, which takes "5", "2024" and "Mar 5"
+  if (!INSTANT_TAIL.test(candidate)) return null;
   return Number.isNaN(parseInstant(candidate)) ? null : candidate;
 }
 
@@ -541,10 +545,22 @@ export interface PlanTarget {
   add(event: CalEvent): void;
   update(id: StoreId, patch: CalEventPatch): void;
   remove(id: StoreId): void;
+  /** Atomic form. A controlled store computes each op from the same stale
+      `events` array, so a plan applied op-by-op loses all but its last op. */
+  batch?(ops: readonly PlanOp[]): void;
 }
 
-/** Run a plan against a store. */
+export type PlanOp =
+  | { type: "add"; event: CalEvent }
+  | { type: "update"; id: StoreId; patch: CalEventPatch }
+  | { type: "remove"; id: StoreId };
+
+/** Run a plan against a store — as one batch wherever the store can. */
 export function applyPlan(target: PlanTarget, plan: RecurrencePlan): void {
+  if (target.batch) {
+    target.batch(plan.ops as PlanOp[]);
+    return;
+  }
   for (const op of plan.ops) {
     if (op.type === "add") target.add(op.event as CalEvent);
     else if (op.type === "update") target.update(op.id, op.patch as CalEventPatch);
@@ -554,8 +570,7 @@ export function applyPlan(target: PlanTarget, plan: RecurrencePlan): void {
 
 const EMPTY_PLAN: RecurrencePlan = { ops: [] };
 
-let detachCounter = 0;
-const defaultMakeId = () => `rec-${Date.now().toString(36)}-${(detachCounter += 1)}`;
+const defaultMakeId = () => randomId("ev");
 
 function shifted(allDay: boolean, instant: Instant, minutes: number): Instant {
   if (!allDay) return instantPlus(instant, minutes);

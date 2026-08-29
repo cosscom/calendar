@@ -21,7 +21,6 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type React from "react";
-import { newEventId } from "../lib/calendar-store";
 import { newEventCalendarId } from "../lib/calendar-sources";
 import { applyPlan, deleteOccurrence } from "../lib/recurrence";
 import type { PlacedOccurrence } from "../lib/projection";
@@ -322,7 +321,10 @@ export function EventContextMenu({
     if (node) restore.current = paintColor(node, event.color, color);
   };
 
+  const readOnly = !bulk && event.readOnly === true;
+
   const commitColor = (color: EventColor) => {
+    if (readOnly) return close();
     // keep the painted classes: the re-render owns className from here
     restore.current = null;
     if (bulk) bulk.recolor(color);
@@ -337,7 +339,7 @@ export function EventContextMenu({
       close();
       return;
     }
-    const id = newEventId();
+    const id = g.makeId();
     const src = event.source;
     // Duplicating one occurrence copies that occurrence, not the series.
     const detach = src.rrule
@@ -395,6 +397,7 @@ export function EventContextMenu({
   };
 
   const remove = () => {
+    if (readOnly) return close();
     if (bulk) {
       bulk.remove();
       close();
@@ -471,7 +474,7 @@ export function EventContextMenu({
         {bulk ? `Copy ${n} events` : "Copy"}
         <Hint keys={["⌘", "C"]} />
       </ContextMenuItem>
-      <ContextMenuItem onClick={cut} disabled={!selection}>
+      <ContextMenuItem onClick={cut} disabled={!selection || readOnly}>
         <Scissors />
         {bulk ? `Cut ${n} events` : "Cut"}
         <Hint keys={["⌘", "X"]} />
@@ -483,6 +486,7 @@ export function EventContextMenu({
       <ContextMenuItem
         className="gap-3"
         aria-label={`Event color — ${active}`}
+        disabled={readOnly}
         onClick={() => commitColor(active)}
         onKeyDown={(e) => {
           if (e.key === "ArrowUp" || e.key === "ArrowDown") {
@@ -541,7 +545,7 @@ export function EventContextMenu({
 
       <ContextMenuSeparator />
 
-      <ContextMenuItem variant="destructive" onClick={remove}>
+      <ContextMenuItem variant="destructive" onClick={remove} disabled={readOnly}>
         <Trash2 />
         {bulk ? `Delete ${n} events` : "Delete"}
         <Hint keys={["⌫"]} />
@@ -592,7 +596,7 @@ export function GridContextMenu({
   };
 
   const create = () => {
-    const id = newEventId();
+    const id = g.makeId();
     const calendarId = newEventCalendarId();
     const on = calendarId ? { calendarId } : undefined;
     store.add(

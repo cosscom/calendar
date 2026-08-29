@@ -36,7 +36,6 @@ import {
   type CalEvent,
   type KloqView,
 } from "../lib/calendar-types";
-import { newEventId } from "../lib/calendar-store";
 import { newEventCalendarId } from "../lib/calendar-sources";
 import {
   getCommands,
@@ -207,7 +206,7 @@ export function KloqCommandMenu({
     const preview = quickAddPreview(r, now);
     const calendarId = newEventCalendarId();
     const base = {
-      id: newEventId(),
+      id: g.makeId(),
       title: preview.title,
       ...(calendarId ? { calendarId } : {}),
       ...(r.location ? { location: r.location } : {}),
@@ -709,7 +708,7 @@ export function KloqCommandMenu({
                     applyPlan(
                       store,
                       editOccurrence(selectedEvent, occurrence, patch, scope, {
-                        makeId: newEventId,
+                        makeId: g.makeId,
                       }),
                     );
                   });

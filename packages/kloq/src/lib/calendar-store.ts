@@ -15,6 +15,7 @@ import {
   type CalEventPatch,
   type StoreId,
 } from "./calendar-types";
+import { randomId } from "./ids";
 import { PAYLOAD_VERSION, readPayload, type PayloadV2 } from "./migrate";
 
 /** Sample week anchored on the Monday-start week containing `now`; exercises every model field. */
@@ -471,8 +472,7 @@ export function useStoreEvents(store: KloqStore): CalEvent[] {
   );
 }
 
-let counter = 0;
+/** The package's default id factory; hosts override it with `makeId`. */
 export function newEventId(): string {
-  counter += 1;
-  return `ev-${Date.now().toString(36)}-${counter}`;
+  return randomId("ev");
 }

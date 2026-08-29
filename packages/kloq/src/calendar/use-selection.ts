@@ -23,7 +23,6 @@ import {
   type ViewDescriptor,
 } from "../lib/calendar-types";
 import type { KloqBatchOp, KloqStore } from "../lib/calendar-store";
-import { newEventId } from "../lib/calendar-store";
 import { masterIdOf, nodesFor, withoutSegment } from "../lib/recurrence";
 import type { PlacedOccurrence } from "../lib/projection";
 import {
@@ -283,9 +282,9 @@ export function useSelectionController({
     const target = pasteTarget();
     void readEventsFromClipboard().then(({ events }) => {
       if (events.length === 0) return;
-      insert(rebaseEvents(events, { target, newId: () => newEventId() }));
+      insert(rebaseEvents(events, { target, newId: g.makeId }));
     });
-  }, [pasteTarget, insert]);
+  }, [pasteTarget, insert, g.makeId]);
 
   // deliberately never touches the clipboard
   const duplicate = useCallback(() => {

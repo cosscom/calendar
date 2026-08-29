@@ -14,6 +14,7 @@ import {
   type KloqChange,
   type PersistenceAdapter,
 } from "./calendar-store";
+import { applyPlan } from "./recurrence";
 
 const event = (patch: Partial<TimedCalEvent> = {}): CalEvent => ({
   id: "a",
@@ -357,6 +358,23 @@ describe("InternalStore — optimistic commit seam", () => {
 });
 
 describe("controlledStore", () => {
+  it("applies a recurrence plan as one batch, not op by op", () => {
+    // Op-by-op, the facade recomputes each op from the render's `events`,
+    // so the add would silently discard the update before it.
+    const onEventsChange = vi.fn();
+    const store = controlledStore(seeds, onEventsChange);
+    applyPlan(store, {
+      ops: [
+        { type: "update", id: "a", patch: { exdates: ["2026-02-16T09:00:00Z"] } },
+        { type: "add", event: event({ id: "detached", title: "A (detached)" }) },
+      ],
+    });
+    expect(onEventsChange).toHaveBeenCalledTimes(1);
+    const next: CalEvent[] = onEventsChange.mock.calls[0][0];
+    expect(next.map((e) => e.id)).toEqual(["a", "b", "detached"]);
+    expect((next[0] as { exdates?: string[] }).exdates).toEqual(["2026-02-16T09:00:00Z"]);
+  });
+
   it("pushes every mutation through onEventsChange without mutating the input", () => {
     const onEventsChange = vi.fn();
     const store = controlledStore(seeds, onEventsChange);
@@ -575,7 +593,7 @@ describe("newEventId", () => {
   it("produces unique prefixed ids", () => {
     const ids = Array.from({ length: 50 }, newEventId);
     expect(new Set(ids).size).toBe(50);
-    for (const id of ids) expect(id).toMatch(/^ev-[a-z0-9]+-\d+$/);
+    for (const id of ids) expect(id).toMatch(/^ev-[0-9a-f-]{32,36}$/);
   });
 });
 

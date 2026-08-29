@@ -113,6 +113,19 @@ describe("occurrence keys", () => {
     // …and a bare one is still bare, because the tail isn't an instant
     expect(masterIdOf("weird#id")).toBe("weird#id");
   });
+
+  it("does not mistake a Date.parse-able tail for an occurrence", () => {
+    // Date.parse accepts all of these; the placement grammar must not
+    for (const id of ["evt#5", "sprint#2024", "task#12/25", "note#Mar 5", "x#2026-02"]) {
+      expect(masterIdOf(id)).toBe(id);
+      expect(occurrenceStartOf(id)).toBeNull();
+    }
+    // the real shapes still parse — zoned, UTC and date-only
+    expect(masterIdOf("m1#2026-02-11T09:00:00+00:00")).toBe("m1");
+    expect(masterIdOf("m1#2026-02-11T09:00:00Z")).toBe("m1");
+    expect(masterIdOf("m1#2026-02-11")).toBe("m1");
+    expect(masterIdOf("m1#2026-02-11T09:00:00Z@1")).toBe("m1");
+  });
 });
 
 /* ── segment keys — the second identity axis ──────────────────────── */

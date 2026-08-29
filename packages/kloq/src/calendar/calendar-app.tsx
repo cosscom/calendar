@@ -7,6 +7,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import {
@@ -18,7 +19,6 @@ import {
   controlledStore,
   InternalStore,
   localStorageAdapter,
-  newEventId,
   SEED_EVENTS,
   useStoreEvents,
   type OnCommit,
@@ -47,6 +47,12 @@ import {
   type PlacedEvent,
 } from "../lib/calendar-types";
 import { createSettings, type KloqConfig } from "../lib/calendar-config";
+import { validateEventIds } from "../lib/ids";
+import {
+  getDensityState,
+  getServerDensityState,
+  subscribeDensity,
+} from "../lib/density";
 import { SettingsProvider, useKloqSettings } from "./settings-context";
 import {
   ChromeProvider,
@@ -257,6 +263,13 @@ interface Snapshot {
   at: number;
 }
 
+const warned = new Set<string>();
+function warnOnce(message: string) {
+  if (warned.has(message)) return;
+  warned.add(message);
+  console.warn(message);
+}
+
 // a commit snapshot older than this (scope dialog left open) would glide from stale rects
 const SNAPSHOT_TTL_MS = 1500;
 const COMMIT_SPRING_MS = 260;
@@ -370,6 +383,8 @@ export function CalendarApp({
   onEventClick,
   globalShortcuts = false,
   hourHeight,
+  density,
+  zoom,
   dayStartHour,
   dayEndHour,
   snapMinutes: snapMin,
@@ -391,10 +406,18 @@ export function CalendarApp({
         .map((z) => (typeof z === "string" ? z : `${z.timeZone}|${z.label ?? ""}`))
         .join(",")
     : "";
+  // the live density/zoom store (toolbar controls) fills in whatever the props leave open
+  const live = useSyncExternalStore(
+    subscribeDensity,
+    getDensityState,
+    getServerDensityState,
+  );
   const settings = useMemo(
     () =>
       createSettings({
         hourHeight,
+        density: density ?? live.density,
+        zoom: zoom ?? live.zoom,
         dayStartHour,
         dayEndHour,
         snapMinutes: snapMin,
@@ -408,6 +431,8 @@ export function CalendarApp({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
       hourHeight,
+      density ?? live.density,
+      zoom ?? live.zoom,
       dayStartHour,
       dayEndHour,
       snapMin,
@@ -554,6 +579,10 @@ function CalendarAppInner({
     [controlled, eventsProp, onEventsChange, seam],
   );
   const events = useStoreEvents(calendarStore);
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production") return;
+    for (const m of validateEventIds(events)) warnOnce(m);
+  }, [events]);
   // the most recent drag-created event — the panel autofocuses its title only for this one
   const [newId, setNewId] = useState<string | null>(null);
   // the panel is not the selection: it shows only while `panelId` is also the selection lead
@@ -692,6 +721,24 @@ function CalendarAppInner({
     projected: projected.all,
     registry,
   });
+  const selectionSeen = useRef<readonly string[] | null>(null);
+  useEffect(() => {
+    if (selectionSeen.current === selection.ids) return;
+    const first = selectionSeen.current === null;
+    selectionSeen.current = selection.ids;
+    if (first && selection.ids.length === 0) return;
+    const seen = new Set<string>();
+    const events: CalEvent[] = [];
+    for (const id of selection.ids) {
+      const ev = calendarStore.get(masterIdOf(id));
+      if (ev && !seen.has(ev.id)) {
+        seen.add(ev.id);
+        events.push(ev);
+      }
+    }
+    onSelectionChange?.(events);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selection.ids]);
   const selectedId = selection.lead;
   const pendingMorph = useRef<Snapshot | null>(null);
 
@@ -1039,7 +1086,7 @@ function CalendarAppInner({
           occurrence,
           patch as CalEventPatch & RecurrenceFields,
           scope,
-          { makeId: newEventId },
+          { makeId: g.makeId },
         );
         applyPlan(calendarStore, plan);
         return plan;
@@ -1102,7 +1149,7 @@ function CalendarAppInner({
         }
       },
       commitCreate: (draft) => {
-        const id = newEventId();
+        const id = g.makeId();
         calendarStore.add(
           draft.allDay
             ? {
@@ -1224,7 +1271,7 @@ function CalendarAppInner({
       },
       commitDuplicate: (sourceId, patch) => {
         const src = calendarStore.get(masterIdOf(sourceId));
-        const id = newEventId();
+        const id = g.makeId();
         if (!src || src.allDay) return id;
         const duration = wallMinutesBetween(src.start, src.end, g.displayZone);
         // same segment rule as commitMove: the copy starts where the event would have
@@ -1377,7 +1424,7 @@ function CalendarAppInner({
             g.dayEndMin - DEFAULT_QUICK_ADD_MIN,
           ),
         );
-      const id = newEventId();
+      const id = g.makeId();
       calendarStore.add({
         id,
         title: "",
@@ -1539,7 +1586,7 @@ function CalendarAppInner({
     updateEvent: (id, patch) => {
       // the keyboard patch is partial column space; reconstitute it against the full placement
       const placed = projected.all.find((e) => e.id === id);
-      if (!placed) return;
+      if (!placed || placed.readOnly) return;
       const next: CalEventPatch = {};
       if (patch.color !== undefined) next.color = patch.color;
       const movesInTime =
@@ -1795,6 +1842,14 @@ function CalendarAppInner({
       <div
         ref={rootRef}
         data-kloq-root
+        onDoubleClick={(e) => {
+          if (!onEventDoubleClick) return;
+          const el = (e.target as Element).closest<HTMLElement>("[data-cal-event]");
+          const id = el?.dataset.calEvent;
+          if (!id) return;
+          const ev = calendarStore.get(masterIdOf(id));
+          if (ev) onEventDoubleClick(ev, id);
+        }}
         className={cn("flex h-full flex-col overflow-hidden", className)}
         style={
           {
@@ -2000,6 +2055,13 @@ function CalendarAppInner({
         {selectedEvent && panelOpen ? (
           <C.EventPanel
             event={selectedEvent}
+            onSelectOccurrence={(id, date) => {
+              const day = startOfLocalDay(date).getTime();
+              if (!view.days.some((d) => startOfLocalDay(d).getTime() === day))
+                applyDate(date);
+              selection.setLead(id);
+              setPanelId(id);
+            }}
             currentUserEmail={currentUserEmail}
             dayNamesLong={view.namesLong}
             dayNamesShort={view.namesShort}

@@ -490,7 +490,7 @@ export function EventPanel({
       onClose();
       return;
     }
-    const plan = editOccurrence(master, occurrence, {}, scope);
+    const plan = editOccurrence(master, occurrence, {}, scope, { makeId: g.makeId });
     applyPlan(calendarStore, plan);
     if (plan.selectId) {
       const ms = parseInstant(occurrence.start);

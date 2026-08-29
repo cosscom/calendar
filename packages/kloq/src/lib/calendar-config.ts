@@ -9,6 +9,7 @@ import {
   formatRange,
   type TimeFormatOptions,
 } from "./calendar-types";
+import { randomId } from "./ids";
 import {
   clampZoom,
   DEFAULT_DENSITY,
@@ -45,6 +46,12 @@ export interface KloqConfig {
   density?: KloqDensity;
   /** Live zoom as an index into `ZOOM_STEPS` (0–10, default 4 = 100%). */
   zoom?: number;
+  /**
+   * Id factory for everything the calendar creates — drag-create, quick-add,
+   * duplicate, paste, detached occurrences. Default: a random UUID. Supply
+   * yours when ids must match a server scheme.
+   */
+  makeId?: () => string;
   /** First hour the grid draws, 0–23; with `dayEndHour` this clips the day. */
   dayStartHour?: number;
   dayEndHour?: number;
@@ -73,6 +80,8 @@ export interface KloqSettings {
   readonly zoom: number;
   /** the type/padding half of the density — the geometry half is `hourHeight` */
   readonly densityTokens: DensityTokens;
+  /** id factory for created events */
+  readonly makeId: () => string;
   readonly dayStartHour: number;
   readonly dayEndHour: number;
   /** `dayStartHour * 60` — the top of the canvas in absolute minutes */
@@ -128,7 +137,7 @@ export interface KloqSettings {
 
 /** The values `<Kloq>` uses when a host passes nothing. */
 export const DEFAULT_CONFIG: Required<
-  Omit<KloqConfig, "locale" | "hour12" | "displayTimeZone" | "timeZones">
+  Omit<KloqConfig, "locale" | "hour12" | "displayTimeZone" | "timeZones" | "makeId">
 > = {
   hourHeight: 64,
   density: DEFAULT_DENSITY,
@@ -207,6 +216,7 @@ export function createSettings(config: KloqConfig = {}): KloqSettings {
     density,
     zoom,
     densityTokens: densityTokens(density),
+    makeId: typeof config.makeId === "function" ? config.makeId : () => randomId("ev"),
     dayStartHour,
     dayEndHour,
     dayStartMin,
