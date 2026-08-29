@@ -64,7 +64,7 @@ export function DayScrub() {
   }, []);
 
   return (
-    <section ref={ref} className="relative h-[240vh] [--day-progress:0%]">
+    <section ref={ref} className="relative h-[170vh] [--day-progress:0%]">
       <div className="sticky top-0 flex h-dvh items-center overflow-hidden">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-6 px-6 lg:grid-cols-2 lg:gap-16">
           <div>

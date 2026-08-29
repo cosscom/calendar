@@ -68,7 +68,7 @@
     @supports (animation-timeline: view()) {
       animation: landing-reveal 1s cubic-bezier(0.22, 1, 0.36, 1) both;
       animation-timeline: view();
-      animation-range: entry 10% entry 55%;
+      animation-range: entry 0% entry 40%;
     }
   }
 }

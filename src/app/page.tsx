@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
-import { HeroCalendar } from "@/components/landing/hero-calendar";
+import { HeroCalendarLazy } from "@/components/landing/hero-calendar-lazy";
+import { InstallCommand } from "@/components/landing/install-command";
+import { CodeCard } from "@/components/landing/code-card";
+import { SampleCalendar } from "@/components/landing/sample-calendar";
 import { DayScrub } from "@/components/landing/day-scrub";
 import { MiniEvent } from "@/components/landing/mini-event";
 import { SiteHeader, SiteFooter } from "@/components/landing/site-chrome";
@@ -244,10 +247,45 @@ const FEATURES = [
   },
 ] as const;
 
+const FACTS = [
+  "Day · Week · n-day · Month · Agenda · Year",
+  "19 themes, light and dark",
+  "RRULE recurrence",
+  "ICS import & export",
+  "Time zones in the gutter",
+  "⌘K for everything",
+  "Remappable keys",
+  "Screen-reader announced",
+  "React 19 · Tailwind v4",
+];
+
+const STEPS = [
+  {
+    title: "Install the source",
+    body: "One command. The whole source lands under components/kloq — yours to edit.",
+    file: "terminal",
+    code: "npx shadcn@latest add @kloq/kloq",
+  },
+  {
+    title: "Import the stylesheet once",
+    body: "Tokens, springs and all nineteen themes, scoped so nothing else on the page changes.",
+    file: "app/layout.tsx",
+    code: 'import "@/components/kloq/styles/kloq.css";',
+  },
+  {
+    title: "Give it a box",
+    body: "It fills whatever height you hand it. No props gets you a week view with sample events.",
+    file: "app/calendar.tsx",
+    code: `import { Kloq } from "@/components/kloq";
+
+export default function Calendar() {
+  return <div className="h-dvh"><Kloq /></div>;
+}`,
+  },
+];
+
 export default function Home() {
-  const primaryCta = (
-    <Button render={<Link href="/docs/installation" />}>Install it</Button>
-  );
+  const primaryCta = <Button render={<a href="#install" />}>Install it</Button>;
 
   return (
     <div className="flex flex-1 flex-col">
@@ -265,7 +303,8 @@ export default function Home() {
         <section className="pt-16 sm:pt-24">
           <div className="mx-auto flex max-w-4xl flex-col items-center px-6 text-center">
             <p className="landing-rise rounded-full border bg-card px-3 py-1 text-sm text-muted-foreground shadow-xs">
-              It&apos;s about time.
+              <span className="max-sm:hidden">Open source · ships through the </span>
+              <span className="sm:hidden">Open source · </span>shadcn registry
             </p>
             <h1 className="landing-rise mt-6 max-w-full font-heading text-[clamp(2rem,10.5vw,4.5rem)] font-semibold tracking-tight text-balance [animation-delay:80ms] [overflow-wrap:anywhere]">
               <span className="sr-only">
@@ -291,16 +330,6 @@ export default function Home() {
                 Try the live demo
               </Button>
             </div>
-            <p className="landing-rise mt-5 text-sm text-muted-foreground [animation-delay:300ms]">
-              A calendar component you{" "}
-              <Link
-                href="/docs/registry"
-                className="font-medium text-foreground underline-offset-4 hover:underline"
-              >
-                install as source
-              </Link>{" "}
-              and own.
-            </p>
           </div>
 
           <div className="mx-auto mt-14 max-w-6xl px-6">
@@ -316,7 +345,7 @@ export default function Home() {
                   100% live
                 </span>
               </div>
-              <HeroCalendar />
+              <HeroCalendarLazy />
             </div>
             <p className="landing-rise mt-4 text-center text-sm text-muted-foreground [animation-delay:400ms]">
               This is the real component, not a screenshot — drag an event
@@ -330,10 +359,22 @@ export default function Home() {
               .
             </p>
           </div>
+
+          <ul
+            role="list"
+            aria-label="What's in the box"
+            className="mx-auto mt-12 flex max-w-6xl flex-wrap justify-center gap-x-2 gap-y-2 px-6 text-sm text-muted-foreground"
+          >
+            {FACTS.map((f) => (
+              <li key={f} className="rounded-full border bg-card px-3 py-1 shadow-xs">
+                {f}
+              </li>
+            ))}
+          </ul>
         </section>
 
         {/* Features */}
-        <section className="py-24 sm:py-32">
+        <section className="py-16 sm:py-20">
           <div className="mx-auto max-w-6xl px-6">
             <h2 className="max-w-[20ch] font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
               Serious about the little things.
@@ -360,26 +401,46 @@ export default function Home() {
           </div>
         </section>
 
-        {/* The library */}
-        <section className="border-t bg-muted/30 py-24 sm:py-32">
+        {/* Install */}
+        <section id="install" className="border-t bg-muted/30 py-16 sm:py-20">
           <div className="mx-auto max-w-6xl px-6">
             <h2 className="max-w-[22ch] font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
               The same calendar, in your product.
             </h2>
             <p className="mt-4 max-w-2xl text-pretty text-lg text-muted-foreground">
               No npm package — the shadcn CLI copies the full source into your
-              repo: drag engine, every view, themes, the palette. Edit
-              anything. You own the code from the moment it lands.
+              repo: drag engine, every view, themes, the palette. Edit anything.
+              You own the code from the moment it lands.
             </p>
-            <div className="landing-reveal mt-8 max-w-xl">
-              <pre className="overflow-x-auto rounded-lg border bg-background px-4 py-3 font-mono text-sm text-muted-foreground">
-                <code>npx shadcn@latest add @kloq/kloq</code>
-              </pre>
+            <InstallCommand className="landing-reveal mt-8 max-w-xl" />
+
+            <div className="mt-12 grid gap-8 lg:grid-cols-[minmax(0,26rem)_1fr] lg:gap-12">
+              <ol className="flex flex-col gap-6">
+                {STEPS.map(({ title, body, code, file }, i) => (
+                  <li key={title} className="landing-reveal flex gap-4">
+                    <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border bg-card font-mono text-xs">
+                      {i + 1}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-medium">{title}</h3>
+                      <p className="mt-1 text-sm text-muted-foreground">{body}</p>
+                      <CodeCard title={file} className="mt-3 text-xs [&_pre]:p-3 [&_pre]:leading-5">
+                        {code}
+                      </CodeCard>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <div className="landing-reveal min-w-0">
+                <p className="mb-3 text-sm text-muted-foreground">
+                  …and this is what that gives you. Live, not a screenshot.
+                </p>
+                <SampleCalendar />
+              </div>
             </div>
-            <div className="landing-reveal mt-6 flex flex-wrap items-center gap-3">
-              <Button render={<Link href="/docs/registry" />}>
-                Read the registry docs
-              </Button>
+
+            <div className="landing-reveal mt-10 flex flex-wrap items-center gap-3">
+              <Button render={<Link href="/docs/installation" />}>Read the install guide</Button>
               <Button variant="ghost" render={<Link href="/docs/playground" />}>
                 Play with the props
               </Button>
@@ -391,7 +452,7 @@ export default function Home() {
         <DayScrub />
 
         {/* CTA */}
-        <section className="border-t bg-muted/30 py-24 sm:py-32">
+        <section className="border-t bg-muted/30 py-16 sm:py-20">
           <div className="mx-auto flex max-w-6xl flex-col items-center px-6 text-center">
             <div className="landing-reveal w-full max-w-sm">
               <ScheduledFragment />
@@ -403,9 +464,9 @@ export default function Home() {
               Getting started takes about a minute. The demo takes even less.
             </p>
             <div className="landing-reveal mt-8 flex items-center gap-3">
-              {primaryCta}
-              <Button variant="outline" render={<Link href="/demo" />}>
-                Try the live demo
+              <Button render={<Link href="/demo" />}>Try the live demo</Button>
+              <Button variant="outline" render={<a href="#install" />}>
+                Install it
               </Button>
             </div>
           </div>
