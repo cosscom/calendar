@@ -18,7 +18,6 @@ export function usePanelKeys({
   readOnly,
   getAnchor,
   onCancel,
-  suspended,
 }: {
   wrapRef: RefObject<HTMLDivElement | null>;
   inputRef: RefObject<HTMLInputElement | null>;
@@ -28,8 +27,6 @@ export function usePanelKeys({
   readOnly: boolean;
   getAnchor: (id: string) => HTMLElement | null;
   onCancel: () => void;
-  /** a layered dialog (scope prompt) owns Escape while open */
-  suspended: boolean;
 }) {
   const announce = useAnnounce();
   // only a new event pulls focus; otherwise the grid's roving tabindex keeps it (non-modal)
@@ -40,7 +37,7 @@ export function usePanelKeys({
       inputRef.current?.select();
     });
     return () => cancelAnimationFrame(t);
-  }, [isNew, eventId, readOnly]);
+  }, [isNew, eventId, readOnly, inputRef]);
 
   useEffect(() => {
     if (isNew) return;
@@ -58,12 +55,11 @@ export function usePanelKeys({
       const { getAnchor: get, eventId: id } = restoreRef.current;
       get(id)?.focus();
     };
-  }, []);
+  }, [wrapRef, restoreRef]);
 
   // Escape abandons; a drag-created event is discarded rather than left untitled
   const cancelRef = useLatest(onCancel);
   useEffect(() => {
-    if (suspended) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented) return;
       const wrap = wrapRef.current;
@@ -78,7 +74,7 @@ export function usePanelKeys({
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [suspended]);
+  }, [wrapRef, cancelRef]);
 
   // ⌘⇧E exports the selected event as .ics
   const eventRef = useLatest(event);
@@ -91,5 +87,5 @@ export function usePanelKeys({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [eventRef]);
 }

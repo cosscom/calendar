@@ -25,7 +25,6 @@ import {
 import {
   useMemo,
   useRef,
-  useState,
   useSyncExternalStore,
 } from "react";
 import { Button } from "../ui/button";
@@ -56,7 +55,6 @@ import {
 } from "../lib/attendees";
 import { conflictsFor, describeConflicts } from "../lib/conflicts";
 import { eventWindow, mayOverlapWindow } from "../lib/event-window";
-import { describeRRule } from "../lib/rrule";
 import {
   applyPlan,
   deleteOccurrence,
@@ -66,13 +64,11 @@ import {
   occurrenceKey,
   previousOccurrence,
   type Occurrence,
-  type RecurrenceScope,
 } from "../lib/recurrence";
 import type { PlacedOccurrence } from "../lib/projection";
-import {
-  RecurrenceScopeDialog,
-  type RecurrenceScopeAction,
-} from "./recurrence-scope-dialog";
+import type { RecurrenceScopeAction } from "./recurrence-scope-dialog";
+import { useRecurrenceScope } from "./use-recurrence-scope";
+import { useDisclosure, type Field } from "./use-disclosure";
 import { RRuleBuilder } from "./rrule-builder";
 import { useRovingRadioGroup } from "./use-roving-radiogroup";
 import { ReminderField } from "./reminder-field";
@@ -89,7 +85,6 @@ import { cn } from "../lib/utils";
 import { EVENT_COLORS } from "../lib/event-palette";
 import { announceCalendar, announceColor, announceDeleted } from "../lib/announce";
 import { useAnnounce } from "./live-region";
-import { MS_PER_MINUTE } from "../lib/date-math";
 import { eventTitle, formatDuration } from "../lib/event-text";
 import { AttendeeChip } from "./attendee-chip";
 import { GHOST_FIELD, PropertyRow, ReadOnlyRow, revealRow } from "./panel-rows";
@@ -97,22 +92,6 @@ import { useAnchoredPanel } from "./use-anchored-panel";
 import { useFollowDrag } from "./use-follow-drag";
 import { usePanelKeys } from "./use-panel-keys";
 import { useTimeEdit } from "./use-time-edit";
-
-type Field = "rrule" | "reminders" | "location" | "meetingUrl" | "attendees";
-
-interface Disclosure {
-  id: string;
-  fields: Partial<Record<Field, boolean>>;
-  draft: string;
-  invalid: boolean;
-}
-
-const freshDisclosure = (id: string): Disclosure => ({
-  id,
-  fields: {},
-  draft: "",
-  invalid: false,
-});
 
 const ADDABLE: readonly [Field, typeof MapPin, string][] = [
   ["rrule", Repeat, "Add recurrence"],
@@ -243,31 +222,30 @@ export function EventPanel({
     );
   };
 
-  // "this"/"following" detach or split with an empty patch, then select the result
-  const [scopeAsk, setScopeAsk] = useState<RecurrenceScopeAction | null>(null);
-
-  const runScope = (scope: RecurrenceScope) => {
-    if (!occurrence) return;
-    if (scopeAsk === "delete") {
-      applyPlan(calendarStore, deleteOccurrence(master, occurrence, scope));
-      announce(announceDeleted([event]));
-      onClose();
-      return;
-    }
-    const plan = editOccurrence(master, occurrence, {}, scope);
-    applyPlan(calendarStore, plan);
-    if (plan.selectId) {
-      const ms = parseInstant(occurrence.start);
-      onSelectOccurrence?.(
-        plan.selectId,
-        new Date(Number.isNaN(ms) ? Date.now() : ms),
-      );
-    }
+  const askScope = useRecurrenceScope();
+  // the panel commits per keystroke, so the scope is chosen up front via the shared prompt
+  const changeScope = (action: RecurrenceScopeAction) => {
+    if (!occurrence || !askScope) return;
+    void askScope({ action, event: master, occurrence }).then((scope) => {
+      if (!scope) return;
+      if (action === "delete") {
+        applyPlan(calendarStore, deleteOccurrence(master, occurrence, scope));
+        announce(announceDeleted([event]));
+        onClose();
+        return;
+      }
+      const plan = editOccurrence(master, occurrence, {}, scope);
+      applyPlan(calendarStore, plan);
+      if (plan.selectId) {
+        const ms = parseInstant(occurrence.start);
+        onSelectOccurrence?.(plan.selectId, new Date(Number.isNaN(ms) ? Date.now() : ms));
+      }
+    });
   };
 
   const requestDelete = () => {
-    if (series) {
-      setScopeAsk("delete");
+    if (series && askScope) {
+      changeScope("delete");
       return;
     }
     calendarStore.remove(storeId);
@@ -304,11 +282,6 @@ export function EventPanel({
     [event.source, nearby, currentUserEmail],
   );
 
-  // per-event state keyed by id, so switching events needs no reset effect
-  const [disc, setDisc] = useState<Disclosure>(() => freshDisclosure(eventId));
-  const d = disc.id === eventId ? disc : freshDisclosure(eventId);
-  const { draft, invalid: draftInvalid } = d;
-
   const hasValue: Record<Field, boolean> = {
     rrule: Boolean(rrule),
     reminders: (reminders?.length ?? 0) > 0,
@@ -316,8 +289,6 @@ export function EventPanel({
     meetingUrl: Boolean(event.meetingUrl),
     attendees: attendees.length > 0,
   };
-  const shows = (f: Field) => hasValue[f] || d.fields[f] === true;
-
   const focusField = (f: Field) => {
     if (f === "rrule") repeatRef.current?.focus();
     else if (f === "reminders") reminderRef.current?.focus();
@@ -325,11 +296,11 @@ export function EventPanel({
     else if (f === "meetingUrl") urlRef.current?.focus();
     else guestRef.current?.focus();
   };
-
-  const reveal = (f: Field) => {
-    setDisc({ ...d, fields: { ...d.fields, [f]: true } });
-    requestAnimationFrame(() => focusField(f));
-  };
+  const { d, draft, invalid: draftInvalid, setDisc, shows, reveal } = useDisclosure(
+    eventId,
+    hasValue,
+    focusField,
+  );
 
   const commitGuests = (raw: string) => {
     const next = addAttendees(attendees, raw);
@@ -359,7 +330,6 @@ export function EventPanel({
     readOnly,
     getAnchor,
     onCancel: onCancel ?? onClose,
-    suspended: scopeAsk !== null,
   });
 
   const c = EVENT_COLORS[event.color];
@@ -545,7 +515,6 @@ export function EventPanel({
             </div>
           ) : null}
 
-          {/* the panel commits per keystroke, so scope is chosen up front, not on save */}
           {series && !readOnly ? (
             <div className="flex items-center justify-between gap-2 px-2.5 text-[11px] text-muted-foreground">
               <span className="min-w-0 flex-1 truncate">
@@ -557,7 +526,7 @@ export function EventPanel({
               <button
                 type="button"
                 className="shrink-0 rounded-sm underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-                onClick={() => setScopeAsk("edit")}
+                onClick={() => changeScope("edit")}
               >
                 Change…
               </button>
@@ -1062,18 +1031,6 @@ export function EventPanel({
         </div>
       </Card>
 
-      <RecurrenceScopeDialog
-        open={scopeAsk !== null}
-        onOpenChange={(next) => setScopeAsk(next ? scopeAsk : null)}
-        action={scopeAsk ?? "edit"}
-        title={event.title}
-        summary={rrule ? describeRRule(rrule) : undefined}
-        // the first occurrence has no "and following": it would mean "all events"
-        scopes={
-          occurrence?.isFirst ? (["this", "all"] as const) : undefined
-        }
-        onChoose={runScope}
-      />
     </div>
   );
 }
