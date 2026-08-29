@@ -17,7 +17,7 @@ import {
 type Politeness = "polite" | "assertive";
 
 /** Say something. Empty strings are ignored, so a builder may return "". */
-type Announce = (message: string, politeness?: Politeness) => void;
+export type Announce = (message: string, politeness?: Politeness) => void;
 
 const noop: Announce = () => {};
 

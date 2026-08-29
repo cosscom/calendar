@@ -16,10 +16,6 @@ import {
   DesignModeProvider,
 } from "../design-mode";
 import {
-  controlledStore,
-  InternalStore,
-  localStorageAdapter,
-  useStoreEvents,
   type OnCommit,
   type PersistenceAdapter,
 } from "../lib/calendar-store";
@@ -27,23 +23,19 @@ import { watchSystemScheme } from "../lib/themes";
 import { StoreProvider } from "./store-context";
 import {
   displayDate,
-  instantAt,
   instantPlus,
   minutesOfDate,
   parseInstant,
   isTimeGridView,
-  snapMinutes,
   startOfLocalDay,
   type CalEvent,
   type KloqView,
 } from "../lib/calendar-types";
 import { createSettings, type KloqConfig } from "../lib/calendar-config";
-import { validateEventIds } from "../lib/ids";
 import { configureStorage, type StorageSetting } from "../lib/storage";
 import { PortalContainerProvider } from "../ui/portal-container";
 
 const UNSET = Symbol("unset");
-const NO_EVENTS: CalEvent[] = [];
 import {
   getDensityState,
   getServerDensityState,
@@ -68,7 +60,6 @@ import { projectEvents, type Projection } from "../lib/projection";
 import {
   applyPlan,
   deleteOccurrence,
-  entriesFor,
   masterIdOf,
   withoutSegment,
   nodeFor,
@@ -81,6 +72,9 @@ import {
 import { captureSnapshot } from "./view-morph";
 import { useViewNavigation, useViewTransitions, viewLabel } from "./use-view-navigation";
 import { usePlacementCommits } from "./use-placement-commits";
+import { useEventStore } from "./use-event-store";
+import { useRevertAnimation } from "./use-revert-animation";
+import { useQuickCreate } from "./use-quick-create";
 import { effectiveView as resolveEffectiveView, type ResponsiveSetting } from "../lib/responsive";
 import {
   filterVisibleEvents,
@@ -118,12 +112,10 @@ import { cn } from "../lib/utils";
 import { AnnounceProvider, LiveRegions, useAnnouncer } from "./live-region";
 import {
   announceColor,
-  announceCreated,
   announceDeleted,
   announceDuplicated,
   announceRedo,
   announceResized,
-  announceReverted,
   announceSelection,
   announceUndo,
   type WhenRef,
@@ -132,7 +124,7 @@ import { focusAfterRemoval, rovingTarget, shouldFollowFocus } from "../lib/rovin
 import { eventKeyOf, selectionOrder } from "../lib/selection";
 import { INTERACTIVE_WIDGET_SELECTOR } from "../lib/keyboard-scope";
 import type React from "react";
-import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS, SPRING, SPRING_MS, ms, prefersReducedMotion } from "../lib/springs";
+import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS, SPRING_MS, ms, prefersReducedMotion } from "../lib/springs";
 import { MINUTES_PER_DAY } from "../lib/date-math";
 
 /** How a view names itself out loud. */
@@ -234,13 +226,6 @@ function hasDeclined(e: CalEvent, email: string): boolean {
 }
 
 // View-switch FLIP: capture geometry before the switch, morph after.
-
-const warned = new Set<string>();
-function warnOnce(message: string) {
-  if (warned.has(message)) return;
-  warned.add(message);
-  console.warn(message);
-}
 
 /** Stable empty projection for the pre-hydration render — see `isClient`. */
 const EMPTY_PROJECTION: Projection = { all: [], timed: [], allDay: [] };
@@ -454,36 +439,15 @@ function CalendarAppInner({
   const dmEnabled = designMode !== false;
   const dmHint =
     dmEnabled && (designMode === true || designMode.hint !== false);
-  const controlled = eventsProp !== undefined;
-
-  // seam object is stable; its fields track the latest props
-  const seam = useRef<{
-    onCommit?: OnCommit;
-    onReverted?: (ids: string[]) => void;
-  }>({}).current;
-
-  const internalRef = useRef<InternalStore | null>(null);
-  if (!controlled && internalRef.current === null) {
-    internalRef.current = new InternalStore(
-      defaultEvents ?? NO_EVENTS,
-      persistence === false ? false : (persistence ?? localStorageAdapter()),
-      seam,
-    );
-  }
-  // memoised: a per-render facade would resubscribe `useSyncExternalStore` every host render
-  const calendarStore = useMemo(
-    () =>
-      controlled
-        ? controlledStore(eventsProp!, onEventsChange ?? (() => {}), seam)
-        : internalRef.current!,
-    [controlled, eventsProp, onEventsChange, seam],
-  );
-  const events = useStoreEvents(calendarStore);
-  useEffect(() => {
-    if (process.env.NODE_ENV === "production") return;
-    for (const m of validateEventIds(events)) warnOnce(m);
-  }, [events]);
   // the most recent drag-created event — the panel autofocuses its title only for this one
+  const { store: calendarStore, events, controlled } = useEventStore({
+    events: eventsProp,
+    onEventsChange,
+    defaultEvents,
+    persistence,
+    onCommit,
+    onReverted: (ids) => handleReverted(ids),
+  });
   const [newId, setNewId] = useState<string | null>(null);
   // the panel is not the selection: it shows only while `panelId` is also the selection lead
   const [panelId, setPanelId] = useState<string | null>(null);
@@ -711,73 +675,7 @@ function CalendarAppInner({
       announce(announceSelection(selection.count));
   }, [selection.count, announce]);
 
-  // optimistic revert, called pre-revert so the block can FLIP back and then shake
-  const handleReverted = (ids: string[]) => {
-    // assertive: with reduced motion the shake is gone and this is the only signal
-    announce(
-      announceReverted(ids.map((id) => eventOf(id))),
-      "assertive",
-    );
-    if (prefersReducedMotion()) return;
-    // keyed by placement id (one event, many nodes); `preLead` covers ids changed by the revert
-    const pre = new Map<string, DOMRect>();
-    const preLead = new Map<string, DOMRect>();
-    for (const id of ids) {
-      for (const [key, node] of entriesFor(registry, id)) {
-        const rect = node.getBoundingClientRect();
-        pre.set(key, rect);
-        if (!preLead.has(id)) preLead.set(id, rect);
-      }
-    }
-    // double rAF: the revert has re-rendered by the second frame
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        for (const id of ids)
-        for (const [key, node] of entriesFor(registry, id)) {
-          const old = pre.get(key) ?? preLead.get(id);
-          const shake = () =>
-            node.animate(
-              [
-                { transform: "translateX(0)" },
-                { transform: "translateX(-5px)" },
-                { transform: "translateX(4px)" },
-                { transform: "translateX(-2px)" },
-                { transform: "translateX(0)" },
-              ],
-              { duration: ms(260), easing: "ease-out" },
-            );
-          if (!old) {
-            shake();
-            continue;
-          }
-          const now = node.getBoundingClientRect();
-          const dx = old.left - now.left;
-          const dy = old.top - now.top;
-          const sy = now.height > 0 ? old.height / now.height : 1;
-          if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(sy - 1) < 0.01) {
-            shake();
-            continue;
-          }
-          const anim = node.animate(
-            [
-              {
-                transform: `translate(${dx}px, ${dy}px) scaleY(${sy})`,
-                transformOrigin: "left top",
-              },
-              { transform: "none", transformOrigin: "left top" },
-            ],
-            { duration: SPRING_MS, easing: SPRING },
-          );
-          anim.onfinish = shake;
-        }
-      }),
-    );
-  };
-  // mirrored into the seam post-render, never during it (abandoned concurrent renders)
-  useEffect(() => {
-    seam.onCommit = onCommit;
-    seam.onReverted = handleReverted;
-  });
+  const handleReverted = useRevertAnimation({ registry, announce, eventOf });
 
   useViewTransitions({ rootRef, surfaceRef, pending, view, projected });
 
@@ -954,117 +852,21 @@ function CalendarAppInner({
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
 
   /** Create a snap-sized event, pop it in, select it, reveal it. */
-  const quickCreate = useCallback(
-    (col?: number, startMin?: number) => {
-      const day = col ?? (view.todayIndex >= 0 ? view.todayIndex : 0);
-      // the display zone's next whole hour, clamped into the configured day range
-      const start =
-        startMin ??
-        Math.max(
-          g.dayStartMin,
-          Math.min(
-            (g.displayNow().getHours() + 1) * 60,
-            g.dayEndMin - DEFAULT_QUICK_ADD_MIN,
-          ),
-        );
-      const id = g.makeId();
-      calendarStore.add({
-        id,
-        title: "",
-        ...onDefaultCalendar,
-        ...authoredZone,
-        start: instantAt(view, day, start, g.displayZone),
-        end: instantAt(view, day, start + DEFAULT_QUICK_ADD_MIN, g.displayZone),
-      });
+  const { quickCreate, slotAtPointer, onCanvasDoubleClick } = useQuickCreate({
+    store: calendarStore,
+    view,
+    registry,
+    canvasRef,
+    onDefaultCalendar,
+    authoredZone,
+    announce,
+    whenOf,
+    onCreated: (id) => {
       setNewId(id);
       selection.setLead(id);
       setPanelId(id);
-      announce(
-        announceCreated(
-          { title: "" },
-          whenOf({
-            dayIndex: day,
-            startMin: start,
-            endMin: start + DEFAULT_QUICK_ADD_MIN,
-          }),
-        ),
-      );
-      requestAnimationFrame(() =>
-        requestAnimationFrame(() => {
-          const node = nodeFor(registry, id);
-          if (!node) return;
-          node.scrollIntoView({ block: "center", behavior: "smooth" });
-          if (!prefersReducedMotion())
-            node.animate(
-              [
-                { opacity: 0, transform: "scale(0.92)" },
-                { opacity: 1, transform: "none" },
-              ],
-              { duration: KEYBOARD_SPRING_MS, easing: KEYBOARD_SPRING },
-            );
-        }),
-      );
     },
-    [view, calendarStore, registry, g, announce, whenOf, onDefaultCalendar],
-  );
-
-  // promote to / demote from the all-day lane — the keyboard's only route in
-
-  // snap a pointer position on the canvas to a slot, exactly as drag-create does
-  const slotAtPointer = useCallback(
-    (e: { clientX: number; clientY: number }) => {
-      const canvas = canvasRef.current;
-      if (!canvas) return null;
-      const rect = canvas.getBoundingClientRect();
-      const col = Math.max(
-        0,
-        Math.min(
-          view.dayCount - 1,
-          Math.floor(((e.clientX - rect.left) / rect.width) * view.dayCount),
-        ),
-      );
-      const min = Math.min(
-        g.dayEndMin - DEFAULT_QUICK_ADD_MIN,
-        Math.max(
-          g.dayStartMin,
-          // `pxToMinutes` already restores the day-window offset; don't add `dayStartMin` again
-          snapMinutes(g.pxToMinutes(e.clientY - rect.top), g.snapMinutes),
-        ),
-      );
-      const start = instantAt(view, col, min, g.displayZone);
-      return {
-        start: new Date(parseInstant(start)),
-        end: new Date(parseInstant(instantPlus(start, DEFAULT_QUICK_ADD_MIN, g.displayZone))),
-        allDay: false,
-      };
-    },
-    [view, g],
-  );
-
-  const onCanvasDoubleClick = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
-      const canvas = canvasRef.current;
-      if (!canvas || (e.target as HTMLElement).closest("[data-cal-event]"))
-        return;
-      const rect = canvas.getBoundingClientRect();
-      const col = Math.max(
-        0,
-        Math.min(
-          view.dayCount - 1,
-          Math.floor(((e.clientX - rect.left) / rect.width) * view.dayCount),
-        ),
-      );
-      const min = Math.min(
-        g.dayEndMin - DEFAULT_QUICK_ADD_MIN,
-        Math.max(
-          g.dayStartMin,
-          snapMinutes(g.pxToMinutes(e.clientY - rect.top), g.snapMinutes),
-        ),
-      );
-      quickCreate(col, min);
-    },
-    [view, quickCreate, g],
-  );
+  });
 
   useCalendarKeys({
     rootRef,
@@ -1107,7 +909,6 @@ function CalendarAppInner({
   const initialScrollTop = () => Math.max(0, g.minutesToPx(7.5 * 60));
 
   useLayoutEffect(() => {
-    calendarStore.hydrate();
     const scroll = scrollRef.current;
     // `=== 0`: with `ssr` the pre-paint script already scrolled, and hydration must not snap the user back
     if (scroll && scroll.scrollTop === 0) scroll.scrollTop = initialScrollTop();
