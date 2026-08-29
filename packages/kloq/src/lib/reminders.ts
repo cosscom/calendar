@@ -1,68 +1,27 @@
 /**
- * Reminders — pure, no React, no DOM, and deliberately **no delivery**.
- *
- * PLAN.md Tier 3 item 14 asks for "per-event alerts … and the seam for a host
- * to actually deliver them". The seam is the whole design here:
- *
- *   - `CalEvent.reminders` is data. It stores an *offset*, never a timestamp,
- *     because the event it hangs off can be dragged to a different day and a
- *     stored absolute time would quietly rot.
- *   - `reminderTimes` / `nextReminderAt` turn that offset into real epoch
- *     milliseconds against the event's own instant.
- *   - A host reads `nextReminderAt(event)` and owns the scheduling: a
- *     `setTimeout`, a service worker, a push channel, a cron on their server.
- *     The component never calls `Notification`, never holds a timer, and has
- *     no opinion about permission prompts — exactly like `onCommit` owns the
- *     network and `registerNetworkSim` owns the fake one.
- *
- * That split is not laziness. A calendar component that fires notifications
- * only works while it's mounted and the tab is open, which is the one
- * condition under which the user does not need reminding.
- *
- * ```ts
- * const next = nextReminderAt(event);           // { reminder, at } | null
- * if (next) setTimeout(fire, next.at - Date.now());
- * ```
+ * Reminders: offsets stored on events, resolved to fire times by `nextReminderAt`.
+ * No delivery — the host owns the timer / service worker / push channel.
  */
 
 import { isDateOnly, parseInstant, type CalEvent, type Reminder } from "./calendar-types";
 import { MINUTES_PER_DAY, MS_PER_MINUTE } from "./date-math";
 export { MINUTES_PER_DAY };
 
-/* -------------------------------------------------------------------------
- * Bounds
- * ---------------------------------------------------------------------- */
-
 export const MINUTES_PER_HOUR = 60;
 export const MINUTES_PER_WEEK = 10080;
 
-/**
- * Four weeks either side. Google's own cap is 4 weeks (40320 minutes) and
- * the number needs *some* ceiling — an unbounded offset is a reminder that
- * fires in the wrong decade after a typo.
- */
+/** Four weeks either side. */
 export const MAX_MINUTES_BEFORE = 4 * MINUTES_PER_WEEK;
 
-/**
- * How many alerts one event may carry. Also Google's limit, and the panel is
- * 320px wide — a list that can't be scrolled past five rows keeps the
- * hand-positioned card from growing off the bottom of the viewport.
- */
+/** How many alerts one event may carry. */
 export const MAX_REMINDERS = 5;
-
-/* -------------------------------------------------------------------------
- * Presets
- * ---------------------------------------------------------------------- */
 
 export interface ReminderPreset {
   minutesBefore: number;
   label: string;
 }
 
-/**
- * The offsets offered by one tap, soonest-to-fire last. Same ladder every
- * calendar ships, because it's the set of answers people actually give.
- */
+/** The offsets offered by one tap. */
 export const REMINDER_PRESETS: readonly ReminderPreset[] = [
   { minutesBefore: 0, label: "At time of event" },
   { minutesBefore: 5, label: "5 minutes before" },
@@ -74,20 +33,10 @@ export const REMINDER_PRESETS: readonly ReminderPreset[] = [
   { minutesBefore: MINUTES_PER_WEEK, label: "1 week before" },
 ];
 
-/** What "Add reminder" adds when the user hasn't picked anything yet. */
+/** What "Add reminder" adds. */
 export const DEFAULT_REMINDER: Reminder = { minutesBefore: 10 };
 
-/* -------------------------------------------------------------------------
- * Normalisation
- * ---------------------------------------------------------------------- */
-
-/**
- * A reminder in canonical form, or `null` if there isn't one in there.
- *
- * Whole minutes (a half-minute offset is noise, not intent), inside
- * ±`MAX_MINUTES_BEFORE`, and `method: "popup"` — the default — is dropped so
- * two reminders that mean the same thing compare equal in `normalizeReminders`.
- */
+/** Canonical form, or `null`: whole minutes inside ±`MAX_MINUTES_BEFORE`, default `method` dropped. */
 export function normalizeReminder(r: Reminder | null | undefined): Reminder | null {
   if (!r || typeof r.minutesBefore !== "number") return null;
   if (!Number.isFinite(r.minutesBefore)) return null;
@@ -98,18 +47,9 @@ export function normalizeReminder(r: Reminder | null | undefined): Reminder | nu
     : { minutesBefore: minutes };
 }
 
-/** Identity of a reminder for dedupe purposes: offset + method. */
 const reminderKey = (r: Reminder) => `${r.minutesBefore}:${r.method ?? "popup"}`;
 
-/**
- * Canonical list: normalised, deduped, sorted, capped at `MAX_REMINDERS`.
- *
- * Sorted by `minutesBefore` **ascending**, so the list reads in the order the
- * preset ladder does — "at time of event" first, "1 week before" last — which
- * is the reverse of firing order. Reading order wins here: the list is a form
- * control, and `nextReminderAt` does its own sorting on real times anyway.
- * Ties break on method so the order is total.
- */
+/** Canonical list: normalised, deduped, sorted by `minutesBefore` ascending, capped at `MAX_REMINDERS`. */
 export function normalizeReminders(
   list: readonly Reminder[] | undefined,
 ): Reminder[] {
@@ -131,11 +71,7 @@ export function normalizeReminders(
   return out.slice(0, MAX_REMINDERS);
 }
 
-/**
- * Add one reminder. Returns `null` when nothing would change — invalid, a
- * duplicate, or the list is already full — so the caller can skip the commit
- * entirely rather than pushing a no-op through undo/redo.
- */
+/** Add one reminder. `null` when nothing would change (invalid, duplicate, or full). */
 export function addReminder(
   list: readonly Reminder[] | undefined,
   reminder: Reminder,
@@ -159,11 +95,7 @@ export function removeReminder(
   return current.filter((x) => reminderKey(x) !== reminderKey(r));
 }
 
-/**
- * Replace the reminder at `index` of the canonical list. Returns `null` when
- * the index is out of range or the replacement would collide with another
- * entry — again, nothing to commit.
- */
+/** Replace the reminder at `index` of the canonical list. `null` when out of range or a collision. */
 export function replaceReminder(
   list: readonly Reminder[] | undefined,
   index: number,
@@ -181,10 +113,6 @@ export function replaceReminder(
   return normalizeReminders(copy);
 }
 
-/* -------------------------------------------------------------------------
- * Human text
- * ---------------------------------------------------------------------- */
-
 export type ReminderUnit = "minutes" | "hours" | "days" | "weeks";
 
 export const REMINDER_UNITS: readonly { unit: ReminderUnit; minutes: number }[] = [
@@ -194,14 +122,7 @@ export const REMINDER_UNITS: readonly { unit: ReminderUnit; minutes: number }[] 
   { unit: "weeks", minutes: MINUTES_PER_WEEK },
 ];
 
-/**
- * The largest unit that divides `minutes` exactly — how the custom control
- * re-opens on a value it didn't author, and what `describeReminder` says.
- *
- * 90 minutes stays "90 minutes" rather than becoming "1.5 hours": a reminder
- * is an integer amount of a unit, and rounding it to say something prettier
- * would be describing a different reminder.
- */
+/** The largest unit that divides `minutes` exactly; 90 minutes stays "90 minutes". */
 export function splitReminderUnit(minutes: number): {
   amount: number;
   unit: ReminderUnit;
@@ -221,23 +142,18 @@ const singular: Record<ReminderUnit, string> = {
   weeks: "week",
 };
 
-/** "10 minutes", "1 hour", "2 weeks" — the amount half of the label. */
+/** "10 minutes", "1 hour", "2 weeks". */
 export function formatReminderOffset(minutes: number): string {
   const { amount, unit } = splitReminderUnit(minutes);
   return `${amount} ${amount === 1 ? singular[unit] : unit}`;
 }
 
 export interface DescribeReminderOptions {
-  /** Append " · email" for a non-default delivery method. Default `false`. */
+  /** append " · email" for a non-default method */
   withMethod?: boolean;
 }
 
-/**
- * "10 minutes before" / "At time of event" / "5 minutes after".
- *
- * A negative offset is a real thing to want (a "how did it go?" nudge), so it
- * reads as "after" rather than as a minus sign in front of a duration.
- */
+/** "10 minutes before" / "At time of event" / "5 minutes after". */
 export function describeReminder(
   reminder: Reminder,
   opts: DescribeReminderOptions = {},
@@ -250,10 +166,7 @@ export function describeReminder(
   return opts.withMethod && r.method === "email" ? `${base} · email` : base;
 }
 
-/**
- * The collapsed row's text: the single reminder, or a count once there's more
- * than one — "10 minutes before" vs "3 reminders".
- */
+/** "10 minutes before", or "3 reminders" once there's more than one. */
 export function describeReminders(
   list: readonly Reminder[] | undefined,
   opts: DescribeReminderOptions = {},
@@ -264,14 +177,7 @@ export function describeReminders(
   return `${rs.length} reminders`;
 }
 
-/* -------------------------------------------------------------------------
- * Custom input parsing
- * ---------------------------------------------------------------------- */
-
-/**
- * "15" + "minutes" → 15. `null` for anything that isn't a whole positive
- * amount inside the bound, so a half-typed field commits nothing.
- */
+/** "15" + "minutes" → 15. `null` for anything that isn't a whole positive amount inside the bound. */
 export function parseReminderAmount(
   raw: string,
   unit: ReminderUnit,
@@ -284,47 +190,28 @@ export function parseReminderAmount(
   return minutes;
 }
 
-/* -------------------------------------------------------------------------
- * Fire times — the seam
- * ---------------------------------------------------------------------- */
-
-/** A reminder resolved against a specific event. `at` is epoch milliseconds. */
+/** A reminder resolved against a specific event. */
 export interface ReminderOccurrence {
   reminder: Reminder;
   /** epoch ms this reminder is due */
   at: number;
 }
 
-/** The instant a reminder hangs off: the event's start. */
 type RemindableEvent = Pick<CalEvent, "start"> & {
   reminders?: readonly Reminder[];
 };
 
-/**
- * Epoch ms the event itself begins, or `NaN` if its instant is unparseable.
- *
- * An all-day event's date-only start resolves to LOCAL midnight (that's what
- * `parseInstant` does), so "1 day before" on an all-day event means midnight
- * the previous day. Hosts that want the Google behaviour — all-day alerts at
- * a fixed hour of the morning — should offset from this, which is why the
- * base is exposed rather than hidden inside the arithmetic.
- */
+/** Epoch ms the event begins, or `NaN`. An all-day start resolves to LOCAL midnight. */
 export function reminderBaseTime(event: RemindableEvent): number {
   return parseInstant(event.start);
 }
 
-/** Is the base an all-day (date-only) instant? Useful for host-side policy. */
+/** Is the base an all-day (date-only) instant? */
 export function isAllDayBase(event: RemindableEvent): boolean {
   return isDateOnly(event.start);
 }
 
-/**
- * Every reminder on `event` as a real time, earliest first.
- *
- * `reminders` defaults to the event's own list; passing one explicitly is how
- * a host applies a *calendar-level default* to an event that carries none
- * without writing it into the event.
- */
+/** Every reminder on `event` as a real time, earliest first. `reminders` overrides the event's own list. */
 export function reminderTimes(
   event: RemindableEvent,
   reminders: readonly Reminder[] | undefined = event.reminders,
@@ -339,14 +226,7 @@ export function reminderTimes(
     .sort((a, b) => a.at - b.at || a.reminder.minutesBefore - b.reminder.minutesBefore);
 }
 
-/**
- * The next reminder due after `now`, or `null` when there is none left.
- *
- * Strictly after: a reminder due exactly now has already come due, and
- * re-reporting it is how a naive host loops forever on a zero-delay timer.
- *
- * This is the entire delivery seam. Nothing schedules it here.
- */
+/** The next reminder due STRICTLY after `now`, or `null`. This is the delivery seam. */
 export function nextReminderAt(
   event: RemindableEvent,
   reminders: readonly Reminder[] | undefined = event.reminders,
@@ -359,10 +239,7 @@ export function nextReminderAt(
   return null;
 }
 
-/**
- * The next reminder due across a whole calendar — what a host actually arms
- * one timer against, rather than one timer per event.
- */
+/** The next reminder due across a whole calendar. */
 export function nextReminderAcross(
   events: readonly CalEvent[],
   now: Date | number = Date.now(),

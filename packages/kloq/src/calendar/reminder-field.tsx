@@ -1,20 +1,8 @@
 "use client";
 
 /**
- * reminder-field — the panel's alert control (PLAN.md Tier 3 item 14).
- *
- * A thin shell over `lib/reminders.ts`, built to the same three rules the
- * recurrence builder follows:
- *
- * 1. **The list is the state.** There's no draft copy of the reminders —
- *    every control commits through `onChange` immediately, so undo/redo,
- *    persistence and the `onCommit` seam cover alerts for free. The only
- *    local state is the custom field's uncommitted text, which has to be
- *    allowed to be empty mid-typing.
- * 2. **Nothing here delivers anything.** This edits data. A host reads
- *    `nextReminderAt(event)` and owns the timer — see `lib/reminders.ts`.
- * 3. **Collapsed is a sentence.** The trigger row is the ghost-field shape
- *    the rest of the panel uses: an icon, `describeReminders`, a chevron.
+ * reminder-field — the panel's alert control, a thin shell over `lib/reminders.ts`.
+ * Edits data only; the host owns delivery via `nextReminderAt`.
  */
 
 import { Bell, ChevronDown, Plus, X } from "lucide-react";
@@ -37,7 +25,6 @@ import {
 import type { Reminder } from "../lib/calendar-types";
 import { useEscapeCapture } from "../lib/use-escape-capture";
 
-/** Same ghost-row treatment as `rrule-builder`; they're deliberately twins. */
 const GHOST_ROW = cn(
   "flex w-full items-center gap-2 rounded-lg border border-transparent bg-transparent",
   "px-2 py-1 text-left text-xs transition-[background-color,border-color] duration-150",
@@ -59,7 +46,7 @@ export interface ReminderFieldProps {
   onChange: (next: Reminder[]) => void;
   /** Renders the summary as static text with no controls. */
   readOnly?: boolean;
-  /** So the panel's add-a-field row can focus the trigger after revealing it. */
+  /** Lets the panel focus the trigger after revealing the row. */
   triggerRef?: RefObject<HTMLButtonElement | null>;
   className?: string;
 }
@@ -80,9 +67,7 @@ export function ReminderField({
   const summary = describeReminders(reminders);
   const full = reminders.length >= MAX_REMINDERS;
 
-  // Escape closes this, not the panel. The panel's listener is on `window`,
-  // so the intercept has to be in the capture phase to win — same trick the
-  // recurrence builder uses.
+  // Escape must be caught in the capture phase to beat the panel's `window` listener.
   useEscapeCapture(open, () => {
     setOpen(false);
     triggerRef?.current?.focus();
@@ -98,7 +83,6 @@ export function ReminderField({
     );
   }
 
-  /** Add or remove — a preset row is a toggle, so one tap always does something. */
   const toggle = (minutesBefore: number) => {
     const present = reminders.some(
       (r) => r.minutesBefore === minutesBefore && !r.method,
@@ -147,7 +131,6 @@ export function ReminderField({
           />
         </PopoverTrigger>
 
-        {/* Portaled, like the calendar picker — see calendar-field.tsx. */}
         <PopoverPopup side="bottom" align="start" className="w-64">
           <div className="-m-2 flex max-h-[min(18rem,40vh)] flex-col overflow-y-auto">
           {/* what's already on the event — including custom offsets, which
@@ -210,7 +193,6 @@ export function ReminderField({
             })}
           </div>
 
-          {/* custom offset — the escape hatch from the ladder */}
           <div className="mt-1 flex items-center gap-1.5 border-t px-1 pt-2">
             <Input
               type="number"

@@ -1,20 +1,9 @@
 "use client";
 
-/**
- * Network-sim registration — design mode stays generic; an app that runs a
- * simulated (or real) network can register a handle here and the inspector
- * grows a "Network" section for it. Nothing renders when no sim is
- * registered.
- *
- * Stats (`inFlight`, `lastResult`) are read imperatively off the handle;
- * `subscribe` fires on any stat/config change.
- */
+/** Network-sim registration: an app registers a handle and the inspector grows a "Network" section. */
 
 export interface NetworkSimHandle {
-  /**
-   * Whether the simulation is actually doing anything. Optional so an older
-   * handle still satisfies the type; when absent the sim is always on.
-   */
+  /** absent means always on */
   getEnabled?(): boolean;
   setEnabled?(on: boolean): void;
   /** round-trip latency in ms */
@@ -42,7 +31,7 @@ export function getNetworkSim(): NetworkSimHandle | null {
   return current;
 }
 
-/** Fires when a sim is registered/unregistered (not on stat changes). */
+/** Fires on register/unregister, not on stat changes. */
 export function subscribeNetworkSim(listener: () => void): () => void {
   registryListeners.add(listener);
   return () => registryListeners.delete(listener);

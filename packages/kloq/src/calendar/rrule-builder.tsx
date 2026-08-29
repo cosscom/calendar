@@ -1,24 +1,8 @@
 "use client";
 
 /**
- * rrule-builder — the recurrence control (PLAN.md Tier 3 item 11a).
- *
- * A thin shell over `lib/rrule.ts`: presets come from `presetsFor`, the live
- * summary from `describeRRule`, and the read-only degrade from `isExpressible`.
- * Nothing here parses or formats an RRULE by hand.
- *
- * Three rules of the house:
- *
- * 1. **The rule string is the state.** There is no draft copy of the parts —
- *    every control edits `value` and commits through `onChange` immediately,
- *    the same way the panel's title input commits per keystroke. That keeps
- *    undo/redo and the `onCommit` seam covering recurrence for free.
- * 2. **Ends go through `withEnd`.** COUNT and UNTIL are mutually exclusive
- *    (RFC 5545 §3.3.10) and `serializeRRule` throws if both are set, so the
- *    Never / On / After control never assigns either field directly.
- * 3. **Nothing we can't edit is rewritten.** A rule that doesn't parse, or
- *    that `isExpressible` rejects, renders as a read-only "Custom rule" chip
- *    carrying its own `describeRRule` summary — no controls, no save path.
+ * rrule-builder — the recurrence control, a thin shell over `lib/rrule.ts`.
+ * The rule string is the state: every control commits through `onChange`.
  */
 
 import { Check, ChevronDown, ChevronLeft, Repeat } from "lucide-react";
@@ -49,33 +33,19 @@ import {
 import { pad2 } from "../lib/date-math";
 import { useEscapeCapture } from "../lib/use-escape-capture";
 
-/* -------------------------------------------------------------------------
- * Pure builder-state helpers (unit-tested in rrule-builder.test.ts)
- * ---------------------------------------------------------------------- */
-
-/** The three shapes the monthly (and yearly-within-a-month) picker offers. */
 export type MonthlyMode = "day" | "nth" | "last";
 
-/** Default `COUNT` when the user switches Ends to "After N times". */
 export const DEFAULT_COUNT = 10;
 
-/**
- * Which occurrence of its weekday `date` is, counting forward — 1–5.
- *
- * Distinct from `nthWeekdayOfMonth`, which prefers the `-1` ("last") reading
- * for the final occurrence. The picker offers "last" as its own option, so
- * the "nth" option always wants the forward count.
- */
+/** Which occurrence of its weekday `date` is, counting forward (1–5); never the `-1` reading. */
 export const forwardNth = (date: Date): number => Math.ceil(date.getDate() / 7);
 
-/** Reads the monthly picker's mode off a rule. */
 export const monthlyModeOf = (parts: RRuleParts): MonthlyMode => {
   const ordinal = parts.byDay?.[0]?.ordinal ?? parts.bySetPos?.[0];
   if (ordinal === undefined) return "day";
   return ordinal < 0 ? "last" : "nth";
 };
 
-/** Strips every by-part the builder owns; keeps freq, interval and the end. */
 const bare = (parts: RRuleParts): RRuleParts => {
   const next: RRuleParts = { ...parts };
   delete next.byDay;
@@ -85,12 +55,7 @@ const bare = (parts: RRuleParts): RRuleParts => {
   return next;
 };
 
-/**
- * Applies a monthly mode, anchored on the event's start date.
- *
- * `BYSETPOS` is never emitted: `BYDAY=3TU` says the same thing in one
- * property, and `isExpressible` rejects rules carrying both spellings.
- */
+// `BYSETPOS` is never emitted: `isExpressible` rejects rules carrying both spellings.
 export const setMonthlyMode = (
   parts: RRuleParts,
   mode: MonthlyMode,
@@ -111,13 +76,6 @@ export const setMonthlyMode = (
   return next;
 };
 
-/**
- * Rebuilds the by-parts for a frequency, anchored on `date`.
- *
- * Interval and the end condition survive the switch — they read the same
- * under any frequency. Monthly ⇄ yearly also keeps the monthly mode, because
- * "the third Tuesday" means the same thing on both pages.
- */
 export const setFreq = (
   parts: RRuleParts,
   freq: RRuleFreq,
@@ -142,25 +100,17 @@ export const setFreq = (
   }
 };
 
-/** The monthly mode a MONTHLY/YEARLY rule was in, else the day-of-month one. */
 const carriedMode = (parts: RRuleParts): MonthlyMode =>
   parts.freq === "MONTHLY" || parts.freq === "YEARLY"
     ? monthlyModeOf(parts)
     : "day";
 
-/** The rule a fresh "Custom…" opens on: weekly, on the event's own weekday. */
 export const defaultPartsFor = (date: Date): RRuleParts => ({
   freq: "WEEKLY",
   byDay: [{ weekday: weekdayCodeOf(date) }],
 });
 
-/**
- * Toggles a weekday in a `WEEKLY` rule's `BYDAY`.
- *
- * Emptying the list is a no-op: `FREQ=WEEKLY` with no `BYDAY` repeats on the
- * start day anyway, so clearing the row would show a summary that contradicts
- * the buttons ("Every week" with nothing lit).
- */
+// Emptying BYDAY is a no-op: bare FREQ=WEEKLY repeats on the start day anyway.
 export const toggleWeekday = (
   parts: RRuleParts,
   weekday: RRuleWeekday,
@@ -176,20 +126,14 @@ export const toggleWeekday = (
   };
 };
 
-/** Clamps a typed interval into 1–999; `null` for anything unusable. */
 export const parseInterval = (raw: string): number | null => {
   if (!/^\d+$/.test(raw.trim())) return null;
   const n = Number(raw.trim());
   return n >= 1 && n <= 999 ? n : null;
 };
 
-/** Clamps a typed occurrence count into 1–999; `null` for anything unusable. */
 export const parseCount = parseInterval;
 
-/**
- * A sensible first `UNTIL` for each frequency — far enough out that the
- * series has occurrences, close enough that the date input opens near it.
- */
 export const defaultUntilDate = (date: Date, freq: RRuleFreq): Date => {
   const out = new Date(date);
   out.setHours(0, 0, 0, 0);
@@ -198,20 +142,13 @@ export const defaultUntilDate = (date: Date, freq: RRuleFreq): Date => {
   return out;
 };
 
-/** `RRuleUntil` → the `YYYY-MM-DD` an `<input type="date">` wants. */
 export const untilInputValue = (parts: RRuleParts): string => {
   const until = parts.until;
   if (!until) return "";
   return `${String(until.year).padStart(4, "0")}-${pad2(until.month)}-${pad2(until.day)}`;
 };
 
-/**
- * A date input's `YYYY-MM-DD` → a local `Date`, or `null` if incomplete.
- *
- * Parsed field-wise rather than through `new Date(value)`, which reads a
- * date-only string as UTC midnight and lands on the previous day west of
- * Greenwich — the one bug an "until 12 Dec" summary must never have.
- */
+// Parsed field-wise: `new Date("YYYY-MM-DD")` is UTC midnight, the previous day west of GMT.
 export const dateFromInputValue = (value: string): Date | null => {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!m) return null;
@@ -220,15 +157,6 @@ export const dateFromInputValue = (value: string): Date | null => {
   return Number.isNaN(date.getTime()) ? null : date;
 };
 
-/* -------------------------------------------------------------------------
- * Chrome
- * ---------------------------------------------------------------------- */
-
-/**
- * The panel's ghost-field treatment, in its button form: a plain icon + text
- * row until you hover or focus it. `event-panel.tsx` keeps the input-group
- * twin of this; they're deliberately the same shape.
- */
 const GHOST_ROW = cn(
   "flex w-full items-center gap-2 rounded-lg border border-transparent bg-transparent",
   "px-2 py-1 text-left text-xs transition-[background-color,border-color] duration-150",
@@ -236,7 +164,6 @@ const GHOST_ROW = cn(
   "focus-visible:border-input focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/24",
 );
 
-/** Segmented-control button — the shape design mode's scheme picker uses. */
 const SEGMENT = cn(
   "cursor-pointer rounded-[calc(var(--radius-md)-2px)] px-2 py-0.5 text-[11px]",
   "text-muted-foreground transition-colors hover:text-foreground",
@@ -311,28 +238,18 @@ function Segmented({
   );
 }
 
-/* -------------------------------------------------------------------------
- * RRuleBuilder
- * ---------------------------------------------------------------------- */
-
 export interface RRuleBuilderProps {
   /** The event's `RRULE` (no `RRULE:` prefix needed), or absent for none. */
   value?: string;
-  /**
-   * The event's start — the anchor every preset label and every default
-   * by-part is derived from ("Monthly on the third Tuesday" needs a Tuesday).
-   */
+  /** The event's start — the anchor preset labels and default by-parts derive from. */
   date: Date;
   /** Commit. `undefined` clears recurrence entirely. */
   onChange: (rule: string | undefined) => void;
   /** Renders the summary as static text with no controls. */
   readOnly?: boolean;
-  /**
-   * Forwarded to `describeRRule` / `presetsFor` — weekday and month names,
-   * the `UNTIL` format, and the two menu labels, for non-en-US hosts.
-   */
+  /** Forwarded to `describeRRule` / `presetsFor` for non-en-US hosts. */
   describeOptions?: PresetOptions;
-  /** So the panel's add-a-field row can focus the trigger after revealing it. */
+  /** Lets the panel focus the trigger after revealing the row. */
   triggerRef?: RefObject<HTMLButtonElement | null>;
   className?: string;
 }
@@ -348,7 +265,6 @@ export function RRuleBuilder({
 }: RRuleBuilderProps) {
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState<"presets" | "custom">("presets");
-  /** Uncommitted number-field text, so a field can be empty mid-typing. */
   const [typing, setTyping] = useState<{ interval?: string; count?: string }>({});
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -369,7 +285,6 @@ export function RRuleBuilder({
   const presets = useMemo(() => presetsFor(date, describeOptions), [dateMs, describeOptions]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const activeId = useMemo(() => presetIdFor(value ?? null, date), [value, dateMs]);
-  /** Every control edits the live rule; `parts` is null only for "no rule". */
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const current = useMemo(() => parts ?? defaultPartsFor(date), [parts, dateMs]);
   const liveSummary = useMemo(
@@ -401,17 +316,13 @@ export function RRuleBuilder({
     orientation: "vertical",
   });
 
-  // Escape closes the builder, not the panel. The panel's own listener is on
-  // `window`, so this has to intercept in the capture phase to win.
+  // Escape must be caught in the capture phase to beat the panel's `window` listener.
   useEscapeCapture(open, () => {
     setOpen(false);
     triggerRef?.current?.focus();
   });
 
-  /* ── read-only paths ────────────────────────────────────────────────── */
-
-  // A rule the builder can't round-trip is shown, never rewritten: PLAN.md
-  // asks for a read-only "Custom rule" chip rather than a silent drop.
+  // A rule the builder can't round-trip is shown read-only, never rewritten.
   if (readOnly || !editable) {
     return (
       <div
@@ -429,15 +340,12 @@ export function RRuleBuilder({
     );
   }
 
-  /* ── commits ────────────────────────────────────────────────────────── */
-
   const end = endOf(current);
   const setEnd = (next: RRuleEnd) => commit(withEnd(current, next));
 
   const pickPreset = (id: string, rule: string | null) => {
     if (id === "custom") {
-      // The custom page edits a real rule, so opening it commits one — the
-      // event's own weekday, weekly, unless there's already something to edit.
+      // The custom page edits a real rule, so opening it commits one.
       if (!parts) commit(defaultPartsFor(date));
       setPage("custom");
       return;
@@ -456,8 +364,6 @@ export function RRuleBuilder({
     { key: "MONTHLY", label: interval === 1 ? "month" : "months" },
     { key: "YEARLY", label: interval === 1 ? "year" : "years" },
   ] as const;
-
-  /* ── render ─────────────────────────────────────────────────────────── */
 
   return (
     <div ref={rootRef} className={cn("flex flex-col gap-1", className)}>
@@ -560,7 +466,6 @@ export function RRuleBuilder({
                 </div>
               </Row>
 
-              {/* weekly — S M T W T F S */}
               {current.freq === "WEEKLY" ? (
                 <div
                   className="flex items-center justify-between gap-0.5"
@@ -592,7 +497,6 @@ export function RRuleBuilder({
                 </div>
               ) : null}
 
-              {/* yearly — which month */}
               {current.freq === "YEARLY" ? (
                 <div
                   role="radiogroup"
@@ -623,7 +527,6 @@ export function RRuleBuilder({
                 </div>
               ) : null}
 
-              {/* monthly + yearly — day N / the nth weekday / the last weekday */}
               {current.freq === "MONTHLY" || current.freq === "YEARLY" ? (
                 <div
                   role="radiogroup"

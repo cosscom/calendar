@@ -1,79 +1,36 @@
 /**
- * RFC 5545 `RRULE` parsing, serialisation, and human-readable description.
- *
- * Pure strings and plain data — no React, no DOM, no other package imports.
- * The recurrence builder UI (PLAN.md Tier 3 item 11a) is a thin shell over
- * this file: presets come from {@link presetsFor}, the live summary from
- * {@link describeRRule}, and the "we can't edit this one" read-only chip from
- * {@link isExpressible}.
- *
- * Three deliberate rules of the house:
- *
- * 1. **Nothing throws on input.** {@link parseRRule} returns `null` for
- *    anything it cannot make sense of. The one exception is
- *    {@link serializeRRule}, which throws on `COUNT` + `UNTIL` together —
- *    that's a caller bug, not user input, and RFC 5545 §3.3.10 forbids it.
- * 2. **Nothing we didn't understand is silently dropped.** Unrecognised
- *    properties survive on {@link RRuleParts.extra} and are re-emitted by
- *    {@link serializeRRule}; `isExpressible` reports `false` so the UI shows
- *    the rule read-only instead of rewriting it.
- * 3. **No timezone conversion, anywhere.** `UNTIL` is kept as the literal
- *    calendar fields the rule spelled out (plus a flag for the `Z` suffix),
- *    so parse → serialise is byte-stable and descriptions read the same in
- *    every timezone. Use {@link untilToDate} / {@link untilFromDate} at the
- *    edges, which use floating local-time semantics like `ics.ts` does.
+ * RFC 5545 `RRULE` parsing, serialisation, and human-readable description. Pure data, no timezone
+ * conversion. Parsing never throws; unrecognised properties round-trip on `extra`.
  */
 
 import { pad, daysInMonth } from "./date-math";
-/* -------------------------------------------------------------------------
- * Types
- * ---------------------------------------------------------------------- */
 
-/**
- * Supported frequencies.
- *
- * RFC 5545 also defines `SECONDLY`, `MINUTELY`, and `HOURLY`. A day-grid
- * calendar has no way to render or describe those, so they are rejected by
- * {@link parseRRule} rather than parsed into something we'd mis-summarise.
- */
+/** Supported frequencies. `SECONDLY`/`MINUTELY`/`HOURLY` are rejected by {@link parseRRule}. */
 export type RRuleFreq = "DAILY" | "WEEKLY" | "MONTHLY" | "YEARLY";
 
 /** RFC 5545 two-letter weekday codes, Sunday-first to match `Date#getDay`. */
 export type RRuleWeekday = "SU" | "MO" | "TU" | "WE" | "TH" | "FR" | "SA";
 
-/**
- * One `BYDAY` entry.
- *
- * `ordinal` is the `2` in `2MO` ("the second Monday") or the `-1` in `-1FR`
- * ("the last Friday"). Absent means the plain weekday form.
- */
+/** One `BYDAY` entry. `ordinal` is the `2` in `2MO` or the `-1` in `-1FR`. */
 export interface RRuleByDay {
   weekday: RRuleWeekday;
   ordinal?: number;
 }
 
-/**
- * `UNTIL`, kept as literal calendar fields rather than a `Date`.
- *
- * A `Date` would force a timezone decision at parse time and make
- * `20261212T000000Z` round-trip differently either side of the date line.
- * `utc` records whether the source carried the `Z` suffix so serialisation
- * reproduces the exact form it was given.
- */
+/** `UNTIL`, kept as literal calendar fields rather than a `Date` so it round-trips byte-stable. */
 export interface RRuleUntil {
-  /** Four-digit year. */
   year: number;
-  /** 1–12, *not* zero-based — this mirrors the wire format, not `Date`. */
+  /** 1–12, not zero-based */
   month: number;
-  /** 1–31, validated against the real length of the month. */
+  /** 1–31 */
   day: number;
-  /** Present iff the source used the date-*time* form. */
+  /** present iff the source used the date-time form */
   time?: { hour: number; minute: number; second: number };
-  /** Present iff the date-time form carried the `Z` (UTC) suffix. */
+  /** present iff the date-time form carried the `Z` suffix */
   utc?: boolean;
 }
 
-/** A property we parsed structurally but do not model. Preserved verbatim. */
+/** A property parsed structurally but not modelled; preserved verbatim. */
 export interface RRuleExtra {
   name: string;
   value: string;
@@ -82,7 +39,7 @@ export interface RRuleExtra {
 /** Structured form of an `RRULE`. Every field beyond `freq` is optional. */
 export interface RRuleParts {
   freq: RRuleFreq;
-  /** Omitted when 1 (the RFC default). Always a positive integer. */
+  /** omitted when 1 */
   interval?: number;
   byDay?: RRuleByDay[];
   /** 1–31, or -1…-31 counting back from the end of the month. */
@@ -95,18 +52,11 @@ export interface RRuleParts {
   count?: number;
   /** Mutually exclusive with {@link count}. */
   until?: RRuleUntil;
-  /** Week start. Omitted when `MO` (the RFC default). */
+  /** week start; omitted when `MO` */
   wkst?: RRuleWeekday;
-  /**
-   * Properties outside the modelled set (`BYHOUR`, `BYWEEKNO`, `RSCALE`, …).
-   * Round-tripped untouched; their presence makes {@link isExpressible} false.
-   */
+  /** unmodelled properties, round-tripped untouched; their presence makes {@link isExpressible} false */
   extra?: RRuleExtra[];
 }
-
-/* -------------------------------------------------------------------------
- * Weekday tables
- * ---------------------------------------------------------------------- */
 
 /** Index-aligned with `Date#getDay()`: `WEEKDAY_CODES[0] === "SU"`. */
 export const WEEKDAY_CODES: readonly RRuleWeekday[] = [
@@ -129,21 +79,12 @@ const WEEKDAY_INDEX: Record<RRuleWeekday, number> = {
   SA: 6,
 };
 
-/** Monday–Friday, the set behind the "Every weekday" idiom. */
 const WORKWEEK: readonly RRuleWeekday[] = ["MO", "TU", "WE", "TH", "FR"];
 
 /** `Date#getDay()` → RFC code. */
 export const weekdayCodeOf = (date: Date): RRuleWeekday =>
   WEEKDAY_CODES[date.getDay()];
 
-/* -------------------------------------------------------------------------
- * Small shared utilities
- * ---------------------------------------------------------------------- */
-
-/**
- * Days in a month, computed in UTC so it never depends on the ambient zone.
- * `month` is 1-based.
- */
 /** Strict integer parse — rejects `"1.5"`, `"1e3"`, `" 1"`, and `""`. */
 const toInt = (raw: string): number | null => {
   if (!/^[+-]?\d+$/.test(raw)) return null;
@@ -151,7 +92,6 @@ const toInt = (raw: string): number | null => {
   return Number.isSafeInteger(n) ? n : null;
 };
 
-/** Parses a comma-separated integer list, returning `null` if any item fails. */
 const toIntList = (
   raw: string,
   ok: (n: number) => boolean,
@@ -166,16 +106,11 @@ const toIntList = (
   return out;
 };
 
-/** `[a]` → `a`; `[a, b]` → `a and b`; `[a, b, c]` → `a, b and c`. */
 const listJoin = (items: string[], conjunction: string): string => {
   if (items.length === 0) return "";
   if (items.length === 1) return items[0];
   return `${items.slice(0, -1).join(", ")} ${conjunction} ${items[items.length - 1]}`;
 };
-
-/* -------------------------------------------------------------------------
- * parseRRule
- * ---------------------------------------------------------------------- */
 
 const FREQS: readonly string[] = ["DAILY", "WEEKLY", "MONTHLY", "YEARLY"];
 
@@ -183,7 +118,6 @@ const BYDAY_TOKEN = /^([+-]?\d{1,2})?(SU|MO|TU|WE|TH|FR|SA)$/;
 
 const UNTIL_FORM = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/;
 
-/** Properties this file models; everything else lands in `extra`. */
 const KNOWN = new Set([
   "FREQ",
   "INTERVAL",
@@ -208,7 +142,7 @@ const parseByDay = (raw: string): RRuleByDay[] | null => {
       continue;
     }
     const ordinal = toInt(m[1]);
-    // RFC 5545 allows ±1…53 (53 only makes sense under FREQ=YEARLY).
+    // RFC 5545 allows ±1…53
     if (ordinal === null || ordinal === 0 || Math.abs(ordinal) > 53) {
       return null;
     }
@@ -232,7 +166,7 @@ const parseUntil = (raw: string): RRuleUntil | null => {
   const hour = Number(h);
   const minute = Number(mi);
   const second = Number(s);
-  // 60 is the leap-second value RFC 5545 §3.3.12 permits.
+  // 60 is the leap second RFC 5545 §3.3.12 permits
   if (hour > 23 || minute > 59 || second > 60) return null;
   const until: RRuleUntil = { year, month, day, time: { hour, minute, second } };
   if (z) until.utc = true;
@@ -240,23 +174,14 @@ const parseUntil = (raw: string): RRuleUntil | null => {
 };
 
 /**
- * Parses an `RRULE` into {@link RRuleParts}, or `null` if it is unusable.
- *
- * Tolerant of a leading `RRULE:` (or `RRULE;…:`-free variants), of lowercase,
- * of surrounding whitespace, and of a trailing `;`. Strict about everything
- * that would change the meaning of the rule: a missing or unsupported `FREQ`,
- * an out-of-range `BYMONTH`, a `BYDAY` token like `XX`, a duplicated property,
- * or `COUNT` and `UNTIL` in the same rule all yield `null`.
- *
- * Unrecognised-but-well-formed properties are kept on `extra` rather than
- * dropped, so a rule we cannot edit still survives a round-trip intact.
+ * Parses an `RRULE` into {@link RRuleParts}, or `null` if unusable. Tolerant of a `RRULE:` prefix,
+ * case, whitespace and a trailing `;`; strict about anything that would change the rule's meaning.
  */
 export const parseRRule = (rule: string): RRuleParts | null => {
   if (typeof rule !== "string") return null;
 
   let body = rule.trim();
   if (/^RRULE:/i.test(body)) body = body.slice(6).trim();
-  // A single trailing separator is common in hand-written rules.
   body = body.replace(/;+$/, "");
   if (body === "") return null;
 
@@ -270,7 +195,7 @@ export const parseRRule = (rule: string): RRuleParts | null => {
     const name = segment.slice(0, eq).trim().toUpperCase();
     const value = segment.slice(eq + 1).trim();
     if (!/^[A-Z][A-Z0-9-]*$/.test(name)) return null;
-    // RFC 5545 §3.3.10: each recur-rule-part may appear at most once.
+    // RFC 5545 §3.3.10: each part at most once
     if (seen.has(name)) return null;
     seen.add(name);
 
@@ -350,20 +275,10 @@ export const parseRRule = (rule: string): RRuleParts | null => {
   return parts as RRuleParts;
 };
 
-/* -------------------------------------------------------------------------
- * serializeRRule
- * ---------------------------------------------------------------------- */
-
-/** Week-relative index of a weekday given a week start. */
 const orderIn = (weekday: RRuleWeekday, wkst: RRuleWeekday) =>
   (WEEKDAY_INDEX[weekday] - WEEKDAY_INDEX[wkst] + 7) % 7;
 
-/**
- * Sorts a plain (ordinal-free) `BYDAY` list into week order.
- *
- * Lists that carry ordinals keep their given order: `1MO,-1FR` reads as an
- * authored sequence and reordering it would be a change without a benefit.
- */
+// Ordinal-carrying lists keep their authored order.
 const sortByDay = (
   byDay: readonly RRuleByDay[],
   wkst: RRuleWeekday,
@@ -376,7 +291,7 @@ const sortByDay = (
 const formatByDay = (d: RRuleByDay) =>
   d.ordinal === undefined ? d.weekday : `${d.ordinal}${d.weekday}`;
 
-/** Serialises {@link RRuleUntil} back to its original wire form. */
+/** {@link RRuleUntil} back to its wire form. */
 export const formatUntilValue = (until: RRuleUntil): string => {
   const date = `${pad(until.year, 4)}${pad(until.month)}${pad(until.day)}`;
   if (!until.time) return date;
@@ -385,22 +300,13 @@ export const formatUntilValue = (until: RRuleUntil): string => {
 };
 
 export interface SerializeOptions {
-  /** Emit the `RRULE:` content-line prefix. Off by default. */
+  /** emit the `RRULE:` prefix; off by default */
   prefix?: boolean;
 }
 
 /**
- * Serialises {@link RRuleParts} into an `RRULE` value.
- *
- * Property order is fixed (`FREQ`, `INTERVAL`, `WKST`, `BYMONTH`,
- * `BYMONTHDAY`, `BYDAY`, `BYSETPOS`, `COUNT`/`UNTIL`, then preserved extras)
- * so two equivalent rules serialise identically and diffs stay readable.
- * Defaults are omitted: `INTERVAL=1` and `WKST=MO` never appear.
- *
- * @throws {RangeError} if `count` and `until` are both set — RFC 5545 §3.3.10
- * allows at most one, and silently picking a winner would lose a user's
- * intent. The builder's "Ends" control is a radio group for this reason; use
- * {@link withEnd} to move between the two.
+ * Serialises {@link RRuleParts} into an `RRULE` value with fixed property order and defaults omitted.
+ * Throws `RangeError` if `count` and `until` are both set (RFC 5545 §3.3.10); use {@link withEnd}.
  */
 export const serializeRRule = (
   parts: RRuleParts,
@@ -450,12 +356,7 @@ export type RRuleEnd =
   | { type: "count"; count: number }
   | { type: "until"; until: RRuleUntil };
 
-/**
- * Returns a copy of `parts` with exactly one end condition set.
- *
- * The builder's Never / On date / After N radio group should route through
- * this — it is the only way to be sure the losing branch is cleared.
- */
+/** A copy of `parts` with exactly one end condition set. */
 export const withEnd = (parts: RRuleParts, end: RRuleEnd): RRuleParts => {
   const rest: RRuleParts = { ...parts };
   delete rest.count;
@@ -472,18 +373,7 @@ export const endOf = (parts: RRuleParts): RRuleEnd => {
   return { type: "never" };
 };
 
-/* -------------------------------------------------------------------------
- * UNTIL ⇄ Date
- * ---------------------------------------------------------------------- */
-
-/**
- * {@link RRuleUntil} → a local `Date`, floating-time semantics.
- *
- * The fields are read as wall-clock values in the ambient zone — the same
- * convention `ics.ts` uses for `DTSTART`. A `Z`-suffixed `UNTIL` is *not*
- * shifted: doing so would move the calendar day the user picked, which is the
- * one thing the "until 12 Dec 2026" summary must never do.
- */
+/** {@link RRuleUntil} → a local `Date`, floating-time semantics. A `Z` suffix is deliberately not shifted. */
 export const untilToDate = (until: RRuleUntil): Date =>
   new Date(
     until.year,
@@ -496,9 +386,9 @@ export const untilToDate = (until: RRuleUntil): Date =>
   );
 
 export interface UntilFromDateOptions {
-  /** Emit the date-time form (`…THHMMSS`). Default: date-only. */
+  /** emit the date-time form; default date-only */
   withTime?: boolean;
-  /** Append the `Z` suffix when emitting a time. Default: true. */
+  /** append `Z` when emitting a time; default true */
   utc?: boolean;
 }
 
@@ -523,34 +413,23 @@ export const untilFromDate = (
   return until;
 };
 
-/* -------------------------------------------------------------------------
- * describeRRule
- * ---------------------------------------------------------------------- */
-
-/**
- * Locale-ish inputs for {@link describeRRule}.
- *
- * Every name the summary can emit is injectable. Nothing in this file calls
- * `toLocaleDateString` — PLAN.md Tier 1 item 3 is about removing those, and
- * a hardcoded `"en-US"` deep inside a pure library is exactly the shape of
- * bug that item describes.
- */
+/** Injectable names for {@link describeRRule}. */
 export interface DescribeOptions {
-  /** Long weekday names, Sunday-first. */
+  /** long weekday names, Sunday-first */
   weekdays?: readonly string[];
-  /** Short weekday names, Sunday-first. Used by the weekly summary. */
+  /** short weekday names, Sunday-first */
   weekdaysShort?: readonly string[];
-  /** Long month names, January-first. */
+  /** long month names, January-first */
   months?: readonly string[];
-  /** Short month names, January-first. Used by the default `UNTIL` format. */
+  /** short month names, January-first */
   monthsShort?: readonly string[];
-  /** Positional words for `1MO`…`5MO`, first entry = "first". */
+  /** positional words for `1MO`…`5MO` */
   ordinals?: readonly string[];
-  /** Word for the `-1` ordinal. */
+  /** word for the `-1` ordinal */
   lastOrdinal?: string;
-  /** `UNTIL` → display string. Default: `12 Dec 2026`. */
+  /** `UNTIL` → display string; default `12 Dec 2026` */
   formatUntil?: (until: RRuleUntil) => string;
-  /** Returned for rules that do not parse. Default: `"Custom rule"`. */
+  /** returned for rules that do not parse; default `"Custom rule"` */
   fallback?: string;
 }
 
@@ -612,7 +491,7 @@ const DEFAULT_ORDINALS = [
   "fifth",
 ] as const;
 
-/** en-US defaults. Exported so a host can spread-and-override one field. */
+/** en-US defaults. */
 export const DEFAULT_DESCRIBE_OPTIONS = {
   weekdays: DEFAULT_WEEKDAYS,
   weekdaysShort: DEFAULT_WEEKDAYS_SHORT,
@@ -623,7 +502,6 @@ export const DEFAULT_DESCRIBE_OPTIONS = {
   fallback: "Custom rule",
 } as const satisfies DescribeOptions;
 
-/** Fully-resolved option bag — every lookup below is total. */
 interface Names {
   weekdays: readonly string[];
   weekdaysShort: readonly string[];
@@ -651,7 +529,6 @@ const resolveNames = (opts: DescribeOptions = {}): Names => {
   };
 };
 
-/** `1` → "first", `-1` → "last", `-2` → "second to last". */
 const ordinalWord = (n: number, names: Names): string => {
   if (n === -1) return names.lastOrdinal;
   const magnitude = Math.abs(n);
@@ -669,7 +546,6 @@ const sameWeekdaySet = (
   return got.size === expected.length && expected.every((w) => got.has(w));
 };
 
-/** "Mon and Wed", in week order. */
 const weekdayList = (
   byDay: readonly RRuleByDay[],
   wkst: RRuleWeekday,
@@ -683,13 +559,7 @@ const weekdayList = (
     conjunction,
   );
 
-/**
- * The "on the &lt;nth&gt; &lt;weekday&gt;" phrase shared by monthly and yearly.
- *
- * Two spellings mean the same thing and both appear in the wild:
- * `BYDAY=3TU` and `BYDAY=TU;BYSETPOS=3`. The positional value is taken from
- * whichever is present.
- */
+// "on the <nth> <weekday>"; `BYDAY=3TU` and `BYDAY=TU;BYSETPOS=3` both spell it.
 const nthWeekdayPhrase = (
   parts: RRuleParts,
   names: Names,
@@ -711,7 +581,6 @@ const nthWeekdayPhrase = (
   if (position === undefined) return null;
 
   const wkst = parts.wkst ?? "MO";
-  // MO–FR under a positional rule is the "last weekday of the month" idiom.
   const subject = sameWeekdaySet(
     byDay.map((d) => ({ weekday: d.weekday })),
     WORKWEEK,
@@ -724,7 +593,6 @@ const nthWeekdayPhrase = (
   return `the ${ordinalWord(position, names)} ${subject}`;
 };
 
-/** "day 15", "days 1, 15 and 28", "the last day". */
 const monthDayPhrase = (days: readonly number[], names: Names): string => {
   const negatives = days.filter((d) => d < 0);
   if (negatives.length === days.length) {
@@ -743,7 +611,6 @@ const monthList = (months: readonly number[], names: Names) =>
     "and",
   );
 
-/** "Every week" / "Every 2 weeks". */
 const everyPhrase = (unit: string, interval: number) =>
   interval === 1 ? `Every ${unit}` : `Every ${interval} ${unit}s`;
 
@@ -760,8 +627,6 @@ const describeWeekly = (parts: RRuleParts, names: Names): string => {
   const wkst = parts.wkst ?? "MO";
   const byDay = parts.byDay;
 
-  // The idiom only reads correctly at interval 1 — "every 2 weekdays" is not
-  // a thing anyone means.
   if (interval === 1 && byDay && sameWeekdaySet(byDay, WORKWEEK)) {
     return "Every weekday";
   }
@@ -772,7 +637,6 @@ const describeWeekly = (parts: RRuleParts, names: Names): string => {
     : base;
 };
 
-/** The "on …" clause shared by MONTHLY and YEARLY-within-a-month. */
 const monthlyClause = (parts: RRuleParts, names: Names): string | null => {
   const nth = nthWeekdayPhrase(parts, names);
   if (nth) return nth;
@@ -799,10 +663,8 @@ const describeYearly = (parts: RRuleParts, names: Names): string => {
     return clause ? `${base} on ${clause}` : base;
   }
 
-  // "on the third Tuesday of November" reads better than "in November on …".
   if (nth) return `${base} on ${nth} of ${monthList(months, names)}`;
 
-  // "on 1 June" — day before month, the form the spec's example uses.
   if (parts.byMonthDay?.length === 1 && parts.byMonthDay[0] > 0) {
     return `${base} on ${parts.byMonthDay[0]} ${monthList(months, names)}`;
   }
@@ -813,17 +675,7 @@ const describeYearly = (parts: RRuleParts, names: Names): string => {
     : `${base} in ${monthList(months, names)}`;
 };
 
-/**
- * A human-readable summary of a rule — "Every 2 weeks on Mon and Wed, until
- * 12 Dec 2026".
- *
- * Accepts either an `RRULE` string or already-parsed {@link RRuleParts}. An
- * unparseable string returns `opts.fallback` (`"Custom rule"`), which is
- * precisely what the read-only chip should show.
- *
- * The summary never converts timezones: `UNTIL` is rendered from the literal
- * calendar fields in the rule.
- */
+/** "Every 2 weeks on Mon and Wed, until 12 Dec 2026". Unparseable input returns `opts.fallback`. */
 export const describeRRule = (
   rule: string | RRuleParts,
   opts: DescribeOptions = {},
@@ -859,30 +711,9 @@ export const describeRRule = (
   return text;
 };
 
-/* -------------------------------------------------------------------------
- * isExpressible
- * ---------------------------------------------------------------------- */
-
 /**
- * Can the builder UI round-trip this rule without losing anything?
- *
- * PLAN.md requires that a rule we cannot represent degrades to a read-only
- * "Custom rule" chip rather than being silently rewritten, and this is the
- * predicate that gate hangs off. It is deliberately conservative: `true` is a
- * promise that opening the builder and pressing Save reproduces the same
- * rule, so anything the controls cannot show is `false`.
- *
- * Not expressible, by design:
- * - any property outside the modelled set (`BYHOUR`, `BYWEEKNO`, `BYYEARDAY`,
- *   `RSCALE`, …) — kept on `extra`, never editable
- * - multi-valued `BYMONTH` / `BYMONTHDAY` / `BYSETPOS` (the controls are
- *   single-select)
- * - ordinals beyond ±5 (`BYDAY=20MO`) — the "nth" picker stops at fifth/last
- * - `BYDAY` combined with `BYMONTHDAY`, or `BYSETPOS` without `BYDAY`
- * - `BYMONTH` outside `FREQ=YEARLY`, `BYMONTHDAY` under DAILY/WEEKLY,
- *   `BYDAY` under DAILY — no control exists for those combinations
- * - both an ordinal `BYDAY` *and* a `BYSETPOS` (two ways of saying the same
- *   thing, and we would have to pick one on save)
+ * Can the builder UI round-trip this rule without losing anything? Conservative: `true` promises
+ * that opening the builder and saving reproduces the same rule.
  */
 export const isExpressible = (
   rule: string | RRuleParts | null | undefined,
@@ -903,14 +734,11 @@ export const isExpressible = (
     return false;
   }
   if (byDay.length > 0 && byMonthDay.length > 0) return false;
-  // BYSETPOS in the builder means "the <nth> <weekday>" — one named weekday.
-  // `BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1` ("the last weekday") is describable but
-  // has no control, so it degrades to the read-only chip.
+  // BYSETPOS in the builder means "the <nth> <weekday>" — exactly one named weekday
   if (bySetPos.length > 0 && byDay.length !== 1) return false;
 
   const ordinals = byDay.filter((d) => d.ordinal !== undefined);
   if (ordinals.length > 0) {
-    // A positional BYDAY names exactly one occurrence in the builder.
     if (byDay.length > 1) return false;
     if (bySetPos.length > 0) return false;
     const n = ordinals[0].ordinal as number;
@@ -922,7 +750,6 @@ export const isExpressible = (
     case "DAILY":
       return byDay.length === 0 && byMonthDay.length === 0 && byMonth.length === 0;
     case "WEEKLY":
-      // Weekly offers a plain day-toggle row and nothing else.
       return (
         byMonthDay.length === 0 &&
         byMonth.length === 0 &&
@@ -932,16 +759,11 @@ export const isExpressible = (
     case "MONTHLY":
       return byMonth.length === 0;
     case "YEARLY":
-      // The yearly panel is "a month, then the monthly options".
       return byMonth.length === 1 || (byMonth.length === 0 && byDay.length === 0 && byMonthDay.length === 0);
     default:
       return false;
   }
 };
-
-/* -------------------------------------------------------------------------
- * Presets
- * ---------------------------------------------------------------------- */
 
 export type PresetId =
   | "none"
@@ -967,29 +789,18 @@ export const PRESET_IDS: readonly PresetId[] = [
 
 export interface RRulePreset {
   id: PresetId;
-  /** Menu label, already interpolated with the anchor date. */
+  /** menu label, interpolated with the anchor date */
   label: string;
-  /**
-   * The rule this preset applies. `null` for `none` ("Does not repeat") and
-   * for `custom`, which opens the builder instead of committing a rule.
-   */
+  /** `null` for `none` and for `custom`, which opens the builder */
   rule: string | null;
 }
 
 export interface PresetOptions extends DescribeOptions {
-  /** Label for the "no recurrence" entry. */
   noneLabel?: string;
-  /** Label for the entry that opens the custom builder. */
   customLabel?: string;
 }
 
-/**
- * Which occurrence of its weekday a date is, within its month.
- *
- * Returns `-1` when it is the *last* one — the 29th of a 31-day month is
- * both "the fifth Tuesday" and "the last Tuesday", and every calendar app
- * offers the second reading because it is the one that survives short months.
- */
+/** Which occurrence of its weekday a date is within its month; `-1` when it is the last one. */
 export const nthWeekdayOfMonth = (date: Date): number => {
   const day = date.getDate();
   const nth = Math.ceil(day / 7);
@@ -997,15 +808,7 @@ export const nthWeekdayOfMonth = (date: Date): number => {
   return day + 7 > monthLength ? -1 : nth;
 };
 
-/**
- * The preset menu for an event starting on `date`.
- *
- * Labels follow the spec's menu (Does not repeat · Daily · Weekly on
- * &lt;day&gt; · Every weekday · Monthly on day N · Monthly on the &lt;nth&gt;
- * &lt;weekday&gt; · Annually on &lt;date&gt; · Custom…), so they are *not*
- * the {@link describeRRule} summaries — a menu wants "Daily", the summary
- * under it wants "Every day".
- */
+/** The preset menu for an event starting on `date`. Labels are menu labels, not {@link describeRRule} summaries. */
 export const presetsFor = (
   date: Date,
   opts: PresetOptions = {},
@@ -1050,15 +853,7 @@ export const presetsFor = (
   ];
 };
 
-/**
- * Which preset (if any) a rule corresponds to, for highlighting the menu.
- *
- * Compares normalised serialisations against {@link presetsFor}, so
- * `rrule:freq=weekly;byday=mo` matches the Monday preset. Returns `"none"`
- * for an absent rule and `"custom"` for anything that is a real rule but not
- * one of the presets — including rules the builder cannot express, which is
- * the state that renders the read-only chip.
- */
+/** Which preset a rule corresponds to, by normalised serialisation; `"none"` for absent, `"custom"` otherwise. */
 export const presetIdFor = (
   rule: string | RRuleParts | null | undefined,
   date: Date,

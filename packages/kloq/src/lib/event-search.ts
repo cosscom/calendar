@@ -1,14 +1,4 @@
-/**
- * event-search — find an event anywhere in the store, not just on screen.
- *
- * This only became possible when `CalEvent` started carrying real instants:
- * a week-relative event had nothing to navigate *to*. So the search is
- * deliberately unbounded by the visible range — that is the entire point —
- * and the ranking leans on the one thing a calendar always has, which is a
- * date: among equally good text matches, the one nearest *now* wins.
- *
- * Pure: no React, no DOM, `now` is a parameter.
- */
+/** Event search across the whole store; among equal text matches the one nearest `now` wins. */
 
 import {
   addDays,
@@ -21,30 +11,21 @@ import {
 import { normalizeQuery } from "./command-model";
 import { sameDay, MS_PER_MINUTE } from "./date-math";
 
-/* -------------------------------------------------------------------------- */
-/* Search                                                                     */
-/* -------------------------------------------------------------------------- */
-
 export interface EventSearchResult {
   event: CalEvent;
-  /** Higher is better. Only meaningful relative to other results. */
+  /** higher is better; only meaningful relative to other results */
   score: number;
-  /** Epoch ms of the event's start — the tie-breaker, exposed for callers. */
+  /** epoch ms of the event's start */
   start: number;
 }
 
 export interface EventSearchOptions {
-  /** Clock for the recency tie-break. Defaults to `new Date()`. */
+  /** clock for the recency tie-break */
   now?: Date;
-  /** Max results. Defaults to 8 — a ⌘K group, not a results page. */
+  /** max results; default 8 */
   limit?: number;
 }
 
-/**
- * Field weights. Title beats everything because that's what people remember;
- * a description match is the weakest signal and mostly exists so pasting a
- * meeting link finds the meeting.
- */
 const FIELD_SCORE = {
   titleExact: 8,
   titlePrefix: 6,
@@ -55,7 +36,6 @@ const FIELD_SCORE = {
   description: 1,
 } as const;
 
-/** Best score any field of this event gives for a single token, or 0. */
 function scoreToken(event: CalEvent, token: string): number {
   const title = normalizeQuery(event.title ?? "");
   if (title) {
@@ -79,14 +59,7 @@ function scoreToken(event: CalEvent, token: string): number {
   return 0;
 }
 
-/**
- * Rank events against a query.
- *
- * Every token must land somewhere on the event (AND), and the event's score
- * is the sum of each token's best field. Ties break on distance from `now`,
- * then on the earlier start, then on id — so the order is total and stable
- * across renders, which matters when the list is a keyboard target.
- */
+/** Rank events against a query: every token must match (AND); ties break on distance from `now`, start, id. */
 export function searchEvents(
   events: readonly CalEvent[],
   query: string,
@@ -126,11 +99,7 @@ export function searchEvents(
   return limit >= 0 ? hits.slice(0, limit) : hits;
 }
 
-/* -------------------------------------------------------------------------- */
-/* Formatting — shared by search rows and the quick-add preview               */
-/* -------------------------------------------------------------------------- */
-
-/** `90` → `"1h 30m"`. Whole hours drop the minutes; under an hour is bare. */
+/** `90` → `"1h 30m"`. */
 export function formatDurationShort(minutes: number): string {
   const m = Math.max(0, Math.round(minutes));
   const h = Math.floor(m / 60);
@@ -140,11 +109,7 @@ export function formatDurationShort(minutes: number): string {
   return `${h}h ${rem}m`;
 }
 
-/**
- * "Fri, 8 Aug" — the year is only shown when it isn't the one we're standing
- * in, which is the difference between a date that reads as information and
- * one that reads as noise.
- */
+/** "Fri, 8 Aug"; the year is shown only when it differs from `now`'s. */
 export function formatDayLabel(date: Date, now: Date): string {
   return date.toLocaleDateString("en-US", {
     weekday: "short",
@@ -155,13 +120,8 @@ export function formatDayLabel(date: Date, now: Date): string {
 }
 
 /**
- * The one-line "when" string: `"Fri, 8 Aug · 1:00 PM – 2:00 PM · 1h"` for a
- * timed event, `"Fri, 8 Aug · All day"` for a one-day banner, and a day span
- * for a multi-day one.
- *
- * `end` is INCLUSIVE-as-displayed for all-day input here — callers holding a
- * store event pass `allDayDisplayEnd()` to convert the exclusive stored end
- * once, at the boundary, rather than sprinkling ±1 day through the UI.
+ * `"Fri, 8 Aug · 1:00 PM – 2:00 PM · 1h"` / `"Fri, 8 Aug · All day"`. For all-day input `end` is
+ * the INCLUSIVE last day; convert a stored end with `allDayDisplayEnd()`.
  */
 export function formatWhen(
   start: Date,
@@ -176,8 +136,6 @@ export function formatWhen(
       : `${day} – ${formatDayLabel(end, now)} · All day`;
   }
   const startMin = minutesOfDate(start);
-  // Minutes past the START day, so an event running to 1am reads "1:00 AM"
-  // on the same line rather than sprouting a second date for 60 minutes.
   const endMin = minutesOfDate(end);
   const durationMin = Math.round((end.getTime() - start.getTime()) / MS_PER_MINUTE);
   const crossesDay = !sameDay(start, end);
@@ -187,14 +145,10 @@ export function formatWhen(
   return `${day} · ${range} · ${formatDurationShort(durationMin)}`;
 }
 
-/**
- * The last day an all-day event visually covers. The store keeps an
- * EXCLUSIVE end (RFC 5545); every label wants the inclusive one.
- */
+/** The inclusive last day of an all-day event, from the store's exclusive end. */
 export function allDayDisplayEnd(startMs: number, endMs: number): Date {
   const end = new Date(endMs);
   const back = addDays(end, -1);
-  // A malformed zero-length span would run backwards past its own start.
   return back.getTime() < startMs ? new Date(startMs) : back;
 }
 

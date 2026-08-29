@@ -2,24 +2,7 @@
 
 /**
  * recurrence-scope-dialog — "this event / this and following / all events".
- *
- * The question every calendar has to ask the moment a series has more than one
- * instance, and the whole of its logic lives in `lib/recurrence.ts`: this file
- * is a CHOOSER and nothing else. It takes an answer and hands it back; the
- * caller turns it into a plan (`editOccurrence` / `deleteOccurrence`) and
- * applies it to the store, so persistence, the optimistic seam and undo/redo
- * see the ordinary commits they always see.
- *
- * Two details that matter more than they look:
- *
- *  - **Dismissal is a real answer.** Closing without choosing calls
- *    `onCancel`, because the drag path needs it: dragging one instance of a
- *    series asks this question *after* the drop, and cancelling has to spring
- *    the block back to where it started rather than leave it where the pointer
- *    let go. Escape, the backdrop and Cancel are all the same answer.
- *  - **The default is "this event".** It is the only choice that can't
- *    surprise you — the blast radius of the other two is the whole series, and
- *    a mis-aimed Enter should not rewrite a year of meetings.
+ * A chooser only; the caller turns the answer into a plan via `lib/recurrence.ts`.
  */
 
 import { useState } from "react";
@@ -40,7 +23,6 @@ import {
   type RecurrenceScope,
 } from "../lib/recurrence";
 
-/** What the answer will be used for — copy and button colour hang off it. */
 export type RecurrenceScopeAction = "edit" | "delete";
 
 const LABELS: Record<RecurrenceScope, string> = {
@@ -64,24 +46,17 @@ const HINTS: Record<RecurrenceScopeAction, Record<RecurrenceScope, string>> = {
 
 export interface RecurrenceScopeDialogProps {
   open: boolean;
-  /** Fired for every close, chosen or not — pair it with `onCancel`. */
+  /** Fired for every close, chosen or not. */
   onOpenChange: (open: boolean) => void;
   action: RecurrenceScopeAction;
-  /** The event's title, for the dialog's own sentence. */
   title?: string;
   /** `describeRRule` of the series — "Every week on Mon". */
   summary?: string;
   /** The answer. Only fires on confirm. */
   onChoose: (scope: RecurrenceScope) => void;
-  /**
-   * Dismissed without answering. The drag path springs the block back here;
-   * a panel edit simply does nothing.
-   */
+  /** Dismissed without answering. */
   onCancel?: () => void;
-  /**
-   * Scopes to offer. Defaults to all three — the first occurrence of a series
-   * has no "this and following" worth asking about, since it means "all".
-   */
+  /** Scopes to offer; the first occurrence has no "and following". */
   scopes?: readonly RecurrenceScope[];
 }
 
@@ -111,7 +86,6 @@ export function RecurrenceScopeDialog({
     onChoose(scope);
     onOpenChange(false);
   };
-  /** Every way out that isn't an answer, including the footer's Cancel. */
   const dismiss = () => {
     onCancel?.();
     onOpenChange(false);
@@ -119,7 +93,6 @@ export function RecurrenceScopeDialog({
 
   const label = title?.trim() || "Untitled";
 
-  // one tab stop; arrows move the selection AND focus together
   const radioProps = useRovingRadioGroup({
     values: scopes,
     checked: scope,
@@ -211,3 +184,4 @@ export function RecurrenceScopeDialog({
     </Dialog>
   );
 }
+

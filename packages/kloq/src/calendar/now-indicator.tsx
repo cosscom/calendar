@@ -3,11 +3,10 @@
 import { useKloqSettings } from "./settings-context";
 import { useNowMinutes } from "./time-shade";
 
-/** Current-time line across today's column. Tracks real time, 30s cadence. */
+/** Current-time line across today's column. */
 export interface NowIndicatorProps {
-  /** column showing today, or -1 */
+  /** Column showing today, or -1. */
   todayIndex: number;
-  /** visible column count from the view descriptor */
   dayCount: number;
 }
 
@@ -15,10 +14,8 @@ export function NowIndicator({ todayIndex, dayCount }: NowIndicatorProps) {
   const g = useKloqSettings();
   const minutes = useNowMinutes();
 
-  // client-only — avoids SSR/client time mismatch
+  // client-only: avoids SSR/client time mismatch
   if (minutes === null || todayIndex < 0) return null;
-  // a clipped day range can put "now" outside the canvas entirely — draw no
-  // line rather than one pinned to an edge it is not actually at
   if (minutes < g.dayStartMin || minutes > g.dayEndMin) return null;
 
   const pct = 100 / dayCount;

@@ -1,20 +1,6 @@
 "use client";
 
-/**
- * year-view — twelve mini-months, heat-mapped.
- *
- * The one surface that does not consume the projection. `calendar-app` hands it
- * a `Map` of per-day loads built straight off the store (`lib/year-grid.ts`),
- * because 365 columns of `PlacedEvent` is a great deal of machinery to run in
- * order to end up with one integer per day — see the `resolveView` header for
- * the full argument.
- *
- * Invariants: the density wash is never the only channel (every cell's
- * accessible name carries the real count); adjacent-month days are omitted,
- * not dimmed, so a date never appears twice (`buildYearGrid`); one roving tab
- * stop covers all ~365 buttons (`lib/roving.ts`) and the arrow handler
- * `preventDefault()`s so the document-level keyboard layer yields to it.
- */
+/** year-view — twelve mini-months heat-mapped from per-day loads (`lib/year-grid`). */
 
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type React from "react";
@@ -40,22 +26,15 @@ import { useKloqSettings } from "./settings-context";
 import { prefersReducedMotion } from "../lib/springs";
 import { fullDate } from "../lib/event-text";
 
-/** Stagger between mini-month tiles, ms. Twelve of them at 26ms is a beat. */
 const TILE_STAGGER_MS = 26;
-/** The shared snap easing — every entrance in the component uses it. */
 const SNAP_EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
 
 
 export interface YearViewProps {
-  /** the resolved year descriptor — `days` is 1 Jan to 31 Dec */
   view: ViewDescriptor;
-  /** which column a mini-month starts on */
   weekStartsOn: number;
-  /** per-day loads, keyed `"YYYY-MM-DD"` — see `lib/year-grid` */
   density: ReadonlyMap<string, DayLoad>;
-  /** drill into one day (day view) */
   onOpenDay: (date: Date) => void;
-  /** drill into one month (month view) */
   onOpenMonth: (month: Date) => void;
 }
 
@@ -93,7 +72,6 @@ export function YearView({
   const order = useMemo(() => view.days.map(toDateOnlyString), [view.days]);
   const todayKey =
     view.todayIndex >= 0 ? order[view.todayIndex] : undefined;
-  /** The month today is in, so its heading reads as the current one. */
   const todayMonth =
     view.todayIndex >= 0 ? view.days[view.todayIndex].getMonth() : -1;
   const [lead, setLead] = useState<string | null>(null);
@@ -102,7 +80,6 @@ export function YearView({
      the year, which is what `rovingTarget` does with a lead it cannot find. */
   const roving = rovingTarget(order, lead ?? todayKey ?? null);
 
-  /** Move the cursor to a day and take focus with it. */
   const focusDay = useCallback(
     (key: string) => {
       setLead(key);
@@ -130,9 +107,7 @@ export function YearView({
       if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
       const from = (e.target as HTMLElement | null)?.dataset?.yearDay;
       if (!from) return;
-      // `parseInstant` reads a date-only string as LOCAL midnight; `new Date()`
-      // on the same string would read it as UTC and be the wrong day in half
-      // the world
+      // `parseInstant` reads a date-only string as local midnight; `new Date()` would read UTC
       const ms = parseInstant(from);
       if (Number.isNaN(ms)) return;
       const cur = startOfLocalDay(new Date(ms));
@@ -265,8 +240,6 @@ export function YearView({
                   <div key={w} role="row" className="grid grid-cols-7">
                     {week.map((date, c) =>
                       date === null ? (
-                        // an empty slot, not a day: nothing to name, nothing
-                        // to focus, and nothing for the ramp to paint
                         <div key={c} role="gridcell" aria-hidden />
                       ) : (
                         <YearDay
@@ -330,8 +303,7 @@ const YearDay = memo(function YearDay({
         tabIndex={tabbable ? 0 : -1}
         aria-current={isToday ? "date" : undefined}
         suppressHydrationWarning
-        // "Thursday, August 6, 2026, 3 events" — the count is the second
-        // channel the wash is a summary of, never the only one
+        // the count is read aloud; the colour wash is never the only channel
         aria-label={`${full}, ${describeLoad(load)}`}
         onFocus={() => onFocusDay(key)}
         onClick={() => onOpenDay(date)}
@@ -354,13 +326,7 @@ const YearDay = memo(function YearDay({
   );
 });
 
-/**
- * Less → More.
- *
- * `aria-hidden` on purpose: the legend decodes a *colour*, and a screen-reader
- * user is being read the real count off every cell. Repeating the scale for
- * them would explain a channel they are not using.
- */
+// `aria-hidden`: the legend decodes a colour; screen readers get the real count per cell
 function DensityLegend() {
   return (
     <div

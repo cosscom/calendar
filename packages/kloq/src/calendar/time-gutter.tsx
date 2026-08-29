@@ -5,48 +5,18 @@ import { useKloqSettings } from "./settings-context";
 import { MultiTimeZoneGutter } from "./multi-tz-gutter";
 
 export interface TimeGutterProps {
-  /**
-   * Contract with the engine's grid math — the scale is handed in so a
-   * custom gutter cannot drift from it. `minutesToPx` is THE px↔time
-   * mapping; labels must be positioned with it, not re-derived.
-   *
-   * It takes ABSOLUTE minutes from midnight and already accounts for a
-   * clipped day range: with `dayStartHour: 7`, `minutesToPx(7 * 60)` is 0.
-   */
+  /** THE px↔time mapping; takes absolute minutes from midnight, accounts for `dayStartHour` */
   minutesToPx: (min: number) => number;
-  /** first labeled hour (inclusive) */
   startHour: number;
-  /** end of the axis (exclusive for labels) */
   endHour: number;
   /** total axis height in px, = minutesToPx(endHour * 60) */
   height: number;
-  /**
-   * Label for an hour, honouring the calendar's `locale`/`hour12`. Optional
-   * so a gutter written before configurable formatting still type-checks;
-   * `<Kloq>` always passes it, and the fallback is the legacy en-US clock.
-   */
+  /** label for an hour, honouring `locale`/`hour12`; `<Kloq>` always passes it */
   formatHour?: (hour: number) => string;
-  /**
-   * **The day this axis represents**, as a display-zone `Date` (i.e. one of
-   * `view.days`) — a multi-zone gutter's offsets depend on it, and it changes
-   * mid-week twice a year.
-   *
-   * `<Kloq>` supplies it through context whether or not the surface passes it
-   * as a prop — a prop wins, and `useGutterDate()` is the fallback. One axis
-   * serves every visible column, so it is necessarily ONE day's offsets:
-   * today's column when today is on screen, else the first — `gutterDateFor`.
-   */
+  /** the day this axis represents (display-zone `Date`); falls back to `useGutterDate()` */
   date?: Date;
 }
 
-/**
- * The represented day, supplied by `<Kloq>` for whatever gutter is mounted.
- *
- * A context rather than a prop because the time grid renders the gutter, and
- * the grid is handed columns rather than a date-bearing view descriptor.
- * `TimeGutterProps.date` remains the contract; this is how it gets filled in
- * without every intermediate surface having to forward it.
- */
 const GutterDateContext = createContext<Date | undefined>(undefined);
 
 export const GutterDateProvider = GutterDateContext.Provider;
@@ -56,14 +26,7 @@ export function useGutterDate(): Date | undefined {
   return useContext(GutterDateContext);
 }
 
-/**
- * Which of the visible days the one shared axis should speak for: today when
- * today is on screen, otherwise the first column.
- *
- * Today is the right default because it is the day whose offsets a viewer is
- * checking against right now — "what time is it there" is a question about
- * now far more often than about Thursday.
- */
+/** Which visible day the shared axis speaks for: today when on screen, else the first. */
 export function gutterDateFor(
   days: readonly Date[] | undefined,
   todayIndex: number,
@@ -75,13 +38,7 @@ export function gutterDateFor(
 const legacyHour = (hour: number) =>
   hour === 12 ? "12 PM" : hour < 12 ? `${hour} AM` : `${hour - 12} PM`;
 
-/**
- * The hour axis.
- *
- * Delegates to `MultiTimeZoneGutter` as soon as the host configures
- * `timeZones` — one component, one prop, rather than a slot a consumer has to
- * hand-wire. A `components.TimeGutter` override still replaces both.
- */
+/** The hour axis. Delegates to `MultiTimeZoneGutter` when `timeZones` is configured. */
 export function TimeGutter(props: TimeGutterProps) {
   const g = useKloqSettings();
   if (g.timeZones.length > 0) return <MultiTimeZoneGutter {...props} />;

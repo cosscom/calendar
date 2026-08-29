@@ -23,17 +23,9 @@ export function useDesignMode(): DesignModeContextValue {
 
 export interface DesignModeProviderProps {
   children: React.ReactNode;
-  /**
-   * Root of the subtree design mode annotates. When given, ⌥D only fires while
-   * that subtree owns the keyboard — the embeddable case, where the provider
-   * sits inside someone else's page and must not bind a global chord.
-   */
+  /** when given, ⌥D only fires while that subtree owns the keyboard */
   scopeRef?: React.RefObject<HTMLElement | null>;
-  /**
-   * Force ⌥D to be a page-wide chord. Defaults to `true` when no `scopeRef` is
-   * given (`<KloqDesignMode>` wrapping an arbitrary subtree has no element to
-   * scope to, and being global is its point) and `false` when one is.
-   */
+  /** force ⌥D page-wide; defaults to `true` iff no `scopeRef` */
   globalToggle?: boolean;
 }
 
@@ -52,7 +44,6 @@ export function DesignModeProvider({
     setEnabledState((prev) => !prev);
   }, []);
 
-  // Mirror state to <html data-design-mode> and the craft bus.
   React.useEffect(() => {
     const root = document.documentElement;
     if (enabled) root.setAttribute("data-design-mode", "true");
@@ -60,14 +51,13 @@ export function DesignModeProvider({
     craftBus.emit({ type: "design-mode", enabled });
   }, [enabled]);
 
-  // ⌥D toggle — scoped to `scopeRef` unless explicitly global.
   const isGlobal = globalToggle ?? !scopeRef;
   React.useEffect(() => {
     const scope = watchKeyboardScope(() => scopeRef?.current ?? null);
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return;
       if (!(e.code === "KeyD" && e.altKey && !e.metaKey && !e.ctrlKey)) return;
-      // ⌥d types a character on some layouts, so keydown uses code — skip while typing.
+      // ⌥d types a character on some layouts, so match on `code` and skip while typing
       if (isTypingEvent(e)) return;
       if (!isGlobal && !scope.owns()) return;
       e.preventDefault();

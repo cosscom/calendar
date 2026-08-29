@@ -1,36 +1,19 @@
-/**
- * Attendee helpers — pure, no React, no DOM.
- *
- * The panel's attendee row is a chip list, so everything it needs to render a
- * person (initials, a stable colour, a short label) and everything it needs to
- * mutate the list (parse, dedupe, remove, cycle RSVP) lives here where it can
- * be unit-tested without mounting anything.
- */
+/** Attendee helpers: parse, dedupe, initials, RSVP. */
 
 import type { Attendee, AttendeeStatus, CalEvent } from "./calendar-types";
 import { plural } from "./event-text";
 
-/**
- * Deliberately permissive: one `@`, a dot-bearing domain, no whitespace or
- * list separators. This is UI-side sanity checking, not RFC 5322 — the point
- * is to reject "sam" and "sam@" while accepting anything a mail server would.
- */
+// permissive on purpose: UI-side sanity checking, not RFC 5322
 const EMAIL_RE = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]{2,}$/;
 
 export function isValidEmail(value: string): boolean {
   return EMAIL_RE.test(value.trim());
 }
 
-/** Normalised identity for an address — emails are case-insensitive in practice. */
+/** Normalised identity for an address. */
 export const emailKey = (email: string) => email.trim().toLowerCase();
 
-/**
- * Parse one typed entry into an attendee.
- *
- * Accepts a bare address (`sam@acme.com`) or a display-name form
- * (`Sam Rivera <sam@acme.com>`, quotes optional). Returns `null` when there's
- * no valid address to be found — the caller shows an invalid state.
- */
+/** Parse `sam@acme.com` or `Sam Rivera <sam@acme.com>` into an attendee; `null` if no valid address. */
 export function parseAttendee(raw: string): Attendee | null {
   const input = raw.trim();
   if (!input) return null;
@@ -47,10 +30,7 @@ export function parseAttendee(raw: string): Attendee | null {
   return { email: input, status: "pending" };
 }
 
-/**
- * Split a pasted blob into entries. Commas and semicolons separate, but not
- * inside `<...>`, and newlines always do.
- */
+/** Split a pasted blob into entries on commas, semicolons (not inside `<...>`) and newlines. */
 export function splitAttendeeInput(raw: string): string[] {
   return raw
     .split(/[,;\n]+(?![^<]*>)/)
@@ -58,10 +38,7 @@ export function splitAttendeeInput(raw: string): string[] {
     .filter(Boolean);
 }
 
-/**
- * Append one entry, deduped by lowercased email. Returns `null` when the entry
- * is unparseable or already present — nothing changed, so nothing to commit.
- */
+/** Append one entry, deduped by email. `null` when unparseable or already present. */
 export function addAttendee(
   list: readonly Attendee[] | undefined,
   raw: string,
@@ -93,17 +70,12 @@ export function removeAttendee(
   return (list ?? []).filter((a) => emailKey(a.email) !== emailKey(email));
 }
 
-/** What to show as the person's name — display name, else the address. */
+/** Display name, else the address. */
 export function attendeeLabel(a: Attendee): string {
   return a.name?.trim() || a.email;
 }
 
-/**
- * Two-letter initials.
- * - name: first letters of the first two words ("Sam Rivera" → "SR")
- * - single word / email local part: split on `. _ - +` first, else first two
- *   characters ("sam.rivera@x" → "SR", "sam@x" → "SA")
- */
+/** Two-letter initials: "Sam Rivera" → "SR", "sam.rivera@x" → "SR", "sam@x" → "SA". */
 export function initialsFor(a: Pick<Attendee, "email" | "name">): string {
   const source = a.name?.trim() || a.email.split("@")[0] || "";
   const words = source.split(/[\s._\-+]+/).filter(Boolean);
@@ -115,10 +87,7 @@ export function initialsFor(a: Pick<Attendee, "email" | "name">): string {
   return (words[0][0] + words[1][0]).toUpperCase();
 }
 
-/**
- * Stable hue for an address, so the same person is the same colour across
- * renders, sessions and events. Plain FNV-1a — deterministic, no deps.
- */
+/** Stable hue for an address (FNV-1a). */
 export function avatarHue(email: string): number {
   const key = emailKey(email);
   let h = 0x811c9dc5;
@@ -154,7 +123,7 @@ export function summarize(list: readonly Attendee[] | undefined): AttendeeSummar
   return s;
 }
 
-/** "3 guests · 2 yes" — the one-line header above the chip list. */
+/** "3 guests · 2 yes". */
 export function summaryLabel(list: readonly Attendee[] | undefined): string {
   const s = summarize(list);
   if (s.total === 0) return "No guests";
@@ -166,7 +135,6 @@ export function summaryLabel(list: readonly Attendee[] | undefined): string {
   return parts.length ? `${head} · ${parts.join(", ")}` : head;
 }
 
-/** Click-through order on a status dot: pending → yes → maybe → no → pending. */
 const CYCLE: AttendeeStatus[] = ["pending", "accepted", "tentative", "declined"];
 
 export function cycleStatus(status: AttendeeStatus | undefined): AttendeeStatus {
@@ -197,11 +165,7 @@ export function findAttendee(
   return (list ?? []).find((a) => emailKey(a.email) === key);
 }
 
-/**
- * Set one person's RSVP. Returns `null` when nothing would change — they're
- * not on the invite, or they already answered that — so the caller can skip
- * a store commit that would otherwise land in undo history as a no-op.
- */
+/** Set one person's RSVP. `null` when nothing would change. */
 export function setAttendeeStatus(
   list: readonly Attendee[] | undefined,
   email: string,
@@ -217,14 +181,7 @@ export function setAttendeeStatus(
   return changed ? next : null;
 }
 
-/**
- * Flip one person between required and optional (RFC 5545
- * `ROLE=OPT-PARTICIPANT`). `null` when they're not on the invite.
- *
- * `optional: false` is written as an absent key, not as `false` — required is
- * the default, and a payload full of `optional: false` is noise in the
- * persisted JSON and in every diff of it.
- */
+/** Flip one person between required and optional. `null` when nothing would change; `false` is written as an absent key. */
 export function setAttendeeOptional(
   list: readonly Attendee[] | undefined,
   email: string,
@@ -242,7 +199,6 @@ export function setAttendeeOptional(
   return changed ? next : null;
 }
 
-/** Toggle helper for the panel's optional control. */
 export function toggleAttendeeOptional(
   list: readonly Attendee[] | undefined,
   email: string,
@@ -252,12 +208,7 @@ export function toggleAttendeeOptional(
   return setAttendeeOptional(list, email, !current.optional);
 }
 
-/**
- * Whose invite this is, normalised — or `undefined` for an event that names
- * no organiser. Deliberately NOT "the first attendee": see the doc on
- * `CalEvent.organizer` for why a positional reading of a deduped, removable
- * list is the wrong place to keep a role.
- */
+/** The organiser, normalised, or `undefined`. Deliberately not "the first attendee". */
 export function organizerOf(
   event: Pick<CalEvent, "organizer">,
 ): string | undefined {
@@ -274,11 +225,7 @@ export function isOrganizer(
   return organizerOf(event) === emailKey(email);
 }
 
-/**
- * The RSVP control's three answers, in the order Notion (and everyone else)
- * shows them. `pending` isn't offered: "no answer" is a state you leave, not
- * one you choose.
- */
+/** The RSVP control's three answers. `pending` isn't offered. */
 export const RSVP_CHOICES: readonly {
   status: Extract<AttendeeStatus, "accepted" | "tentative" | "declined">;
   label: string;
@@ -288,10 +235,7 @@ export const RSVP_CHOICES: readonly {
   { status: "declined", label: "No" },
 ];
 
-/**
- * A meeting URL is worth surfacing as a Join button only when it's an
- * absolute http(s) link — otherwise it's just text the user is mid-typing.
- */
+/** Is this an absolute http(s) link worth a Join button? */
 export function isJoinableUrl(url: string | undefined): boolean {
   if (!url) return false;
   try {
@@ -302,7 +246,7 @@ export function isJoinableUrl(url: string | undefined): boolean {
   }
 }
 
-/** "meet.google.com/abc-defg" — hostname + path, no scheme, for compact display. */
+/** "meet.google.com/abc-defg" — host + path, no scheme. */
 export function shortUrl(url: string): string {
   try {
     const u = new URL(url.trim());

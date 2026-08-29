@@ -1,54 +1,6 @@
 /**
- * timezone — the pure layer.
- *
- * No tz database ships with the component and none ever will: a calendar
- * whose selling point is craft cannot justify shipping 900kB of rules that
- * every runtime already has. Everything here goes through `Intl`, which is
- * DST-correct, half- and quarter-hour correct, and updated by the platform.
- *
- * Three ideas hold the file together.
- *
- * ## 1. Wall clock ↔ instant, both directions
- *
- * `wallClockIn(instant, zone)` reads a real moment as the clock on a wall in
- * that zone. `instantFromWallClock(parts, zone)` is the inverse, and it is the
- * hard one, because the inverse is not a function: a wall time can happen
- * **zero** times (the spring-forward *gap*) or **twice** (the fall-back
- * *overlap*). See `resolveWallClock` for the resolution rules and why.
- *
- * ## 2. The zoned proxy `Date`
- *
- * The rest of the codebase is written against a `Date`'s LOCAL getters —
- * `startOfLocalDay`, `minutesOfDate`, `resolveView`, the projection, the grid.
- * Rewriting all of it to thread a zone through every call would be a far
- * larger and far riskier change than the feature deserves.
- *
- * So `zonedDate(instant, zone)` returns a **proxy**: a `Date` whose local
- * getters read the wall clock of `zone`. `zonedDate(t, "Asia/Tokyo").getHours()`
- * is Tokyo's hour, whatever zone the browser is in. Feed a proxy to any of the
- * existing local-time helpers and they compute in the display zone with no
- * changes at all.
- *
- * A proxy is NOT a moment. `proxy.getTime()` is meaningless; the only correct
- * way back is `unzonedInstant(proxy, zone)`, which re-resolves the wall clock
- * it carries. Two consequences worth knowing:
- *
- *  - proxies are second-resolution (milliseconds are dropped), and
- *  - a wall clock that doesn't exist in the BROWSER's own zone cannot be
- *    represented by a `Date` at all, so for the one hour a year the browser
- *    springs forward, a proxy landing inside that hour normalises forward the
- *    way `new Date(y, m, d, h, …)` always has. There is no `Date` that could
- *    do better; the fix is `Temporal`, once it ships everywhere.
- *
- * When the display zone *is* the browser zone the proxy is skipped entirely
- * (`zonedDate` returns a plain `new Date(ms)`), so the default configuration
- * pays nothing and loses no precision.
- *
- * ## 3. Everything is cached
- *
- * `Intl.DateTimeFormat` construction is expensive — hundreds of microseconds
- * — and the gutter builds one label per hour per zone per render. Every
- * formatter here is memoised on `(locale, zone, shape)`.
+ * Timezone helpers, all via `Intl` (no tz database). Wall clock <-> instant conversion,
+ * the zoned proxy `Date` (local getters read another zone's clock), and cached formatters.
  */
 
 import type { Instant } from "./calendar-types";
@@ -64,11 +16,7 @@ export function toMs(t: InstantLike): number {
   return Date.parse(t);
 }
 
-/**
- * A wall clock reading: what a clock in some zone says at some moment.
- * `month` is 1-12 — this is a human calendar reading, not a `Date`'s
- * zero-based month, and mixing the two silently is the classic bug here.
- */
+/** A wall clock reading. `month` is 1-12, not `Date`'s zero-based month. */
 export interface ZoneWallClock {
   year: number;
   /** 1-12 */
@@ -98,14 +46,7 @@ function formatter(
   return made;
 }
 
-/**
- * The parts formatter for a zone — numeric everything, 24-hour.
- *
- * An id the runtime doesn't know falls back to UTC rather than throwing:
- * every entry point coerces through `coerceTimeZone` first, so reaching this
- * means someone called a helper directly with a bad id, and a calendar drawn
- * in UTC beats an exception thrown mid-render.
- */
+// Unknown ids fall back to UTC rather than throwing mid-render.
 function partsFormatter(timeZone: string): Intl.DateTimeFormat {
   return formatter(`parts:${timeZone}`, () => {
     const opts: Intl.DateTimeFormatOptions = {
@@ -125,6 +66,7 @@ function partsFormatter(timeZone: string): Intl.DateTimeFormat {
       return new Intl.DateTimeFormat("en-US", { ...opts, timeZone: "UTC" });
     }
   });
+/** The browser's own zone. On a server this is the server's zone, so treat it as client-only. */
 }
 
 /* ────────────────────────────────────────────────────────────────────
@@ -150,22 +92,14 @@ export function localZone(): string {
   return localZoneCache;
 }
 
-/**
- * Forget the memoised browser zone.
- *
- * `localZone()` is read on the hot path — `zonedDate` checks it on every
- * conversion — and constructing a formatter to answer it costs hundreds of
- * microseconds, so it is cached for the life of the module. A process only
- * changes its zone in a test (`process.env.TZ = …`), which is the one caller
- * this exists for.
- */
+/** Forget the memoised browser zone; for tests that change `process.env.TZ`. */
 export function resetLocalZoneCache(): void {
   localZoneCache = null;
 }
 
 const validCache = new Map<string, boolean>();
 
-/** Does the runtime know this IANA id? Cached — the check costs a formatter. */
+/** Does the runtime know this IANA id? */
 export function isValidTimeZone(timeZone: string): boolean {
   if (!timeZone) return false;
   const hit = validCache.get(timeZone);
@@ -180,13 +114,7 @@ export function isValidTimeZone(timeZone: string): boolean {
   return ok;
 }
 
-/**
- * `timeZone` if the runtime knows it, otherwise `fallback`.
- *
- * Clamping rather than throwing, the same rule `createSettings` uses for
- * geometry: a calendar drawn in the wrong zone beats a white screen because
- * a stale id came out of a database.
- */
+/** `timeZone` if the runtime knows it, otherwise `fallback`. */
 export function coerceTimeZone(
   timeZone: string | undefined,
   fallback: string = localZone(),
@@ -196,16 +124,7 @@ export function coerceTimeZone(
 
 const canonCache = new Map<string, string>();
 
-/**
- * The runtime's own spelling of a zone id.
- *
- * IANA keeps decades of aliases alive — `Asia/Calcutta` and `Asia/Kolkata`,
- * `Europe/Kiev` and `Europe/Kyiv`, `Asia/Katmandu` and `Asia/Kathmandu` are
- * each ONE zone under two names — and which name a given ICU build hands back
- * is not something a component gets to choose (Node 24 still canonicalises
- * India to `Asia/Calcutta`). So identity comparisons go through here, and only
- * display goes through the id a host actually wrote.
- */
+/** The runtime's own spelling of a zone id (IANA aliases: `Asia/Calcutta` vs `Asia/Kolkata`). */
 export function canonicalZone(timeZone: string): string {
   const hit = canonCache.get(timeZone);
   if (hit !== undefined) return hit;
@@ -215,17 +134,12 @@ export function canonicalZone(timeZone: string): string {
       new Intl.DateTimeFormat("en-US", { timeZone }).resolvedOptions()
         .timeZone || timeZone;
   } catch {
-    /* unknown id — it is its own canonical form */
   }
   canonCache.set(timeZone, out);
   return out;
 }
 
-/**
- * Do these two ids name the same zone? Alias-aware, so `"Asia/Kolkata"` and
- * `"Asia/Calcutta"` are the same — but two zones that merely share an offset
- * today (`Europe/London`, `Europe/Lisbon`) are not.
- */
+/** Do these two ids name the same zone? Alias-aware; zones that merely share an offset are not equal. */
 export function sameZone(a: string | undefined, b: string | undefined): boolean {
   if ((a ?? "") === (b ?? "")) return true;
   if (!a || !b) return false;
@@ -267,8 +181,7 @@ export function wallClockIn(
         day = Number(p.value);
         break;
       case "hour":
-        // `hourCycle: "h23"` is honoured by every modern ICU, but some older
-        // builds still emit "24" for midnight — normalise rather than trust.
+        // some older ICU builds emit "24" for midnight despite `hourCycle: "h23"`
         hour = Number(p.value) % 24;
         break;
       case "minute":
@@ -282,23 +195,13 @@ export function wallClockIn(
         break;
     }
   }
-  // `Intl` counts BC years from 1; the proleptic numbering `Date` uses has a
-  // year 0. Only reachable with absurd inputs, but it keeps the round-trip
-  // total rather than quietly off by one.
+  // `Intl` counts BC years from 1; `Date`'s proleptic numbering has a year 0
   return { year: bc ? 1 - year : year, month, day, hour, minute, second };
 }
 
 /**
- * The zone's offset from UTC at `instant`, in minutes EAST — `+330` for
- * Asia/Kolkata, `-420` for America/Los_Angeles on a summer day.
- *
- * The sign is the one the offset in an RFC 3339 string carries, i.e. the
- * OPPOSITE of `Date.prototype.getTimezoneOffset`. That method's inverted sign
- * is the single most common source of timezone bugs, so nothing in this file
- * uses it without flipping it on the same line.
- *
- * Rounded to whole minutes. Pre-1900 local-mean-time offsets have seconds in
- * them; a calendar does not.
+ * Offset from UTC at `instant`, in minutes EAST (`+330` for Asia/Kolkata) — the RFC 3339 sign,
+ * i.e. the OPPOSITE of `Date.prototype.getTimezoneOffset`. Rounded to whole minutes.
  */
 export function zoneOffsetMinutes(
   instant: InstantLike,
@@ -308,7 +211,7 @@ export function zoneOffsetMinutes(
   if (Number.isNaN(ms)) return 0;
   const w = wallClockIn(ms, timeZone);
   const asUTC = Date.UTC(w.year, w.month - 1, w.day, w.hour, w.minute, w.second);
-  // Date.UTC maps years 0-99 to 1900+n; undo that for the same reason as above
+  // Date.UTC maps years 0-99 to 1900+n
   const utc =
     w.year >= 0 && w.year < 100
       ? new Date(asUTC).setUTCFullYear(w.year)
@@ -333,67 +236,30 @@ export function zoneOffsetLabel(
 
 /** What kind of wall time this is, in this zone, on this day. */
 export type WallClockKind =
-  /** exactly one instant reads this way — the other 8758 hours of the year */
   | "unique"
-  /** no instant reads this way: the clocks jumped over it (spring forward) */
   | "gap"
-  /** two instants read this way: the clocks repeated it (fall back) */
   | "overlap";
 
 export interface WallClockResolution {
-  /** the chosen instant, in epoch ms, per the documented policy */
+  /** the chosen instant in epoch ms */
   instant: number;
   kind: WallClockKind;
-  /** the earlier candidate — for an overlap, the pre-transition reading */
+  /** the earlier candidate */
   earlier: number;
-  /** the later candidate — equal to `earlier` when the wall time is unique */
+  /** the later candidate; equals `earlier` when unique */
   later: number;
 }
 
 /**
- * How to pick when a wall time is not a single instant.
- *
- *  - `"compatible"` (default) — **gap → shift forward past it, overlap → the
- *    earlier instant.** The same rule `Temporal`, ICU, java.time and every
- *    calendar server settled on, and the one users predict: 02:30 on a
- *    spring-forward morning becomes 03:30 (the meeting keeps its duration and
- *    stays on the same side of the change), and 01:30 on a fall-back morning
- *    is the first 01:30 (the one that arrives when you expected it).
- *  - `"earlier"` / `"later"` — force one side of an overlap. A gap still
- *    resolves the `"compatible"` way; there is nothing to choose between.
- *  - `"reject"` — return `NaN` for a gap or an overlap so a caller can ask.
- *    Nothing in the component uses it; a host writing a scheduling UI might.
+ * Policy for a gap or overlap. `"compatible"` (Temporal's rule): gap shifts forward, overlap takes the
+ * earlier instant. `"earlier"`/`"later"` force a side of an overlap. `"reject"` returns `NaN` for either.
  */
 export type Disambiguation = "compatible" | "earlier" | "later" | "reject";
 
 /**
- * Resolve a wall clock in a zone to a real instant, reporting what kind of
- * wall time it was.
- *
- * ## How
- *
- * Read the parts as if they were UTC, which gives a "naive" moment off by the
- * zone's offset. Then probe the zone's offset a day either side of it. A day
- * is comfortably wider than any offset and comfortably narrower than the gap
- * between two transitions, so the pair is exactly "the offset before" and
- * "the offset after" whenever a transition is nearby, and the same number
- * twice the rest of the year. Each offset yields a candidate instant.
- *
- * Probing ±1 day rather than at the naive moment itself is the part that is
- * easy to get wrong: on a fall-back morning the naive moment is *before* the
- * transition, so asking it (and asking again at its own correction) returns
- * the pre-transition offset both times and the overlap disappears.
- *
- * Formatting each candidate back tells us which of them actually read the way
- * we asked:
- *
- *  - two survive → the wall time happens twice: an **overlap**
- *  - one survives → unique
- *  - none survive → the wall time never happens: a **gap**
- *
- * Checking by round-trip rather than by comparing offsets is what makes this
- * correct for the zones that don't transition by a whole hour — Lord Howe
- * moves 30 minutes, and historical transitions of 20 and 40 minutes exist.
+ * Resolve a wall clock in a zone to an instant, reporting whether it was unique, a gap or an overlap.
+ * Probes the offset ±1 day around the naive UTC reading (probing at the naive moment itself misses
+ * the fall-back overlap) and round-trips each candidate, which stays correct for 30-minute transitions.
  */
 export function resolveWallClock(
   parts: ZoneWallClock,
@@ -410,8 +276,6 @@ export function resolveWallClock(
   const hi = Math.max(candA, candB);
 
   if (candA === candB) {
-    // No transition anywhere near — the overwhelmingly common path, and the
-    // only one that costs a single extra formatter call.
     return { instant: candA, kind: "unique", earlier: candA, later: candA };
   }
 
@@ -419,24 +283,19 @@ export function resolveWallClock(
   const hiOk = readsAs(hi, timeZone, parts);
 
   if (loOk && hiOk) {
-    // OVERLAP — the clocks fell back and this wall time happened twice.
     const instant =
       disambiguation === "reject"
         ? NaN
         : disambiguation === "later"
           ? hi
-          : lo; // "compatible" and "earlier" agree: the first one
+          : lo;
     return { instant, kind: "overlap", earlier: lo, later: hi };
   }
   if (loOk || hiOk) {
     const instant = loOk ? lo : hi;
     return { instant, kind: "unique", earlier: instant, later: instant };
   }
-  // GAP — the clocks sprang forward over this wall time. `hi` is the
-  // candidate built from the PRE-transition offset, and its wall clock is the
-  // one you land on by shifting forward by the size of the gap: 02:30 becomes
-  // 03:30. (`hi` rather than `lo` because a smaller east offset makes a later
-  // instant, and the pre-transition offset is the smaller one going forward.)
+  // gap: `hi` is built from the pre-transition offset, i.e. the wall time shifted forward past the gap
   return {
     instant: disambiguation === "reject" ? NaN : hi,
     kind: "gap",
@@ -445,7 +304,7 @@ export function resolveWallClock(
   };
 }
 
-/** Parts read as UTC. Split out because the 0-99 year rule bites here too. */
+/** Parts read as UTC. */
 function utcFromParts(p: ZoneWallClock): number {
   const ms = Date.UTC(
     p.year,
@@ -478,16 +337,8 @@ function readsAs(
 }
 
 /**
- * The instant at which a clock in `timeZone` reads `parts`.
- *
- * The inverse of `wallClockIn`, with the gap and the overlap resolved by the
- * documented `disambiguation` policy — see {@link Disambiguation}. Returns
- * `NaN` only for `"reject"`, or for an unknown zone.
- *
- * `parts` is normalised the way `Date.UTC` normalises: month 13 is January of
- * the next year, day 0 is the last day of the previous month, minute 90 is an
- * hour and a half. That is deliberate — it's what makes "the same wall time
- * tomorrow" a `day + 1` away rather than a special case.
+ * Inverse of `wallClockIn`; gap/overlap resolved per {@link Disambiguation}. `NaN` for `"reject"` or
+ * an unknown zone. `parts` normalise the way `Date.UTC` does (month 13, day 0, minute 90 all roll).
  */
 export function instantFromWallClock(
   parts: ZoneWallClock,
@@ -503,17 +354,8 @@ export function instantFromWallClock(
    ──────────────────────────────────────────────────────────────────── */
 
 /**
- * A `Date` whose LOCAL getters read `timeZone`'s wall clock at `instant`.
- *
- * This is the bridge that lets `displayTimeZone` exist without threading a
- * zone through every date helper in the codebase: hand a proxy to
- * `startOfLocalDay`, `minutesOfDate`, `daysBetween` or `resolveView` and they
- * answer in the display zone.
- *
- * **A proxy is not a moment.** `getTime()` on one is a fiction; convert back
- * with `unzonedInstant`. Precision is seconds. And when `timeZone` is the
- * browser's own zone this returns a plain `new Date(ms)` — the identity, at
- * full precision, for the default configuration.
+ * A proxy `Date` whose LOCAL getters read `timeZone`'s wall clock at `instant`. Not a moment:
+ * `getTime()` is a fiction, convert back with `unzonedInstant`. Identity when `timeZone` is the browser's.
  */
 export function zonedDate(instant: InstantLike, timeZone: string): Date {
   const ms = toMs(instant);
@@ -534,13 +376,7 @@ export function zonedDate(instant: InstantLike, timeZone: string): Date {
   return d;
 }
 
-/**
- * The inverse of `zonedDate`: the instant at which `timeZone` reads the wall
- * clock this proxy carries. Epoch milliseconds, or `NaN` for an invalid date.
- *
- * Gap and overlap resolve by {@link Disambiguation}, which is how a drag that
- * drops an event onto a nonexistent wall time still commits something sane.
- */
+/** Inverse of `zonedDate`: epoch ms at which `timeZone` reads the proxy's wall clock, or `NaN`. */
 export function unzonedInstant(
   proxy: Date,
   timeZone: string,
@@ -563,16 +399,7 @@ export function unzonedInstant(
   );
 }
 
-/**
- * An offset-qualified `Instant` for a moment, written with `timeZone`'s
- * offset — `"2026-08-07T09:00:00+01:00"`.
- *
- * Same shape `formatInstant` produces for the browser zone, and it round-trips
- * through `parseInstant` to the same moment. This is what a commit stores when
- * the calendar is being displayed in a zone other than the viewer's: the
- * moment is unambiguous either way, but the offset that comes back tells a
- * reader which clock the event was drawn against.
- */
+/** An offset-qualified `Instant` written with `timeZone`'s offset — `"2026-08-07T09:00:00+01:00"`. */
 export function formatInstantInZone(
   instant: InstantLike,
   timeZone: string,
@@ -620,15 +447,11 @@ export function zoneAbbr(instant: InstantLike, timeZone: string): string {
       .find((p) => p.type === "timeZoneName");
     if (part) return part.value;
   } catch {
-    /* unknown zone — fall through to the id */
   }
   return zoneCityLabel(timeZone);
 }
 
-/**
- * The long name — `"British Summer Time"`. Falls back to the city label,
- * because not every zone has one in every ICU build.
- */
+/** The long name — `"British Summer Time"`; falls back to the city label. */
 export function zoneLongName(
   instant: InstantLike,
   timeZone: string,
@@ -642,24 +465,11 @@ export function zoneLongName(
       .find((p) => p.type === "timeZoneName");
     if (part) return part.value;
   } catch {
-    /* fall through */
   }
   return zoneCityLabel(timeZone);
 }
 
-/**
- * A gutter row's label — `"9 AM"`, `"12:45 AM"`, `"09"`, `"17:45"`.
- *
- * Minutes are dropped when the row is on the hour, which is what makes a
- * whole-hour column read as an axis rather than a table. A zone offset by a
- * fraction of an hour keeps them, because that IS the answer: 5:30 PM in
- * Kolkata sits against the 12:00 rule and pretending otherwise is the bug
- * this whole file exists to avoid.
- *
- * Hand-rolled rather than routed through `Intl` on purpose: it is called once
- * per hour per zone per render, the two forms are fully specified, and the
- * legacy 12-hour output has to stay byte-identical.
- */
+/** A gutter row's label — `"9 AM"`, `"12:45 AM"`, `"09"`, `"17:45"`. Minutes are dropped on the hour. */
 export function hourLabel(
   hour: number,
   minute: number,
@@ -679,11 +489,7 @@ export function zoneCityLabel(timeZone: string): string {
   return tail.replace(/_/g, " ");
 }
 
-/**
- * Format a moment as it reads in a zone. A thin, cached wrapper over
- * `toLocaleString` — its only job is to make "in this zone" the required
- * argument rather than an option you can forget.
- */
+/** Format a moment as it reads in a zone; a cached `Intl.DateTimeFormat` wrapper. */
 export function formatInZone(
   instant: InstantLike,
   timeZone: string,
@@ -708,24 +514,15 @@ export function formatInZone(
 
 /** One row of a zone picker. */
 export interface ZoneOption {
-  /** IANA id — the value */
+  /** IANA id */
   id: string;
-  /** what to show: the city, de-underscored */
+  /** the city, de-underscored */
   label: string;
-  /** the zone's group, i.e. the part before the slash */
+  /** the part before the slash */
   region: string;
 }
 
-/**
- * A curated shortlist for a picker's default state: the zones people actually
- * pick, plus deliberate coverage of the ones that break naive arithmetic —
- * Kolkata (+5:30), Kathmandu (+5:45), Chatham (+12:45), Adelaide (+9:30 with
- * DST), Lord Howe (a 30-minute DST transition), Sydney (southern-hemisphere
- * DST), Kiritimati (+14) and Honolulu (-10) at the ends of the line.
- *
- * `listAllZones()` is the full set for a search field; this is what to show
- * before someone types.
- */
+/** Curated shortlist for a picker's default state, including the fractional-offset and odd-DST zones. */
 export const COMMON_ZONES: readonly string[] = [
   "UTC",
   "Pacific/Honolulu",
@@ -781,22 +578,14 @@ const toOption = (id: string): ZoneOption => ({
   region: id.includes("/") ? id.split("/")[0] : "Other",
 });
 
-/** The curated shortlist, as picker rows. Unknown ids are filtered out. */
+/** The curated shortlist as picker rows; unknown ids filtered out. */
 export function listCommonZones(): ZoneOption[] {
   return COMMON_ZONES.filter(isValidTimeZone).map(toOption);
 }
 
 /**
- * Every zone the runtime knows, as picker rows, sorted by id.
- *
- * `Intl.supportedValuesOf` is the source when it exists (Node 18+, every
- * evergreen browser); older runtimes get the curated list, which is a
- * degraded picker rather than a broken one.
- *
- * The curated list is merged in FIRST and wins on collisions, because ICU
- * hands back whichever alias its build canonicalises to — a picker offering
- * "Calcutta" and "Kiev" in 2026 looks broken even though the zones are right.
- * Deduping is by `canonicalZone`, so no zone appears twice under two names.
+ * Every zone the runtime knows, as picker rows sorted by id; the curated list when `supportedValuesOf`
+ * is missing. Curated ids are merged first so their spelling wins over ICU's alias; deduped by `canonicalZone`.
  */
 export function listAllZones(): ZoneOption[] {
   const byCanonical = new Map<string, string>();
@@ -812,16 +601,11 @@ export function listAllZones(): ZoneOption[] {
       if (!byCanonical.has(key)) byCanonical.set(key, id);
     }
   } catch {
-    /* no supportedValuesOf — the curated list is the whole picker */
   }
   return [...byCanonical.values()].sort().map(toOption);
 }
 
-/**
- * Zone rows matching a query, ranked: a city-name prefix first, then any
- * substring of the id. An empty query returns the curated shortlist, which is
- * what a picker should show before anyone types.
- */
+/** Zone rows matching a query: city prefix first, then substring of the id. Empty query returns the shortlist. */
 export function searchZones(query: string, pool?: ZoneOption[]): ZoneOption[] {
   const q = query.trim().toLowerCase().replace(/[\s_]+/g, " ");
   if (!q) return pool ?? listCommonZones();
@@ -845,9 +629,9 @@ export function searchZones(query: string, pool?: ZoneOption[]): ZoneOption[] {
 
 /** One extra zone column in the gutter. */
 export interface TimeZoneColumn {
-  /** IANA zone id, e.g. `"Asia/Tokyo"` */
+  /** IANA zone id */
   timeZone: string;
-  /** Override the auto-derived heading (`"BST"`, `"JST"`, …) */
+  /** override the auto-derived heading */
   label?: string;
 }
 
@@ -856,11 +640,7 @@ export const normalizeZoneColumn = (
   z: string | TimeZoneColumn,
 ): TimeZoneColumn => (typeof z === "string" ? { timeZone: z } : z);
 
-/**
- * Normalise a zone-column list: object form, unknown zones dropped,
- * duplicates removed. Dropping rather than throwing for the same reason
- * `coerceTimeZone` does.
- */
+/** Normalise a zone-column list: object form, unknown zones dropped, duplicates removed. */
 export function normalizeZoneColumns(
   zones: readonly (string | TimeZoneColumn)[] | undefined,
 ): TimeZoneColumn[] {
@@ -900,10 +680,7 @@ export function isForeignZone(
   return !!eventZone && isValidTimeZone(eventZone) && !sameZone(eventZone, displayZone);
 }
 
-/**
- * `"9:00 AM"` — the event's own clock, in its authored zone. What the panel
- * shows underneath the display-zone time when the two disagree.
- */
+/** `"9:00 AM"` — the event's own clock in its authored zone. */
 export function formatAuthoredTime(
   instant: InstantLike,
   eventZone: string,
@@ -921,13 +698,7 @@ export function formatAuthoredTime(
   );
 }
 
-/**
- * `"9:00 AM – 10:00 AM GMT+1 · London"` — the whole authored-zone annotation
- * as one string, for a panel row or an event's accessible name.
- *
- * Returns `""` when there is nothing to say: no authored zone, an authored
- * zone the runtime doesn't know, or one that matches the display zone.
- */
+/** `"9:00 AM – 10:00 AM GMT+1 · London"`, or `""` when the zone is absent, unknown, or the display zone. */
 export function describeAuthoredZone(
   start: InstantLike,
   end: InstantLike,

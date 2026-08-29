@@ -13,6 +13,6 @@ const FULL_DATE: Intl.DateTimeFormatOptions = {
   year: "numeric",
 };
 
-/** "Monday, 3 March 2026" — the accessible-name date. Cached formatter. */
+/** "Monday, 3 March 2026". */
 export const fullDate = (d: Date, locale?: string): string =>
   formatDate(d, locale, FULL_DATE);

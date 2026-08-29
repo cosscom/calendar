@@ -1,43 +1,6 @@
 /**
- * Recurrence — expansion (PLAN.md 11b) and instance semantics (11c).
- *
- * `lib/rrule.ts` turns an `RRULE` string into structure and back. This file is
- * the layer above it: it turns that structure into *occurrences*, and turns a
- * user's "this event / this and following / all events" answer into a plan of
- * store operations. Both halves are pure — no React, no DOM, no store import —
- * so the dialog is only ever a chooser and every rule below is unit-testable.
- *
- * Four rules of the house:
- *
- * 1. **A seam, not a dependency.** PLAN.md is explicit that we must not take
- *    the `rrule` package. The built-in {@link expandRecurrence} covers exactly
- *    what our own builder emits; anything richer (or a backend that already
- *    knows the answer) is registered through {@link registerRecurrenceEngine},
- *    the same shape as `registerNetworkSim`.
- * 2. **Bounded, always.** `FREQ=DAILY` with no `UNTIL` is an infinite series,
- *    and a range-based expansion of one must never run away. Every loop is
- *    capped ({@link DEFAULT_MAX_ITERATIONS}, {@link DEFAULT_OCCURRENCE_LIMIT})
- *    and reports `truncated: true` rather than hanging.
- * 3. **Wall-clock, never elapsed milliseconds.** An occurrence keeps the
- *    time the clock shows: a 9am standup is 9am on both sides of a DST
- *    boundary. Every occurrence start is *constructed from calendar fields*
- *    (`new Date(y, m, d, h, min)`) and every end is `instantPlus(start,
- *    duration)` — the same rule `calendar-types.test.ts` pins for the drag
- *    commits, and for the same reason: adding a fixed offset collapses a 1h
- *    meeting to 0h on a spring-forward morning.
- * 4. **Nothing we can't expand is invented.** A rule that doesn't parse, or
- *    that carries a property we don't model (`BYWEEKNO`, `BYYEARDAY`, …),
- *    degrades to a single occurrence at the master's own start — today's
- *    behaviour — rather than to a plausible-looking wrong series.
- *
- * ## `exdates` — a field `CalEvent` does not have yet
- *
- * "Delete this event" from a series is an `EXDATE` on the master. `CalEvent`
- * has no place to keep one, and this file does not own `calendar-types.ts`, so
- * the field is carried here as {@link RecurrenceFields} and read through
- * {@link exdatesOf}. It is structurally additive: a payload with `exdates`
- * round-trips through the store, persistence and history untouched. The field
- * wants to move onto `CalEventCore` — see the report in the PR.
+ * Recurrence: expands an `RRULE` into occurrences and turns a "this / following / all" answer into
+ * a plan of store ops. Pure; every loop is bounded; all arithmetic is wall-clock, never elapsed ms.
  */
 
 import {
@@ -65,18 +28,7 @@ import {
 } from "./rrule";
 import { MS_PER_DAY, MINUTES_PER_DAY, daysInMonth } from "./date-math";
 
-/* -------------------------------------------------------------------------
- * Types
- * ---------------------------------------------------------------------- */
-
-/**
- * The recurrence fields `CalEvent` doesn't carry yet.
- *
- * `exdates` are the excluded occurrence starts, in the same `Instant` spelling
- * the series produces. `recurrenceId` marks a *detached* event — the single
- * event "edit this occurrence" left behind — and holds the occurrence start it
- * replaces, which is RFC 5545's `RECURRENCE-ID`.
- */
+/** `exdates`: excluded occurrence starts; `recurrenceId`: the occurrence a detached event replaces. */
 export interface RecurrenceFields {
   exdates?: Instant[];
   recurrenceId?: Instant;
@@ -93,83 +45,42 @@ export interface DateRange {
 
 /** One materialised instance of a series. */
 export interface Occurrence {
-  /** wall-clock start, in the same spelling `CalEvent.start` uses */
   start: Instant;
-  /** `start` + the master's WALL-CLOCK duration */
+  /** `start` + the master's wall-clock duration */
   end: Instant;
-  /** 0-based ordinal within the whole series, counted from `DTSTART` */
+  /** 0-based ordinal within the whole series */
   index: number;
-  /** `index === 0` — the occurrence the master itself sits on */
   isFirst: boolean;
 }
 
 export interface ExpandOptions {
-  /** Max occurrences returned. Beyond it, `truncated` is true. */
+  /** max occurrences returned */
   limit?: number;
-  /** Max candidate periods walked. The runaway guard. */
+  /** max candidate periods walked */
   maxIterations?: number;
 }
 
 export interface Expansion {
   occurrences: Occurrence[];
-  /**
-   * A bound was hit, so this is a PREFIX of the real answer. Surfaces as
-   * "showing the first N" rather than as a silently short calendar.
-   */
+  /** a bound was hit; `occurrences` is a prefix of the real answer */
   truncated: boolean;
 }
 
-/**
- * The expansion seam. A host can register `rrule`, a backend, or a cache.
- *
- * The contract: return every occurrence whose own `[start, end)` OVERLAPS
- * `range` — not only those starting inside it, or a multi-day all-day span
- * would vanish the moment its first day scrolled off the top of the view.
- */
+/** The expansion seam. Must return every occurrence whose `[start, end)` OVERLAPS `range`, not just starts inside. */
 export type ExpandRecurrenceFn = (
   event: CalEvent,
   range: DateRange,
   opts?: ExpandOptions,
 ) => Expansion;
 
-/** ~a year of daily occurrences; far more than any view can draw. */
 export const DEFAULT_OCCURRENCE_LIMIT = 1000;
-/**
- * Candidate periods walked before giving up. Expansion always counts from
- * `DTSTART` (it has to: `COUNT` is ordinal), so this is what stops a daily
- * series anchored in 1970 from spinning — and what stops a malformed range.
- */
+/** Expansion always counts from `DTSTART` (`COUNT` is ordinal); this stops a series anchored in 1970 from spinning. */
 export const DEFAULT_MAX_ITERATIONS = 10_000;
 
-/* -------------------------------------------------------------------------
- * Instance identity
- *
- * The crux of the projection work. The node registry is a
- * `Map<string, HTMLElement>` keyed by event id, and so are the React keys,
- * `data-cal-event`, the FLIP view-switch snapshot and the overlap layout map.
- * Twelve instances of one master would collide in all five.
- *
- * So a PLACEMENT is keyed by `${masterId}#${occurrenceStart}` — and, for an
- * event with no rule, by the bare master id. That asymmetry is deliberate:
- * every non-recurring event keeps byte-identical identity, so nothing that
- * works today changes, and the compound form appears exactly where the
- * collision would have been.
- * ---------------------------------------------------------------------- */
-
+// Placement ids: `${masterId}#${occurrenceStart}` for an instance, `…@${segment}` for a day-slice.
 const KEY_SEP = "#";
 
-/**
- * Segment separator. A cross-midnight event is placed once per visible day it
- * touches (`lib/projection.ts`), and those placements need distinct ids for
- * exactly the reasons occurrences do — React keys, `data-cal-event`, the node
- * registry, the FLIP snapshot, the overlap map.
- *
- * `@` rather than a second `#` so the two axes never have to be told apart by
- * position: a recurring instance that also crosses midnight is
- * `master#2026-02-11T23:00:00@1`, and stripping the suffixes right-to-left
- * gets back to `master` without ambiguity. `@` is also not a character
- * `formatInstant` can emit, so it can never appear inside the occurrence half.
- */
+// `@` is not a character `formatInstant` can emit, so it never collides with the occurrence half.
 const SEG_SEP = "@";
 
 /** `("ev-1", "2026-02-11T09:00:00Z")` → `"ev-1#2026-02-11T09:00:00Z"`. */
@@ -178,10 +89,7 @@ export const occurrenceKey = (
   start?: Instant | null,
 ): PlacementId => asPlacementId(start ? `${id}${KEY_SEP}${start}` : id);
 
-/**
- * `(key, 0, 2)` → `` `${key}@0` ``; a single-segment placement keeps `key`
- * byte for byte, so nothing that doesn't cross midnight changes identity.
- */
+/** `(key, 0, 2)` → `` `${key}@0` ``; a single-segment placement keeps `key` unchanged. */
 export const segmentKey = (
   key: string,
   index: number,
@@ -208,13 +116,7 @@ export function isOccurrenceKey(key: string): boolean {
   return occurrenceStartOf(key) !== null;
 }
 
-/**
- * The occurrence start encoded in a placement key, or `null` for a bare id.
- *
- * Split on the LAST separator and validated as an instant, so a master id that
- * itself contains a `#` still resolves. The segment suffix, if any, comes off
- * first — it is always the outermost.
- */
+/** The occurrence start encoded in a placement key, or `null`. Splits on the LAST `#` so ids containing `#` work. */
 export function occurrenceStartOf(key: string): Instant | null {
   const base = withoutSegment(key);
   const at = base.lastIndexOf(KEY_SEP);
@@ -223,11 +125,7 @@ export function occurrenceStartOf(key: string): Instant | null {
   return Number.isNaN(parseInstant(candidate)) ? null : candidate;
 }
 
-/**
- * The STORE id behind a placement key. Every `store.get/update/remove` call
- * that is handed a `PlacedEvent.id` must go through this — and the branded
- * {@link PlacementId} is what makes the compiler insist on it.
- */
+/** The STORE id behind a placement key. */
 export function masterIdOf(key: PlacementId | string): string {
   const base = withoutSegment(key);
   const at = base.lastIndexOf(KEY_SEP);
@@ -235,27 +133,12 @@ export function masterIdOf(key: PlacementId | string): string {
   return occurrenceStartOf(base) === null ? base : base.slice(0, at);
 }
 
-/**
- * Every registered node belonging to a store id — the master's own, plus one
- * per instance.
- *
- * The node registry (`calendar-app.tsx`) is keyed by PLACEMENT id, but every
- * caller that reaches into it — the optimistic-revert FLIP, the undo flash,
- * scroll-into-view after a create — is holding a STORE id. Rather than teach
- * each of them about the key format, they ask here.
- */
+/** Every registered node belonging to a store id. */
 export function nodesFor<T>(registry: Map<string, T>, id: string): T[] {
   return entriesFor(registry, id).map(([, node]) => node);
 }
 
-/**
- * As {@link nodesFor}, but keeping each node's PLACEMENT id.
- *
- * What a FLIP needs. Cross-midnight splitting made "one store id, several
- * nodes" the ordinary case rather than the recurring-series case, and a
- * before/after rect map has to be keyed by the thing that identifies a *node* —
- * otherwise the second segment of an event springs from the first one's rect.
- */
+/** As {@link nodesFor}, but keeping each node's placement id. */
 export function entriesFor<T>(
   registry: Map<string, T>,
   id: string,
@@ -269,7 +152,7 @@ export function entriesFor<T>(
   return out;
 }
 
-/** The first node for a store id — what a single-target animation wants. */
+/** The first node for a store id. */
 export function nodeFor<T>(registry: Map<string, T>, id: string): T | undefined {
   return nodesFor(registry, id)[0];
 }
@@ -282,16 +165,9 @@ export const exdatesOf = (event: CalEvent): Instant[] =>
 export const recurrenceIdOf = (event: CalEvent): Instant | undefined =>
   (event as RecurringEvent).recurrenceId;
 
-/* -------------------------------------------------------------------------
- * Engine registration
- * ---------------------------------------------------------------------- */
-
 let engine: ExpandRecurrenceFn | null = null;
 
-/**
- * Substitute the expansion engine process-wide. Pass `null` to restore the
- * built-in. Mirrors `registerNetworkSim` — register once, at the app edge.
- */
+/** Substitute the expansion engine process-wide; `null` restores the built-in. */
 export function registerRecurrenceEngine(fn: ExpandRecurrenceFn | null): void {
   engine = fn;
 }
@@ -301,20 +177,10 @@ export function getRecurrenceEngine(): ExpandRecurrenceFn {
   return engine ?? expandRecurrence;
 }
 
-/* -------------------------------------------------------------------------
- * Calendar-field helpers
- *
- * Everything here works in LOCAL calendar fields, never in elapsed
- * milliseconds — see rule 3 at the top of the file.
- * ---------------------------------------------------------------------- */
-
-/** Days in a 1-based month, computed in UTC so the ambient zone can't skew it. */
 const weekdayIndexOf = (code: RRuleWeekday) => WEEKDAY_CODES.indexOf(code);
 
-/** Local midnight of a `{y, m (1-based), d}` triple. */
 const localDate = (y: number, m: number, d: number) => new Date(y, m - 1, d);
 
-/** Every day-of-month in `(y, m)` that falls on `weekday`, ascending. */
 function daysOfWeekday(y: number, m: number, weekday: number): number[] {
   const len = daysInMonth(y, m);
   const first = localDate(y, m, 1).getDay();
@@ -323,7 +189,6 @@ function daysOfWeekday(y: number, m: number, weekday: number): number[] {
   return out;
 }
 
-/** `BYSETPOS` over a period's sorted candidate list. 1-based, negatives count back. */
 function applySetPos<T>(items: T[], setPos: readonly number[] | undefined): T[] {
   if (!setPos?.length) return items;
   const out: T[] = [];
@@ -336,14 +201,7 @@ function applySetPos<T>(items: T[], setPos: readonly number[] | undefined): T[] 
   );
 }
 
-/**
- * Can the built-in engine expand this rule faithfully?
- *
- * Everything `parseRRule` models is supported — `FREQ`, `INTERVAL`, `BYDAY`
- * (plain and ordinal), `BYMONTHDAY`, `BYMONTH`, `BYSETPOS`, `COUNT`, `UNTIL`,
- * `WKST`. A rule carrying anything else keeps it on `RRuleParts.extra`, and
- * expanding without honouring it would draw a series the user did not write.
- */
+/** Can the built-in engine expand this rule faithfully? False for anything on `RRuleParts.extra`. */
 export function canExpand(rule: string | RRuleParts | null | undefined): boolean {
   if (rule === null || rule === undefined || rule === "") return false;
   const parts = typeof rule === "string" ? parseRRule(rule) : rule;
@@ -351,18 +209,12 @@ export function canExpand(rule: string | RRuleParts | null | undefined): boolean
   return !parts.extra?.length;
 }
 
-/* -------------------------------------------------------------------------
- * expandRecurrence
- * ---------------------------------------------------------------------- */
-
-/** The master's shape, resolved once per expansion. */
 interface Anchor {
   allDay: boolean;
   date: Date;
   hour: number;
   minute: number;
   second: number;
-  /** wall-clock minutes from start to end; whole days when all-day */
   durationMin: number;
 }
 
@@ -382,15 +234,7 @@ function anchorOf(event: CalEvent, startMs: number): Anchor {
   };
 }
 
-/**
- * A candidate day → the occurrence's instants.
- *
- * The start is CONSTRUCTED from calendar fields carrying the master's
- * wall-clock time, so 9am stays 9am across a DST boundary; the end steps from
- * that materialised start, so a spring-forward gap is skipped once rather than
- * swallowed twice (`instantPlus`, and the regression it exists for, in
- * `calendar-types.test.ts`).
- */
+// Start is built from calendar fields so 9am stays 9am across DST; end steps from that start.
 function materialise(anchor: Anchor, day: Date): { start: Instant; end: Instant } {
   if (anchor.allDay) {
     const start = toDateOnlyString(day);
@@ -411,7 +255,6 @@ function materialise(anchor: Anchor, day: Date): { start: Instant; end: Instant 
   return { start, end: instantPlus(start, anchor.durationMin) };
 }
 
-/** Candidate days of one period, ascending, before `BYSETPOS`. */
 function candidatesFor(
   parts: RRuleParts,
   anchor: Anchor,
@@ -421,15 +264,13 @@ function candidatesFor(
   const byMonthDay = parts.byMonthDay ?? [];
   const byMonth = parts.byMonth;
 
-  /** Day-numbers within one month, from BYMONTHDAY / BYDAY / the anchor. */
   const withinMonth = (y: number, m: number): number[] => {
     const len = daysInMonth(y, m);
     const days = new Set<number>();
     if (byMonthDay.length) {
       for (const md of byMonthDay) {
         const d = md > 0 ? md : len + md + 1;
-        // BYMONTHDAY=31 simply doesn't occur in a 30-day month — RFC 5545
-        // §3.3.10 says invalid dates are ignored, NOT clamped to the 30th.
+        // RFC 5545 §3.3.10: invalid dates are ignored, not clamped
         if (d >= 1 && d <= len) days.add(d);
       }
     } else if (byDay.length) {
@@ -443,8 +284,6 @@ function candidatesFor(
         if (i >= 0 && i < all.length) days.add(all[i]);
       }
     } else {
-      // no BY-part: the anchor's own day of the month, skipping months that
-      // are too short (a 31st monthly series has no February)
       const d = anchor.date.getDate();
       if (d <= len) days.add(d);
     }
@@ -496,11 +335,10 @@ function candidatesFor(
   }
 }
 
-/** Where the first period starts, and how the cursor steps. */
 function periodStart(parts: RRuleParts, anchor: Anchor): { y: number; m: number; d: number } {
   const d = anchor.date;
   if (parts.freq === "WEEKLY") {
-    // RFC 5545: weekly intervals are counted in WKST-aligned weeks
+    // weekly intervals are counted in WKST-aligned weeks
     const wkst = weekdayIndexOf(parts.wkst ?? "MO");
     const back = (d.getDay() - wkst + 7) % 7;
     const start = addDays(d, -back);
@@ -530,7 +368,6 @@ function advance(
   }
 }
 
-/** Does an occurrence's own span overlap the queried window? */
 const overlaps = (start: Instant, end: Instant, range: DateRange) => {
   const s = parseInstant(start);
   const e = parseInstant(end);
@@ -538,12 +375,8 @@ const overlaps = (start: Instant, end: Instant, range: DateRange) => {
 };
 
 /**
- * Every occurrence of `event` overlapping `range`.
- *
- * An event with no rule — or one carrying a property we don't model — expands
- * to itself, which is exactly what the calendar did before expansion existed.
- * Occurrences excluded by `exdates` are skipped but still consume an ordinal,
- * so `COUNT` keeps counting the series, not the survivors (RFC 5545 §3.8.5.1).
+ * Every occurrence of `event` overlapping `range`. An event with no expandable rule expands to itself.
+ * Excluded occurrences still consume an ordinal, so `COUNT` counts the series (RFC 5545 §3.8.5.1).
  */
 export function expandRecurrence(
   event: CalEvent,
@@ -572,11 +405,7 @@ export function expandRecurrence(
   const anchor = anchorOf(event, startMs);
   const interval = Math.max(1, parts.interval ?? 1);
   const untilMs = parts.until ? untilToDate(parts.until).getTime() : null;
-  /**
-   * Exclusions, matched two ways: exactly as written, and by calendar day. The
-   * second is what makes a hand-written `exdates: ["2026-02-11"]` mean "not
-   * that day" rather than "not midnight that day".
-   */
+  // exclusions match exactly as written and by calendar day
   const skip = new Set<string>();
   for (const x of exdatesOf(event)) {
     skip.add(x);
@@ -592,14 +421,13 @@ export function expandRecurrence(
   outer: while (iterations < maxIterations) {
     iterations += 1;
     const periodMs = localDate(cursor.y, cursor.m, cursor.d).getTime();
-    // The period itself is already past the window — nothing later can land
-    // inside it, and without this a COUNT-less rule never terminates.
+    // without this a COUNT-less rule never terminates
     if (periodMs > range.end.getTime()) break;
 
     for (const day of periodDays(parts, anchor, cursor)) {
       const { start, end } = materialise(anchor, day);
       const ms = parseInstant(start);
-      // RFC 5545: no occurrence precedes DTSTART, whatever the BY-parts say
+      // no occurrence precedes DTSTART
       if (ms < startMs) continue;
       if (untilMs !== null && ms > untilMs) break outer;
       if (parts.count !== undefined && index >= parts.count) break outer;
@@ -607,7 +435,6 @@ export function expandRecurrence(
       const ordinal = index;
       index += 1;
       if (skip.has(start) || skip.has(dayKeyOf(start))) continue;
-      // …an excluded occurrence still consumed its ordinal above
       if (!overlaps(start, end, range)) continue;
       occurrences.push({ start, end, index: ordinal, isFirst: ordinal === 0 });
       if (occurrences.length >= limit) {
@@ -623,30 +450,18 @@ export function expandRecurrence(
   return { occurrences, truncated };
 }
 
-/** Local calendar day of an instant — how a date-only `EXDATE` matches. */
 const dayKeyOf = (instant: Instant): string => {
   const ms = parseInstant(instant);
   return Number.isNaN(ms) ? instant : toDateOnlyString(new Date(ms));
 };
 
-/**
- * A period's candidate days, `BYSETPOS` applied.
- *
- * `BYSETPOS` is a fact about the whole period — "the last weekday of the
- * month" can only be picked once every candidate in the month is known — which
- * is why it sits here rather than inside `candidatesFor`.
- */
 const periodDays = (
   parts: RRuleParts,
   anchor: Anchor,
   cursor: { y: number; m: number; d: number },
 ) => applySetPos(candidatesFor(parts, anchor, cursor), parts.bySetPos);
 
-/* -------------------------------------------------------------------------
- * Walking a series — the panel's ‹ › instance stepper
- * ---------------------------------------------------------------------- */
-
-/** Widening lookahead windows, in days. A 5-yearly series is still findable. */
+// widening lookahead windows, in days
 const LOOKAHEAD_DAYS = [40, 400, 4000, 40_000];
 
 /** The occurrence at exactly `start`, or `null` if the series has none there. */
@@ -696,11 +511,6 @@ export function previousOccurrence(
   return null;
 }
 
-/* -------------------------------------------------------------------------
- * Instance semantics — the three scopes
- * ---------------------------------------------------------------------- */
-
-/** The question the dialog asks, and the only answers there are. */
 export type RecurrenceScope = "this" | "following" | "all";
 
 export const RECURRENCE_SCOPES: readonly RecurrenceScope[] = [
@@ -709,11 +519,7 @@ export const RECURRENCE_SCOPES: readonly RecurrenceScope[] = [
   "all",
 ];
 
-/**
- * One store operation. A plan is a list of these and nothing else, so applying
- * one goes through the ordinary commit path — persistence, the optimistic
- * `onCommit` seam and undo/redo all see it as the changes it really is.
- */
+/** One store operation; a plan is a list of these, applied through the ordinary commit path. */
 export type RecurrenceOp =
   | { type: "add"; event: RecurringEvent }
   | { type: "update"; id: StoreId; patch: CalEventPatch & RecurrenceFields }
@@ -721,23 +527,23 @@ export type RecurrenceOp =
 
 export interface RecurrencePlan {
   ops: RecurrenceOp[];
-  /** The event that should be SELECTED afterwards, if it isn't the master. */
+  /** the event to select afterwards, if not the master */
   selectId?: string;
 }
 
 export interface ScopeOptions {
-  /** Id factory for the detached / split event. Required for those scopes. */
+  /** id factory for the detached / split event */
   makeId?: () => string;
 }
 
-/** The minimum of `KloqStore` a plan needs. Keeps this file free of the store. */
+/** The minimum of `KloqStore` a plan needs. */
 export interface PlanTarget {
   add(event: CalEvent): void;
   update(id: StoreId, patch: CalEventPatch): void;
   remove(id: StoreId): void;
 }
 
-/** Run a plan against a store. The whole reason a plan is data, not effects. */
+/** Run a plan against a store. */
 export function applyPlan(target: PlanTarget, plan: RecurrencePlan): void {
   for (const op of plan.ops) {
     if (op.type === "add") target.add(op.event as CalEvent);
@@ -751,7 +557,6 @@ const EMPTY_PLAN: RecurrencePlan = { ops: [] };
 let detachCounter = 0;
 const defaultMakeId = () => `rec-${Date.now().toString(36)}-${(detachCounter += 1)}`;
 
-/** Shift an instant by wall-clock minutes, keeping all-day events date-only. */
 function shifted(allDay: boolean, instant: Instant, minutes: number): Instant {
   if (!allDay) return instantPlus(instant, minutes);
   const ms = parseInstant(instant);
@@ -759,7 +564,6 @@ function shifted(allDay: boolean, instant: Instant, minutes: number): Instant {
   return toDateOnlyString(addDays(new Date(ms), Math.round(minutes / MINUTES_PER_DAY)));
 }
 
-/** `start` + a wall-clock duration, in the event's own spelling. */
 function endFrom(allDay: boolean, start: Instant, minutes: number): Instant {
   if (!allDay) return instantPlus(start, minutes);
   const ms = parseInstant(start);
@@ -769,22 +573,14 @@ function endFrom(allDay: boolean, start: Instant, minutes: number): Instant {
   );
 }
 
-/** `UNTIL` that stops a series just BEFORE `start`. */
 function untilBefore(allDay: boolean, start: Instant): RRuleParts["until"] {
   const ms = parseInstant(start);
   if (allDay) return untilFromDate(addDays(new Date(ms), -1));
-  // one second earlier, in local wall-clock fields — `untilToDate` reads them
-  // floating, so no timezone conversion enters the round-trip
+  // one second earlier in local wall-clock fields; `untilToDate` reads them floating
   return untilFromDate(new Date(ms - 1000), { withTime: true, utc: false });
 }
 
-/**
- * The master's rule, trimmed to stop before `occurrence`.
- *
- * `COUNT` is *not* converted to `UNTIL`: a counted series that splits keeps
- * counting, so the head takes the occurrences before the split and the tail
- * takes the rest. Converting would quietly change how many meetings exist.
- */
+// `COUNT` is split rather than converted to `UNTIL`, so the total number of meetings is unchanged.
 function trimRule(
   master: CalEvent,
   parts: RRuleParts,
@@ -801,7 +597,6 @@ function trimRule(
   return { head: serializeRRule(head), tail: serializeRRule(parts) };
 }
 
-/** The `exdates` that belong to each side of a split. */
 function splitExdates(master: CalEvent, at: Instant) {
   const ms = parseInstant(at);
   const all = exdatesOf(master);
@@ -814,14 +609,8 @@ function splitExdates(master: CalEvent, at: Instant) {
 const orUndefined = <T,>(list: T[]) => (list.length ? list : undefined);
 
 /**
- * Delete one occurrence, the tail of a series, or the whole thing.
- *
- * - `"this"` → an `EXDATE` on the master. The series is otherwise untouched,
- *   which is why the exclusion still consumes an ordinal in `COUNT`.
- * - `"following"` → the master stops before this occurrence (`UNTIL`, or a
- *   reduced `COUNT`). Deleting from the FIRST occurrence deletes the series,
- *   because a series that ends before it begins is not a thing.
- * - `"all"` → remove the master.
+ * Delete one occurrence (`EXDATE` on the master), the tail (`UNTIL` / reduced `COUNT`), or the whole
+ * series. Deleting "following" from the first occurrence removes the master.
  */
 export function deleteOccurrence(
   master: CalEvent,
@@ -852,20 +641,8 @@ export function deleteOccurrence(
 }
 
 /**
- * Edit one occurrence, the tail of a series, or the whole thing.
- *
- * `patch` is in STORE space, exactly like `KloqStore.update`. When it carries
- * a `start` it is read as "this occurrence moves there":
- *
- * - `"this"` → an `EXDATE` on the master plus a DETACHED single event carrying
- *   `recurrenceId`. Detaching is what makes the panel's per-keystroke edits
- *   safe: after it, there is no series to disambiguate.
- * - `"following"` → the master stops before this occurrence and a NEW master
- *   starts at it, carrying the same rule and the patch. Editing from the first
- *   occurrence is just "all", with no split — the head would be empty.
- * - `"all"` → the master itself. A moved `start` becomes a wall-clock SHIFT of
- *   the master (an occurrence three weeks in is not the master's own start),
- *   so "move the series 30 minutes later" means what it says.
+ * Edit one occurrence (detach with `recurrenceId` + `EXDATE`), the tail (split into a new master), or
+ * the whole series. A `patch.start` on `"all"` becomes a wall-clock SHIFT of the master.
  */
 export function editOccurrence(
   master: CalEvent,
@@ -895,8 +672,6 @@ export function editOccurrence(
       id,
       start,
       end,
-      // a detached instance is a single event: no rule, no exclusions of its
-      // own, and a RECURRENCE-ID pointing at the slot it replaces
       rrule: undefined,
       exdates: undefined,
       recurrenceId: occurrence.start,
@@ -914,7 +689,6 @@ export function editOccurrence(
     };
   }
 
-  // "this and following": the master ends, a new master begins here
   const id = makeId();
   const { head, tail } = trimRule(master, parts, occurrence);
   const exdates = splitExdates(master, occurrence.start);
@@ -940,10 +714,6 @@ export function editOccurrence(
   };
 }
 
-/**
- * The "all events" patch: a `start` on one occurrence becomes a shift of the
- * master by the same wall-clock delta.
- */
 function shiftAll(
   master: CalEvent,
   occurrence: Occurrence,
@@ -960,5 +730,5 @@ function shiftAll(
   return { ...patch, start, end: endFrom(allDay, start, duration) };
 }
 
-/** Nothing to do — exported so a caller can treat "no series" uniformly. */
+/** Nothing to do. */
 export const emptyPlan = (): RecurrencePlan => EMPTY_PLAN;

@@ -1,19 +1,8 @@
 import { prefersReducedMotion } from "./springs";
-/**
- * kloq themes — authored sets of coss token overrides.
- *
- * Each theme is a `[data-kloq-theme="<id>"]` block in globals.css that
- * re-points the coss custom properties (--background, --primary, --radius, …)
- * for BOTH light and dark schemes, so the existing light/dark toggle keeps
- * working inside any theme. This module is the metadata + apply/persist side;
- * the actual token values live in CSS.
- *
- * A tiny inline script in layout.tsx restores the persisted theme before
- * first paint, so there is never a flash of the default theme.
- */
+/** kloq themes — metadata and apply/persist for the `[data-kloq-theme]` token blocks in CSS. */
 
 export const THEME_STORAGE_KEY = "kloq-theme";
-/** Pre-rename keys, read once so a rename doesn't reset anyone's theme. */
+/** Legacy keys, still read so a rename doesn't reset anyone's theme. */
 export const LEGACY_THEME_STORAGE_KEY = "chrono-theme";
 export const LEGACY_SCHEME_STORAGE_KEY = "chrono-scheme";
 export const SCHEME_STORAGE_KEY = "kloq-scheme";
@@ -21,16 +10,12 @@ export const SCHEME_STORAGE_KEY = "kloq-scheme";
 export interface KloqTheme {
   id: string;
   name: string;
-  /** representative colors for the picker chip: [background, primary, accent] */
+  /** picker chip colors: [background, primary, accent] */
   swatch: [string, string, string];
-  /**
-   * "coss" = authored against the coss token palette.
-   * "editor" = a port of a well-known code-editor theme.
-   */
+  /** "editor" = a port of a well-known code-editor theme */
   family: "coss" | "editor";
-  /** the scheme the theme was originally designed in — the picker leads with it */
+  /** the scheme the theme was designed in — the picker leads with it */
   origin?: "light" | "dark";
-  /** upstream project, shown in the picker and credited in the README */
   credit?: string;
 }
 
@@ -68,11 +53,7 @@ export function getTheme(): string {
   return document.documentElement.getAttribute("data-kloq-theme") ?? "coss";
 }
 
-/**
- * Applies a theme: stamps <html data-kloq-theme>, persists to localStorage,
- * and (motion permitting) wraps the swap in a ~200ms crossfade so the reveal
- * reads as one deliberate transition instead of a hard repaint.
- */
+/** Applies a theme: stamps <html data-kloq-theme>, persists, and crossfades unless motion is reduced. */
 export function setTheme(id: string): void {
   const root = document.documentElement;
   const reduced = prefersReducedMotion();
@@ -89,7 +70,7 @@ export function setTheme(id: string): void {
     if (id === "coss") localStorage.removeItem(THEME_STORAGE_KEY);
     else localStorage.setItem(THEME_STORAGE_KEY, id);
   } catch {
-    /* storage unavailable — theme still applies for the session */
+    /* storage unavailable */
   }
 }
 
@@ -106,7 +87,6 @@ const systemPrefersDark = () =>
   typeof matchMedia !== "undefined" &&
   matchMedia("(prefers-color-scheme: dark)").matches;
 
-/** The stored preference, which may be "system". */
 export function getScheme(): KloqScheme {
   if (typeof localStorage === "undefined") return "system";
   try {
@@ -124,11 +104,7 @@ export function resolveScheme(pref: KloqScheme = getScheme()): "light" | "dark" 
   return pref === "system" ? (systemPrefersDark() ? "dark" : "light") : pref;
 }
 
-/**
- * Applies a scheme. Shares the theme crossfade so a light/dark flip and a
- * theme swap read as the same kind of transition. "system" clears the stored
- * preference and follows the OS from then on.
- */
+/** Applies a scheme; "system" clears the stored preference and follows the OS. */
 export function setScheme(pref: KloqScheme): void {
   const root = document.documentElement;
 
@@ -143,21 +119,17 @@ export function setScheme(pref: KloqScheme): void {
     if (pref === "system") localStorage.removeItem(SCHEME_STORAGE_KEY);
     else localStorage.setItem(SCHEME_STORAGE_KEY, pref);
   } catch {
-    /* storage unavailable — scheme still applies for the session */
+    /* storage unavailable */
   }
 }
 
-/** light ⇄ dark, resolving "system" to whatever it currently shows first. */
 export function toggleScheme(): "light" | "dark" {
   const next = resolveScheme() === "dark" ? "light" : "dark";
   setScheme(next);
   return next;
 }
 
-/**
- * Keeps "system" live: re-applies on OS changes, and does nothing once the
- * user has picked an explicit scheme. Returns an unsubscribe.
- */
+/** Re-applies on OS scheme changes while the preference is "system". Returns an unsubscribe. */
 export function watchSystemScheme(): () => void {
   const mq = matchMedia("(prefers-color-scheme: dark)");
   const onChange = () => {
@@ -168,11 +140,7 @@ export function watchSystemScheme(): () => void {
   return () => mq.removeEventListener("change", onChange);
 }
 
-/**
- * Pre-paint restore, inlined by layout.tsx. Kept here so it's reviewable.
- * Restores both axes before first paint — without the scheme half, a dark
- * preference flashes light on every load.
- */
+/** Pre-paint restore of both theme and scheme, inlined by layout.tsx. */
 export const THEME_RESTORE_SCRIPT = `try{var d=document.documentElement;var g=function(k,l){return localStorage.getItem(k)||localStorage.getItem(l)};var t=g(${JSON.stringify(
   THEME_STORAGE_KEY,
 )},${JSON.stringify(

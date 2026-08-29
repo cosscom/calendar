@@ -1,27 +1,8 @@
 "use client";
 
 /**
- * use-calendar-keys — the keyboard layer.
- *
- * - arrows walk selection between events (←/→ columns, ↑/↓ chronological)
- * - with NOTHING selected, ←/→ step the visible range instead; PageUp/PageDown
- *   always do, and `t` returns to today
- * - d / w / m / a / y switch to day / week / month / agenda / year
- * - ⌥arrows nudge the selected event by a snap step; ⌥⇧↑/↓ resize its end
- * - 1–5 set the color of the selected event
- * - c quick-creates at the next round hour, ⌘Z/⇧⌘Z undo/redo, ⌘K commands,
- *   ? shortcuts help
- * - ⇧arrows EXTEND the selection as the arrows walk; ⌘A selects everything
- *   visible; ⌘C/⌘X/⌘V/⌘D copy / cut / paste / duplicate; ⌫ deletes it
- * - with more than one event selected, ⌥arrows and 1–5 act on the WHOLE
- *   selection, as one batched change (one undo step)
- *
- * Scope: these keys only fire when the calendar owns the keyboard (focus
- * inside `rootRef`, or nothing focused after a click inside it). ⌘K and ⌘Z can
- * be promoted to true globals with `globalShortcuts`. See lib/keyboard-scope.
- *
- * Keyboard motion rides KEYBOARD_SPRING — shorter than the pointer spring,
- * because a keypress has no physical momentum to honor.
+ * use-calendar-keys — the keyboard layer. Fires only when the calendar owns the
+ * keyboard (lib/keyboard-scope); ⌘K/⌘Z can go global via `globalShortcuts`.
  */
 
 import type { RefObject } from "react";
@@ -52,66 +33,34 @@ import { resetZoom, zoomBy } from "../lib/density";
 
 const COLOR_ORDER = Object.keys(EVENT_COLORS) as EventColor[];
 
-/**
- * What a keystroke may change about a placed event. Column space, like
- * everything the keyboard layer touches — `updateEvent`'s implementer
- * converts to store space at the projection boundary.
- */
+/** Column-space patch; `updateEvent`'s implementer converts to store space. */
 export type PlacedEventPatch = Partial<
   Pick<PlacedEvent, "dayIndex" | "endDayIndex" | "startMin" | "endMin" | "color">
 >;
 
 export interface CalendarKeysOpts {
-  /**
-   * The component root. Keys are only handled when the calendar owns the
-   * keyboard (see `ownsKeyboard` in lib/keyboard-scope) — `<Kloq />` is a
-   * component in someone else's page, not the page.
-   */
   rootRef: RefObject<HTMLElement | null>;
-  /**
-   * Let ⌘K / ⌘Z / ⇧⌘Z fire even when the calendar doesn't have focus.
-   *
-   * Off by default: an embedded component stealing the host page's undo is a
-   * bug, not a feature. An app that *is* the calendar (the demo, a full-page
-   * scheduler) turns it on. Scoped ⌘K/⌘Z — i.e. with focus in the calendar —
-   * work either way and are unaffected by this flag.
-   */
+  /** Let ⌘K / ⌘Z / ⇧⌘Z fire without focus. Off by default — embedded calendars must not steal undo. */
   globalShortcuts?: boolean;
-  /** visible events, placed in column space */
   projected: PlacedEvent[];
   view: ViewDescriptor;
   selectedId: string | null;
   registry: Map<string, HTMLElement>;
-  /** move the selection — the walk; never opens the panel by itself */
+  /** never opens the panel by itself */
   select: (id: string) => void;
-  /** is the panel open for the selection? Escape is its key while it is */
   panelOpen: boolean;
-  /** Enter on the selection */
   openPanel: (id: string) => void;
-  /** Escape with the panel closed */
   clearSelection: () => void;
-  /**
-   * A PARTIAL column-space patch — `{ endMin }` alone must keep the existing
-   * start day. The app reconstitutes it against the selected event's full
-   * placement and builds instants from that.
-   */
+  /** partial patch — `{ endMin }` alone must keep the existing start day */
   updateEvent: (id: string, patch: PlacedEventPatch) => void;
   quickCreate: () => void;
   undo: () => void;
   redo: () => void;
   openCommand: () => void;
   openShortcuts: () => void;
-  /**
-   * Move the visible range by one of the current view's units. Bound to
-   * `PageUp`/`PageDown` always, and to `←`/`→` when nothing is selected —
-   * with a selection those arrows still walk between events, because that's
-   * the more specific thing to want while you're holding one.
-   */
+  /** PageUp/PageDown always; ←/→ only when nothing is selected */
   stepRange: (dir: -1 | 1) => void;
-  /**
-   * Move the anchor by exactly one day. What `←`/`→` do under
-   * `navigationKeys: "day"`; nothing else is bound to it.
-   */
+  /** what ←/→ do under `navigationKeys: "day"` */
   stepDay?: (dir: -1 | 1) => void;
   /**
    * What `←`/`→` step by when nothing is selected. Default `"range"`, which is
@@ -119,29 +68,13 @@ export interface CalendarKeysOpts {
    * entirely — see `NavigationKeys`.
    */
   navigationKeys?: NavigationKeys;
-  /** `t` — put the range back on today. */
   goToday: () => void;
-  /** `d` / `w` / `m` / `a` / `y` — switch view without reaching for the mouse. */
   switchView: (view: KloqView) => void;
-  /**
-   * The multi-selection layer. Omit it and every key below behaves exactly
-   * as it did when selection was one id: ⌘A/⌘C/⌘X/⌘V/⌘D and ⇧arrows simply
-   * don't fire, and ⌥arrows / 1–5 act on `selectedId` alone.
-   */
+  /** omit and ⌘A/⌘C/⌘X/⌘V/⌘D and ⇧arrows don't fire; ⌥arrows / 1–5 act on `selectedId` alone */
   selection?: KloqSelectionHandle | null;
-  /**
-   * Overrides for the remappable mnemonics — see `lib/keymap.ts` for the
-   * table and for what stays fixed. Omit for the defaults the sheet has
-   * always shown.
-   */
   keymap?: Keymap;
 }
 
-/**
- * The view each remappable view action switches to. The KEYS live in
- * `lib/keymap.ts` — this is only the action→view mapping, which no
- * preference can change.
- */
 const VIEW_ACTIONS: Partial<Record<KeyActionId, KloqView>> = {
   "view-day": "day",
   "view-3days": 3,
@@ -151,11 +84,6 @@ const VIEW_ACTIONS: Partial<Record<KeyActionId, KloqView>> = {
   "view-year": "year",
 };
 
-/**
- * Typing, or "some other widget owns this key". Text fields plus ARIA
- * composite widgets (menus, listboxes, tab lists, grids) — see
- * lib/keyboard-scope for exactly what is and isn't exempt and why.
- */
 function isTyping(e: KeyboardEvent): boolean {
   return isTypingEvent(e);
 }
@@ -171,7 +99,6 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
   useEffect(() => {
     const scope = watchKeyboardScope(() => o.current.rootRef.current);
 
-    /** FLIP a store update on the keyboard spring — never teleport. */
     const applyAnimated = (id: string, patch: PlacedEventPatch) => {
       const { registry, updateEvent } = o.current;
       const node = nodeFor(registry, id);
@@ -196,7 +123,6 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
         Math.abs(sx - 1) < 0.01
       )
         return;
-      // a sideways nudge leans into its direction, like a drag would
       const tilt = Math.max(-2, Math.min(2, -dx / 60));
       after.animate(
         [
@@ -216,7 +142,7 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
         ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
 
-    /** Arrow walk: ↑/↓ chronological within the column, ←/→ nearest across. */
+    // ↑/↓ chronological within the column, ←/→ nearest start across columns
     const walk = (cur: PlacedEvent, key: string): PlacedEvent | null => {
       const timed = o.current.projected
         .filter((e) => !e.allDay)
@@ -247,12 +173,10 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return;
       const { selectedId, projected, view, g } = o.current;
-      // Does this keystroke belong to us at all? Everything below the two
-      // global shortcuts is hard-gated on it.
       const owned = scope.owns();
       const global = o.current.globalShortcuts ?? false;
 
-      // ⌘K works even while typing — it's the escape hatch
+      // ⌘K works even while typing
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         if (!owned && !global) return;
         e.preventDefault();
@@ -275,9 +199,7 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
         else zoomBy(e.key === "." ? 1 : -1);
         return;
       }
-      // From here down these are the calendar's own keys — arrows, c, ?, 1–5.
-      // They are never global: preventDefault()ing arrows for a page that
-      // isn't looking at the calendar is the whole bug this gate exists for.
+      // everything below is never global: no preventDefault() on arrows for a page not looking at us
       if (!owned) return;
 
       /* ── selection + clipboard ────────────────────────────────────
@@ -320,7 +242,6 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
       }
       if (e.metaKey || e.ctrlKey) return;
 
-      // ⌫ / ⌦ — delete the whole selection, as one undo step
       if (sel && sel.count > 0 && (e.key === "Backspace" || e.key === "Delete")) {
         e.preventDefault();
         sel.remove();
@@ -360,11 +281,8 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
       if (selected && /^[1-5]$/.test(e.key)) {
         e.preventDefault();
         const color = COLOR_ORDER[Number(e.key) - 1];
-        // a multi-selection recolours in ONE batch — N updates would be N
-        // persistence writes and N ⌘Z presses to put back
         if (sel && sel.count > 1) sel.recolor(color);
         else o.current.updateEvent(selected.id, { color });
-        // pulse the panel's matching swatch, if the panel is open
         requestAnimationFrame(() => {
           document
             .querySelector<HTMLElement>(`[data-color-swatch="${color}"]`)
@@ -399,8 +317,7 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
         } else if (mnemonic === "shortcuts") {
           o.current.openShortcuts();
         } else if (mnemonic === "prev-period" || mnemonic === "next-period") {
-          // mirrors what bare ←/→ do with nothing selected — except these
-          // fire even WITH a selection, which is why anyone binds them
+          // like bare ←/→ with nothing selected, but these fire even with a selection
           const dir = mnemonic === "next-period" ? 1 : -1;
           if (o.current.navigationKeys === "day" && o.current.stepDay)
             o.current.stepDay(dir);
@@ -421,7 +338,6 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
 
       if (!e.key.startsWith("Arrow")) return;
 
-      // ⌥arrows — nudge; ⌥⇧↑/↓ — resize the end edge
       if (e.altKey && selected) {
         e.preventDefault();
         const step = g.snapMinutes;
@@ -437,7 +353,6 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
           return;
         }
         if (selected.allDay) {
-          // shift the whole span a day at a time
           if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
             const delta = e.key === "ArrowRight" ? 1 : -1;
             const span = selected.endDayIndex - selected.dayIndex;
@@ -472,10 +387,7 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
           : g.dayEndMin < MINUTES_PER_DAY
             ? g.dayEndMin
             : Infinity;
-        // ⌥⇧⌘↑/↓ — the START edge. ⌥⇧ alone moves the end, so the start
-        // needed its own chord: without one, an event's beginning was
-        // reachable only with a pointer, which made "shift this meeting
-        // 15 minutes earlier but keep the end" a mouse-only operation.
+        // ⌥⇧⌘↑/↓ moves the start edge; ⌥⇧↑/↓ the end
         if (
           e.shiftKey &&
           (e.metaKey || e.ctrlKey) &&
@@ -525,12 +437,8 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
       }
       if (e.altKey) return;
 
-      // plain arrows — walk selection
       e.preventDefault();
       if (!selected) {
-        // Nothing held: ←/→ are the range, the way they are in every other
-        // calendar. ↑/↓ still drop into the event layer, so there's a
-        // keyboard route to a selection that doesn't move the range first.
         if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
           const dir = e.key === "ArrowLeft" ? -1 : 1;
           /* `navigationKeys: "day"` makes these a cursor rather than a pager.
@@ -564,11 +472,7 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
       }
     };
 
-    // Still a document listener, not a root listener: when nothing is focused
-    // the event never reaches the root at all (it targets <body>), and that is
-    // the common case for a mouse user in a calendar full of non-focusable
-    // surfaces. The scoping lives in `scope.owns()` above, not in the
-    // attachment point.
+    // document listener, not root: with nothing focused the event targets <body> and never reaches root
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);

@@ -1,38 +1,26 @@
 /**
- * drag-physics — the "picked up" feel of a block mid-move, as a value.
- *
- * A grabbed block lifts (scales up a touch), swells with speed, and tilts
- * into the direction it is being flung — then wobbles back to rest when the
- * pointer stops. Two damped springs, stepped once per rAF from the engine's
- * pointer velocity; the engine composes the result after its `translate()`.
- *
- * Pure so the tuning is testable: no DOM, no clock — the caller passes `dt`.
+ * drag-physics — lift/tilt springs for a block mid-move, stepped once per rAF.
+ * Pure: no DOM, no clock — the caller passes `dt`.
  */
 
 import { clamp } from "./date-math";
 export interface JiggleState {
   scale: number;
   rotate: number;
-  /** spring velocities (units/s) */
   scaleV: number;
   rotateV: number;
 }
 
 export interface JiggleInput {
-  /** smoothed pointer velocity, px/s */
   vx: number;
   vy: number;
-  /** seconds since the previous step */
   dt: number;
   /** false for wide chips, which only lift — a rotated banner reads wrong */
   tilt?: boolean;
 }
 
-/** scale at rest while held — the lift */
 export const LIFT_SCALE = 1.03;
-/** extra scale added at `SPEED_REF` px/s and above */
 const SPEED_SCALE = 0.03;
-/** degrees of tilt at `SPEED_REF` px/s horizontal — sign follows direction */
 const TILT_DEG = 6;
 const SPEED_REF = 1400;
 const MAX_TILT_DEG = 8;
@@ -54,7 +42,6 @@ export const createJiggle = (): JiggleState => ({
   rotateV: 0,
 });
 
-/** Where the springs are pulling toward for a given pointer velocity. */
 export function jiggleTargets({
   vx,
   vy,
@@ -69,7 +56,6 @@ export function jiggleTargets({
   };
 }
 
-/** Velocity impulse into the scale spring — the detent tick on a snap change. */
 export const DETENT_KICK = 1.4;
 export const kickJiggle = (s: JiggleState, amount = DETENT_KICK): void => {
   s.scaleV += amount;
@@ -97,7 +83,6 @@ export function stepJiggle(
   return state;
 }
 
-/** The transform suffix the engine appends after its `translate()`. */
 export const jiggleTransform = (s: JiggleState): string =>
   ` rotate(${s.rotate.toFixed(3)}deg) scale(${s.scale.toFixed(4)})`;
 
@@ -105,5 +90,4 @@ export const jiggleTransform = (s: JiggleState): string =>
 export const jiggleAtRest = (s: JiggleState): boolean =>
   Math.abs(s.scale - 1) < 0.005 && Math.abs(s.rotate) < 0.1;
 
-/** Identity suffix — the keyframe a drop springs toward. */
 export const JIGGLE_REST = " rotate(0deg) scale(1)";

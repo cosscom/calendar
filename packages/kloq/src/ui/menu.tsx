@@ -5,7 +5,7 @@ import { CheckIcon } from "lucide-react";
 import type * as React from "react";
 import { cn } from "../lib/utils";
 
-/** Dropdown menu — the context menu's styling on a click-to-open trigger. */
+/** Dropdown menu with the context menu's styling. */
 
 export const Menu: typeof MenuPrimitive.Root = MenuPrimitive.Root;
 

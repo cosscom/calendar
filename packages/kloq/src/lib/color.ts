@@ -1,21 +1,6 @@
 /**
- * color — the small amount of colour science the contrast checks need.
- *
- * Pure, dependency-free and DOM-free, so the whole 5 colours × 14 themes × 2
- * schemes matrix can be evaluated in the node test suite rather than eyeballed
- * in a browser. Nothing here runs at render time: the component ships
- * `color-mix()` strings (see `event-palette.ts`) and this module is how we
- * prove those strings land above 4.5:1 before they ship.
- *
- * Everything is modelled on what CSS actually does:
- *
- *  - `color-mix(in srgb, A p%, B)`   → {@link mixSrgb}
- *  - `color-mix(in oklab, A p%, B)`  → {@link mixOklab}
- *  - a translucent layer over an opaque one → {@link over}
- *  - WCAG 2.x contrast → {@link contrastRatio}
- *
- * Components are stored gamma-encoded in 0–1 (i.e. `#fff` is `1,1,1`), which
- * is the space every parser and formatter here speaks.
+ * Colour science for the contrast tests: CSS `color-mix` in srgb/oklab, source-over, WCAG contrast.
+ * Components are gamma-encoded 0–1.
  */
 
 export interface RGB {
@@ -25,15 +10,13 @@ export interface RGB {
 }
 
 export interface RGBA extends RGB {
-  /** 0–1; 1 for every opaque notation */
+  /** 0–1 */
   a: number;
 }
 
 const clamp01 = (n: number) => (n < 0 ? 0 : n > 1 ? 1 : n);
 
 export const rgb = (r: number, g: number, b: number): RGB => ({ r, g, b });
-
-/* ── sRGB transfer function ────────────────────────────────────────── */
 
 export function srgbToLinear(c: number): number {
   return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
@@ -98,20 +81,13 @@ const NAMED: Record<string, RGBA> = {
   transparent: { r: 0, g: 0, b: 0, a: 0 },
 };
 
-/**
- * A number that may be written `50%`, relative to `full`.
- *
- * CSS Color 4's `none` is a real token in Tailwind's palette — a fully
- * desaturated ramp is emitted as `oklch(26.9% 0 none)` — and it means "no
- * value", which for a hue on a zero-chroma colour is indistinguishable from 0.
- */
+// `none` (CSS Color 4) appears in Tailwind's palette, e.g. `oklch(26.9% 0 none)`, and reads as 0
 function num(token: string, full = 1): number {
   const t = token.trim();
   if (t === "none") return 0;
   return t.endsWith("%") ? (parseFloat(t) / 100) * full : parseFloat(t);
 }
 
-/** Bare number component (chroma, a/b axes), `none` included. */
 const comp = (token: string): number =>
   token.trim() === "none" ? 0 : parseFloat(token);
 
@@ -147,7 +123,7 @@ export function parseColor(input: string): RGBA | null {
 
   const fn = css.slice(0, css.indexOf("(")).toLowerCase();
   const parts = args(css).filter((p) => p !== "/");
-  // `oklch(62.3% 0.214 259.815 / 50%)` — the slash may be glued to a token
+  // the slash may be glued to a token
   const flat = args(css.replace(/\//g, " / "));
   const slash = flat.indexOf("/");
   const alpha = slash === -1 ? 1 : num(flat[slash + 1]);
@@ -188,14 +164,7 @@ export function formatHex({ r, g, b }: RGB): string {
   return `#${h(r)}${h(g)}${h(b)}`;
 }
 
-/* ── mixing + compositing ──────────────────────────────────────────── */
-
-/**
- * `color-mix(in srgb, a <weightA>, b)` — `weightA` as a 0–1 fraction.
- *
- * Alpha travels with the mix, which is what makes
- * `color-mix(in srgb, X 12%, transparent)` produce "X at 12% alpha".
- */
+/** `color-mix(in srgb, a <weightA>, b)`; alpha travels with the mix. */
 export function mixSrgb(a: RGBA, b: RGBA, weightA: number): RGBA {
   const w = clamp01(weightA);
   const lerp = (x: number, y: number) => x * w + y * (1 - w);
@@ -232,8 +201,6 @@ export function over(layer: RGBA, backdrop: RGB): RGB {
   };
 }
 
-/* ── WCAG contrast ─────────────────────────────────────────────────── */
-
 /** WCAG 2.x relative luminance. */
 export function relativeLuminance({ r, g, b }: RGB): number {
   return (
@@ -253,5 +220,5 @@ export function contrastRatio(a: RGB, b: RGB): number {
 
 /** WCAG 2.2 AA for body text. */
 export const AA_NORMAL_TEXT = 4.5;
-/** WCAG 2.2 AA for large text and for non-text (UI) contrast. */
+/** WCAG 2.2 AA for large text and non-text contrast. */
 export const AA_LARGE_TEXT = 3;

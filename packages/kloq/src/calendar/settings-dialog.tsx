@@ -1,29 +1,8 @@
 "use client";
 
 /**
- * The settings dialog — General, Calendar accounts, Conferencing,
- * Notifications, in the shape Notion Calendar's has.
- *
- * **This component owns no settings.** It is a `value`/`onChange` pair over a
- * plain {@link KloqPreferences} object and nothing else: no context, no
- * localStorage, no writes into `<Kloq>`. That's forced by the architecture
- * rather than chosen — "show weekends" and "start week on" are *props on
- * `<Kloq>`*, so the only honest thing a settings surface can do is report the
- * user's intent upward and let the host pass it back down. A dialog that
- * secretly mutated the calendar would be a second source of truth for state
- * the host already owns, and the two would drift the first time the host
- * changed a prop.
- *
- * Accounts are the exception, and only because they already have a registry:
- * the account rows write through `CalendarList`, which reaches
- * `lib/calendar-sources.ts` unless the host passes handlers. Same
- * controlled/uncontrolled split as everything else here.
- *
- * **No Select, no RadioGroup.** The primitives this package ships have
- * neither, so every "pick one of a few" control is a segmented control built
- * from labelled `aria-pressed` toggle buttons — see `SegmentedChoice` in
- * `calendar-list.tsx`. For 2–5 options every choice is visible and it costs
- * one click, not two.
+ * The settings dialog — General, Calendar accounts, Conferencing, Notifications.
+ * Fully controlled: a `value`/`onChange` pair over a plain {@link KloqPreferences}.
  */
 
 import * as React from "react";
@@ -52,33 +31,14 @@ import { Label } from "../ui/label";
 import { Separator } from "../ui/separator";
 import { Switch } from "../ui/switch";
 
-/* -------------------------------------------------------------------------
- * The preferences model
- * ---------------------------------------------------------------------- */
-
 /** Which day a week starts on. `0` Sunday, `1` Monday, `6` Saturday. */
 export type WeekStart = 0 | 1 | 6;
 
-/**
- * What the arrow keys move by.
- *
- * - `"range"` — `←`/`→` step a whole visible range (a week at a time in week
- *   view). What a calendar app usually does.
- * - `"day"` — always one day, whatever the view. What people who navigate by
- *   keyboard tend to want.
- */
+/** What the arrow keys move by: `"range"` steps a whole visible range, `"day"` one day. */
 export type NavigationKeys = "range" | "day";
 
-/**
- * Everything the dialog edits.
- *
- * Flat and serialisable on purpose: a host persists this whole object under
- * one key, and every field maps to either a `<Kloq>` prop or one of its own
- * behaviours. Nothing here is optional — a settings screen with tri-state
- * values renders switches that are neither on nor off.
- */
+/** Everything the dialog edits. Flat, serialisable, nothing optional. */
 export interface KloqPreferences {
-  /* ── General ── */
   /** show Saturday and Sunday columns */
   showWeekends: boolean;
   /** show events you've declined */
@@ -90,7 +50,6 @@ export interface KloqPreferences {
   /** BCP 47 tag, or `""` for "follow the system" */
   language: string;
 
-  /* ── Notifications ── */
   /** the host may show desktop notifications at all */
   desktopNotifications: boolean;
   /** fire an alert before each event */
@@ -143,10 +102,6 @@ const REMINDER_OPTIONS = [
   { id: "30", label: "30 min" },
 ] as const;
 
-/* -------------------------------------------------------------------------
- * Sections
- * ---------------------------------------------------------------------- */
-
 /** The dialog's four panes, in order. */
 export type SettingsSection =
   | "general"
@@ -165,19 +120,10 @@ const SECTIONS: {
   { id: "notifications", label: "Notifications", icon: Bell },
 ];
 
-/* -------------------------------------------------------------------------
- * The dialog
- * ---------------------------------------------------------------------- */
-
 export interface SettingsDialogProps {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /**
-   * The current preferences. **Fully controlled** — the dialog renders what
-   * it's given and never keeps a shadow copy, so a host that ignores
-   * `onChange` gets a UI that visibly refuses to move rather than one that
-   * looks like it worked and didn't.
-   */
+  /** The current preferences. Fully controlled — no shadow copy. */
   value: KloqPreferences;
   /** A preference changed. The whole object, so a host can persist one blob. */
   onChange: (next: KloqPreferences) => void;
@@ -191,11 +137,7 @@ export interface SettingsDialogProps {
   /** Languages offered. Default: {@link LANGUAGE_OPTIONS}. */
   languages?: readonly { id: string; label: string }[];
 
-  /**
-   * "Add calendar account" was pressed. Omit and the button isn't rendered —
-   * the package owns no OAuth flow, so a connect button with nothing behind
-   * it would be a lie. Same rule as `registerCalendarSources`.
-   */
+  /** "Add calendar account" was pressed. Omit and the button isn't rendered. */
   onAddAccount?: () => void;
   /** Forwarded to `CalendarList`. Omit → the registry. */
   onDisconnectAccount?: (accountId: string) => void;
@@ -353,16 +295,11 @@ export function SettingsDialog({
   );
 }
 
-/* -------------------------------------------------------------------------
- * Rows
- * ---------------------------------------------------------------------- */
-
 type Setter = <K extends keyof KloqPreferences>(
   key: K,
   next: KloqPreferences[K],
 ) => void;
 
-/** A label, an optional explanation, and a control on the right. */
 function Row({
   label,
   hint,
@@ -477,15 +414,7 @@ function GeneralSection({
   );
 }
 
-/**
- * Conferencing, per account.
- *
- * There is no global "always use Zoom" control, and that's deliberate: the
- * link a meeting gets is minted by the account that owns the calendar, so a
- * global setting would be wrong for every account but one. The summary line
- * names the account new events land on, which is the question this screen is
- * really being opened to answer.
- */
+// Conferencing is per account: the link is minted by the account that owns the calendar.
 function ConferencingSection({
   accounts,
   conferencing,

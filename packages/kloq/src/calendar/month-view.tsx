@@ -1,19 +1,6 @@
 "use client";
 
-/**
- * month-view — the 6×7 cell grid.
- *
- * Reuses the ordinary projection: `resolveView("month", …)` returns 42
- * columns, `projectEvents` places into them, and `lib/month-grid` packs those
- * placements into per-cell rows. Nothing about the store or the projection
- * knows a month view exists.
- *
- * Invariants: accessible names are built from each column's own `Date`, never
- * a canonical weekday list indexed by column; the per-cell chip-row count is
- * measured via `ResizeObserver` (first render uses a fixed default so server
- * and client markup agree); chips carry `data-cal-event` so the view-morph
- * FLIP can track them across views.
- */
+/** month-view — the 6×7 cell grid; `lib/month-grid` packs placements into per-cell rows. */
 
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type React from "react";
@@ -49,38 +36,25 @@ import { springLinear } from "../lib/springs";
 import { rovingTab } from "../lib/roving";
 import { eventTitle, fullDate, plural } from "../lib/event-text";
 
-/** Chip row height in px — chip (18) + 2px gap. */
+// chip (18) + 2px gap
 const CHIP_H = 20;
-/** Space the date number takes at the top of a cell. */
 const CELL_HEAD = 24;
-/** Rows assumed before the cell has been measured (and on the server). */
+// rows assumed before measurement, and on the server
 const DEFAULT_SLOTS = 3;
-/** Where a "New event here" from a month cell lands. */
 const MONTH_NEW_EVENT_MIN = 9 * 60;
 
 export interface MonthViewProps {
   view: ViewDescriptor;
-  /** every visible event, placed into the month's 42 columns */
   events: PlacedEvent[];
   selectedId: string | null;
   registerNode: (id: string, node: HTMLElement | null) => void;
-  /** select an event — this is what opens the panel */
   onSelect: (id: string | null, opts?: { isNew?: boolean }) => void;
-  /** drill into a single day (clicking the date number) */
   onOpenDay: (date: Date) => void;
   viewSetting: KloqView;
   onSwitchView: (view: KloqView) => void;
-  /**
-   * The one event carrying `tabIndex={0}` — see `lib/roving.ts`. Month chips
-   * are real `<button>`s, so without this a 42-cell month puts every visible
-   * event in the tab order and Tab takes forty presses to leave the calendar.
-   */
+  /** The one event carrying `tabIndex={0}` — see `lib/roving.ts`. */
   rovingId?: string | null;
-  /**
-   * Drag a chip to another day: `dayDelta` is whole days, sign included. The
-   * host owns the commit (time-of-day is preserved; a series instance gets
-   * the scope question). Omit it and chips stay click-only.
-   */
+  /** Drag a chip to another day; `dayDelta` is whole days. Omit and chips stay click-only. */
   onMoveByDays?: (id: string, dayDelta: number) => CommitResult;
 }
 
@@ -100,9 +74,7 @@ export function MonthView({
   const gridRef = useRef<HTMLDivElement>(null);
   const [slots, setSlots] = useState(DEFAULT_SLOTS);
 
-  // Measure a real cell rather than dividing the container: the cell carries
-  // its own padding and border, and guessing them is how "+N more" starts
-  // lying about how many events are hidden.
+  // measure a real cell: it carries its own padding and border
   useLayoutEffect(() => {
     const grid = gridRef.current;
     if (!grid || typeof ResizeObserver === "undefined") return;
@@ -178,7 +150,6 @@ export function MonthView({
           />
         }
       >
-        {/* weekday header row — names come from the real dates in row 1 */}
         <div role="row" className="grid shrink-0 border-b" style={COLS}>
           {view.days.slice(0, 7).map((d, i) => (
             <div
@@ -236,8 +207,7 @@ export function MonthView({
           slot={target}
           host={gridRef}
           days={view.days}
-          // there is no hour axis to scroll to in a month — "Jump to now"
-          // would be a control that does nothing, so it stays disabled
+          // no hour axis: "Jump to now" stays disabled
           todayIndex={-1}
           viewSetting={viewSetting}
           onSwitchView={onSwitchView}
@@ -375,7 +345,7 @@ function cellLabel(
   return `${when}, ${plural(count, "event")}`;
 }
 
-/** Accessible name for a chip: what, when, and — for a bar — how long. */
+/** Accessible name for a chip: what, when, and for a bar how long. */
 export function chipLabel(
   event: PlacedEvent,
   date: Date,
@@ -396,14 +366,13 @@ interface ChipBarProps {
   chip: MonthChip;
   view: ViewDescriptor;
   selected: boolean;
-  /** roving tabindex from the owning view; `undefined` leaves the button native */
   tabIndex?: number;
   registerNode: (id: string, node: HTMLElement | null) => void;
   onSelect: (id: string | null, opts?: { isNew?: boolean }) => void;
   onMoveByDays?: (id: string, dayDelta: number) => CommitResult;
 }
 
-/** Movement below this is a click; past it, a drag. Same feel as the grid. */
+// below this a click, past it a drag
 const MONTH_DRAG_THRESHOLD = 4;
 const MONTH_SPRING = springLinear();
 const MONTH_SPRING_MS = 320;
@@ -411,17 +380,14 @@ const MONTH_SPRING_MS = 320;
 
 interface MonthDrag {
   pointerId: number;
-  /** where the pointer went down — every offset is measured from here */
   x0: number;
   y0: number;
-  /** last pointer position, for velocity and the drop cell */
   x: number;
   y: number;
   t: number;
   fromDay: number | null;
   moved: boolean;
   hover: HTMLElement | null;
-  /** the lifted clone that follows the pointer; the chip itself stays as ghost */
   lift: HTMLElement | null;
   origin: DOMRect | null;
   jiggle: JiggleState;
@@ -432,7 +398,6 @@ interface MonthDrag {
   reduced: boolean;
 }
 
-/** The month cell (0-based column of the 42) under a point, if any. */
 function monthDayAt(x: number, y: number): number | null {
   for (const el of document.elementsFromPoint(x, y)) {
     const day = (el as HTMLElement).dataset?.monthDay;
@@ -535,7 +500,6 @@ function MonthChipBar({
     d.raf = requestAnimationFrame(frame);
   };
 
-  /** Every chip of this event in the grid — a multi-week span is several. */
   const chipsOf = (node: HTMLElement) =>
     Array.from(
       (node.closest('[role="table"]') ?? document).querySelectorAll<HTMLElement>(
@@ -568,7 +532,6 @@ function MonthChipBar({
     const from = lift.style.transform;
     const lifted = lift.style.getPropertyValue("--lift") || "1";
 
-    // spring home under the ghost, then let the chip take over
     const home = () => {
       const finish = () => {
         lift.remove();
@@ -627,7 +590,7 @@ function MonthChipBar({
 
     const result = onMoveByDays?.(event.id, toDay - d.fromDay);
     if (result && typeof result.then === "function") {
-      // the host is asking (which occurrence?) — stay lifted until it answers
+      // host is asking which occurrence; stay lifted until it answers
       void result.then(
         (ok) => (ok ? land() : home()),
         () => home(),
@@ -724,12 +687,8 @@ function MonthChipBar({
       className={cn(
         "pointer-events-auto absolute z-10 flex cursor-pointer items-center gap-1 overflow-hidden rounded-[4px] px-1 text-left text-[11px] leading-none outline-none transition-[background-color,box-shadow] duration-150",
         "focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
-        // a banner paints the tint, so it needs the derived ink; a dot chip
-        // sits on the plain cell and keeps the theme's own foreground
         banner ? cn(c.tint, c.ink) : "hover:bg-accent/60",
         selected && cn("z-20 ring-2", c.ring),
-        // a bar that runs past this row squares off, so the eye reads it as
-        // continuing rather than as two separate events
         chip.continuesBefore && "rounded-l-none",
         chip.continuesAfter && "rounded-r-none",
       )}
@@ -762,19 +721,12 @@ function MonthChipBar({
 interface MoreButtonProps {
   day: number;
   view: ViewDescriptor;
-  /** the whole layout — the hidden list is derived on OPEN, see below */
   layout: MonthLayout;
   slots: number;
   onSelect: (id: string | null, opts?: { isNew?: boolean }) => void;
 }
 
-/**
- * The overflow control. The hidden list is derived on OPEN, not on render:
- * React evaluates a popover's children even while closed, and `hiddenOn` +
- * one localised date per hidden event across a dense month is the most
- * expensive render in the calendar. The closed state needs only the count,
- * which `layout.overflow` already has.
- */
+// hidden list derived on open, not render: a closed popover's children still evaluate
 function MoreButton({ day, view, layout, slots, onSelect }: MoreButtonProps) {
   const g = useKloqSettings();
   const [open, setOpen] = useState(false);

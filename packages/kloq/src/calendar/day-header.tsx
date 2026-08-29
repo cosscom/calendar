@@ -2,7 +2,6 @@
 
 export interface DayHeaderProps {
   date: Date;
-  /** visible column index */
   index: number;
   isToday: boolean;
   nameShort: string;

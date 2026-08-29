@@ -1,18 +1,8 @@
 "use client";
 
 /**
- * Event state — one interface, two implementations.
- *
- * `KloqStore` is the commit surface everything renders from and writes to
- * (engine commit callbacks, the event panel, reset). Mutations here are by
- * definition COMMITTED changes — the drag engine never touches the store
- * mid-gesture — so persistence and the optimistic `onCommit` seam hang off
- * exactly this boundary.
- *
- * - Uncontrolled: `InternalStore`, hydration-safe (server snapshot is the
- *   seeds; a persistence adapter's copy swaps in after mount, sync or async).
- * - Controlled: a facade over `events` + `onEventsChange` — the consumer owns
- *   the array; the internal store is switched off entirely.
+ * Event state: `KloqStore` is the commit surface, implemented by the
+ * uncontrolled `InternalStore` and a controlled facade over `events`/`onEventsChange`.
  */
 
 import { useSyncExternalStore } from "react";
@@ -27,27 +17,14 @@ import {
 } from "./calendar-types";
 import { PAYLOAD_VERSION, readPayload, type PayloadV2 } from "./migrate";
 
-/**
- * Sample week, anchored on the Monday-start week containing *today* so the
- * demo always opens on a populated grid. Built through the same
- * `resolveView` arithmetic every other date path uses, so the seeds land on
- * real instants rather than a parallel notion of "day 0".
- *
- * Deliberately exercises every field the model supports — guests with mixed
- * RSVP, a location, a meeting link, free-not-busy, and a read-only all-day
- * span — so the panel's full surface is visible on first load rather than
- * only after you type something in.
- */
+/** Sample week anchored on the Monday-start week containing `now`; exercises every model field. */
 export function buildSeedEvents(now: Date = new Date()): CalEvent[] {
-  // Monday-first week: column 0 is Monday, matching the shape the sample
-  // week has always had
   const w = resolveView("week", 1, now);
   const at = (day: number, min: number) => instantAt(w, day, min);
 
   return [
     {
       id: "seed-standup", title: "Standup",
-      // every weekday — the preset the builder recognises by name
       rrule: "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR",
       organizer: "ryan@example.com",
       reminders: [{ minutesBefore: 10 }],
@@ -90,9 +67,7 @@ export function buildSeedEvents(now: Date = new Date()): CalEvent[] {
       ],
     },
     {
-      // deliberately overlaps the interview and shares a guest with it, so the
-      // attendee-aware conflict warning is visible on first load rather than
-      // only after you drag something on top of something else
+      // overlaps the interview and shares a guest, so the conflict warning shows on first load
       id: "seed-vendor", title: "Vendor call",
       start: at(2, 15 * 60 + 30), end: at(2, 16 * 60 + 15), color: "amber",
       attendees: [
@@ -102,7 +77,6 @@ export function buildSeedEvents(now: Date = new Date()): CalEvent[] {
     },
     {
       id: "seed-oneone", title: "1:1 with Ryan",
-      // a custom interval, so the summary reads "Every 2 weeks on Thu"
       rrule: "FREQ=WEEKLY;INTERVAL=2;BYDAY=TH",
       start: at(3, 9 * 60 + 30), end: at(3, 10 * 60), color: "amber",
       attendees: [{ email: "ryan@example.com", name: "Ryan Patel", status: "accepted" }],
@@ -114,19 +88,15 @@ export function buildSeedEvents(now: Date = new Date()): CalEvent[] {
       busy: false,
     },
     {
-      // Crosses midnight: drawn as two welded segments, Fri 23:00 → Sat 01:30.
-      // Nothing else in the seeds does, so without it the split path is
-      // invisible on first load.
+      // crosses midnight; the only seed exercising the split-segment path
       id: "seed-release", title: "Release window",
       start: at(4, 23 * 60), end: at(5, 1 * 60 + 30), color: "amber",
       description: "Deploy freeze lifts at 01:30.",
     },
     {
-      // Thu + Fri: an inclusive two-day span is an EXCLUSIVE end on Saturday
+      // Thu + Fri: inclusive two-day span is an exclusive end on Saturday
       id: "seed-ooo", title: "OOO — Croatia", allDay: true,
-      // BYWEEKNO is valid RFC 5545 but outside what the builder can express —
-      // seeded deliberately so the read-only "Custom rule" degrade path is
-      // visible on first load rather than only in theory
+      // BYWEEKNO is outside what the builder can express; exercises the "Custom rule" path
       rrule: "FREQ=YEARLY;BYWEEKNO=32",
       start: dateOnlyAt(w, 3), end: dateOnlyAfter(w, 4),
       color: "rose", busy: false, readOnly: true,
@@ -137,8 +107,6 @@ export function buildSeedEvents(now: Date = new Date()): CalEvent[] {
 /** The default seeds, resolved once at module load. */
 export const SEED_EVENTS: CalEvent[] = buildSeedEvents();
 
-/* ── public adapter/seam types ─────────────────────────────────────── */
-
 export interface PersistenceAdapter {
   /** May be async; `null` means "no stored copy" (seeds stay). */
   load(): CalEvent[] | null | Promise<CalEvent[] | null>;
@@ -148,21 +116,12 @@ export interface PersistenceAdapter {
   clear?(): void | Promise<void>;
 }
 
-/**
- * Default key, bumped when `CalEvent` moved to real instants. The payload is
- * versioned too (`{ v: 2, events }`) so the next change doesn't need a third
- * key — this one exists because v1 shipped an unversioned bare array.
- */
+/** Default storage key; the payload is versioned too, so the next change needn't bump it. */
 export const STORAGE_KEY = "kloq:events:v2";
 
 /**
- * Keys we still read from, newest first. Read once, migrated into
- * {@link STORAGE_KEY}, then left alone — we never delete them, so a
- * downgrade or a bug doesn't cost anyone their calendar.
- *
- * `chrono:*` are pre-rename: the project shipped as "chrono" before it was
- * kloq. Dropping them would silently reset every existing install to the
- * sample seeds, which is exactly the failure a rename must not cause.
+ * Keys still read from, newest first. Migrated into {@link STORAGE_KEY} and never
+ * deleted; dropping one would silently reset existing installs to the seeds.
  */
 export const LEGACY_STORAGE_KEYS = [
   "kloq:events:v1",
@@ -179,15 +138,8 @@ const read = (key: string): unknown => {
 };
 
 /**
- * localStorage persistence with a one-way v1 → v2 migration.
- *
- * `load()` runs from `hydrate()` in a layout effect and never on the server,
- * so `new Date()` here is safe — and it is the whole input to the migration:
- * a v1 payload has no dates, only week-relative offsets, so its events land
- * on the week containing today. See `lib/migrate`.
- *
- * A migrated payload is written back as v2 immediately, so the reinterpret
- * happens once rather than sliding forward a week at a time.
+ * localStorage persistence with a one-way v1 → v2 migration (see `lib/migrate`).
+ * A migrated payload is written back immediately so the reinterpret happens once.
  */
 export function localStorageAdapter(
   key = STORAGE_KEY,
@@ -202,7 +154,6 @@ export function localStorageAdapter(
     load() {
       try {
         let result = readPayload(read(key));
-        // nothing under our key — is there an older payload to rescue?
         let rescued = false;
         if (result === null && legacyKeys) {
           for (const legacy of legacyKeys) {
@@ -245,12 +196,7 @@ export function localStorageAdapter(
   };
 }
 
-/**
- * Merge a patch onto an event. The cast is the price of a patch type over a
- * discriminated union: `{ ...timed, allDay: true, start: "2026-08-07" }` is a
- * legal thing to ask for (that is how a timed event becomes all-day), but TS
- * can't see the two halves of the change land together.
- */
+// cast: TS can't see a patch flipping `allDay` and `start` together across the union
 const applyPatch = (e: CalEvent, patch: CalEventPatch): CalEvent =>
   ({ ...e, ...patch }) as CalEvent;
 
@@ -259,36 +205,18 @@ export type KloqChange =
   | { type: "update"; id: string; patch: CalEventPatch; prev: CalEvent }
   | { type: "remove"; event: CalEvent }
   | { type: "reset" }
-  /**
-   * Several mutations that happened together — a multi-event paste, a bulk
-   * delete, a recolour of a selection. ONE change, so it is one persistence
-   * write, one `onCommit` call, and one undo step.
-   *
-   * `changes` is in application order and never itself contains a batch.
-   */
+  /** Several mutations as one change: one write, one `onCommit`, one undo step. Never nested. */
   | { type: "batch"; changes: KloqChange[] };
 
-/**
- * A single mutation inside a {@link KloqStore.batch}. Deliberately narrower
- * than `KloqChange`: a caller says *what to do*, the store fills in the
- * `prev`/`event` a change carries.
- */
+/** A single mutation inside a {@link KloqStore.batch}; the store fills in `prev`/`event`. */
 export type KloqBatchOp =
   | { type: "add"; event: CalEvent }
   | { type: "update"; id: StoreId; patch: CalEventPatch }
   | { type: "remove"; id: StoreId };
 
-/**
- * Optimistic seam — commits apply instantly; if this rejects, the store
- * reverts the change and reports the affected ids so the UI can play the
- * revert animation.
- */
+/** Optimistic seam: commits apply instantly; a rejection reverts and reports the ids. */
 export type OnCommit = (change: KloqChange) => void | Promise<void>;
-/**
- * Called with the affected ids immediately BEFORE the revert is applied —
- * the UI can capture pre-revert geometry and FLIP the block back with a
- * spring instead of teleporting.
- */
+/** Called with the affected ids immediately before a revert, so the UI can capture geometry. */
 export type OnReverted = (ids: string[]) => void;
 
 export interface KloqStore {
@@ -302,29 +230,16 @@ export interface KloqStore {
   update(id: StoreId, patch: CalEventPatch): void;
   remove(id: StoreId): void;
   /**
-   * Apply several mutations as ONE committed change.
-   *
-   * Not sugar. Calling `add` in a loop produces N persistence writes, N
-   * `onCommit` calls and — because history records one entry per committed
-   * change — N undo steps, so pasting three events would take three ⌘Z to
-   * put back. It is also outright broken in controlled mode, where the store
-   * facade closes over the `events` array from the current render: the second
-   * `add` in a loop computes its next state from the array the first one
-   * already superseded, and the first event is lost.
-   *
-   * Ops apply in order against the running array, so a batch may update
-   * something it just added. An empty op list is a no-op that notifies
-   * nothing.
+   * Apply several mutations as one committed change. Looping `add` instead loses
+   * events in controlled mode (the facade closes over a stale array). Ops apply in order.
    */
   batch(ops: readonly KloqBatchOp[]): void;
   get(id: StoreId): CalEvent | undefined;
 }
 
 /**
- * History hooks — implemented by InternalStore only. The history layer
- * records before/after snapshots per committed change and replays them via
- * `replaceAll`, which persists + notifies but skips the change listener and
- * the optimistic seam (an undo is not a new commit to re-record).
+ * History hooks, InternalStore only. `replaceAll` persists + notifies but skips
+ * the change listener and the seam (an undo is not a new commit).
  */
 export interface HistoryCapableStore extends KloqStore {
   setChangeListener(
@@ -346,12 +261,7 @@ interface Seam {
   onReverted?: OnReverted;
 }
 
-/**
- * Fold a batch into a next-state array plus the change record that describes
- * it. Shared by both store implementations so "what a batch means" is defined
- * once. Ops that name a missing id are skipped rather than throwing — the
- * same forgiveness `update`/`remove` already have.
- */
+// ops naming a missing id are skipped, matching update/remove
 function foldBatch(
   events: CalEvent[],
   ops: readonly KloqBatchOp[],
@@ -379,8 +289,6 @@ function foldBatch(
   }
   return { next, changes, ids };
 }
-
-/* ── uncontrolled ──────────────────────────────────────────────────── */
 
 export class InternalStore implements KloqStore {
   private events: CalEvent[];
@@ -418,12 +326,11 @@ export class InternalStore implements KloqStore {
     this.notify();
   }
 
-  /** Run the optimistic seam; on rejection restore `revert` for the ids. */
   private commit(change: KloqChange, revert: CalEvent[], ids: string[]) {
     const p = this.seam.onCommit?.(change);
     if (!p || typeof (p as Promise<void>).then !== "function") return;
     (p as Promise<void>).catch(() => {
-      this.seam.onReverted?.(ids); // pre-revert: geometry capture
+      this.seam.onReverted?.(ids);
       this.set(revert);
     });
   }
@@ -439,7 +346,6 @@ export class InternalStore implements KloqStore {
       }
     };
     if (result && typeof (result as Promise<unknown>).then === "function") {
-      // async load — seeds render until it resolves
       void (result as Promise<CalEvent[] | null>).then(apply).catch(() => {});
     } else {
       apply(result as CalEvent[] | null);
@@ -493,8 +399,6 @@ export class InternalStore implements KloqStore {
     this.commit(change, revert, ids);
   }
 
-  /* ── history hooks (HistoryCapableStore) ─────────────────────────── */
-
   setChangeListener(
     l:
       | ((change: KloqChange, before: CalEvent[], after: CalEvent[]) => void)
@@ -503,19 +407,14 @@ export class InternalStore implements KloqStore {
     this.changeListener = l;
   }
 
-  /** History replay — persists + notifies, but records nothing new. */
   replaceAll(events: CalEvent[]) {
     this.set(events);
   }
 }
 
-/* ── controlled ────────────────────────────────────────────────────── */
-
 /**
- * Facade over `events` + `onEventsChange`. Recreated every render with the
- * current array; subscription is inert because React re-renders arrive
- * through props. The optimistic seam still applies — reverts push the
- * previous array back through `onEventsChange`.
+ * Facade over `events` + `onEventsChange`, recreated every render; subscription
+ * is inert because re-renders arrive through props.
  */
 export function controlledStore(
   events: CalEvent[],
@@ -526,7 +425,7 @@ export function controlledStore(
     const p = seam.onCommit?.(change);
     if (!p || typeof (p as Promise<void>).then !== "function") return;
     (p as Promise<void>).catch(() => {
-      seam.onReverted?.(ids); // pre-revert: geometry capture
+      seam.onReverted?.(ids);
       onEventsChange(revert);
     });
   };
@@ -536,7 +435,7 @@ export function controlledStore(
     getServerSnapshot: () => events,
     hydrate() {},
     reset() {
-      // controlled reset is the consumer's business; no-op here
+      // the consumer's business
     },
     get: (id) => events.find((e) => e.id === id),
     add(event) {
@@ -563,8 +462,6 @@ export function controlledStore(
     },
   };
 }
-
-/* ── React bindings ────────────────────────────────────────────────── */
 
 export function useStoreEvents(store: KloqStore): CalEvent[] {
   return useSyncExternalStore(

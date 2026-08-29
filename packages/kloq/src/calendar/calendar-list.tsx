@@ -1,10 +1,8 @@
 "use client";
 
 /**
- * The sidebar calendar list — accounts grouped, each calendar a colour dot, a
- * name and a visibility toggle. It reads the registry by default and takes
- * `accounts`/`sources` props when a host would rather own the data — the same
- * controlled/uncontrolled split the store uses.
+ * The sidebar calendar list — accounts grouped, each calendar a colour dot,
+ * a name and a visibility toggle. Reads the registry unless given props.
  */
 
 import * as React from "react";
@@ -39,13 +37,6 @@ import {
 } from "../lib/calendar-sources";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 
-/**
- * Provider → icon. Deliberately a lookup with a fallback rather than a
- * required field on `CalendarAccount`: a provider the package has never heard
- * of must render as a calendar, not as a hole. The account object stays
- * serialisable (no React nodes in the registry) and the icon is a rendering
- * decision made here, where the theme is.
- */
 const PROVIDER_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   google: Mail,
   gmail: Mail,
@@ -57,11 +48,7 @@ const PROVIDER_ICONS: Record<string, React.ComponentType<{ className?: string }>
   icloud: Globe,
 };
 
-/**
- * Declared at module scope, not derived inside the header: a component looked
- * up during render is a *new* component identity every time, which resets its
- * state on each render. Here the lookup happens inside a stable component.
- */
+// module-scope so the looked-up icon isn't a new component identity per render
 function ProviderIcon({
   provider,
   className,
@@ -78,46 +65,21 @@ export interface CalendarListProps {
   accounts?: CalendarAccount[];
   /** Calendars to render. Omit to read the registry. */
   sources?: CalendarSource[];
-  /**
-   * A calendar's visibility was toggled. Omit and the list writes straight
-   * back to the registry, which is what makes it work with no wiring at all.
-   */
+  /** A calendar's visibility was toggled. Omit → the registry. */
   onToggleVisible?: (id: string, visible: boolean) => void;
   /** A calendar was made the default. Omit → the registry. */
   onSetDefault?: (id: string) => void;
-  /**
-   * Show the "make default" affordance on writable calendars. Off for a
-   * read-only host that has its own settings surface for it.
-   */
+  /** Show the "make default" affordance on writable calendars. */
   allowSetDefault?: boolean;
-  /**
-   * Render the account-management chrome: the default-conferencing picker,
-   * "make this the default account", and Disconnect.
-   *
-   * Off by default, because a *sidebar* is a place to see and hide calendars,
-   * and putting an irreversible Disconnect one stray click from a visibility
-   * toggle is how people lose accounts. The settings dialog turns it on.
-   */
+  /** Render account-management chrome (conferencing picker, default account, Disconnect). */
   accountActions?: boolean;
-  /**
-   * Conferencing options offered per account. Defaults to
-   * `CONFERENCING_PROVIDERS`; a host that mints real links passes its own.
-   */
+  /** Conferencing options offered per account. Defaults to `CONFERENCING_PROVIDERS`. */
   conferencing?: readonly ConferencingProvider[];
   /** An account's default conferencing changed. Omit → the registry. */
   onSetAccountConferencing?: (accountId: string, conferencing: string) => void;
   /** An account was made the default. Omit → the registry. */
   onSetDefaultAccount?: (accountId: string) => void;
-  /**
-   * Disconnect was pressed.
-   *
-   * Omit and the list drops the account and its calendars from the registry —
-   * which is the *right* default for a mock, and the wrong one for a host
-   * with a real OAuth token to revoke. There is no confirmation step here:
-   * confirming is a product decision (and `RecurrenceScopeDialog` shows what
-   * the house style for one looks like), so a host that needs one implements
-   * this and asks.
-   */
+  /** Disconnect was pressed. Omit → the registry drops the account; no confirmation step. */
   onDisconnectAccount?: (accountId: string) => void;
   /** Section heading; pass `null` for none. Default "Calendars". */
   heading?: React.ReactNode;
@@ -141,8 +103,6 @@ export function CalendarList({
   empty = null,
   className,
 }: CalendarListProps): React.ReactElement | null {
-  // Always subscribe: a conditional hook isn't allowed, and an unused
-  // subscription to an empty registry costs one closure.
   const registry = useCalendarSources();
   const resolvedAccounts = accounts ?? registry.accounts;
   const resolvedSources = sources ?? registry.sources;
@@ -163,10 +123,7 @@ export function CalendarList({
 
   const makeDefault = React.useCallback(
     (cal: CalendarSource) => {
-      // Two defaults move together on purpose: "new events land here" is one
-      // idea, and the account-scoped and global flags are two views of it.
-      // Setting only one leaves the sidebar badge and the create path
-      // disagreeing, which is unfalsifiable from the UI.
+      // account-scoped and global defaults move together, or badge and create path disagree
       if (onSetDefault) onSetDefault(cal.id);
       else {
         setDefaultCalendar(cal.id);
@@ -253,7 +210,6 @@ export function CalendarList({
   );
 }
 
-/** The account heading — an identity, not a calendar. */
 function AccountHeader({
   account,
   calendars,
@@ -373,10 +329,8 @@ function AccountHeader({
 }
 
 /**
- * A segmented control built out of buttons: every choice visible, one click,
- * no portal. A labelled group of pressed toggles rather than a
- * `radiogroup`/`radio` pair — that role promises arrow-key roving focus —
- * the same pattern `KloqDensityToggle` uses.
+ * A segmented control of pressed toggles. Not `radiogroup`: that role promises
+ * arrow-key roving focus.
  */
 export function SegmentedChoice<T extends { id: string; label: string }>({
   label,
@@ -459,8 +413,6 @@ function CalendarRow({
             visible ? "border-transparent" : "bg-transparent",
           )}
           style={{
-            // the palette key resolved through the same table event blocks
-            // use, so a calendar's colour is exactly its events' colour
             backgroundColor: visible ? swatch.solid : undefined,
             borderColor: visible ? undefined : swatch.solid,
           }}
@@ -512,8 +464,7 @@ function CalendarRow({
           <button
             type="button"
             onClick={() => onMakeDefault(calendar)}
-            // present for keyboard and screen readers at all times; only
-            // *visible* on hover/focus, so the list stays quiet at rest
+            // always in the a11y tree; only visible on hover/focus
             className="shrink-0 cursor-pointer rounded-full px-1.5 py-px text-[10px] text-muted-foreground opacity-0 transition-opacity outline-none hover:bg-accent hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring group-hover/cal:opacity-100"
           >
             Set default

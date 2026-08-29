@@ -1,20 +1,8 @@
 "use client";
 
 /**
- * quick-add-input — type a sentence, get an event.
- *
- * The detail that makes this feel like magic rather than a guess is that it
- * shows its work *while you type*: every phrase the parser consumed is
- * underlined in place, coloured by what it was understood as. That's only
- * honest because the underline is drawn from the parser's own source offsets
- * (`QuickAddToken.start/end`), so what's highlighted and what was consumed
- * cannot drift — there is no second pass searching the string for "1pm".
- *
- * Mechanically it's the classic two-layer trick: a real `<input>` with
- * transparent text sitting exactly on top of a mirrored, aria-hidden div that
- * draws the same characters with the underlines. Both layers share one font
- * declaration and one padding value, and the mirror's horizontal scroll is
- * slaved to the input's, so a long line stays aligned to the caret.
+ * quick-add-input — type a sentence, get an event. Parsed phrases are underlined in place
+ * via a mirrored, aria-hidden div under a transparent-text `<input>`.
  */
 
 import { CalendarClock, CornerDownLeft } from "lucide-react";
@@ -29,10 +17,6 @@ import {
 import type { QuickAddResult, QuickAddTokenKind } from "../lib/quick-add";
 import { Kbd } from "../ui/kbd";
 
-/**
- * One colour per kind, from the event palette's tailwind scale. Text stays
- * `currentColor` — only the decoration is tinted, so contrast is the input's.
- */
 const KIND_STYLE: Record<QuickAddTokenKind, string> = {
   date: "decoration-blue-500 dark:decoration-blue-400 bg-blue-500/10 dark:bg-blue-400/15",
   time: "decoration-violet-500 dark:decoration-violet-400 bg-violet-500/10 dark:bg-violet-400/15",
@@ -43,11 +27,7 @@ const KIND_STYLE: Record<QuickAddTokenKind, string> = {
   attendee: "decoration-rose-500 dark:decoration-rose-400 bg-rose-500/10 dark:bg-rose-400/15",
 };
 
-/**
- * Legend swatches. Written out rather than derived from `KIND_STYLE`,
- * because Tailwind only ships classes it can see in the source — a class
- * assembled at runtime is a class that doesn't exist.
- */
+// written out, not derived: Tailwind only ships classes it can see in source
 const KIND_SWATCH: Record<QuickAddTokenKind, string> = {
   date: "bg-blue-500 dark:bg-blue-400",
   time: "bg-violet-500 dark:bg-violet-400",
@@ -64,7 +44,7 @@ const KIND_LABEL: Record<QuickAddTokenKind, string> = {
   attendee: "person",
 };
 
-/** Shared type metrics — the mirror and the input must agree exactly. */
+// the mirror and the input must share these metrics exactly
 const TYPE = "px-3 py-2 text-base leading-6 font-sans tracking-normal";
 
 export interface QuickAddInputProps {
@@ -76,7 +56,7 @@ export interface QuickAddInputProps {
   now: Date;
   /** Enter with a non-empty value. */
   onCommit: () => void;
-  /** Escape on an already-empty value — "back", not "close". */
+  /** Escape on an already-empty value. */
   onBack?: () => void;
   autoFocus?: boolean;
 }
@@ -93,8 +73,6 @@ export function QuickAddInput({
   const inputRef = useRef<HTMLInputElement>(null);
   const mirrorRef = useRef<HTMLDivElement>(null);
 
-  // `confidence === "none"` means nothing was recognised: the whole string is
-  // a title, so it gets no highlights at all rather than a lonely stray one.
   const segments: QuickAddSegment[] = useMemo(
     () =>
       result.confidence === "none"
@@ -106,8 +84,6 @@ export function QuickAddInput({
   const preview = useMemo(() => quickAddPreview(result, now), [result, now]);
   const ready = value.trim().length > 0;
 
-  // Slave the mirror's scroll to the input's, so the underline stays under
-  // its word once the line outgrows the field.
   useEffect(() => {
     const input = inputRef.current;
     const mirror = mirrorRef.current;
@@ -126,9 +102,7 @@ export function QuickAddInput({
       return;
     }
     if (e.key === "Escape" && onBack) {
-      // A first Escape clears what you typed, a second one steps back out.
-      // Stopping propagation is deliberate: without it the surrounding
-      // dialog's own Escape would close the whole menu on the first press.
+      // stopPropagation: otherwise the surrounding dialog's Escape closes the whole menu
       e.preventDefault();
       e.stopPropagation();
       if (value) onValueChange("");
@@ -140,7 +114,6 @@ export function QuickAddInput({
     <div className="flex flex-col">
       <div className="relative px-2.5 py-1.5">
         <div className="relative">
-          {/* mirror — same glyphs, same metrics, underlines only */}
           <div
             aria-hidden
             ref={mirrorRef}
@@ -188,7 +161,6 @@ export function QuickAddInput({
         </div>
       </div>
 
-      {/* preview — what pressing ↵ will actually create */}
       <div
         id="kloq-quick-add-preview"
         aria-live="polite"

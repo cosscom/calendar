@@ -1,27 +1,6 @@
 /**
- * month-grid — packing a month's events into 6×7 cells.
- *
- * The month view reuses the ordinary projection: `resolveView("month", …)`
- * hands back 42 consecutive columns, `projectEvents` places everything into
- * them, and this module turns those column placements into chips with a row
- * (`slot`) inside each cell. Nothing here touches the DOM, so the packing —
- * which is the part that actually goes wrong — is unit-testable.
- *
- * Three rules:
- *
- *  - **A multi-day event is one bar, not one chip per day.** It's placed at
- *    the same slot across every column it covers *within a week row*, and
- *    re-placed independently in the next row (which is why a span crossing a
- *    Sunday can change height). `continuesBefore`/`continuesAfter` are what
- *    the renderer squares the ends off with.
- *  - **Longest-and-earliest first.** All-day spans reserve their slots before
- *    timed events fill in around them; otherwise a 5-day bar can't find a
- *    contiguous row and shreds into overflow while single chips sit above it.
- *  - **`+N more` costs a row.** When a day has hidden events, the chip in the
- *    day's last slot is demoted so the overflow control has somewhere to
- *    live. Demoting frees a whole bar (it can't half-disappear), which can
- *    push a neighbouring day into overflow, so the pass runs to a fixed
- *    point.
+ * Packs a month's placements into 6×7 cells: one bar per multi-day event per week row, longest first,
+ * with the last slot demoted to make room for `+N more` where a day overflows.
  */
 
 import {
@@ -33,38 +12,33 @@ import { clamp } from "./date-math";
 
 export interface MonthChip {
   event: PlacedEvent;
-  /** week row, `Math.floor(dayIndex / 7)` */
+  /** week row */
   week: number;
   /** first column of this row segment, 0–6 */
   startCol: number;
-  /** last column of this row segment, inclusive, 0–6 */
+  /** last column, inclusive, 0–6 */
   endCol: number;
-  /** first visible day index this segment covers (0-based over the whole grid) */
+  /** first day index over the whole grid */
   startDay: number;
-  /** last visible day index, inclusive */
+  /** last day index, inclusive */
   endDay: number;
   /** stacking row within the cell */
   slot: number;
-  /** the event began before this segment — square off the leading edge */
+  /** the event began before this segment */
   continuesBefore: boolean;
-  /** the event runs past this segment — square off the trailing edge */
+  /** the event runs past this segment */
   continuesAfter: boolean;
 }
 
 export interface MonthLayout {
-  /** every bar to draw, in assignment order */
   chips: MonthChip[];
-  /** per day index: how many of its events have no chip */
+  /** per day index: how many events have no chip */
   overflow: number[];
   /** per day index: every event on that day, in display order */
   byDay: PlacedEvent[][];
 }
 
-/**
- * Display order within a day: all-day banners first, then chronological,
- * then by title so the order is stable frame to frame (two events at 09:00
- * must not swap places on re-render).
- */
+/** Display order within a day: all-day first, then start, then title, then id (stable). */
 export function compareForDay(a: PlacedEvent, b: PlacedEvent): number {
   if (a.allDay !== b.allDay) return a.allDay ? -1 : 1;
   if (a.startMin !== b.startMin) return a.startMin - b.startMin;
@@ -72,11 +46,7 @@ export function compareForDay(a: PlacedEvent, b: PlacedEvent): number {
   return t !== 0 ? t : a.id.localeCompare(b.id);
 }
 
-/**
- * Slot-assignment order: widest span first (a bar needs contiguous room),
- * then earliest column, then the day order above. Sorting a copy — the
- * projection's arrays are shared with the drag engine.
- */
+// widest span first (a bar needs contiguous room), then earliest column
 function compareForPacking(a: PlacedEvent, b: PlacedEvent): number {
   const wa = a.endDayIndex - a.dayIndex;
   const wb = b.endDayIndex - b.dayIndex;
@@ -86,9 +56,9 @@ function compareForPacking(a: PlacedEvent, b: PlacedEvent): number {
 }
 
 export interface MonthLayoutOptions {
-  /** columns in the grid — 42 for a normal month */
+  /** columns in the grid */
   dayCount: number;
-  /** chip rows a cell can show before `+N more` takes over */
+  /** chip rows a cell can show */
   slots: number;
 }
 
@@ -100,7 +70,6 @@ export function layoutMonth(
   const overflow = new Array<number>(dayCount).fill(0);
   if (dayCount <= 0) return { chips: [], overflow: [], byDay: [] };
 
-  /** clipped [start, end] day span of an event, or null if it's off-grid */
   const spanOf = (e: PlacedEvent): [number, number] | null => {
     const lo = clamp(e.dayIndex, 0, dayCount - 1);
     const hi = clamp(Math.max(e.dayIndex, e.endDayIndex), 0, dayCount - 1);
@@ -117,7 +86,6 @@ export function layoutMonth(
 
   const chips: MonthChip[] = [];
   if (slots > 0) {
-    // taken[day][slot]
     const taken = Array.from({ length: dayCount }, () =>
       new Array<boolean>(slots).fill(false),
     );
@@ -135,7 +103,7 @@ export function layoutMonth(
           for (let d = s; d <= t && free; d++) free = !taken[d][k];
           if (free) slot = k;
         }
-        if (slot < 0) continue; // no contiguous room — falls to overflow
+        if (slot < 0) continue;
         for (let d = s; d <= t; d++) taken[d][slot] = true;
         chips.push({
           event: e,
@@ -191,10 +159,7 @@ export function layoutMonth(
   return { chips, overflow, byDay };
 }
 
-/**
- * Events hidden on `day`, in display order — what the `+N more` control
- * opens. Derived rather than stored so it can never disagree with `chips`.
- */
+/** Events hidden on `day`, in display order. */
 export function hiddenOn(layout: MonthLayout, day: number): PlacedEvent[] {
   const shown = new Set<string>();
   for (const c of layout.chips)

@@ -1,16 +1,8 @@
 "use client";
 
 /**
- * move-to-input — "where should this event go?" in plain language.
- *
- * Deliberately smaller than `QuickAddInput`: quick add has to show you an
- * event being *composed* (title, guests, location), whereas a move has exactly
- * one thing to preview — the new time. So this shows the resolved destination
- * and what it inherited, and nothing else.
- *
- * The inherited part is the bit worth showing. Typing "3pm" keeps the date and
- * typing "next tuesday" keeps the time of day, and neither is obvious until
- * you see the answer, so the preview says which half moved.
+ * move-to-input — natural-language "move this event to…" field, previewing the
+ * resolved destination and which half (date/time) was inherited.
  */
 
 import { ArrowRight, CalendarClock } from "lucide-react";
@@ -26,10 +18,9 @@ import { eventTitle } from "../lib/event-text";
 export interface MoveToInputProps {
   value: string;
   onValueChange: (value: string) => void;
-  /** the event being moved */
   event: CalEvent;
   now: Date;
-  /** called with the resolved destination when the user commits */
+  /** Called with the resolved destination on commit. */
   onCommit: (target: MoveTarget) => void;
   onBack: () => void;
   autoFocus?: boolean;

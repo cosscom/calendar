@@ -1,24 +1,6 @@
 /**
- * clipboard — copy/cut/paste as real interchange, not a private variable.
- *
- * An internal buffer would have been ten lines and would have been wrong.
- * Copying an event out of a calendar and pasting it into an email should
- * produce something a human can read; pasting a `.ics` snippet a colleague
- * mailed you should produce an event. So the copy path writes TWO flavours —
- *
- *   - `text/calendar` — a real multi-`VEVENT` `VCALENDAR` from `toICS`
- *   - `text/plain`    — a human summary (title, day, range, place, link)
- *
- * — and the paste path sniffs for iCalendar in whatever it gets back and runs
- * it through `parseICS`. The internal buffer still exists, as the *fallback*:
- * the async Clipboard API is unavailable on insecure origins, absent in some
- * browsers, and permission-gated for reads in others. When any of that bites,
- * kloq→kloq copy/paste still works and only the interchange is lost.
- *
- * Everything above the IO boundary is pure and unit-tested: the two
- * serialisers, the sniffer, and `rebaseEvents` — the "where does a paste
- * land" arithmetic, which is the part with real bugs in it (DST, all-day
- * spans, multi-event relative offsets).
+ * Clipboard copy/paste: writes `text/calendar` + `text/plain`, reads iCalendar back through `parseICS`,
+ * with an internal buffer as the fallback when the async Clipboard API is unavailable.
  */
 
 import {
@@ -43,26 +25,12 @@ import { toICS, type ToICSOptions } from "./ics";
 import { parseICS } from "./ics-import";
 import { eventTitle } from "./event-text";
 
-/** The interchange type. Read and written verbatim where the browser allows. */
 export const ICS_MIME = "text/calendar";
 
-/**
- * Chrome only permits a small allow-list of MIME types in `ClipboardItem`,
- * with `"web "`-prefixed custom formats as the documented escape hatch. We
- * write both: the real type for anything that honours it, the web-custom one
- * so a kloq→kloq paste is lossless even in Chrome.
- */
+/** Chrome only allows `"web "`-prefixed custom types in `ClipboardItem`; written alongside the real one. */
 export const ICS_WEB_MIME = "web text/calendar";
 
-/* ── serialisation (pure) ──────────────────────────────────────────── */
-
-/**
- * `toICS` takes a `PlacedEvent` because every caller in the UI is holding one
- * — but it reads nothing off the placement except `id`, `title` and
- * `description`, and takes every date off `source`. The clipboard is holding
- * STORE events, so this is the adapter: real identity, zeroed geometry, and a
- * comment so nobody mistakes the zeros for a placement.
- */
+// `toICS` reads dates off `source`, so zeroed geometry is fine here.
 function asPlaced(e: CalEvent): PlacedEvent {
   return {
     id: asPlacementId(e.id),
@@ -76,7 +44,6 @@ function asPlaced(e: CalEvent): PlacedEvent {
     readOnly: e.readOnly,
     calendarId: e.calendarId,
     allDay: e.allDay === true,
-    // geometry is unused by `toICS`; it reads dates off `source`
     dayIndex: 0,
     endDayIndex: 0,
     startMin: 0,
@@ -89,19 +56,7 @@ function asPlaced(e: CalEvent): PlacedEvent {
 const VEVENT_OPEN = "BEGIN:VEVENT";
 const VEVENT_CLOSE = "END:VEVENT";
 
-/**
- * One `VCALENDAR` carrying every copied event.
- *
- * Built by splicing the `VEVENT` blocks out of per-event `toICS` output rather
- * than by reimplementing it: `toICS` owns escaping, folding, the exclusive
- * all-day `DTEND` and the whole attendee/RRULE/TRANSP surface, and a second
- * copy of that would rot. Folding is per content line, so slicing whole lines
- * out of a folded document is safe.
- *
- * An empty selection yields `""`, not an empty calendar — there is nothing to
- * put on the clipboard, and writing a zero-event `VCALENDAR` would make a
- * "paste" that quietly does nothing.
- */
+/** One `VCALENDAR` carrying every copied event, spliced from per-event `toICS` output. `""` for none. */
 export function eventsToICS(
   events: readonly CalEvent[],
   opts: ToICSOptions = {},
@@ -129,14 +84,9 @@ export function eventsToICS(
 }
 
 export interface ClipboardTextOptions {
-  /** BCP 47 tag for the date/time formatting; defaults to the runtime's. */
   locale?: string;
-  /** 12- vs 24-hour clock; defaults to the locale's own preference. */
   hour12?: boolean;
-  /**
-   * Replace the whole per-event block. The default renders title, day+range,
-   * location and meeting link; a host with its own i18n can take it over.
-   */
+  /** replace the whole per-event block */
   formatEvent?: (event: CalEvent) => string;
 }
 
@@ -155,22 +105,7 @@ const timeFmt = (locale?: string, hour12?: boolean) =>
     ...(hour12 === undefined ? {} : { hour12 }),
   });
 
-/**
- * The human-readable flavour — what lands when you paste into an email.
- *
- * One block per event, blank-line separated:
- *
- * ```
- * Design review
- * Fri, 8 Aug 2026 · 13:00 – 14:00
- * Room 4 — Blackfriars
- * https://meet.example/abc
- * ```
- *
- * All-day events say so and print their INCLUSIVE last day, because the
- * exclusive `end` the model stores is a serialisation detail nobody wants to
- * read in an email.
- */
+/** The human-readable flavour: one block per event (title, day + range, location, link). */
 export function eventsToText(
   events: readonly CalEvent[],
   opts: ClipboardTextOptions = {},
@@ -188,7 +123,7 @@ export function eventsToText(
         lines.push(e.start);
       } else if (e.allDay) {
         const start = new Date(startMs);
-        // exclusive end → inclusive last day, and never before the start
+        // exclusive end → inclusive last day
         const last = Number.isNaN(endMs)
           ? start
           : (() => {
@@ -216,28 +151,18 @@ export function eventsToText(
   return events.map(one).join("\n\n");
 }
 
-/** Does this text look like an iCalendar document we should try to parse? */
 export function looksLikeICS(text: string): boolean {
   return /BEGIN:\s*VCALENDAR/i.test(text) || /BEGIN:\s*VEVENT/i.test(text);
 }
 
-/**
- * Parse pasted text into store events.
- *
- * Anything that isn't iCalendar returns `[]` rather than guessing. Turning a
- * stray paragraph on the clipboard into an event is the kind of "helpful" that
- * makes people stop using ⌘V — quick-add (`lib/quick-add`) is the deliberate
- * route for natural language, and it asks first.
- */
+/** Parse pasted text into store events. Anything that isn't iCalendar returns `[]`. */
 export function parseClipboardEvents(
   text: string,
   opts: { color?: CalEvent["color"] } = {},
 ): CalEvent[] {
   if (!text || !looksLikeICS(text)) return [];
   try {
-    // a pasted UID must not collide with the event already on the grid —
-    // that is what makes "copy this, paste it back" a duplicate rather than a
-    // silent no-op update
+    // fresh ids: a pasted UID must not collide with the event already on the grid
     return parseICS(text, {
       color: opts.color,
       uidToId: () => newEventId(),
@@ -247,37 +172,18 @@ export function parseClipboardEvents(
   }
 }
 
-/* ── paste placement (pure) ────────────────────────────────────────── */
-
 export interface RebaseOptions {
-  /**
-   * Where the EARLIEST copied event's start lands. A date-only target ("paste
-   * onto this day", from month view or the day header) keeps every event's
-   * time of day and moves only the date.
-   */
+  /** where the EARLIEST copied event's start lands; a date-only target keeps each event's time of day */
   target: Instant;
-  /** Fresh id per pasted event. Defaults to `newEventId`. */
+  /** fresh id per pasted event; defaults to `newEventId` */
   newId?: (source: CalEvent) => string;
-  /** Appended to every pasted title, e.g. `" (copy)"`. Default: unchanged. */
+  /** appended to every pasted title */
   titleSuffix?: string;
 }
 
 /**
- * Move a copied set onto a new anchor, preserving the shape of the set.
- *
- * The rule, once: **the earliest event's start goes to `target`, and every
- * other event keeps its offset from it.** Copy a 9am standup and an 11am
- * review, paste at 2pm, and you get 2pm and 4pm — not two events at 2pm, and
- * not a set that silently reorders.
- *
- * Three arithmetic rules earn their keep here:
- *  - durations are WALL-CLOCK minutes (`wallMinutesBetween`), never elapsed
- *    ms, so a 1h event pasted across a DST boundary is still 1h
- *  - `instantPlus` steps from the materialised start, so a spring-forward gap
- *    is skipped once rather than twice
- *  - all-day events shift by whole CALENDAR days, and their exclusive `end`
- *    is recomputed from the span rather than translated, so a 2-day OOO stays
- *    2 days across a 23-hour day
+ * Move a copied set onto a new anchor: the earliest start goes to `target`, every other event keeps
+ * its wall-clock offset from it. All-day events shift by whole calendar days.
  */
 export function rebaseEvents(
   events: readonly CalEvent[],
@@ -322,7 +228,7 @@ export function rebaseEvents(
 
     const duration = wallMinutesBetween(e.start, e.end);
     if (dayAnchored) {
-      // pasted onto a DAY: keep the clock time, move the date
+      // pasted onto a day: keep the clock time, move the date
       const d = addDays(targetDay, daysBetween(baseDate, startDate));
       d.setMinutes(minutesOfDate(startDate));
       const start = formatInstant(d);
@@ -334,8 +240,6 @@ export function rebaseEvents(
     return { ...e, id, title, allDay: false, start, end: instantPlus(start, duration) } as CalEvent;
   });
 }
-
-/* ── the internal buffer (the fallback, never the plan) ────────────── */
 
 export interface ClipboardPayload {
   events: CalEvent[];
@@ -350,15 +254,10 @@ export const setInternalClipboard = (p: ClipboardPayload | null): void => {
 };
 export const getInternalClipboard = (): ClipboardPayload | null => internal;
 
-/* ── IO ────────────────────────────────────────────────────────────── */
-
-/** Which route a copy actually took — surfaced for tests and design mode. */
+/** Which route a copy took: both flavours, plain text only, or the internal buffer only. */
 export type ClipboardWriteResult =
-  /** `text/calendar` + `text/plain` both landed on the system clipboard */
   | "rich"
-  /** only `text/plain` landed (the browser rejected the calendar type) */
   | "text"
-  /** the system clipboard refused us entirely; the internal buffer has it */
   | "internal";
 
 export function buildClipboardPayload(
@@ -374,12 +273,7 @@ export function buildClipboardPayload(
 
 const blob = (type: string, data: string) => new Blob([data], { type });
 
-/**
- * Copy a selection to the system clipboard, degrading in documented steps.
- *
- * The internal buffer is ALWAYS written first, so every later failure is a
- * loss of interchange rather than a loss of the copy.
- */
+/** Copy a selection to the system clipboard. The internal buffer is always written first. */
 export async function writeEventsToClipboard(
   events: readonly CalEvent[],
   opts: ClipboardTextOptions & ToICSOptions = {},
@@ -402,8 +296,7 @@ export async function writeEventsToClipboard(
       ]);
       return "rich";
     } catch {
-      // Chrome throws on unsupported types rather than dropping them, so the
-      // whole write fails if `text/calendar` isn't allowed. Retry plain-only.
+      // Chrome throws on unsupported types; retry plain-only
     }
   }
   try {
@@ -416,18 +309,11 @@ export async function writeEventsToClipboard(
 
 export interface ClipboardReadResult {
   events: CalEvent[];
-  /** where they came from — `"internal"` means the system clipboard failed */
+  /** `"internal"` means the system clipboard failed */
   source: "system" | "internal" | "none";
 }
 
-/**
- * Read events back.
- *
- * Order of preference: a real `text/calendar` flavour, then our web-custom
- * one, then plain text that *looks* like iCalendar, then the internal buffer.
- * Reading is permission-gated in Chrome and unimplemented in Firefox's
- * `read()`, so the fallback chain is the normal path as often as not.
- */
+/** Read events back: `text/calendar`, then the web-custom type, then iCalendar-looking text, then the buffer. */
 export async function readEventsFromClipboard(
   opts: { color?: CalEvent["color"] } = {},
 ): Promise<ClipboardReadResult> {
@@ -445,7 +331,6 @@ export async function readEventsFromClipboard(
         }
       }
     } catch {
-      // no permission / unimplemented — fall through
     }
   }
   try {
@@ -455,11 +340,10 @@ export async function readEventsFromClipboard(
       if (events.length) return { events, source: "system" };
     }
   } catch {
-    // no permission — fall through
   }
   const buffered = getInternalClipboard();
   if (buffered && buffered.events.length)
-    // fresh ids: pasting the buffer twice must give two events, not one
+    // fresh ids: pasting the buffer twice must give two events
     return {
       events: buffered.events.map((e) => ({ ...e, id: newEventId() })),
       source: "internal",

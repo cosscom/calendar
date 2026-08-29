@@ -1,25 +1,6 @@
-/**
- * command-model — the pure half of the ⌘K menu.
- *
- * Grouping, ordering and query matching live here rather than in the React
- * component so the rules that decide *what the menu looks like* are unit
- * testable without rendering anything. The component's only job is to turn
- * these groups into rows.
- *
- * Two rules the menu is built on, stated once:
- *
- * - **Built-in groups have a fixed order; everything else follows.** A host
- *   app registering a "Demo" group can't reshuffle Calendar/Navigation/View
- *   above itself, and two host groups keep the order they were registered in.
- * - **Registration order is preserved inside a group.** The sort by `order`
- *   is stable, so commands that don't set one stay exactly where they were
- *   pushed — which is what makes a toggling command hold its slot.
- */
+/** The pure half of the ⌘K menu: grouping, ordering and query matching. */
 
-/**
- * Built-in group order. Anything not in this list renders after it, in the
- * order the groups were first seen (i.e. registration order).
- */
+/** Built-in group order; anything else renders after it in registration order. */
 export const COMMAND_GROUPS = [
   "Quick add",
   "Events",
@@ -32,10 +13,9 @@ export const COMMAND_GROUPS = [
 
 export type BuiltInCommandGroup = (typeof COMMAND_GROUPS)[number];
 
-/** Group a registered command lands in when it doesn't name one. */
+/** Group for a command that doesn't name one. */
 export const DEFAULT_COMMAND_GROUP = "Commands";
 
-/** The shape base-ui's grouped `items` prop wants. */
 export interface CommandGroupModel<T> {
   value: string;
   items: T[];
@@ -46,10 +26,7 @@ interface Groupable {
   order?: number;
 }
 
-/**
- * Fold to a comparable form: lowercase, diacritics stripped, whitespace
- * collapsed. "Rosé" has to be findable by typing "rose".
- */
+/** Lowercase, diacritics stripped, whitespace collapsed. */
 export function normalizeQuery(input: string): string {
   return input
     .normalize("NFD")
@@ -59,14 +36,7 @@ export function normalizeQuery(input: string): string {
     .trim();
 }
 
-/**
- * Every whitespace-separated token of `query` must appear somewhere in
- * `haystack`. AND across tokens, substring within one — so "th week" finds
- * "Theme: …" but "week theme" finds it too, and order never matters.
- *
- * An empty query matches everything, which is what makes the unfiltered menu
- * the same code path as the filtered one.
- */
+/** Every token of `query` must appear in `haystack` (AND, substring, any order). Empty matches all. */
 export function matchesQuery(haystack: string, query: string): boolean {
   const q = normalizeQuery(query);
   if (!q) return true;
@@ -74,16 +44,7 @@ export function matchesQuery(haystack: string, query: string): boolean {
   return q.split(" ").every((token) => hay.includes(token));
 }
 
-/**
- * Bucket commands into ordered groups.
- *
- * Group order: `groupOrder` first, in that order, then unknown groups in the
- * order they first appear. Within a group: a **stable** sort on `order`
- * (default 0), so equal keys keep their input order.
- *
- * Empty groups are never emitted, so the caller can build every possible
- * group unconditionally and let the data decide what renders.
- */
+/** Bucket commands into ordered groups: `groupOrder` first, then first-seen; stable sort on `order` within. */
 export function groupCommands<T extends Groupable>(
   commands: readonly T[],
   groupOrder: readonly string[] = COMMAND_GROUPS,
@@ -100,8 +61,6 @@ export function groupCommands<T extends Groupable>(
   const rank = new Map(groupOrder.map((name, i) => [name, i]));
   const out: CommandGroupModel<T>[] = [];
   for (const [value, items] of buckets) {
-    // `sort` is stable in every engine we target (ES2019+), which is the
-    // whole reason `order` can be optional.
     out.push({ value, items: [...items].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)) });
   }
 

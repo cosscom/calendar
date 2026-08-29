@@ -1,9 +1,6 @@
 "use client";
 
-/**
- * Chrome — the app bar, as opt-in composable parts. They read `useKloq()`,
- * so they must be rendered as children of `<Kloq>` (inside the provider).
- */
+/** Chrome — the app bar as composable parts; must render inside `<Kloq>`. */
 
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import { createContext, useContext, type ReactNode } from "react";
@@ -18,16 +15,8 @@ import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { useDensity } from "./use-density";
 import { CalendarNav } from "./nav";
 
-/** Everything the chrome parts — and a host's own bar — need. */
 export interface KloqChrome {
-  /**
-   * The resolved EFFECTIVE view: columns, dates, today's index.
-   *
-   * "Effective" because a narrow box forces the day view
-   * (`lib/responsive.ts`). Everything that reads the current view for
-   * navigation — stepping, the range title, the switcher's active state —
-   * reads this one, or `›` steps by a week while showing a day.
-   */
+  /** the resolved EFFECTIVE view (a narrow box may force day view) */
   view: ViewDescriptor;
   /** the effective view SETTING (`"week"`, `3`, `"month"`…), not the shape */
   viewSetting: KloqView;
@@ -49,17 +38,10 @@ export interface KloqChrome {
   jumpToDay: (date: Date) => void;
   /** move the anchor date, leaving the view alone */
   goToDate: (date: Date) => void;
-  /** restore the sample events */
   reset: () => void;
-  /** open the ⌘K menu */
   openCommand: () => void;
-  /** open the `?` shortcuts overlay */
   openShortcuts: () => void;
-  /**
-   * The host's keymap overrides, so chrome that ADVERTISES a key (the view
-   * switcher's hints, the Today tooltip) shows the real binding rather than
-   * a default the user may have moved.
-   */
+  /** keymap overrides, so advertised keys show the live binding */
   keymap?: Keymap;
 }
 
@@ -67,13 +49,7 @@ const ChromeContext = createContext<KloqChrome | null>(null);
 
 export const ChromeProvider = ChromeContext.Provider;
 
-/**
- * The calendar's live view state and navigation actions.
- *
- * Only valid inside `<Kloq>` — outside it there is no calendar to describe,
- * and returning a plausible-looking default would hide the mistake until a
- * button silently did nothing.
- */
+/** The calendar's live view state and navigation actions. Throws outside `<Kloq>`. */
 export function useKloq(): KloqChrome {
   const chrome = useContext(ChromeContext);
   if (!chrome)
@@ -82,19 +58,12 @@ export function useKloq(): KloqChrome {
 }
 
 export interface KloqToolbarProps {
-  /**
-   * The bar's contents. Omit it and you get the built-in arrangement —
-   * nav on the left, Reset on the right — with no wordmark: naming the
-   * product is the host's business.
-   */
+  /** the bar's contents; omit for the default nav-left / Reset-right layout */
   children?: ReactNode;
   className?: string;
 }
 
-/**
- * A bordered app-bar row above the calendar surface. Pure layout: it holds
- * no state and renders whatever you put in it.
- */
+/** A bordered app-bar row above the calendar surface. Pure layout. */
 export function KloqToolbar({ children, className }: KloqToolbarProps) {
   return (
     <header
@@ -119,7 +88,6 @@ export function KloqToolbar({ children, className }: KloqToolbarProps) {
   );
 }
 
-/** ‹ › Today, the range title, and the view switcher. */
 export function KloqNav({ className }: { className?: string }) {
   const k = useKloq();
   return (
@@ -140,11 +108,7 @@ export function KloqNav({ className }: { className?: string }) {
   );
 }
 
-/**
- * Zoom the hour scale — `−` / a percentage readout (click to reset) / `+`.
- * State lives in the module store (`lib/density.ts`), so this button, ⌘K and
- * the keyboard layer all drive one thing and it persists like the theme.
- */
+/** Zoom the hour scale — `−` / percentage readout (click to reset) / `+`. */
 export function KloqZoom({ className }: { className?: string }) {
   const d = useDensity();
   return (
@@ -167,9 +131,7 @@ export function KloqZoom({ className }: { className?: string }) {
               variant="ghost"
               size="xs"
               className="h-6 min-w-11 rounded-[5px] px-1 text-xs tabular-nums text-muted-foreground"
-              // never disabled at 100%: it is still the way back from a
-              // half-remembered state, and a control that leaves the tab
-              // order as you use it is worse than a no-op press
+              // never disabled at 100%: keeps a stable tab order
               onClick={d.resetZoom}
               aria-label={`Hour size ${d.zoomLabel}. Reset to default`}
             >
@@ -238,10 +200,7 @@ const DENSITY_LABELS: Record<KloqDensity, string> = {
   comfortable: "Comfortable",
 };
 
-/**
- * Compact / Comfortable. A labelled group of pressed toggles, not a
- * `radiogroup` — that role promises arrow-key roving focus.
- */
+/** Compact / Comfortable. Pressed toggles, not a `radiogroup` (no arrow-key roving). */
 export function KloqDensityToggle({ className }: { className?: string }) {
   const d = useDensity();
   return (
@@ -273,15 +232,7 @@ export function KloqDensityToggle({ className }: { className?: string }) {
   );
 }
 
-/**
- * Restore the sample events. Demo furniture, exported because it was part of
- * the old built-in bar and removing it silently would be a regression for
- * anyone who was using it.
- */
 export function KloqReset({ className }: { className?: string }) {
-  // `reset` goes through the store (and so through the onCommit seam and
-  // persistence), exactly like the ⌘K entry — the button never touches
-  // events itself
   const k = useKloq();
   return (
     <Tooltip>

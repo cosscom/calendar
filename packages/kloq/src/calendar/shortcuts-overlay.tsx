@@ -1,14 +1,8 @@
 "use client";
 
 /**
- * shortcuts-overlay — the "?" sheet. Every shortcut in one Kbd grid,
- * including the ⌥ split: on a move ⌥ duplicates; on create/resize it
- * drops the snap to 5 minutes.
- *
- * The remappable rows carry an `action` id instead of literal keys and
- * resolve through the SAME table the keyboard layer dispatches from
- * (`lib/keymap.ts`) — so a remapped key shows its real binding here, and an
- * unbound action drops out of the sheet instead of advertising a dead key.
+ * shortcuts-overlay — the "?" sheet. Remappable rows carry an `action` id and
+ * resolve through `lib/keymap.ts`, so remapped keys show their real binding.
  */
 
 import { useMemo } from "react";
@@ -33,7 +27,7 @@ import { Separator } from "../ui/separator";
 
 interface Row {
   keys?: string[];
-  /** resolve the key from the keymap; the row hides while unbound */
+  /** Resolved from the keymap; the row hides while unbound. */
   action?: KeyActionId;
   label: string;
 }
@@ -121,9 +115,6 @@ const SECTIONS: { title: string; rows: Row[] }[] = [
     ],
   },
   {
-    // Not keystrokes — surfaces. They live here because the honest answer to
-    // "what's the shortcut for X?" is increasingly "⌘K, then type it", and a
-    // shortcuts sheet that doesn't say so is hiding half the product.
     title: "Inside ⌘K",
     rows: [
       { keys: ["⌘", "K"], label: "Quick add — write “lunch tomorrow 1pm”" },
@@ -138,13 +129,9 @@ const SECTIONS: { title: string; rows: Row[] }[] = [
 export interface ShortcutsOverlayProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Host keymap overrides — what makes the sheet show REAL bindings. */
+  /** Host keymap overrides. */
   keymap?: Keymap;
-  /**
-   * "Customize…" was pressed. Omit and the button isn't rendered — the
-   * package owns no keybind editor, so a button with nothing behind it
-   * would be a lie (the `onAddAccount` rule).
-   */
+  /** "Customize…" was pressed. Omit and the button isn't rendered. */
   onCustomize?: () => void;
 }
 

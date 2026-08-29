@@ -1,12 +1,6 @@
 "use client";
 
-/**
- * nav — the range control: ‹ › Today, the range title, and the view switcher.
- *
- * All of the date arithmetic lives in `lib/navigation`; this file is the
- * surface. It holds no state — the anchor date belongs to `calendar-app`,
- * which may itself be handing it straight through from a controlled prop.
- */
+/** nav — the range control: ‹ › Today, the range title, and the view switcher. */
 
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useLayoutEffect, useMemo, useRef } from "react";
@@ -27,11 +21,7 @@ import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { Kbd } from "../ui/kbd";
 import { prefersReducedMotion } from "../lib/springs";
 
-/**
- * The switcher's presets. Any `number` 2–14 is still a valid `view` prop.
- * `action` names the keymap entry the hint resolves from, so the menu shows
- * the live binding rather than a hard-coded key.
- */
+/** The switcher's presets. Any `number` 2–14 is still a valid `view` prop. */
 export const VIEW_OPTIONS: {
   key: KloqView;
   label: string;
@@ -49,22 +39,9 @@ export const VIEW_OPTIONS: {
 export interface CalendarNavProps {
   /** the EFFECTIVE view descriptor — what is on screen, not what was asked for */
   view: ViewDescriptor;
-  /**
-   * The EFFECTIVE view setting.
-   *
-   * When a narrow box has forced the calendar into a day view
-   * (`lib/responsive.ts`), this is `"day"` — not the consumer's `"week"`. The
-   * switcher highlights what you are looking at, and `stepLabel` says
-   * "Previous day", because a `›` that steps by a week while showing a day is
-   * the exact bug the effective/intent split exists to prevent.
-   */
+  /** the EFFECTIVE view setting — `"day"` when a narrow box forced it */
   viewSetting: KloqView;
-  /**
-   * The view is being forced narrow. Multi-column presets are shown disabled
-   * rather than hidden: a control that vanishes as you resize is disorienting,
-   * and a disabled one with a reason attached explains *why* Week is not
-   * available — which "clicking Week does nothing visible" never would.
-   */
+  /** the view is forced narrow; multi-column presets show disabled */
   collapsed?: boolean;
   /** step the range by one of the current view's units */
   onStep: (dir: StepDirection) => void;
@@ -104,8 +81,7 @@ export function CalendarNav({
   const titleRef = useRef<HTMLSpanElement>(null);
   const lastTitle = useRef(title);
 
-  // Slide the title the way the range moved. Keyed on the title's own text so
-  // a re-render that doesn't change what it says doesn't re-animate.
+  // slide the title the way the range moved; keyed on text so re-renders don't re-animate
   useLayoutEffect(() => {
     const node = titleRef.current;
     if (!node) return;
@@ -137,9 +113,7 @@ export function CalendarNav({
               size="xs"
               className="text-muted-foreground"
               onClick={onToday}
-              // Not disabled when already on today: it's still the way back
-              // from a scrolled-off grid, and a control that vanishes from the
-              // tab order as you navigate is worse than a no-op press.
+              // not disabled at today: keeps a stable tab order
               data-active={atToday || undefined}
             >
               Today
@@ -193,7 +167,6 @@ export function CalendarNav({
                  `effectiveView` itself collapses on, so the disabled state
                  and the collapse can't disagree. */
               const unavailable = collapsed && !isNarrowSafe(opt.key);
-              // the LIVE binding — an unbound view simply shows no key
               const hint = resolvedKeys.byAction[opt.action];
               return (
                 <MenuRadioItem

@@ -37,42 +37,20 @@ export interface EventBlockProps {
   event: PlacedEvent;
   /** visible column count from the view descriptor */
   dayCount: number;
-  /**
-   * Short day name PER VISIBLE COLUMN (`view.namesShort`) — the accessible
-   * name says which day the block is on, and `dayIndex` is a column. Indexing
-   * a canonical Monday-first list by a column announced the wrong day in any
-   * `weekStartsOn: 0` week or n-day view.
-   */
+  /** short day name per visible column (`view.namesShort`) */
   dayNamesShort: string[];
   layout: EventLayout;
   selected: boolean;
-  /**
-   * Multi-selection context, when this block is one of several.
-   *
-   * Selection used to be a single id, so `aria-pressed` alone said everything
-   * there was to say. With a set, "pressed" is true on three blocks at once
-   * and a screen-reader user has no way to know that — so the accessible name
-   * carries the position ("2 of 3 selected") and the block gets a second,
-   * visually distinct treatment. Omitted (or `count <= 1`) renders exactly as
-   * before.
-   */
+  /** multi-selection context; the accessible name carries "n of m selected" */
   selection?: { index: number; count: number };
-  /**
-   * Roving-tabindex value supplied by the owning grid. When omitted the block
-   * falls back to `selected ? 0 : -1`, which keeps exactly one event in the
-   * tab order without the parent having to coordinate anything.
-   */
+  /** roving tabindex from the owning grid; defaults to `selected ? 0 : -1` */
   tabIndex?: number;
   registerNode: (id: string, node: HTMLElement | null) => void;
   onPointerDown: (e: React.PointerEvent<HTMLElement>, event: PlacedEvent) => void;
-  /**
-   * Keyboard/AT activation — Enter, Space, and synthesised clicks. Pointer
-   * gestures never reach this; they go through `onPointerDown` and the engine.
-   */
+  /** keyboard/AT activation — Enter, Space, synthesised clicks; never pointer gestures */
   onActivate?: (event: PlacedEvent) => void;
 }
 
-// design-mode annotation anchors — pins attach to these seed events
 const CRAFT_PINS: Record<string, string> = {
   "seed-standup": "weld",
   "seed-design": "snap-ease",
@@ -87,8 +65,6 @@ export const EventBlock = memo(function EventBlock({ event, dayCount, dayNamesSh
   const g = useKloqSettings();
   const c = EVENT_COLORS[event.color];
   const title = eventTitle(event);
-  // `dayIndex` is a visible column, and `dayNamesShort` is per-column, so the
-  // announced day is the real one in every view and week start.
   const dayName = dayNamesShort[event.dayIndex] ?? `Day ${event.dayIndex + 1}`;
   const multi = selected && selection !== undefined && selection.count > 1;
   /* A cross-midnight event is drawn as one block per day (`segment`). Both
@@ -135,8 +111,7 @@ export const EventBlock = memo(function EventBlock({ event, dayCount, dayNamesSh
       data-craft={CRAFT_PINS[masterIdOf(event.id)]}
       ref={(node) => registerNode(event.id, node)}
       onPointerDown={(e) => onPointerDown(e, event)}
-      // `detail === 0` marks a click no pointer produced (AT double-tap,
-      // dispatched activation) — real pointer sequences go through the engine
+      // `detail === 0` marks a click no pointer produced (AT activation)
       onClick={(e) => {
         if (e.detail === 0) onActivate?.(event);
       }}
@@ -157,32 +132,21 @@ export const EventBlock = memo(function EventBlock({ event, dayCount, dayNamesSh
       data-continues-before={before || undefined}
       data-continues-after={after || undefined}
       role="button"
-      // aria-pressed, not aria-selected: role="button" only supports the
-      // pressed/toggle state; aria-selected is reserved for option/tab/row/
-      // gridcell roles. Selection here is a sticky on/off state on the block.
+      // aria-pressed: role="button" doesn't support aria-selected
       aria-pressed={selected}
       aria-label={label}
       tabIndex={tabIndex ?? (selected ? 0 : -1)}
       className={cn(
         "group absolute z-10 flex cursor-grab touch-none select-none flex-col rounded-md pl-2.5 pr-2 outline-none transition-[background-color,box-shadow] duration-150",
-        // the cut edges of a split event are square, so midnight reads as a
-        // seam rather than as the end of one block and the start of another
         before && "rounded-t-none",
         after && "rounded-b-none",
-        // the block sits inside a `pointer-events-none` per-column list (see
-        // week-grid) — that layer exists only to give the grid structure, and
-        // must not swallow the gesture that lands on the block
+        // the per-column list is `pointer-events-none`
         "pointer-events-auto",
         "focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
         compact ? "justify-center py-0" : "gap-0.5 py-1.5",
         c.tint,
-        // sets `--kloq-event-ink`, which EVENT_TEXT_CSS mixes with the theme's
-        // own `--foreground`. NOT `c.text`: that was a hardcoded Tailwind step
-        // over a theme-token background with nothing checking the pairing.
         c.ink,
         selected && cn("z-20 shadow-lg ring-2", c.ring),
-        // multi-selection reads as a neutral ring + offset over the palette
-        // ring, so a set of five different colours still looks like ONE set
         multi && "ring-ring ring-offset-1 ring-offset-background",
       )}
       style={{
@@ -260,7 +224,6 @@ export const EventBlock = memo(function EventBlock({ event, dayCount, dayNamesSh
         data-resize-edge="end"
         className="absolute -bottom-1 left-0 right-0 flex h-2 cursor-ns-resize items-center justify-center pointer-coarse:-bottom-3 pointer-coarse:h-6"
       >
-        {/* the visible grip — appears on hover, after the cursor already hints */}
         <span
           className={cn(
             "h-0.75 w-6 rounded-full opacity-0 transition-opacity duration-150 group-hover:opacity-60",

@@ -1,10 +1,6 @@
 "use client";
 
-/**
- * all-day-lane — the Cron-style banner strip between the day headers and the
- * scrollable grid. Chips span day columns; the engine drives lane drags
- * (create / move / resize) in lane px coordinates.
- */
+/** all-day-lane — the banner strip between the day headers and the scrollable grid. */
 
 import type React from "react";
 import { useCallback, useMemo, useState } from "react";
@@ -60,18 +56,11 @@ interface AllDayLaneProps {
   registerNode: (id: string, node: HTMLElement | null) => void;
   onLanePointerDown: (e: React.PointerEvent<HTMLDivElement>) => void;
   onEventPointerDown: (e: React.PointerEvent<HTMLElement>, event: PlacedEvent) => void;
-  /**
-   * Real date per visible column (`view.days`) — the context menu builds
-   * instants from it. See `fallbackDays`.
-   */
+  /** real date per visible column (`view.days`); see `fallbackDays` */
   days?: Date[];
   /** Select an event / a freshly created chip; this is what opens the panel. */
   onSelect?: (id: string | null, opts?: { isNew?: boolean }) => void;
-  /**
-   * The one event in the whole calendar carrying `tabIndex={0}` — see
-   * `lib/roving.ts`. The lane shares the grid's roving index, so tabbing into
-   * the calendar lands on whichever of the two holds the selection.
-   */
+  /** roving tabindex shared with the grid — see `lib/roving.ts` */
   rovingId?: string | null;
 }
 
@@ -108,8 +97,6 @@ export function AllDayLane({
     return { allDay, rows, rowCount, hidden, visible };
   }, [events]);
 
-  // right-click layer — the lane has no time axis, so every empty slot is an
-  // all-day slot in the column under the pointer
   const columns = days ?? fallbackDays(dayCount, -1);
   const menu = useCalendarContextMenu({
     hostRef: laneRef,
@@ -139,7 +126,6 @@ export function AllDayLane({
           />
         }
       >
-        {/* day column separators, continuous with the grid's */}
         {Array.from({ length: dayCount }, (_, i) => (
           <div
             key={i}
@@ -182,7 +168,6 @@ export function AllDayLane({
           <LaneMoreButton hidden={hidden} onSelect={onSelect} />
         ) : null}
 
-        {/* draft chip — driven imperatively by the drag engine */}
         <div ref={laneDraftRef} hidden data-cal-lane-draft className="absolute z-30">
           <span data-slot="draft-label" />
         </div>

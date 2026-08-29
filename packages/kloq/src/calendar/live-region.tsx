@@ -1,33 +1,8 @@
 "use client";
 
 /**
- * live-region — the two nodes the calendar speaks through, and the `announce()`
- * every commit path funnels into.
- *
- * There were none. A drag committed, an event was deleted, the view switched,
- * an optimistic commit failed and shook a block — all of it silent. This is
- * the fix, and it is deliberately ONE seam: two regions, one function, wired
- * once in `calendar-app`. Scattering `aria-live` nodes through the tree is how
- * you end up with four of them talking over each other.
- *
- * ## Why the text is written imperatively
- *
- * The obvious shape is `useState` + render. It's wrong here for two reasons:
- *
- *  - **Cost.** Announcements ride the commit path, and a commit path that also
- *    re-renders the whole calendar to update a hidden `<div>` is a re-render
- *    that buys nothing. `textContent` on a ref costs a property write.
- *  - **Repeats.** Nudging an event twice produces the same sentence twice, and
- *    a live region whose text does not *change* announces nothing the second
- *    time. Clearing the node and writing on the next frame forces the change.
- *
- * ## polite vs assertive
- *
- * Everything is polite — a calendar interrupting whatever you were reading to
- * say "moved to Tuesday" would be worse than saying nothing. The single
- * exception is a failed optimistic commit: the visual signal for that is a
- * shake, `prefers-reduced-motion` removes the shake, and the change has
- * already been rolled back under the user. That one interrupts.
+ * The calendar's two aria-live regions and the `announce()` every commit path uses.
+ * Text is written imperatively via refs: no re-render, and a cleared-then-written node re-announces repeats.
  */
 
 import {
@@ -50,12 +25,7 @@ const AnnounceContext = createContext<Announce>(noop);
 
 export const AnnounceProvider = AnnounceContext.Provider;
 
-/**
- * The calendar's announcer.
- *
- * Returns `noop` outside a provider — a slot override rendered standalone, or
- * a test mounting one panel, should not throw for want of a live region.
- */
+/** The calendar's announcer; a `noop` outside a provider. */
 export function useAnnounce(): Announce {
   return useContext(AnnounceContext);
 }
@@ -92,12 +62,7 @@ export function useAnnouncer(): Announcer {
   return { announce, politeRef, assertiveRef };
 }
 
-/**
- * Visually hidden without being hidden from assistive tech: `display: none`
- * and `visibility: hidden` both remove a live region from the accessibility
- * tree, and `hidden` does the same. This is the clip-rect idiom, written
- * inline so it survives a host that never loads the stylesheet.
- */
+// clip-rect idiom inline (display:none/visibility:hidden drop live regions from the a11y tree)
 const SR_ONLY = {
   position: "absolute",
   width: "1px",
@@ -111,11 +76,7 @@ const SR_ONLY = {
   whiteSpace: "nowrap",
 } as const;
 
-/**
- * The regions themselves. Rendered once, inside the calendar root, and never
- * unmounted — a live region created at the same moment its text arrives is a
- * live region most screen readers do not announce.
- */
+/** The regions; mounted once and never unmounted, or screen readers skip the first announcement. */
 export function LiveRegions({ politeRef, assertiveRef }: Omit<Announcer, "announce">) {
   return (
     <>

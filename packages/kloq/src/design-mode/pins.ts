@@ -1,10 +1,4 @@
-/**
- * Authored annotation pins for design mode.
- *
- * The calendar marks elements with `data-craft="<pin-id>"` (and optionally
- * `data-craft-label`); the overlay finds them and renders these notes beside
- * them. Ids present here but absent from the DOM are simply skipped.
- */
+/** Annotation pins for design mode, matched to elements by `data-craft="<pin-id>"`. */
 
 export interface PinNote {
   title: string;
@@ -74,5 +68,5 @@ export const PINS: Record<string, PinNote> = {
   },
 };
 
-/** Stable display order → pin numbers (1-based). */
+/** Display order → pin numbers. */
 export const PIN_ORDER = Object.keys(PINS);

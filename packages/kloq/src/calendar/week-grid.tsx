@@ -13,7 +13,6 @@ import {
   selectionModifiers,
   useKloqSelection,
 } from "./use-selection";
-// overlap clustering + column assignment lives in a pure module (lib/overlap)
 import { bucketByDay, layoutDay } from "../lib/overlap";
 import { withoutSegment } from "../lib/recurrence";
 import { eventKeyOf } from "../lib/selection";
@@ -30,69 +29,40 @@ import { fullDate, plural } from "../lib/event-text";
 
 interface WeekGridProps {
   events: PlacedEvent[];
-  /** visible column count from the view descriptor */
   dayCount: number;
-  /** short day name per visible column (`view.namesShort`) — accessible names */
   dayNamesShort: string[];
   todayIndex: number;
   canvasRef: React.RefObject<HTMLDivElement | null>;
   draftRef: React.RefObject<HTMLDivElement | null>;
   registerNode: (id: string, node: HTMLElement | null) => void;
-  /** placement-id → node map shared with the engine — lets the marquee hit-test without DOM queries */
+  /** placement-id → node map shared with the engine; lets the marquee hit-test without DOM queries */
   registry?: Map<string, HTMLElement>;
   onCanvasPointerDown: (e: React.PointerEvent<HTMLDivElement>) => void;
   onCanvasDoubleClick?: (e: React.MouseEvent<HTMLDivElement>) => void;
   onEventPointerDown: (e: React.PointerEvent<HTMLElement>, event: PlacedEvent) => void;
   selectedId: string | null;
-  /** past-dim + off-hours tint config (false = no working-hours tint) */
+  /** false = no working-hours tint */
   workingHours: WorkingHours | false;
-  /**
-   * Real date per visible column (`view.days`). The context menu builds
-   * instants from it — a column is only a date once you know which dates are
-   * on screen. Without it the menu assumes the default Monday-start week
-   * (see `fallbackDays`).
-   */
+  /** Real date per visible column; without it the menu assumes `fallbackDays`. */
   days?: Date[];
-  /**
-   * Select an event — which is what opens the panel. The context menu's
-   * Edit / New-event-here / Duplicate route through this. `isNew` marks a
-   * just-created draft so Escape discards it, exactly like drag-create.
-   */
+  /** Select an event (opens the panel). `isNew` marks a draft so Escape discards it. */
   onSelect?: (id: string | null, opts?: { isNew?: boolean }) => void;
-  /** current view, for the checked state of the menu's view switches */
   viewSetting?: KloqView;
-  /** switch views from the menu; omit and those items don't render */
+  /** omit and the menu's view-switch items don't render */
   onSwitchView?: (view: KloqView) => void;
-  /**
-   * The grid's scroll container. Only used to auto-scroll a marquee that is
-   * dragged past the edge; omit it and the marquee simply stops at the fold.
-   */
+  /** Scroll container, used only to auto-scroll a marquee dragged past the edge. */
   scrollRef?: React.RefObject<HTMLDivElement | null>;
-  /**
-   * The one event that carries `tabIndex={0}` — see `lib/roving.ts`. The whole
-   * calendar shares a single roving index, so this is computed once in
-   * `calendar-app` over the *combined* reading order and handed to the grid,
-   * the lane, the month and the agenda alike. Omit it and each block falls
-   * back to `selected ? 0 : -1`, which is the pre-roving behaviour.
-   */
+  /** The one event carrying `tabIndex={0}` — see `lib/roving.ts`. */
   rovingId?: string | null;
 }
 
-/**
- * Per-column accessible name: "Tuesday 5 August, 3 events".
- *
- * `suppressHydrationWarning` rides along at the call site because the event
- * layer is client-only (see the `isClient` gate in `calendar-app`), so the
- * server always renders "no events" and the client immediately renders the
- * real count.
- */
+/** Per-column accessible name: "Tuesday 5 August, 3 events". */
 function columnLabel(date: Date | undefined, n: number, locale?: string): string {
   const when = date ? fullDate(date, locale) : "";
   const events = n === 0 ? "no events" : plural(n, "event");
   return when ? `${when}, ${events}` : events;
 }
 
-/** A `listitem` that adds semantics and no box — geometry is untouched. */
 const CONTENTS: React.CSSProperties = { display: "contents" };
 const SOLO_LAYOUT: EventLayout = { col: 0, cols: 1 };
 
@@ -123,7 +93,6 @@ export function WeekGrid({
   /* Overlap layout is O(events·log events); memoised so unrelated app state
      (selection, palette, drafts) doesn't recluster every column. */
   const { timed, columnEvents, layouts } = useMemo(() => {
-    // all-day events render in the lane, not the grid
     const timed = events.filter((e) => !e.allDay);
     const columnEvents = bucketByDay(timed, dayCount);
     const layouts = new Map<string, EventLayout>();
@@ -134,8 +103,6 @@ export function WeekGrid({
     return { timed, columnEvents, layouts };
   }, [events, dayCount]);
 
-  // right-click layer — resolves its target off the same canvas the engine
-  // measures against, so "new event here" snaps like drag-create does
   const columns = days ?? fallbackDays(dayCount, todayIndex);
   const menu = useCalendarContextMenu({
     hostRef: canvasRef,
@@ -173,10 +140,7 @@ export function WeekGrid({
      never a render input, so this costs nothing and re-renders nothing. */
   const onPointerMove = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
-      // only while nothing is pressed: mid-drag this would be one forced
-      // layout per pointermove, competing with the engine's own rect math —
-      // and "where would a paste land" is a question only a resting pointer
-      // is asking
+      // only while nothing is pressed: mid-drag this would force a layout per pointermove
       if (e.buttons !== 0) return;
       const hover = selection?.hover;
       const canvas = canvasRef.current;
@@ -247,7 +211,6 @@ export function WeekGrid({
 
   return (
     <div className="flex min-w-0 flex-1">
-      {/* hour gutter — slot: the px↔time scale is handed in, never re-derived */}
       <C.TimeGutter
         minutesToPx={g.minutesToPx}
         /* the first hour sits AT y=0, where a centred label would be clipped
@@ -278,14 +241,12 @@ export function WeekGrid({
           />
         }
       >
-        {/* time-awareness washes: past dim + off-hours tint */}
         <TimeShade
           todayIndex={todayIndex}
           dayCount={dayCount}
           workingHours={workingHours}
         />
 
-        {/* day column separators */}
         {Array.from({ length: dayCount }, (_, i) => (
           <div
             key={i}
@@ -340,7 +301,6 @@ export function WeekGrid({
           );
         })}
 
-        {/* draft block — driven imperatively by the drag engine */}
         <div ref={draftRef} hidden data-cal-draft className="absolute z-30">
           <span aria-hidden data-slot="draft-bar" />
           <span data-slot="draft-label" />

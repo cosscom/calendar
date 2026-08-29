@@ -1,11 +1,6 @@
 "use client";
 
-/**
- * "Jump to now" — a pill that exists only while the now-line is off-screen,
- * pointing the way back. Clicking springs the scroll there with the same
- * damped-spring feel as the drag engine's settles (a real integrator on
- * scrollTop, not `behavior: "smooth"`).
- */
+/** "Jump to now" — a pill shown only while the now-line is off-screen. */
 
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -16,7 +11,7 @@ import { prefersReducedMotion } from "../lib/springs";
 
 interface JumpToNowProps {
   scrollRef: React.RefObject<HTMLDivElement | null>;
-  /** -1 hides the pill entirely — "now" isn't on this view */
+  /** -1 hides the pill entirely. */
   todayIndex: number;
 }
 
@@ -26,13 +21,9 @@ export function JumpToNow({ scrollRef, todayIndex }: JumpToNowProps) {
   const [dir, setDir] = useState<"up" | "down" | null>(null);
   const animRaf = useRef(0);
 
-  // visibility: rAF-coalesced scroll math against the live now px. The math
-  // reads through a ref so the scroll/resize listeners subscribe once per
-  // scroller instead of churning on every 30s clock tick.
+  // Read through a ref so scroll/resize listeners subscribe once per scroller.
   const compute = () => {
     const scroll = scrollRef.current;
-    // a clipped day range can exclude "now" from the canvas; there is then no
-    // line to point at, so the pill stays away
     const off =
       minutes !== null && (minutes < g.dayStartMin || minutes > g.dayEndMin);
     if (!scroll || minutes === null || todayIndex < 0 || off) {
@@ -40,7 +31,7 @@ export function JumpToNow({ scrollRef, todayIndex }: JumpToNowProps) {
       return;
     }
     const nowPx = g.minutesToPx(minutes);
-    const margin = 24; // the line must be comfortably inside, not clipped
+    const margin = 24;
     if (nowPx < scroll.scrollTop + margin) setDir("up");
     else if (nowPx > scroll.scrollTop + scroll.clientHeight - margin)
       setDir("down");
@@ -90,7 +81,6 @@ export function JumpToNow({ scrollRef, todayIndex }: JumpToNowProps) {
       scroll.scrollTop = target;
       return;
     }
-    // damped spring on scrollTop — same family as the engine's settles
     cancelAnimationFrame(animRaf.current);
     let x = scroll.scrollTop;
     let v = 0;

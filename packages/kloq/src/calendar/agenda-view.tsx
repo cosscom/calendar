@@ -1,18 +1,6 @@
 "use client";
 
-/**
- * agenda-view — the schedule list.
- *
- * A chronological list grouped by day, empty days dropped. It's the natural
- * mobile default and the only surface here with no geometry at all: no
- * columns, no overlap, no px↔time math. Grouping lives in `lib/agenda` so the
- * decisions that matter (which days show, what order inside a day) are
- * testable without rendering.
- *
- * Invariants: per-row accessible names come from the row's own real date;
- * multi-day events repeat on every covered day and the repeats say
- * "continues"; rows carry `data-cal-event` for the view-morph FLIP.
- */
+/** agenda-view — chronological event list grouped by day (grouping in `lib/agenda`). */
 
 import { useCallback, useMemo, useRef, useState } from "react";
 import type React from "react";
@@ -46,15 +34,10 @@ export interface AgendaViewProps {
   selectedId: string | null;
   registerNode: (id: string, node: HTMLElement | null) => void;
   onSelect: (id: string | null, opts?: { isNew?: boolean }) => void;
-  /** drill into a single day (clicking a day heading) */
   onOpenDay: (date: Date) => void;
   viewSetting: KloqView;
   onSwitchView: (view: KloqView) => void;
-  /**
-   * The one event carrying `tabIndex={0}` — see `lib/roving.ts`. Agenda rows
-   * are real `<button>`s, and a 30-day agenda can hold a hundred of them; the
-   * roving index keeps the whole list to one tab stop.
-   */
+  /** The one event carrying `tabIndex={0}` — see `lib/roving.ts`. */
   rovingId?: string | null;
 }
 
@@ -94,8 +77,7 @@ export function AgendaView({
       pending.current = {
         kind: "slot",
         col,
-        // clamped into the configured day range: with a 10am start, 9am is
-        // not a slot this calendar has
+        // clamped into the configured day range
         startMin: g.clampMinutes(AGENDA_NEW_EVENT_MIN),
         allDay: false,
       };
@@ -173,18 +155,11 @@ export function AgendaView({
                           entry={entry}
                           dateLabel={dateLabel}
                           selected={entry.event.id === selectedId}
-                          // A continuation row is the SAME event in the DOM
-                          // twice. Both carry `data-cal-event` so the context
-                          // menu resolves either one, but only the first day
-                          // registers the node — otherwise the registry (and
-                          // every FLIP and scroll-into-view that reads it) would
-                          // point at whichever row happened to render last.
+                          // only the first day of a multi-day event registers its node
                           registerNode={
                             entry.repeat ? undefined : registerNode
                           }
-                          // Only the FIRST day of a multi-day event can be the
-                          // roving target: the continuation rows are the same id
-                          // and would put two tab stops on one event.
+                          // continuation rows share the id; one tab stop per event
                           tabIndex={entry.repeat ? undefined : rovingTab(rovingId, entry.event.id)}
                           onSelect={onSelect}
                         />
@@ -219,7 +194,6 @@ export function AgendaView({
           slot={target}
           host={hostRef}
           days={view.days}
-          // no hour axis to scroll to — "Jump to now" stays disabled
           todayIndex={-1}
           viewSetting={viewSetting}
           onSwitchView={onSwitchView}
@@ -239,10 +213,8 @@ const HEADING_DATE: Intl.DateTimeFormatOptions = {
 
 interface AgendaRowProps {
   entry: AgendaEntry;
-  /** the row's day, already formatted — see the hoist at the call site */
   dateLabel: string;
   selected: boolean;
-  /** roving tabindex from the owning view; `undefined` leaves the button native */
   tabIndex?: number;
   registerNode?: (id: string, node: HTMLElement | null) => void;
   onSelect: (id: string | null, opts?: { isNew?: boolean }) => void;

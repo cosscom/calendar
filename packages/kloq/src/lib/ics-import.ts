@@ -1,21 +1,6 @@
 /**
- * iCalendar **import** — the inverse of `lib/ics.ts`, which could only ever
- * export.
- *
- * Pure: text in, `CalEvent[]` out — no DOM, no fetch, and no clock at all,
- * so the same bytes always produce the same events. That makes it the
- * data half of the import/sync seam — a host wires it to a file input, a
- * drop target, a subscribed URL or a webhook payload, and the component
- * never learns where the bytes came from.
- *
- * The governing rule is **skip, don't guess**. Anything this parser can't
- * represent in `CalEvent` is dropped and reported in `ICSImportResult.skipped`
- * rather than approximated into a wrong event. The one deliberate exception
- * is `TZID` (see `parseICSDateValue`), where dropping every zoned event would
- * mean refusing most real-world files.
- *
- * Times land as LOCAL wall-clock instants, the clock the grid is drawn in:
- * a UTC (`Z`) value is converted exactly, a floating value is read as local.
+ * iCalendar import: text in, `CalEvent[]` out. Skip, don't guess — anything `CalEvent` can't
+ * represent is reported in `skipped` rather than approximated (except `TZID`, see `parseICSDateValue`).
  */
 
 import {
@@ -47,7 +32,7 @@ import { MINUTES_PER_DAY } from "./date-math";
  * continuation is a single space carries a real space.
  */
 export function unfoldICS(text: string): string[] {
-  // strip a UTF-8 BOM; it would otherwise become part of the first name
+  // strip a UTF-8 BOM
   const src = text.replace(/^﻿/, "");
   const out: string[] = [];
   for (const raw of src.split(/\r\n|\n|\r/)) {
@@ -56,7 +41,6 @@ export function unfoldICS(text: string): string[] {
         out[out.length - 1] += raw.slice(1);
         continue;
       }
-      // a continuation with nothing to continue: keep the text, lose the fold
       out.push(raw.slice(1));
       continue;
     }
@@ -75,10 +59,7 @@ export interface ICSContentLine {
   value: string;
 }
 
-/**
- * RFC 6868 param-value decoding: `^n` newline, `^^` caret, `^'` double quote.
- * Anything else after a caret is left alone, per the spec's own advice.
- */
+// RFC 6868 param-value decoding
 function unescapeParam(s: string): string {
   let out = "";
   for (let i = 0; i < s.length; i++) {
@@ -92,14 +73,7 @@ function unescapeParam(s: string): string {
   return out;
 }
 
-/**
- * Split a content line into name, params and value.
- *
- * The colon and semicolons that matter are the ones OUTSIDE a quoted param
- * value — `ATTENDEE;CN="Ito, Dana":mailto:d@x` has three colons and a comma
- * that mean nothing structurally. Returns `null` for a line with no colon at
- * all, which is malformed and gets dropped by the caller.
- */
+/** Split a content line into name, params and value; `null` for a line with no unquoted colon. */
 export function parseContentLine(line: string): ICSContentLine | null {
   let quoted = false;
   let colon = -1;
@@ -146,13 +120,7 @@ export function parseContentLine(line: string): ICSContentLine | null {
   return { name, params, value };
 }
 
-/**
- * RFC 5545 TEXT unescaping — the inverse of `escapeText` in `ics.ts`.
- *
- * Single left-to-right pass, never a chain of `.replace()`: `\\n` is a
- * literal backslash followed by an `n`, and a naive replace order turns it
- * into a newline. `\N` is a newline too (the spec allows either case).
- */
+/** RFC 5545 TEXT unescaping. Single pass: a `.replace()` chain would turn `\\n` into a newline. */
 export function unescapeText(s: string): string {
   let out = "";
   for (let i = 0; i < s.length; i++) {
@@ -180,31 +148,16 @@ const DATE_VALUE = /^(\d{4})(\d{2})(\d{2})$/;
 const DATE_TIME_VALUE = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z)?$/;
 
 export interface ICSDate {
-  /** the instant, in the vocabulary `CalEvent` stores */
   instant: Instant;
   /** date-only (all-day) rather than a moment */
   dateOnly: boolean;
-  /** the `TZID` param, when the value carried one */
+  /** the `TZID` param, when present */
   tzid?: string;
 }
 
 /**
- * Parse a `DTSTART`/`DTEND`/`RECURRENCE-ID` value. `null` when the value
- * isn't a form the spec defines — the caller then skips the whole event
- * rather than inventing a date.
- *
- * Three forms, three treatments:
- *  - `20260807`              → a calendar day (all-day)
- *  - `20260807T090000Z`      → UTC, converted exactly to local
- *  - `20260807T090000`       → floating; read as local wall clock
- *
- * **`TZID` is the one place this file approximates.** A named zone can't be
- * resolved without a tz database, and the component doesn't ship one — but
- * dropping every zoned event would reject most files real calendars emit. So
- * the wall clock is read as local (correct whenever the file's zone is the
- * viewer's, which is the overwhelmingly common case) and the zone name is
- * preserved verbatim on `CalEvent.timeZone`, the field reserved for exactly
- * this. Every such event is reported in `ICSImportResult.warnings`.
+ * Parse a `DTSTART`/`DTEND` value: date → all-day, `Z` → UTC converted to local, floating → local.
+ * `TZID` is approximated: the wall clock is read as local and the zone name kept on `timeZone`.
  */
 export function parseICSDateValue(
   value: string,
@@ -215,8 +168,7 @@ export function parseICSDateValue(
 
   const d = DATE_VALUE.exec(v);
   if (d) {
-    // VALUE=DATE-TIME with an 8-digit value is malformed; the value shape is
-    // authoritative either way, so an all-day value stays all-day
+    // the value shape is authoritative over VALUE=DATE-TIME
     return {
       instant: `${d[1]}-${d[2]}-${d[3]}`,
       dateOnly: true,
@@ -235,8 +187,7 @@ export function parseICSDateValue(
     number,
     number,
   ];
-  // hour 24 (`T240000`) is legal in some producers' output and normalises to
-  // 00:00 the next day through either constructor
+  // hour 24 (`T240000`) normalises to 00:00 the next day through either constructor
   const date = z
     ? new Date(
         Date.UTC(parts[0], parts[1] - 1, parts[2], parts[3], parts[4], parts[5]),
@@ -244,7 +195,7 @@ export function parseICSDateValue(
     : new Date(parts[0], parts[1] - 1, parts[2], parts[3], parts[4], parts[5]);
   if (Number.isNaN(date.getTime())) return null;
 
-  // `VALUE=DATE` on a date-time value: the param wins, and the clock is lost
+  // `VALUE=DATE` on a date-time value: the param wins
   if (params.VALUE?.toUpperCase() === "DATE")
     return { instant: toDateOnlyString(date), dateOnly: true, ...(tzid ? { tzid } : {}) };
 
@@ -253,16 +204,12 @@ export function parseICSDateValue(
 
 const DURATION = /^([+-])?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/;
 
-/**
- * RFC 5545 `DURATION` → whole minutes (seconds round to the nearest minute,
- * because the grid's unit is a minute and always has been). `null` when the
- * value isn't a duration at all.
- */
+/** RFC 5545 `DURATION` → whole minutes (seconds rounded), or `null`. */
 export function parseICSDuration(value: string): number | null {
   const m = DURATION.exec(value.trim());
   if (!m) return null;
   const [, sign, w, d, h, mi, s] = m;
-  if (!w && !d && !h && !mi && !s) return null; // bare "P" is not a duration
+  if (!w && !d && !h && !mi && !s) return null;
   const minutes =
     Number(w ?? 0) * 7 * MINUTES_PER_DAY +
     Number(d ?? 0) * MINUTES_PER_DAY +
@@ -278,47 +225,34 @@ export function parseICSDuration(value: string): number | null {
 
 /** Something the file contained and this parser refused to represent. */
 export interface ICSSkip {
-  /** what was dropped — a component name, a property name, or an event */
+  /** a component name, a property name, or an event */
   what: string;
-  /** why, in words a human can act on */
   reason: string;
-  /** the `UID` it belonged to, when the drop was event-scoped */
+  /** the `UID` it belonged to, when event-scoped */
   uid?: string;
 }
 
 export interface ICSImportOptions {
-  /**
-   * Colour for imported events — ICS has no colour the palette can honour.
-   * Default `"blue"`. Assign per-calendar colours through
-   * `calendarId` + `resolveEventColor` instead of guessing here.
-   */
+  /** colour for imported events; default `"blue"` */
   color?: CalendarColor;
-  /** Stamped on every imported event, so an import lands on one calendar. */
+  /** stamped on every imported event */
   calendarId?: string;
-  /** Prepended to every generated id — namespaces one import against another. */
+  /** prepended to every generated id */
   idPrefix?: string;
-  /**
-   * `UID` → `CalEvent.id`. Default: the UID verbatim, which is what makes an
-   * import idempotent and a re-import an update rather than a duplicate.
-   */
+  /** `UID` → `CalEvent.id`; default the UID verbatim, which makes re-import idempotent */
   uidToId?: (uid: string) => string;
-  /**
-   * Minutes to use when a timed event has no `DTEND` and no `DURATION`.
-   * RFC 5545 says such an event is zero-length; a zero-height block is
-   * unusable, so this is a deliberate, visible default (60).
-   */
+  /** minutes for a timed event with no `DTEND` and no `DURATION`; default 60 */
   defaultDurationMinutes?: number;
 }
 
 export interface ICSImportResult {
   events: CalEvent[];
-  /** everything dropped, deduped — see `ICSSkip` */
+  /** everything dropped, deduped */
   skipped: ICSSkip[];
-  /** kept, but not exactly: today only the `TZID` approximation */
+  /** kept, but approximated */
   warnings: ICSSkip[];
 }
 
-/** Properties this parser reads. Anything else is reported, never guessed. */
 const HANDLED = new Set([
   "UID",
   "DTSTART",
@@ -335,10 +269,7 @@ const HANDLED = new Set([
   "STATUS",
 ]);
 
-/**
- * Properties that carry no information `CalEvent` is missing — bookkeeping,
- * not content. Silently ignored so the skip list stays actionable.
- */
+// bookkeeping properties, silently ignored
 const IGNORED = new Set([
   "DTSTAMP",
   "CREATED",
@@ -360,16 +291,9 @@ const PARTSTAT: Record<string, AttendeeStatus> = {
   "NEEDS-ACTION": "pending",
 };
 
-/** `mailto:` is case-insensitive and optional in the wild. */
 const emailOf = (value: string) => value.trim().replace(/^mailto:/i, "");
 
-/**
- * Parse an iCalendar document into store events.
- *
- * Never throws: malformed input yields fewer events and more `skipped`
- * entries. That is the contract a file input needs — a user dropping a
- * corrupt `.ics` gets a report, not a stack trace.
- */
+/** Parse an iCalendar document into store events. Never throws; malformed input yields `skipped` entries. */
 export function parseICS(
   text: string,
   options: ICSImportOptions = {},
@@ -393,7 +317,6 @@ export function parseICS(
     list.push(skip);
   };
 
-  /** component stack; `[]` outside VCALENDAR */
   const stack: string[] = [];
   let current: ICSContentLine[] | null = null;
   const usedIds = new Set<string>();
@@ -451,13 +374,11 @@ export function parseICS(
       continue;
     }
 
-    // properties of a nested component (VALARM inside VEVENT, VTIMEZONE
-    // rules) must never be read as the event's own
+    // a nested component's properties must never be read as the event's own
     if (current !== null && stack[stack.length - 1] === "VEVENT")
       current.push(cl);
   }
 
-  // an unterminated VEVENT still has usable content — take it and say so
   if (current !== null) {
     note(skipped, { what: "VEVENT", reason: "missing END:VEVENT" });
     finish(current);
@@ -551,12 +472,9 @@ function buildEvent(
       uid,
     });
 
-  /* ── when ── */
-
   let when: Pick<CalEvent, "allDay" | "start" | "end">;
   if (dtstart.dateOnly) {
-    // all-day: `end` is EXCLUSIVE in both RFC 5545 and CalEvent, so a
-    // date-only DTEND passes straight through untouched
+    // `end` is exclusive in both RFC 5545 and CalEvent
     const startDay = new Date(parseInstant(dtstart.instant));
     let end: Instant;
     if (dtend?.dateOnly) end = dtend.instant;
@@ -580,7 +498,6 @@ function buildEvent(
     let end: Instant;
     if (dtend && !dtend.dateOnly) end = dtend.instant;
     else if (dtend) {
-      // DTSTART is a moment but DTEND is a day: the pair is incoherent
       ctx.note("warn", {
         what: "DTEND",
         reason: "date-only DTEND on a timed DTSTART; duration defaulted",
@@ -610,20 +527,14 @@ function buildEvent(
     when = { allDay: false, start: dtstart.instant, end };
   }
 
-  /* ── identity ── */
-
   let id = uid ? `${ctx.idPrefix}${ctx.uidToId(uid)}` : ctx.nextGeneratedId();
   if (ctx.usedIds.has(id)) {
-    // duplicate UIDs happen; two events sharing an id would make selection,
-    // history and persistence all ambiguous
     let n = 2;
     while (ctx.usedIds.has(`${id}-${n}`)) n++;
     ctx.note("warn", { what: "UID", reason: "duplicate; suffixed", uid });
     id = `${id}-${n}`;
   }
   ctx.usedIds.add(id);
-
-  /* ── content ── */
 
   const text = (name: string) => {
     const line = first(name);
@@ -646,18 +557,13 @@ function buildEvent(
     })
     .filter((a): a is NonNullable<typeof a> => a !== null);
 
-  // ORGANIZER is a CAL-ADDRESS like ATTENDEE — same mailto: handling.
-  // `CalEvent.organizer` is a bare address, so CN is dropped rather than
-  // invented into a name field that doesn't exist for organisers.
   const organizerLine = first("ORGANIZER");
   const organizer = organizerLine ? emailOf(organizerLine.value) : undefined;
 
   const transp = first("TRANSP")?.value.trim().toUpperCase();
   const rrule = first("RRULE")?.value.trim();
-  // URL is a URI value, not TEXT — it is never backslash-escaped
+  // URL is a URI value, never backslash-escaped
   const url = first("URL")?.value.trim();
-
-  /* ── report what we walked past ── */
 
   for (const p of props)
     if (!HANDLED.has(p.name) && !IGNORED.has(p.name))

@@ -1,53 +1,25 @@
 "use client";
 
-/**
- * Command registration — the ⌘K menu stays generic; anything outside the
- * calendar (a demo shell, a host app, a future settings surface) can push its
- * own actions in and they appear grouped alongside the built-ins.
- *
- * This exists because of a rule the roadmap borrows from Notion Calendar: *if
- * it's an action, it's in ⌘K*. Demo toggles living in a floating pill that ⌘K
- * knows nothing about is exactly the split that rule forbids.
- *
- * Mirrors `design-mode/network-sim.ts`: a module-level registry plus a
- * subscribe hook, so registering is a plain function call from an effect and
- * needs no context provider or prop threading.
- */
+/** Command registration — a module-level registry hosts push ⌘K actions into. */
 
 export interface KloqCommand {
   /** stable identity — re-registering the same id replaces it in place */
   id: string;
-  /** what the row says */
   label: string;
-  /**
-   * Extra words to match on that aren't in the label — synonyms, the
-   * upstream name of a thing, whatever the user might actually type.
-   */
+  /** extra words to match on that aren't in the label */
   keywords?: string;
-  /** shortcut hint rendered on the right, e.g. "⌘K". Purely cosmetic. */
+  /** cosmetic shortcut hint, e.g. "⌘K" */
   hint?: string;
-  /**
-   * Group heading. Unknown groups render after the built-in ones in
-   * registration order.
-   */
+  /** group heading; unknown groups render after the built-in ones */
   group?: string;
-  /** Sort key within a group; lower first. Defaults to 0. */
+  /** sort key within a group; lower first, default 0 */
   order?: number;
-  /**
-   * Live state for toggle-ish commands. When present the row renders a
-   * check, and the label should still describe the *action* ("Hide
-   * weekends"), not the state.
-   */
+  /** when present the row renders a check; the label should still describe the action */
   checked?: boolean;
-  /** Rendered dimmed and non-selectable. */
   disabled?: boolean;
   run: () => void;
 }
 
-/**
- * Registration order is preserved; a re-registered id keeps its original
- * slot so a toggling command doesn't jump around the menu as you use it.
- */
 const registry = new Map<string, KloqCommand>();
 const listeners = new Set<() => void>();
 
@@ -55,16 +27,7 @@ const emit = () => {
   for (const l of listeners) l();
 };
 
-/**
- * Register one or more commands. Returns an unregister function covering
- * exactly what this call added, which makes it a one-liner from an effect:
- *
- * ```ts
- * useEffect(() => registerCommands(
- *   { id: "demo:async", label: "Toggle async server", group: "Demo", run: toggle },
- * ), [toggle]);
- * ```
- */
+/** Register commands; returns an unregister function covering exactly what this call added. */
 export function registerCommands(
   ...commands: KloqCommand[]
 ): () => void {
@@ -77,12 +40,10 @@ export function registerCommands(
   };
 }
 
-/** Current commands, in registration order. */
 export function getCommands(): KloqCommand[] {
   return [...registry.values()];
 }
 
-/** Fires whenever the set of registered commands changes. */
 export function subscribeCommands(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);

@@ -1,60 +1,12 @@
 /**
- * The cheap "is this event anywhere near the view" test.
- *
- * ## Why this exists
- *
- * `projectEvents` walks every event in the store on every view change, and at
- * realistic scale almost none of them are on screen: a year of events with one
- * week visible means ~2% of the store overlaps the view and 98% of the work is
- * parsing instants for events that are then thrown away. Measured, that is the
- * single dominant cost in the calendar's pure layer (50k events: 73ms for a
- * week — five dropped frames per arrow-key press).
- *
- * ## Why a string compare and not an index
- *
- * The obvious fix is a sorted index or an interval tree. Both are wrong here
- * for the same reason: **the event array changes on every commit** — a drag, an
- * undo, a colour change, an optimistic revert — so any structure would be
- * rebuilt (an O(n log n) sort) more often than it is queried, and it would have
- * to be invalidated correctly from a dozen call sites.
- *
- * An `Instant` is an ISO-8601 string, and ISO-8601 was designed so that
- * lexicographic order *is* chronological order. So the test is two string
- * comparisons against two precomputed `"YYYY-MM-DD"` bounds: no allocation, no
- * parsing, no state, nothing to invalidate, and it is correct for a store that
- * is rebuilt from scratch every render.
- *
- * ## The three ways it refuses to answer
- *
- * It is a *conservative* filter — it may say "keep" for an event the projection
- * then drops, but it must never say "drop" for one the projection would keep.
- *
- *  - **A non-ISO instant.** `parseInstant` accepts anything `Date.parse` does,
- *    including `"Aug 12, 2026"`, which does not sort. Shape-check first; keep
- *    anything that fails.
- *  - **A recurring master.** Its own `end` says nothing about where its
- *    occurrences land. Expansion decides; this filter stands aside.
- *  - **A backwards event** (`end < start`). The projection deliberately still
- *    draws those (an all-day span always covers its start day), so the window
- *    test uses whichever of the two is later.
- *
- * ## The slack
- *
- * Bounds are widened by {@link WINDOW_SLACK_DAYS} days at each end, because the
- * string carries the *authored* offset while the columns are drawn in the
- * *display* zone, and those can disagree by up to 26 hours (UTC-12 to UTC+14).
- * Two days covers that with room to spare, and `projectEvents` already asks for
- * one day of slack of its own for multi-day spans.
+ * Conservative pre-filter for `projectEvents`: two string compares of ISO
+ * instants against "YYYY-MM-DD" bounds. May say "keep" wrongly, never "drop".
  */
 
 import type { CalEvent, Instant } from "./calendar-types";
 import { pad2 } from "./date-math";
 
-/**
- * Days of slack at each end of the window. Must exceed the largest possible
- * disagreement between the authored offset and the display zone (26h), plus
- * the one day of span slack the projection already wants.
- */
+/** Slack per end: must exceed the authored-offset vs display-zone gap (26h) plus the projection's own day. */
 export const WINDOW_SLACK_DAYS = 2;
 
 /** Half-open `[lo, hi)` bound pair, as `"YYYY-MM-DD"` day keys. */
@@ -71,10 +23,7 @@ const dayKey = (d: Date, offsetDays: number): string => {
   return `${out.getFullYear()}-${pad2(out.getMonth() + 1)}-${pad2(out.getDate())}`;
 };
 
-/**
- * The comparison window for a view running from `first` to `last` (inclusive
- * local days), widened by {@link WINDOW_SLACK_DAYS} at each end.
- */
+/** Window for a view over `first`..`last` (inclusive local days), widened by `slackDays`. */
 export function eventWindow(
   first: Date,
   last: Date,
@@ -82,24 +31,14 @@ export function eventWindow(
 ): EventWindow {
   return {
     lo: dayKey(first, -slackDays),
-    // exclusive, so the last acceptable day is `last + slack`
     hi: dayKey(last, slackDays + 1),
   };
 }
 
-/**
- * Does this instant sort? `"2026-08-12T09:00:00+01:00"` and `"2026-08-12"` do;
- * `"Aug 12, 2026"` does not, and neither does anything shorter than a date.
- *
- * Checked by character code rather than by regex: this runs once per event per
- * projection, i.e. 100k times at the top scale, and a regex `test` here is
- * measurably slower than eight `charCodeAt`s.
- */
+/** Does this instant sort lexicographically? Non-ISO strings like `"Aug 12, 2026"` do not. */
 export function isSortableInstant(s: Instant): boolean {
   if (s.length < 10) return false;
-  // fully unrolled and allocation-free: at 50k events this runs 100k times per
-  // projection, and even a `for…of` over a literal array of indices allocates
-  // that array every call
+  // unrolled charCodeAt, not regex: runs 100k times per projection at 50k events
   return (
     digit(s, 0) &&
     digit(s, 1) &&
@@ -120,31 +59,8 @@ const digit = (s: string, i: number): boolean => {
 };
 
 /**
- * Can a series reach `window` at all — without expanding it?
- *
- * Expansion is the most expensive thing in the projection: it walks candidate
- * periods from `DTSTART` forward, so a weekly series anchored a year ago costs
- * ~52 iterations *per projection* even when it produces nothing visible. Two
- * facts about RFC 5545 make a large share of that skippable with no expansion
- * at all, and both are one-sided (they only ever prove ABSENCE):
- *
- *  - **No occurrence precedes `DTSTART`.** A series whose master starts after
- *    the window is entirely after it.
- *  - **No occurrence follows `UNTIL`.** A finished series — the common shape
- *    for anything historical — is entirely before the window.
- *
- * `COUNT` is deliberately NOT used: turning a count into a last date requires
- * walking the rule, which is the work being avoided. Anything unrecognised
- * falls through to `true` and gets expanded exactly as before.
- *
- * ## The `UNTIL` guard is doubly conditioned, on purpose
- *
- * Expansion is a *seam*: a host can register an engine, and the built-in one
- * degrades a rule it cannot parse to "a single occurrence at the master's own
- * start" rather than to an empty series. Either could put an occurrence
- * on-screen in spite of an `UNTIL` in the past. So the guard fires only when
- * the master's own start is *also* outside the window — at which point there
- * is nothing for either behaviour to draw.
+ * Can a series reach `window` without expanding it? Only proves absence via
+ * DTSTART and UNTIL; `COUNT` is not used since it would require walking the rule.
  */
 export function seriesMayOverlapWindow(
   rrule: string,
@@ -177,16 +93,12 @@ const isAllDigits = (s: string): boolean => {
   return true;
 };
 
-/**
- * Could this event possibly be drawn in `window`? Conservative — see the
- * header. `false` means the projection is guaranteed to drop it.
- */
+/** Could this event be drawn in `window`? `false` means the projection is guaranteed to drop it. */
 export function mayOverlapWindow(
   e: Pick<CalEvent, "start" | "end"> & { rrule?: string },
   { lo, hi }: EventWindow,
 ): boolean {
-  // a series' occurrences are wherever the rule puts them — the caller asks
-  // `seriesMayOverlapWindow` instead, and only when it is really expanding
+  // series are the caller's job via `seriesMayOverlapWindow`
   if (e.rrule) return true;
   const { start, end } = e;
   if (!isSortableInstant(start) || !isSortableInstant(end)) return true;

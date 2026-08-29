@@ -290,7 +290,7 @@
 .dark [data-cal-draft] [data-slot="draft-label"] {
   color: var(--color-blue-200);
 }
-/* too short for an inside label → flip it outside, drag-direction aware */
+/* too short for an inside label: flip it outside */
 [data-cal-draft][data-label-outside="bottom"] [data-slot="draft-label"] {
   top: calc(100% + 4px);
 }
@@ -333,7 +333,7 @@
       color-mix(in oklab, var(--color-black) calc(32% * var(--lift)), transparent);
 }
 
-/* origin ghost (engine-cloned) sits under the lifted block */
+/* origin ghost, engine-cloned */
 [data-cal-ghost] {
   z-index: 5;
 }
@@ -346,7 +346,7 @@ body[data-cal-grabbing] [data-cal-event] {
   cursor: grabbing;
 }
 
-/* ⌥-drag duplicate — the carried block wears a small "+" tell */
+/* ⌥-drag duplicate tell */
 body[data-cal-duplicating],
 body[data-cal-duplicating] [data-cal-event] {
   cursor: copy;
@@ -405,13 +405,9 @@ body[data-cal-duplicating] [data-cal-event] {
     transition-property: opacity !important;
   }
 }
-/* ------------------------------------------------------------------------ */
-/* kloq themes — design-mode picker (appended; values are coss token       */
-/* overrides only). Light block: html[data-kloq-theme]; dark variant:      */
-/* html.dark[data-kloq-theme]. "coss" is the absence of the attribute.     */
-/* ------------------------------------------------------------------------ */
+/* kloq themes — coss token overrides on html[data-kloq-theme] / html.dark[data-kloq-theme] */
 
-/* theme swap crossfade — added for ~250ms by setTheme(), motion permitting */
+/* theme swap crossfade, added briefly by setTheme() */
 .kloq-theme-fading,
 .kloq-theme-fading *,
 .kloq-theme-fading *::before,
@@ -656,16 +652,7 @@ html.dark[data-kloq-theme="rose"] {
   --ring: var(--color-rose-500);
 }
 
-/* ------------------------------------------------------------------------ */
-/* Editor ports — well-known code-editor palettes mapped onto coss tokens.  */
-/*                                                                          */
-/* These are the one place literal hex is allowed: the whole point is       */
-/* fidelity to a published palette, so referencing Tailwind's ramp would    */
-/* defeat it. Components still consume only semantic tokens.                */
-/*                                                                          */
-/* Every theme here has a real upstream light AND dark palette — nothing is */
-/* an invented counterpart. Credits in lib/themes.ts and the README.        */
-/* ------------------------------------------------------------------------ */
+/* Editor ports — published palettes mapped onto coss tokens; literal hex is allowed here for fidelity */
 
 /* ── Dracula — Alucard (light) / Dracula (dark) ──────────────────────────── */
 html[data-kloq-theme="dracula"] {
@@ -921,15 +908,7 @@ html.dark[data-kloq-theme="one"] {
   --ring: #c678dd;
 }
 
-/* ------------------------------------------------------------------------ */
-/* free/busy — a "free" block does not read as occupied time                */
-/*                                                                          */
-/* Google and Outlook both render free time as an outline rather than a     */
-/* fill, and that convention is worth inheriting: at a glance the week       */
-/* should show how much of it is actually spoken for. The hatch is drawn     */
-/* with a repeating-linear-gradient over the existing tint so it inherits    */
-/* the event's colour instead of introducing one.                           */
-/* ------------------------------------------------------------------------ */
+/* free/busy — a "free" block is an outline + hatch over the existing tint */
 [data-cal-event][data-free] {
   background-image: repeating-linear-gradient(
     -45deg,
@@ -950,9 +929,7 @@ html.dark[data-kloq-theme="one"] {
   opacity: 0.6;
 }
 
-/* ------------------------------------------------------------------------ */
-/* all-day lane draft chip — engine-driven, styled like the grid draft      */
-/* ------------------------------------------------------------------------ */
+/* all-day lane draft chip */
 [data-cal-lane-draft] {
   pointer-events: none;
   top: 3px;
@@ -998,7 +975,6 @@ html.dark[data-kloq-theme="one"] {
     );
 }
 
-/* ── 8pt grid ──────────────────────────────────────────────────────── */
 .dm-grid {
   position: fixed;
   inset: 0;
@@ -1032,7 +1008,7 @@ html.dark[data-kloq-theme="one"] {
   justify-content: center;
   width: 1.25rem;
   height: 1.25rem;
-  margin: -0.625rem 0 0 -0.625rem; /* center on the anchor point */
+  margin: -0.625rem 0 0 -0.625rem;
   border-radius: 9999px;
   background: #ef4444;
   color: #fff;
@@ -1082,7 +1058,6 @@ html.dark[data-kloq-theme="one"] {
   color: #fff;
   font-size: 0.6875rem;
   font-weight: 500;
-  /* multi-line computed-style readout — first line is the w × h headline */
   white-space: pre;
   line-height: 1.5;
   text-align: left;
@@ -1093,25 +1068,20 @@ html.dark[data-kloq-theme="one"] {
   white-space: nowrap;
 }
 
-/* ------------------------------------------------------------------------ */
-/* time-awareness washes — past dim + off-hours tint (see time-shade.tsx).  */
-/* Theme-derived via color-mix on coss tokens; deliberately near-invisible. */
-/* ------------------------------------------------------------------------ */
+/* time-awareness washes — past dim + off-hours tint (see time-shade.tsx) */
 
 .cal-past-shade,
 .cal-offhours {
   position: absolute;
   pointer-events: none;
-  z-index: 1; /* above hour lines, below every event block (z-10) */
+  z-index: 1; /* above hour lines, below every event block */
 }
 
-/* the past: a faint fog of the background + a touch less saturation */
 .cal-past-shade {
   background: color-mix(in oklab, var(--background) 42%, transparent);
   backdrop-filter: saturate(0.82);
 }
 
-/* outside working hours: barely-there foreground tint */
 .cal-offhours {
   background: color-mix(in oklab, var(--foreground) 2.5%, transparent);
 }
@@ -1140,7 +1110,7 @@ html.dark[data-kloq-theme="one"] {
   border-block: 1px solid color-mix(in oklab, var(--muted-foreground) 26%, transparent);
 }
 
-/* Forced colours strips color-mix entirely — keep the boundary, at least. */
+/* forced colours strips color-mix; keep the boundary */
 @media (forced-colors: active) {
   .cal-blocked {
     border-block: 1px solid GrayText;
@@ -1159,10 +1129,7 @@ body[data-cal-refused] [data-cal-event] {
   cursor: not-allowed;
 }
 
-/* ------------------------------------------------------------------------ */
-/* in-flight sync pulse — an app marks a block data-syncing while its       */
-/* commit is on the wire (see the demo's fake server). Quiet by design.     */
-/* ------------------------------------------------------------------------ */
+/* in-flight sync pulse — data-syncing while a commit is on the wire */
 
 [data-cal-event][data-syncing]::after {
   content: "";
@@ -1357,7 +1324,7 @@ body[data-cal-refused] [data-cal-event] {
   font-size: var(--kloq-event-time-font-size);
 }
 
-/* the all-day chip has no wrapper div — its label is a direct child */
+/* the all-day chip's label is a direct child */
 [data-kloq-density] [data-cal-event] > span:not([aria-hidden]) {
   font-size: var(--kloq-chip-font-size);
 }

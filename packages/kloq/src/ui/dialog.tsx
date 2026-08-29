@@ -36,7 +36,6 @@ export function DialogBackdrop({
   return (
     <DialogPrimitive.Backdrop
       className={cn(
-        // Heavier than the command palette's scrim — a dialog replaces context rather than annotating it.
         "fixed inset-0 z-50 bg-black/24 backdrop-blur-[3px] transition-all duration-200 dark:bg-black/40 data-ending-style:opacity-0 data-starting-style:opacity-0",
         className,
       )}

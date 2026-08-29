@@ -43,7 +43,7 @@ export function CommandDialogBackdrop({
   return (
     <CommandDialogPrimitive.Backdrop
       className={cn(
-        // Barely a tint: the palette acts on the calendar behind it, which must stay legible.
+        // barely a tint: the calendar behind must stay legible
         "fixed inset-0 z-50 bg-black/12 backdrop-blur-[1px] transition-all duration-200 dark:bg-black/32 data-ending-style:opacity-0 data-starting-style:opacity-0",
         className,
       )}

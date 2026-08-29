@@ -1,25 +1,8 @@
 "use client";
 
 /**
- * event-context-menu — the right-click layer.
- *
- * Two menus, one host hook. `useCalendarContextMenu` sits on a surface (the
- * grid canvas or the all-day lane), resolves what was under the pointer in
- * the *capture* phase — before Base UI's trigger opens anything — and hands
- * back a target: an event, or an empty slot already snapped to the grid.
- *
- * Craft notes
- *  - **Origin.** Base UI anchors the popup to a zero-size rect at the pointer,
- *    so `--transform-origin` lands on the click point. The popup scales out of
- *    that point rather than fading in centred; the whole transition is behind
- *    `motion-safe:` so reduced motion gets a straight cut.
- *  - **Colour preview.** Hover paints the real block by swapping its palette
- *    classes directly — the same "live DOM, commit to React on drop" discipline
- *    the drag engine uses. Leaving the row restores; clicking commits through
- *    the store, and the re-render owns the classes from there.
- *  - **Everything routes through `useKloqStore()`** — create, duplicate,
- *    recolour, delete — so undo/redo, persistence and the optimistic `onCommit`
- *    seam cover the menu for free. Nothing here mutates an event by hand.
+ * event-context-menu — the right-click layer: one host hook that resolves the
+ * target under the pointer, plus an event menu and an empty-surface menu.
  */
 
 import {
@@ -78,26 +61,17 @@ const NEW_EVENT_MIN = 30;
 
 const COLOR_KEYS = Object.keys(EVENT_COLORS) as EventColor[];
 
-/**
- * Grows out of the click point. `origin-(--transform-origin)` is already on the
- * vendored popup; this adds the motion, gated on `motion-safe` so a reduced-
- * motion viewer gets the menu instantly and unscaled.
- */
+// Scales out of the click point; gated on motion-safe.
 const POPUP_MOTION =
   "min-w-52 motion-safe:transition-[scale,opacity] motion-safe:duration-150 motion-safe:ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-safe:data-starting-style:scale-95 motion-safe:data-starting-style:opacity-0 motion-safe:data-ending-style:scale-95 motion-safe:data-ending-style:opacity-0";
 
-/* ── target resolution ─────────────────────────────────────────────── */
-
 export type CalendarMenuTarget =
   | { kind: "event"; event: PlacedEvent }
-  /** empty surface — column + snapped minute, ready for a store `add` */
   | { kind: "slot"; col: number; startMin: number; allDay: boolean };
 
 /**
- * Fallback column dates for a host that doesn't hand `days` in: anchor on
- * today's column when the view has one, otherwise on the Monday-start week
- * containing today — which is what the default view resolves to anyway.
- * With real `days` from the view descriptor this is never used.
+ * Fallback column dates for a host that doesn't pass `days`: anchored on
+ * today's column, else the Monday-start week containing today.
  */
 export function fallbackDays(dayCount: number, todayIndex: number): Date[] {
   const today = new Date();
@@ -111,12 +85,10 @@ export function fallbackDays(dayCount: number, todayIndex: number): Date[] {
 }
 
 export interface CalendarContextMenuOptions {
-  /** the surface the menu opens over — canvas or lane */
   hostRef: React.RefObject<HTMLElement | null>;
-  /** events placed in visible-column space */
   events: PlacedEvent[];
   dayCount: number;
-  /** lane hosts have no time axis: every slot is an all-day slot */
+  /** Lane hosts have no time axis: every slot is all-day. */
   allDay?: boolean;
 }
 
@@ -125,17 +97,13 @@ export interface CalendarContextMenuState {
   onOpenChange: (open: boolean) => void;
   close: () => void;
   target: CalendarMenuTarget | null;
-  /** spread on the trigger element */
+  /** Spread on the trigger element. */
   onContextMenuCapture: (e: React.MouseEvent) => void;
 }
 
 /**
- * Resolve the right-click target before the menu opens.
- *
- * The capture handler runs on the same element as Base UI's own bubble-phase
- * `contextmenu` listener, so the target is settled by the time the trigger
- * asks to open. A ref (not state) carries it across that gap — both handlers
- * run inside one React batch.
+ * Resolve the right-click target in the capture phase, before Base UI's
+ * bubble-phase trigger opens the menu. A ref carries it across that gap.
  */
 export function useCalendarContextMenu({
   hostRef,
@@ -163,7 +131,6 @@ export function useCalendarContextMenu({
       return;
     }
 
-    // empty surface — snap the pointer to the grid exactly like drag-create
     const rect = host.getBoundingClientRect();
     const col = clamp(
       Math.floor(((e.clientX - rect.left) / rect.width) * dayCount),
@@ -183,7 +150,6 @@ export function useCalendarContextMenu({
   };
 
   const onOpenChange = (next: boolean) => {
-    // nothing resolvable under the pointer — stay closed
     if (next && !pending.current) return;
     if (next) setTarget(pending.current);
     setOpen(next);
@@ -194,14 +160,11 @@ export function useCalendarContextMenu({
   return { open, onOpenChange, close, target, onContextMenuCapture };
 }
 
-/* ── shared DOM helpers ────────────────────────────────────────────── */
-
 
 const findNode = (host: HTMLElement | null, id: string) =>
   host?.querySelector<HTMLElement>(`[data-cal-event="${CSS.escape(id)}"]`) ??
   null;
 
-/** Entrance for a store-created block — the quick-create pop, same spring. */
 function popIn(host: HTMLElement | null, id: string) {
   requestAnimationFrame(() =>
     requestAnimationFrame(() => {
@@ -218,11 +181,7 @@ function popIn(host: HTMLElement | null, id: string) {
   );
 }
 
-/**
- * Swap one palette's classes for another on a live block, returning the undo.
- * Only touches classes that are actually present, so an unselected block (no
- * ring) and a chip (extra `bar` grips) both work off the same call.
- */
+// Swap one palette's classes for another on a live block, returning the undo.
 function paintColor(
   node: HTMLElement,
   from: EventColor,
@@ -246,7 +205,6 @@ function paintColor(
   swap(node, f.tint, t.tint);
   swap(node, f.text, t.text);
   swap(node, f.ring, t.ring);
-  // the accent bar, plus the chip's two resize grips
   node.querySelectorAll<HTMLElement>("span").forEach((el) =>
     swap(el, f.bar, t.bar),
   );
@@ -255,7 +213,6 @@ function paintColor(
   };
 }
 
-/** Damped spring on scrollTop — the same integrator the "Now" pill uses. */
 function springScrollTo(scroller: HTMLElement, target: number) {
   const to = clamp(target, 0, scroller.scrollHeight - scroller.clientHeight);
   if (prefersReducedMotion()) {
@@ -282,7 +239,6 @@ function springScrollTo(scroller: HTMLElement, target: number) {
   requestAnimationFrame(step);
 }
 
-/** Nearest scrollable ancestor — the grid's scroll container. */
 function scrollParent(el: HTMLElement | null): HTMLElement | null {
   for (let p = el?.parentElement; p; p = p.parentElement) {
     if (
@@ -294,25 +250,14 @@ function scrollParent(el: HTMLElement | null): HTMLElement | null {
   return null;
 }
 
-/** Shared shape for the two menus' host wiring. */
 export interface CalendarMenuHostProps {
-  /** the surface the target was resolved against */
   host: React.RefObject<HTMLElement | null>;
-  /**
-   * Real date per visible column (`view.days`). The menu builds instants
-   * from it — a column index is only a date once you know which dates are
-   * on screen. See `fallbackDays`.
-   */
+  /** Real date per visible column (`view.days`); see `fallbackDays`. */
   days: Date[];
-  /**
-   * Select an event (which is what opens the panel). `isNew` marks a
-   * just-created draft, so Escape discards it.
-   */
+  /** Select an event (opens the panel); `isNew` marks a draft Escape discards. */
   onSelect?: (id: string | null, opts?: { isNew?: boolean }) => void;
   close: () => void;
 }
-
-/* ── item furniture ────────────────────────────────────────────────── */
 
 function Hint({ keys }: { keys: string[] }) {
   return (
@@ -324,12 +269,9 @@ function Hint({ keys }: { keys: string[] }) {
   );
 }
 
-/* ── event menu ────────────────────────────────────────────────────── */
-
 export interface EventContextMenuProps extends CalendarMenuHostProps {
-  /** the right-clicked event, placed in visible-column space */
   event: PlacedEvent;
-  /** the 1–5 colour keys act on the *selected* event — only hint when it's this one */
+  /** Whether this is the selected event (the 1–5 colour hints only apply then). */
   selected: boolean;
 }
 
@@ -369,7 +311,6 @@ export function EventContextMenu({
     restore.current?.();
     restore.current = null;
   };
-  // dismissing without committing puts the block's real colour back
   useEffect(
     () => () => {
       restore.current?.();
@@ -388,10 +329,6 @@ export function EventContextMenu({
   const commitColor = (color: EventColor) => {
     // keep the painted classes: the re-render owns className from here
     restore.current = null;
-    // The live preview only paints the block under the pointer; a bulk
-    // recolour repaints the rest on the next render. Previewing five blocks
-    // at once would mean five class swaps per hovered swatch, and the answer
-    // to "which colour is this" is legible from one.
     if (bulk) bulk.recolor(color);
     else if (color !== event.color)
       store.update(event.source.id, { color });
@@ -405,18 +342,12 @@ export function EventContextMenu({
       return;
     }
     const id = newEventId();
-    // the STORE event is what gets cloned — a placement carries view-only
-    // fields (`segment`, `source`) that have no business in the store
     const src = event.source;
-    // Duplicating one occurrence of a series copies THAT occurrence, not the
-    // series — otherwise ⌥-drag on a weekly standup silently clones every
-    // future instance too.
+    // Duplicating one occurrence copies that occurrence, not the series.
     const detach = src.rrule
       ? { rrule: undefined, exdates: undefined, recurrenceId: undefined }
       : {};
     if (src.allDay) {
-      // an all-day copy lands on the same days; the stored span already is
-      // the answer, exclusive end and all
       store.add({ ...src, id, ...detach });
     } else if (event.segment.n > 1) {
       /* A cross-midnight block is one day's slice — building the copy from
@@ -433,10 +364,9 @@ export function EventContextMenu({
         ...detach,
       });
     } else {
-      // wall-clock duration off the store copy, never elapsed ms
+      // wall-clock duration, never elapsed ms
       const duration = wallMinutesBetween(src.start, src.end);
-      // land the copy directly under the original, or on top of it if the
-      // day has no room left below
+      // directly under the original, or on top if the day has no room below
       const startMin =
         event.endMin + duration <= g.dayEndMin
           ? event.endMin
@@ -455,7 +385,6 @@ export function EventContextMenu({
   };
 
   const copyICS = () => {
-    // dates come off `event.source`; the menu has nothing to map
     const ics = toICS(event);
     void navigator.clipboard?.writeText(ics).catch(() => {});
   };
@@ -500,8 +429,6 @@ export function EventContextMenu({
         (scope) => {
           if (!scope) return;
           if (selected) onSelect?.(null);
-          // a plan is a list of ordinary store ops, so undo/redo, persistence
-          // and the optimistic seam cover this exactly like any other change
           applyPlan(store, deleteOccurrence(master, occurrence, scope));
         },
       );
@@ -512,8 +439,7 @@ export function EventContextMenu({
       drop();
       return;
     }
-    // let it go before it goes — but the removal must land whether the fade
-    // finishes or is cancelled, so it hangs off the settled promise
+    // removal must land whether the fade finishes or is cancelled
     const animation = node.animate(
       [
         { opacity: 1, transform: "none" },
@@ -555,7 +481,6 @@ export function EventContextMenu({
 
       <ContextMenuSeparator />
 
-      {/* clipboard — the system one, `text/calendar` + a plain-text summary */}
       <ContextMenuItem onClick={copy} disabled={!selection}>
         <Clipboard />
         {bulk ? `Copy ${n} events` : "Copy"}
@@ -579,7 +504,6 @@ export function EventContextMenu({
         aria-label={`Event color — ${active}`}
         onClick={() => commitColor(active)}
         onKeyDown={(e) => {
-          // arrowing off the row hands the block its colour back
           if (e.key === "ArrowUp" || e.key === "ArrowDown") {
             clearPreview();
             setActive(event.color);
@@ -616,8 +540,7 @@ export function EventContextMenu({
               }}
               className={cn(
                 "size-3.5 rounded-full transition-[transform,box-shadow] duration-150 hover:scale-110",
-                // tracks the *preview*, not the stored colour — the ring is
-                // the answer to "which one am I looking at right now"
+                // ring tracks the preview, not the stored colour
                 active === key &&
                   "ring-2 ring-ring/40 ring-offset-2 ring-offset-popover",
               )}
@@ -646,8 +569,6 @@ export function EventContextMenu({
   );
 }
 
-/* ── empty-surface menu ────────────────────────────────────────────── */
-
 const VIEW_OPTIONS: { key: KloqView; label: string; icon: typeof Columns3 }[] =
   [
     { key: "day", label: "Day", icon: CalendarDays },
@@ -659,7 +580,7 @@ const VIEW_OPTIONS: { key: KloqView; label: string; icon: typeof Columns3 }[] =
 
 export interface GridContextMenuProps extends CalendarMenuHostProps {
   slot: Extract<CalendarMenuTarget, { kind: "slot" }>;
-  /** column showing today, or -1 — "Jump to now" needs one */
+  /** Column showing today, or -1. */
   todayIndex: number;
   viewSetting?: KloqView;
   onSwitchView?: (view: KloqView) => void;
@@ -679,11 +600,7 @@ export function GridContextMenu({
   const g = useKloqSettings();
   const selection = useKloqSelection();
 
-  /**
-   * Paste HERE. The right-clicked slot is written into the same hover ref the
-   * pointer normally maintains, so the paste rule needs no special case: the
-   * hovered slot always wins, and this *is* the hovered slot.
-   */
+  // Write the right-clicked slot into the hover ref so paste's hovered-slot rule applies.
   const paste = () => {
     if (!selection) return;
     selection.hover.current = slot.allDay
@@ -695,8 +612,6 @@ export function GridContextMenu({
 
   const create = () => {
     const id = newEventId();
-    // where new events land — the default ACCOUNT's calendar, read off the
-    // live registry rather than prop-drilled into a context menu
     const calendarId = newEventCalendarId();
     const on = calendarId ? { calendarId } : undefined;
     store.add(
@@ -707,7 +622,7 @@ export function GridContextMenu({
             ...on,
             allDay: true,
             start: dateOnlyAt({ days }, slot.col),
-            // one day, exclusive end — the same +1 the projection undoes
+            // one day, exclusive end
             end: dateOnlyAfter({ days }, slot.col),
           }
         : {

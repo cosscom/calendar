@@ -1,18 +1,8 @@
 "use client";
 
 /**
- * event-panel — the editor, anchored beside the selected event like a
- * popover, composed entirely from coss-ui pieces.
- *
- * Position is hand-managed (fixed wrapper + translate) because the panel
- * FOLLOWS its block per-frame during a drag — craftBus frames trigger
- * imperative re-anchoring; Base UI's positioner can't be driven that hot.
- *
- * - opens growing OUT of the block (transform-origin on the event-facing
- *   edge); re-selecting morphs the panel to the new anchor instead of
- *   replaying the entrance
- * - while its event is dragged/resized it tracks the block per frame at
- *   0.85 opacity with pointer-events off, and the time row live-updates
+ * event-panel — the event editor, anchored beside the selected block.
+ * Position is hand-managed (fixed + translate) so it can follow a drag per frame.
  */
 
 import {
@@ -117,7 +107,6 @@ import { MS_PER_MINUTE } from "../lib/date-math";
 import { useLatest } from "../lib/use-latest";
 import { eventTitle } from "../lib/event-text";
 
-// day labels come from the view descriptor (column space)
 const PANEL_W = 320;
 const GAP = 10;
 const MARGIN = 8;
@@ -130,25 +119,11 @@ interface Pos {
   side: "right" | "left";
 }
 
-/**
- * Surfaces that sit ABOVE the panel and therefore answer Escape first: the ⌘K
- * command dialog, the shortcuts overlay, the recurrence-scope dialog, and any
- * menu or popover opened from inside the panel.
- */
+// surfaces above the panel that answer Escape first
 const OVERLAY_SELECTOR =
   '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-popup]';
 
-/**
- * Ghost field chrome.
- *
- * The panel is a stack of six-ish fields at 320px wide. Rendering each as a
- * fully bordered InputGroup turns it into a wall of identical rounded
- * rectangles where nothing is more important than anything else — and empty
- * placeholders read as loudly as real content. So a field is a plain
- * icon + text row until you hover or focus it, at which point it materialises
- * its border and background. Content stays legible; chrome shows up only when
- * you're about to type.
- */
+// field chrome only appears on hover/focus
 const GHOST_FIELD = cn(
   "border-transparent bg-transparent shadow-none before:hidden dark:bg-transparent",
   "transition-[background-color,border-color] duration-150",
@@ -176,10 +151,8 @@ function formatDuration(minutes: number): string {
 type Field = "rrule" | "reminders" | "location" | "meetingUrl" | "attendees";
 
 interface Disclosure {
-  /** the event this state belongs to */
   id: string;
   fields: Partial<Record<Field, boolean>>;
-  /** the guest input's uncommitted text */
   draft: string;
   invalid: boolean;
 }
@@ -191,7 +164,6 @@ const freshDisclosure = (id: string): Disclosure => ({
   invalid: false,
 });
 
-/** Add-a-field affordances, in the order they appear in the panel. */
 const ADDABLE: readonly [Field, typeof MapPin, string][] = [
   ["rrule", Repeat, "Add recurrence"],
   ["reminders", Bell, "Add reminder"],
@@ -200,7 +172,6 @@ const ADDABLE: readonly [Field, typeof MapPin, string][] = [
   ["attendees", UserPlus, "Add guests"],
 ];
 
-/** Rows enter by growing in place rather than snapping the panel taller. */
 function revealRow(el: HTMLElement | null) {
   if (!el || prefersReducedMotion() || el.dataset.revealed !== undefined) return;
   el.dataset.revealed = "";
@@ -223,11 +194,6 @@ const STATUS_RING: Record<AttendeeStatus, string> = {
   pending: "bg-muted-foreground/40",
 };
 
-/**
- * Initials chip. The colour is derived from the address (stable across
- * sessions) and mixed against `--foreground`, so it lands right in both
- * light and dark without a second palette.
- */
 function AttendeeChip({
   attendee,
   readOnly,
@@ -239,9 +205,8 @@ function AttendeeChip({
 }: {
   attendee: Attendee;
   readOnly: boolean;
-  /** owns the invite — RFC 5545 ORGANIZER, not "whoever is listed first" */
+  /** RFC 5545 ORGANIZER */
   organizer: boolean;
-  /** this is the current user, per `currentUserEmail` */
   you: boolean;
   onRemove: () => void;
   onCycle: () => void;
@@ -343,12 +308,6 @@ function AttendeeChip({
   );
 }
 
-/**
- * One labelled property row — a muted fixed-width label column and the
- * control. The label column is what turns the panel's middle from a stack of
- * anonymous bands into something scannable: Calendar / Colour / Show as /
- * Repeat read top-to-bottom like a form without the chrome of one.
- */
 function PropertyRow({
   label,
   rowRef,
@@ -368,7 +327,6 @@ function PropertyRow({
   );
 }
 
-/** The Add row's chip labels — terser than the aria-labels they keep. */
 const SHORT_LABEL: Record<Field, string> = {
   rrule: "Repeat",
   reminders: "Remind",
@@ -377,7 +335,6 @@ const SHORT_LABEL: Record<Field, string> = {
   attendees: "Guests",
 };
 
-/** Static value row — the read-only twin of an InputGroup row. */
 function ReadOnlyRow({
   icon,
   children,
@@ -396,76 +353,24 @@ function ReadOnlyRow({
 }
 
 export interface EventPanelProps {
-  /**
-   * The selected placement. A `PlacedOccurrence` rather than a bare
-   * `PlacedEvent` because the panel is the surface that has to tell an
-   * INSTANCE from an event: `event.id` is the placement key, `event.source.id`
-   * is what the store is keyed by, and `event.occurrence` is which instance of
-   * the series this is. A custom slot typed `PlacedEvent` still fits.
-   */
+  /** The selected placement; `event.id` is the placement key, `event.source.id` the store id. */
   event: PlacedOccurrence;
-  /** per-column labels from the view descriptor (event indices are columns) */
+  /** per-column labels from the view descriptor */
   dayNamesLong: string[];
   dayNamesShort: string[];
-  /** true right after drag-create — focus + select the title */
+  /** true right after drag-create; focuses the title */
   isNew: boolean;
-  /**
-   * Who's looking — the address the RSVP control answers *as*, and the person
-   * "does this conflict?" is asked about.
-   *
-   * The component has no notion of an account, so this is the host's job to
-   * supply; absent, the panel still shows the guest list, the organiser badge
-   * and the tally, it just can't offer a Yes/Maybe/No for anyone in
-   * particular. Plumb it from `KloqProps.currentUserEmail` through
-   * `calendar-app.tsx`.
-   */
+  /** The viewer's address; enables the RSVP control and attendee-aware conflicts. */
   currentUserEmail?: string;
   getAnchor: (id: string) => HTMLElement | null;
   onClose: () => void;
-  /**
-   * Escape — abandon rather than confirm. For a just-created event
-   * (`isNew`) the host discards it entirely; for an existing one this is
-   * the same as `onClose`. Falls back to `onClose` when not supplied.
-   */
+  /** Escape handler; the host discards an `isNew` event. Falls back to `onClose`. */
   onCancel?: () => void;
-  /**
-   * Promote to / demote from the all-day lane.
-   *
-   * The ONLY keyboard route into the all-day lane. Promotion used to be a
-   * mid-drag gesture and nothing else — you had to pick a block up, carry it
-   * into the lane and watch the morph — which made every all-day event in the
-   * calendar unreachable without a pointer. The gesture is still the good way
-   * to do it; this is the way that always works.
-   *
-   * Implemented by the host rather than here because the conversion is
-   * view-space arithmetic (which column, which day) and every other commit in
-   * the component is built in `calendar-app` for the same reason. Omit it and
-   * the control doesn't render.
-   */
+  /** Promote to / demote from the all-day lane. Omit and the control doesn't render. */
   onToggleAllDay?: (allDay: boolean) => void;
-  /**
-   * Move the selection to another placement — the ‹ › instance stepper, and
-   * the event a scope choice leaves behind (a detached occurrence, or the new
-   * master of a "this and following" split).
-   *
-   * `id` is a PLACEMENT id: `occurrenceKey(masterId, occurrenceStart)` for an
-   * instance, a bare store id for a detached single event. `date` is the day
-   * it lives on, so the host can move the anchor if it's outside the view —
-   * stepping to next month's occurrence has to navigate, not just select.
-   *
-   * Omit it and the stepper doesn't render (and a scope edit still applies,
-   * it just leaves the panel showing the master). `calendar-app.tsx` supplies
-   * it — see the report.
-   */
+  /** Select another placement (`id` is a placement id). Omit and the stepper doesn't render. */
   onSelectOccurrence?: (id: string, date: Date) => void;
-  /**
-   * Commit an edited time range, in minutes from the event's OWN start day —
-   * `endMin` past 1440 means "…the next day", so `1380 → 1740` is 11pm–5am.
-   *
-   * Implemented by the host like every other commit (`calendar-app` owns the
-   * column→instant arithmetic and the recurrence scope question). Omit it and
-   * the time row stays read-only.
-   */
+  /** Commit a time range in minutes from the event's own start day; `endMin` > 1440 is next day. */
   onEditTime?: (startMin: number, endMin: number) => void;
 }
 
@@ -484,7 +389,6 @@ export function EventPanel({
 }: EventPanelProps) {
   const calendarStore = useKloqStore();
   const announce = useAnnounce();
-  // locale/hour12 come from the settings, not the module defaults
   const g = useKloqSettings();
   const spanLabel = (a: number, b: number) =>
     a === b ? (dayNamesShort[a] ?? "") : `${dayNamesShort[a] ?? ""} – ${dayNamesShort[b] ?? ""}`;
@@ -495,18 +399,7 @@ export function EventPanel({
   const durRef = useRef<HTMLSpanElement>(null);
   const posRef = useRef<Pos>({ x: 0, y: 0, side: "right" });
   const mountedRef = useRef(false);
-  /**
-   * TWO identities, and mixing them up is the whole bug class recurrence
-   * introduces.
-   *
-   *  - `eventId` is the PLACEMENT id — `${masterId}#${occurrenceStart}` for an
-   *    instance. It keys the node registry, `data-cal-event` and the craft-bus
-   *    drag frames, so anchoring, following a drag and the disclosure state
-   *    all use it.
-   *  - `storeId` is the store event's id. EVERY `calendarStore.*` call uses
-   *    it: writing to a placement key would silently no-op, because the store
-   *    has never heard of it.
-   */
+  // eventId is the placement id (anchoring, drag frames); storeId is what calendarStore is keyed by
   const eventId = event.id;
   const storeId = event.source.id;
 
@@ -527,11 +420,8 @@ export function EventPanel({
   const spanEndMin = split
     ? spanStartMin + wallMinutesBetween(event.start, event.end)
     : event.endMin;
-  // the column the event BEGINS in; off-screen (negative) when the view is
-  // showing only its tail, in which case the day name is left out
+  // negative when only the tail is in view; the day name is then left out
   const spanDayIndex = event.dayIndex - event.segment.i;
-
-  // -- secondary-field disclosure ------------------------------------------
 
   const readOnly = event.readOnly === true;
 
@@ -582,11 +472,6 @@ export function EventPanel({
   const guestRef = useRef<HTMLInputElement>(null);
   const repeatRef = useRef<HTMLButtonElement>(null);
 
-  /**
-   * The recurrence anchor — the event's own start. Preset labels ("Monthly on
-   * the third Tuesday") and every default by-part are derived from it, and the
-   * store event is where `rrule` lives, so both come off `event.source`.
-   */
   const rrule = event.source.rrule;
   const anchorMs = parseInstant(event.source.start);
   const anchorDate = new Date(Number.isNaN(anchorMs) ? Date.now() : anchorMs);
@@ -599,7 +484,6 @@ export function EventPanel({
   const occurrence: Occurrence | undefined = event.occurrence;
   const master = event.source;
   const series = Boolean(rrule) && occurrence !== undefined;
-  /** The ‹ › pair needs somewhere to send the selection. */
   const stepper = series && Boolean(onSelectOccurrence);
   const neighbours = useMemo(
     () =>
@@ -609,14 +493,11 @@ export function EventPanel({
             next: nextOccurrence(master, occurrence.start),
           }
         : { prev: null, next: null },
-    // keyed on the fields the walk reads (rule, anchor, exdates), not the
-    // master's object identity — that changes per keystroke while the
-    // series' shape doesn't
+    // keyed on the fields the walk reads, not the master's identity (changes per keystroke)
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [master.id, master.rrule, master.start, exdatesOf(master).join(","), occurrence?.start],
   );
 
-  /** Walk to another occurrence without leaving the panel. */
   const stepTo = (target: Occurrence | null) => {
     if (!target || !onSelectOccurrence) return;
     const ms = parseInstant(target.start);
@@ -626,14 +507,7 @@ export function EventPanel({
     );
   };
 
-  /**
-   * The scope dialog. `null` when closed; the pending action while open.
-   *
-   * An edit scope of "this" or "following" DETACHES or SPLITS with an empty
-   * patch, then selects what it produced — after which the panel is editing a
-   * plain event and every keystroke below can go on committing straight to the
-   * store, which is the only way a live-binding panel and a series can coexist.
-   */
+  // "this"/"following" detach or split with an empty patch, then select the result
   const [scopeAsk, setScopeAsk] = useState<RecurrenceScopeAction | null>(null);
 
   const runScope = (scope: RecurrenceScope) => {
@@ -655,7 +529,6 @@ export function EventPanel({
     }
   };
 
-  /** Delete asks first when there's a series to disambiguate. */
   const requestDelete = () => {
     if (series) {
       setScopeAsk("delete");
@@ -666,23 +539,13 @@ export function EventPanel({
     onClose();
   };
 
-  /**
-   * Reminders and the organiser live on the store event, like `rrule` —
-   * `PlacedEvent` carries only what the grid draws, and an alert offset isn't
-   * geometry.
-   */
   const reminders = event.source.reminders;
   const reminderRef = useRef<HTMLButtonElement>(null);
   const calendarRef = useRef<HTMLButtonElement>(null);
 
-  /** You, if the host said who you are and you're on this invite. */
   const me = findAttendee(attendees, currentUserEmail);
 
-  /**
-   * Conflicts are a whole-calendar question, so the panel subscribes to the
-   * store rather than reading the projection it was handed — an event two
-   * weeks away can still double-book this one, and it isn't on screen.
-   */
+  // conflicts need the whole store, not the on-screen projection
   const allEvents = useSyncExternalStore(
     calendarStore.subscribe,
     calendarStore.getSnapshot,
@@ -712,12 +575,7 @@ export function EventPanel({
     [event.source, nearby, currentUserEmail],
   );
 
-  /**
-   * Disclosure + the guest draft are per-event, so the state carries the id it
-   * belongs to and is read through it — selecting a different event while the
-   * panel is open falls back to the fresh state without a reset effect (and
-   * without a stale frame).
-   */
+  // per-event state keyed by id, so switching events needs no reset effect
   const [disc, setDisc] = useState<Disclosure>(() => freshDisclosure(eventId));
   const d = disc.id === eventId ? disc : freshDisclosure(eventId);
   const { draft, invalid: draftInvalid } = d;
@@ -754,8 +612,6 @@ export function EventPanel({
     setDisc({ ...d, draft: "", invalid: false });
     return true;
   };
-
-  // -- positioning ---------------------------------------------------------
 
   const computePos = (anchor: DOMRect): Pos => {
     const wrap = wrapRef.current;
@@ -800,7 +656,7 @@ export function EventPanel({
     applyPos(next);
   };
 
-  // Open / re-select: entrance on first mount, morph on anchor change.
+  // entrance on first mount, morph on anchor change
   useLayoutEffect(() => {
     const wrap = wrapRef.current;
     const anchor = getAnchor(eventId);
@@ -810,7 +666,6 @@ export function EventPanel({
       mountedRef.current = true;
       const p = computePos(anchor.getBoundingClientRect());
       applyPos(p);
-      // grow out of the event: origin on the event-facing edge
       const card = wrap.querySelector<HTMLElement>("[data-slot=card]");
       if (card) {
         card.style.transformOrigin = p.side === "right" ? "left top" : "right top";
@@ -828,7 +683,6 @@ export function EventPanel({
         );
       }
     } else {
-      // different event while open — travel, don't replay the entrance
       reanchor(true);
       const card = wrap.querySelector<HTMLElement>("[data-slot=card]");
       card?.animate([{ opacity: 0.5 }, { opacity: 1 }], {
@@ -839,7 +693,6 @@ export function EventPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [eventId]);
 
-  // Track the block through calendar scroll / window resize.
   useEffect(() => {
     const onShift = () => reanchor(false);
     window.addEventListener("scroll", onShift, { capture: true, passive: true });
@@ -851,11 +704,7 @@ export function EventPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [eventId]);
 
-  // Revealing location / guests changes the panel's height, and `computePos`
-  // clamps y against that height — a stale measurement leaves the bottom of
-  // the card hanging off-screen. Re-anchor on every resize (silently; the
-  // growth animation is the row's, not the panel's), except while a drag is
-  // driving the position per-frame.
+  // re-anchor on resize so the y clamp sees the new height; skipped while a drag drives position
   useEffect(() => {
     const wrap = wrapRef.current;
     if (!wrap || typeof ResizeObserver === "undefined") return;
@@ -896,11 +745,9 @@ export function EventPanel({
           wrap.style.pointerEvents = "none";
           wrap.style.opacity = "0.85";
         }
-        // the block's rect already reflects its transform — just re-anchor
         follow();
         const live = liveRef.current;
         if (e.frame.endDayIndex !== undefined) {
-          // all-day lane drag — a day span, not a time range
           if (dayRef.current)
             dayRef.current.textContent = live.spanLabel(
               e.frame.dayIndex,
@@ -923,7 +770,7 @@ export function EventPanel({
         return;
       }
 
-      // drag:end — ride along with the settle spring, then let go
+      // ride along with the settle spring, then let go
       const start = performance.now();
       const settle = () => {
         follow();
@@ -945,26 +792,7 @@ export function EventPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [eventId]);
 
-  // -- focus + keys --------------------------------------------------------
-
-  /**
-   * Focus, and the one thing this panel must NOT do with it.
-   *
-   * A brand-new event goes straight to the title field — you asked for an
-   * event so you can name it, and that was already true.
-   *
-   * An existing event does **not** pull focus, and that is deliberate. The
-   * panel is *non-modal*: it opens on every selection, including every arrow
-   * key press, while the grid keeps its own roving tabindex. A panel that
-   * grabbed focus on open would fight that roving index on literally every
-   * arrow — focus to the block, focus to the panel, focus to the next block —
-   * and the newly selected event would never be the thing announced. So the
-   * block keeps focus, and the panel is one Tab away (it renders after the
-   * grid, is labelled, and is a `dialog` you can reach and leave).
-   *
-   * What it does owe a listener is the fact that it exists, which is what the
-   * announcement is for. Once per open, not once per re-anchor.
-   */
+  // only a new event pulls focus; otherwise the grid's roving tabindex keeps it (non-modal)
   useEffect(() => {
     if (!isNew || readOnly) return;
     const t = requestAnimationFrame(() => {
@@ -975,7 +803,7 @@ export function EventPanel({
   }, [isNew, eventId, readOnly]);
 
   useEffect(() => {
-    if (isNew) return; // the title field taking focus says it plainly enough
+    if (isNew) return;
     announce("Event details open, press Tab to edit");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -995,9 +823,7 @@ export function EventPanel({
     };
   }, []);
 
-  // Escape abandons the edit. A drag-created event is provisional until it's
-  // confirmed (⌘↵ / Done / clicking away), so escaping out of one discards it
-  // rather than leaving an untitled block behind.
+  // Escape abandons; a drag-created event is discarded rather than left untitled
   const cancelRef = useLatest(onCancel ?? onClose);
   useEffect(() => {
     /* While the scope dialog is up the listener isn't attached at all — it
@@ -1027,8 +853,7 @@ export function EventPanel({
     return () => document.removeEventListener("keydown", onKey);
   }, [scopeAsk]);
 
-  // ⌘⇧E exports the selected event as .ics. No dates are passed: `toICS`
-  // reads them off `event.source`, the store event, which carries instants.
+  // ⌘⇧E exports the selected event as .ics
   const eventRef = useLatest(event);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -1040,8 +865,6 @@ export function EventPanel({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-
-  // -- render --------------------------------------------------------------
 
   const c = EVENT_COLORS[event.color];
   /* The colour the event actually IS: its own when it has one, its calendar's
@@ -1080,10 +903,8 @@ export function EventPanel({
     },
     orientation: "horizontal",
   });
-  /** secondary fields not yet on screen — offered as one-tap add buttons */
   const addable = ADDABLE.filter(([f]) => !shows(f));
-  // Whether the Calendar row exists at all — `CalendarField` renders nothing
-  // without registered sources, and a dangling label row would be worse.
+  // CalendarField renders nothing without sources; avoid a dangling label row
   const hasCalendars = useCalendarSources().sources.length > 0;
 
   return (
@@ -1100,8 +921,7 @@ export function EventPanel({
       tabIndex={-1}
       className="fixed left-0 top-0 z-40 w-80 outline-none will-change-transform"
       onKeyDown={(e) => {
-        // ⌘↵ (ctrl on non-mac) saves from anywhere in the panel; plain Enter
-        // is left alone (newlines in the textarea, no accidental commits)
+        // ⌘↵ saves; plain Enter is left alone for the textarea
         if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
           e.preventDefault();
           onClose();
@@ -1109,7 +929,6 @@ export function EventPanel({
       }}
     >
       <Card className="gap-0 overflow-hidden p-0 shadow-lg/10">
-        {/* title + description + revealed secondary rows */}
         <div className="flex flex-col gap-2 p-3 pb-2.5">
           {readOnly ? (
             <div className="flex items-center gap-2 px-0.5">
@@ -1173,8 +992,7 @@ export function EventPanel({
                       e.preventDefault();
                       commitTimeEdit();
                     } else if (e.key === "Escape") {
-                      // abandon the draft, keep the panel — don't let the
-                      // panel's own Escape see this press
+                      // don't let the panel's own Escape see this press
                       e.stopPropagation();
                       setTimeEditing(false);
                     }
@@ -1231,7 +1049,6 @@ export function EventPanel({
             ) : null}
           </div>
 
-          {/* Double-booking. Quiet, never blocking: sometimes you mean it. */}
           {conflicts.length ? (
             <div
               role="status"
@@ -1443,7 +1260,6 @@ export function EventPanel({
               )
             ) : null}
 
-            {/* location */}
             {shows("location") ? (
               readOnly ? (
                 event.location ? (
@@ -1471,7 +1287,6 @@ export function EventPanel({
               )
             ) : null}
 
-            {/* video call */}
             {shows("meetingUrl") ? (
               readOnly ? (
                 event.meetingUrl ? (
@@ -1584,7 +1399,6 @@ export function EventPanel({
           )}
         </div>
 
-        {/* guests */}
         {shows("attendees") ? (
           <>
             <Separator />
@@ -1701,7 +1515,7 @@ export function EventPanel({
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === "," || e.key === "Tab") {
                         if (!draft.trim()) return;
-                        // ⌘↵ is the panel's save shortcut — don't steal it
+                        // ⌘↵ is the panel's save shortcut
                         if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) return;
                         if (commitGuests(draft) || e.key !== "Tab") e.preventDefault();
                       } else if (

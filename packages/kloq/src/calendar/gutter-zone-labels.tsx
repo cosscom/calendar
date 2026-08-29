@@ -1,13 +1,6 @@
 "use client";
 
-/**
- * gutter-zone-labels — the zone captions for the hour axis, rendered in the
- * STICKY header corner: the one spot that is both always visible and
- * horizontally aligned with the (scrollable) gutter below it.
- *
- * With `onPress` the labels render as a button into time-zone settings;
- * without it they are inert captions.
- */
+/** gutter-zone-labels — zone captions for the hour axis, in the sticky header corner. */
 
 import { useEffect, useState } from "react";
 import { cn } from "../lib/utils";
@@ -17,7 +10,7 @@ import { useKloqSettings } from "./settings-context";
 import { useGutterDate } from "./time-gutter";
 
 export interface GutterZoneLabelsProps {
-  /** The day the axis represents — one of `view.days` (see `gutterDateFor`). */
+  /** The day the axis represents (see `gutterDateFor`). */
   day: Date | undefined;
   /** Present ⇒ the labels render as a button and this fires on press. */
   onPress?: () => void;
@@ -39,7 +32,6 @@ export function GutterZoneLabels({ day, onPress }: GutterZoneLabelsProps) {
     if (needsFallback) setFallbackDay(displayNow());
   }, [needsFallback, displayNow]);
 
-  // nothing configured and nowhere to go — render the corner empty
   if (columns.length === 0 && !g.hasDisplayZone && !onPress) return null;
 
   /* Read at midday, not midnight: on a changeover day midnight can still be

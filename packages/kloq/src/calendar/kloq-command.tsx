@@ -1,27 +1,8 @@
 "use client";
 
 /**
- * kloq-command — the ⌘K menu.
- *
- * The rule this file is built around, borrowed wholesale from the Notion
- * Calendar teardown: **if it's an action, it's in ⌘K**. So everything the
- * calendar can do is here, grouped, with its shortcut shown — and anything
- * outside the calendar (a demo shell, a host app) can push its own actions in
- * through `registerCommands()` and land in the same list.
- *
- * Three surfaces share the one dialog:
- *
- * - **commands** — the grouped action list, plus two things derived from what
- *   you typed: a quick-add row, and matching events from the *whole store*.
- *   Whole-store search is the point: with real instants an event finally has
- *   somewhere to be found, including weeks the grid isn't showing.
- * - **quick add** — the natural-language field, with the understood spans
- *   underlined live (see `quick-add-input.tsx`).
- * - **nested pickers** — Go to date… and Set theme…, because a flat list of
- *   14 themes stopped scaling the moment there were 14 of them.
- *
- * Everything mutating goes through `useKloqStore()`, so quick add is undoable
- * and hits the optimistic seam exactly like a drag does.
+ * kloq-command — the ⌘K menu: grouped actions, quick add, whole-store event
+ * search, and nested Go to date… / Set theme… pickers.
  */
 
 import {
@@ -142,43 +123,22 @@ export interface KloqCommandMenuProps {
   onSwitchView: (view: KloqView) => void;
   onJumpToDay: (date: Date) => void;
   onToday: () => void;
-  /**
-   * Step the visible range by its own unit, the way ← / → and PgUp / PgDn do.
-   * Omit it and the two rows simply don't appear.
-   */
+  /** Step the visible range by its own unit; omit and the two rows don't appear. */
   onStepRange?: (dir: -1 | 1) => void;
   onQuickCreate: () => void;
   onReset: () => void;
   onShortcuts: () => void;
-  /**
-   * The WHOLE store, not the visible projection — search spans every event
-   * that exists, which is the entire reason it's worth having.
-   */
+  /** The whole store, not the visible projection — search spans every event. */
   events?: CalEvent[];
-  /**
-   * Navigate to and select an event. Called for a search hit and for an event
-   * quick add just created. Without it, results are inert.
-   */
+  /** Navigate to and select an event; without it, results are inert. */
   onSelectEvent?: (event: CalEvent) => void;
-  /**
-   * Length of a quick-added event when the text doesn't say. Wire this to the
-   * same constant quick-create uses so the two can never drift.
-   */
+  /** Length of a quick-added event when the text doesn't say. */
   defaultDurationMin?: number;
-  /**
-   * The currently selected event. Enables "Move to…" — without it that row
-   * simply doesn't appear, since there is nothing to move.
-   */
+  /** The currently selected event; enables "Move to…". */
   selectedEvent?: CalEvent | null;
-  /**
-   * Which occurrence of a recurring series is selected. Without it a scoped
-   * "Move to…" falls back to the series' first occurrence.
-   */
+  /** Selected occurrence of a recurring series; scoped "Move to…" falls back to the first. */
   selectedOccurrence?: Occurrence | null;
-  /**
-   * Keymap overrides, so the rows' key hints show the REAL bindings — the
-   * same table the keyboard layer dispatches from. Omit for the defaults.
-   */
+  /** Keymap overrides so key hints show the real bindings. */
   keymap?: Keymap;
 }
 
@@ -212,9 +172,7 @@ export function KloqCommandMenu({
   const [quickValue, setQuickValue] = useState("");
   const [moveValue, setMoveValue] = useState("");
 
-  // Re-read on every open rather than at mount: the scheme, the theme and the
-  // clock can all change from elsewhere while the menu is closed. Defaulting
-  // to light keeps the server render and the first client render identical.
+  // Re-read on every open: scheme/theme/clock can change while closed; light default matches SSR.
   const [isDark, setIsDark] = useState(false);
   const [themeId, setThemeId] = useState("");
   const [now, setNow] = useState(() => new Date(0));
@@ -242,8 +200,6 @@ export function KloqCommandMenu({
 
   const close = useCallback(() => onOpenChange(false), [onOpenChange]);
 
-  /* ── quick add ─────────────────────────────────────────────────────── */
-
   const parsed = useMemo(
     () => parseQuickAdd(quickValue, now, { defaultDurationMin }),
     [quickValue, now, defaultDurationMin],
@@ -253,8 +209,6 @@ export function KloqCommandMenu({
     const r = parsed;
     if (!r.start || !r.end) return;
     const preview = quickAddPreview(r, now);
-    // the default ACCOUNT's calendar, off the live registry — same rule the
-    // drag-create and grid-menu paths follow
     const calendarId = newEventCalendarId();
     const base = {
       id: newEventId(),
@@ -265,8 +219,7 @@ export function KloqCommandMenu({
         ? { attendees: r.attendees.map((email) => ({ email })) }
         : {}),
     };
-    // The parser's all-day `end` is the inclusive last day; the store's is
-    // exclusive. This is the boundary, so the +1 happens exactly here.
+    // Parser's all-day `end` is inclusive; the store's is exclusive.
     const event: CalEvent = r.allDay
       ? {
           ...base,
@@ -289,14 +242,10 @@ export function KloqCommandMenu({
     setMode("quick-add");
   }, []);
 
-  /* ── actions ───────────────────────────────────────────────────────── */
-
   const run = useCallback(
     (a: Action) => {
       if (a.disabled) return;
-      // A nested picker — and a row you're meant to try more than once, like
-      // a theme — keeps the dialog open. Everything else dismisses it BEFORE
-      // acting, so the action never animates behind a closing sheet.
+      // Close before acting so the action never animates behind a closing sheet.
       if (!a.nested && !a.keepOpen) close();
       a.run();
     },
@@ -314,7 +263,6 @@ export function KloqCommandMenu({
       return key ? displayKey(key) : undefined;
     };
 
-    /* quick add — derived from what's typed, so it leads */
     if (trimmed) {
       const r = parseQuickAdd(trimmed, now, { defaultDurationMin });
       const preview = quickAddPreview(r, now);
@@ -331,7 +279,6 @@ export function KloqCommandMenu({
       });
     }
 
-    /* events — the whole store, not the visible range */
     for (const hit of searchEvents(events ?? [], trimmed, { now, limit: 6 })) {
       const e = hit.event;
       out.push({
@@ -347,7 +294,6 @@ export function KloqCommandMenu({
       });
     }
 
-    /* calendar */
     out.push(
       {
         id: "new-event",
@@ -399,7 +345,6 @@ export function KloqCommandMenu({
       },
     );
 
-    /* navigation */
     out.push(
       {
         id: "today",
@@ -461,7 +406,6 @@ export function KloqCommandMenu({
       });
     });
 
-    /* view */
     (
       [
         ["day", "Day view", hintFor("view-day")],
@@ -515,7 +459,6 @@ export function KloqCommandMenu({
       },
       {
         id: "theme:picker",
-        // searchable by every theme name, so "nord" still finds the way in
         search: `set theme ${THEMES.map((t) => `${t.name} ${t.credit ?? ""}`).join(" ")}`,
         label: "Set theme…",
         meta: THEMES.find((t) => t.id === themeId)?.name,
@@ -530,7 +473,6 @@ export function KloqCommandMenu({
       },
     );
 
-    /* app */
     out.push(
       {
         id: "design-mode",
@@ -554,7 +496,6 @@ export function KloqCommandMenu({
       },
     );
 
-    /* registered — grouped alongside, registration order preserved */
     for (const c of registered) {
       out.push({
         id: c.id,
@@ -758,24 +699,14 @@ export function KloqCommandMenu({
               event={selectedEvent}
               now={now}
               onCommit={(target) => {
-                // MoveToInput built the target from display-zone wall time
-                // (`g.toDisplay`), so the inverse is formatInstant WITH the
-                // display zone — without it a zoned calendar shifts every
-                // move by the zone offset.
+                // Target is display-zone wall time, so format with the display zone.
                 const patch = {
                   start: formatInstant(target.start, g.displayZone),
                   end: formatInstant(target.end, g.displayZone),
                 };
                 setMoveValue("");
                 onOpenChange(false);
-                // A recurring event asks the scope question first — writing
-                // the patch straight onto the master would rewrite the whole
-                // series with no prompt. The dialog lives at the calendar
-                // root (`use-recurrence-scope`), so it survives this menu
-                // closing.
-                // the SELECTED occurrence, so "this event" moves the instance
-                // the user acted on; the first-occurrence fallback covers a
-                // host that never passes it
+                // Recurring events ask the scope question first; the dialog outlives this menu.
                 const occurrence = selectedEvent.rrule
                   ? (selectedOccurrence ??
                     occurrenceAt(selectedEvent, selectedEvent.start))
@@ -829,8 +760,7 @@ export function KloqCommandMenu({
             <CommandInput
               placeholder={surface.placeholder}
               onKeyDown={(e) => {
-                // Escape steps out of a nested picker before it closes the
-                // whole menu — one level at a time, like a real submenu.
+                // Escape steps out of a nested picker before closing the whole menu.
                 if (e.key === "Escape" && mode !== "commands") {
                   e.preventDefault();
                   e.stopPropagation();

@@ -4,7 +4,7 @@ import type React from "react";
 import { Kbd, KbdGroup } from "../ui/kbd";
 import { useDesignMode } from "./design-mode-provider";
 
-/** Always-visible pill, bottom-left: the invitation to press ⌥D. */
+/** Always-visible pill, bottom-left. */
 export function DesignModeHint(): React.ReactElement {
   const { enabled, toggle } = useDesignMode();
   return (

@@ -1,19 +1,6 @@
 "use client";
 
-/**
- * use-density — the React binding for `lib/density.ts`.
- *
- *  - `useDensity()` — subscribe to the persisted density/zoom store and get
- *    the actions. SSR-safe: the server snapshot is the defaults; the
- *    persisted value is adopted in a layout effect, before paint.
- *  - `useZoomAnchoredScroll(scrollRef, settings)` — keep the time you were
- *    looking at in place when `hourHeight` changes. `scrollTop` is in pixels,
- *    so without re-anchoring every zoom step shifts the visible time. The
- *    anchor is the pointer when it is over the grid, else the viewport's
- *    vertical centre — never the top edge. The pre-change `scrollTop` must be
- *    captured before React mutates the DOM (a layout effect is already too
- *    late), hence the passive scroll listener maintaining `lastScroll`.
- */
+/** use-density — the React binding for `lib/density.ts`. */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { KloqSettings } from "../lib/calendar-config";
@@ -52,13 +39,7 @@ export interface DensityControls extends DensityState {
   resetZoom: () => void;
 }
 
-/**
- * The live density/zoom state and its actions.
- *
- * Safe to call from anywhere — the store is module-level (like the theme), so
- * a ⌘K entry, a toolbar button and the keyboard layer all drive the same
- * state without any of them being inside the calendar's tree.
- */
+/** The live density/zoom state and its actions. Safe to call anywhere; the store is module-level. */
 export function useDensity(): DensityControls {
   const state = useSyncExternalStore(
     subscribeDensity,
@@ -103,34 +84,23 @@ export function useDensity(): DensityControls {
   );
 }
 
-/* ── zoom-anchored scrolling ──────────────────────────────────────────── */
-
 /** How stale a pointer position may be and still count as "where you're looking". */
 const POINTER_FRESH_MS = 2000;
 
-/**
- * Keep the visible time fixed across an `hourHeight` change.
- *
- * Wire it next to the scroller. It does nothing at all until `hourHeight`
- * actually changes, so a calendar that never zooms pays one ref write per
- * scroll event and nothing else.
- */
+/** Keep the visible time fixed across an `hourHeight` change. */
 export function useZoomAnchoredScroll(
   scrollRef: React.RefObject<HTMLDivElement | null>,
   settings: KloqSettings,
 ): void {
-  /** last-known scrollTop, captured BEFORE React's DOM mutation */
+  // scrollTop must be captured BEFORE React's DOM mutation; a layout effect is too late
   const lastScroll = useRef(0);
-  /** last-known pointer y in client coords, and when we saw it */
   const pointer = useRef({ y: 0, t: 0 });
-  /** the scale in force at the previous commit */
   const prev = useRef({
     hourHeight: settings.hourHeight,
     dayStartMin: settings.dayStartMin,
   });
 
-  // track the ELEMENT, not the ref: a ref never changes identity, so a
-  // scroller remount (view switch) must re-run the subscription below
+  // track the element, not the ref: a scroller remount must re-run the subscription
   const [scrollEl, setScrollEl] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
     setScrollEl(scrollRef.current);

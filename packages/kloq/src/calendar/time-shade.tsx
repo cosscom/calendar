@@ -1,22 +1,8 @@
 "use client";
 
 /**
- * Time-awareness washes over the grid canvas.
- *
- * - Past wash: everything before *now* — full-height on columns left of
- *   today, and today's column down to the now-line. Its bottom edge IS the
- *   now-line: both update on the same 30s cadence, so the boundary between
- *   past and future never drifts from the red line.
- * - Working-hours tint: a barely-there wash outside `workingHours`
- *   (default 9–17), across every column.
- * - **Unavailable hatch:** the regions `minDate`/`maxDate`/`isSlotDisabled`
- *   refuse. This one is not a mood — it is a statement about what the grid
- *   will and won't accept, and it has to read as such BEFORE you drag into it.
- *   So it is the only band with a texture (a diagonal hatch) and an edge: the
- *   other two are conveyed by tint, and tint alone is colour alone.
- *
- * All three are theme-derived (color-mix on coss tokens), pointer-transparent,
- * and sit above the hour lines but below every event block.
+ * Time-awareness washes over the grid canvas: past wash, working-hours tint,
+ * and the unavailable hatch. All pointer-transparent, above hour lines, below events.
  */
 
 import { useEffect, useMemo, useState } from "react";
@@ -33,10 +19,8 @@ export interface WorkingHours {
 }
 
 /**
- * "Now" in the DISPLAY zone's clock, as minutes into the day. Null until the
- * first client tick (now is unknowable on the server). Ticks are aligned to
- * wall-clock 30s boundaries so every consumer — shade, now-line, jump pill —
- * moves in the same frame instead of drifting up to a full interval apart.
+ * "Now" in the display zone as minutes into the day; null until the first client tick.
+ * Ticks align to wall-clock 30s boundaries so every consumer moves in the same frame.
  */
 export function useNowMinutes(): number | null {
   const g = useKloqSettings();
@@ -63,11 +47,7 @@ interface TimeShadeProps {
   workingHours: WorkingHours | false;
 }
 
-/**
- * Visually hidden, but not hidden from assistive tech. Same clip-rect idiom
- * and the same reasoning as `live-region.tsx`: written inline so it survives a
- * host that never loads the stylesheet.
- */
+// visually hidden but not from AT; inline so it survives a host without the stylesheet
 const SR_ONLY = {
   position: "absolute",
   width: "1px",
@@ -102,16 +82,13 @@ export function TimeShade({ todayIndex, dayCount, workingHours }: TimeShadeProps
       }),
     [days, constraints, g.dayStartMin, g.dayEndMin, g.snapMinutes, g.fromDisplay],
   );
-  // every band is clamped into the visible window first: with a clipped day
-  // range (7am-8pm) the 9-17 tint has nothing to draw above 7am, and an
-  // unclamped `minutesToPx` would hand it a negative offset
+  // clamp into the visible window: a clipped day range would give negative offsets
   const y = (min: number) => g.minutesToPx(g.clampMinutes(min));
 
   return (
     <>
       {workingHours ? (
         <>
-          {/* before working hours */}
           <div
             aria-hidden
             className="cal-offhours"
@@ -122,7 +99,6 @@ export function TimeShade({ todayIndex, dayCount, workingHours }: TimeShadeProps
               width: "100%",
             }}
           />
-          {/* after working hours */}
           <div
             aria-hidden
             className="cal-offhours"
@@ -136,7 +112,6 @@ export function TimeShade({ todayIndex, dayCount, workingHours }: TimeShadeProps
         </>
       ) : null}
 
-      {/* unavailable regions — hatched, edged, and spoken (below) */}
       {bands.map((b) => (
         <div
           key={`${b.dayIndex}:${b.startMin}`}
@@ -172,7 +147,7 @@ export function TimeShade({ todayIndex, dayCount, workingHours }: TimeShadeProps
         </ul>
       ) : null}
 
-      {/* past wash — client-only (now is unknowable on the server) */}
+      {/* past wash is client-only */}
       {minutes !== null && todayIndex >= 0 ? (
         <>
           {todayIndex > 0 ? (

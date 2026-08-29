@@ -1,48 +1,4 @@
-/**
- * The instant → column projection: the one place store events become
- * `PlacedEvent`s.
- *
- * The store keeps real instants. The engine, the grid, the lane, the panel
- * and the keyboard layer all work in visible-column space. This function is
- * the boundary, and it is pure so it can be tested without rendering — but it
- * has exactly ONE caller, a `useMemo` in `calendar-app`. Nothing in the drag
- * engine may call it: `alignCandidates` and `moveTargets` run inside the rAF
- * loop and must keep reading precomputed numbers.
- *
- * Three rules live here and nowhere else:
- *
- *  - **All-day `end` is exclusive.** Every lane surface below this point is
- *    inclusive, so the conversion is `endDayIndex = endColExclusive - 1`.
- *    Its only counterpart is `dateOnlyAfter` on the commit side. A `+1` or
- *    `-1` anywhere else gives intermittently one-day-too-long chips.
- *  - **Cross-midnight timed events SPLIT.** One placement per calendar day
- *    the event's wall-clock span touches, each clipped to its own day and
- *    carrying `segment: { i, n }`. `n` counts the event's own days, not the
- *    visible ones, so segment ids don't change as you scroll and
- *    `i < n - 1` means "continues past midnight" rather than "ran off the
- *    edge of the view". Segment ids extend the occurrence scheme:
- *    `${base}@${i}`, and a one-segment event keeps `base` byte for byte.
- *  - **Anything that doesn't overlap the view is dropped**, as is anything
- *    whose instants don't parse. A calendar can hold events for any date;
- *    only the visible ones are placed.
- *
- * ## Recurrence (PLAN.md 11b)
- *
- * A recurring master is placed once per OCCURRENCE, not once. Expansion is a
- * seam — `lib/recurrence.ts`, or whatever a host registered — and the only
- * thing this file adds is identity:
- *
- *  - `PlacedEvent.id` on an instance is `${masterId}#${occurrenceStart}`.
- *    That id is what the React key, `data-cal-event`, the node registry, the
- *    FLIP view-switch snapshot and the overlap layout map are all keyed by,
- *    and twelve instances of one master would collide in every one of them.
- *  - An event with NO rule keeps its bare id, byte for byte. Nothing that
- *    works today changes; the compound form appears exactly where the
- *    collision would have been.
- *  - `source` stays the MASTER store event. Every `store.get/update/remove`
- *    call handed a placement id must therefore go through `masterIdOf` (or
- *    read `placed.source.id`) — see `PlacedOccurrence`.
- */
+/** The instant → column projection. Pure; called from one `useMemo`, never from the rAF drag loop. */
 
 import {
   asPlacementId,
@@ -73,66 +29,35 @@ import {
 } from "./event-window";
 import { MS_PER_DAY, MINUTES_PER_DAY } from "./date-math";
 
-/**
- * A placement that knows which occurrence of a series it is.
- *
- * Structurally a `PlacedEvent` — every existing surface consumes it unchanged
- * — with the instance identity added. `occurrence` is absent for a plain
- * event, which is the same signal as `id === source.id`.
- *
- * It is declared HERE rather than on `PlacedEvent` because `calendar-types.ts`
- * is owned elsewhere; folding these two fields into `PlacedEvent` is the right
- * end state and is noted in the report.
- */
+/** A `PlacedEvent` that knows which occurrence of a series it is; `occurrence` is absent for plain events. */
 export interface PlacedOccurrence extends PlacedEvent {
-  /**
-   * This instance's own instants — the master's, for a plain event. Declared
-   * because a placement has always CARRIED them (`{ ...e }`) without saying
-   * so, and an instance is the one case where they differ from `source`.
-   */
+  /** this instance's own instants — the master's, for a plain event */
   start: Instant;
   end: Instant;
   /** the store event this placement belongs to — always the master */
   source: CalEvent;
   /** absent when the event has no rule (or none we could expand) */
   occurrence?: Occurrence;
-  /** the series produced more instances than the expansion would return */
   truncated?: boolean;
 }
 
 export interface Projection {
-  /** every placed event, in store order */
   all: PlacedOccurrence[];
-  /** grid events only — a STABLE array; the engine reads it every rAF */
+  /** a STABLE array; the engine reads it every rAF */
   timed: PlacedOccurrence[];
-  /** lane events only */
   allDay: PlacedOccurrence[];
 }
 
-/**
- * The visible slice of the day, in absolute minutes from midnight. Defaults
- * to the whole day, which is what every caller got before `dayStartHour`/
- * `dayEndHour` existed.
- */
+/** The visible slice of the day in absolute minutes from midnight; defaults to the whole day. */
 export interface DayBounds {
   dayStartMin?: number;
   dayEndMin?: number;
-  /**
-   * Recurrence expansion. Omit for the registered engine (or the built-in);
-   * pass `false` to place every master exactly once, which is what the
-   * calendar did before expansion existed and what a host that hands us
-   * PRE-EXPANDED instances wants.
-   */
+  /** Recurrence expansion: omit for the registered engine, `false` to place every master once. */
   expand?: ExpandRecurrenceFn | false;
-  /**
-   * The zone the columns are drawn in. Omit for the browser's own — which is
-   * the only case where a `Date`'s local getters already read the right
-   * clock, and why the default path constructs no proxy at all.
-   */
+  /** The zone the columns are drawn in; omit for the browser's own. */
   timeZone?: string;
 }
 
-/** One day of slack each side, so a span that starts off-screen still shows. */
 export function projectEvents(
   events: readonly CalEvent[],
   view: Pick<ViewDescriptor, "days" | "dayCount">,
@@ -152,7 +77,7 @@ export function projectEvents(
      it and keep only the right-hand `startOfLocalDay`. Same rounding, so DST
      days still count as one day. */
   const firstMs = first.getTime();
-  /** Column an instant's local day falls in — may be outside the view. */
+  // rounded so DST days still count as one day; may be outside the view
   const columnOf = (d: Date) =>
     Math.round((startOfLocalDay(d).getTime() - firstMs) / MS_PER_DAY);
 
@@ -170,11 +95,6 @@ export function projectEvents(
     ),
   };
 
-  /**
-   * Place ONE instance. `e` is the master (identity, colour, everything the
-   * renderer reads); `start`/`end` are this instance's own instants, which for
-   * a non-recurring event are the master's.
-   */
   const place = (
     e: CalEvent,
     start: string,
@@ -185,34 +105,25 @@ export function projectEvents(
     const startMs = parseInstant(start);
     const endMs = parseInstant(end);
     if (Number.isNaN(startMs) || Number.isNaN(endMs)) return;
-    // A date-only instant IS a calendar day: it has no clock reading to
-    // re-express, so a display zone must not shift it. Only timed events are
-    // projected through the zone.
+    // a date-only instant is a calendar day: the display zone must not shift it
     const startIsDateOnly = isDateOnly(start);
     const startDate = startIsDateOnly
       ? new Date(startMs)
       : displayDate(startMs, tz);
-    // An instance's identity is its own — see the header. A rule-free event
-    // keeps its bare id, so nothing about today's calendar changes.
     const baseId = occurrence
       ? occurrenceKey(e.id, occurrence.start)
       : asPlacementId(e.id);
 
     if (e.allDay) {
       const startCol = columnOf(startDate);
-      // exclusive end; a backwards or equal one still covers its start day
+      // all-day `end` is exclusive; a backwards or equal one still covers its start day
       const endColExclusive = Math.max(startCol + 1, columnOf(new Date(endMs)));
-      // range-intersect against the visible columns
       const lo = Math.max(0, startCol);
       const hiExclusive = Math.min(view.dayCount, endColExclusive);
-      if (hiExclusive <= lo) return; // no overlap with this view
+      if (hiExclusive <= lo) return;
       const placed: PlacedOccurrence = {
         ...e,
         id: baseId,
-        // A placement's colour is RESOLVED (`PlacedEvent.color` is required).
-        // The calendar's colour is folded in before this by the caller, which
-        // is the only layer that may read the source registry — so all that is
-        // left here is the last resort for an event nobody coloured.
         color: e.color ?? DEFAULT_EVENT_COLOR,
         start,
         end,
@@ -230,8 +141,6 @@ export function projectEvents(
       all.push(placed);
     } else {
       const startCol = columnOf(startDate);
-      // Segments only ever run FORWARD from the start day, so an event that
-      // begins after the last column has nothing in view.
       if (startCol >= view.dayCount) return;
       /* The other edge used to be `startCol < 0 → return`, which is no longer
          true: a span beginning the night before the view still shows its
@@ -283,37 +192,27 @@ export function projectEvents(
          than "ran off the edge of the view". An end landing exactly on a
          midnight belongs to the day before it: 23:00→24:00 is one segment. */
       const n = rawEnd > rawStart ? Math.ceil(rawEnd / MINUTES_PER_DAY) : 1;
-      // the exact left-edge test — the cheap one above is only a prefilter
       if (startCol + n - 1 < 0) return;
 
       for (let i = 0; i < n; i += 1) {
         const col = startCol + i;
         if (col < 0) continue;
         if (col >= view.dayCount) break;
-        // this segment's own minutes, in ITS day's coordinates
         const segStart = i === 0 ? rawStart : 0;
         const segEnd = Math.min(rawEnd - i * MINUTES_PER_DAY, MINUTES_PER_DAY);
-        // A CLIPPED day range (7am–8pm) drops what it can't draw rather than
-        // placing it off-canvas: a segment wholly before or after the window
-        // isn't in this view at all. A zero-length event exactly at the top
-        // edge survives — it's on the boundary, not outside it.
+        // segments outside a clipped day range are dropped; a zero-length event at the top edge survives
         if (segStart >= dayEndMin) continue;
         if (segEnd <= dayStartMin && segEnd > segStart) continue;
-        // partial overlaps clamp to the window; at the 0–24 default this is
-        // the identity
         const startMin = Math.max(dayStartMin, segStart);
         const endMin = Math.max(startMin, Math.min(dayEndMin, segEnd));
         const placed: PlacedOccurrence = {
           ...e,
           id: segmentKey(baseId, i, n),
-          // resolved — see the all-day arm above
           color: e.color ?? DEFAULT_EVENT_COLOR,
           start,
           end,
           allDay: false,
           dayIndex: col,
-          // required, and equal to dayIndex: a timed placement occupies one
-          // column, so nothing downstream has to ask whether it's set
           endDayIndex: col,
           startMin,
           endMin,
@@ -337,8 +236,6 @@ export function projectEvents(
   const visible = eventWindow(first, view.days[view.days.length - 1]);
 
   for (const e of events) {
-    // No rule is the overwhelmingly common case and it must stay free: no
-    // expansion call, no occurrence object, no compound id.
     if (!e.rrule || expand === false) {
       if (!mayOverlapWindow(e, visible)) continue;
       place(e, e.start, e.end);

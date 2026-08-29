@@ -1,16 +1,8 @@
 "use client";
 
 /**
- * use-history — bounded undo/redo over the internal store.
- *
- * Every committed change already flows through the store's change listener
- * with before/after snapshots, so history is snapshot-based: undo replays
- * `before` via `replaceAll` (which persists + notifies but never re-records),
- * redo replays `after`.
- *
- * Positional undos never teleport — the affected blocks FLIP from where they
- * are to where the snapshot puts them, on the same settle spring the drag
- * engine uses.
+ * use-history — bounded snapshot undo/redo over the store; replays via
+ * `replaceAll` (never re-records) and FLIPs the affected blocks.
  */
 
 import { entriesFor } from "../lib/recurrence";
@@ -31,7 +23,6 @@ const SPRING_MS = 200;
 interface Entry {
   before: CalEvent[];
   after: CalEvent[];
-  /** ids whose geometry the replay may change — the FLIP set */
   ids: string[];
 }
 
@@ -45,8 +36,6 @@ function idsOf(change: KloqChange): string[] {
     case "reset":
       return [];
     case "batch":
-      // one entry, every id in it — a three-event paste FLIPs all three and
-      // takes exactly one ⌘Z, which is the whole point of the batch primitive
       return change.changes.flatMap(idsOf);
   }
 }
@@ -64,7 +53,6 @@ export function useHistory(
   const future = useRef<Entry[]>([]).current;
 
   useEffect(() => {
-    // a swapped store must not inherit the old store's snapshots
     past.length = 0;
     future.length = 0;
     if (!isHistoryCapable(store)) return;
@@ -98,13 +86,11 @@ export function useHistory(
         }
       flushSync(() => store.replaceAll(events));
       if (reduced) return;
-      // …and spring them from there to where the snapshot put them
       for (const id of entry.ids)
       for (const [key, node] of entriesFor(registry, id)) {
         const old = beforeRects.get(key) ?? beforeLead.get(id);
         const now = node.getBoundingClientRect();
         if (!old) {
-          // the block was re-created by the replay — pop it in
           node.animate(
             [
               { opacity: 0, transform: "scale(0.94)" },

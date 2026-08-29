@@ -1,18 +1,8 @@
 "use client";
 
 /**
- * use-marquee — drag a box over the grid to select the events it touches.
- *
- * ⌘/Ctrl-drag marquees (plain drag creates); add ⇧ to keep what was already
- * selected. Matches the drag engine's discipline — pointer capture, one rAF
- * loop, nothing visible before the intent threshold, direct DOM writes with a
- * single React update on pointerup, capture-phase Escape cancel.
- *
- * Deliberately NOT a member of the drag engine's `Drag` union: the marquee
- * shares the discipline but none of the machinery (no snapping, ghost, or
- * store commit). Mutual exclusion lives at the pointerdown: `week-grid`
- * offers the event to the marquee first and only arms the engine if it
- * declines.
+ * use-marquee — ⌘/Ctrl-drag a box to select events (⇧ keeps the existing selection).
+ * `week-grid` offers pointerdown here first and only arms the drag engine if declined.
  */
 
 import { useCallback, useEffect, useRef } from "react";
@@ -25,58 +15,43 @@ import { isToggleModifier } from "./use-selection";
 import { prefersReducedMotion } from "../lib/springs";
 import { useLatest } from "../lib/use-latest";
 
-/** px from the scroll edge where auto-scroll engages (engine constants). */
 const EDGE_ZONE = 56;
 const EDGE_MAX_V = 14;
 
 
 export interface MarqueeOptions {
-  /** the grid canvas — every coordinate here is relative to it */
   canvasRef: RefObject<HTMLElement | null>;
-  /** the absolutely-positioned box the marquee draws into */
   boxRef: RefObject<HTMLElement | null>;
-  /** the grid's scroll container, for edge auto-scroll */
   scrollRef?: RefObject<HTMLElement | null>;
-  /** visible column count */
   dayCount: number;
-  /** live placements — read per frame, so this must be cheap */
+  /** read per frame — must be cheap */
   getEvents: () => readonly PlacedEvent[];
-  /** placement id → node; falls back to a querySelector lookup when absent */
   registry?: Map<string, HTMLElement>;
-  /** the one React update: the ids the box ended up touching */
   onCommit: (ids: string[], additive: boolean) => void;
 }
 
 interface MarqueeState {
   pointerId: number;
   captureEl: HTMLElement;
-  /** anchor in CANVAS coordinates, so scrolling mid-drag doesn't drag it */
+  /** canvas coordinates, so scrolling mid-drag doesn't move it */
   anchorX: number;
   anchorY: number;
-  /** viewport pointer, updated by pointermove, sampled by the loop */
   clientX: number;
   clientY: number;
   additive: boolean;
   moved: boolean;
   cancelled: boolean;
   raf: number;
-  /** ids currently painted as hits, and their pre-paint inline styles */
   painted: Map<string, { outline: string; outlineOffset: string }>;
   hits: string[];
 }
 
 export interface MarqueeHandle {
-  /**
-   * Offer a canvas pointerdown to the marquee. Returns `true` when it took
-   * the gesture, in which case the caller must NOT hand it to the drag
-   * engine.
-   */
+  /** Returns `true` when it took the gesture — the caller must then not arm the drag engine. */
   tryStart(e: React.PointerEvent<HTMLElement>): boolean;
-  /** true while a marquee is armed or live — the grid suppresses its click */
   isActive(): boolean;
 }
 
-/** The selection outline painted live on a hit block, restored on drop. */
 const HIT_OUTLINE = "2px solid var(--color-ring)";
 
 export function useMarquee(opts: MarqueeOptions): MarqueeHandle {
@@ -104,7 +79,6 @@ export function useMarquee(opts: MarqueeOptions): MarqueeHandle {
       for (const [id, prev] of st.painted) {
         if (next.has(id)) continue;
         const el = nodeFor(id);
-        // restore the EXACT inline values we found, never a blanket ""
         if (el) {
           el.style.outline = prev.outline;
           el.style.outlineOffset = prev.outlineOffset;
@@ -149,19 +123,16 @@ export function useMarquee(opts: MarqueeOptions): MarqueeHandle {
     try {
       st.captureEl.releasePointerCapture(st.pointerId);
     } catch {
-      // capture already gone (pointercancel) — nothing to release
     }
     s.current = null;
   }, [unpaint]);
 
-  /** One frame: read the pointer, write the box, repaint the hit set. */
   const frame = useCallback(() => {
     const st = s.current;
     const canvas = o.current.canvasRef.current;
     const box = o.current.boxRef.current;
     if (!st || !canvas || !box) return;
 
-    // edge auto-scroll, ramped exactly like the engine's
     const scroller = o.current.scrollRef?.current;
     if (scroller && st.moved) {
       const r = scroller.getBoundingClientRect();
@@ -193,7 +164,6 @@ export function useMarquee(opts: MarqueeOptions): MarqueeHandle {
     st.raf = requestAnimationFrame(frame);
   }, [paint]);
 
-  /** Cross the intent threshold: only now does anything become visible. */
   const engage = useCallback(() => {
     const st = s.current;
     const box = o.current.boxRef.current;
@@ -210,8 +180,7 @@ export function useMarquee(opts: MarqueeOptions): MarqueeHandle {
   const tryStart = useCallback(
     (e: React.PointerEvent<HTMLElement>): boolean => {
       if (e.button !== 0) return false;
-      // ⌘ (Ctrl off Apple) arms the marquee; ⇧ alone does not — it extends a
-      // click, and a bare ⇧-drag on empty grid must keep creating an event
+      // ⇧ alone does not arm: a bare ⇧-drag on empty grid must keep creating an event
       if (!isToggleModifier(e)) return false;
       if (s.current) return false;
       const canvas = o.current.canvasRef.current;
@@ -233,8 +202,7 @@ export function useMarquee(opts: MarqueeOptions): MarqueeHandle {
         painted: new Map(),
         hits: [],
       };
-      // the loop runs from the start so the threshold check has fresh
-      // pointer data, but writes nothing until `moved`
+      // the loop runs from the start but writes nothing until `moved`
       s.current.raf = requestAnimationFrame(frame);
       return true;
     },
@@ -263,9 +231,7 @@ export function useMarquee(opts: MarqueeOptions): MarqueeHandle {
       if (!st || e.pointerId !== st.pointerId) return;
       const { moved, cancelled, hits, additive } = st;
       teardown();
-      // a ⌘-click that never crossed the threshold selects nothing and,
-      // crucially, does not clear — it was a click, and the grid's own
-      // click handler owns what that means
+      // a ⌘-click that never crossed the threshold is the grid's click, not a clear
       if (moved && !cancelled) o.current.onCommit(hits, additive);
     }
 
@@ -278,8 +244,7 @@ export function useMarquee(opts: MarqueeOptions): MarqueeHandle {
     function onKey(e: KeyboardEvent) {
       const st = s.current;
       if (!st || e.key !== "Escape") return;
-      // capture phase, like the engine's: nothing focused may swallow the
-      // cancel and leave a live marquee behind
+      // capture phase: nothing focused may swallow the cancel
       e.preventDefault();
       e.stopImmediatePropagation();
       st.cancelled = true;

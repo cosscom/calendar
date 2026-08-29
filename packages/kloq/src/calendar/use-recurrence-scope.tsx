@@ -1,37 +1,8 @@
 "use client";
 
 /**
- * use-recurrence-scope — "this event / this and following / all events",
- * available from anywhere in the calendar.
- *
- * `RecurrenceScopeDialog` is a chooser and `lib/recurrence.ts` holds the
- * transforms; what was missing between them was a way for a surface that is
- * about to *disappear* to ask the question. A context menu closes the instant
- * you click Delete, so a dialog rendered inside it unmounts before it can be
- * answered — which is exactly why the menu's Delete silently removed whole
- * series while the panel, which stays open, asked properly.
- *
- * So the dialog is mounted ONCE at the calendar root and the question is a
- * promise:
- *
- * ```ts
- * const askScope = useRecurrenceScope();
- * const scope = await askScope({ action: "delete", event: master, occurrence });
- * if (!scope) return;               // dismissed — do nothing
- * applyPlan(store, deleteOccurrence(master, occurrence, scope));
- * ```
- *
- * Three rules:
- *
- *  - **Dismissal is `null`, not a default.** Escape, the backdrop and Cancel
- *    all resolve `null`, and a caller that treats `null` as "all" has
- *    reintroduced the bug this exists to fix.
- *  - **The hook returns `null` outside a provider.** Not a stub that answers
- *    "all" — an unasked question must never be answered destructively, and a
- *    caller can see the seam is absent and fall back deliberately.
- *  - **It never resolves twice.** A second `ask` while one is open rejects the
- *    first as a dismissal, so no caller is left holding a promise that never
- *    settles.
+ * Promise-based "this / this and following / all" chooser, mounted once at the calendar root.
+ * Dismissal resolves `null` — never treat `null` as "all", that deletes whole series.
  */
 
 import { createContext, useCallback, useContext, useRef, useState } from "react";
@@ -64,11 +35,7 @@ export type AskRecurrenceScope = (
 
 const ScopeContext = createContext<AskRecurrenceScope | null>(null);
 
-/**
- * The asker, or `null` when there is no provider above (a slot override
- * rendered standalone, a test mounting one surface). Callers branch on it
- * rather than getting a stub that answers for the user.
- */
+/** The asker, or `null` outside a provider — callers must branch, not assume "all". */
 export function useRecurrenceScope(): AskRecurrenceScope | null {
   return useContext(ScopeContext);
 }
@@ -90,8 +57,7 @@ export function RecurrenceScopeProvider({ children }: { children: ReactNode }) {
   const ask = useCallback<AskRecurrenceScope>(
     (next) =>
       new Promise((resolve) => {
-        // a question arriving while one is open dismisses the old one, so its
-        // caller is never left awaiting a promise that cannot settle
+        // a new question dismisses the open one so no caller awaits a promise that never settles
         resolver.current?.(null);
         resolver.current = resolve;
         setRequest(next);
@@ -117,8 +83,6 @@ export function RecurrenceScopeProvider({ children }: { children: ReactNode }) {
       <RecurrenceScopeDialog
         open={request !== null}
         onOpenChange={(open) => {
-          // every close that is not a confirm has already gone through
-          // `onCancel`; this only has to stop rendering
           if (!open && resolver.current) settle(null);
           else if (!open) setRequest(null);
         }}

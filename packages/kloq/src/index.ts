@@ -13,7 +13,7 @@ export {
   type KloqToolbarProps,
 } from "./calendar/chrome";
 
-/* configuration — geometry + formatting, as props on <Kloq> */
+/* configuration */
 export {
   createSettings,
   DEFAULT_CONFIG,
@@ -25,7 +25,7 @@ export { useKloqSettings } from "./calendar/settings-context";
 export { EVENT_COLORS } from "./calendar/event-block";
 export { springLinear } from "./lib/springs";
 
-// slots — swap any visual piece, keep the physics
+// slots
 export {
   DEFAULT_COMPONENTS,
   type AllDayChipProps,
@@ -38,7 +38,7 @@ export {
 } from "./calendar/slots";
 export { useKloqStore } from "./calendar/store-context";
 
-// store — controlled/uncontrolled + persistence + optimistic seam
+// store
 export {
   buildSeedEvents,
   LEGACY_STORAGE_KEY,
@@ -56,34 +56,21 @@ export type { WorkingHours } from "./calendar/time-shade";
 export type {
   Attendee,
   AttendeeStatus,
-  // the store type: a discriminated union on `allDay`, carrying real
-  // instants — offset-qualified for a timed event, date-only with an
-  // EXCLUSIVE end for an all-day one
   CalEvent,
   CalEventPatch,
   TimedCalEvent,
   AllDayCalEvent,
-  // the five palette keys. OPTIONAL on an event: absent means "take my
-  // calendar's colour" (`resolveEventColor`), which is how a source colour
-  // tints everything nobody coloured by hand.
   EventColor,
   Instant,
   KloqView,
-  // what the slots receive: a CalEvent placed into the current view's
-  // column/minute space. `dayIndex` is a visible column, not a weekday.
   PlacedEvent,
-  // the branded id a PLACEMENT carries. Not a store id: `store.get` of one
-  // returns `undefined`. `masterIdOf` is the bridge back.
   PlacementId,
   StoreId,
   ViewDescriptor,
 } from "./lib/calendar-types";
 export {
-  // what an event with no colour, on no calendar, is drawn in
   DEFAULT_EVENT_COLOR,
   asPlacementId,
-  // `segment` predicates — a custom EventBlock slot squares off the cut edge
-  // of a cross-midnight event with these
   continuesAfter,
   continuesBefore,
   isBusy,
@@ -138,7 +125,7 @@ export { downloadICS, toICS, type ToICSOptions } from "./lib/ics";
 export { craftBus } from "./lib/craft-bus";
 export type { CraftEvent, DragFrame, DragKind } from "./lib/craft-bus";
 
-// ⌘K command registry — "if it's an action, it's in ⌘K", including yours
+// ⌘K command registry
 export {
   clearCommands,
   getCommands,
@@ -156,7 +143,7 @@ export {
   type CommandGroupModel,
 } from "./lib/command-model";
 
-// natural-language quick add — pure parse, plus what a live preview needs
+// natural-language quick add
 export {
   parseQuickAdd,
   type QuickAddOptions,
@@ -173,7 +160,7 @@ export {
 } from "./lib/quick-add-view";
 export { DEFAULT_QUICK_ADD_MIN } from "./calendar/kloq-command";
 
-// whole-store event search + the shared "when" formatters
+// event search + "when" formatters
 export {
   allDayDisplayEnd,
   formatDayLabel,
@@ -230,7 +217,7 @@ export {
   type KloqTheme,
 } from "./lib/themes";
 
-/* views & navigation — the surface month/agenda and range stepping expose */
+/* views & navigation */
 export type { KloqViewKind } from "./lib/calendar-types";
 export {
   viewKind,
@@ -291,10 +278,10 @@ export {
   type YearMonth,
 } from "./lib/year-grid";
 
-/* projection — placing store events into the visible columns */
+/* projection */
 export { projectEvents, type Projection, type DayBounds } from "./lib/projection";
 
-/* SSR seam: false on the server and the first client render */
+/* SSR seam */
 export { useIsClient } from "./lib/use-is-client";
 
 /* ── time zones ────────────────────────────────────────────────────────
@@ -307,24 +294,20 @@ export { useIsClient } from "./lib/use-is-client";
    `resolveWallClock` says which, with the resolution policy documented on
    `Disambiguation`: gap → shift forward past it, overlap → the earlier. */
 export {
-  // instant ↔ wall clock
   wallClockIn,
   instantFromWallClock,
   resolveWallClock,
   zoneOffsetMinutes,
   zoneOffsetLabel,
   formatInstantInZone,
-  // the zoned proxy Date — how a display zone reaches the local-time helpers
   zonedDate,
   unzonedInstant,
-  // zone identity
   localZone,
   isValidTimeZone,
   coerceTimeZone,
   canonicalZone,
   sameZone,
   resetLocalZoneCache,
-  // labels + pickers
   zoneAbbr,
   zoneLongName,
   zoneCityLabel,
@@ -334,10 +317,8 @@ export {
   listCommonZones,
   listAllZones,
   searchZones,
-  // gutter columns
   normalizeZoneColumn,
   normalizeZoneColumns,
-  // per-event authored zone
   isForeignZone,
   formatAuthoredTime,
   describeAuthoredZone,
@@ -350,7 +331,6 @@ export {
   type ZoneOption,
   type ZoneWallClock,
 } from "./lib/timezone";
-/* the display-zone bridge, and the CalEvent-shaped authored-zone helpers */
 export {
   displayDate,
   displayNow,
@@ -386,7 +366,7 @@ export {
 } from "./calendar/multi-tz-gutter";
 export { GutterDateProvider, gutterDateFor, useGutterDate } from "./calendar/time-gutter";
 
-/* recurrence builder UI (the pure rrule layer is exported above) */
+/* recurrence builder UI */
 export { RRuleBuilder, type RRuleBuilderProps } from "./calendar/rrule-builder";
 
 
@@ -498,7 +478,7 @@ export {
 } from "./calendar/calendar-field";
 export { YearView, type YearViewProps } from "./calendar/year-view";
 
-/* ICS import — the inverse of toICS; pure, never throws, reports every drop */
+/* ICS import */
 export {
   parseICS,
   unfoldICS,
@@ -584,5 +564,5 @@ export type { KloqBatchOp } from "./lib/calendar-store";
 
 
 
-/* move-to — relocate the selected event in plain language */
+/* move-to */
 export { parseMoveTarget, describeMove, type MoveTarget, type MoveToOptions } from "./lib/move-to";

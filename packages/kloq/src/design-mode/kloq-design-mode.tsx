@@ -10,7 +10,6 @@ const DesignModeOverlay = React.lazy(() =>
   })),
 );
 
-// Loads the overlay chunk only once design mode is first enabled.
 function LazyOverlay(): React.ReactElement | null {
   const { enabled } = useDesignMode();
   if (!enabled) return null;
@@ -21,11 +20,7 @@ function LazyOverlay(): React.ReactElement | null {
   );
 }
 
-/**
- * Standalone design mode — wrap any subtree (not just <Kloq>) to get the
- * ⌥D inspector, annotation pins (via data-craft attributes), and hover
- * measurements over your own UI.
- */
+/** Standalone design mode: wrap any subtree to get the ⌥D inspector, pins and hover measurements. */
 export function KloqDesignMode({
   children,
   hint = true,

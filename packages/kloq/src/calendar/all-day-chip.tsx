@@ -14,35 +14,18 @@ export interface AllDayChipProps {
   event: PlacedEvent;
   /** visible column count from the view descriptor */
   dayCount: number;
-  /**
-   * Short day name PER VISIBLE COLUMN (`view.namesShort`). The chip's
-   * accessible name is a day span, and both ends are columns — a canonical
-   * Monday-first list announced the wrong days in a Sunday-start or n-day view.
-   */
+  /** short day name per visible column (`view.namesShort`) */
   dayNamesShort: string[];
   /** stacking row within the lane */
   row: number;
   rowHeight: number;
   selected: boolean;
-  /**
-   * Roving-tabindex value supplied by the owning lane. When omitted the chip
-   * falls back to `selected ? 0 : -1`, so exactly one event stays tabbable.
-   */
+  /** roving tabindex from the owning lane; defaults to `selected ? 0 : -1` */
   tabIndex?: number;
-  /**
-   * Contract with the drag engine — a custom chip MUST:
-   *  - spread `data-cal-event={event.id}` on its root
-   *  - register its root via `registerNode(event.id, node)`
-   *  - forward pointerdown via `onPointerDown(e, event)`
-   *  - mark horizontal resize zones with `data-lane-edge="left" | "right"`
-   *  - position itself with the same left/width calc so engine px math holds
-   */
+  /** drag-engine contract: a custom chip must register its root and forward pointerdown */
   registerNode: (id: string, node: HTMLElement | null) => void;
   onPointerDown: (e: React.PointerEvent<HTMLElement>, event: PlacedEvent) => void;
-  /**
-   * Keyboard/AT activation — Enter, Space, and synthesised clicks. Pointer
-   * gestures never reach this; they go through `onPointerDown` and the engine.
-   */
+  /** keyboard/AT activation — Enter, Space, synthesised clicks; never pointer gestures */
   onActivate?: (event: PlacedEvent) => void;
 }
 
@@ -62,23 +45,19 @@ export const AllDayChip = memo(function AllDayChip({
   const startDay = event.dayIndex;
   const endDay = event.endDayIndex;
   const title = eventTitle(event);
-  // both indices are visible columns and `dayNamesShort` is per column, so the
-  // span reads correctly in every view and week start
   const label = `${title}, ${formatDaySpan(startDay, endDay, dayNamesShort)}, all day`;
   return (
     <div
       data-cal-event={event.id}
       data-selected={selected || undefined}
       role="button"
-      // aria-pressed rather than aria-selected — role="button" supports the
-      // pressed state; aria-selected belongs to option/tab/row/gridcell roles.
+      // aria-pressed: role="button" doesn't support aria-selected
       aria-pressed={selected}
       aria-label={label}
       tabIndex={tabIndex ?? (selected ? 0 : -1)}
       ref={(node) => registerNode(event.id, node)}
       onPointerDown={(e) => onPointerDown(e, event)}
-      // `detail === 0` marks a click no pointer produced (AT double-tap,
-      // dispatched activation) — real pointer sequences go through the engine
+      // `detail === 0` marks a click no pointer produced (AT activation)
       onClick={(e) => {
         if (e.detail === 0) onActivate?.(event);
       }}
@@ -90,12 +69,10 @@ export const AllDayChip = memo(function AllDayChip({
       }}
       className={cn(
         "group absolute flex h-[22px] cursor-grab items-center overflow-hidden rounded-md pl-2.5 pr-2 outline-none transition-[background-color,box-shadow] duration-150",
-        // the lane's chips sit inside a `pointer-events-none` list wrapper
+        // the list wrapper is `pointer-events-none`
         "pointer-events-auto",
         "focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
         c.tint,
-        // `--kloq-event-ink` for the derived, contrast-checked text colour —
-        // see lib/event-palette.ts
         c.ink,
         selected && cn("z-20 shadow-md ring-2", c.ring),
       )}
@@ -114,7 +91,6 @@ export const AllDayChip = memo(function AllDayChip({
         {title}
       </span>
 
-      {/* horizontal resize zones — 8px wide, straddling each end */}
       <div
         aria-hidden
         data-lane-edge="left"

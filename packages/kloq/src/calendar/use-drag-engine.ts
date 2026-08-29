@@ -2,14 +2,7 @@
 
 /**
  * use-drag-engine — the pointer state machine behind every calendar gesture.
- *
- * Rules this file lives by:
- *  - pointerdown + setPointerCapture, one state object, one rAF loop
- *  - transforms are written straight to DOM nodes; React sees NOTHING until drop
- *  - every frame publishes to craftBus (velocity, snapped rect) for the
- *    shader layer + design-mode inspector
- *  - settle/cancel springs run through element.animate (WAAPI) so they can be
- *    sampled later; no CSS transitions on transform during a drag
+ * One state object, one rAF loop, direct DOM writes; React sees nothing until drop.
  */
 
 import { useCallback, useEffect, useRef } from "react";
@@ -57,12 +50,11 @@ import { SPRING, SPRING_MS, RESIZE_SPRING, prefersReducedMotion } from "../lib/s
 import { MINUTES_PER_DAY } from "../lib/date-math";
 import { useLatest } from "../lib/use-latest";
 
-// column count comes from the live view descriptor (see DragEngineOpts.view)
 const EDGE_ZONE = 56; // px from scroll edge where auto-scroll engages
 const EDGE_MAX_V = 14; // px per frame at full ramp
-const EASE = 0.38; // per-frame lerp toward the snapped target — the visible magnetism
+const EASE = 0.38; // per-frame lerp toward the snapped target
 const LABEL_FLIP_H = 28; // below this height the draft label moves outside
-const LANE_ROW_H = 22; // all-day chip height (px)
+const LANE_ROW_H = 22;
 
 /** px of overshoot per px/s of release velocity, capped at ±10px */
 const RESIZE_PUSH = 0.012;
@@ -95,20 +87,10 @@ const ALIGN_PX = 4;
 
 /** Intent threshold for a finger. See above for why it isn't 4. */
 const TOUCH_THRESHOLD_PX = 12;
-/** base-ui's own long-press cancel radius (`ContextMenuTrigger`). */
 const BASEUI_LONG_PRESS_MOVE_PX = 10;
-/**
- * What a long-press create makes when you lift without dragging.
- *
- * A 15-minute block (the snap floor) is a correct but useless answer on
- * touch: it is 16px tall at the default zoom and you cannot read the title
- * you are about to type. 30 minutes is the same default the ⌘K quick-add
- * uses, so "make me an event here" means one thing everywhere.
- */
+// what a long-press create makes when you lift without dragging; same as ⌘K quick-add
 const TOUCH_CREATE_MIN = 30;
 
-
-// ---------------------------------------------------------------------------
 
 interface CreateDrag {
   kind: "create";
@@ -117,25 +99,20 @@ interface CreateDrag {
   downX: number;
   downY: number;
   dayIndex: number;
-  /** anchor = the snapped minute where the drag began; the fixed edge */
   anchorRawY: number;
   moved: boolean;
-  /** dragging up into the all-day lane promotes the draft to an all-day span */
   mode: "timed" | "allday";
-  /** day column currently under the pointer */
   curDay: number;
   /** timed mode: whole days the growing edge has crossed (−1, 0 or 1) —
       a draft can continue past midnight into the neighbouring column */
   dayDelta: number;
   /** the welded ghost drawn in the neighbouring column past midnight */
   overflow: HTMLElement | null;
-  // visual state (eased) — grid draft
   vTop: number;
   vHeight: number;
-  // visual state (eased) — lane chip, used while mode === "allday"
   vLeft: number;
   vWidth: number;
-  /** last span the constraints accepted — the draft never grows past it */
+  /** last span the constraints accepted */
   okStart: number;
   okEnd: number;
   everOk: boolean;
@@ -147,13 +124,10 @@ interface LaneCreateDrag {
   captureEl: HTMLElement;
   downX: number;
   downY: number;
-  /** the fixed day where the drag began */
   anchorDay: number;
   curDay: number;
   moved: boolean;
-  /** has any candidate span been accepted by the constraints? */
   everOk: boolean;
-  // eased px within the lane
   vLeft: number;
   vWidth: number;
 }
@@ -167,7 +141,6 @@ interface LaneMoveDrag {
   event: PlacedEvent;
   node: HTMLElement;
   ghost: HTMLElement | null;
-  /** pointer's day minus the chip's start day at grab time — the weld */
   grabOffsetDays: number;
   moved: boolean;
   cancelled: boolean;
@@ -188,7 +161,6 @@ interface LaneResizeDrag {
   node: HTMLElement;
   moved: boolean;
   cancelled: boolean;
-  // eased px within the lane
   vLeft: number;
   vWidth: number;
   targetStartDay: number;
@@ -203,14 +175,7 @@ interface MoveDrag {
   downY: number;
   event: PlacedEvent;
   node: HTMLElement;
-  /**
-   * The OTHER blocks of the same event — the far side of a midnight split
-   * (`PlacedEvent.segment`). A move is a uniform wall-clock shift, so exactly
-   * the same `translate()` is correct for every one of them: the weld holds
-   * across the seam and the two halves travel as one object. Empty for the
-   * overwhelmingly common single-segment event, and the loops below cost
-   * nothing when it is.
-   */
+  /** the other segments of a midnight split — they take the same `translate()` */
   siblings: HTMLElement[];
   ghost: HTMLElement | null;
   timeEl: HTMLElement | null;
@@ -219,22 +184,17 @@ interface MoveDrag {
   grabOffsetY: number;
   moved: boolean;
   cancelled: boolean;
-  /** ⌥ held mid-move — the drag becomes a duplicate, reversibly */
   dup: boolean;
-  // visual deltas (eased, applied as transform)
   vDx: number;
   vDy: number;
-  /** lift/tilt springs, composed after the translate */
   jiggle: JiggleState;
   jiggleT: number;
-  // committed snapped target
   targetDayIndex: number;
   targetStartMin: number;
 }
 
 interface ResizeDrag {
   kind: "resize";
-  /** which edge is being dragged */
   edge: "start" | "end";
   pointerId: number;
   captureEl: HTMLElement;
@@ -245,35 +205,17 @@ interface ResizeDrag {
   timeEl: HTMLElement | null;
   moved: boolean;
   cancelled: boolean;
-  // visual state (eased px)
   vTop: number;
   vHeight: number;
-  // committed snapped target — minutes may leave [0,1440] when the dragged
-  // edge crosses midnight into a neighbouring column
+  // minutes may leave [0,1440] when the dragged edge crosses midnight
   targetStartMin: number;
   targetEndMin: number;
-  /** the welded ghost drawn in the neighbouring column past midnight */
   overflow: HTMLElement | null;
 }
 
 type Drag = CreateDrag | MoveDrag | ResizeDrag | LaneCreateDrag | LaneMoveDrag | LaneResizeDrag;
 
-/**
- * What a live long press is FOR.
- *
- * Two very different answers, and picking between them is how the engine and
- * base-ui's context menu stop fighting over the same 500ms:
- *
- *  - `"create"` — the press landed on empty grid or lane. The engine acts:
- *    it arms a create at the pressed slot. base-ui never even starts its
- *    timer here, because `onTouchStartCapture` below stops the touchstart
- *    from reaching React for empty-surface targets.
- *  - `"yield"` — the press landed on an event block. base-ui acts: its menu
- *    is the platform-correct answer to holding an object. The engine's job is
- *    to get out of the way at exactly the same moment, dropping the move drag
- *    it had armed but never engaged, so a pointerup doesn't also open the
- *    panel underneath the menu.
- */
+// "create": press on empty grid/lane arms a create; "yield": press on a block — base-ui's menu wins
 type PressMode = "create" | "yield";
 
 interface Shared {
@@ -282,50 +224,28 @@ interface Shared {
   pointer: { x: number; y: number };
   lastPointer: { x: number; y: number; t: number };
   velocity: number; // EMA px/s
-  /** the same EMA, as a vector — what the lift physics tilts against */
   vx: number;
   vy: number;
   altHeld: boolean;
   reduced: boolean;
-  /** `pointerdown.pointerType` of the live gesture — "mouse", "touch", "pen" */
   pointerType: string;
-  /** live long press, or null on a mouse (only one drag exists at a time) */
   press: LongPressState | null;
   pressMode: PressMode | null;
-  /**
-   * Minimum span a long-press create shows before the finger moves. Zero on
-   * every other path, so `createTargets` keeps its exact mouse behaviour.
-   */
+  /** minimum span a long-press create shows before the finger moves; 0 on every other path */
   holdSpan: number;
   /** `hourHeight` the live drag's origin geometry was computed against */
   scale: number;
-  /** is the CURRENT frame's candidate target refused? drives the cursor */
   refused: boolean;
-  /** has this gesture already said so out loud? at most once per drag */
   refusedSaid: boolean;
-  /** per-gesture cache of `alignCandidates` — placements can't change mid-drag */
   alignCands: number[] | null;
 }
 
 /**
- * What a commit callback may return.
- *
- * `void` is the ordinary case: the store was updated synchronously and the
- * engine hands the node's position straight back to React.
- *
- * A **promise** means "not yet — I have to ask the user something first"
- * (which occurrence of this series did you mean?). The engine then leaves the
- * block welded exactly where it was dropped, because a dialog asking about a
- * drop must describe something still on screen. Resolve `true` once the store
- * has been updated AND flushed, `false` to decline — which plays the same
- * cancel spring Escape and the optimistic revert use.
+ * `void` = store updated synchronously. A promise leaves the block welded where it
+ * dropped until it resolves: `true` once the store is updated and flushed, `false` to decline.
  */
 export type CommitResult = void | Promise<boolean>;
 
-/**
- * Land a commit that may have deferred. `settled` clears the engine's
- * transform and finishes; `declined` springs the block home.
- */
 function landCommit(
   result: CommitResult,
   settled: () => void,
@@ -334,7 +254,6 @@ function landCommit(
   if (result && typeof (result as Promise<boolean>).then === "function") {
     void (result as Promise<boolean>).then(
       (ok) => (ok ? settled() : declined()),
-      // a thrown asker is a declined drop, never a stranded block
       () => declined(),
     );
     return;
@@ -342,24 +261,13 @@ function landCommit(
   settled();
 }
 
-/**
- * The other DOM blocks belonging to the same event as `node`.
- *
- * A cross-midnight event is placed once per day it touches, so it is several
- * boxes in several columns (`lib/projection.ts`). They share an id up to the
- * `@segment` suffix, which is what `withoutSegment` strips — so this is a
- * DOM-level sibling lookup with no registry and no React involved, which is
- * what a pointerdown handler running before the first frame needs.
- *
- * Returns `[]` for the single-segment case without touching the DOM at all.
- */
+// DOM-level lookup of a split event's other segments — no registry, usable from pointerdown
 function segmentSiblings(
   event: PlacedEvent,
   node: HTMLElement,
 ): HTMLElement[] {
   if (event.segment.n <= 1) return [];
   const base = withoutSegment(event.id);
-  // the canvas is the nearest common ancestor of every timed block
   const root = node.closest("[data-craft='intent-threshold']") ?? node.ownerDocument;
   const out: HTMLElement[] = [];
   root.querySelectorAll<HTMLElement>("[data-cal-event]").forEach((el) => {
@@ -369,7 +277,6 @@ function segmentSiblings(
   return out;
 }
 
-/** Write one transform to a node and every segment sibling of it. */
 function setTransformAll(
   node: HTMLElement,
   siblings: readonly HTMLElement[],
@@ -379,11 +286,7 @@ function setTransformAll(
   for (const sib of siblings) sib.style.transform = value;
 }
 
-/**
- * Animate a node and its segment siblings identically, returning the node's
- * own animation — the one whose `onfinish` drives the commit. The siblings
- * ride along; nothing waits on them.
- */
+// returns the node's own animation — the one whose `onfinish` drives the commit
 function animateAll(
   node: HTMLElement,
   siblings: readonly HTMLElement[],
@@ -394,7 +297,6 @@ function animateAll(
   return node.animate(keyframes, options);
 }
 
-/** Spring a node from its dropped offset back to rest, then finish. */
 function springHomeFrom(
   node: HTMLElement,
   from: string,
@@ -416,42 +318,21 @@ function springHomeFrom(
   };
 }
 
-/** Keyframe half for the lift shadow — see `--lift` in kloq.css. */
 const liftFrom = (j: JiggleState) => ({ "--lift": liftOf(j).toFixed(3) });
 const LIFT_REST = { "--lift": "0" };
 
 export interface DragEngineOpts {
-  /**
-   * Live view descriptor. The engine (and every day index it produces —
-   * frames, commits) works in COLUMN space; the caller materialises real
-   * instants from those columns at the commit boundary.
-   */
+  /** the engine works in column space; the caller materialises instants at commit */
   view: ViewDescriptor;
-  /**
-   * Resolved geometry + formatting (`hourHeight`, the clipped day range, the
-   * snap steps, the minimum event, the clock format).
-   *
-   * It arrives as a prop rather than through `useKloqSettings()` on purpose:
-   * the engine reads it from `optsRef.current` inside the rAF loop, and a
-   * hook read would be a render-time value the loop couldn't see change. The
-   * object is stable per render — `createSettings` runs in a `useMemo` — so a
-   * frame does a property read, never a rebuild.
-   */
+  /** a prop, not `useKloqSettings()`: the rAF loop reads it via `optsRef` and must see changes */
   settings: KloqSettings;
   scrollRef: React.RefObject<HTMLDivElement | null>;
   canvasRef: React.RefObject<HTMLDivElement | null>;
   draftRef: React.RefObject<HTMLDivElement | null>;
-  /** the all-day lane's column area (aligned with the grid's day columns) */
   laneRef: React.RefObject<HTMLDivElement | null>;
-  /** the draft chip inside the lane, engine-driven like draftRef */
   laneDraftRef: React.RefObject<HTMLDivElement | null>;
-  /** select an event id (click, or right after create) */
   openEditor: (id: string) => void;
-  /** a true click (never crossed the threshold) landed on empty grid */
-  /**
-   * A true click on empty grid — the gesture never crossed the threshold.
-   * Carries the pointer position so a host can resolve which slot was hit.
-   */
+  /** a true click on empty grid — the gesture never crossed the threshold */
   onCanvasClick?: (at?: { clientX: number; clientY: number }) => void;
   commitCreate: (draft: {
     dayIndex: number;
@@ -462,37 +343,16 @@ export interface DragEngineOpts {
   }) => string;
   commitMove: (id: string, patch: { dayIndex: number; startMin: number }) => CommitResult;
   commitResize: (id: string, patch: { startMin: number; endMin: number }) => CommitResult;
-  /** all-day chip moved or resized to a new day span */
   commitSpan: (id: string, patch: { dayIndex: number; endDayIndex: number }) => CommitResult;
-  /** ⌥-drag: clone `sourceId` at the drop target; the original never moves */
+  /** ⌥-drag: clone `sourceId` at the drop target */
   commitDuplicate: (
     sourceId: string,
     patch: { dayIndex: number; startMin: number },
   ) => string;
-  /**
-   * Timed events currently placed in the view — the alignment-guide
-   * candidates. Called from inside the rAF loop, so it must return a
-   * STABLE array: allocating a fresh filter here allocates one per frame
-   * of every move and resize.
-   */
+  /** called per frame — must return a stable array */
   getTimedEvents: () => PlacedEvent[];
-  /**
-   * Resolved drop constraints. Read out of the options ref inside the rAF
-   * loop for exactly the same reason `settings` is — a hook read would be a
-   * render-time value the loop could not see change.
-   *
-   * Omit it (or pass `NO_CONSTRAINTS`) and the engine behaves precisely as it
-   * did before constraints existed: `active` is false and every guard
-   * short-circuits on one boolean read.
-   */
   constraints?: Constraints;
-  /**
-   * The calendar's live region, for refusals only. The engine announces at
-   * most one polite "cannot be moved there" per gesture — on the frame the
-   * target first fails to advance — and one assertive sentence if the release
-   * itself is refused and the block springs home. Nothing else in here
-   * speaks; commits are announced by the commit callbacks.
-   */
+  /** refusals only — at most one polite sentence per gesture, one assertive on a refused release */
   announce?: (message: string, politeness?: "polite" | "assertive") => void;
 }
 
@@ -519,14 +379,8 @@ export function useDragEngine(opts: DragEngineOpts) {
 
   const optsRef = useLatest(opts);
 
-  /** visible column count, always current */
   const vc = () => optsRef.current.view.dayCount;
 
-  /**
-   * Live geometry + formatting. A property read off the options ref — the
-   * same cost as reading a module constant was, and the object is rebuilt
-   * only when a config prop actually changes, never per frame.
-   */
   const g = () => optsRef.current.settings;
 
   // -- geometry ------------------------------------------------------------
@@ -538,7 +392,6 @@ export function useDragEngine(opts: DragEngineOpts) {
     return { canvas, rect, colWidth };
   }, []);
 
-  /** Lane geometry — same day columns as the grid, different element. */
   const laneGeom = useCallback(() => {
     const lane = optsRef.current.laneRef.current!;
     const rect = lane.getBoundingClientRect();
@@ -549,13 +402,12 @@ export function useDragEngine(opts: DragEngineOpts) {
   const dayFromX = (x: number, rect: DOMRect, colWidth: number) =>
     Math.max(0, Math.min(vc() - 1, Math.floor((x - rect.left) / colWidth)));
 
-  /** Concrete lane-chip left/width for a day span, in lane px. */
   const spanPx = (startDay: number, endDay: number, colWidth: number) => ({
     left: startDay * colWidth + 2,
     width: (endDay - startDay + 1) * colWidth - 5,
   });
 
-  /** The React-managed calc() styles a chip must be restored to. */
+  /** the React-managed calc() styles a chip must be restored to */
   const chipStyles = (startDay: number, endDay: number) => ({
     left: `calc(${(startDay / vc()) * 100}% + 2px)`,
     width: `calc(${((endDay - startDay + 1) / vc()) * 100}% - 5px)`,
@@ -583,8 +435,7 @@ export function useDragEngine(opts: DragEngineOpts) {
   /** Live constraints — a property read off the options ref, like `g()`. */
   const cs = () => optsRef.current.constraints ?? NO_CONSTRAINTS;
 
-  /** Memoised probe. Key is the snapped target; a drag re-asks only on a
-   *  boundary crossing, so `isSlotDisabled`/`canDrop` see ~4 calls a second. */
+  // memoised on the snapped target, so the host's predicate runs on boundary crossings only
   const probe = useRef({ key: "", ok: true }).current;
 
   function askAllowed(
@@ -605,19 +456,13 @@ export function useDragEngine(opts: DragEngineOpts) {
     return probe.ok;
   }
 
-  /** A timed slot in the display zone, from the engine's column space. */
   const tSlot = (col: number, startMin: number, endMin: number) =>
     timedSlot(optsRef.current.view, col, startMin, endMin, g().fromDisplay);
 
-  /** An all-day slot over an INCLUSIVE column span, as the lane speaks it. */
   const aSlot = (startCol: number, endCol: number) =>
     allDaySlot(optsRef.current.view, startCol, endCol);
 
-  /**
-   * Flip the refusal state. The cursor changes on every flip; the sentence is
-   * said once — wiggling across a disabled boundary is one refusal, not
-   * fifteen, and a polite region asked to speak fifteen times says nothing.
-   */
+  // the cursor flips every time; the sentence is said once per gesture
   function setRefused(on: boolean, gesture: RefusedGesture, e?: PlacedEvent) {
     if (s.refused === on) return;
     s.refused = on;
@@ -631,49 +476,22 @@ export function useDragEngine(opts: DragEngineOpts) {
     optsRef.current.announce?.(announceRefused(gesture, e));
   }
 
-  /**
-   * The release was refused — nothing the clamp could have anticipated (a
-   * `canDrop` that says no everywhere, or a gesture that never found a legal
-   * target at all). Assertive, because the gesture is over, nothing
-   * committed, and the only other signal is a block that sprang home.
-   */
   function refuseRelease(gesture: RefusedGesture, e?: PlacedEvent) {
     optsRef.current.announce?.(announceRefused(gesture, e), "assertive");
   }
 
-  /**
-   * The authoritative check, run once at release against the exact slot about
-   * to be committed.
-   *
-   * The per-frame guard is a CLAMP — it decides where the block may travel —
-   * and a clamp cannot see everything: `canDrop` may refuse the whole gesture,
-   * ⌥ may have turned a legal move into an illegal duplicate on the last
-   * frame, or the host may have changed its rules mid-drag. This is the
-   * backstop, and it runs off the memo so it can never be answered by a stale
-   * probe from a different gesture.
-   */
+  // the release backstop: runs off the memo so a stale probe can never answer it
   function releaseRefused(req: DropRequest): boolean {
     return cs().active && !allows(cs(), req);
   }
 
   const snapStep = () => (s.altHeld ? g().snapFineMinutes : g().snapMinutes);
 
-  /** Is the live gesture a finger (or a pen, which behaves like one)? */
   const isTouch = () => wantsLongPress(s.pointerType);
 
-  /** Intent threshold for the live pointer type. See TOUCH_THRESHOLD_PX. */
   const threshold = () => (isTouch() ? TOUCH_THRESHOLD_PX : DRAG_THRESHOLD_PX);
 
-  /**
-   * Record the pointer type, the scale, and — on touch only — start a long
-   * press. On a mouse this leaves `s.press` null and the engine behaves
-   * exactly as it did before any of this existed.
-   *
-   * The two modes get different cancel radii on purpose: a `"create"` press
-   * cancels at the engine's own 4px, because moving 4px on empty grid means
-   * you were scrolling; a `"yield"` press cancels at base-ui's 10px, because
-   * the whole point is for the two to let go of the gesture together.
-   */
+  // "create" cancels at the engine's 4px (a scroll); "yield" at base-ui's 10px so both let go together
   function beginPress(e: React.PointerEvent, mode: PressMode) {
     s.pointerType = e.pointerType || "mouse";
     s.holdSpan = 0;
@@ -722,7 +540,6 @@ export function useDragEngine(opts: DragEngineOpts) {
     const y = s.pointer.y;
     const topD = y - r.top;
     const botD = r.bottom - y;
-    // velocity ramps with proximity — quadratic, not binary
     if (topD < EDGE_ZONE && topD > -40) {
       const t = 1 - Math.max(0, topD) / EDGE_ZONE;
       scroll.scrollTop -= EDGE_MAX_V * t * t;
@@ -736,7 +553,6 @@ export function useDragEngine(opts: DragEngineOpts) {
 
   function createFrame(d: CreateDrag): DragFrame {
     if (d.mode === "allday") {
-      // rect is in LANE coordinates while promoted
       const lo = Math.min(d.dayIndex, d.curDay);
       const hi = Math.max(d.dayIndex, d.curDay);
       return {
@@ -785,8 +601,7 @@ export function useDragEngine(opts: DragEngineOpts) {
        shorter than 30 minutes is still possible. */
     const floor = Math.max(g().minEventMinutes, s.holdSpan);
     if (endMin - startMin < floor) {
-      // zero-length while hovering the anchor: show a minimum block, anchored
-      // in the drag direction (below anchor until the drag inverts)
+      // minimum block, anchored in the drag direction
       if (curMin < anchorMin) startMin = endMin - floor;
       else endMin = startMin + floor;
     }
@@ -819,11 +634,6 @@ export function useDragEngine(opts: DragEngineOpts) {
     return { startMin, endMin, inverted };
   }
 
-  /**
-   * A drag-create in the all-day lane — lane-born, or a promoted grid draft.
-   * Whole-body rule at day granularity: the span stops growing at the first
-   * refused column and the chip simply does not reach further.
-   */
   function laneCreateAllowed(
     d: CreateDrag | LaneCreateDrag,
     anchor: number,
@@ -838,7 +648,6 @@ export function useDragEngine(opts: DragEngineOpts) {
     return ok;
   }
 
-  /** The accepted `curDay`: the candidate, or the last one that was allowed. */
   function guardLaneCreate(
     d: CreateDrag | LaneCreateDrag,
     anchor: number,
@@ -900,7 +709,6 @@ export function useDragEngine(opts: DragEngineOpts) {
       d.vTop = targetTop;
       d.vHeight = targetH;
     } else {
-      // ease toward the snap target — the magnetism you can see
       d.vTop += (targetTop - d.vTop) * EASE;
       d.vHeight += (targetH - d.vHeight) * EASE;
       if (Math.abs(targetTop - d.vTop) < 0.5) d.vTop = targetTop;
@@ -924,7 +732,6 @@ export function useDragEngine(opts: DragEngineOpts) {
         const c = draft.cloneNode(true) as HTMLElement;
         c.setAttribute("aria-hidden", "true");
         c.style.pointerEvents = "none";
-        // one label is enough; the ghost is continuation, not a second draft
         c.querySelector<HTMLElement>("[data-slot=draft-label]")?.remove();
         draft.parentElement?.appendChild(c);
         d.overflow = c;
@@ -941,8 +748,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       setCutCorners(c, dir === 1 ? "start" : "end", true);
     } else {
       dropCreateOverflow(d, draft);
-      // `translate`, not `transform` — WAAPI morphs animate `transform`, and
-      // the two compose, so a demotion morph can play over live tracking
+      // `translate`, not `transform`: WAAPI morphs animate `transform` and the two compose
       draft.style.translate = `0 ${d.vTop}px`;
       draft.style.height = `${Math.max(6, d.vHeight)}px`;
     }
@@ -955,7 +761,6 @@ export function useDragEngine(opts: DragEngineOpts) {
     }
   }
 
-  /** Remove the create draft's next-day ghost and unsquare the cut corners. */
   function dropCreateOverflow(d: CreateDrag, draft: HTMLElement | null) {
     if (d.overflow) {
       d.overflow.remove();
@@ -967,7 +772,6 @@ export function useDragEngine(opts: DragEngineOpts) {
     }
   }
 
-  /** Lane draft geometry while a promoted (or lane-born) create is live. */
   function renderLaneDraft(d: CreateDrag | LaneCreateDrag) {
     const laneDraft = optsRef.current.laneDraftRef.current;
     if (!laneDraft) return;
@@ -991,12 +795,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     if (label) label.textContent = formatDaySpan(lo, hi, optsRef.current.view.namesShort);
   }
 
-  /**
-   * Grid draft → lane chip. The morph is continuous: the lane draft appears
-   * at its final span and plays a WAAPI transform FROM the grid draft's
-   * viewport rect, while the grid draft hides. The pointer weld survives —
-   * the chip edge under the pointer keeps tracking the pointer's day.
-   */
+  // grid draft → lane chip: FLIP from the grid draft's rect while the grid draft hides
   function promoteDraft(d: CreateDrag) {
     const draft = optsRef.current.draftRef.current;
     const laneDraft = optsRef.current.laneDraftRef.current;
@@ -1016,7 +815,6 @@ export function useDragEngine(opts: DragEngineOpts) {
     laneDraft.removeAttribute("hidden");
 
     if (!s.reduced) {
-      // FLIP: from the grid draft's rect to the chip's resting spot
       // the draft chip sits at top: 3px (see [data-cal-lane-draft] css)
       const toRect = {
         x: laneRect.left + t.left,
@@ -1037,7 +835,6 @@ export function useDragEngine(opts: DragEngineOpts) {
     }
   }
 
-  /** Lane chip → grid draft, the same morph in reverse. */
   function demoteDraft(d: CreateDrag) {
     const draft = optsRef.current.draftRef.current;
     const laneDraft = optsRef.current.laneDraftRef.current;
@@ -1046,8 +843,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     d.mode = "timed";
     laneDraft.setAttribute("hidden", "");
 
-    // seed the timed draft at its current snapped geometry so the morph
-    // lands exactly where per-frame tracking resumes
+    // seed at the snapped geometry so the morph lands where per-frame tracking resumes
     const t = createTargets(d);
     d.vTop = g().minutesToPx(t.startMin);
     d.vHeight = g().durationToPx(t.endMin - t.startMin);
@@ -1060,8 +856,6 @@ export function useDragEngine(opts: DragEngineOpts) {
     if (!s.reduced) {
       const toRect = draft.getBoundingClientRect();
       draft.style.transformOrigin = "top left";
-      // transform composes with the per-frame `translate` writes — the morph
-      // plays on top while tracking continues underneath
       draft.animate(
         [
           {
@@ -1087,7 +881,6 @@ export function useDragEngine(opts: DragEngineOpts) {
      ─────────────────────────────────────────────────────────────────────── */
 
   const pressElRef = useRef<HTMLElement | null>(null);
-  /** filled in by the listener effect — see `cancelActiveDrag` */
   const cancelRef = useRef<() => void>(() => {});
 
   function pressEl(host: HTMLElement): HTMLElement {
@@ -1107,11 +900,6 @@ export function useDragEngine(opts: DragEngineOpts) {
     if (el) el.setAttribute("hidden", "");
   }
 
-  /**
-   * Draw the wind-up. Reduced motion gets a step rather than a ramp: an
-   * outline that appears once the press is a third of the way in, at full
-   * strength, so the signal is still there without anything animating.
-   */
   function renderPress(d: Drag) {
     const p = s.press;
     if (!p || p.phase !== "pending") return;
@@ -1178,21 +966,10 @@ export function useDragEngine(opts: DragEngineOpts) {
       el.style.transform = "none";
     } else {
       el.style.opacity = String(progress);
-      // 0.94 → 1: enough to read as "filling", small enough that the outline
-      // still lines up with the slot it is promising
       el.style.transform = `scale(${0.94 + 0.06 * progress})`;
     }
   }
 
-  /**
-   * The press won. Turn the wind-up into the real thing.
-   *
-   * `engage` is the same threshold-crossing the mouse uses, so everything
-   * downstream — the draft element, the craft-bus `drag:start`, the promotion
-   * morph — is byte-identical to a mouse create. The only difference is that
-   * the finger has not moved, so `holdSpan` holds the draft open at 30
-   * minutes until it does.
-   */
   function armPress(d: Drag) {
     hidePress();
     if (s.pressMode === "yield") {
@@ -1212,20 +989,12 @@ export function useDragEngine(opts: DragEngineOpts) {
       try {
         navigator.vibrate?.(8);
       } catch {
-        /* unsupported — the outline was the affordance anyway */
+        /* unsupported */
       }
     }
   }
 
-  /**
-   * Give the gesture back to the browser.
-   *
-   * Called when a pending press moves before its timer: on touch that is a
-   * scroll, and a scroll must leave NOTHING behind — no draft, no craft-bus
-   * `drag:end` (there was never a `drag:start`), and no `onCanvasClick`,
-   * because deselecting the event you were reading is not what flicking the
-   * grid meant.
-   */
+  // a scroll must leave nothing behind: no draft, no drag:end, no onCanvasClick
   function abandonPress(d: Drag) {
     hidePress();
     cleanup(d);
@@ -1233,20 +1002,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     optsRef.current.laneDraftRef.current?.setAttribute("hidden", "");
   }
 
-  /**
-   * `hourHeight` changed while a drag was live — rebase the origin geometry.
-   *
-   * The engine reads the scale fresh every frame (`g()`), so its TARGETS are
-   * always right. What isn't is the handful of values captured once at
-   * pointerdown against the old scale: the grab offset inside a block, the
-   * origin the move delta is measured from, the anchor a create grows out of.
-   * Left alone they strand the drag — the block sits at a plausible-looking
-   * but wrong offset from the finger, and the weld is broken for the rest of
-   * the gesture.
-   *
-   * Zooming mid-drag is not a hypothetical: `⇧⌘.` is a keyboard binding and
-   * the keyboard is live throughout.
-   */
+  // hourHeight changed mid-drag (⇧⌘. is live): rebase the values captured at pointerdown
   function rebaseScale(d: Drag, ratio: number) {
     if (d.kind === "create") {
       d.anchorRawY *= ratio;
@@ -1260,14 +1016,9 @@ export function useDragEngine(opts: DragEngineOpts) {
       d.vTop = g().minutesToPx(d.targetStartMin);
       d.vHeight = g().durationToPx(d.targetEndMin - d.targetStartMin);
     }
-    // lane drags are horizontal only — no vertical scale to rebase
   }
 
-  // -- alignment guides ----------------------------------------------------
-  // Pooled markers owned by the engine, written in the rAF loop — React
-  // never sees them. When a dragged edge lands within ALIGN_PX of another
-  // event's start/end, the snap biases to that minute and a caret appears
-  // in the gutter at the aligned y.
+  // -- edge markers: engine-owned pooled carets in the gutter, written in the rAF loop
 
   const guideEls = useRef<HTMLElement[]>([]).current;
 
@@ -1312,7 +1063,6 @@ export function useDragEngine(opts: DragEngineOpts) {
     return out;
   }
 
-  /** Nearest candidate within the magnetic window of `min`, else null. */
   function nearestAligned(min: number, candidates: number[]): number | null {
     const win = g().pxToDuration(ALIGN_PX);
     let best: number | null = null;
@@ -1355,14 +1105,13 @@ export function useDragEngine(opts: DragEngineOpts) {
     const pointerY = s.pointer.y - rect.top;
     const pointerX = s.pointer.x - rect.left;
     const rawTop = pointerY - d.grabOffsetY;
-    // ⌥ on a move means duplicate, not fine snap — the grid step stays 15
+    // ⌥ on a move means duplicate, not fine snap
     const rawStart = g().pxToMinutes(rawTop);
     let startMin = Math.max(
       g().dayStartMin,
       Math.min(g().dayEndMin - duration, snapMinutes(rawStart, g().snapMinutes)),
     );
-    // magnetic cross-event alignment: either edge landing near another
-    // event's edge wins over the plain grid snap
+    // either edge landing near another event's edge wins over the grid snap
     const candidates = alignCandidates(d.event.id);
     const aStart = nearestAligned(rawStart, candidates);
     const aEnd = nearestAligned(rawStart + duration, candidates);
@@ -1393,8 +1142,6 @@ export function useDragEngine(opts: DragEngineOpts) {
         setRefused(false, d.dup ? "duplicate" : "move", d.event);
       } else {
         setRefused(true, d.dup ? "duplicate" : "move", d.event);
-        // don't advance: the target keeps the last accepted cell, and the
-        // eased snap carries the block to it exactly as the day clamp does
         startMin = d.targetStartMin;
         dayIndex = d.targetDayIndex;
       }
@@ -1412,7 +1159,6 @@ export function useDragEngine(opts: DragEngineOpts) {
     };
   }
 
-  /** One physics frame for a lifted block: writes `--lift`, returns the suffix. */
   function stepLift(d: MoveDrag | LaneMoveDrag, tilt: boolean): string {
     const now = performance.now();
     const dt = d.jiggleT ? (now - d.jiggleT) / 1000 : 1 / 60;
@@ -1424,7 +1170,6 @@ export function useDragEngine(opts: DragEngineOpts) {
     return jiggleTransform(d.jiggle);
   }
 
-  /** The origin ghost arrives, it doesn't appear. */
   function fadeGhostIn(ghost: HTMLElement) {
     if (s.reduced) return;
     ghost.animate([{ opacity: 0 }, { opacity: 0.4 }], { duration: 160, easing: "ease-out" });
@@ -1434,7 +1179,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     const wasDay = d.targetDayIndex;
     const wasMin = d.targetStartMin;
     const t = moveTargets(d);
-    // the detent: a snap change is felt as a tick, not just seen
+    // the detent tick on a snap change
     if (!s.reduced && (d.targetDayIndex !== wasDay || d.targetStartMin !== wasMin))
       kickJiggle(d.jiggle);
     if (s.reduced) {
@@ -1499,8 +1244,6 @@ export function useDragEngine(opts: DragEngineOpts) {
         ? Math.max(0, Math.min(1, rawDelta))
         : Math.min(0, Math.max(-1, rawDelta));
     let min = dayDelta * MINUTES_PER_DAY + g().clampMinutes(snapMinutes(raw, step));
-    // the dragged edge magnetically aligns to other events' edges — a
-    // same-column affair; across midnight there is nothing to align to
     const aligned =
       dayDelta === 0 ? nearestAligned(raw, alignCandidates(d.event.id)) : null;
     if (aligned !== null) min = g().clampMinutes(aligned);
@@ -1548,7 +1291,6 @@ export function useDragEngine(opts: DragEngineOpts) {
     };
   }
 
-  /** Square/unsquare the corners at a midnight cut on a live-resized node. */
   function setCutCorners(el: HTMLElement, edge: "start" | "end", cut: boolean) {
     const v = cut ? "0px" : "";
     if (edge === "end") {
@@ -1612,7 +1354,6 @@ export function useDragEngine(opts: DragEngineOpts) {
       c.style.width = `${d.node.offsetWidth}px`;
       c.style.top = `${d.edge === "end" ? 0 : g().minutesToPx(MINUTES_PER_DAY - over)}px`;
       c.style.height = `${Math.max(g().durationToPx(over) - 2, 4)}px`;
-      // the ghost's cut is the OPPOSITE corner pair to the block's
       setCutCorners(c, d.edge === "end" ? "start" : "end", true);
       const ghostTime = c.querySelector<HTMLElement>("[data-slot=event-time]");
       if (ghostTime)
@@ -1629,7 +1370,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       d.timeEl.textContent = g().formatRange(d.targetStartMin, d.targetEndMin);
   }
 
-  // -- lane flows (all coords in lane px; frames document this) -----------
+  // -- lane flows (all coords in lane px) ----------------------------------
 
   function laneCreateFrame(d: LaneCreateDrag): DragFrame {
     const lo = Math.min(d.anchorDay, d.curDay);
@@ -1686,8 +1427,6 @@ export function useDragEngine(opts: DragEngineOpts) {
       0,
       Math.min(vc() - 1 - span, pointerDay - d.grabOffsetDays),
     );
-    // whole-body rule, at day granularity — the chip stops at the last
-    // accepted column exactly as the 0..vc-1-span clamp above stops it
     if (cs().active) {
       const ok = askAllowed(
         `lane-move|${d.event.id}|${startDay}`,
@@ -1727,8 +1466,6 @@ export function useDragEngine(opts: DragEngineOpts) {
       nextStart = d.event.dayIndex;
       nextEnd = Math.max(pointerDay, d.event.dayIndex);
     }
-    // swept-days rule, the day-granularity twin of the grid resize: growing
-    // the span onto a refused day stops there, shrinking is always allowed
     if (cs().active) {
       const ok = askAllowed(
         `lane-resize|${d.event.id}|${nextStart}|${nextEnd}`,
@@ -1753,6 +1490,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       d.vWidth = t.width;
     } else {
       d.vLeft += (t.left - d.vLeft) * EASE;
+    // ctrlKey: macOS ctrl+click fires contextmenu AND pointerdown with button 0
       d.vWidth += (t.width - d.vWidth) * EASE;
       if (Math.abs(t.left - d.vLeft) < 0.5) d.vLeft = t.left;
       if (Math.abs(t.width - d.vWidth) < 0.5) d.vWidth = t.width;
@@ -1787,14 +1525,13 @@ export function useDragEngine(opts: DragEngineOpts) {
         s.press = next;
         if (next.phase === "armed") {
           armPress(d);
-          if (!s.drag) return; // "yield" stood down — nothing left to draw
+          if (!s.drag) return;
         }
       } else {
         renderPress(d);
       }
     }
 
-    // nothing — not even auto-scroll — happens before the intent threshold;
     // lane drags (and promoted creates) never scroll the grid
     const inLane =
       d.kind === "lane-create" ||
@@ -1802,7 +1539,6 @@ export function useDragEngine(opts: DragEngineOpts) {
       d.kind === "lane-resize" ||
       (d.kind === "create" && d.mode === "allday");
     if (d.moved && !inLane) autoScroll();
-    // velocity decays toward 0 when the pointer holds still
     s.velocity *= 0.92;
     s.vx *= 0.92;
     s.vy *= 0.92;
@@ -1850,9 +1586,6 @@ export function useDragEngine(opts: DragEngineOpts) {
 
   const onCanvasPointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 || e.ctrlKey || s.drag) return;
-    // ctrlKey: macOS ctrl+click fires contextmenu AND pointerdown with
-    // button 0 — without this it opens the menu and arms a drag at once
-    // ignore pointerdowns that begin on an event block
     if ((e.target as HTMLElement).closest("[data-cal-event]")) return;
     const { rect } = geom();
     const el = e.currentTarget;
@@ -1938,15 +1671,7 @@ export function useDragEngine(opts: DragEngineOpts) {
 
   const onEventPointerDown = useCallback((e: React.PointerEvent<HTMLElement>, event: PlacedEvent) => {
     if (e.button !== 0 || e.ctrlKey || s.drag) return;
-    // A read-only event refuses every gesture that would rewrite it — move,
-    // resize, lane-move, lane-resize, ⌥-duplicate. The panel already declines
-    // to edit one; without this the grid happily dragged it anyway, which made
-    // `readOnly` a suggestion rather than a constraint.
-    //
-    // It must still be *inspectable*, though: `openEditor` only ever fires
-    // from the engine's own pointerup, so bailing outright would make a
-    // read-only event unselectable. Run the click half of the gesture by hand,
-    // against the same 4px threshold, and skip the drag half entirely.
+    // read-only: run the click half by hand so the event stays selectable, skip the drag half
     if (event.readOnly) {
       e.stopPropagation();
       const el = e.currentTarget as HTMLElement;
@@ -1976,7 +1701,6 @@ export function useDragEngine(opts: DragEngineOpts) {
     s.altHeld = e.altKey;
     beginPress(e, "yield");
 
-    // all-day chips live in the lane — horizontal move/resize only
     if (event.allDay) {
       const laneEdge = (e.target as HTMLElement).closest<HTMLElement>("[data-lane-edge]")
         ?.dataset.laneEdge as "left" | "right" | undefined;
@@ -2024,7 +1748,6 @@ export function useDragEngine(opts: DragEngineOpts) {
       return;
     }
 
-    // a pointerdown on a resize handle starts a resize, not a move
     const edge = (e.target as HTMLElement).closest<HTMLElement>("[data-resize-edge]")
       ?.dataset.resizeEdge as "start" | "end" | undefined;
     if (edge) {
@@ -2084,18 +1807,8 @@ export function useDragEngine(opts: DragEngineOpts) {
 
   // -- engage (threshold crossed) -----------------------------------------
 
-  /**
-   * A create that cannot legally exist anywhere it could start.
-   *
-   * Refused at the THRESHOLD rather than at release, which is the only place
-   * it can be refused without lying: a draft that appears and then declines to
-   * commit has already promised an event. Nothing has been written yet (that
-   * is what pre-threshold means), so standing down is just forgetting the
-   * gesture — no draft, no `drag:start`, and therefore no `drag:end`.
-   */
+  // a create refused at the threshold: nothing written yet, so no draft, no drag:start, no drag:end
   function standDownCreate(d: CreateDrag | LaneCreateDrag) {
-    // the guard that refused it has usually already said so — one refusal is
-    // one sentence, whichever of the two noticed it first
     if (!s.refusedSaid) optsRef.current.announce?.(announceRefused("create"));
     cleanup(d);
     optsRef.current.draftRef.current?.setAttribute("hidden", "");
@@ -2142,10 +1855,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       const ghost = node.cloneNode(true) as HTMLElement;
       ghost.removeAttribute("data-cal-event");
       ghost.setAttribute("data-cal-ghost", "");
-      // The clone carries the original's role="button" and full aria-label,
-      // so without this a screen reader sees two identical events mid-drag —
-      // and with the roving tabindex, potentially two tab stops. Same
-      // treatment the align guides already get.
+      // the clone carries role="button" and the aria-label — hide it or a reader sees two events
       ghost.setAttribute("aria-hidden", "true");
       ghost.tabIndex = -1;
       ghost.style.pointerEvents = "none";
@@ -2163,14 +1873,9 @@ export function useDragEngine(opts: DragEngineOpts) {
       publish("drag:start", resizeFrame(d));
     } else {
       const node = d.node;
-      // origin ghost — a visual clone left behind at 0.4 opacity
       const ghost = node.cloneNode(true) as HTMLElement;
       ghost.removeAttribute("data-cal-event");
       ghost.setAttribute("data-cal-ghost", "");
-      // The clone carries the original's role="button" and full aria-label,
-      // so without this a screen reader sees two identical events mid-drag —
-      // and with the roving tabindex, potentially two tab stops. Same
-      // treatment the align guides already get.
       ghost.setAttribute("aria-hidden", "true");
       ghost.tabIndex = -1;
       ghost.style.pointerEvents = "none";
@@ -2189,17 +1894,12 @@ export function useDragEngine(opts: DragEngineOpts) {
         if (!s.reduced) sib.style.setProperty("--lift", "0");
       }
       document.body.setAttribute("data-cal-grabbing", "");
-      // ⌥ already down at the threshold — start as a duplicate
       if (s.altHeld) setDup(d, true);
       publish("drag:start", moveFrame(d));
     }
   }
 
-  /**
-   * ⌥ mid-move toggles duplicate — reversibly. The ghost solidifying to
-   * full opacity IS the tell: it's no longer a ghost, it's the original
-   * staying put while you carry a copy.
-   */
+  // ⌥ mid-move toggles duplicate; the ghost solidifying to full opacity is the tell
   function setDup(d: MoveDrag, dup: boolean) {
     if (d.dup === dup) return;
     d.dup = dup;
@@ -2261,7 +1961,6 @@ export function useDragEngine(opts: DragEngineOpts) {
     const draft = optsRef.current.draftRef.current;
     const laneDraft = optsRef.current.laneDraftRef.current;
 
-    // a promoted create commits as an all-day span
     if (d.mode === "allday") {
       const frame = createFrame(d);
       const lo = Math.min(d.dayIndex, d.curDay);
@@ -2299,7 +1998,6 @@ export function useDragEngine(opts: DragEngineOpts) {
       cleanup(d);
       draft?.setAttribute("hidden", "");
       endPublish(frame, true);
-      // a true click on empty grid — let the app deselect
       if (!d.moved)
         optsRef.current.onCanvasClick?.({
           clientX: s.pointer.x,
@@ -2330,7 +2028,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       endMin: t.endMin,
     });
     endPublish(frame, false);
-    // let the real block paint before the draft disappears — no flicker
+    // let the real block paint before the draft disappears
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
         draft?.setAttribute("hidden", "");
@@ -2477,8 +2175,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     cleanup(d);
     const done = () => node.removeAttribute("data-resizing");
 
-    // left/width are React-managed calc() styles — restore concrete values,
-    // never "" (same invariant as the grid resize path)
+    // left/width are React-managed styles — restore concrete values, never ""
     const restore = (startDay: number, endDay: number) => {
       const cs = chipStyles(startDay, endDay);
       node.style.left = cs.left;
@@ -2586,9 +2283,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       d.ghost?.remove();
     };
 
-    // ⌥-drop: the ORIGINAL never moved — the ghost was it all along. Settle
-    // the carried copy into the target, commit a clone there, and hand the
-    // dragged node back to its origin under the ghost, seamlessly.
+    // ⌥-drop: settle the carried copy into the target, commit a clone, hand the node back to origin
     if (d.dup && !cancelled && d.moved) {
       const { colWidth } = geom();
       const finalDx = d.targetDayIndex * colWidth - d.originLeft;
@@ -2630,8 +2325,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     }
 
     if (cancelled) {
-      // spring home — and restore the label the engine overwrote mid-drag
-      // (React's vdom didn't change, so it will never fix it for us)
+      // restore the label the engine overwrote — React's vdom didn't change, so it won't
       const from = `translate(${d.vDx}px, ${d.vDy}px)${jiggleTransform(d.jiggle)}`;
       const restoreLabel = () => {
         if (d.timeEl)
@@ -2661,14 +2355,10 @@ export function useDragEngine(opts: DragEngineOpts) {
       return;
     }
 
-    // settle into the snapped cell, then hand the position back to React
     const { colWidth } = geom();
     const finalDx = d.targetDayIndex * colWidth - d.originLeft;
     const finalDy = g().minutesToPx(d.targetStartMin) - d.originTop;
     const commit = () => {
-      // A synchronous commit re-renders and clears the transform in the same
-      // frame, so there's no flicker. A DEFERRED one (promise) has to ask
-      // first — leave the block welded where it landed until it answers.
       const result = optsRef.current.commitMove(d.event.id, {
         dayIndex: d.targetDayIndex,
         startMin: d.targetStartMin,
@@ -2736,10 +2426,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       dropResizeOverflow(d);
     };
 
-    // top/height are REACT-MANAGED inline styles on the block. They must be
-    // restored to concrete values, never cleared to "" — clearing removes the
-    // style entirely and the block jumps to y=0 (the "all-day" strip) until
-    // some unrelated re-render puts it back.
+    // top/height are React-managed styles — restore concrete values, never "" (block jumps to y=0)
     const restore = (startMin: number, endMin: number) => {
       node.style.top = `${g().minutesToPx(startMin)}px`;
       node.style.height = `${Math.max(g().durationToPx(endMin - startMin) - 2, 14)}px`;
@@ -2747,7 +2434,6 @@ export function useDragEngine(opts: DragEngineOpts) {
     };
 
     if (!d.moved) {
-      // a still click — the engine never wrote anything; touch nothing
       endPublish(frame, true);
       done();
       return;
@@ -2755,8 +2441,6 @@ export function useDragEngine(opts: DragEngineOpts) {
 
     if (cancelled) {
       endPublish(frame, true);
-      // the next-day ghost has no home position to spring back to — it goes
-      // immediately, and the block springs home alone
       dropResizeOverflow(d);
       const origTop = g().minutesToPx(d.event.startMin);
       const origH = Math.max(g().durationToPx(d.event.endMin - d.event.startMin) - 2, 14);
@@ -2792,7 +2476,6 @@ export function useDragEngine(opts: DragEngineOpts) {
           restore(d.targetStartMin, d.targetEndMin);
           done();
         },
-        // declined: put the edges back where they started
         () => {
           restore(d.event.startMin, d.event.endMin);
           done();
@@ -2874,8 +2557,7 @@ export function useDragEngine(opts: DragEngineOpts) {
           s.pressMode = null;
           hidePress();
         } else if (s.press.phase === "armed" && s.holdSpan > 0) {
-          // the finger finally moved after a long-press create — hand the
-          // draft back to the normal snap floor so it can be dragged short
+          // the finger moved after a long-press create — back to the normal snap floor
           if (
             Math.hypot(e.clientX - s.press.x, e.clientY - s.press.y) >=
             DRAG_THRESHOLD_PX
@@ -2885,7 +2567,6 @@ export function useDragEngine(opts: DragEngineOpts) {
       }
 
       if (!d.moved) {
-        // intent threshold: nothing exists until the pointer commits
         const dist = Math.hypot(e.clientX - d.downX, e.clientY - d.downY);
         if (dist >= threshold()) engage(d);
       }
@@ -2901,7 +2582,6 @@ export function useDragEngine(opts: DragEngineOpts) {
       } else if (d.kind === "resize") {
         const wasClick = !d.moved;
         finishResize(d, d.cancelled);
-        // a still click on the handle is just a click on the event
         if (wasClick) optsRef.current.openEditor(d.event.id);
       } else if (d.kind === "lane-resize") {
         const wasClick = !d.moved;
@@ -2944,7 +2624,6 @@ export function useDragEngine(opts: DragEngineOpts) {
       const d = s.drag;
       if (e.key === "Alt") {
         s.altHeld = e.type === "keydown";
-        // ⌥ on a live MOVE = duplicate (create/resize keep ⌥ = fine snap)
         if (d?.kind === "move" && d.moved) setDup(d, s.altHeld);
       }
       if (!d) return;
@@ -2997,7 +2676,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     function onTouchMove(e: TouchEvent) {
       const d = s.drag;
       if (!d || !isTouch()) return;
-      if (s.press?.phase === "pending") return; // still deciding — let it scroll
+      if (s.press?.phase === "pending") return;
       if (d.moved && e.cancelable) e.preventDefault();
     }
 
@@ -3008,9 +2687,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", onCancel);
-    // capture phase: while a drag is live the engine must see Escape before
-    // any focused element (panel input, Base UI) can swallow it — otherwise
-    // the drag survives the "cancel" and the next pointerup commits it
+    // capture phase: the engine must see Escape before a focused element can swallow it
     window.addEventListener("keydown", onKey, { capture: true });
     window.addEventListener("keyup", onKey, { capture: true });
     /* The cancel hook, published for anything that needs to take a gesture
@@ -3044,19 +2721,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /**
-   * Stand down.
-   *
-   * An engaged drag springs home exactly as Escape would; a drag that never
-   * crossed the threshold is simply forgotten, leaving no draft, no commit
-   * and no selection change. Idempotent, and a no-op when nothing is live.
-   *
-   * The engine already resolves its own race with the context menu (see
-   * `onTouchStartCapture` and `PressMode`), so nothing in the package has to
-   * call this — it is here for a surface that opens something modal of its
-   * own over a live gesture and wants the gesture dropped rather than
-   * completed underneath it.
-   */
+  /** An engaged drag springs home as Escape would; a pre-threshold one is forgotten. Idempotent. */
   const cancelActiveDrag = useCallback(() => cancelRef.current(), []);
 
   return {

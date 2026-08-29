@@ -666,9 +666,7 @@ export function DesignModeOverlay(): React.ReactElement | null {
   const [dim, setDim] = React.useState(false);
   if (!enabled) return null;
   return (
-    // NOT aria-hidden: this subtree holds real controls (switches, sliders,
-    // theme buttons). Hiding it while leaving it focusable is a WCAG 4.1.2
-    // failure — the decorative children below opt out individually instead.
+    // NOT aria-hidden: the panel holds real controls; decorative layers opt out individually.
     <div data-design-overlay className="pointer-events-none fixed inset-0 z-50">
       {dim ? <div className="dm-backdrop" aria-hidden /> : null}
       <HoverInspect />

@@ -1,51 +1,21 @@
 /**
- * density.ts — the two axes that decide how tall an hour is.
- *
- * Tier 4 item 23. `hourHeight` has been a config prop since Tier 1 item 3,
- * but it was a *build-time* decision: a host picked a number and that was the
- * calendar forever. Notion has both halves of the live control — "Zoom hours
- * in / out" (`⇧⌘.` / `⇧⌘,`) and "Default hour size" (`⇧⌘0`) — plus a density
- * setting that moves type and padding along with the geometry.
- *
- * Two axes, deliberately separate:
- *
- *  - **density** (`compact` | `comfortable`) is a *taste* setting. It picks a
- *    base hour height AND the event chip's type scale and padding, because
- *    changing one without the others produces a grid that is tall and empty
- *    or short and cramped. One control, three tokens.
- *  - **zoom** is a *momentary* setting on a fixed ladder, multiplying whatever
- *    base is in effect. It leaves type alone: zooming is about how much of the
- *    day you can see, not about how the text reads. (Scaling the font with the
- *    zoom is the obvious thing to try and it is wrong — at 3× the labels
- *    become billboards, and at 0.5× they become illegible, when what you
- *    actually wanted was more or less of the day.)
- *
- * Everything above `resolve*` is pure and has no idea a browser exists; the
- * storage + subscription layer at the bottom mirrors `lib/themes.ts`.
+ * The two axes deciding how tall an hour is: density (base height + type +
+ * padding) and zoom (a ladder multiplier that leaves type alone).
  */
 
-/* ── density ──────────────────────────────────────────────────────────── */
+/* ── density ── */
 
 export type KloqDensity = "compact" | "comfortable";
 
 export const DENSITIES: readonly KloqDensity[] = ["compact", "comfortable"];
 
-/** What a host gets with no opinion — the historical 64px grid. */
 export const DEFAULT_DENSITY: KloqDensity = "comfortable";
 
 export function isDensity(v: unknown): v is KloqDensity {
   return v === "compact" || v === "comfortable";
 }
 
-/**
- * The three things a density moves together.
- *
- * `hourHeight` is consumed by `createSettings` (it becomes real geometry the
- * drag engine measures against); the other two are written to the calendar
- * root as custom properties and picked up by `styles/kloq.css`, because the
- * event block's own padding and type are Tailwind classes on a component that
- * is not ours to edit — a token the stylesheet can override is the seam.
- */
+/** `hourHeight` feeds `createSettings`; the rest become custom properties read by `styles/kloq.css`. */
 export interface DensityTokens {
   /** px per hour before zoom */
   readonly hourHeight: number;
@@ -71,8 +41,7 @@ export const DENSITY_TOKENS: Record<KloqDensity, DensityTokens> = {
     chipHeight: 22,
   },
   compact: {
-    // 44px is the smallest hour that still fits a two-line chip at 11px
-    // without the time label colliding with the title
+    // 44px is the smallest hour that fits a two-line chip at 11px
     hourHeight: 44,
     fontSize: 11,
     lineHeight: 1.15,
@@ -86,25 +55,17 @@ export function densityTokens(density: KloqDensity = DEFAULT_DENSITY): DensityTo
   return DENSITY_TOKENS[isDensity(density) ? density : DEFAULT_DENSITY];
 }
 
-/* ── zoom ─────────────────────────────────────────────────────────────── */
+/* ── zoom ── */
 
 /**
- * The zoom ladder, as multipliers of the base hour height.
- *
- * A ladder rather than a continuous scale, for the same reason the drag snaps
- * to 15 minutes: a keyboard step has to land somewhere predictable, and
- * repeated `⇧⌘.` presses must be reversible by the same number of `⇧⌘,`
- * presses. A multiplicative `× 1.2` accumulates float error and never returns
- * to exactly 64; an index into a fixed table always does.
- *
- * Chosen so the comfortable base (64) produces whole pixels at every rung:
- * 32 40 48 56 **64** 80 96 112 128 160 192.
+ * The zoom ladder, as multipliers of the base hour height. A fixed table so
+ * steps are exactly reversible; chosen so base 64 gives whole pixels at every rung.
  */
 export const ZOOM_STEPS: readonly number[] = [
   0.5, 0.625, 0.75, 0.875, 1, 1.25, 1.5, 1.75, 2, 2.5, 3,
 ];
 
-/** The rung that means "no zoom" — what `⇧⌘0` resets to. */
+/** The rung that means "no zoom". */
 export const ZOOM_DEFAULT = 4;
 
 export const ZOOM_MIN = 0;
@@ -126,17 +87,15 @@ export function zoomFactor(level: number): number {
   return ZOOM_STEPS[clampZoom(level)];
 }
 
-/** Is this rung the default one? Drives the "reset" affordance's disabled state. */
 export function isDefaultZoom(level: number): boolean {
   return clampZoom(level) === ZOOM_DEFAULT;
 }
 
-/** `"140%"` / `"100%"` — what a zoom readout says. */
 export function zoomLabel(level: number): string {
   return `${Math.round(zoomFactor(level) * 100)}%`;
 }
 
-/* ── the two axes, resolved ───────────────────────────────────────────── */
+/* ── resolved ── */
 
 export interface DensityState {
   readonly density: KloqDensity;
@@ -154,16 +113,10 @@ export const MIN_HOUR_HEIGHT = 8;
 export const MAX_HOUR_HEIGHT = 480;
 
 /**
- * The one function that turns "what the user picked" into "px per hour".
- *
- * A host's explicit `hourHeight` prop wins as the BASE — density then only
- * moves type and padding, and zoom multiplies the host's number rather than
- * ours. That ordering is the whole contract: passing `hourHeight={80}` must
- * not be silently overruled by a stored density, but `⇧⌘.` must still work on
- * top of it.
+ * Turns the picked state into px per hour. An explicit `hourHeight` wins as the
+ * base over density; zoom multiplies whichever won.
  */
 export function resolveHourHeight(opts: {
-  /** the host's explicit prop, if any */
   hourHeight?: number;
   density?: KloqDensity;
   zoom?: number;
@@ -176,13 +129,7 @@ export function resolveHourHeight(opts: {
   return Math.min(MAX_HOUR_HEIGHT, Math.max(MIN_HOUR_HEIGHT, scaled));
 }
 
-/**
- * The custom properties a calendar root carries for a given state.
- *
- * Returned as a plain object rather than written here so the caller can hand
- * it straight to React's `style` (no imperative DOM write, no effect, no
- * flash) — and so it is trivially testable.
- */
+/** The custom properties a calendar root carries for a given state, ready for `style`. */
 export function densityVars(
   state: DensityState = DEFAULT_DENSITY_STATE,
 ): Record<string, string> {
@@ -206,21 +153,17 @@ export function densityVars(
 export interface AnchoredScrollInput {
   /** minutes-from-midnight that must stay put */
   anchorMin: number;
-  /** where in the viewport it must stay, px from the viewport's top edge */
+  /** px from the viewport's top edge */
   anchorOffset: number;
-  /** the NEW scale — `settings.minutesToPx` after the change */
+  /** the NEW scale, after the change */
   minutesToPx: (min: number) => number;
   scrollHeight: number;
   clientHeight: number;
 }
 
 /**
- * The scroll position that keeps `anchorMin` under `anchorOffset`.
- *
- * One subtraction and a clamp — and the clamp is where it goes wrong. Zooming
- * out while parked at the end of the day leaves the ideal `scrollTop` past the
- * new maximum; an unclamped write is silently rejected by the scroller and the
- * anchor lands somewhere else entirely.
+ * The scroll position that keeps `anchorMin` under `anchorOffset`. Clamped:
+ * a scrollTop past the new maximum is silently rejected by the scroller.
  */
 export function anchoredScrollTop(o: AnchoredScrollInput): number {
   const target = o.minutesToPx(o.anchorMin) - o.anchorOffset;
@@ -228,11 +171,7 @@ export function anchoredScrollTop(o: AnchoredScrollInput): number {
   return Math.min(max, Math.max(0, target));
 }
 
-/**
- * The minute that was under `anchorOffset` before the change, read on the
- * OLD scale. Split out so the round trip (`minuteUnderAnchor` →
- * `anchoredScrollTop`) can be tested as the identity it is meant to be.
- */
+/** The minute under `anchorOffset` before the change, read on the OLD scale. */
 export function minuteUnderAnchor(o: {
   scrollTop: number;
   anchorOffset: number;
@@ -267,11 +206,7 @@ export function readStoredDensity(): DensityState {
   }
 }
 
-/**
- * Persist both axes. A value that IS the default is removed rather than
- * written, so "I never touched this" and "I set it back" are the same stored
- * state and a future change to the default reaches everyone who never chose.
- */
+/** Persist both axes; a default value is removed, so a future default change reaches everyone. */
 export function writeStoredDensity(state: DensityState): void {
   try {
     if (state.density === DEFAULT_DENSITY)
@@ -281,18 +216,13 @@ export function writeStoredDensity(state: DensityState): void {
     if (isDefaultZoom(state.zoom)) localStorage.removeItem(ZOOM_STORAGE_KEY);
     else localStorage.setItem(ZOOM_STORAGE_KEY, String(clampZoom(state.zoom)));
   } catch {
-    /* storage unavailable — the setting still applies for the session */
+    /* storage unavailable */
   }
 }
 
 /**
- * Pre-paint restore, inlined next to `THEME_RESTORE_SCRIPT`.
- *
- * It restores only the CSS half — the density attribute on `<html>`, which is
- * what the type/padding tokens key off. The px-per-hour half is React state
- * that reaches the DOM as an inline custom property on the calendar root, so
- * an inline script cannot set it without being overwritten on hydration;
- * `useDensity` restores that in a layout effect, which is also pre-paint.
+ * Pre-paint restore of the `<html>` attribute only; the px-per-hour half is
+ * React state and would be overwritten on hydration, so `useDensity` restores it.
  */
 export const DENSITY_RESTORE_SCRIPT = `try{var d=localStorage.getItem(${JSON.stringify(
   DENSITY_STORAGE_KEY,
@@ -315,18 +245,12 @@ function emit() {
   for (const l of listeners) l();
 }
 
-/** The live state. Stable identity — safe as a `useSyncExternalStore` snapshot. */
+/** Stable identity — safe as a `useSyncExternalStore` snapshot. */
 export function getDensityState(): DensityState {
   return current;
 }
 
-/**
- * The snapshot the server (and the first client render) sees.
- *
- * Always the defaults, never storage: reading localStorage during render is
- * the classic hydration mismatch, and the server has no way to know what this
- * browser picked. `hydrateDensity()` closes the gap before paint.
- */
+/** Always the defaults, never storage; `hydrateDensity()` closes the gap before paint. */
 export function getServerDensityState(): DensityState {
   return DEFAULT_DENSITY_STATE;
 }
@@ -336,7 +260,6 @@ export function subscribeDensity(fn: () => void): () => void {
   return () => listeners.delete(fn);
 }
 
-/** Replace both axes at once. No-ops when nothing actually changed. */
 export function setDensityState(next: Partial<DensityState>): DensityState {
   const merged: DensityState = {
     density: isDensity(next.density) ? next.density : current.density,
@@ -367,7 +290,6 @@ export function resetZoom(): DensityState {
   return setDensityState({ zoom: ZOOM_DEFAULT });
 }
 
-/** Mirror the density onto `<html>` so the stylesheet can see it. */
 export function applyDensityAttribute(density: KloqDensity): void {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
@@ -375,10 +297,7 @@ export function applyDensityAttribute(density: KloqDensity): void {
   else root.setAttribute(DENSITY_ATTRIBUTE, density);
 }
 
-/**
- * Adopt the persisted state. Idempotent, so every mounted `<Kloq>` can call
- * it in a layout effect and only the first one does any work.
- */
+/** Adopt the persisted state. Idempotent; only the first `<Kloq>` does any work. */
 export function hydrateDensity(): DensityState {
   if (hydrated) return current;
   hydrated = true;
@@ -391,7 +310,7 @@ export function hydrateDensity(): DensityState {
   return current;
 }
 
-/** Test seam — forget everything, including that we ever hydrated. */
+/** Test seam. */
 export function resetDensityStore(): void {
   current = DEFAULT_DENSITY_STATE;
   hydrated = false;
