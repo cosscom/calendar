@@ -99,6 +99,159 @@ test.describe("cross-midnight splitting", () => {
     // exactly one segment is reachable; the other is -1
     expect(ids.filter((t) => t >= 0).length).toBeLessThanOrEqual(1);
   });
+
+  test("both halves label the event's real span, not the day slice", async ({
+    page,
+  }) => {
+    await ready(page);
+    const parts = page.locator('[data-cal-event^="seed-release"]');
+    const labels = await parts.evaluateAll((els) =>
+      els.map((e) => e.getAttribute("aria-label") ?? ""),
+    );
+    // 11 PM – 1:30 AM on BOTH — the morning half used to claim it began
+    // at midnight
+    for (const label of labels) expect(label).toMatch(/11(:00)? PM/);
+    expect(labels.some((l) => l.includes("continued from the previous day"))).toBe(
+      true,
+    );
+  });
+
+  test("a keyboard nudge moves the whole event — no half is discarded", async ({
+    page,
+  }) => {
+    await ready(page);
+    const parts = page.locator('[data-cal-event^="seed-release"]');
+    await expect(parts).toHaveCount(2);
+    // select via the lead segment, nudge 15 minutes later
+    await parts.first().click();
+    await page.keyboard.press("Alt+ArrowDown");
+    await page.waitForTimeout(400);
+    // still split, still two and a half hours — the nudge used to rewrite
+    // the event as the selected day-slice
+    await expect(parts).toHaveCount(2);
+    const label = await parts.first().getAttribute("aria-label");
+    expect(label).toContain("11:15 PM");
+    expect(label).toContain("1:45 AM");
+  });
+
+  test("drag-create can cross into the next day and commits welded", async ({
+    page,
+  }) => {
+    await ready(page);
+    // the evening is below the fold — put 10pm on screen first
+    await page
+      .locator('[data-craft="edge-scroll"]')
+      .first()
+      .evaluate((el) => (el.scrollTop = el.scrollHeight));
+    const canvas = page.locator('[data-craft="intent-threshold"]').first();
+    const box = (await canvas.boundingBox())!;
+    const colW = box.width / 7;
+    const pxPerMin = box.height / (24 * 60);
+    const viewport = page.viewportSize()!;
+    // anchor: Tuesday 22:00; carry the draft into Wednesday's column. Any
+    // y there reads as "the next day", which is all the split needs.
+    const x1 = box.x + colW * 2.5;
+    const y1 = box.y + 22 * 60 * pxPerMin;
+    const x2 = box.x + colW * 3.5;
+    const y2 = Math.min(y1, viewport.height - 20);
+    await page.mouse.move(x1, y1);
+    await page.mouse.down();
+    await page.mouse.move(x1, y1 + 20, { steps: 4 });
+    await page.mouse.move(x2, y2, { steps: 12 });
+    await page.waitForTimeout(200);
+    await page.mouse.up();
+    await page.waitForTimeout(400);
+    // the committed event is split across the two columns — two blocks,
+    // one event id
+    const created = page.locator(
+      '[data-cal-event]:not([data-cal-event^="seed"])' +
+        ":is([data-continues-after], [data-continues-before])",
+    );
+    await expect(created).toHaveCount(2);
+    const idPair = await created.evaluateAll((els) =>
+      els.map((e) => (e.getAttribute("data-cal-event") ?? "").replace(/@\d+$/, "")),
+    );
+    expect(new Set(idPair).size).toBe(1);
+  });
+
+  test("the end handle resizes across midnight into the next column", async ({
+    page,
+  }) => {
+    await ready(page);
+    await page
+      .locator('[data-craft="edge-scroll"]')
+      .first()
+      .evaluate((el) => (el.scrollTop = el.scrollHeight));
+    const canvas = page.locator('[data-craft="intent-threshold"]').first();
+    const box = (await canvas.boundingBox())!;
+    const colW = box.width / 7;
+    const pxPerMin = box.height / (24 * 60);
+    const viewport = page.viewportSize()!;
+    // create 20:00–21:00 on Monday, single column
+    const x1 = box.x + colW * 1.5;
+    await page.mouse.move(x1, box.y + 20 * 60 * pxPerMin);
+    await page.mouse.down();
+    await page.mouse.move(x1, box.y + 21 * 60 * pxPerMin, { steps: 8 });
+    await page.mouse.up();
+    // name it, then confirm — Escape would DISCARD a provisional create
+    const panel = page.getByRole("dialog", { name: /event details/i });
+    await panel.waitFor({ state: "visible" });
+    await panel.getByLabel("Event title").fill("Overnight probe");
+    await page.keyboard.press(`${MOD}+Enter`);
+    const fresh = page.locator("[data-cal-event]", { hasText: "Overnight probe" });
+    await expect(fresh).toHaveCount(1);
+
+    // grab its end handle and carry it into Tuesday's column
+    const handle = fresh.locator('[data-resize-edge="end"]');
+    const hb = (await handle.boundingBox())!;
+    await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(
+      box.x + colW * 2.5,
+      Math.min(hb.y + 40, viewport.height - 20),
+      { steps: 12 },
+    );
+    await page.waitForTimeout(200);
+    await page.mouse.up();
+    await page.waitForTimeout(400);
+    // now split: two welded blocks, one event
+    await expect(fresh).toHaveCount(2);
+    const flags = await fresh.evaluateAll((els) =>
+      els.map(
+        (e) =>
+          e.hasAttribute("data-continues-after") ||
+          e.hasAttribute("data-continues-before"),
+      ),
+    );
+    expect(flags.every(Boolean)).toBe(true);
+  });
+});
+
+test.describe("month view drag", () => {
+  test("dragging a chip moves the event to another day", async ({ page }) => {
+    await ready(page);
+    await switchView(page, "Month");
+    const chip = page.locator('[data-cal-event^="seed-release"]').first();
+    await chip.waitFor({ state: "visible" });
+    const before = await chip.getAttribute("aria-label");
+    const cb = (await chip.boundingBox())!;
+    const cell = page.locator("[data-month-day]").first();
+    const cw = (await cell.boundingBox())!.width;
+    // one cell to the left — seed-release starts on a Friday
+    await page.mouse.move(cb.x + 20, cb.y + cb.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(cb.x + 20 - cw, cb.y + cb.height / 2, { steps: 10 });
+    await page.waitForTimeout(150);
+    await page.mouse.up();
+    await page.waitForTimeout(400);
+    const after = await page
+      .locator('[data-cal-event^="seed-release"]')
+      .first()
+      .getAttribute("aria-label");
+    // same event, a different day — the label carries the full date
+    expect(after).not.toBe(before);
+    expect(after).toContain("Release window");
+  });
 });
 
 test.describe("selection", () => {
@@ -124,17 +277,51 @@ test.describe("selection", () => {
     expect(multi).toBe(pressed);
   });
 
-  test("Escape clears the selection", async ({ page }) => {
-    await ready(page);
-    await page.locator("[data-cal-event]").nth(0).click();
-    await page.keyboard.press("Escape");
-    await page.waitForTimeout(200);
-    const pressed = await page
+  const pressedCount = (page: Page) =>
+    page
       .locator("[data-cal-event]")
       .evaluateAll(
         (els) => els.filter((e) => e.getAttribute("aria-pressed") === "true").length,
       );
-    expect(pressed).toBe(0);
+
+  test("Escape closes the panel first, then clears the selection", async ({
+    page,
+  }) => {
+    await ready(page);
+    await page.locator("[data-cal-event]").nth(0).click();
+    const panel = page.getByRole("dialog", { name: /event details/i });
+    await expect(panel).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    // still held — the block is selected, just not being edited
+    expect(await pressedCount(page)).toBe(1);
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(200);
+    expect(await pressedCount(page)).toBe(0);
+  });
+
+  test("arrows walk the selection without opening the panel; Enter opens it", async ({
+    page,
+  }) => {
+    await ready(page);
+    const panel = page.getByRole("dialog", { name: /event details/i });
+    // click in, then let go of the panel: the calendar owns the keyboard
+    await page.locator("[data-cal-event]").nth(0).click();
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    await page.keyboard.press("ArrowDown");
+    await page.waitForTimeout(150);
+    expect(await pressedCount(page)).toBe(1);
+    await expect(panel).toBeHidden();
+    await page.keyboard.press("Enter");
+    await expect(panel).toBeVisible();
+    // with the panel open the walk carries it along rather than closing it
+    const before = await panel.getByLabel("Event title").inputValue();
+    await page.keyboard.press("ArrowDown");
+    await expect(panel).toBeVisible();
+    await expect
+      .poll(() => panel.getByLabel("Event title").inputValue())
+      .not.toBe(before);
   });
 });
 

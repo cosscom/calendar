@@ -76,6 +76,7 @@ import {
   toggleAttendeeOptional,
 } from "../lib/attendees";
 import { conflictsFor, describeConflicts } from "../lib/conflicts";
+import { eventWindow, mayOverlapWindow } from "../lib/event-window";
 import { describeRRule } from "../lib/rrule";
 import {
   applyPlan,
@@ -694,13 +695,23 @@ export function EventPanel({
    * double-booking. `viewer` lets a solo block of yours collide with a
    * meeting you're invited to. See `lib/conflicts.ts`.
    */
+  /* A conflict has to overlap in time, so only the days this event touches
+     can hold one — the same string-compare window the projection uses, which
+     keeps a 50k store from being parsed on every open. */
+  const nearby = useMemo(() => {
+    const startMs = parseInstant(event.source.start);
+    const endMs = parseInstant(event.source.end);
+    if (Number.isNaN(startMs) || Number.isNaN(endMs)) return allEvents;
+    const w = eventWindow(new Date(startMs), new Date(endMs));
+    return allEvents.filter((e) => mayOverlapWindow(e, w));
+  }, [event.source, allEvents]);
   const conflicts = useMemo(
     () =>
-      conflictsFor(event.source, allEvents, {
+      conflictsFor(event.source, nearby, {
         requireSharedAttendee: true,
         viewer: currentUserEmail,
       }),
-    [event.source, allEvents, currentUserEmail],
+    [event.source, nearby, currentUserEmail],
   );
 
   /**

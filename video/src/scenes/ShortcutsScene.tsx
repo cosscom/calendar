@@ -36,6 +36,10 @@ export const ShortcutsScene: React.FC = () => {
       duration: 1.5,
       color: recolored ? "emerald" : "blue",
       dy,
+      labelStart:
+        10 +
+        (frame >= NUDGE1 && frame < UNDO ? 0.25 : 0) +
+        (frame >= NUDGE2 && frame < UNDO ? 0.25 : 0),
       selected,
       scale: recolored ? 1 + Math.sin(Math.min(pulse, 1) * Math.PI) * 0.05 : 1,
     },

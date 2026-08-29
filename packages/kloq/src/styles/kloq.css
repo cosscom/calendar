@@ -300,22 +300,37 @@
 }
 
 /* a block mid-move: lifted, above everything, transitions off so the engine
-   owns every frame */
-[data-cal-event][data-dragging] {
+   owns every frame. `--lift` (0 flat → 1 held) is written per frame by the
+   engine's spring and tweened back to 0 on drop, so the shadow grows and
+   settles with the block rather than snapping on. Registered so WAAPI can
+   interpolate it; the initial value keeps every other `[data-dragging]`
+   (month chips, sliders) at the full shadow. */
+@property --lift {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+[data-cal-event][data-dragging],
+[data-cal-lift] {
   z-index: 40;
   cursor: grabbing;
   transition: none;
   box-shadow:
-    0 0 0 1px --alpha(var(--color-black) / 4%),
-    0 4px 12px --alpha(var(--color-black) / 12%),
-    0 12px 32px --alpha(var(--color-black) / 10%);
+    0 0 0 1px color-mix(in oklab, var(--color-black) calc(4% * var(--lift)), transparent),
+    0 calc(4px * var(--lift)) calc(12px * var(--lift))
+      color-mix(in oklab, var(--color-black) calc(12% * var(--lift)), transparent),
+    0 calc(12px * var(--lift)) calc(32px * var(--lift))
+      color-mix(in oklab, var(--color-black) calc(10% * var(--lift)), transparent);
   will-change: transform;
 }
-.dark [data-cal-event][data-dragging] {
+.dark [data-cal-event][data-dragging],
+.dark [data-cal-lift] {
   box-shadow:
-    0 0 0 1px --alpha(var(--color-white) / 6%),
-    0 4px 12px --alpha(var(--color-black) / 40%),
-    0 12px 32px --alpha(var(--color-black) / 32%);
+    0 0 0 1px color-mix(in oklab, var(--color-white) calc(6% * var(--lift)), transparent),
+    0 calc(4px * var(--lift)) calc(12px * var(--lift))
+      color-mix(in oklab, var(--color-black) calc(40% * var(--lift)), transparent),
+    0 calc(12px * var(--lift)) calc(32px * var(--lift))
+      color-mix(in oklab, var(--color-black) calc(32% * var(--lift)), transparent);
 }
 
 /* origin ghost (engine-cloned) sits under the lifted block */

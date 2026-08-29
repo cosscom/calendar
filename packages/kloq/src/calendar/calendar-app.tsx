@@ -206,6 +206,12 @@ export interface KloqProps extends KloqConfig {
    */
   onRangeChange?: (start: Date, end: Date) => void;
   /**
+   * Days to widen the range `onRangeChange` reports, so a fetch keyed on it
+   * already covers the neighbouring page. A number pads both ends; an object
+   * pads each. Default 0 — the visible range exactly.
+   */
+  rangePadding?: number | { before: number; after: number };
+  /**
    * Controlled events, carrying real instants. Providing this switches the
    * internal store off entirely — pair with `onEventsChange`.
    */
@@ -374,12 +380,30 @@ function hasDeclined(e: CalEvent, email: string): boolean {
 interface Snapshot {
   rects: Map<string, DOMRect>;
   headerRects: DOMRect[];
+  /** a commit morph: the blocks around a landed drop make room on a spring */
+  commit?: boolean;
+  /** master id of the event that landed — it animates itself; only its
+      neighbours morph. The engine's spring, the keyboard FLIP (which measures
+      AFTER the flush and would read a mid-morph rect as "didn't move"), and
+      the month clone all own their own block. */
+  except?: string;
+  at: number;
 }
 
-function captureSnapshot(root: HTMLElement | null): Snapshot {
+/** A commit snapshot older than this is a deferred commit that never landed
+    in time (a scope dialog left open) — playing it would glide from stale rects. */
+const SNAPSHOT_TTL_MS = 1500;
+const COMMIT_SPRING = springLinear(380, 30);
+const COMMIT_SPRING_MS = 260;
+
+function captureSnapshot(
+  root: HTMLElement | null,
+  commit = false,
+  except?: string,
+): Snapshot {
   const rects = new Map<string, DOMRect>();
   root
-    ?.querySelectorAll<HTMLElement>("[data-cal-event]")
+    ?.querySelectorAll<HTMLElement>("[data-cal-event]:not([data-cal-lifted])")
     .forEach((el) =>
       rects.set(el.dataset.calEvent!, el.getBoundingClientRect()),
     );
@@ -387,16 +411,30 @@ function captureSnapshot(root: HTMLElement | null): Snapshot {
   root
     ?.querySelectorAll<HTMLElement>("[data-cal-day-header]")
     .forEach((el) => headerRects.push(el.getBoundingClientRect()));
-  return { rects, headerRects };
+  return { rects, headerRects, commit, except, at: performance.now() };
 }
 
 function playViewMorph(root: HTMLElement | null, before: Snapshot) {
   if (!root || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
+  if (before.commit && performance.now() - before.at > SNAPSHOT_TTL_MS) return;
+  const EASE = before.commit ? COMMIT_SPRING : "cubic-bezier(0.2, 0.8, 0.2, 1)";
+  const MS = before.commit ? COMMIT_SPRING_MS : 220;
   root.querySelectorAll<HTMLElement>("[data-cal-event]").forEach((el) => {
+    /* After a commit the landed block is still the engine's (or mid-spring
+       from a keyboard nudge) — it has already been animated into place. */
+    if (
+      before.commit &&
+      (masterIdOf(el.dataset.calEvent!) === before.except ||
+        el.hasAttribute("data-dragging") ||
+        el.hasAttribute("data-resizing") ||
+        el.getAnimations().some((a) => a.playState === "running"))
+    )
+      return;
     const old = before.rects.get(el.dataset.calEvent!);
     const now = el.getBoundingClientRect();
     if (!old) {
+      // a landed drop reveals its own block (month view glides a clone onto it)
+      if (before.commit) return;
       // entered with this view
       el.animate([{ opacity: 0 }, { opacity: 1 }], {
         duration: 200,
@@ -415,7 +453,7 @@ function playViewMorph(root: HTMLElement | null, before: Snapshot) {
         { transform: `translate(${dx}px, ${dy}px) scaleX(${sw})`, transformOrigin: "left top" },
         { transform: "none", transformOrigin: "left top" },
       ],
-      { duration: 220, easing: EASE },
+      { duration: MS, easing: EASE },
     );
   });
 }
@@ -562,6 +600,7 @@ interface InnerProps
     | "defaultDate"
     | "onDateChange"
     | "onRangeChange"
+    | "rangePadding"
     | "children"
     | "className"
   > {
@@ -596,6 +635,7 @@ function CalendarAppInner({
   defaultDate,
   onDateChange,
   onRangeChange,
+  rangePadding = 0,
   events: eventsProp,
   onEventsChange,
   defaultEvents,
@@ -666,6 +706,11 @@ function CalendarAppInner({
   /** id of the event created by the most recent drag-create — the panel
       autofocuses its title only for this one */
   const [newId, setNewId] = useState<string | null>(null);
+  /* The panel is NOT the selection. `panelId` names the event the panel is
+     open for; it shows only while that is also the selection lead. A click
+     or Enter opens it, arrows move the selection and — if the panel is open —
+     carry it along, Escape closes it before it clears the selection. */
+  const [panelId, setPanelId] = useState<string | null>(null);
 
   /* ── view + anchor date: controlled when the prop is present ────────
      A provided `view`/`date` is AUTHORITATIVE — the switcher, ⌘K, the
@@ -1153,7 +1198,9 @@ function CalendarAppInner({
     const dir = pendingSlide.current;
     pendingSlide.current = null;
     if (dir) playRangeSlide(surfaceRef.current, dir);
-  }, [view]);
+    // `projected` so a commit morph plays on the render that lands it
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, projected]);
 
   /* ── onRangeChange ────────────────────────────────────────────────
      Keyed on the range's own numeric bounds, not on the descriptor's
@@ -1198,10 +1245,17 @@ function CalendarAppInner({
     rangeCb.current = onRangeChange;
   });
   const rangeKey = `${range.start.getTime()}:${range.end.getTime()}`;
+  const padBefore =
+    typeof rangePadding === "number" ? rangePadding : rangePadding.before;
+  const padAfter =
+    typeof rangePadding === "number" ? rangePadding : rangePadding.after;
   useEffect(() => {
-    rangeCb.current?.(range.start, range.end);
+    rangeCb.current?.(
+      addDays(range.start, -padBefore),
+      addDays(range.end, padAfter),
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rangeKey]);
+  }, [rangeKey, padBefore, padAfter]);
 
   /* ── "where am I now" ─────────────────────────────────────────────
      Every view switch, chevron, `t`, ⌘K jump and controlled prop change ends
@@ -1289,7 +1343,16 @@ function CalendarAppInner({
          prevent. Colour belongs to the event; it goes straight through. */
       const movesInTime = patch.start !== undefined || patch.end !== undefined;
 
+      /* Taken immediately before each mutation, never once up front: a
+         deferred commit mutates after a dialog, and the blocks it has to
+         morph from are wherever they are THEN. */
+      const snap = () => {
+        if (movesInTime)
+          pendingMorph.current = captureSnapshot(rootRef.current, true, masterId);
+      };
+
       if (!master || !occurrence || !movesInTime) {
+        snap();
         calendarStore.update(masterId, patch);
         if (say) announce(say);
         return;
@@ -1311,6 +1374,7 @@ function CalendarAppInner({
       // fall back to the lossless whole-series shift rather than guessing
       // something destructive.
       if (!askScope) {
+        snap();
         apply("all");
         if (say) announce(say);
         return;
@@ -1322,6 +1386,7 @@ function CalendarAppInner({
           // flush before resolving: the engine clears its transform on `true`,
           // so React must already own the block's new position
           let plan: RecurrencePlan | undefined;
+          snap();
           flushSync(() => {
             plan = apply(scope);
           });
@@ -1330,7 +1395,11 @@ function CalendarAppInner({
              the one that was just dragged, so it is the one that should be
              selected; without this the panel and the roving index are both
              pointing at a placement id that no longer exists. */
-          if (plan?.selectId) selection.setLead(plan.selectId);
+          if (plan?.selectId) {
+            selection.setLead(plan.selectId);
+            const to = plan.selectId;
+            setPanelId((cur) => (cur === placementId ? to : cur));
+          }
           if (say) announce(say);
           return true;
         },
@@ -1352,6 +1421,7 @@ function CalendarAppInner({
         // selecting a different event ends the "just created" affordance
         setNewId((cur) => (cur === id ? cur : null));
         selection.setLead(id);
+        setPanelId(id);
         // the engine only reaches here on a TRUE click — a drag that crossed
         // the threshold never does, which is exactly the semantics a consumer
         // means by "clicked"
@@ -1728,6 +1798,7 @@ function CalendarAppInner({
       });
       setNewId(id);
       selection.setLead(id);
+      setPanelId(id);
       announce(
         announceCreated(
           { title: "" },
@@ -1873,6 +1944,15 @@ function CalendarAppInner({
     select: (id) => {
       setNewId(null);
       selection.setLead(id);
+      // an open panel follows the walk; a closed one stays closed
+      setPanelId((cur) => (cur !== null ? id : null));
+    },
+    panelOpen: panelId !== null && panelId === selectedId,
+    openPanel: (id) => setPanelId(id),
+    clearSelection: () => {
+      setNewId(null);
+      setPanelId(null);
+      selection.clear();
     },
     updateEvent: (id, patch) => {
       // The keyboard patch is PARTIAL column space — `{ endMin }` alone has
@@ -2086,9 +2166,16 @@ function CalendarAppInner({
     ? (projected.all.find((e) => e.id === selectedId) ?? null)
     : null;
 
-  const select = (id: string | null, opts?: { isNew?: boolean }) => {
+  const panelOpen = panelId !== null && panelId === selectedId;
+
+  /** Pointer and Enter selection: opens the panel unless told not to. */
+  const select = (
+    id: string | null,
+    opts?: { isNew?: boolean; open?: boolean },
+  ) => {
     setNewId(opts?.isNew ? id : null);
     selection.setLead(id);
+    setPanelId(opts?.open === false ? null : id);
   };
 
   /* What the chrome parts (and a host's `useKloq()`) see. Memoised so
@@ -2196,6 +2283,68 @@ function CalendarAppInner({
               viewSetting={effectiveView}
               onSwitchView={switchView}
               rovingId={rovingId}
+              onMoveByDays={(id, days) => {
+                const placed = projectedRef.current.all.find(
+                  (e) => e.id === id,
+                );
+                if (!placed || placed.source.readOnly || days === 0) return;
+                if (placed.allDay) {
+                  // clamp so the whole span stays on the 42-cell grid — the
+                  // same rule the lane's span commit lives by
+                  const lo = Math.max(
+                    -placed.dayIndex,
+                    Math.min(view.dayCount - 1 - placed.endDayIndex, days),
+                  );
+                  if (lo === 0) return;
+                  return commitPlacement(
+                    id,
+                    {
+                      start: dateOnlyAt(view, placed.dayIndex + lo),
+                      end: dateOnlyAfter(view, placed.endDayIndex + lo),
+                    },
+                    announceMoved(
+                      placed.source,
+                      whenOf({
+                        dayIndex: placed.dayIndex + lo,
+                        endDayIndex: placed.endDayIndex + lo,
+                        allDay: true,
+                      }),
+                    ),
+                  );
+                }
+                /* Timed: shift the event's own instants by whole days —
+                   wall-clock, so time-of-day survives a DST boundary, and
+                   anchored off the placement so grabbing the tail of a
+                   cross-midnight event moves the event, not the tail. */
+                const duration = wallMinutesBetween(
+                  placed.start,
+                  placed.end,
+                  g.displayZone,
+                );
+                const start = instantPlus(
+                  placed.start,
+                  days * 1440,
+                  g.displayZone,
+                );
+                const ownStartMin = minutesOfDate(
+                  displayDate(parseInstant(placed.start), g.displayZone),
+                );
+                return commitPlacement(
+                  id,
+                  {
+                    start,
+                    end: instantPlus(start, duration, g.displayZone),
+                  },
+                  announceMoved(
+                    placed.source,
+                    whenOf({
+                      dayIndex: placed.dayIndex - placed.segment.i + days,
+                      startMin: ownStartMin,
+                      endMin: ownStartMin + duration,
+                    }),
+                  ),
+                );
+              }}
             />
           ) : view.kind === "agenda" ? (
             <AgendaView
@@ -2319,7 +2468,7 @@ function CalendarAppInner({
           )}
         </div>
 
-        {selectedEvent ? (
+        {selectedEvent && panelOpen ? (
           <C.EventPanel
             event={selectedEvent}
             currentUserEmail={currentUserEmail}
@@ -2356,19 +2505,22 @@ function CalendarAppInner({
                 }),
               );
             }}
+            // closing keeps the selection — the block stays held, panel-less
             onClose={() => {
               setNewId(null);
-              selection.clear();
+              setPanelId(null);
             }}
             onCancel={() => {
               // Escape on a just-created event throws the draft away; on an
               // existing one it's just a close. Routed through the store so
               // persistence and the onCommit seam see the removal like any
               // other change.
-              if (newId !== null && eventKeyOf(selectedEvent) === newId)
+              if (newId !== null && eventKeyOf(selectedEvent) === newId) {
                 calendarStore.remove(newId);
+                selection.clear();
+              }
               setNewId(null);
-              selection.clear();
+              setPanelId(null);
             }}
           />
         ) : null}
@@ -2402,6 +2554,7 @@ function CalendarAppInner({
             // move the anchor to the result's day, keeping the current view
             applyDate(new Date(parseInstant(e.start)));
             selection.setLead(e.id);
+            setPanelId(e.id);
             requestAnimationFrame(() =>
               requestAnimationFrame(() =>
                 registry

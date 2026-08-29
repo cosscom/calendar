@@ -80,7 +80,14 @@ export interface CalendarKeysOpts {
   view: ViewDescriptor;
   selectedId: string | null;
   registry: Map<string, HTMLElement>;
+  /** move the selection — the walk; never opens the panel by itself */
   select: (id: string) => void;
+  /** is the panel open for the selection? Escape is its key while it is */
+  panelOpen: boolean;
+  /** Enter on the selection */
+  openPanel: (id: string) => void;
+  /** Escape with the panel closed */
+  clearSelection: () => void;
   /**
    * A PARTIAL column-space patch — `{ endMin }` alone must keep the existing
    * start day. The app reconstitutes it against the selected event's full
@@ -190,10 +197,12 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
         Math.abs(sx - 1) < 0.01
       )
         return;
+      // a sideways nudge leans into its direction, like a drag would
+      const tilt = Math.max(-2, Math.min(2, -dx / 60));
       after.animate(
         [
           {
-            transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`,
+            transform: `translate(${dx}px, ${dy}px) rotate(${tilt}deg) scale(${sx}, ${sy})`,
             transformOrigin: "top left",
           },
           { transform: "none", transformOrigin: "top left" },
@@ -315,6 +324,28 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
       const selected = selectedId
         ? (projected.find((ev) => ev.id === selectedId) ?? null)
         : null;
+
+      /* ↵ opens the panel for the selection; Escape closes it, and only
+         with it closed clears the selection — two presses to let go of an
+         event you were editing, one for one you were merely holding. A
+         focused block handles its own Enter (and prevents default, so it
+         never reaches here); this is for the surface and the rest of the
+         root. Escape inside a layered surface is that surface's. */
+      if (selected && !isTyping(e) && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const layered = (e.target as Element | null)?.closest?.(
+          '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-popup]',
+        );
+        if (e.key === "Enter" && !layered) {
+          e.preventDefault();
+          o.current.openPanel(selected.id);
+          return;
+        }
+        if (e.key === "Escape" && !layered && !o.current.panelOpen) {
+          e.preventDefault();
+          o.current.clearSelection();
+          return;
+        }
+      }
 
       /* 1–5 — palette by keystroke. BEFORE the keymap dispatch on purpose:
          with an event selected the digits ALWAYS recolor — that behaviour

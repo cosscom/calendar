@@ -35,6 +35,16 @@ import {
   type DropRequest,
 } from "../lib/constraints";
 import {
+  createJiggle,
+  JIGGLE_REST,
+  jiggleAtRest,
+  jiggleTransform,
+  kickJiggle,
+  liftOf,
+  stepJiggle,
+  type JiggleState,
+} from "../lib/drag-physics";
+import {
   beginLongPress,
   longPressMove,
   longPressProgress,
@@ -73,6 +83,10 @@ export function springLinear(stiffness = 380, damping = 30, samples = 40): strin
 }
 
 const SPRING = springLinear();
+/* the dragged edge of a resize overshoots its snap and comes back — ζ≈0.55 */
+const RESIZE_SPRING = springLinear(300, 19);
+/** px of overshoot per px/s of release velocity, capped at ±10px */
+const RESIZE_PUSH = 0.012;
 
 /* capture throws for a pointer that is already gone by the time the
    handler runs — mirror of the guarded releasePointerCapture in cleanup */
@@ -190,6 +204,8 @@ interface LaneMoveDrag {
   moved: boolean;
   cancelled: boolean;
   vDx: number;
+  jiggle: JiggleState;
+  jiggleT: number;
   targetStartDay: number;
 }
 
@@ -240,6 +256,9 @@ interface MoveDrag {
   // visual deltas (eased, applied as transform)
   vDx: number;
   vDy: number;
+  /** lift/tilt springs, composed after the translate */
+  jiggle: JiggleState;
+  jiggleT: number;
   // committed snapped target
   targetDayIndex: number;
   targetStartMin: number;
@@ -295,6 +314,9 @@ interface Shared {
   pointer: { x: number; y: number };
   lastPointer: { x: number; y: number; t: number };
   velocity: number; // EMA px/s
+  /** the same EMA, as a vector — what the lift physics tilts against */
+  vx: number;
+  vy: number;
   altHeld: boolean;
   reduced: boolean;
   /** `pointerdown.pointerType` of the live gesture — "mouse", "touch", "pen" */
@@ -414,7 +436,10 @@ function springHomeFrom(
   const anim = animateAll(
     node,
     siblings,
-    [{ transform: from }, { transform: "none" }],
+    [
+      { transform: from, "--lift": node.style.getPropertyValue("--lift") || "1" },
+      { transform: "none", "--lift": "0" },
+    ],
     { duration: SPRING_MS, easing: SPRING },
   );
   anim.onfinish = () => {
@@ -422,6 +447,10 @@ function springHomeFrom(
     done();
   };
 }
+
+/** Keyframe half for the lift shadow — see `--lift` in kloq.css. */
+const liftFrom = (j: JiggleState) => ({ "--lift": liftOf(j).toFixed(3) });
+const LIFT_REST = { "--lift": "0" };
 
 export interface DragEngineOpts {
   /**
@@ -506,6 +535,8 @@ export function useDragEngine(opts: DragEngineOpts) {
     pointer: { x: 0, y: 0 },
     lastPointer: { x: 0, y: 0, t: 0 },
     velocity: 0,
+    vx: 0,
+    vy: 0,
     altHeld: false,
     reduced: false,
     pointerType: "mouse",
@@ -704,6 +735,8 @@ export function useDragEngine(opts: DragEngineOpts) {
       const dist = Math.hypot(x - lp.x, y - lp.y);
       const inst = (dist / dt) * 1000;
       s.velocity = s.velocity * 0.8 + inst * 0.2;
+      s.vx = s.vx * 0.8 + ((x - lp.x) / dt) * 1000 * 0.2;
+      s.vy = s.vy * 0.8 + ((y - lp.y) / dt) * 1000 * 0.2;
     }
     s.lastPointer = { x, y, t: now };
     s.pointer = { x, y };
@@ -1414,8 +1447,31 @@ export function useDragEngine(opts: DragEngineOpts) {
     };
   }
 
+  /** One physics frame for a lifted block: writes `--lift`, returns the suffix. */
+  function stepLift(d: MoveDrag | LaneMoveDrag, tilt: boolean): string {
+    const now = performance.now();
+    const dt = d.jiggleT ? (now - d.jiggleT) / 1000 : 1 / 60;
+    d.jiggleT = now;
+    stepJiggle(d.jiggle, { vx: s.vx, vy: s.vy, dt, tilt });
+    const lift = liftOf(d.jiggle).toFixed(3);
+    d.node.style.setProperty("--lift", lift);
+    if (d.kind === "move") for (const sib of d.siblings) sib.style.setProperty("--lift", lift);
+    return jiggleTransform(d.jiggle);
+  }
+
+  /** The origin ghost arrives, it doesn't appear. */
+  function fadeGhostIn(ghost: HTMLElement) {
+    if (s.reduced) return;
+    ghost.animate([{ opacity: 0 }, { opacity: 0.4 }], { duration: 160, easing: "ease-out" });
+  }
+
   function renderMove(d: MoveDrag) {
+    const wasDay = d.targetDayIndex;
+    const wasMin = d.targetStartMin;
     const t = moveTargets(d);
+    // the detent: a snap change is felt as a tick, not just seen
+    if (!s.reduced && (d.targetDayIndex !== wasDay || d.targetStartMin !== wasMin))
+      kickJiggle(d.jiggle);
     if (s.reduced) {
       d.vDx = t.dx;
       d.vDy = t.dy;
@@ -1425,7 +1481,8 @@ export function useDragEngine(opts: DragEngineOpts) {
       if (Math.abs(t.dx - d.vDx) < 0.5) d.vDx = t.dx;
       if (Math.abs(t.dy - d.vDy) < 0.5) d.vDy = t.dy;
     }
-    const t3 = `translate(${d.vDx}px, ${d.vDy}px)`;
+    let t3 = `translate(${d.vDx}px, ${d.vDy}px)`;
+    if (!s.reduced) t3 += stepLift(d, true);
     d.node.style.transform = t3;
     for (const sib of d.siblings) sib.style.transform = t3;
     if (d.timeEl) {
@@ -1688,7 +1745,9 @@ export function useDragEngine(opts: DragEngineOpts) {
       d.vDx += (dx - d.vDx) * EASE;
       if (Math.abs(dx - d.vDx) < 0.5) d.vDx = dx;
     }
-    d.node.style.transform = `translateX(${d.vDx}px)`;
+    let t3 = `translateX(${d.vDx}px)`;
+    if (!s.reduced) t3 += stepLift(d, false);
+    d.node.style.transform = t3;
   }
 
   function renderLaneResize(d: LaneResizeDrag) {
@@ -1780,6 +1839,8 @@ export function useDragEngine(opts: DragEngineOpts) {
     if (d.moved && !inLane) autoScroll();
     // velocity decays toward 0 when the pointer holds still
     s.velocity *= 0.92;
+    s.vx *= 0.92;
+    s.vy *= 0.92;
     if (d.moved) {
       if (d.kind === "create") {
         renderDraft(d);
@@ -1839,6 +1900,8 @@ export function useDragEngine(opts: DragEngineOpts) {
     capturePointer(el, e.pointerId);
     s.reduced = prefersReducedMotion();
     s.velocity = 0;
+    s.vx = 0;
+    s.vy = 0;
     s.lastPointer = { x: e.clientX, y: e.clientY, t: 0 };
     s.pointer = { x: e.clientX, y: e.clientY };
     s.altHeld = e.altKey;
@@ -1881,6 +1944,8 @@ export function useDragEngine(opts: DragEngineOpts) {
     capturePointer(el, e.pointerId);
     s.reduced = prefersReducedMotion();
     s.velocity = 0;
+    s.vx = 0;
+    s.vy = 0;
     s.lastPointer = { x: e.clientX, y: e.clientY, t: 0 };
     s.pointer = { x: e.clientX, y: e.clientY };
     s.altHeld = e.altKey;
@@ -1939,6 +2004,8 @@ export function useDragEngine(opts: DragEngineOpts) {
     const { rect } = geom();
     s.reduced = prefersReducedMotion();
     s.velocity = 0;
+    s.vx = 0;
+    s.vy = 0;
     s.lastPointer = { x: e.clientX, y: e.clientY, t: 0 };
     s.pointer = { x: e.clientX, y: e.clientY };
     s.altHeld = e.altKey;
@@ -1982,6 +2049,8 @@ export function useDragEngine(opts: DragEngineOpts) {
           moved: false,
           cancelled: false,
           vDx: 0,
+          jiggle: createJiggle(),
+          jiggleT: 0,
           targetStartDay: event.dayIndex,
         };
         s.drag = d;
@@ -2038,6 +2107,8 @@ export function useDragEngine(opts: DragEngineOpts) {
       dup: false,
       vDx: 0,
       vDy: 0,
+      jiggle: createJiggle(),
+      jiggleT: 0,
       targetDayIndex: event.dayIndex,
       targetStartMin: event.startMin,
     };
@@ -2115,8 +2186,10 @@ export function useDragEngine(opts: DragEngineOpts) {
       ghost.style.pointerEvents = "none";
       ghost.style.opacity = "0.4";
       node.parentElement?.insertBefore(ghost, node);
+      fadeGhostIn(ghost);
       d.ghost = ghost;
       node.setAttribute("data-dragging", "");
+      if (!s.reduced) node.style.setProperty("--lift", "0");
       document.body.setAttribute("data-cal-grabbing", "");
       publish("drag:start", laneMoveFrame(d));
     } else if (d.kind === "resize") {
@@ -2138,13 +2211,18 @@ export function useDragEngine(opts: DragEngineOpts) {
       ghost.style.pointerEvents = "none";
       ghost.style.opacity = "0.4";
       node.parentElement?.insertBefore(ghost, node);
+      fadeGhostIn(ghost);
       d.ghost = ghost;
       node.setAttribute("data-dragging", "");
+      if (!s.reduced) node.style.setProperty("--lift", "0");
       /* The far side of a midnight split travels with the grabbed block, so
          it takes the drag treatment too — otherwise one half lifts off the
          grid and the other stays flat, which reads as two events. Its own
          origin ghost is deliberately NOT cloned: one ghost per gesture. */
-      for (const sib of d.siblings) sib.setAttribute("data-dragging", "");
+      for (const sib of d.siblings) {
+        sib.setAttribute("data-dragging", "");
+        if (!s.reduced) sib.style.setProperty("--lift", "0");
+      }
       document.body.setAttribute("data-cal-grabbing", "");
       // ⌥ already down at the threshold — start as a duplicate
       if (s.altHeld) setDup(d, true);
@@ -2160,7 +2238,15 @@ export function useDragEngine(opts: DragEngineOpts) {
   function setDup(d: MoveDrag, dup: boolean) {
     if (d.dup === dup) return;
     d.dup = dup;
-    if (d.ghost) d.ghost.style.opacity = dup ? "1" : "0.4";
+    if (d.ghost) {
+      const to = dup ? "1" : "0.4";
+      if (!s.reduced)
+        d.ghost.animate([{ opacity: d.ghost.style.opacity || "0.4" }, { opacity: to }], {
+          duration: 140,
+          easing: "ease-out",
+        });
+      d.ghost.style.opacity = to;
+    }
     if (dup) {
       d.node.setAttribute("data-duplicating", "");
       for (const sib of d.siblings) sib.setAttribute("data-duplicating", "");
@@ -2349,6 +2435,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     cleanup(d);
     const done = () => {
       node.removeAttribute("data-dragging");
+      node.style.removeProperty("--lift");
       d.ghost?.remove();
     };
 
@@ -2360,7 +2447,10 @@ export function useDragEngine(opts: DragEngineOpts) {
         return;
       }
       const anim = node.animate(
-        [{ transform: `translateX(${d.vDx}px)` }, { transform: "translateX(0px)" }],
+        [
+          { transform: `translateX(${d.vDx}px)${jiggleTransform(d.jiggle)}`, ...liftFrom(d.jiggle) },
+          { transform: `translateX(0px)${JIGGLE_REST}`, ...LIFT_REST },
+        ],
         { duration: SPRING_MS, easing: SPRING },
       );
       anim.onfinish = () => {
@@ -2384,16 +2474,19 @@ export function useDragEngine(opts: DragEngineOpts) {
           node.style.transform = "";
           done();
         },
-        () => springHomeFrom(node, `translate(${d.vDx}px, 0)`, done),
+        () => springHomeFrom(node, `translate(${d.vDx}px, 0)${jiggleTransform(d.jiggle)}`, done),
       );
     };
     endPublish(frame, false);
-    if (s.reduced || Math.abs(finalDx - d.vDx) < 1) {
+    if (s.reduced || (Math.abs(finalDx - d.vDx) < 1 && jiggleAtRest(d.jiggle))) {
       commit();
       return;
     }
     const anim = node.animate(
-      [{ transform: `translateX(${d.vDx}px)` }, { transform: `translateX(${finalDx}px)` }],
+      [
+        { transform: `translateX(${d.vDx}px)${jiggleTransform(d.jiggle)}`, ...liftFrom(d.jiggle) },
+        { transform: `translateX(${finalDx}px)${JIGGLE_REST}`, ...LIFT_REST },
+      ],
       { duration: SPRING_MS * 0.6, easing: SPRING },
     );
     anim.onfinish = commit;
@@ -2519,9 +2612,11 @@ export function useDragEngine(opts: DragEngineOpts) {
     const done = () => {
       node.removeAttribute("data-dragging");
       node.removeAttribute("data-duplicating");
+      node.style.removeProperty("--lift");
       for (const sib of sibs) {
         sib.removeAttribute("data-dragging");
         sib.removeAttribute("data-duplicating");
+        sib.style.removeProperty("--lift");
       }
       d.ghost?.remove();
     };
@@ -2546,7 +2641,10 @@ export function useDragEngine(opts: DragEngineOpts) {
         done();
       };
       endPublish(frame, false);
-      if (s.reduced || (Math.abs(finalDx - d.vDx) < 1 && Math.abs(finalDy - d.vDy) < 1)) {
+      if (
+        s.reduced ||
+        (Math.abs(finalDx - d.vDx) < 1 && Math.abs(finalDy - d.vDy) < 1 && jiggleAtRest(d.jiggle))
+      ) {
         commit();
         return;
       }
@@ -2554,8 +2652,11 @@ export function useDragEngine(opts: DragEngineOpts) {
         node,
         sibs,
         [
-          { transform: `translate(${d.vDx}px, ${d.vDy}px)` },
-          { transform: `translate(${finalDx}px, ${finalDy}px)` },
+          {
+            transform: `translate(${d.vDx}px, ${d.vDy}px)${jiggleTransform(d.jiggle)}`,
+            ...liftFrom(d.jiggle),
+          },
+          { transform: `translate(${finalDx}px, ${finalDy}px)${JIGGLE_REST}`, ...LIFT_REST },
         ],
         { duration: SPRING_MS * 0.6, easing: SPRING },
       );
@@ -2566,7 +2667,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     if (cancelled) {
       // spring home — and restore the label the engine overwrote mid-drag
       // (React's vdom didn't change, so it will never fix it for us)
-      const from = `translate(${d.vDx}px, ${d.vDy}px)`;
+      const from = `translate(${d.vDx}px, ${d.vDy}px)${jiggleTransform(d.jiggle)}`;
       const restoreLabel = () => {
         if (d.timeEl)
           d.timeEl.textContent = g().formatRange(d.event.startMin, d.event.endMin);
@@ -2581,7 +2682,10 @@ export function useDragEngine(opts: DragEngineOpts) {
       const anim = animateAll(
         node,
         sibs,
-        [{ transform: from }, { transform: "translate(0px, 0px)" }],
+        [
+          { transform: from, ...liftFrom(d.jiggle) },
+          { transform: `translate(0px, 0px)${JIGGLE_REST}`, ...LIFT_REST },
+        ],
         { duration: SPRING_MS, easing: SPRING },
       );
       anim.onfinish = () => {
@@ -2611,11 +2715,19 @@ export function useDragEngine(opts: DragEngineOpts) {
           done();
         },
         () =>
-          springHomeFrom(node, `translate(${d.vDx}px, ${d.vDy}px)`, done, sibs),
+          springHomeFrom(
+            node,
+            `translate(${d.vDx}px, ${d.vDy}px)${jiggleTransform(d.jiggle)}`,
+            done,
+            sibs,
+          ),
       );
     };
     endPublish(frame, false);
-    if (s.reduced || (Math.abs(finalDx - d.vDx) < 1 && Math.abs(finalDy - d.vDy) < 1)) {
+    if (
+      s.reduced ||
+      (Math.abs(finalDx - d.vDx) < 1 && Math.abs(finalDy - d.vDy) < 1 && jiggleAtRest(d.jiggle))
+    ) {
       commit();
       return;
     }
@@ -2623,8 +2735,11 @@ export function useDragEngine(opts: DragEngineOpts) {
       node,
       sibs,
       [
-        { transform: `translate(${d.vDx}px, ${d.vDy}px)` },
-        { transform: `translate(${finalDx}px, ${finalDy}px)` },
+        {
+          transform: `translate(${d.vDx}px, ${d.vDy}px)${jiggleTransform(d.jiggle)}`,
+          ...liftFrom(d.jiggle),
+        },
+        { transform: `translate(${finalDx}px, ${finalDy}px)${JIGGLE_REST}`, ...LIFT_REST },
       ],
       { duration: SPRING_MS * 0.6, easing: SPRING },
     );
@@ -2727,17 +2842,35 @@ export function useDragEngine(opts: DragEngineOpts) {
     if (
       s.reduced ||
       crossed ||
-      (Math.abs(finalTop - d.vTop) < 1 && Math.abs(finalH - (d.vHeight - 2)) < 1)
+      (Math.abs(finalTop - d.vTop) < 1 &&
+        Math.abs(finalH - (d.vHeight - 2)) < 1 &&
+        Math.abs(s.vy * RESIZE_PUSH) < 1)
     ) {
       commit();
       return;
     }
+    /* Rubber-band: the dragged edge carries on past its snap in the direction
+       it was travelling and springs back, the other edge pinned. The eased
+       edge has usually already reached the snap by release, so the push is
+       taken from the release velocity, not the remaining distance. Skipped
+       when there is no room — a block at its minimum, or an edge at the top
+       of the day, would dip through the floor for a frame. */
+    const push = s.reduced ? 0 : Math.max(-10, Math.min(10, s.vy * RESIZE_PUSH));
+    const overTop = d.edge === "start" ? finalTop + push : finalTop;
+    const overH = d.edge === "start" ? finalH - push : finalH + push;
+    const bounce = Math.abs(push) >= 1 && overH >= 14 && overTop >= 0;
     const anim = node.animate(
-      [
-        { top: `${d.vTop}px`, height: `${Math.max(d.vHeight - 2, 14)}px` },
-        { top: `${finalTop}px`, height: `${finalH}px` },
-      ],
-      { duration: SPRING_MS * 0.6, easing: SPRING },
+      bounce
+        ? [
+            { top: `${d.vTop}px`, height: `${Math.max(d.vHeight - 2, 14)}px`, easing: "ease-out" },
+            { top: `${overTop}px`, height: `${overH}px`, offset: 0.35, easing: RESIZE_SPRING },
+            { top: `${finalTop}px`, height: `${finalH}px` },
+          ]
+        : [
+            { top: `${d.vTop}px`, height: `${Math.max(d.vHeight - 2, 14)}px` },
+            { top: `${finalTop}px`, height: `${finalH}px` },
+          ],
+      { duration: SPRING_MS * (bounce ? 0.9 : 0.6), easing: SPRING },
     );
     anim.onfinish = commit;
   }

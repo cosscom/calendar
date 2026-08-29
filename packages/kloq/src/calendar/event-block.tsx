@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import type React from "react";
 import { cn } from "../lib/utils";
 import { masterIdOf } from "../lib/recurrence";
@@ -82,7 +83,7 @@ const CRAFT_PINS: Record<string, string> = {
   "seed-vendor": "optimistic-revert",
 };
 
-export function EventBlock({ event, dayCount, dayNamesShort, layout, selected, selection, tabIndex, registerNode, onPointerDown, onActivate }: EventBlockProps) {
+export const EventBlock = memo(function EventBlock({ event, dayCount, dayNamesShort, layout, selected, selection, tabIndex, registerNode, onPointerDown, onActivate }: EventBlockProps) {
   const g = useKloqSettings();
   const c = EVENT_COLORS[event.color];
   const title = event.title || "Untitled";
@@ -270,4 +271,4 @@ export function EventBlock({ event, dayCount, dayNamesShort, layout, selected, s
       )}
     </div>
   );
-}
+});

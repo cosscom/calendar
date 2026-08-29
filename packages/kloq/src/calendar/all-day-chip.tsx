@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import type React from "react";
 import {
   formatDaySpan,
@@ -44,7 +45,7 @@ export interface AllDayChipProps {
   onActivate?: (event: PlacedEvent) => void;
 }
 
-export function AllDayChip({
+export const AllDayChip = memo(function AllDayChip({
   event,
   dayCount,
   dayNamesShort,
@@ -139,4 +140,4 @@ export function AllDayChip({
       </div>
     </div>
   );
-}
+});

@@ -63,9 +63,27 @@ export class FakeServer {
   };
 
   /** The optimistic seam — reject and the calendar reverts with a spring. */
-  readonly commit = async (_change: KloqChange): Promise<void> => {
+  readonly commit = async (change: KloqChange): Promise<void> => {
     await this.roundTrip(true);
+    if (this.db) this.db = applyChange(this.db, change);
   };
+
+  /** Replace the server's copy — the paged demo's source of truth. */
+  seed(events: CalEvent[]) {
+    this.db = events;
+  }
+
+  /** Events touching `[start, end)`, after one round-trip. */
+  async fetchRange(start: Date, end: Date): Promise<CalEvent[]> {
+    await this.roundTrip(false).catch(() => {});
+    const lo = start.getTime();
+    const hi = end.getTime();
+    return (this.db ?? []).filter((e) => {
+      const s = Date.parse(e.start);
+      const f = Date.parse(e.end);
+      return s < hi && f > lo;
+    });
+  }
 
   /** Design-mode Network section drives these knobs. */
   readonly handle: NetworkSimHandle = {
@@ -97,4 +115,21 @@ export class FakeServer {
       return () => this.listeners.delete(l);
     },
   };
+}
+
+function applyChange(db: CalEvent[], change: KloqChange): CalEvent[] {
+  switch (change.type) {
+    case "add":
+      return [...db, change.event];
+    case "update":
+      return db.map((e) =>
+        e.id === change.id ? ({ ...e, ...change.patch } as CalEvent) : e,
+      );
+    case "remove":
+      return db.filter((e) => e.id !== change.event.id);
+    case "batch":
+      return change.changes.reduce(applyChange, db);
+    case "reset":
+      return db;
+  }
 }

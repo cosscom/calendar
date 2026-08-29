@@ -17,6 +17,7 @@ export type MockEvent = {
   ghost?: boolean;
   selected?: boolean;
   shake?: number; // px horizontal offset
+  labelStart?: number; // override the displayed time range
 };
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -227,7 +228,10 @@ export const CalendarMock: React.FC<{
                   ? `1.5px dashed color-mix(in srgb, ${c} 60%, transparent)`
                   : `1px solid color-mix(in srgb, ${c} 55%, transparent)`,
                 borderLeft: e.ghost ? undefined : `3.5px solid ${c}`,
-                padding: "8px 10px",
+                padding: e.duration <= 0.5 ? "2px 10px" : "8px 10px",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: e.duration <= 0.5 ? "center" : "flex-start",
                 opacity: e.opacity ?? 1,
                 transform: `scale(${e.scale ?? 1})`,
                 boxShadow:
@@ -252,15 +256,17 @@ export const CalendarMock: React.FC<{
               >
                 {e.title}
               </div>
-              <div
-                style={{
-                  color: `color-mix(in srgb, ${c} 55%, ${p.subtle})`,
-                  fontSize: 12.5,
-                  fontVariantNumeric: "tabular-nums",
-                }}
-              >
-                {fmtRange(e.start, e.duration)}
-              </div>
+              {e.duration > 0.5 ? (
+                <div
+                  style={{
+                    color: `color-mix(in srgb, ${c} 55%, ${p.subtle})`,
+                    fontSize: 12.5,
+                    fontVariantNumeric: "tabular-nums",
+                  }}
+                >
+                  {fmtRange(e.labelStart ?? e.start, e.duration)}
+                </div>
+              ) : null}
             </div>
           );
         })}

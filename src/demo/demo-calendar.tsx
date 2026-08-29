@@ -7,10 +7,11 @@
  * the package's public API.
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Kloq,
   registerCommands,
+  type CalEvent,
   type KloqChange,
 } from "kloq";
 import { registerNetworkSim } from "kloq/design-mode";
@@ -35,6 +36,7 @@ import {
   toggleCalendarVisible,
 } from "kloq";
 import { mockSeedEvents, registerMockAccounts } from "./mock-accounts";
+import { stressEvents, type StressOptions } from "./stress";
 
 /** ids whose blocks are on the wire for a given change */
 const idsOf = (change: KloqChange): string[] => {
@@ -56,17 +58,7 @@ const setSyncing = (id: string, on: boolean) => {
     );
 };
 
-export interface DemoCalendarProps {
-  /**
-   * Whether the visitor already has a session, which decides whether the
-   * toolbar offers them the app or the sign-up. Resolved by the route (a
-   * Server Component) and passed down — the demo itself has no business
-   * calling an auth client.
-   */
-  signedIn?: boolean;
-}
-
-export function DemoCalendar({ signedIn = false }: DemoCalendarProps) {
+export function DemoCalendar({ stress }: { stress?: StressOptions | null }) {
   const server = useRef<FakeServer | null>(null);
   if (server.current === null) server.current = new FakeServer();
   /* Zones you can actually pick, rather than a hardcoded UTC column.
@@ -101,7 +93,37 @@ export function DemoCalendar({ signedIn = false }: DemoCalendarProps) {
   useEffect(() => registerMockAccounts(), []);
 
   // Seeds carrying calendarIds, resolved once so a remount doesn't reshuffle.
-  const seedEvents = useMemo(() => mockSeedEvents(), []);
+  const seedEvents = useMemo(
+    () => (stress ? stressEvents(stress.count) : mockSeedEvents()),
+    [stress],
+  );
+
+  /*
+   * `?events=N&paged=1`: the server holds all N and the calendar is
+   * CONTROLLED, holding only what onRangeChange has fetched so far — pages
+   * merge by id, so a page never replaces its neighbours. The server applies
+   * every commit, so refetching a page you dragged on returns the drag.
+   */
+  const paged = !!stress?.paged;
+  const [pageEvents, setPageEvents] = useState<CalEvent[]>([]);
+  const [fetched, setFetched] = useState<{ start: Date; end: Date } | null>(null);
+  useEffect(() => {
+    if (paged) server.current!.seed(seedEvents);
+  }, [paged, seedEvents]);
+  const onRangeChange = useCallback(
+    (start: Date, end: Date) => {
+      if (!paged) return;
+      void server.current!.fetchRange(start, end).then((page) => {
+        setFetched({ start, end });
+        setPageEvents((prev) => {
+          const byId = new Map(prev.map((e) => [e.id, e]));
+          for (const e of page) byId.set(e.id, e);
+          return [...byId.values()];
+        });
+      });
+    },
+    [paged],
+  );
 
   /*
    * ⌘K completeness, the teardown's strongest rule: every calendar's
@@ -171,7 +193,13 @@ export function DemoCalendar({ signedIn = false }: DemoCalendarProps) {
       <div className="flex h-dvh">
         <div className="flex min-w-0 flex-1 flex-col">
           <Kloq
-            defaultEvents={seedEvents}
+            {...(paged
+              ? { events: pageEvents, onEventsChange: setPageEvents }
+              : { defaultEvents: seedEvents })}
+            // 50k events don't belong in localStorage
+            persistence={stress ? false : undefined}
+            onRangeChange={onRangeChange}
+            rangePadding={stress?.padding}
             displayTimeZone={displayZone || undefined}
             timeZones={gutterZones}
             // the half of the preferences the component has props for today;
@@ -201,31 +229,23 @@ export function DemoCalendar({ signedIn = false }: DemoCalendarProps) {
               <h1 className="shrink-0">
                 <KloqWordmark className="h-5" />
               </h1>
+              {stress && (
+                <p className="text-muted-foreground text-xs tabular-nums">
+                  {paged
+                    ? `${pageEvents.length.toLocaleString()} of ${stress.count.toLocaleString()} loaded` +
+                      (fetched
+                        ? ` · fetched ${fetched.start.toLocaleDateString()} – ${fetched.end.toLocaleDateString()} (±${stress.padding}d)`
+                        : " · fetching…")
+                    : `${stress.count.toLocaleString()} events in store`}
+                </p>
+              )}
               <div className="flex items-center gap-2">
                 <Kloq.Nav />
                 <Kloq.Reset />
-                {/* The one line that says this is a product and not only a
-                    package: everything above this point is the demo store in
-                    localStorage, everything past it is a real account. */}
                 <Separator orientation="vertical" className="mx-1 h-5" />
-                {signedIn ? (
-                  <Button size="sm" render={<Link href="/calendar" />}>
-                    Open my calendar
-                  </Button>
-                ) : (
-                  <>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      render={<Link href="/sign-in" />}
-                    >
-                      Sign in
-                    </Button>
-                    <Button size="sm" render={<Link href="/sign-up" />}>
-                      Get started
-                    </Button>
-                  </>
-                )}
+                <Button size="sm" render={<Link href="/docs/installation" />}>
+                  Install
+                </Button>
               </div>
             </Kloq.Toolbar>
 

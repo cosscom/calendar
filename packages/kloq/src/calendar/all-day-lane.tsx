@@ -7,7 +7,7 @@
  */
 
 import type React from "react";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PlacedEvent } from "../lib/calendar-types";
 import { useSlots } from "./slots";
 import { cn } from "../lib/utils";
@@ -90,6 +90,14 @@ export function AllDayLane({
   rovingId,
 }: AllDayLaneProps) {
   const C = useSlots();
+  const onSelectRef = useRef(onSelect);
+  useEffect(() => {
+    onSelectRef.current = onSelect;
+  });
+  const onChipActivate = useCallback(
+    (ev: PlacedEvent) => onSelectRef.current?.(ev.id),
+    [],
+  );
   const { allDay, rows, rowCount, hidden, visible } = useMemo(() => {
     const allDay = events.filter((e) => e.allDay);
     const rows = layoutRows(allDay);
@@ -170,7 +178,7 @@ export function AllDayLane({
                 }
                 registerNode={registerNode}
                 onPointerDown={onEventPointerDown}
-                onActivate={(ev) => onSelect?.(ev.id)}
+                onActivate={onChipActivate}
               />
             </div>
           ))}

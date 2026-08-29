@@ -97,6 +97,7 @@ function columnLabel(date: Date | undefined, n: number, locale?: string): string
 
 /** A `listitem` that adds semantics and no box — geometry is untouched. */
 const CONTENTS: React.CSSProperties = { display: "contents" };
+const SOLO_LAYOUT: EventLayout = { col: 0, cols: 1 };
 
 export function WeekGrid({
   events,
@@ -214,8 +215,16 @@ export function WeekGrid({
      block would move under a gesture that was only ever about selection.
      Intercepted here rather than in the engine: the engine has no notion of
      a selection set and shouldn't grow one. */
+  /* Read through refs so the handlers are stable: the selection handle and
+     `onSelect` change on every selection, and a new callback per block would
+     re-render all of them (750 in a dense week) to move one highlight. */
+  const latest = useRef({ selection, onEventPointerDown, onSelect });
+  useEffect(() => {
+    latest.current = { selection, onEventPointerDown, onSelect };
+  });
   const onBlockPointerDown = useCallback(
     (e: React.PointerEvent<HTMLElement>, event: PlacedEvent) => {
+      const { selection, onEventPointerDown } = latest.current;
       if (selection && e.button === 0 && hasSelectionModifier(e)) {
         e.preventDefault();
         e.stopPropagation();
@@ -224,7 +233,11 @@ export function WeekGrid({
       }
       onEventPointerDown(e, event);
     },
-    [selection, onEventPointerDown],
+    [],
+  );
+  const onBlockActivate = useCallback(
+    (ev: PlacedEvent) => latest.current.onSelect?.(ev.id),
+    [],
   );
 
   /* ── the selection index ──────────────────────────────────────────
@@ -315,10 +328,10 @@ export function WeekGrid({
                     event={event}
                     dayCount={dayCount}
                     dayNamesShort={dayNamesShort}
-                    layout={layouts.get(event.id) ?? { col: 0, cols: 1 }}
+                    layout={layouts.get(event.id) ?? SOLO_LAYOUT}
                     selected={isSelected(event)}
                     selection={
-                      selection && selection.count > 1
+                      selection && selection.count > 1 && isSelected(event)
                         ? {
                             index: selectionIndexOf(event),
                             count: selection.count,
@@ -334,7 +347,7 @@ export function WeekGrid({
                     }
                     registerNode={registerNode}
                     onPointerDown={onBlockPointerDown}
-                    onActivate={(ev) => onSelect?.(ev.id)}
+                    onActivate={onBlockActivate}
                   />
                 </div>
               ))}

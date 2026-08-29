@@ -32,6 +32,15 @@ import { ContextMenu, ContextMenuTrigger } from "../ui/context-menu";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { EVENT_COLORS, EVENT_TEXT_CSS } from "../lib/event-palette";
 import {
+  createJiggle,
+  JIGGLE_REST,
+  jiggleTransform,
+  liftOf,
+  stepJiggle,
+  type JiggleState,
+} from "../lib/drag-physics";
+import { springLinear, type CommitResult } from "./use-drag-engine";
+import {
   EventContextMenu,
   GridContextMenu,
   type CalendarMenuTarget,
@@ -64,6 +73,12 @@ export interface MonthViewProps {
    * event in the tab order and Tab takes forty presses to leave the calendar.
    */
   rovingId?: string | null;
+  /**
+   * Drag a chip to another day: `dayDelta` is whole days, sign included. The
+   * host owns the commit (time-of-day is preserved; a series instance gets
+   * the scope question). Omit it and chips stay click-only.
+   */
+  onMoveByDays?: (id: string, dayDelta: number) => CommitResult;
 }
 
 /** `0` for the roving event, `-1` for the rest, `undefined` to opt out. */
@@ -81,6 +96,7 @@ export function MonthView({
   viewSetting,
   onSwitchView,
   rovingId,
+  onMoveByDays,
 }: MonthViewProps) {
   const g = useKloqSettings();
   const gridRef = useRef<HTMLDivElement>(null);
@@ -202,6 +218,7 @@ export function MonthView({
               onSelect={onSelect}
               onOpenDay={onOpenDay}
               rovingId={rovingId}
+              onMoveByDays={onMoveByDays}
             />
           ))}
         </div>
@@ -249,6 +266,7 @@ interface WeekRowProps {
   onSelect: (id: string | null, opts?: { isNew?: boolean }) => void;
   onOpenDay: (date: Date) => void;
   rovingId?: string | null;
+  onMoveByDays?: (id: string, dayDelta: number) => CommitResult;
 }
 
 function MonthWeekRow({
@@ -262,6 +280,7 @@ function MonthWeekRow({
   onSelect,
   onOpenDay,
   rovingId,
+  onMoveByDays,
 }: WeekRowProps) {
   const g = useKloqSettings();
   const first = week * 7;
@@ -339,6 +358,7 @@ function MonthWeekRow({
             tabIndex={rovingTab(rovingId, chip.event.id)}
             registerNode={registerNode}
             onSelect={onSelect}
+            onMoveByDays={onMoveByDays}
           />
         ))}
       </div>
@@ -398,6 +418,48 @@ interface ChipBarProps {
   tabIndex?: number;
   registerNode: (id: string, node: HTMLElement | null) => void;
   onSelect: (id: string | null, opts?: { isNew?: boolean }) => void;
+  onMoveByDays?: (id: string, dayDelta: number) => CommitResult;
+}
+
+/** Movement below this is a click; past it, a drag. Same feel as the grid. */
+const MONTH_DRAG_THRESHOLD = 4;
+const MONTH_SPRING = springLinear();
+const MONTH_SPRING_MS = 320;
+
+const reducedMotion = () =>
+  typeof matchMedia !== "undefined" &&
+  matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+interface MonthDrag {
+  pointerId: number;
+  /** where the pointer went down — every offset is measured from here */
+  x0: number;
+  y0: number;
+  /** last pointer position, for velocity and the drop cell */
+  x: number;
+  y: number;
+  t: number;
+  fromDay: number | null;
+  moved: boolean;
+  hover: HTMLElement | null;
+  /** the lifted clone that follows the pointer; the chip itself stays as ghost */
+  lift: HTMLElement | null;
+  origin: DOMRect | null;
+  jiggle: JiggleState;
+  jiggleT: number;
+  vx: number;
+  vy: number;
+  raf: number;
+  reduced: boolean;
+}
+
+/** The month cell (0-based column of the 42) under a point, if any. */
+function monthDayAt(x: number, y: number): number | null {
+  for (const el of document.elementsFromPoint(x, y)) {
+    const day = (el as HTMLElement).dataset?.monthDay;
+    if (day !== undefined) return Number(day);
+  }
+  return null;
 }
 
 function MonthChipBar({
@@ -407,6 +469,7 @@ function MonthChipBar({
   tabIndex,
   registerNode,
   onSelect,
+  onMoveByDays,
 }: ChipBarProps) {
   const g = useKloqSettings();
   const { event } = chip;
@@ -414,12 +477,268 @@ function MonthChipBar({
   const span = chip.endCol - chip.startCol + 1;
   const banner = event.allDay || span > 1;
 
+  /* ── drag to another day ──────────────────────────────────────────
+     A pointer drag on a chip moves the event a whole day at a time —
+     time-of-day is the host's to preserve. Self-contained rather than
+     wired into the grid drag engine: a month has no minute axis, no
+     snapping and no welds, so the engine's machinery would all be dead
+     weight here. The chip follows the pointer; the cell it would land on
+     is washed with the accent so the target is never a guess; Escape or
+     a zero-day drop is a no-op. The `click` that follows a real drag is
+     swallowed, so a drop never doubles as a select. */
+  const drag = useRef<MonthDrag | null>(null);
+  const suppressClick = useRef(false);
+
+  const washCell = (cell: HTMLElement | null) => {
+    const d = drag.current;
+    if (!d || d.hover === cell) return;
+    if (d.hover) d.hover.style.backgroundColor = "";
+    if (cell)
+      cell.style.backgroundColor =
+        "color-mix(in oklab, var(--accent) 55%, transparent)";
+    d.hover = cell;
+  };
+
+  /* The chip is clipped by the month's own `overflow-hidden` and stacked
+     under later rows, so it cannot be the thing that travels. A clone on
+     `body` does: fixed at the chip's rect, carrying the lifted shadow via
+     `--lift` and the same spring physics the grid uses. The chip itself
+     stays put at 0.4 as the origin ghost — the engine's move, inverted. */
+  const pickUp = (node: HTMLElement, d: MonthDrag) => {
+    const rect = node.getBoundingClientRect();
+    const lift = node.cloneNode(true) as HTMLElement;
+    lift.removeAttribute("data-cal-event");
+    lift.removeAttribute("aria-pressed");
+    lift.setAttribute("data-cal-lift", "");
+    lift.setAttribute("aria-hidden", "true");
+    lift.tabIndex = -1;
+    Object.assign(lift.style, {
+      position: "fixed",
+      left: `${rect.left}px`,
+      top: `${rect.top}px`,
+      width: `${rect.width}px`,
+      height: `${rect.height}px`,
+      margin: "0",
+      pointerEvents: "none",
+      zIndex: "60",
+      transformOrigin: "50% 50%",
+      opacity: "1",
+    } satisfies Partial<CSSStyleDeclaration>);
+    lift.style.setProperty("--lift", d.reduced ? "1" : "0");
+    // dark mode is a class on an ancestor; the clone has to land inside it
+    (node.closest(".dark") ?? document.body).appendChild(lift);
+    node.setAttribute("data-cal-lifted", "");
+    node.style.opacity = "0.4";
+    if (!d.reduced)
+      node.animate([{ opacity: 1 }, { opacity: 0.4 }], {
+        duration: 160,
+        easing: "ease-out",
+      });
+    d.lift = lift;
+    d.origin = rect;
+    const frame = () => {
+      const dd = drag.current;
+      if (!dd || dd.lift !== lift) return;
+      const now = performance.now();
+      const dt = dd.jiggleT ? (now - dd.jiggleT) / 1000 : 1 / 60;
+      dd.jiggleT = now;
+      dd.vx *= 0.92;
+      dd.vy *= 0.92;
+      let tf = `translate(${dd.x - dd.x0}px, ${dd.y - dd.y0}px)`;
+      if (!dd.reduced) {
+        stepJiggle(dd.jiggle, { vx: dd.vx, vy: dd.vy, dt, tilt: true });
+        tf += jiggleTransform(dd.jiggle);
+        lift.style.setProperty("--lift", liftOf(dd.jiggle).toFixed(3));
+      }
+      lift.style.transform = tf;
+      dd.raf = requestAnimationFrame(frame);
+    };
+    d.raf = requestAnimationFrame(frame);
+  };
+
+  /** Every chip of this event in the grid — a multi-week span is several. */
+  const chipsOf = (node: HTMLElement) =>
+    Array.from(
+      (node.closest('[role="grid"]') ?? document).querySelectorAll<HTMLElement>(
+        `[data-cal-event="${CSS.escape(event.id)}"]`,
+      ),
+    );
+
+  const unghost = (nodes: HTMLElement[], fade: boolean) => {
+    for (const n of nodes) {
+      n.removeAttribute("data-cal-lifted");
+      n.style.opacity = "";
+      if (fade)
+        n.animate([{ opacity: 0.4 }, { opacity: 1 }], {
+          duration: 120,
+          easing: "ease-out",
+        });
+    }
+  };
+
+  const endDrag = (node: HTMLElement, commit: boolean) => {
+    const d = drag.current;
+    if (!d) return;
+    drag.current = null;
+    cancelAnimationFrame(d.raf);
+    if (d.hover) d.hover.style.backgroundColor = "";
+    if (!d.moved || !d.lift || !d.origin) return;
+    suppressClick.current = true;
+    const lift = d.lift;
+    const origin = d.origin;
+    const from = lift.style.transform;
+    const lifted = lift.style.getPropertyValue("--lift") || "1";
+
+    // spring home under the ghost, then let the chip take over
+    const home = () => {
+      const finish = () => {
+        lift.remove();
+        unghost(chipsOf(node), !d.reduced);
+      };
+      if (d.reduced) return finish();
+      const anim = lift.animate(
+        [
+          { transform: from, "--lift": lifted },
+          { transform: `translate(0px, 0px)${JIGGLE_REST}`, "--lift": "0" },
+        ],
+        { duration: MONTH_SPRING_MS, easing: MONTH_SPRING },
+      );
+      anim.onfinish = finish;
+    };
+
+    const toDay = commit ? monthDayAt(d.x, d.y) : null;
+    if (toDay === null || d.fromDay === null || toDay === d.fromDay)
+      return home();
+
+    /* Glide the clone onto the chip React just rendered in the new cell,
+       and only then reveal it. The rAF is the seam: the store update has
+       rendered by then (a discrete event flushes synchronously; a deferred
+       commit flushes before resolving) and nothing has painted yet. */
+    const land = () =>
+      requestAnimationFrame(() => {
+        const next = chipsOf(node);
+        const target = next[0];
+        if (!target) {
+          lift.remove();
+          return;
+        }
+        const to = target.getBoundingClientRect();
+        for (const n of next) {
+          n.removeAttribute("data-cal-lifted");
+          n.style.opacity = "0";
+        }
+        const finish = () => {
+          lift.remove();
+          for (const n of next) n.style.opacity = "";
+        };
+        if (d.reduced) return finish();
+        const anim = lift.animate(
+          [
+            { transform: lift.style.transform, width: `${origin.width}px`, "--lift": lifted },
+            {
+              transform: `translate(${to.left - origin.left}px, ${to.top - origin.top}px)${JIGGLE_REST}`,
+              width: `${to.width}px`,
+              "--lift": "0",
+            },
+          ],
+          { duration: MONTH_SPRING_MS * 0.6, easing: MONTH_SPRING },
+        );
+        anim.onfinish = finish;
+      });
+
+    const result = onMoveByDays?.(event.id, toDay - d.fromDay);
+    if (result && typeof result.then === "function") {
+      // the host is asking (which occurrence?) — stay lifted until it answers
+      void result.then(
+        (ok) => (ok ? land() : home()),
+        () => home(),
+      );
+      return;
+    }
+    land();
+  };
+
+  const dragHandlers =
+    onMoveByDays && !event.readOnly
+      ? {
+          onPointerDown: (e: React.PointerEvent<HTMLButtonElement>) => {
+            if (e.button !== 0 || drag.current) return;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            drag.current = {
+              pointerId: e.pointerId,
+              x0: e.clientX,
+              y0: e.clientY,
+              x: e.clientX,
+              y: e.clientY,
+              t: e.timeStamp,
+              fromDay: monthDayAt(e.clientX, e.clientY),
+              moved: false,
+              hover: null,
+              lift: null,
+              origin: null,
+              jiggle: createJiggle(),
+              jiggleT: 0,
+              vx: 0,
+              vy: 0,
+              raf: 0,
+              reduced: reducedMotion(),
+            };
+          },
+          onPointerMove: (e: React.PointerEvent<HTMLButtonElement>) => {
+            const d = drag.current;
+            if (!d || e.pointerId !== d.pointerId) return;
+            if (
+              !d.moved &&
+              Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < MONTH_DRAG_THRESHOLD
+            )
+              return;
+            if (!d.moved) {
+              d.moved = true;
+              pickUp(e.currentTarget, d);
+            }
+            const dt = Math.max(1, e.timeStamp - d.t);
+            d.vx = d.vx * 0.8 + ((e.clientX - d.x) / dt) * 1000 * 0.2;
+            d.vy = d.vy * 0.8 + ((e.clientY - d.y) / dt) * 1000 * 0.2;
+            d.x = e.clientX;
+            d.y = e.clientY;
+            d.t = e.timeStamp;
+            let cell: HTMLElement | null = null;
+            for (const el of document.elementsFromPoint(e.clientX, e.clientY)) {
+              if ((el as HTMLElement).dataset?.monthDay !== undefined) {
+                cell = el as HTMLElement;
+                break;
+              }
+            }
+            washCell(cell);
+          },
+          onPointerUp: (e: React.PointerEvent<HTMLButtonElement>) => {
+            endDrag(e.currentTarget, true);
+          },
+          onPointerCancel: (e: React.PointerEvent<HTMLButtonElement>) => {
+            endDrag(e.currentTarget, false);
+          },
+          onKeyDownCapture: (e: React.KeyboardEvent<HTMLButtonElement>) => {
+            if (e.key === "Escape" && drag.current?.moved) {
+              e.stopPropagation();
+              endDrag(e.currentTarget, false);
+            }
+          },
+        }
+      : {};
+
   return (
     <button
       type="button"
       data-cal-event={event.id}
       ref={(node) => registerNode(event.id, node)}
-      onClick={() => onSelect(event.id)}
+      onClick={() => {
+        if (suppressClick.current) {
+          suppressClick.current = false;
+          return;
+        }
+        onSelect(event.id);
+      }}
+      {...dragHandlers}
       aria-pressed={selected}
       tabIndex={tabIndex}
       aria-label={chipLabel(event, view.days[chip.startDay], g.timeFormat)}
