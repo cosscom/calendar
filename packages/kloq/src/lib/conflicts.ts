@@ -26,6 +26,7 @@ import {
   type CalEvent,
 } from "./calendar-types";
 import { attendeeStatus, emailKey } from "./attendees";
+import { eventTitle } from "./event-text";
 
 /* -------------------------------------------------------------------------
  * Intervals
@@ -328,10 +329,10 @@ export function conflictClusters(
  */
 export function describeConflicts(conflicts: readonly CalEvent[]): string {
   if (conflicts.length === 0) return "";
-  const first = conflicts[0].title?.trim() || "Untitled";
+  const first = eventTitle(conflicts[0]);
   if (conflicts.length === 1) return `Overlaps ${first}`;
   if (conflicts.length === 2) {
-    const second = conflicts[1].title?.trim() || "Untitled";
+    const second = eventTitle(conflicts[1]);
     return `Overlaps ${first} and ${second}`;
   }
   return `Overlaps ${first} and ${conflicts.length - 1} others`;

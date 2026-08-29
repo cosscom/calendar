@@ -115,6 +115,7 @@ import { useAnnounce } from "./live-region";
 import { prefersReducedMotion } from "../lib/springs";
 import { MS_PER_MINUTE } from "../lib/date-math";
 import { useLatest } from "../lib/use-latest";
+import { eventTitle } from "../lib/event-text";
 
 // day labels come from the view descriptor (column space)
 const PANEL_W = 320;
@@ -1118,7 +1119,7 @@ export function EventPanel({
                 style={{ backgroundColor: c.solid }}
               />
               <h2 className="min-w-0 flex-1 truncate font-medium text-sm text-foreground">
-                {event.title || "Untitled"}
+                {eventTitle(event)}
               </h2>
             </div>
           ) : (
@@ -1235,7 +1236,7 @@ export function EventPanel({
             <div
               role="status"
               className="flex items-start gap-2 px-2.5 text-[11px] text-muted-foreground"
-              title={conflicts.map((c) => c.title || "Untitled").join("\n")}
+              title={conflicts.map(eventTitle).join("\n")}
             >
               <TriangleAlert
                 aria-hidden

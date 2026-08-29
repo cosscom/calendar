@@ -104,6 +104,7 @@ import {
 import { useKloqStore } from "./store-context";
 import { useKloqSettings } from "./settings-context";
 import { useRecurrenceScope } from "./use-recurrence-scope";
+import { eventTitle } from "../lib/event-text";
 
 /** Default length of an event created from ⌘K, matching quick-create. */
 export const DEFAULT_QUICK_ADD_MIN = 30;
@@ -374,7 +375,7 @@ export function KloqCommandMenu({
             {
               id: "move-to",
               search: "move to reschedule shift event",
-              label: `Move “${selectedEvent.title || "Untitled"}” to…`,
+              label: `Move “${eventTitle(selectedEvent)}” to…`,
               meta: "“next tuesday”, “3pm”, “+2h”",
               icon: <CalendarClock />,
               group: "Calendar" as const,
@@ -748,7 +749,7 @@ export function KloqCommandMenu({
         {mode === "move-to" && selectedEvent ? (
           <>
             <SurfaceHeader
-              title={`Move "${selectedEvent.title || "Untitled"}"`}
+              title={`Move "${eventTitle(selectedEvent)}"`}
               onBack={back}
             />
             <MoveToInput

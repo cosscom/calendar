@@ -21,6 +21,7 @@ import type { CalEvent } from "../lib/calendar-types";
 import { useKloqSettings } from "./settings-context";
 import { cn } from "../lib/utils";
 import { Kbd } from "../ui/kbd";
+import { eventTitle } from "../lib/event-text";
 
 export interface MoveToInputProps {
   value: string;
@@ -84,7 +85,7 @@ export function MoveToInput({
           }
         }}
         placeholder="next tuesday · 3pm · +2h · a day later"
-        aria-label={`Move ${event.title || "Untitled"} to`}
+        aria-label={`Move ${eventTitle(event)} to`}
         className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground/60"
       />
 

@@ -8,6 +8,7 @@
  */
 
 import type { Attendee, AttendeeStatus, CalEvent } from "./calendar-types";
+import { plural } from "./event-text";
 
 /**
  * Deliberately permissive: one `@`, a dot-bearing domain, no whitespace or
@@ -157,7 +158,7 @@ export function summarize(list: readonly Attendee[] | undefined): AttendeeSummar
 export function summaryLabel(list: readonly Attendee[] | undefined): string {
   const s = summarize(list);
   if (s.total === 0) return "No guests";
-  const head = `${s.total} guest${s.total === 1 ? "" : "s"}`;
+  const head = plural(s.total, "guest");
   const parts: string[] = [];
   if (s.accepted) parts.push(`${s.accepted} yes`);
   if (s.declined) parts.push(`${s.declined} no`);

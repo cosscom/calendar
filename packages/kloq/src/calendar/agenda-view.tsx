@@ -34,6 +34,8 @@ import {
   GridContextMenu,
   type CalendarMenuTarget,
 } from "./event-context-menu";
+import { rovingTab } from "../lib/roving";
+import { eventTitle, fullDate, plural } from "../lib/event-text";
 
 /** Where a "New event here" from an agenda row lands. */
 const AGENDA_NEW_EVENT_MIN = 9 * 60;
@@ -135,7 +137,7 @@ export function AgendaView({
                   key={day.dayIndex}
                   data-agenda-day={day.dayIndex}
                   role="listitem"
-                  aria-label={`${dateLabel}, ${day.entries.length} event${day.entries.length === 1 ? "" : "s"}`}
+                  aria-label={`${dateLabel}, ${plural(day.entries.length, "event")}`}
                   className="border-b last:border-b-0"
                 >
                   <h3 className="sticky top-0 z-10 flex items-baseline gap-2 border-b bg-background/90 px-4 py-1.5 backdrop-blur">
@@ -183,13 +185,7 @@ export function AgendaView({
                           // Only the FIRST day of a multi-day event can be the
                           // roving target: the continuation rows are the same id
                           // and would put two tab stops on one event.
-                          tabIndex={
-                            rovingId === undefined || entry.repeat
-                              ? undefined
-                              : rovingId === entry.event.id
-                                ? 0
-                                : -1
-                          }
+                          tabIndex={entry.repeat ? undefined : rovingTab(rovingId, entry.event.id)}
                           onSelect={onSelect}
                         />
                       </li>
@@ -235,28 +231,11 @@ export function AgendaView({
   );
 }
 
-/**
- * Module-level literals, so they are stable cache keys for the shared
- * formatter (`lib/date-format`). `toLocaleDateString` builds a fresh
- * `Intl.DateTimeFormat` per call, and an agenda builds one full date string
- * per ROW — the accessible name — so at a few thousand rows the formatter
- * construction was costing more than the projection, the grouping and the
- * layout put together.
- */
-const FULL_DATE: Intl.DateTimeFormatOptions = {
-  weekday: "long",
-  month: "long",
-  day: "numeric",
-  year: "numeric",
-};
 const HEADING_DATE: Intl.DateTimeFormatOptions = {
   weekday: "long",
   month: "long",
   day: "numeric",
 };
-
-const fullDate = (d: Date, locale?: string) =>
-  formatDate(d, locale, FULL_DATE);
 
 interface AgendaRowProps {
   entry: AgendaEntry;
@@ -319,7 +298,7 @@ function AgendaRow({
         className={cn("size-2 shrink-0 rounded-full", c.bar)}
       />
       <span className="min-w-0 flex-1 truncate text-sm font-medium">
-        {event.title || "Untitled"}
+        {eventTitle(event)}
       </span>
       {event.location ? (
         <span className="hidden shrink-0 truncate text-xs text-muted-foreground sm:block">
@@ -336,7 +315,7 @@ function rowLabel(
   time: string,
   continuesAfter: boolean,
 ): string {
-  const title = event.title || "Untitled";
+  const title = eventTitle(event);
   const tail = continuesAfter ? ", continues" : "";
   return `${title}, ${dateLabel}, ${time}${tail}`;
 }

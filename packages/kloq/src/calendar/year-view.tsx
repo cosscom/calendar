@@ -25,7 +25,6 @@ import {
   toDateOnlyString,
   type ViewDescriptor,
 } from "../lib/calendar-types";
-import { formatDate } from "../lib/date-format";
 import { rovingTarget } from "../lib/roving";
 import {
   buildYearGrid,
@@ -39,6 +38,7 @@ import {
 import { cn } from "../lib/utils";
 import { useKloqSettings } from "./settings-context";
 import { prefersReducedMotion } from "../lib/springs";
+import { fullDate } from "../lib/event-text";
 
 /** Stagger between mini-month tiles, ms. Twelve of them at 26ms is a beat. */
 const TILE_STAGGER_MS = 26;
@@ -306,13 +306,6 @@ interface YearDayProps {
   onFocusDay: (key: string) => void;
 }
 
-const YEAR_DAY_FULL: Intl.DateTimeFormatOptions = {
-  weekday: "long",
-  month: "long",
-  day: "numeric",
-  year: "numeric",
-};
-
 /* Memoised: walking the year with arrow keys re-renders only the two cells
    whose `tabbable` flag changed, not all ~365. */
 const YearDay = memo(function YearDay({
@@ -326,7 +319,7 @@ const YearDay = memo(function YearDay({
   onFocusDay,
 }: YearDayProps) {
   const key = toDateOnlyString(date);
-  const full = formatDate(date, locale, YEAR_DAY_FULL);
+  const full = fullDate(date, locale);
 
   return (
     <div role="gridcell" className="min-w-0 p-px">

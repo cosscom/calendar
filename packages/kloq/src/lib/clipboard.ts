@@ -41,6 +41,7 @@ import {
 import { newEventId } from "./calendar-store";
 import { toICS, type ToICSOptions } from "./ics";
 import { parseICS } from "./ics-import";
+import { eventTitle } from "./event-text";
 
 /** The interchange type. Read and written verbatim where the browser allows. */
 export const ICS_MIME = "text/calendar";
@@ -180,7 +181,7 @@ export function eventsToText(
   const one =
     opts.formatEvent ??
     ((e: CalEvent): string => {
-      const lines: string[] = [e.title || "Untitled"];
+      const lines: string[] = [eventTitle(e)];
       const startMs = parseInstant(e.start);
       const endMs = parseInstant(e.end);
       if (Number.isNaN(startMs)) {

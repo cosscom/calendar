@@ -93,3 +93,11 @@ export interface FocusGuard {
 export function shouldFollowFocus(g: FocusGuard): boolean {
   return g.ownsFocus && !g.widgetHasFocus && !g.dragging;
 }
+
+/** `0` for the roving event, `-1` for the rest, `undefined` when the host opted out. */
+export function rovingTab(
+  rovingId: string | null | undefined,
+  id: string,
+): 0 | -1 | undefined {
+  return rovingId === undefined ? undefined : rovingId === id ? 0 : -1;
+}

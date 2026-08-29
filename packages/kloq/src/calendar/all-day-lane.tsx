@@ -21,6 +21,8 @@ import {
   useCalendarContextMenu,
 } from "./event-context-menu";
 import { useLatest } from "../lib/use-latest";
+import { rovingTab } from "../lib/roving";
+import { eventTitle, plural } from "../lib/event-text";
 
 
 const ROW_H = 24; // chip height (22) + 2px gap
@@ -167,13 +169,7 @@ export function AllDayLane({
                 row={rows.get(event.id) ?? 0}
                 rowHeight={ROW_H}
                 selected={event.id === selectedId}
-                tabIndex={
-                  rovingId === undefined
-                    ? undefined
-                    : rovingId === event.id
-                      ? 0
-                      : -1
-                }
+                tabIndex={rovingTab(rovingId, event.id)}
                 registerNode={registerNode}
                 onPointerDown={onEventPointerDown}
                 onActivate={onChipActivate}
@@ -231,7 +227,7 @@ function LaneMoreButton({
       <PopoverTrigger
         data-cal-more
         className="absolute right-2 bottom-1 z-20 cursor-pointer rounded-[4px] px-1 text-[10px] leading-none text-muted-foreground outline-none transition-colors duration-150 hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
-        aria-label={`Show ${n} more all-day event${n === 1 ? "" : "s"}`}
+        aria-label={`Show ${plural(n, "more all-day event")}`}
       >
         +{n} more
       </PopoverTrigger>
@@ -257,7 +253,7 @@ function LaneMoreButton({
                   className={cn("size-1.5 shrink-0 rounded-full", c.bar)}
                 />
                 <span className="truncate font-medium">
-                  {event.title || "Untitled"}
+                  {eventTitle(event)}
                 </span>
               </button>
             );

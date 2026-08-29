@@ -25,6 +25,8 @@ import {
   useCalendarContextMenu,
 } from "./event-context-menu";
 import { useLatest } from "../lib/use-latest";
+import { rovingTab } from "../lib/roving";
+import { fullDate, plural } from "../lib/event-text";
 
 interface WeekGridProps {
   events: PlacedEvent[];
@@ -85,14 +87,8 @@ interface WeekGridProps {
  * real count.
  */
 function columnLabel(date: Date | undefined, n: number, locale?: string): string {
-  const when = date
-    ? date.toLocaleDateString(locale, {
-        weekday: "long",
-        month: "long",
-        day: "numeric",
-      })
-    : "";
-  const events = n === 0 ? "no events" : `${n} event${n === 1 ? "" : "s"}`;
+  const when = date ? fullDate(date, locale) : "";
+  const events = n === 0 ? "no events" : plural(n, "event");
   return when ? `${when}, ${events}` : events;
 }
 
@@ -333,13 +329,7 @@ export function WeekGrid({
                           }
                         : undefined
                     }
-                    tabIndex={
-                      rovingId === undefined
-                        ? undefined
-                        : rovingId === event.id
-                          ? 0
-                          : -1
-                    }
+                    tabIndex={rovingTab(rovingId, event.id)}
                     registerNode={registerNode}
                     onPointerDown={onBlockPointerDown}
                     onActivate={onBlockActivate}

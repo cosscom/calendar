@@ -12,7 +12,6 @@ import {
   minutesOfDate,
   parseInstant,
   wallMinutesBetween,
-  type CalEvent,
   type PlacedEvent,
 } from "../lib/calendar-types";
 import type { PlacedOccurrence } from "../lib/projection";
@@ -22,6 +21,7 @@ import {
   EVENT_TEXT_CSS,
   EVENT_TIME_CSS,
 } from "../lib/event-palette";
+import { eventTitle } from "../lib/event-text";
 
 /* Re-exported for the package entry point; the palette lives in
    `lib/event-palette.ts` so tests can score contrast without React. */
@@ -86,7 +86,7 @@ const CRAFT_PINS: Record<string, string> = {
 export const EventBlock = memo(function EventBlock({ event, dayCount, dayNamesShort, layout, selected, selection, tabIndex, registerNode, onPointerDown, onActivate }: EventBlockProps) {
   const g = useKloqSettings();
   const c = EVENT_COLORS[event.color];
-  const title = event.title || "Untitled";
+  const title = eventTitle(event);
   // `dayIndex` is a visible column, and `dayNamesShort` is per-column, so the
   // announced day is the real one in every view and week start.
   const dayName = dayNamesShort[event.dayIndex] ?? `Day ${event.dayIndex + 1}`;

@@ -8,6 +8,7 @@ import {
 } from "../lib/calendar-types";
 import { cn } from "../lib/utils";
 import { EVENT_COLORS, EVENT_TEXT_CSS } from "../lib/event-palette";
+import { eventTitle } from "../lib/event-text";
 
 export interface AllDayChipProps {
   event: PlacedEvent;
@@ -60,7 +61,7 @@ export const AllDayChip = memo(function AllDayChip({
   const c = EVENT_COLORS[event.color];
   const startDay = event.dayIndex;
   const endDay = event.endDayIndex;
-  const title = event.title || "Untitled";
+  const title = eventTitle(event);
   // both indices are visible columns and `dayNamesShort` is per column, so the
   // span reads correctly in every view and week start
   const label = `${title}, ${formatDaySpan(startDay, endDay, dayNamesShort)}, all day`;

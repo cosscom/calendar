@@ -25,7 +25,6 @@ import {
   type ViewDescriptor,
 } from "../lib/calendar-types";
 import { hiddenOn, layoutMonth, type MonthLayout, type MonthChip } from "../lib/month-grid";
-import { formatDate } from "../lib/date-format";
 import { useKloqSettings } from "./settings-context";
 import { cn } from "../lib/utils";
 import { ContextMenu, ContextMenuTrigger } from "../ui/context-menu";
@@ -47,6 +46,8 @@ import {
 } from "./event-context-menu";
 import { prefersReducedMotion } from "../lib/springs";
 import { springLinear } from "../lib/springs";
+import { rovingTab } from "../lib/roving";
+import { eventTitle, fullDate, plural } from "../lib/event-text";
 
 /** Chip row height in px — chip (18) + 2px gap. */
 const CHIP_H = 20;
@@ -81,11 +82,6 @@ export interface MonthViewProps {
    * the scope question). Omit it and chips stay click-only.
    */
   onMoveByDays?: (id: string, dayDelta: number) => CommitResult;
-}
-
-/** `0` for the roving event, `-1` for the rest, `undefined` to opt out. */
-function rovingTab(rovingId: string | null | undefined, id: string) {
-  return rovingId === undefined ? undefined : rovingId === id ? 0 : -1;
 }
 
 export function MonthView({
@@ -368,22 +364,6 @@ function MonthWeekRow({
   );
 }
 
-/**
- * A module-level literal, not an inline object: it is the cache key for the
- * shared formatter (`lib/date-format`), and `toLocaleDateString` would build a
- * new `Intl.DateTimeFormat` on every one of the hundreds of calls a dense
- * month makes.
- */
-const FULL_DATE: Intl.DateTimeFormatOptions = {
-  weekday: "long",
-  month: "long",
-  day: "numeric",
-  year: "numeric",
-};
-
-const fullDate = (d: Date, locale?: string) =>
-  formatDate(d, locale, FULL_DATE);
-
 function cellLabel(
   date: Date,
   nameLong: string,
@@ -392,7 +372,7 @@ function cellLabel(
 ): string {
   const when = fullDate(date, locale) || nameLong;
   if (count === 0) return `${when}, no events`;
-  return `${when}, ${count} event${count === 1 ? "" : "s"}`;
+  return `${when}, ${plural(count, "event")}`;
 }
 
 /** Accessible name for a chip: what, when, and — for a bar — how long. */
@@ -401,7 +381,7 @@ export function chipLabel(
   date: Date,
   opts?: TimeFormatOptions,
 ): string {
-  const title = event.title || "Untitled";
+  const title = eventTitle(event);
   const when = fullDate(date, opts?.locale);
   if (event.allDay) {
     const span = event.endDayIndex - event.dayIndex + 1;
@@ -768,7 +748,7 @@ function MonthChipBar({
         />
       )}
       <span className="truncate font-medium">
-        {event.title || "Untitled"}
+        {eventTitle(event)}
       </span>
       {banner ? null : (
         <span className="shrink-0 truncate text-muted-foreground">
@@ -809,7 +789,7 @@ function MoreButton({ day, view, layout, slots, onSelect }: MoreButtonProps) {
         data-cal-more
         className="absolute right-1 z-20 cursor-pointer truncate rounded-[4px] px-1 text-[11px] leading-none text-muted-foreground outline-none transition-colors duration-150 hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
         style={{ top: CELL_HEAD + (slots - 1) * CHIP_H, height: CHIP_H - 2 }}
-        aria-label={`Show ${n} more event${n === 1 ? "" : "s"} on ${fullDate(date, g.locale)}`}
+        aria-label={`Show ${plural(n, "more event")} on ${fullDate(date, g.locale)}`}
       >
         +{n} more
       </PopoverTrigger>
@@ -839,7 +819,7 @@ function MoreButton({ day, view, layout, slots, onSelect }: MoreButtonProps) {
                   className={cn("size-1.5 shrink-0 rounded-full", c.bar)}
                 />
                 <span className="truncate font-medium">
-                  {event.title || "Untitled"}
+                  {eventTitle(event)}
                 </span>
                 {event.allDay ? null : (
                   <span className="ms-auto shrink-0 text-muted-foreground">

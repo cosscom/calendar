@@ -27,6 +27,7 @@ import {
 } from "./calendar-types";
 import { attendeeStatus } from "./attendees";
 import { pad2 } from "./date-math";
+import { eventTitle } from "./event-text";
 
 const dateStamp = (d: Date) =>
   `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}`;
@@ -154,7 +155,7 @@ export function toICS(
     );
   }
 
-  lines.push(`SUMMARY:${escapeText(event.title || "Untitled")}`);
+  lines.push(`SUMMARY:${escapeText(eventTitle(event))}`);
   if (event.description)
     lines.push(`DESCRIPTION:${escapeText(event.description)}`);
 

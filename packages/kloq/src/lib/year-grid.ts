@@ -73,6 +73,7 @@ import {
 } from "./calendar-types";
 import { getRecurrenceEngine, type ExpandRecurrenceFn } from "./recurrence";
 import { MINUTES_PER_DAY } from "./date-math";
+import { plural } from "./event-text";
 
 /* ── the grid ──────────────────────────────────────────────────────── */
 
@@ -349,5 +350,5 @@ export function densityFill(bucket: DensityBucket): string {
  */
 export function describeLoad(load: DayLoad): string {
   if (load.count === 0) return "no events";
-  return `${load.count} event${load.count === 1 ? "" : "s"}`;
+  return plural(load.count, "event");
 }
