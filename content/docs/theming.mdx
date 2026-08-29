@@ -1,9 +1,9 @@
 ---
 title: Theming
-description: Fourteen themes across two families, light and dark schemes inside every one, and a zero-flash SSR restore script.
+description: Nineteen themes across three families, light and dark schemes inside every one, and a zero-flash SSR restore script.
 ---
 
-Fourteen themes, each shipping light *and* dark token blocks, all driven from
+Nineteen themes, each shipping light *and* dark token blocks, all driven from
 the `@/components/kloq/lib/themes` module. A theme is a set of coss token
 overrides in CSS; this module is the metadata and the apply/persist side.
 
@@ -11,7 +11,7 @@ overrides in CSS; this module is the metadata and the apply/persist side.
 
 Each theme is a `[data-kloq-theme="<id>"]` block in the stylesheet that
 re-points the coss custom properties (`--background`, `--primary`, `--radius`,
-…) for *both* light and dark schemes — so the light/dark toggle keeps working
+`--shadow-lg`, …) for *both* light and dark schemes — so the light/dark toggle keeps working
 inside any theme. `setTheme` stamps the attribute on `<html>`, persists to
 localStorage, and (motion permitting) wraps the swap in a ~200ms crossfade so
 the reveal reads as one deliberate transition instead of a hard repaint.
@@ -27,7 +27,7 @@ The default theme is `"coss"` — picking it *removes* the attribute and the
 stored key rather than setting them, so an untouched install carries no state
 at all.
 
-## The two families
+## The three families
 
 Seven **coss** themes are authored directly against the coss token palette:
 Coss, Midnight, Paper, Forest, Ultraviolet, Terminal and Rosé. Seven
@@ -39,6 +39,16 @@ Every entry in `THEMES` carries its metadata: an `id`, a display `name`, a
 three-color `swatch` for picker chips, its `family`, the scheme it was
 originally designed in (`origin`), and an upstream `credit`.
 
+Five **saas** themes rebuild the look of well-known products from their public
+CSS — Cal.com under its own name, and Linear, Raycast, Vercel and ChatGPT as
+Graphite, Ember, Geist and Ivory. Radius, border alpha, shadow stacks and type
+were measured, not guessed. These are the ones that exercise the shadow
+tokens: every theme sets `--shadow-xs` / `--shadow-sm` / `--shadow-md` /
+`--shadow-lg` (built on `--shadow-color`), and every elevated surface —
+popovers, menus, dialogs, cards, form controls, the drag lift — reads them at
+runtime. Geist picks up `--font-geist-sans` and Cal.com picks up
+`--font-cal-sans` when the host defines them.
+
 ```tsx
 import { THEMES, type KloqTheme } from "@/components/kloq/lib/themes";
 
@@ -46,6 +56,7 @@ THEMES.map((t) => t.id);
 // "coss" | "midnight" | "paper" | "forest" | "ultraviolet" | "terminal"
 // | "rose" | "dracula" | "nord" | "tokyo-night" | "catppuccin"
 // | "gruvbox" | "solarized" | "one"
+// | "calcom" | "graphite" | "ember" | "geist" | "ivory"
 ```
 
 ## Light, dark, and system
@@ -92,7 +103,7 @@ import { THEME_RESTORE_SCRIPT } from "@/components/kloq/lib/themes";
 
 | Export | Type | Notes |
 | --- | --- | --- |
-| `THEMES` | `KloqTheme[]` | All fourteen themes with id, name, swatch, family, origin and credit. |
+| `THEMES` | `KloqTheme[]` | All nineteen themes with id, name, swatch, family, origin and credit. |
 | `setTheme(id)` | `(id: string) => void` | Stamps `data-kloq-theme`, persists, crossfades. `"coss"` clears both. |
 | `getTheme()` | `() => string` | The active theme id; `"coss"` on the server or when unset. |
 | `setScheme(pref)` | `(pref: KloqScheme) => void` | Applies and persists `"light" \| "dark" \| "system"`. |
