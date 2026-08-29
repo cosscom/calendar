@@ -75,6 +75,8 @@ import { usePlacementCommits } from "./use-placement-commits";
 import { useEventStore } from "./use-event-store";
 import { useRevertAnimation } from "./use-revert-animation";
 import { useQuickCreate } from "./use-quick-create";
+import { useFocusFollow } from "./use-focus-follow";
+import { useGridMount } from "./use-grid-mount";
 import { effectiveView as resolveEffectiveView, type ResponsiveSetting } from "../lib/responsive";
 import {
   filterVisibleEvents,
@@ -116,16 +118,12 @@ import {
   announceDuplicated,
   announceRedo,
   announceResized,
-  announceSelection,
   announceUndo,
   type WhenRef,
 } from "../lib/announce";
-import { focusAfterRemoval, rovingTarget, shouldFollowFocus } from "../lib/roving";
+import { focusAfterRemoval, rovingTarget } from "../lib/roving";
 import { eventKeyOf, selectionOrder } from "../lib/selection";
-import { INTERACTIVE_WIDGET_SELECTOR } from "../lib/keyboard-scope";
 import type React from "react";
-import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS, SPRING_MS, ms, prefersReducedMotion } from "../lib/springs";
-import { MINUTES_PER_DAY } from "../lib/date-math";
 
 /** How a view names itself out loud. */
 export interface KloqProps extends KloqConfig {
@@ -635,45 +633,15 @@ function CalendarAppInner({
   const order = useMemo(() => selectionOrder(projected.all), [projected.all]);
   const rovingId = rovingTarget(order, selectedId);
 
-  // move focus to an event, or the surface; guarded so it never steals focus from the host or the panel
-  const focusEvent = useCallback(
-    (id: string | null) => {
-      const active = document.activeElement;
-      const root = rootRef.current;
-      const ownsFocus =
-        active === null || active === document.body || !!root?.contains(active);
-      const widgetHasFocus =
-        active instanceof Element &&
-        active.closest(INTERACTIVE_WIDGET_SELECTOR) !== null;
-      const dragging =
-        document.body.hasAttribute("data-cal-grabbing") ||
-        document.body.hasAttribute("data-cal-resizing");
-      if (!shouldFollowFocus({ ownsFocus, widgetHasFocus, dragging })) return;
-      const node = id ? nodeFor(registry, id) : null;
-      // `preventScroll`: the keyboard layer already scrolls smoothly; focus scroll would jump first
-      (node ?? surfaceRef.current)?.focus({ preventScroll: true });
-    },
-    [registry],
-  );
-
-  // focus follows the roving index
-  const lastRoving = useRef<string | null>(null);
-  useEffect(() => {
-    if (rovingId === lastRoving.current) return;
-    lastRoving.current = rovingId;
-    if (!rovingId || selectedId !== rovingId) return;
-    focusEvent(rovingId);
-  }, [rovingId, selectedId, focusEvent]);
-
-  // selection size is announced, not identity — the focused block's name already says which
-  const lastCount = useRef(selection.count);
-  useEffect(() => {
-    if (selection.count === lastCount.current) return;
-    const previous = lastCount.current;
-    lastCount.current = selection.count;
-    if (selection.count > 1 || (previous > 1 && selection.count === 0))
-      announce(announceSelection(selection.count));
-  }, [selection.count, announce]);
+  const focusEvent = useFocusFollow({
+    rootRef,
+    surfaceRef,
+    registry,
+    rovingId,
+    selectedId,
+    count: selection.count,
+    announce,
+  });
 
   const handleReverted = useRevertAnimation({ registry, announce, eventOf });
 
@@ -904,49 +872,7 @@ function CalendarAppInner({
   });
 
   useEffect(() => watchSystemScheme(), []);
-
-  // where the grid opens: 7:30am, or the top of a day range that starts later
-  const initialScrollTop = () => Math.max(0, g.minutesToPx(7.5 * 60));
-
-  useLayoutEffect(() => {
-    const scroll = scrollRef.current;
-    // `=== 0`: with `ssr` the pre-paint script already scrolled, and hydration must not snap the user back
-    if (scroll && scroll.scrollTop === 0) scroll.scrollTop = initialScrollTop();
-
-    if (prefersReducedMotion()) return;
-    const blocks = canvasRef.current
-      ? [
-          ...(laneRef.current?.querySelectorAll<HTMLElement>(
-            "[data-cal-event]",
-          ) ?? []),
-          ...canvasRef.current.querySelectorAll<HTMLElement>("[data-cal-event]"),
-        ]
-      : [
-          ...(rootRef.current?.querySelectorAll<HTMLElement>(
-            "[data-cal-event]",
-          ) ?? []),
-        ];
-    blocks.forEach((el, i) => {
-      el.animate(
-        [
-          { opacity: 0, transform: "translateY(6px)" },
-          { opacity: 1, transform: "none" },
-        ],
-        {
-          duration: ms(260),
-          delay: i * 20,
-          easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
-          fill: "backwards",
-        },
-      );
-    });
-  }, []);
-
-  // returning to a time grid remounts the scroller at 0 (midnight)
-  useLayoutEffect(() => {
-    const scroll = scrollRef.current;
-    if (scroll && scroll.scrollTop === 0) scroll.scrollTop = initialScrollTop();
-  }, [isTimeGrid]);
+  const { initialScrollTop } = useGridMount({ rootRef, scrollRef, canvasRef, laneRef, isTimeGrid });
 
   // A rule edit can rename the occurrence under the panel (`id` → `id#instant`
   // when an event starts repeating) or drop it entirely (weekly → monthly).
@@ -1178,7 +1104,7 @@ function CalendarAppInner({
                   /* pre-paint scroll: the layout effect runs at hydration, after SSR HTML painted at midnight */
                   <script
                     dangerouslySetInnerHTML={{
-                      __html: `(function(){var s=document.currentScript;if(!s)return;var el=s.previousElementSibling;if(el&&!el.scrollTop)el.scrollTop=${initialScrollTop()};})()`,
+                      __html: `(function(){var s=document.currentScript;if(!s)return;var el=s.previousElementSibling;if(el&&!el.scrollTop)el.scrollTop=${initialScrollTop};})()`,
                     }}
                   />
                 ) : null}
