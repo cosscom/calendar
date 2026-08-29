@@ -35,6 +35,7 @@ import {
   instantPlus,
   minutesOfDate,
   parseInstant,
+  type Instant,
   isTimeGridView,
   resolveView,
   snapMinutes,
@@ -144,7 +145,7 @@ import { focusAfterRemoval, rovingTarget, shouldFollowFocus } from "../lib/rovin
 import { eventKeyOf, selectionOrder } from "../lib/selection";
 import { INTERACTIVE_WIDGET_SELECTOR } from "../lib/keyboard-scope";
 import type React from "react";
-import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS, springLinear, prefersReducedMotion } from "../lib/springs";
+import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS, SPRING, SPRING_MS, ms, prefersReducedMotion } from "../lib/springs";
 import { MINUTES_PER_DAY } from "../lib/date-math";
 
 /** How a view names itself out loud. */
@@ -244,29 +245,20 @@ function hasDeclined(e: CalEvent, email: string): boolean {
   return me !== undefined && attendeeStatus(me) === "declined";
 }
 
-/* ────────────────────────────────────────────────────────────────────
-   View-switch FLIP — capture geometry before the switch, morph after.
-   Events shared across views glide to their new column; leavers fade
-   out is unnecessary (React removes them), enterers fade in.
-   ──────────────────────────────────────────────────────────────────── */
+// View-switch FLIP: capture geometry before the switch, morph after.
 
 interface Snapshot {
   rects: Map<string, DOMRect>;
   headerRects: DOMRect[];
   /** a commit morph: the blocks around a landed drop make room on a spring */
   commit?: boolean;
-  /** master id of the event that landed — it animates itself; only its
-      neighbours morph. The engine's spring, the keyboard FLIP (which measures
-      AFTER the flush and would read a mid-morph rect as "didn't move"), and
-      the month clone all own their own block. */
+  /** master id of the event that landed — it animates itself; only its neighbours morph */
   except?: string;
   at: number;
 }
 
-/** A commit snapshot older than this is a deferred commit that never landed
-    in time (a scope dialog left open) — playing it would glide from stale rects. */
+// a commit snapshot older than this (scope dialog left open) would glide from stale rects
 const SNAPSHOT_TTL_MS = 1500;
-const COMMIT_SPRING = springLinear(380, 30);
 const COMMIT_SPRING_MS = 260;
 
 function captureSnapshot(
@@ -290,11 +282,10 @@ function captureSnapshot(
 function playViewMorph(root: HTMLElement | null, before: Snapshot) {
   if (!root || prefersReducedMotion()) return;
   if (before.commit && performance.now() - before.at > SNAPSHOT_TTL_MS) return;
-  const EASE = before.commit ? COMMIT_SPRING : "cubic-bezier(0.2, 0.8, 0.2, 1)";
-  const MS = before.commit ? COMMIT_SPRING_MS : 220;
+  const EASE = before.commit ? SPRING : "cubic-bezier(0.2, 0.8, 0.2, 1)";
+  const MS = ms(before.commit ? COMMIT_SPRING_MS : 220);
   root.querySelectorAll<HTMLElement>("[data-cal-event]").forEach((el) => {
-    /* After a commit the landed block is still the engine's (or mid-spring
-       from a keyboard nudge) — it has already been animated into place. */
+    // after a commit the landed block has already been animated into place
     if (
       before.commit &&
       (masterIdOf(el.dataset.calEvent!) === before.except ||
@@ -308,7 +299,7 @@ function playViewMorph(root: HTMLElement | null, before: Snapshot) {
     if (!old) {
       if (before.commit) return;
       el.animate([{ opacity: 0 }, { opacity: 1 }], {
-        duration: 200,
+        duration: ms(200),
         easing: "ease-out",
       });
       return;
@@ -335,7 +326,7 @@ function playRangeSlide(surface: HTMLElement | null, dir: StepDirection) {
       { transform: `translateX(${dir * 12}px)`, opacity: 0.4 },
       { transform: "none", opacity: 1 },
     ],
-    { duration: 220, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+    { duration: ms(220), easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
   );
 }
 
@@ -350,6 +341,25 @@ function atNoon(day: Date | undefined): Date {
   const d = day ? new Date(day) : new Date();
   d.setHours(12, 0, 0, 0);
   return d;
+}
+
+function nearestOfSeries<T extends { id: string; start: Instant }>(
+  all: readonly T[],
+  id: string,
+  near: number | null,
+): T | null {
+  const master = masterIdOf(id);
+  let best: T | null = null;
+  let bestGap = Infinity;
+  for (const e of all) {
+    if (masterIdOf(e.id) !== master) continue;
+    const gap = near === null ? 0 : Math.abs(parseInstant(e.start) - near);
+    if (gap < bestGap) {
+      best = e;
+      bestGap = gap;
+    }
+  }
+  return best;
 }
 
 export function CalendarApp({
@@ -375,14 +385,7 @@ export function CalendarApp({
     () => ({ ...DEFAULT_COMPONENTS, ...components }),
     [components],
   );
-  /* The resolved config: built here, once, and read everywhere else —
-     including inside the drag engine's rAF loop, which is why the memo is
-     keyed on the individual primitives rather than on an object identity a
-     host would have to remember to stabilise. */
-  /* `timeZones` is the one config prop that is an ARRAY, so it would defeat
-     the primitive-keyed memo every time a host inlined it. Keying on its
-     content instead keeps `<Kloq timeZones={["Asia/Tokyo"]} />` — the way
-     everyone will write it — from rebuilding the settings each render. */
+  // memo keyed on primitives (and timeZones by content) so an inlined array doesn't rebuild settings
   const zonesKey = timeZones
     ? timeZones
         .map((z) => (typeof z === "string" ? z : `${z.timeZone}|${z.label ?? ""}`))
@@ -419,10 +422,7 @@ export function CalendarApp({
   return (
     <SettingsProvider value={settings}>
       <SlotsProvider value={slots}>
-        {/* Above the calendar, not inside it: `CalendarAppInner` itself has to
-            be able to ASK the scope question (a drag has to know which
-            occurrence you meant before it commits), so the provider has to sit
-            above the component that calls `useRecurrenceScope()`. */}
+        {/* above CalendarAppInner because it calls `useRecurrenceScope()` itself */}
         <RecurrenceScopeProvider>
           <CalendarAppInner
             weekStartsOn={weekStartsOn}
@@ -437,9 +437,6 @@ export function CalendarApp({
   );
 }
 
-/* The composable app bar. Attached to the component so the whole chrome API
-   is reachable from the one import a host already has — and exported
-   individually from the package root for anyone who prefers named imports. */
 CalendarApp.Toolbar = KloqToolbar;
 CalendarApp.Nav = KloqNav;
 CalendarApp.Reset = KloqReset;
@@ -525,11 +522,7 @@ function CalendarAppInner({
 }: InnerProps) {
   const C = useSlots();
   const g = useKloqSettings();
-  /* What a NEWLY CREATED event records as the zone it was authored in — see
-     `CalEvent.timeZone`. Only stamped when the host actually asked for a
-     display zone: with none, the authoring zone is the viewer's own, and
-     writing it into the payload would turn "no opinion" into a claim, and
-     would make the same drag produce different data on different machines. */
+  // only stamp an authoring zone when the host asked for a display zone; else it's a machine-dependent claim
   const authoredZone = g.hasDisplayZone
     ? ({ timeZone: g.timeZone } as const)
     : undefined;
@@ -552,8 +545,7 @@ function CalendarAppInner({
       seam,
     );
   }
-  /* Memoised: a per-render facade would resubscribe `useSyncExternalStore`
-     and invalidate every callback keyed on the store, on every host render. */
+  // memoised: a per-render facade would resubscribe `useSyncExternalStore` every host render
   const calendarStore = useMemo(
     () =>
       controlled
@@ -562,29 +554,18 @@ function CalendarAppInner({
     [controlled, eventsProp, onEventsChange, seam],
   );
   const events = useStoreEvents(calendarStore);
-  /* selection lives in the controller — see `selection` below */
-  /** id of the event created by the most recent drag-create — the panel
-      autofocuses its title only for this one */
+  // the most recent drag-created event — the panel autofocuses its title only for this one
   const [newId, setNewId] = useState<string | null>(null);
-  /* The panel is NOT the selection. `panelId` names the event the panel is
-     open for; it shows only while that is also the selection lead. A click
-     or Enter opens it, arrows move the selection and — if the panel is open —
-     carry it along, Escape closes it before it clears the selection. */
+  // the panel is not the selection: it shows only while `panelId` is also the selection lead
   const [panelId, setPanelId] = useState<string | null>(null);
+  const lastSelectedStart = useRef<number | null>(null);
 
-  /* ── view + anchor date: controlled when the prop is present ────────
-     A provided `view`/`date` is AUTHORITATIVE — the switcher, ⌘K, the
-     chevrons and the arrow keys all route through `applyView`/`applyDate`,
-     which report out and only touch local state in the uncontrolled case. */
+  // view + anchor date: controlled when the prop is present
   const viewControlled = viewProp !== undefined;
   const [viewState, setViewState] = useState<KloqView>(defaultView ?? "week");
   const viewSetting = viewControlled ? viewProp : viewState;
 
-  /* Responsive collapse. `viewSetting` is the intent; `effectiveView` is what
-     renders. Declared here because `resolveView` below must resolve the
-     EFFECTIVE view — everything downstream reads `view.kind`, so swapping
-     this one input carries the whole surface. `switchView` doesn't exist yet,
-     so the report goes through a ref rather than reordering the file. */
+  // responsive collapse: `viewSetting` is the intent, `effectiveView` is what renders
   const rootRef = useRef<HTMLDivElement>(null);
   const switchViewRef = useRef<(v: KloqView) => void>(() => {});
   const responsiveView = useResponsiveView({
@@ -596,10 +577,7 @@ function CalendarAppInner({
   const effectiveView = responsiveView.effective;
 
   const dateControlled = dateProp !== undefined;
-  /* The uncontrolled anchor starts on the display zone's today, not the
-     browser's — on a Tokyo grid opened at 9pm in London, "today" is already
-     tomorrow, and starting on the browser's day would open the calendar on a
-     day the grid does not consider current. */
+  // the uncontrolled anchor starts on the display zone's today, not the browser's
   const [dateState, setDateState] = useState<Date>(
     () => defaultDate ?? g.displayNow(),
   );
@@ -633,14 +611,7 @@ function CalendarAppInner({
   );
   const isTimeGrid = isTimeGridView(view.kind);
 
-  /* ── the gutter's day, and how wide the gutter is ───────────────────
-     One axis serves every visible column, so a second time zone picks ONE
-     day's offsets — today's when today is on screen, else the first; using
-     today unconditionally is an hour wrong across a DST changeover.
-
-     The width is published as a custom property because the day headers and
-     the all-day lane indent by exactly the gutter's width and neither of them
-     renders the gutter. */
+  // a second zone reads ONE day's offsets — today's if visible, else the first (DST can differ by day)
   const gutterDate = gutterDateFor(view.days, view.todayIndex);
   const gutterWidth = useMemo(
     () =>
@@ -655,34 +626,10 @@ function CalendarAppInner({
     [g, gutterDate?.getTime()],
   );
 
-  /* ── instant → column projection ────────────────────────────────────
-     The one boundary between store space (real instants) and view space
-     (columns + minutes from midnight). The body lives in `lib/projection`
-     so it can be unit-tested without rendering; this `useMemo` is its ONLY
-     caller, and the engine must never reach for it — `alignCandidates` and
-     `moveTargets` run inside the rAF loop and read precomputed numbers.
-
-     The split into { all, timed, allDay } is not cosmetic: the engine's
-     alignment guides call `getTimedEvents()` inside that loop, so the array
-     has to be a stable reference rather than a fresh filter each frame. */
-  /* The event layer waits one render: placement derives from *today* and
-     `localStorage`, which the server cannot know — rendering events on the
-     server guarantees a hydration mismatch. The server draws chrome, gutter
-     and hour rules; events arrive on the first client render, before paint. */
+  // the event layer waits one render: placement depends on today + localStorage, unknowable on the server
   const isClient = useIsClient();
-  /* Registered calendars decide what is on screen and what colour it is.
-     `filterVisibleEvents` returns the SAME array when nothing is hidden, so
-     with no sources registered this costs one pass over an empty list and
-     re-projects nothing. Colour resolves here rather than inside
-     `projectEvents` so the projection stays free of registry reads. */
   const { accounts, sources } = useCalendarSources();
-  /* Two filters, one pass each, in this order: a hidden CALENDAR is a
-     statement about the whole source and a declined INVITE is a statement
-     about one event, and the cheap set-membership test goes first.
-     `filterVisibleEvents` returns its input array untouched when nothing is
-     hidden, and the declined pass does the same, so the common case (no
-     sources, no `currentUserEmail`) still allocates nothing and nothing
-     downstream re-projects. */
+  // both filters return their input untouched when nothing is hidden, so nothing downstream re-projects
   const visibleEvents = useMemo(() => {
     const onVisibleCalendars = filterVisibleEvents(events, sources);
     if (showDeclinedEvents || !currentUserEmail) return onVisibleCalendars;
@@ -698,19 +645,13 @@ function CalendarAppInner({
     () => resolveDefaultCalendar(accounts, sources)?.id,
     [accounts, sources],
   );
-  /* Spread into every create path. `undefined` would write the key with an
-     undefined value, which persistence then serialises as an explicit null. */
+  // spread into create paths; an explicit `undefined` key would persist as null
   const onDefaultCalendar = useMemo(
     () =>
       newEventCalendar ? ({ calendarId: newEventCalendar } as const) : undefined,
     [newEventCalendar],
   );
-  /* An event's own colour wins; its calendar's fills in for the events that
-     have none (`CalEvent.color` is optional precisely so "none" exists). The
-     resolved colour is folded onto the event HERE rather than inside
-     `projectEvents`, so the projection stays pure of registry reads — and
-     because it lands on a derived copy, an event that inherits never acquires
-     a stored colour it did not choose. */
+  // calendar colour is folded onto a derived copy so an inheriting event never stores a colour
   const coloured = useMemo(
     () =>
       sources.length === 0
@@ -721,16 +662,8 @@ function CalendarAppInner({
           }),
     [visibleEvents, sources],
   );
-  /* A year view is NOT projected. 365 columns of placement, a year-wide
-     recurrence expansion and a `PlacedEvent` per instance — all to produce one
-     integer per day, and all of it then handed to `selectionOrder`, the roving
-     index, the keyboard walk and the FLIP snapshot, none of which are written
-     for that scale. The year aggregates off the store instead; see
-     `lib/year-grid.ts` and the `resolveView` header. */
+  // a year view is not projected (365 columns for one integer per day); it aggregates off the store
   const isYear = view.kind === "year";
-  /* `ssr` is the host vouching that events, anchor and zone are all
-     server-knowable — see the prop's contract. It widens this gate only;
-     everything that tracks the live clock stays client-mounted. */
   const projected = useMemo(
     () =>
       (ssr || isClient) && !isYear
@@ -753,8 +686,6 @@ function CalendarAppInner({
   const laneDraftRef = useRef<HTMLDivElement>(null);
   const registry = useRef(new Map<string, HTMLElement>()).current;
 
-  /* Multi-selection. `lead` is the panel target — the old `selectedId` — so
-     every existing single-selection call site keeps working unchanged. */
   const selection = useSelectionController({
     store: calendarStore,
     view,
@@ -764,15 +695,7 @@ function CalendarAppInner({
   const selectedId = selection.lead;
   const pendingMorph = useRef<Snapshot | null>(null);
 
-  /* ── the live regions ─────────────────────────────────────────────
-     One polite node, one assertive node, one `announce()`. Every commit path
-     below funnels into it: drags, keyboard nudges, create, delete, undo/redo,
-     colour, selection size, view and range changes — and, assertively, an
-     optimistic commit that came back rejected.
-
-     Announcements happen ON COMMIT, never per frame. The drag engine publishes
-     a craft-bus frame every rAF, and a polite region asked to speak sixty
-     times a second says nothing at all. */
+  // announcements happen on commit, never per frame
   const { announce, politeRef, assertiveRef } = useAnnouncer();
 
   /** How an event's time reads out loud, from a placement or a patch. */
@@ -808,11 +731,7 @@ function CalendarAppInner({
     [calendarStore],
   );
 
-  /* ── roving tabindex ──────────────────────────────────────────────
-     ONE event in the whole calendar carries `tabIndex={0}`, and it is the
-     selection lead — so Tab into the calendar lands on whatever you were
-     holding, and Tab out is one press rather than forty. The order is the
-     same reading order the arrow keys walk. See `lib/roving.ts`. */
+  // roving tabindex: one event carries `tabIndex={0}`, the selection lead — see `lib/roving.ts`
   const order = useMemo(() => selectionOrder(projected.all), [projected.all]);
   const rovingId = rovingTarget(order, selectedId);
 
@@ -831,18 +750,13 @@ function CalendarAppInner({
         document.body.hasAttribute("data-cal-resizing");
       if (!shouldFollowFocus({ ownsFocus, widgetHasFocus, dragging })) return;
       const node = id ? nodeFor(registry, id) : null;
-      /* `preventScroll`: the keyboard layer already reveals the target with
-         `scrollIntoView({ block: "nearest", behavior: "smooth" })`, and the
-         browser's own focus scroll is instant — the two together produce a
-         jump followed by a glide to the same place. */
+      // `preventScroll`: the keyboard layer already scrolls smoothly; focus scroll would jump first
       (node ?? surfaceRef.current)?.focus({ preventScroll: true });
     },
     [registry],
   );
 
-  /* Focus follows the roving index. Two frames, not one: a keyboard nudge
-     runs through `flushSync` + a FLIP, and the node the registry hands back
-     before that settles can be the outgoing one. */
+  // focus follows the roving index
   const lastRoving = useRef<string | null>(null);
   useEffect(() => {
     if (rovingId === lastRoving.current) return;
@@ -851,9 +765,7 @@ function CalendarAppInner({
     focusEvent(rovingId);
   }, [rovingId, selectedId, focusEvent]);
 
-  /* Selection SIZE, announced when it changes. Not the identity: walking the
-     arrow keys through eight events would say "1 event selected" eight times,
-     and the block's own accessible name already says which one it is. */
+  // selection size is announced, not identity — the focused block's name already says which
   const lastCount = useRef(selection.count);
   useEffect(() => {
     if (selection.count === lastCount.current) return;
@@ -865,19 +777,13 @@ function CalendarAppInner({
 
   // optimistic revert, called pre-revert so the block can FLIP back and then shake
   const handleReverted = (ids: string[]) => {
-    /* The ONE assertive announcement in the component, and it is assertive
-       because it is the only signal at all: the visual tell is a shake, and
-       the reduced-motion branch two lines down removes the shake entirely. */
+    // assertive: with reduced motion the shake is gone and this is the only signal
     announce(
       announceReverted(ids.map((id) => eventOf(id))),
       "assertive",
     );
     if (prefersReducedMotion()) return;
-    /* Keyed by PLACEMENT id — one store event can be several nodes (every
-       occurrence of a series, every day of a cross-midnight span) and each of
-       them has to spring from its OWN rect. `preLead` is the fallback for a
-       node whose placement id changed across the revert: reverting a drag that
-       pushed an event over midnight takes its `@k` suffix away. */
+    // keyed by placement id (one event, many nodes); `preLead` covers ids changed by the revert
     const pre = new Map<string, DOMRect>();
     const preLead = new Map<string, DOMRect>();
     for (const id of ids) {
@@ -902,7 +808,7 @@ function CalendarAppInner({
                 { transform: "translateX(-2px)" },
                 { transform: "translateX(0)" },
               ],
-              { duration: 260, easing: "ease-out" },
+              { duration: ms(260), easing: "ease-out" },
             );
           if (!old) {
             shake();
@@ -924,15 +830,14 @@ function CalendarAppInner({
               },
               { transform: "none", transformOrigin: "left top" },
             ],
-            { duration: 320, easing: springLinear() },
+            { duration: SPRING_MS, easing: SPRING },
           );
           anim.onfinish = shake;
         }
       }),
     );
   };
-  /* Mirrored into the seam post-render, never during it — an abandoned
-     concurrent render must not leave the store holding its callbacks. */
+  // mirrored into the seam post-render, never during it (abandoned concurrent renders)
   useEffect(() => {
     seam.onCommit = onCommit;
     seam.onReverted = handleReverted;
@@ -945,9 +850,7 @@ function CalendarAppInner({
       selection.clear();
       setNewId(null);
       applyView(next);
-      /* The selection is gone, so the roving index has nothing to follow and
-         focus would be left on `<body>` — the end of keyboard navigation. The
-         surface takes it instead, which is where a Tab would have landed. */
+      // selection is gone, so focus would land on <body>; the surface takes it instead
       requestAnimationFrame(() => focusEvent(null));
     },
     [viewSetting, applyView, focusEvent],
@@ -978,14 +881,7 @@ function CalendarAppInner({
     [applyDate, applyView],
   );
 
-  /* ── stepping the range ───────────────────────────────────────────
-     A view switch FLIPs shared events between layouts; a *range* step is a
-     different set of events entirely, so it gets a directional slide of the
-     whole surface instead. Direction lives in a ref: it's an animation input,
-     not a render input, and putting it in state would re-render to say
-     nothing. */
-  // State, not a ref: a step re-renders anyway (the anchor moved), and the
-  // nav reads this during render to decide which way its title slides.
+  // `lastStep` is state because the nav reads it during render to pick its title's slide direction
   const [lastStep, setLastStep] = useState<StepDirection | null>(null);
   const pendingSlide = useRef<StepDirection | null>(null);
 
@@ -1036,18 +932,8 @@ function CalendarAppInner({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view, projected]);
 
-  /* ── onRangeChange ────────────────────────────────────────────────
-     Keyed on the range's own numeric bounds, not on the descriptor's
-     identity: `resolveView` builds fresh `Date`s every time and a consumer
-     refetching on every render would be a worse bug than not firing at all.
-     Fires on mount too — the first range is the one you have to fetch. */
   const range = useMemo(() => rangeOfView(view), [view]);
 
-  /* The year view's whole data need: one `DayLoad` per calendar day, counted
-     off the same filtered + coloured store list every other surface renders,
-     over exactly the visible range. Gated on `isYear` so a week view never
-     pays for it, and on `isClient` for the same reason the projection is —
-     "today" and a persisted store are both things the server cannot know. */
   const density = useMemo(
     () =>
       (ssr || isClient) && isYear
@@ -1060,9 +946,7 @@ function CalendarAppInner({
     [ssr, isClient, isYear, coloured, range, g.displayZone],
   );
 
-  /* "Where am I" — the surface's accessible name and the live-region sentence,
-     built once so the two can never drift. A year says its year: reading
-     "January 1 to December 31" out loud is 365 days of nothing. */
+  // the surface's accessible name and the live-region sentence, built once so they can't drift
   const rangeLabel = useMemo(
     () =>
       view.kind === "year"
@@ -1090,12 +974,7 @@ function CalendarAppInner({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rangeKey, padBefore, padAfter]);
 
-  /* ── "where am I now" ─────────────────────────────────────────────
-     Every view switch, chevron, `t`, ⌘K jump and controlled prop change ends
-     up here — one announcement instead of six call sites, and it can't miss a
-     route because it watches the RESULT rather than the intent. Silent on
-     mount: a live region that speaks the moment it appears is a page that
-     talks over its own load. */
+  // one "where am I" announcement watching the result, not the six call sites; silent on mount
   const lastWhere = useRef<string | null>(null);
   useEffect(() => {
     const key = `${effectiveView}:${rangeKey}`;
@@ -1121,35 +1000,9 @@ function CalendarAppInner({
   const projectedRef = useRef(projected);
   projectedRef.current = projected;
 
-  /* ── committing a PLACEMENT ───────────────────────────────────────
-     Every gesture that moves, resizes or re-spans an event lands here, and it
-     exists because of a data-loss bug worth spelling out.
-
-     A placement id for a recurring instance is `master#occurrenceStart`.
-     `masterIdOf(id)` correctly finds the event in the store — but the VALUE a
-     gesture produces is the dragged instance's absolute position, and writing
-     that onto the master moves the SERIES START there. Dragging Wednesday's
-     standup back to Monday rewrote the series to start on Monday, and every
-     occurrence before that simply stopped existing. Moving an event earlier
-     deleted history, silently, with no way back but ⌘Z.
-
-     So an absolute write to a master is never correct for an instance. What is
-     correct is a DELTA: dragging one occurrence a day later shifts the whole
-     series a day later, which is coherent, lossless and undoable.
-     `editOccurrence(…, "all")` is exactly that transform (`shiftAll` in
-     `lib/recurrence.ts`) and it already existed — it had only ever been wired
-     to the panel.
-
-     A non-recurring event takes the same path it always took, byte for byte:
-     no expansion, no plan, one `store.update`.
-
-     And it ASKS. A drag on one occurrence is ambiguous — did you mean this
-     Wednesday or every Wednesday? — so the commit returns a promise, the
-     engine keeps the block welded where you dropped it (a dialog about a drop
-     has to describe something still on screen), and the plan is applied once
-     you answer. Dismissing declines the drop and the block springs home on
-     the same physics Escape uses. */
-  /* `null` when no dialog is mounted — see the fallback inside. */
+  // Every move/resize/span commit lands in `commitPlacement`. An absolute write onto a recurring
+  // master moves the SERIES START and silently deletes earlier occurrences — so instances go
+  // through `editOccurrence` (a delta), and a promise keeps the block welded until the scope is answered.
   const askScope = useRecurrenceScope();
 
   const commitPlacement = useCallback(
@@ -1164,15 +1017,10 @@ function CalendarAppInner({
       const occurrence: Occurrence | undefined = projectedRef.current.all.find(
         (e) => e.id === placementId,
       )?.occurrence;
-      /* A patch that moves nothing in time is not ambiguous — the 1–5 colour
-         keys reach this function too, and a modal asking which Wednesdays you
-         meant to recolour is worse than the thing the modal exists to
-         prevent. Colour belongs to the event; it goes straight through. */
+      // a colour-only patch is not ambiguous and never asks
       const movesInTime = patch.start !== undefined || patch.end !== undefined;
 
-      /* Taken immediately before each mutation, never once up front: a
-         deferred commit mutates after a dialog, and the blocks it has to
-         morph from are wherever they are THEN. */
+      // snapshot immediately before each mutation: a deferred commit morphs from wherever blocks are THEN
       const snap = () => {
         if (movesInTime)
           pendingMorph.current = captureSnapshot(rootRef.current, true, masterId);
@@ -1214,11 +1062,7 @@ function CalendarAppInner({
           flushSync(() => {
             plan = apply(scope);
           });
-          /* "This event" and "this and following" both mint a NEW event — a
-             detached occurrence, or the second half of a split series. It is
-             the one that was just dragged, so it is the one that should be
-             selected; without this the panel and the roving index are both
-             pointing at a placement id that no longer exists. */
+          // "this" / "this and following" mint a new event; select it or the panel points at a dead id
           if (plan?.selectId) {
             selection.setLead(plan.selectId);
             const to = plan.selectId;
@@ -1232,7 +1076,7 @@ function CalendarAppInner({
     [calendarStore, askScope, announce, selection],
   );
 
-  const { onCanvasPointerDown, onEventPointerDown, onLanePointerDown } =
+  const { onCanvasPointerDown, onEventPointerDown, onLanePointerDown, flashEdges } =
     useDragEngine({
       view,
       settings: g,
@@ -1299,18 +1143,7 @@ function CalendarAppInner({
         const placed = projectedRef.current.timed.find((e) => e.id === id);
         // wall-clock duration, never `end - start` ms: a 1h meeting across a DST change stays 1h
         const duration = wallMinutesBetween(ev.start, ev.end, g.displayZone);
-        /* ── dragging a SEGMENT moves the whole event ──────────────────
-           A cross-midnight event is drawn as one block per day, and the
-           engine reports where the block you grabbed landed. Writing that
-           absolutely would redefine the event as the segment: drop the 1am
-           half of an 11pm–1am meeting anywhere and the meeting would become
-           "1am, two hours", losing the evening entirely.
-
-           So a split placement commits a DELTA — the wall-clock distance the
-           block travelled, applied to the PLACEMENT's own start (the
-           occurrence's, for a series instance, which is what `editOccurrence`
-           expects). A single-segment event takes the absolute path it always
-           took, byte for byte. */
+        // a cross-midnight segment commits a DELTA from its own start, or the event becomes the segment
         const split = placed !== undefined && placed.segment.n > 1;
         const start = split
           ? instantPlus(
@@ -1320,17 +1153,13 @@ function CalendarAppInner({
               g.displayZone,
             )
           : instantAt(view, patch.dayIndex, patch.startMin, g.displayZone);
-        /* RETURNED, not called and dropped — a promise tells the engine
-           "keep the block welded, I have to ask first". */
+        // returned: a promise tells the engine to keep the block welded until the scope is answered
         return commitPlacement(
           id,
           { start, end: instantPlus(start, duration, g.displayZone) },
           announceMoved(
             ev,
-            /* Where the EVENT landed, not where the block did: dropping the
-               1am half of a split event two hours later moves the meeting to
-               1am the *evening before*, and saying "1am Thursday" would be
-               the one account of it a screen-reader user gets. */
+            // where the EVENT landed, not where the grabbed segment did
             whenOf(
               split
                 ? (() => {
@@ -1358,11 +1187,7 @@ function CalendarAppInner({
       commitResize: (id, patch) => {
         const placed = projectedRef.current.timed.find((e) => e.id === id);
         if (!placed) return;
-        /* On a SEGMENT, only the edge that is really the event's edge may be
-           written. Midnight is a cut, not a boundary: `event-block` doesn't
-           render a handle there, and if one ever did, taking the segment's
-           clipped 00:00/24:00 literally would truncate the event to that one
-           day. The far edge keeps the placement's own instant. */
+        // on a segment only the edge that is really the event's edge may be written; midnight is a cut
         const first = placed.segment.i === 0;
         const last = placed.segment.i === placed.segment.n - 1;
         return commitPlacement(
@@ -1402,10 +1227,7 @@ function CalendarAppInner({
         const id = newEventId();
         if (!src || src.allDay) return id;
         const duration = wallMinutesBetween(src.start, src.end, g.displayZone);
-        /* And the same SEGMENT rule: ⌥-dragging one day of a cross-midnight
-           event duplicates the event, so the copy starts where the event
-           would have — the block's travel applied to the occurrence's own
-           start — not at the grabbed slice's drop point. */
+        // same segment rule as commitMove: the copy starts where the event would have
         const placed = projectedRef.current.timed.find((e) => e.id === sourceId);
         const split = placed !== undefined && placed.segment.n > 1;
         const start = split
@@ -1416,11 +1238,7 @@ function CalendarAppInner({
               g.displayZone,
             )
           : instantAt(view, patch.dayIndex, patch.startMin, g.displayZone);
-        /* ⌥-dragging one occurrence of a series copies THAT occurrence, not
-           the series. Without the detach, `...src` carries the master's
-           `rrule` and the "duplicate" silently clones every instance —
-           anchored, worse, at wherever the pointer let go. The context menu's
-           Duplicate has always done this; the drag path never did. */
+        // copy THAT occurrence, not the series: `...src` would carry the master's `rrule`
         const detach = src.rrule
           ? ({ rrule: undefined, exdates: undefined, recurrenceId: undefined } as const)
           : null;
@@ -1462,9 +1280,7 @@ function CalendarAppInner({
     });
 
   const history = useHistory(calendarStore, registry);
-  /* Announced, and focused. Undo used to leave focus on `<body>` — you pressed
-     ⌘Z, an event came back, and the keyboard had nowhere to go. The lead is
-     re-focused if it survived; otherwise the surface takes it. */
+  // announce, then re-focus the lead if it survived, else the surface
   const withHistory = (run: () => void, say: string) => () => {
     run();
     announce(say);
@@ -1479,28 +1295,14 @@ function CalendarAppInner({
     announceRedo(),
   );
 
-  /* ── the announcing selection ─────────────────────────────────────
-     Delete, duplicate and recolour reach the store through the selection
-     handle from four different places — ⌫, ⌘D, 1–5, the context menu — so the
-     announcement (and the focus move after a delete) is wrapped around the
-     handle ONCE rather than added at each call site and forgotten at a fifth.
-     Everything else passes straight through. */
+  // announcement + post-delete focus wrapped around the selection handle once, not at each call site
   const speakingSelection = useMemo<KloqSelectionHandle>(
     () => ({
       ...selection,
       remove: (ids) => {
         const requested = ids ? [...ids] : [...selection.ids];
 
-        /* ── a single recurring instance asks which occurrences ────────
-           ⌫ on one occurrence of a series went through `selection.remove`,
-           which resolves its ids with `store.get(id)` — and a placement id for
-           an instance is `master#occurrenceStart`, which the store has never
-           heard of. So it resolved to nothing and the keypress silently did
-           nothing at all. Handled here, the same way the context menu's
-           Delete is, rather than by teaching `resolve` to use `masterIdOf` —
-           that alone would turn a silent no-op into a silent whole-series
-           delete. (The same defect still mutes ⌘C/⌘X/⌘D on an instance; see
-           the report.) */
+        // a single recurring instance asks which occurrences; `masterIdOf` here would delete the whole series
         if (requested.length === 1) {
           const placed = projectedRef.current.all.find(
             (e) => e.id === requested[0],
@@ -1528,19 +1330,12 @@ function CalendarAppInner({
           }
         }
 
-        /* `withoutSegment`, because a cross-midnight event's lead placement is
-           `${id}@0` and the store has never heard of it — ⌫ on an 11pm–1am
-           event was the same silent no-op the recurring case above documents.
-           NOT `masterIdOf`: that would turn ⌫ on one occurrence into a silent
-           whole-series delete. */
+        // `withoutSegment` (a split lead is `${id}@0`), NOT `masterIdOf` — that would delete a whole series
         const targets = requested
           .map((id) => calendarStore.get(id) ?? calendarStore.get(withoutSegment(id)))
           .filter((e): e is CalEvent => e !== undefined && !e.readOnly);
         if (targets.length === 0) return;
-        /* Where focus goes NEXT, computed before the delete: afterwards the
-           reading order no longer contains the events we are asking about.
-           Deleting used to drop focus on `<body>`. Asked in PLACEMENT ids,
-           which is what the reading order is made of. */
+        // next focus target, computed before the delete in placement ids
         const removedIds = new Set(targets.map((e) => e.id));
         const next = focusAfterRemoval(
           order,
@@ -1724,6 +1519,7 @@ function CalendarAppInner({
     rootRef,
     globalShortcuts,
     keymap,
+    flashEdges,
     projected: projected.all,
     view,
     selectedId,
@@ -1758,13 +1554,7 @@ function CalendarAppInner({
           next.start = dateOnlyAt(view, col);
           next.end = dateOnlyAfter(view, endCol);
         } else if (placed.segment.n > 1) {
-          /* The selected block is one DAY of a cross-midnight event, and its
-             `startMin`/`endMin` are the clipped day slice — writing them back
-             absolutely redefined the event as the slice, silently discarding
-             the other side of midnight. Same rules as the drag commits:
-             a move applies the DELTA the block travelled to the event's own
-             instants, and an edge write only lands on the segment that really
-             owns that edge (midnight is a cut, not a boundary). */
+          // one day of a cross-midnight event: same delta/edge rules as the drag commits
           const first = placed.segment.i === 0;
           const last = placed.segment.i === placed.segment.n - 1;
           const startEdgeOnly =
@@ -1802,11 +1592,7 @@ function CalendarAppInner({
           next.end = instantAt(view, col, patch.endMin ?? placed.endMin, g.displayZone);
         }
       }
-      /* What the keystroke did, worked out BEFORE the commit and handed to it
-         — a nudge on a recurring instance asks the scope question, and a
-         sentence announced at keypress time would be describing a change the
-         user may still dismiss. `movesInTime` already separates the cases: a
-         nudge changes the start, a resize only the end. */
+      // the announcement is handed to the commit, which may be deferred behind the scope dialog
       const col = patch.dayIndex ?? placed.dayIndex;
       const resizeOnly =
         patch.startMin === undefined &&
@@ -1832,9 +1618,7 @@ function CalendarAppInner({
                   })
                 : announceMoved(
                     placed.source,
-                    /* On a split event, where the EVENT landed rather than
-                       where the selected block did — the same correction
-                       `commitMove` makes. */
+                    // on a split event, where the EVENT landed, not the selected block
                     whenOf(
                       placed.segment.n > 1
                         ? (() => {
@@ -1867,11 +1651,6 @@ function CalendarAppInner({
                     ),
                   );
 
-      /* `id` is a PLACEMENT — for a recurring instance that's
-         `master#occurrenceStart`. Routed through `commitPlacement` for the
-         same reason the drag path is: an ⌥-arrow nudge on one occurrence that
-         wrote its absolute position onto the master destroyed every earlier
-         occurrence exactly as a drag did. A colour-only patch never asks. */
       void commitPlacement(id, next, say);
     },
     quickCreate: () => quickCreate(),
@@ -1889,9 +1668,7 @@ function CalendarAppInner({
 
   useEffect(() => watchSystemScheme(), []);
 
-  /** Where the grid opens: 7:30am, or the top of a day range that starts
-      later. `minutesToPx` is window-relative, so this is 480px at the 0-24
-      default and 0 on a 7am-8pm calendar. */
+  // where the grid opens: 7:30am, or the top of a day range that starts later
   const initialScrollTop = () => Math.max(0, g.minutesToPx(7.5 * 60));
 
   useLayoutEffect(() => {
@@ -1920,7 +1697,7 @@ function CalendarAppInner({
           { opacity: 1, transform: "none" },
         ],
         {
-          duration: 260,
+          duration: ms(260),
           delay: i * 20,
           easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
           fill: "backwards",
@@ -1935,9 +1712,26 @@ function CalendarAppInner({
     if (scroll && scroll.scrollTop === 0) scroll.scrollTop = initialScrollTop();
   }, [isTimeGrid]);
 
-  const selectedEvent = selectedId
+  // A rule edit can rename the occurrence under the panel (`id` → `id#instant`
+  // when an event starts repeating) or drop it entirely (weekly → monthly).
+  // Stay on the same series instead of losing the panel mid-edit.
+  const exactSelected = selectedId
     ? (projected.all.find((e) => e.id === selectedId) ?? null)
     : null;
+  const selectedEvent =
+    exactSelected ??
+    (selectedId
+      ? nearestOfSeries(projected.all, selectedId, lastSelectedStart.current)
+      : null);
+  if (selectedEvent) lastSelectedStart.current = parseInstant(selectedEvent.start);
+
+  const followedId = selectedEvent && selectedEvent.id !== selectedId ? selectedEvent.id : null;
+  useEffect(() => {
+    if (!followedId) return;
+    selection.setLead(followedId);
+    setPanelId((id) => (id === selectedId ? followedId : id));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [followedId]);
 
   const panelOpen = panelId !== null && panelId === selectedId;
 
@@ -1951,9 +1745,7 @@ function CalendarAppInner({
     setPanelId(opts?.open === false ? null : id);
   };
 
-  /* What the chrome parts (and a host's `useKloq()`) see. Memoised so
-     unrelated state (an open command palette, a fresh drag-create id) does
-     not re-render every `useKloq()` consumer. */
+  // what the chrome parts and `useKloq()` see; memoised so unrelated state doesn't re-render consumers
   const chrome: KloqChrome = useMemo(
     () => ({
       view,
@@ -1999,11 +1791,10 @@ function CalendarAppInner({
     <StoreProvider value={calendarStore}>
     <SelectionProvider value={speakingSelection}>
     <ChromeProvider value={chrome}>
-      {/* `h-full`, never `h-dvh`: the component fills whatever box the host
-          gives it. The hour-line period rides along as a custom property so
-          the painted gradient tracks `hourHeight`. */}
+      {/* `h-full`, never `h-dvh`: the component fills whatever box the host gives it */}
       <div
         ref={rootRef}
+        data-kloq-root
         className={cn("flex h-full flex-col overflow-hidden", className)}
         style={
           {
@@ -2014,26 +1805,16 @@ function CalendarAppInner({
       >
         {children}
 
-        {/* The two live regions. Mounted once, for the life of the calendar:
-            a region created at the same moment its text arrives is a region
-            most screen readers never announce. */}
         <LiveRegions politeRef={politeRef} assertiveRef={assertiveRef} />
 
-        {/* The surface is a named landmark AND the programmatic focus target
-            of last resort — after a view switch, or a delete that emptied the
-            column, focus lands here instead of on `<body>`. `tabIndex={-1}`,
-            not 0: it is somewhere focus can be PUT, not an extra tab stop in
-            front of the roving event. */}
+        {/* the focus target of last resort; `tabIndex={-1}` so it is not an extra tab stop */}
         <div
           ref={surfaceRef}
           role="region"
           tabIndex={-1}
           suppressHydrationWarning
           aria-label={`${viewLabel(viewSetting)}, ${rangeLabel}`}
-          /* No focus ring, deliberately: this is a `tabIndex={-1}` landing pad
-             — focus is PUT here after navigation clears the selection, it is
-             never tabbed to. A visible ring meant every ←/→ press outlined
-             the entire calendar. */
+          /* no focus ring: a landing pad, never tabbed to */
           className="flex min-h-0 flex-1 flex-col outline-none">
           {view.kind === "year" ? (
             <YearView
@@ -2082,10 +1863,7 @@ function CalendarAppInner({
                     ),
                   );
                 }
-                /* Timed: shift the event's own instants by whole days —
-                   wall-clock, so time-of-day survives a DST boundary, and
-                   anchored off the placement so grabbing the tail of a
-                   cross-midnight event moves the event, not the tail. */
+                // timed: shift the event's own instants by whole wall-clock days, anchored off the placement
                 const duration = wallMinutesBetween(
                   placed.start,
                   placed.end,
@@ -2134,17 +1912,7 @@ function CalendarAppInner({
                 className="relative grid shrink-0 border-b pl-[var(--kloq-gutter-width)]"
                 style={{ gridTemplateColumns: `repeat(${view.dayCount}, 1fr)` }}
               >
-                {/* The week number lives in the gutter CORNER — the one piece
-                    of chrome that is about the range rather than a column, and
-                    the only spot on the header row that isn't already a day.
-                    The ISO week of the FIRST visible day: an n-day view can
-                    straddle two, and the one you are reading from is the one
-                    that answers "which week is this". */}
-                {/* One corner, two tenants, stacked: the week number (about
-                    the range) and the zone labels (about the axis below).
-                    The labels are STICKY on purpose — they used to render
-                    inside the scrollable gutter, where any real scroll
-                    position left the zone columns unlabeled. */}
+                {/* gutter corner: the ISO week of the first visible day, and the sticky zone labels */}
                 <div className="absolute inset-y-0 left-0 flex w-[var(--kloq-gutter-width)] flex-col items-stretch justify-center gap-0.5">
                   {showWeekNumbers && view.days.length > 0 ? (
                     <abbr
@@ -2189,6 +1957,7 @@ function CalendarAppInner({
               <div className="relative flex min-h-0 flex-1 flex-col">
                 <div
                   ref={scrollRef}
+                  data-cal-scroll
                   data-craft="edge-scroll"
                   className="min-h-0 flex-1 overflow-y-auto overscroll-none"
                 >
@@ -2215,16 +1984,7 @@ function CalendarAppInner({
                   />
                 </div>
                 {ssr ? (
-                  /* Pre-paint scroll. The layout effect that opens the grid
-                     at 7:30am runs at HYDRATION — long after server HTML is
-                     on screen — so an SSR'd grid painted at midnight and
-                     then snapped to morning, which reads as broken loading.
-                     Same idiom as a theme-restore script: parse-blocking,
-                     right after the scroller, so the browser never paints
-                     the unscrolled state. `currentScript` is null on a
-                     dynamic client-side mount, which makes it inert exactly
-                     where the layout effect already handles the scroll; the
-                     `scrollTop` guard keeps a bfcache restore untouched. */
+                  /* pre-paint scroll: the layout effect runs at hydration, after SSR HTML painted at midnight */
                   <script
                     dangerouslySetInnerHTML={{
                       __html: `(function(){var s=document.currentScript;if(!s)return;var el=s.previousElementSibling;if(el&&!el.scrollTop)el.scrollTop=${initialScrollTop()};})()`,
@@ -2243,18 +2003,12 @@ function CalendarAppInner({
             currentUserEmail={currentUserEmail}
             dayNamesLong={view.namesLong}
             dayNamesShort={view.namesShort}
-            /* `eventKeyOf`, not the raw placement id: a brand-new event can
-               already be SPLIT (an overnight quick-add), and its lead
-               placement is `${id}@0` while `newId` is the store id. */
+            /* `eventKeyOf`: a new event can already be split, with lead placement `${id}@0` */
             isNew={newId !== null && eventKeyOf(selectedEvent) === newId}
             getAnchor={(id) => nodeFor(registry, id) ?? null}
             onToggleAllDay={(allDay) => toggleAllDay(selectedEvent, allDay)}
             onEditTime={(startMin, endMin) => {
-              /* Minutes are in the event's OWN day (endMin past 1440 = the
-                 next day). Anchored off the placement's real start rather
-                 than a view column, so it works when only the tail is on
-                 screen — and `commitPlacement` still asks the scope
-                 question for a series instance. */
+              // minutes are in the event's OWN day (endMin past 1440 = next day), anchored off its real start
               const was = minutesOfDate(
                 displayDate(parseInstant(selectedEvent.start), g.displayZone),
               );
@@ -2308,8 +2062,7 @@ function CalendarAppInner({
             calendarStore.reset();
           }}
           onShortcuts={() => setShortcutsOpen(true)}
-          /* search reads the WHOLE store, not the visible projection — that
-             is the point of events carrying real dates now */
+          /* search reads the whole store, not the visible projection */
           events={events}
           onStepRange={step}
           defaultDurationMin={DEFAULT_QUICK_ADD_MIN}

@@ -53,7 +53,7 @@ import { EVENT_COLORS } from "./event-block";
 import { useKloqStore } from "./store-context";
 import { useKloqSelection } from "./use-selection";
 import { prefersReducedMotion } from "../lib/springs";
-import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS } from "../lib/springs";
+import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS, ms } from "../lib/springs";
 import { clamp } from "../lib/date-math";
 
 /** Menu-created events match the double-click quick-create length. */
@@ -289,18 +289,14 @@ export function EventContextMenu({
   const askScope = useRecurrenceScope();
   const restore = useRef<(() => void) | null>(null);
   const [active, setActive] = useState<EventColor>(event.color);
-  /* Reset for a different event DURING render, not in an effect — the ring
-     must never paint a frame of the previous event's preview. */
+  // Reset during render, not in an effect: never paint a frame of the previous preview.
   const [forId, setForId] = useState(event.id);
   if (forId !== event.id) {
     setForId(event.id);
     setActive(event.color);
   }
 
-  /* A multi-selection only claims the menu when the right-clicked block is
-     PART of it. Right-clicking outside the selection is a normal single-event
-     menu — silently operating on three events you weren't pointing at is the
-     one way a bulk menu goes wrong. */
+  // Bulk only when the right-clicked block is part of the selection.
   const bulk =
     selection && selection.count > 1 && selection.has(event.id)
       ? selection
@@ -350,11 +346,7 @@ export function EventContextMenu({
     if (src.allDay) {
       store.add({ ...src, id, ...detach });
     } else if (event.segment.n > 1) {
-      /* A cross-midnight block is one day's slice — building the copy from
-         its clipped minutes cloned the slice, not the event. There is no
-         "directly under" for something that ends at a midnight cut, so the
-         copy keeps the occurrence's own instants (a placement has always
-         carried them — same cast the scope check below uses). */
+      // A cross-midnight block is one day's slice; copy the occurrence's own instants.
       const own = event as Partial<PlacedOccurrence>;
       store.add({
         ...src,
@@ -389,11 +381,7 @@ export function EventContextMenu({
     void navigator.clipboard?.writeText(ics).catch(() => {});
   };
 
-  /* ⌘C / ⌘X routed through the selection so the system clipboard gets both
-     flavours (see lib/clipboard). With nothing multi-selected the menu acts
-     on the block you right-clicked, which means selecting it first. */
-  /** What the clipboard items act on: the selection if we're in it, else
-      just the block that was right-clicked. */
+  // Clipboard targets: the selection if we're in it, else the right-clicked block.
   const targets = bulk ? undefined : [event.id];
 
   const copy = () => {
@@ -418,9 +406,7 @@ export function EventContextMenu({
       store.remove(event.source.id);
     };
 
-    /* A recurring instance asks the scope question first. The dialog is
-       mounted at the calendar root (`use-recurrence-scope`) because this
-       menu closes before it could be answered. */
+    // A recurring instance asks the scope question first; the dialog outlives this menu.
     const occurrence = (event as Partial<PlacedOccurrence>).occurrence;
     if (occurrence && askScope) {
       const master = event.source;
@@ -445,7 +431,7 @@ export function EventContextMenu({
         { opacity: 1, transform: "none" },
         { opacity: 0, transform: "scale(0.96)" },
       ],
-      { duration: 130, easing: "ease-in", fill: "forwards" },
+      { duration: ms(130), easing: "ease-in", fill: "forwards" },
     );
     let dropped = false;
     const commitDrop = () => {
@@ -459,8 +445,7 @@ export function EventContextMenu({
   return (
     <ContextMenuPopup className={POPUP_MOTION}>
       {bulk ? (
-        /* Not `ContextMenuGroupLabel`: base-ui's label reads MenuGroupContext
-           for its id and throws outside a Group. This is a plain caption. */
+        /* Not ContextMenuGroupLabel: base-ui's label throws outside a Group. */
         <div className="px-2 py-1.5 text-xs text-muted-foreground">
           {n} events selected
         </div>
@@ -494,11 +479,7 @@ export function EventContextMenu({
 
       <ContextMenuSeparator />
 
-      {/* colour row — hover previews on the real block, click commits.
-          Enter commits whatever the arrows last previewed. ONE menuitem:
-          the swatches are presentational (interactive descendants inside a
-          menuitem are invalid ARIA), and the item's own label carries the
-          previewed colour instead. */}
+      {/* One menuitem: interactive descendants inside a menuitem are invalid ARIA. */}
       <ContextMenuItem
         className="gap-3"
         aria-label={`Event color — ${active}`}
@@ -672,9 +653,7 @@ export function GridContextMenu({
       {onSwitchView ? (
         <>
           <ContextMenuSeparator />
-          {/* The label MUST live inside the radio group: base-ui's GroupLabel
-              reads MenuGroupContext to publish its id, and throws outright
-              when it can't find a <Group>/<RadioGroup> above it. */}
+          {/* Label must live inside the radio group: base-ui's GroupLabel throws outside one. */}
           <ContextMenuRadioGroup
             value={String(viewSetting)}
             onValueChange={(value) => {

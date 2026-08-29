@@ -47,11 +47,7 @@ export function useDensity(): DensityControls {
     getServerDensityState,
   );
 
-  /* Adopt the persisted value before the browser paints. A layout effect and
-     not an inline `<script>`: the number reaches the DOM as an inline custom
-     property on a React-owned element, which any pre-hydration write would be
-     overwritten by. The density ATTRIBUTE half does get an inline script —
-     see `DENSITY_RESTORE_SCRIPT` — because that one lives on <html>. */
+  // adopt the persisted value before paint; a pre-hydration script would be overwritten
   useLayoutEffect(() => {
     hydrateDensity();
     applyDensityAttribute(getDensityState().density);
@@ -141,9 +137,7 @@ export function useZoomAnchoredScroll(
       performance.now() - p.t < POINTER_FRESH_MS &&
       p.y >= rect.top &&
       p.y <= rect.bottom;
-    /* The anchor: the pointer if it is genuinely over the grid, else the
-       middle of what you can see. Never the top edge — anchoring there makes
-       the block you are looking at slide off the bottom as you zoom in. */
+    // anchor on the pointer if over the grid, else the viewport centre — never the top edge
     const anchorOffset = fresh ? p.y - rect.top : rect.height / 2;
 
     const anchorMin = minuteUnderAnchor({

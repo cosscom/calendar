@@ -28,10 +28,7 @@ export const THEMES: KloqTheme[] = [
   { id: "terminal", name: "Terminal", family: "coss", swatch: ["#0a0f0a", "#22c55e", "#86efac"] },
   { id: "rose", name: "Rosé", family: "coss", swatch: ["#fdf4f6", "#be185d", "#fb7185"] },
 
-  /* ── editor ports ──────────────────────────────────────────────────────
-     Each has a real upstream light *and* dark palette — no invented
-     counterparts. Colours are the published palettes, mapped onto coss's
-     semantic tokens; see styles/kloq.css for the mapping.            */
+  // editor ports: published palettes mapped onto coss tokens in styles/kloq.css
   { id: "dracula", name: "Dracula", family: "editor", origin: "dark",
     credit: "Dracula / Alucard", swatch: ["#282a36", "#bd93f9", "#ff79c6"] },
   { id: "nord", name: "Nord", family: "editor", origin: "dark",
@@ -74,12 +71,7 @@ export function setTheme(id: string): void {
   }
 }
 
-/* ── colour scheme ────────────────────────────────────────────────────────
-   Themes ship light *and* dark token blocks; this is the axis that picks
-   between them. `.dark` on <html> is the coss convention, so a consumer who
-   already drives that class can ignore all of this — we only touch the class
-   once `setScheme` is called.
-   ──────────────────────────────────────────────────────────────────────── */
+// colour scheme: `.dark` on <html> is the coss convention; only touched once `setScheme` is called
 
 export type KloqScheme = "light" | "dark" | "system";
 

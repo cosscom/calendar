@@ -23,7 +23,7 @@ import {
 } from "../lib/year-grid";
 import { cn } from "../lib/utils";
 import { useKloqSettings } from "./settings-context";
-import { prefersReducedMotion } from "../lib/springs";
+import { ms, prefersReducedMotion } from "../lib/springs";
 import { fullDate } from "../lib/event-text";
 
 const TILE_STAGGER_MS = 26;
@@ -64,20 +64,12 @@ export function YearView({
     [weekdays, g.locale],
   );
 
-  /* ── the roving index ──────────────────────────────────────────────
-     `order` is every real day of the year in reading order, and the lead is
-     wherever the cursor last was. `rovingTarget` resolves the two into the ONE
-     button carrying `tabIndex={0}`: a lead that survived, else the first day —
-     so Tab reaches the grid on a fresh render and leaves it in one press. */
   const order = useMemo(() => view.days.map(toDateOnlyString), [view.days]);
   const todayKey =
     view.todayIndex >= 0 ? order[view.todayIndex] : undefined;
   const todayMonth =
     view.todayIndex >= 0 ? view.days[view.todayIndex].getMonth() : -1;
   const [lead, setLead] = useState<string | null>(null);
-  /* Today is where the cursor starts when nothing has moved it — it is the day
-     someone opening a year view is looking for. Falls back to the first day of
-     the year, which is what `rovingTarget` does with a lead it cannot find. */
   const roving = rovingTarget(order, lead ?? todayKey ?? null);
 
   const focusDay = useCallback(
@@ -96,12 +88,7 @@ export function YearView({
     [nodes],
   );
 
-  /* ── arrow-key navigation ──────────────────────────────────────────
-     Claimed with `preventDefault()`, which is also what tells the document-
-     level keyboard layer to leave the keystroke alone (it returns early on
-     `defaultPrevented`). Without focus in here, `←`/`→` step the year instead —
-     the same key meaning the more specific thing when you're holding
-     something, exactly as the arrows already work over a selection. */
+  // `preventDefault()` also tells the document-level keyboard layer to yield
   const onKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
@@ -141,9 +128,7 @@ export function YearView({
         default:
           return;
       }
-      /* Off the end of the year is a dead end, not a year step: a cursor that
-         silently changed the whole visible range under a keypress meant to move
-         one day would lose the user their place. */
+      // off the end of the year is a dead end, not a year step
       const key = toDateOnlyString(next);
       if (!nodes.has(key)) {
         e.preventDefault();
@@ -155,10 +140,7 @@ export function YearView({
     [focusDay, nodes],
   );
 
-  /* ── entrance ──────────────────────────────────────────────────────
-     The shared view-morph FLIP animates `[data-cal-event]`, and a year view has
-     none — so the tiles bring their own. Keyed on the year so stepping ‹ ›
-     replays it, which is the whole feedback that the range moved. */
+  // the view-morph FLIP needs `[data-cal-event]`, which a year has none of — tiles animate themselves
   useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root || prefersReducedMotion()) return;
@@ -170,7 +152,7 @@ export function YearView({
           { opacity: 1, transform: "none" },
         ],
         {
-          duration: 220,
+          duration: ms(220),
           delay: i * TILE_STAGGER_MS,
           easing: SNAP_EASE,
           fill: "backwards",
@@ -279,8 +261,7 @@ interface YearDayProps {
   onFocusDay: (key: string) => void;
 }
 
-/* Memoised: walking the year with arrow keys re-renders only the two cells
-   whose `tabbable` flag changed, not all ~365. */
+// memoised so arrow-key walking re-renders two cells, not ~365
 const YearDay = memo(function YearDay({
   date,
   load,

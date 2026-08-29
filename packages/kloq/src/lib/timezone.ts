@@ -29,10 +29,6 @@ export interface ZoneWallClock {
   second: number;
 }
 
-/* ────────────────────────────────────────────────────────────────────
-   Formatter cache
-   ──────────────────────────────────────────────────────────────────── */
-
 const fmtCache = new Map<string, Intl.DateTimeFormat>();
 
 function formatter(
@@ -66,22 +62,11 @@ function partsFormatter(timeZone: string): Intl.DateTimeFormat {
       return new Intl.DateTimeFormat("en-US", { ...opts, timeZone: "UTC" });
     }
   });
-/** The browser's own zone. On a server this is the server's zone, so treat it as client-only. */
 }
 
-/* ────────────────────────────────────────────────────────────────────
-   Zone identity
-   ──────────────────────────────────────────────────────────────────── */
-
-/**
- * The browser's own zone, e.g. `"Europe/London"`.
- *
- * On a server this is the server's zone, which is very often `"UTC"` and
- * almost never the viewer's — which is exactly why the display zone is a
- * prop and why anything derived from this is client-only.
- */
 let localZoneCache: string | null = null;
 
+/** The browser's own zone. On a server this is the server's zone, so treat it as client-only. */
 export function localZone(): string {
   if (localZoneCache !== null) return localZoneCache;
   try {
@@ -146,16 +131,7 @@ export function sameZone(a: string | undefined, b: string | undefined): boolean 
   return canonicalZone(a) === canonicalZone(b);
 }
 
-/* ────────────────────────────────────────────────────────────────────
-   Instant → wall clock
-   ──────────────────────────────────────────────────────────────────── */
-
-/**
- * What a clock in `timeZone` reads at `instant`.
- *
- * Sub-second precision is dropped: a wall clock has no milliseconds and every
- * consumer here works in minutes.
- */
+/** What a clock in `timeZone` reads at `instant`. Sub-second precision is dropped. */
 export function wallClockIn(
   instant: InstantLike,
   timeZone: string,
@@ -230,11 +206,7 @@ export function zoneOffsetLabel(
   return `${sign}${pad2(Math.floor(abs / 60))}:${pad2(abs % 60)}`;
 }
 
-/* ────────────────────────────────────────────────────────────────────
-   Wall clock → instant: the gap and the overlap
-   ──────────────────────────────────────────────────────────────────── */
-
-/** What kind of wall time this is, in this zone, on this day. */
+/** `"unique"`: one instant; `"gap"`: none (spring forward); `"overlap"`: two (fall back). */
 export type WallClockKind =
   | "unique"
   | "gap"
@@ -349,10 +321,6 @@ export function instantFromWallClock(
   return resolveWallClock(parts, timeZone, disambiguation).instant;
 }
 
-/* ────────────────────────────────────────────────────────────────────
-   The zoned proxy Date — see the file header
-   ──────────────────────────────────────────────────────────────────── */
-
 /**
  * A proxy `Date` whose LOCAL getters read `timeZone`'s wall clock at `instant`. Not a moment:
  * `getTime()` is a fiction, convert back with `unzonedInstant`. Identity when `timeZone` is the browser's.
@@ -424,19 +392,7 @@ export function formatInstantInZone(
   );
 }
 
-/* ────────────────────────────────────────────────────────────────────
-   Labels
-   ──────────────────────────────────────────────────────────────────── */
-
-/**
- * Short zone label for a heading — `"BST"`, `"PDT"`, `"GMT+5:30"`.
- * `Intl` already picks the DST-correct abbreviation for the instant, which is
- * the whole reason this takes one.
- *
- * The exact string is ICU-build dependent (Node renders British summer time as
- * `"GMT+1"` where browsers usually say `"BST"`), so treat it as a label, never
- * as an identifier.
- */
+/** Short zone label — `"BST"`, `"PDT"`, `"GMT+5:30"`. ICU-build dependent; a label, never an identifier. */
 export function zoneAbbr(instant: InstantLike, timeZone: string): string {
   const ms = toMs(instant);
   try {
@@ -507,10 +463,6 @@ export function formatInZone(
     return "";
   }
 }
-
-/* ────────────────────────────────────────────────────────────────────
-   Zone lists — for a picker
-   ──────────────────────────────────────────────────────────────────── */
 
 /** One row of a zone picker. */
 export interface ZoneOption {
@@ -623,10 +575,6 @@ export function searchZones(query: string, pool?: ZoneOption[]): ZoneOption[] {
     .map((s) => s.row);
 }
 
-/* ────────────────────────────────────────────────────────────────────
-   Gutter columns — shared by the config and the multi-tz gutter
-   ──────────────────────────────────────────────────────────────────── */
-
 /** One extra zone column in the gutter. */
 export interface TimeZoneColumn {
   /** IANA zone id */
@@ -656,23 +604,7 @@ export function normalizeZoneColumns(
   return out;
 }
 
-/* ────────────────────────────────────────────────────────────────────
-   Per-event zones — what `CalEvent.timeZone` means
-   ──────────────────────────────────────────────────────────────────── */
-
-/**
- * Is this event's authored zone worth showing?
- *
- * `CalEvent.timeZone` is the zone the event's wall-clock time was AUTHORED in
- * (see the field's doc). It is provenance, not placement: the instants alone
- * decide where the block draws. So it earns UI only when it disagrees with the
- * zone the grid is currently drawn in — a London meeting shown on a London
- * grid needs no annotation, and the same meeting shown on a Tokyo grid does.
- *
- * Two zones that merely happen to share an offset today still count as
- * different: Europe/London and Europe/Lisbon agree all year and diverge the
- * moment either changes its rules.
- */
+/** Is the authored zone known and different from the display zone? */
 export function isForeignZone(
   eventZone: string | undefined,
   displayZone: string,

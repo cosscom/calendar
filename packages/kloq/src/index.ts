@@ -2,8 +2,7 @@
 
 export { CalendarApp as Kloq, type KloqProps } from "./calendar/calendar-app";
 
-/* chrome — the app bar as opt-in parts. Also reachable as `Kloq.Toolbar`,
-   `Kloq.Nav` and `Kloq.Reset`; `<Kloq>` itself renders none of it. */
+/* chrome — the app bar as opt-in parts; `<Kloq>` itself renders none of it */
 export {
   KloqToolbar,
   KloqNav,
@@ -23,7 +22,17 @@ export {
 } from "./lib/calendar-config";
 export { useKloqSettings } from "./calendar/settings-context";
 export { EVENT_COLORS } from "./calendar/event-block";
-export { springLinear } from "./lib/springs";
+export {
+  springLinear,
+  springSamples,
+  getMotion,
+  setMotion,
+  resetMotion,
+  subscribeMotion,
+  MOTION_DEFAULTS,
+  type MotionState,
+  type SpringSpec,
+} from "./lib/springs";
 
 // slots
 export {
@@ -172,8 +181,7 @@ export {
   type EventSearchResult,
 } from "./lib/event-search";
 
-/* recurrence — the RRULE library stands alone: parse, serialise, describe
-   and the preset table, all pure, none of it needing an event to attach to */
+/* recurrence — the pure RRULE library */
 export {
   DEFAULT_DESCRIBE_OPTIONS,
   describeRRule,
@@ -255,10 +263,7 @@ export {
   type AgendaEntry,
 } from "./lib/agenda";
 
-/* year view — twelve mini-months and the density behind their heat map.
-   Pure and exported whole, because the aggregation is the interesting half:
-   a host with its own year surface wants `densityByDay` far more than it
-   wants ours. */
+/* year view — mini-months and the density behind their heat map */
 export {
   buildYearGrid,
   weekdayColumns,
@@ -284,15 +289,7 @@ export { projectEvents, type Projection, type DayBounds } from "./lib/projection
 /* SSR seam */
 export { useIsClient } from "./lib/use-is-client";
 
-/* ── time zones ────────────────────────────────────────────────────────
-   The pure layer. No tz database ships with the component: every reading
-   here goes through `Intl`, which is DST-correct and correct for the half-
-   and quarter-hour zones that break naive offset arithmetic.
-
-   `instantFromWallClock` is the interesting one — a wall time can happen
-   zero times (the spring-forward gap) or twice (the fall-back overlap), and
-   `resolveWallClock` says which, with the resolution policy documented on
-   `Disambiguation`: gap → shift forward past it, overlap → the earlier. */
+/* time zones — the pure layer; everything goes through `Intl`, no tz database ships */
 export {
   wallClockIn,
   instantFromWallClock,
@@ -338,8 +335,7 @@ export {
   hasForeignZone,
 } from "./lib/calendar-types";
 
-/* the remappable keyboard layer — the table, the resolver, and the pieces a
-   keybind editor needs (capture, display, reserved-key checks) */
+/* remappable keyboard layer */
 export {
   KEY_ACTIONS,
   actionForEvent,
@@ -352,8 +348,7 @@ export {
   type ResolvedKeymap,
 } from "./lib/keymap";
 
-/* multi-timezone gutter — reached by `<Kloq timeZones={[...]} />`; the slot
-   form stays for anyone already wiring it by hand */
+/* multi-timezone gutter */
 export {
   MultiTimeZoneGutter,
   createMultiTimeZoneGutter,
@@ -370,8 +365,7 @@ export { GutterDateProvider, gutterDateFor, useGutterDate } from "./calendar/tim
 export { RRuleBuilder, type RRuleBuilderProps } from "./calendar/rrule-builder";
 
 
-/* reminders — computed fire times. NOTHING here delivers a notification;
-   the host arms its own timer off `nextReminderAt`, same shape as onCommit. */
+/* reminders — computed fire times; nothing here delivers a notification */
 export {
   REMINDER_PRESETS,
   REMINDER_UNITS,
@@ -399,8 +393,7 @@ export {
 export type { Reminder, ReminderMethod } from "./lib/calendar-types";
 export { ReminderField, type ReminderFieldProps } from "./calendar/reminder-field";
 
-/* conflicts — busy-time collisions, attendee-aware. Distinct from
-   lib/overlap.ts, which answers the visual layout question. */
+/* conflicts — busy-time collisions, distinct from the visual overlap layout */
 export {
   eventInterval,
   intervalsOverlap,
@@ -430,8 +423,7 @@ export {
   RSVP_CHOICES,
 } from "./lib/attendees";
 
-/* multi-calendar — the component never owns provider auth; a host registers
-   whatever it has connected, real or mock. */
+/* multi-calendar */
 export {
   registerCalendarSources,
   registerCalendarAccounts,
@@ -454,10 +446,6 @@ export {
   defaultCalendarId,
   newEventCalendarId,
   groupByAccount,
-  /* Accounts, from the root as well as `kloq/settings`. The subpath owns the
-     SETTINGS surface; these four answer "where does a new event land", which
-     is a question the host's create path and its server persistence adapter
-     ask long before it renders a preferences dialog. */
   accountDefaultCalendar,
   defaultAccount,
   findAccount,
@@ -468,8 +456,7 @@ export {
   type CalendarSource,
 } from "./lib/calendar-sources";
 export { CalendarList, type CalendarListProps } from "./calendar/calendar-list";
-/* The panel's calendar picker, standalone — a host with its own event editor
-   gets the same control without reimplementing the grouping rules. */
+/* the panel's calendar picker, standalone */
 export {
   CalendarField,
   calendarChoices,
@@ -493,8 +480,7 @@ export {
   type ICSSkip,
 } from "./lib/ics-import";
 
-/* recurrence — expansion is a SEAM. `registerRecurrenceEngine` swaps in
-   `rrule` or a backend; the built-in covers what the builder emits. */
+/* recurrence expansion — `registerRecurrenceEngine` swaps in `rrule` or a backend */
 export {
   expandRecurrence,
   registerRecurrenceEngine,

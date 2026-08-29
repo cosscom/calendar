@@ -90,8 +90,6 @@ export function WeekGrid({
   const C = useSlots();
   const g = useKloqSettings();
   const selection = useKloqSelection();
-  /* Overlap layout is O(events·log events); memoised so unrelated app state
-     (selection, palette, drafts) doesn't recluster every column. */
   const { timed, columnEvents, layouts } = useMemo(() => {
     const timed = events.filter((e) => !e.allDay);
     const columnEvents = bucketByDay(timed, dayCount);
@@ -110,9 +108,7 @@ export function WeekGrid({
     dayCount,
   });
 
-  /* ── marquee ──────────────────────────────────────────────────────
-     Read per rAF frame, so the hit test must not allocate: a ref, not the
-     render-time array. Mirrored post-render, never during it. */
+  // read per rAF frame, so the hit test goes through a ref and must not allocate
   const timedRef = useLatest(timed);
   const boxRef = useRef<HTMLDivElement>(null);
   const marquee = useMarquee({
@@ -125,9 +121,7 @@ export function WeekGrid({
     onCommit: (ids, additive) => selection?.applyMarquee(ids, additive),
   });
 
-  /* The one place the marquee and the drag engine meet: the canvas offers
-     the pointerdown to the marquee first, and only arms a create-drag if it
-     declines. Two gestures, one pointer, no shared state. */
+  // marquee gets first refusal on the pointerdown; create-drag only if it declines
   const onPointerDown = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
       if (selection && marquee.tryStart(e)) return;
@@ -136,8 +130,7 @@ export function WeekGrid({
     [selection, marquee, onCanvasPointerDown],
   );
 
-  /* Where a paste lands. A ref write per pointermove — it is a paste input,
-     never a render input, so this costs nothing and re-renders nothing. */
+  // where a paste lands; a ref write, never a render input
   const onPointerMove = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
       // only while nothing is pressed: mid-drag this would force a layout per pointermove
@@ -169,13 +162,7 @@ export function WeekGrid({
     if (selection) selection.hover.current = null;
   }, [selection]);
 
-  /* ⌘-click toggles, ⇧-click extends — and neither may arm a drag, or the
-     block would move under a gesture that was only ever about selection.
-     Intercepted here rather than in the engine: the engine has no notion of
-     a selection set and shouldn't grow one. */
-  /* Read through refs so the handlers are stable: the selection handle and
-     `onSelect` change on every selection, and a new callback per block would
-     re-render all of them (750 in a dense week) to move one highlight. */
+  // modifier-clicks select and must not arm a drag; refs keep the handlers stable
   const latest = useLatest({ selection, onEventPointerDown, onSelect });
   const onBlockPointerDown = useCallback(
     (e: React.PointerEvent<HTMLElement>, event: PlacedEvent) => {
@@ -195,11 +182,7 @@ export function WeekGrid({
     [],
   );
 
-  /* ── the selection index ──────────────────────────────────────────
-     One Map answers `has`/`indexOf` in O(1) per block (a select-all over a
-     dense week is otherwise quadratic). Keyed by EVENT KEY, not placement id:
-     a cross-midnight event is two blocks and only the lead segment is in the
-     selection — selecting the 11pm half must light up the 1am half too. */
+  // keyed by event key, not placement id: both segments of a cross-midnight event light up
   const selectedIndex = new Map<string, number>();
   if (selection) {
     for (let i = 0; i < selection.ids.length; i++)
@@ -213,24 +196,21 @@ export function WeekGrid({
     <div className="flex min-w-0 flex-1">
       <C.TimeGutter
         minutesToPx={g.minutesToPx}
-        /* the first hour sits AT y=0, where a centred label would be clipped
-           in half — so labelling starts one hour in, whatever the day range
-           starts at (`1` at the 0–24 default, exactly as before) */
+        /* the first hour sits at y=0 where a centred label would clip, so labels start one hour in */
         startHour={g.dayStartHour + 1}
         endHour={g.dayEndHour}
         height={g.canvasHeight}
         formatHour={(hour) => g.formatMinutes(hour * 60)}
       />
 
-      {/* canvas — all px↔time math happens against this element. It is also
-          the context-menu trigger: `render` keeps it the *same* element, so
-          the engine's rect math is untouched. */}
+      {/* `render` keeps the canvas the same element the engine measures against */}
       <ContextMenu open={menu.open} onOpenChange={menu.onOpenChange}>
       <ContextMenuTrigger
         onContextMenuCapture={menu.onContextMenuCapture}
         render={
           <div
             ref={canvasRef}
+            data-cal-canvas
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerLeave={onPointerLeave}
@@ -256,14 +236,7 @@ export function WeekGrid({
           />
         ))}
 
-        {/* ── the event layer, one labelled list per day column ──────────
-            Blocks position in canvas percentages, so each column container is
-            a full-size `inset-0` layer — identical geometry, no risk to the
-            engine's rect math. NOT `role="grid"`: there are no rows/cells to
-            back it up, and `lib/keyboard-scope` treats `[role="grid"]` as a
-            widget owning its own keys, which would disable the calendar's
-            keyboard layer. `pointer-events-none` (blocks re-enable
-            themselves); `listitem` wrappers are `display: contents`. */}
+        {/* not `role="grid"`: `lib/keyboard-scope` would treat it as owning its own keys */}
         {Array.from({ length: dayCount }, (_, day) => {
           const column = columnEvents[day];
           return (
@@ -306,8 +279,6 @@ export function WeekGrid({
           <span data-slot="draft-label" />
         </div>
 
-        {/* marquee box — position/size written straight to this node by
-            `use-marquee`; React never re-renders during the drag */}
         <div
           ref={boxRef}
           hidden

@@ -12,7 +12,7 @@ import { DRAG_THRESHOLD_PX, type PlacedEvent } from "../lib/calendar-types";
 import { eventsInMarquee, type MarqueeRect } from "../lib/selection";
 import { useKloqSettings } from "./settings-context";
 import { isToggleModifier } from "./use-selection";
-import { prefersReducedMotion } from "../lib/springs";
+import { ms, prefersReducedMotion } from "../lib/springs";
 import { useLatest } from "../lib/use-latest";
 
 const EDGE_ZONE = 56;
@@ -172,7 +172,7 @@ export function useMarquee(opts: MarqueeOptions): MarqueeHandle {
     box.hidden = false;
     if (!prefersReducedMotion())
       box.animate([{ opacity: 0 }, { opacity: 1 }], {
-        duration: 90,
+        duration: ms(90),
         easing: "ease-out",
       });
   }, []);

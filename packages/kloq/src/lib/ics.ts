@@ -124,9 +124,6 @@ export function toICS(
   if (event.description)
     lines.push(`DESCRIPTION:${escapeText(event.description)}`);
 
-  /* The rest of the model. `lib/ics-import` already reads every one of these,
-     so omitting them here made export→import lossy in one direction only —
-     you could bring a calendar in richer than you could take it out. */
   if (src.location) lines.push(`LOCATION:${escapeText(src.location)}`);
   if (src.meetingUrl) lines.push(`URL:${escapeText(src.meetingUrl)}`);
   if (src.rrule) lines.push(`RRULE:${src.rrule.replace(/^RRULE:/i, "")}`);

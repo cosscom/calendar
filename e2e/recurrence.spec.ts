@@ -108,7 +108,7 @@ test.describe("dragging one occurrence", () => {
     await dragOnto(page, blocks.nth(2), blocks.nth(0));
     await page.getByRole("dialog").waitFor();
     await page.getByRole("radio", { name: /all events/i }).click();
-    await page.getByRole("button", { name: /continue/i }).click();
+    await page.getByRole("button", { name: /change all/i }).click();
 
     await page.waitForTimeout(400);
     expect(await page.locator(STANDUP).count()).toBe(before);
@@ -123,7 +123,7 @@ test.describe("dragging one occurrence", () => {
     await dragOnto(page, blocks.nth(2), blocks.nth(0));
     await page.getByRole("dialog").waitFor();
     await page.getByRole("radio", { name: /this event/i }).click();
-    await page.getByRole("button", { name: /continue/i }).click();
+    await page.getByRole("button", { name: /change this event/i }).click();
     await page.waitForTimeout(400);
 
     /* The detached occurrence is minted with a FRESH id, so it stops matching

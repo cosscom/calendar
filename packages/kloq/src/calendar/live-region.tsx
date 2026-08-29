@@ -49,9 +49,7 @@ export function useAnnouncer(): Announcer {
     const node =
       politeness === "assertive" ? assertiveRef.current : politeRef.current;
     if (!node) return;
-    /* Clear, then write on the next frame. Assistive technology announces a
-       live region when its CONTENT CHANGES; writing the same string twice is
-       not a change, and two identical nudges would be announced once. */
+    // clear then write next frame: identical text twice is not a change, so it would not re-announce
     node.textContent = "";
     cancelAnimationFrame(frame.current);
     frame.current = requestAnimationFrame(() => {

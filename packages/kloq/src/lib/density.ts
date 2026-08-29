@@ -143,12 +143,7 @@ export function densityVars(
   };
 }
 
-/* ── zoom-anchored scrolling ──────────────────────────────────────────────
-   The pure half of the detail that decides whether zoom feels good: a
-   scroller keeps its `scrollTop` in PIXELS across a content-height change, so
-   doubling the hour height leaves 480px meaning 3:45am where it used to mean
-   7:30am. Every zoom step throws you toward the top of the day.
-   ────────────────────────────────────────────────────────────────────── */
+/* ── zoom-anchored scrolling ── */
 
 export interface AnchoredScrollInput {
   /** minutes-from-midnight that must stay put */
@@ -181,11 +176,7 @@ export function minuteUnderAnchor(o: {
   return (o.scrollTop + o.anchorOffset) / (o.hourHeight / 60) + o.dayStartMin;
 }
 
-/* ── persistence ──────────────────────────────────────────────────────────
-   Same shape as `lib/themes.ts`: a localStorage key per axis, every read and
-   write wrapped so a blocked/absent storage degrades to session-only rather
-   than throwing on first paint.
-   ────────────────────────────────────────────────────────────────────── */
+/* ── persistence ── */
 
 export const DENSITY_STORAGE_KEY = "kloq-density";
 export const ZOOM_STORAGE_KEY = "kloq-zoom";
@@ -230,12 +221,7 @@ export const DENSITY_RESTORE_SCRIPT = `try{var d=localStorage.getItem(${JSON.str
   DENSITY_ATTRIBUTE,
 )},d)}catch(e){}`;
 
-/* ── the store ────────────────────────────────────────────────────────────
-   A module-level store rather than React state, for the same reason the theme
-   is one: the setting outlives any single `<Kloq>`, ⌘K and the keyboard layer
-   both write to it from outside the tree, and `useSyncExternalStore` gives us
-   an SSR-stable snapshot for free.
-   ────────────────────────────────────────────────────────────────────── */
+/* ── store ── */
 
 let current: DensityState = DEFAULT_DENSITY_STATE;
 let hydrated = false;

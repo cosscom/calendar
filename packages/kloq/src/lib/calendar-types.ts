@@ -11,21 +11,7 @@ import {
 } from "./timezone";
 import { MS_PER_DAY, MINUTES_PER_DAY, pad2, sameDay } from "./date-math";
 
-/* ────────────────────────────────────────────────────────────────────
-   Display zones.
-
-   Every helper below works in WALL-CLOCK terms, and until now the wall was
-   always the browser's. `displayTimeZone` makes it configurable — "travel to
-   time zone" — and the mechanism is `lib/timezone`'s proxy `Date`: a `Date`
-   whose local getters read some other zone's clock. Hand one to
-   `startOfLocalDay`, `minutesOfDate` or `daysBetween` and they answer in the
-   display zone with no change at all.
-
-   So the helpers that *consume* a Date need nothing. The ones that CREATE or
-   SERIALISE an instant do, because they have to know which clock the wall
-   they're reading belongs to — those take an optional trailing `timeZone`,
-   and with it omitted every one of them is byte-identical to what it was.
-   ──────────────────────────────────────────────────────────────────── */
+// Helpers work in wall-clock terms; those that create/serialise an instant take a trailing `timeZone`.
 
 /** A `Date` whose local getters read `timeZone`'s wall clock, or a plain `Date` when no zone is given. */
 export function displayDate(t: InstantLike, timeZone?: string): Date {
@@ -154,28 +140,7 @@ export function eventZoneNote(
   );
 }
 
-/* ────────────────────────────────────────────────────────────────────
-   PlacedEvent — what the renderer and the engine actually consume.
-
-   `CalEvent` is the STORE type: whatever the host handed us, in whatever
-   space the store keeps. `PlacedEvent` is that event *placed into the
-   current view* — visible column, minutes from midnight, one contiguous
-   piece. The projection between them is a single `useMemo` in
-   `calendar-app`; nothing below it ever sees a store event.
-
-   Two rules make the split worth having:
-
-    - `dayIndex` here is a VISIBLE COLUMN. The store holds instants;
-      every commit path materialises instants again at the projection
-      boundary, and nothing below it ever builds one.
-    - `source` is the store event this came from. Commits read duration
-      and identity from it, so a placement can never be mistaken for the
-      thing it was placed from.
-
-   A timed event that runs past midnight is SPLIT here: one placement per
-   visible day it touches, each clipped to its own day, carrying
-   `segment: { i, n }` and a distinct {@link PlacementId}.
-   ──────────────────────────────────────────────────────────────────── */
+// PlacedEvent: a store event placed into the current view (visible column, minutes, one day-slice).
 
 /**
  * The id of a PLACEMENT, not a store event. One of:
@@ -241,15 +206,7 @@ export function formatDaySpan(
   return startDay === endDay ? a : `${a} – ${b}`;
 }
 
-/* ────────────────────────────────────────────────────────────────────
-   View descriptor — the single source of truth for what days are on
-   screen. Everything that used to assume "7 columns, Monday first"
-   (engine, grid, lane, headers) reads this instead.
-
-   `days` is the whole mapping now that events carry real instants: a
-   column IS a date. The old canonical-weekday indirection
-   (`canonical` / `columnOf`) is gone with it.
-   ──────────────────────────────────────────────────────────────────── */
+// View descriptor — the single source of truth for which days are on screen.
 
 export type KloqView = "week" | "day" | "month" | "agenda" | "year" | number;
 
@@ -400,25 +357,9 @@ function weekdayNames(
   });
 }
 
-/* ────────────────────────────────────────────────────────────────────
-   Instants — the real-date vocabulary `CalEvent` is built from.
+// Instants. Everything here is pure and works in local time.
 
-   A timed event is a pair of offset-qualified `Instant`s, an all-day event
-   a pair of date-only strings, and the view descriptor maps real days to
-   visible columns.
-
-   Everything here is pure and works in LOCAL time, which is the time the
-   grid is drawn in. A date-only string is a *calendar day*, not an epoch
-   moment: it parses to local midnight, never UTC midnight.
-   ──────────────────────────────────────────────────────────────────── */
-
-/**
- * A point in time, serialised.
- *
- *  - timed:   RFC 3339 with an offset — `"2026-02-11T09:30:00+01:00"`
- *             (a bare local datetime, no offset, is read as local time)
- *  - all-day: a date-only calendar day — `"2026-02-11"`
- */
+/** A serialised point in time: RFC 3339 with offset (`"2026-02-11T09:30:00+01:00"`) or date-only (`"2026-02-11"`). */
 export type Instant = string;
 
 const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -551,20 +492,9 @@ export function dateOnlyAfter(view: DayColumns, col: number): Instant {
   return toDateOnlyString(addDays(view.days[clampColumn(view, col)], 1));
 }
 
-/* ────────────────────────────────────────────────────────────────────
-   Grid geometry — the DEFAULTS.
+// Grid geometry defaults — public API; the component reads `useKloqSettings()` instead.
 
-   These were the single source of truth; they are now the fallback the
-   resolved settings object is built from (`lib/calendar-config.ts`). They
-   stay exported, and stay 64px / midnight-to-midnight / 15-5-15, because
-   they're public API and because every helper below has to keep behaving
-   identically for a caller that passes no options.
-
-   Inside the component nothing reads these: `useKloqSettings()` (or, in the
-   drag engine, `optsRef.current.settings`) carries the host's configuration.
-   ──────────────────────────────────────────────────────────────────── */
-
-export const HOUR_HEIGHT = 64; // px per hour
+export const HOUR_HEIGHT = 64;
 export const DAY_START_HOUR = 0;
 export const DAY_END_HOUR = 24;
 export const SNAP_MIN = 15;
@@ -582,14 +512,7 @@ export const snapMinutes = (min: number, step: number) =>
 export const clampMinutes = (min: number) =>
   Math.max(DAY_START_HOUR * 60, Math.min(DAY_END_HOUR * 60, min));
 
-/* ────────────────────────────────────────────────────────────────────
-   Time formatting.
-
-   `formatMinutes`/`formatRange` are public API and used to hardcode an
-   en-US 12-hour clock. They now take an OPTIONAL options argument; with it
-   omitted the output is unchanged, byte for byte, which is why the legacy
-   path is hand-rolled rather than routed through `Intl`.
-   ──────────────────────────────────────────────────────────────────── */
+// Time formatting. With no options the output is the hand-rolled en-US 12-hour clock, byte for byte.
 
 export interface TimeFormatOptions {
   /** BCP 47 tag; omit for en-US */

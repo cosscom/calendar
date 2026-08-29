@@ -133,8 +133,7 @@ export function ReminderField({
 
         <PopoverPopup side="bottom" align="start" className="w-64">
           <div className="-m-2 flex max-h-[min(18rem,40vh)] flex-col overflow-y-auto">
-          {/* what's already on the event — including custom offsets, which
-              have no preset row to un-toggle */}
+          {/* includes custom offsets, which have no preset row to un-toggle */}
           {reminders.length ? (
             <ul className="mb-1 flex flex-col">
               {reminders.map((r) => (

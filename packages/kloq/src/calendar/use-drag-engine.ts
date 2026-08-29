@@ -46,7 +46,7 @@ import {
   LONG_PRESS_MS,
   type LongPressState,
 } from "../lib/long-press";
-import { SPRING, SPRING_MS, RESIZE_SPRING, prefersReducedMotion } from "../lib/springs";
+import { SPRING, SPRING_MS, RESIZE_SPRING, ms, prefersReducedMotion } from "../lib/springs";
 import { MINUTES_PER_DAY } from "../lib/date-math";
 import { useLatest } from "../lib/use-latest";
 
@@ -59,8 +59,7 @@ const LANE_ROW_H = 22;
 /** px of overshoot per px/s of release velocity, capped at ±10px */
 const RESIZE_PUSH = 0.012;
 
-/* capture throws for a pointer that is already gone by the time the
-   handler runs — mirror of the guarded releasePointerCapture in cleanup */
+// capture throws for a pointer already gone by the time the handler runs
 const capturePointer = (el: Element, pointerId: number) => {
   try {
     el.setPointerCapture(pointerId);
@@ -72,20 +71,7 @@ const capturePointer = (el: Element, pointerId: number) => {
 /** px window inside which an edge magnetically aligns to another event's edge */
 const ALIGN_PX = 4;
 
-/* ── touch ────────────────────────────────────────────────────────────────
-   The engine was written and tested against a mouse; these three constants
-   are the whole of what touch changes about its arithmetic.
-
-   `TOUCH_THRESHOLD_PX` is deliberately ABOVE `BASEUI_LONG_PRESS_MOVE_PX`.
-   base-ui's context menu abandons its own 500ms long press once a touch has
-   travelled 10px, so putting our intent threshold at 12 makes the two states
-   mutually exclusive by construction: by the time a touch has moved far
-   enough for the engine to claim it as a drag, the menu has already let go.
-   Four pixels — right for a mouse — sits inside base-ui's window, and a slow
-   6px finger drag would have armed a move AND opened a menu over it.
-   ──────────────────────────────────────────────────────────────────────── */
-
-/** Intent threshold for a finger. See above for why it isn't 4. */
+// touch threshold sits above base-ui's 10px long-press cancel radius, so a drag and its menu are exclusive
 const TOUCH_THRESHOLD_PX = 12;
 const BASEUI_LONG_PRESS_MOVE_PX = 10;
 // what a long-press create makes when you lift without dragging; same as ⌘K quick-add
@@ -103,8 +89,7 @@ interface CreateDrag {
   moved: boolean;
   mode: "timed" | "allday";
   curDay: number;
-  /** timed mode: whole days the growing edge has crossed (−1, 0 or 1) —
-      a draft can continue past midnight into the neighbouring column */
+  /** whole days the growing edge has crossed past midnight (−1, 0 or 1) */
   dayDelta: number;
   /** the welded ghost drawn in the neighbouring column past midnight */
   overflow: HTMLElement | null;
@@ -413,26 +398,8 @@ export function useDragEngine(opts: DragEngineOpts) {
     width: `calc(${((endDay - startDay + 1) / vc()) * 100}% - 5px)`,
   });
 
-  /* ── constraints ────────────────────────────────────────────────────────
-     The engine's whole contribution to drop constraints is this block plus
-     one `if` inside each `*Targets` function. Three rules hold it together:
+  // -- constraints: a refused candidate just isn't written to d.target*; the eased snap holds the block
 
-      1. **Refuse during the drag, not on drop.** A refused candidate is
-         simply not written to `d.target*` — the target keeps the last value
-         the constraints accepted, and the existing eased-snap machinery
-         carries the block there. That is bit-for-bit how the day-range clamp
-         (`dayEndMin - duration`) already behaves: nothing special-cases a
-         "blocked" state, the target just stops advancing.
-      2. **Cheap.** `active` is false for every host that passes nothing, so
-         the per-frame cost is a property read. When it IS active, the probe
-         is memoised on the SNAPPED column-space target — which changes a few
-         times a second, not sixty — so a host's predicate is called on
-         boundary crossings only, and the `Date` pair is allocated with it.
-      3. **Quiet.** The refusal is announced once per gesture, on the flip
-         into refusal, never per frame.
-     ─────────────────────────────────────────────────────────────────────── */
-
-  /** Live constraints — a property read off the options ref, like `g()`. */
   const cs = () => optsRef.current.constraints ?? NO_CONSTRAINTS;
 
   // memoised on the snapped target, so the host's predicate runs on boundary crossings only
@@ -586,19 +553,12 @@ export function useDragEngine(opts: DragEngineOpts) {
     const rawY = s.pointer.y - rect.top;
     const step = snapStep();
     const anchorMin = g().clampMinutes(snapMinutes(g().pxToMinutes(d.anchorRawY), step));
-    /* `dayDelta` (set by renderDraft from the pointer's column) carries the
-       growing edge across midnight: the pointer at 5am in tomorrow's column
-       is minute 1740 of the anchor's day. Every commit rolls the date. */
+    // dayDelta carries the growing edge across midnight: 5am in tomorrow's column is minute 1740
     const curMin =
       g().clampMinutes(snapMinutes(g().pxToMinutes(rawY), step)) +
       d.dayDelta * MINUTES_PER_DAY;
     let startMin = Math.min(anchorMin, curMin);
     let endMin = Math.max(anchorMin, curMin);
-    /* `holdSpan` is 0 on every mouse path, so this reads exactly as it always
-       did there. On a long-press create it holds the draft open at the touch
-       default until the finger actually moves, and then drops back to the
-       snap floor — so the first thing you see is a usable event, and dragging
-       shorter than 30 minutes is still possible. */
     const floor = Math.max(g().minEventMinutes, s.holdSpan);
     if (endMin - startMin < floor) {
       // minimum block, anchored in the drag direction
@@ -611,10 +571,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       endMin = g().clampMinutes(endMin);
     }
 
-    /* A create occupies its WHOLE body — there is no prior occupancy to be
-       exempt — so the growing edge stops at the first refused minute and the
-       draft simply does not extend past it. Same shape as the `clampMinutes`
-       above, one rule further out. */
+    // whole-body rule: the growing edge stops at the first refused minute
     if (cs().active) {
       const ok = askAllowed(
         `create|${d.dayIndex}|${startMin}|${endMin}`,
@@ -661,14 +618,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     const draft = optsRef.current.draftRef.current;
     if (!draft) return;
 
-    /* Which day column is the pointer over, and is it up in the all-day
-       LANE? Dragging into the lane promotes the draft to an all-day span;
-       dropping back below demotes it. Promotion used to fire on any column
-       crossing, which made an all-day span one gesture — but it also made a
-       timed event that continues past midnight IMPOSSIBLE to draw, and "up
-       into the lane" is the move that already means all-day everywhere else
-       in the surface. Crossing columns inside the grid now means "…and on
-       into that day". */
+    // into the lane promotes to all-day; crossing columns inside the grid means "on into that day"
     const { rect: canvasRect, colWidth } = geom();
     const overDay = dayFromX(s.pointer.x, canvasRect, colWidth);
     d.curDay =
@@ -677,10 +627,6 @@ export function useDragEngine(opts: DragEngineOpts) {
     const inLane = lane
       ? s.pointer.y < lane.getBoundingClientRect().bottom
       : false;
-    /* A promotion is a new all-day event over a span of days, so it has to be
-       allowed as one. Refuse it and the draft simply stays timed in its own
-       column — the gesture doesn't half-promote into something that can't
-       commit. */
     if (d.mode === "timed" && inLane) {
       if (laneCreateAllowed(d, d.dayIndex, d.curDay)) {
         dropCreateOverflow(d, draft);
@@ -694,8 +640,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       return;
     }
 
-    /* Crossing midnight: same rules as a resize — full-day grids only, no
-       active constraints (their slots are single-day), one column at a time. */
+    // midnight crossing: full-day grids only, no active constraints, one column at a time
     const crossable =
       g().dayStartMin === 0 && g().dayEndMin === MINUTES_PER_DAY && !cs().active;
     d.dayDelta = crossable
@@ -716,9 +661,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     }
     draft.style.left = `${d.dayIndex * (100 / vc())}%`;
     draft.style.width = `calc(${100 / vc()}% - 5px)`;
-    /* Past midnight the draft pins to its day's edge and the remainder is a
-       welded ghost in the neighbouring column, exactly like a live resize —
-       snapped positioning, no spring, because it appears at a hard cut. */
+    // past midnight the draft pins to its day's edge; the remainder is a ghost in the next column
     const over =
       t.endMin > MINUTES_PER_DAY ? t.endMin - MINUTES_PER_DAY : t.startMin < 0 ? -t.startMin : 0;
     if (over > 0) {
@@ -752,6 +695,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       draft.style.translate = `0 ${d.vTop}px`;
       draft.style.height = `${Math.max(6, d.vHeight)}px`;
     }
+    showGuides([t.startMin, t.endMin]);
     const label = draft.querySelector<HTMLElement>("[data-slot=draft-label]");
     if (label) {
       label.textContent = g().formatRange(t.startMin, t.endMin);
@@ -830,7 +774,7 @@ export function useDragEngine(opts: DragEngineOpts) {
           },
           { transform: "none" },
         ],
-        { duration: 200, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+        { duration: ms(200), easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
       );
     }
   }
@@ -863,22 +807,12 @@ export function useDragEngine(opts: DragEngineOpts) {
           },
           { transform: "none" },
         ],
-        { duration: 200, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+        { duration: ms(200), easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
       );
     }
   }
 
-  /* ── long-press affordance ──────────────────────────────────────────────
-     A hold with no feedback is a mystery: nothing happens, nothing happens,
-     and then an event appears. So the slot that WILL be created is outlined
-     from the first frame of the press and fills in over the 500ms — the
-     affordance is a preview of the outcome, not an abstract progress ring,
-     so there is nothing to learn.
-
-     Engine-owned like the alignment guides: React never sees it, it is
-     written from the rAF loop, and it is torn down by `cleanup`. It is
-     `aria-hidden` because the commit is what gets announced, not the wind-up.
-     ─────────────────────────────────────────────────────────────────────── */
+  // -- long-press affordance: the slot that will be created, outlined and filling in over the hold
 
   const pressElRef = useRef<HTMLElement | null>(null);
   const cancelRef = useRef<() => void>(() => {});
@@ -915,12 +849,7 @@ export function useDragEngine(opts: DragEngineOpts) {
         snapMinutes(g().pxToMinutes(d.anchorRawY), step),
       );
       const span = Math.max(g().minEventMinutes, TOUCH_CREATE_MIN);
-      /* The outline is a PROMISE of the event that is about to appear, so it
-         must not be drawn over a slot that will refuse it — `engage` would
-         stand the gesture down half a second later and the promise would have
-         been a lie. Probed once: the anchor doesn't move during a hold, so the
-         memo answers every subsequent frame. Deliberately does NOT touch
-         `everOk` or the refusal state — nothing has been engaged yet. */
+      // never outline a slot that will refuse the create; leaves everOk and refusal state untouched
       if (
         cs().active &&
         !askAllowed(
@@ -973,18 +902,12 @@ export function useDragEngine(opts: DragEngineOpts) {
   function armPress(d: Drag) {
     hidePress();
     if (s.pressMode === "yield") {
-      /* The gesture belongs to the context menu. Nothing has been written yet
-         (we are pre-threshold by definition), so standing down is just
-         forgetting the drag — and forgetting it is what stops the pointerup
-         from also firing `openEditor` behind the menu that is opening. */
+      // the context menu owns it; forgetting the drag stops pointerup firing openEditor behind the menu
       cleanup(d);
       return;
     }
     s.holdSpan = TOUCH_CREATE_MIN;
     engage(d);
-    /* A short buzz where the platform has one. Guarded twice: the API is
-       absent on desktop Safari and refuses without a user gesture, and
-       reduced motion is a reasonable proxy for "don't startle me". */
     if (!s.reduced) {
       try {
         navigator.vibrate?.(8);
@@ -1038,12 +961,18 @@ export function useDragEngine(opts: DragEngineOpts) {
     return guideEls[i];
   }
 
-  function showGuides(mins: number[]) {
+  function showGuides(mins: number[], candidates: readonly number[] = []) {
+    clearTimeout(flashTimer.current);
+    const shown = mins.filter((m) => m >= g().dayStartMin && m <= g().dayEndMin);
     for (let i = 0; i < 2; i++) {
       const el = guideEl(i);
       if (!el) continue;
-      if (i < mins.length) {
-        el.style.top = `${g().minutesToPx(mins[i])}px`;
+      if (i < shown.length) {
+        const m = shown[i];
+        el.style.top = `${g().minutesToPx(m)}px`;
+        el.setAttribute("data-time", g().formatMinutes(m));
+        if (candidates.includes(m)) el.setAttribute("data-aligned", "");
+        else el.removeAttribute("data-aligned");
         el.removeAttribute("hidden");
       } else {
         el.setAttribute("hidden", "");
@@ -1051,7 +980,16 @@ export function useDragEngine(opts: DragEngineOpts) {
     }
   }
 
-  /** All other events' edge minutes — cached for the life of the gesture. */
+  const flashTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /** Keyboard nudges have no release: show the edge markers, then let go. */
+  function flashEdges(mins: number[], holdMs = 900) {
+    if (s.drag) return;
+    showGuides(mins);
+    flashTimer.current = setTimeout(() => {
+      if (!s.drag) showGuides([]);
+    }, holdMs);
+  }
+
   function alignCandidates(excludeId: string): number[] {
     if (s.alignCands) return s.alignCands;
     const out: number[] = [];
@@ -1123,12 +1061,6 @@ export function useDragEngine(opts: DragEngineOpts) {
     }
     let dayIndex = Math.max(0, Math.min(vc() - 1, Math.floor(pointerX / colWidth)));
 
-    /* A move relocates the whole event, so the whole destination is checked —
-       except for whatever the event already covered, which keeps an event
-       that is already inside a disabled region from being frozen there (it
-       can slide out, just not deeper). ⌥ mid-move changes the gesture to
-       `duplicate`, which drops that exemption: the copy occupies the target
-       on its own account. */
     if (cs().active) {
       const gesture: ConstraintGesture = d.dup ? "duplicate" : "move";
       const ok = askAllowed(
@@ -1147,10 +1079,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       }
     }
 
-    const guides: number[] = [];
-    if (candidates.includes(startMin)) guides.push(startMin);
-    if (candidates.includes(startMin + duration)) guides.push(startMin + duration);
-    showGuides(guides);
+    showGuides([startMin, startMin + duration], candidates);
     d.targetStartMin = startMin;
     d.targetDayIndex = dayIndex;
     return {
@@ -1172,7 +1101,7 @@ export function useDragEngine(opts: DragEngineOpts) {
 
   function fadeGhostIn(ghost: HTMLElement) {
     if (s.reduced) return;
-    ghost.animate([{ opacity: 0 }, { opacity: 0.4 }], { duration: 160, easing: "ease-out" });
+    ghost.animate([{ opacity: 0 }, { opacity: 0.4 }], { duration: ms(160), easing: "ease-out" });
   }
 
   function renderMove(d: MoveDrag) {
@@ -1227,13 +1156,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     const pointerY = s.pointer.y - rect.top;
     const step = snapStep();
     const raw = g().pxToMinutes(pointerY);
-    /* Crossing midnight. On a full-day grid, carrying the edge into the
-       NEIGHBOURING column reads as "…and on into that day": the end handle
-       in tomorrow's column at 5am means "ends tomorrow, 5am". Minutes leave
-       [0,1440] and every commit rolls the date (`instantAt`). One column at
-       a time — a longer event is two gestures — and never on a windowed
-       grid (a 7am–8pm calendar has nothing drawable across its edges) or
-       under active constraints, whose slots are single-day. */
+    // midnight crossing: full-day grids only, no active constraints, one column at a time
     const crossable =
       g().dayStartMin === 0 && g().dayEndMin === MINUTES_PER_DAY && !cs().active;
     const rawDelta = crossable
@@ -1257,13 +1180,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       nextEnd = Math.max(min, d.event.startMin + g().minEventMinutes);
     }
 
-    /* A resize is judged on the SWEPT delta, not the resulting body: growing
-       across a disabled boundary is refused at the boundary, shrinking is
-       always allowed because it occupies nothing new. Judging the body
-       instead would freeze an event that already overlaps a disabled region —
-       it could not even be made smaller — and a constraint that traps an
-       event is a bug, not a rule. `newlyOccupied` in `lib/constraints` is
-       what actually computes the sweep; here it is just an origin. */
+    // judged on the swept delta (`newlyOccupied` in lib/constraints): shrinking is always allowed
     if (cs().active) {
       const ok = askAllowed(
         `resize|${d.event.id}|${nextStart}|${nextEnd}`,
@@ -1283,8 +1200,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     d.targetStartMin = nextStart;
     d.targetEndMin = nextEnd;
 
-    const movingEdge = d.edge === "start" ? d.targetStartMin : d.targetEndMin;
-    showGuides(aligned !== null && aligned === movingEdge ? [movingEdge] : []);
+    showGuides([d.edge === "start" ? d.targetStartMin : d.targetEndMin], alignCandidates(d.event.id));
     return {
       top: g().minutesToPx(d.targetStartMin),
       height: g().durationToPx(d.targetEndMin - d.targetStartMin),
@@ -1320,11 +1236,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       if (Math.abs(t.top - d.vTop) < 0.5) d.vTop = t.top;
       if (Math.abs(t.height - d.vHeight) < 0.5) d.vHeight = t.height;
     }
-    /* Past midnight the block pins to its day's edge — squared off exactly
-       like a committed split — and the remainder is a welded ghost in the
-       neighbouring column. The ghost is a style clone of the block, driven
-       from the snapped target rather than the eased spring: it appears at a
-       hard cut, so there is nothing continuous for it to ease from. */
+    // past midnight the block pins to its day's edge; the ghost is driven from the snapped target
     const over =
       d.edge === "end"
         ? Math.max(0, d.targetEndMin - MINUTES_PER_DAY)
@@ -1490,7 +1402,6 @@ export function useDragEngine(opts: DragEngineOpts) {
       d.vWidth = t.width;
     } else {
       d.vLeft += (t.left - d.vLeft) * EASE;
-    // ctrlKey: macOS ctrl+click fires contextmenu AND pointerdown with button 0
       d.vWidth += (t.width - d.vWidth) * EASE;
       if (Math.abs(t.left - d.vLeft) < 0.5) d.vLeft = t.left;
       if (Math.abs(t.width - d.vWidth) < 0.5) d.vWidth = t.width;
@@ -1505,20 +1416,14 @@ export function useDragEngine(opts: DragEngineOpts) {
     const d = s.drag;
     if (!d) return;
 
-    /* A live zoom is a geometry change under a running gesture. Detect it
-       here rather than in an effect: the loop is the only place that reliably
-       runs between the settings change and the next frame the user sees. */
+    // a live zoom is detected here, not in an effect: the loop runs before the next visible frame
     const scale = g().hourHeight;
     if (s.scale !== 0 && scale !== s.scale) {
       rebaseScale(d, scale / s.scale);
       s.scale = scale;
     }
 
-    /* The long-press clock. Driven by the rAF loop rather than a
-       `setTimeout` so the affordance and the arming read the same instant —
-       a timer plus a separate animation is two sources of truth for one
-       gesture, and they drift by up to a frame at exactly the moment the
-       user is watching. */
+    // the long-press clock rides the rAF loop so the affordance and the arming read the same instant
     if (s.press) {
       const next = longPressTick(s.press, performance.now());
       if (next !== s.press) {
@@ -1585,16 +1490,12 @@ export function useDragEngine(opts: DragEngineOpts) {
   // -- lifecycle: create ---------------------------------------------------
 
   const onCanvasPointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    // ctrlKey: macOS ctrl+click fires contextmenu AND pointerdown with button 0
     if (e.button !== 0 || e.ctrlKey || s.drag) return;
     if ((e.target as HTMLElement).closest("[data-cal-event]")) return;
     const { rect } = geom();
     const el = e.currentTarget;
-    /* Pointer capture on touch: the browser already gives the touch an
-       implicit capture on the hit-tested element, so this is a redeclaration
-       rather than a change — but an explicit one, because implicit capture is
-       released the instant the element is removed and the canvas IS removed
-       and rebuilt on a view switch. It also makes `releasePointerCapture` in
-       `cleanup` correct on every pointer type instead of only on mouse. */
+    // explicit capture on touch too: implicit capture dies when the canvas is rebuilt on a view switch
     capturePointer(el, e.pointerId);
     s.reduced = prefersReducedMotion();
     s.velocity = 0;
@@ -1885,10 +1786,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       d.ghost = ghost;
       node.setAttribute("data-dragging", "");
       if (!s.reduced) node.style.setProperty("--lift", "0");
-      /* The far side of a midnight split travels with the grabbed block, so
-         it takes the drag treatment too — otherwise one half lifts off the
-         grid and the other stays flat, which reads as two events. Its own
-         origin ghost is deliberately NOT cloned: one ghost per gesture. */
+      // siblings take the drag treatment too, but get no ghost of their own
       for (const sib of d.siblings) {
         sib.setAttribute("data-dragging", "");
         if (!s.reduced) sib.style.setProperty("--lift", "0");
@@ -1907,7 +1805,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       const to = dup ? "1" : "0.4";
       if (!s.reduced)
         d.ghost.animate([{ opacity: d.ghost.style.opacity || "0.4" }, { opacity: to }], {
-          duration: 140,
+          duration: ms(140),
           easing: "ease-out",
         });
       d.ghost.style.opacity = to;
@@ -1935,8 +1833,6 @@ export function useDragEngine(opts: DragEngineOpts) {
     s.refused = false;
     s.refusedSaid = false;
     s.alignCands = null;
-    /* The probe cache is per-gesture: a new drag may run against different
-       constraints, a different view, or the same key with a different origin. */
     probe.key = "";
     hidePress();
     showGuides([]);
@@ -1952,11 +1848,6 @@ export function useDragEngine(opts: DragEngineOpts) {
   }
 
   function finishCreate(d: CreateDrag, commitIn: boolean) {
-    /* Defence in depth. A create is normally refused at the THRESHOLD (see
-       `engage`) and clamped as it grows, so the only way to reach a release
-       with an illegal draft is for the host's rules to have changed under the
-       drag — but "usually unreachable" is not "unreachable", and the one
-       thing that must never happen is a committed event in a refused slot. */
     let commit = commitIn;
     const draft = optsRef.current.draftRef.current;
     const laneDraft = optsRef.current.laneDraftRef.current;
@@ -2483,10 +2374,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       );
     };
     endPublish(frame, false);
-    /* A cross-midnight result has nothing sensible to tween toward — the
-       "final" single-column box would stretch past the canvas edge. Commit
-       immediately; the re-render replaces the block with real welded
-       segments in the same frame. */
+    // a cross-midnight result has nothing to tween toward — the re-render replaces it with segments
     if (
       s.reduced ||
       crossed ||
@@ -2497,12 +2385,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       commit();
       return;
     }
-    /* Rubber-band: the dragged edge carries on past its snap in the direction
-       it was travelling and springs back, the other edge pinned. The eased
-       edge has usually already reached the snap by release, so the push is
-       taken from the release velocity, not the remaining distance. Skipped
-       when there is no room — a block at its minimum, or an edge at the top
-       of the day, would dip through the floor for a frame. */
+    // rubber-band from the release velocity; skipped when there's no room to overshoot
     const push = s.reduced ? 0 : Math.max(-10, Math.min(10, s.vy * RESIZE_PUSH));
     const overTop = d.edge === "start" ? finalTop + push : finalTop;
     const overH = d.edge === "start" ? finalH - push : finalH + push;
@@ -2532,27 +2415,17 @@ export function useDragEngine(opts: DragEngineOpts) {
       s.altHeld = e.altKey;
       trackVelocity(e.clientX, e.clientY);
 
-      /* A pending press is asked first, because "did this move cancel the
-         hold" has to be settled before "did this move cross the threshold" —
-         on touch the two use different radii and the wrong order would arm a
-         drag out of a gesture that was a scroll. */
+      // the press is asked before the threshold: on touch they use different radii
       if (s.press) {
         const next = longPressMove(s.press, e.clientX, e.clientY);
         if (next !== s.press) {
           s.press = next;
           if (s.pressMode === "create" && d.kind === "create") {
-            /* Moved before the hold matured, on the scrollable time grid —
-               that was a scroll, and the browser is already doing it. Leave
-               nothing behind. */
+            // moved before the hold matured on the scrollable grid — that was a scroll
             abandonPress(d);
             return;
           }
-          /* Everything else falls through to the normal threshold:
-             - the all-day LANE has nothing to scroll into, so a finger moving
-               across it is unambiguously a drag-create and cancelling would
-               make multi-day spans impossible to draw by touch
-             - "yield" mode has just seen base-ui let go at the same radius,
-               so the gesture is unambiguously ours from here */
+          // the lane has nothing to scroll; "yield" just saw base-ui let go — ours from here
           s.press = null;
           s.pressMode = null;
           hidePress();
@@ -2610,12 +2483,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     function onCancel(e: PointerEvent) {
       const d = s.drag;
       if (!d || e.pointerId !== d.pointerId) return;
-      /* Pre-threshold there is nothing to undo — no draft, no `drag:start`,
-         no DOM write — so the gesture is simply forgotten. Crucially it must
-         NOT run the click half either: on touch, `pointercancel` is how the
-         browser says "I took this as a scroll", and flicking the grid
-         deselecting the event you were reading is a real bug that the mouse
-         path never exposed because a mouse never gets cancelled here. */
+      // pre-threshold must not run the click half: on touch, pointercancel means "I took this as a scroll"
       if (!d.moved) abandonPress(d);
       else cancelDrag(d);
     }
@@ -2634,27 +2502,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       }
     }
 
-    /* ── the long-press race, resolved ────────────────────────────────────
-       base-ui's `ContextMenuTrigger` starts its own 500ms long press from a
-       React `onTouchStart` on the very element the engine measures against
-       (`render` keeps the canvas the same node). On empty grid both timers
-       would fire at once: a draft event AND a menu over it.
-
-       React delegates touchstart to the root container, so a capture-phase
-       listener on `document` that stops propagation means base-ui's handler
-       is never called — its timer never starts, and there is no race to lose.
-       Scoped as tightly as it can be: only inside this calendar's canvas or
-       lane, and only when the press did NOT land on an event block, because
-       holding an object to get its menu is the platform convention and that
-       one stays base-ui's (see PressMode).
-
-       The cost is the GRID menu on touch — long-pressing empty grid no
-       longer offers "New event here / Paste / Jump to now". That is the right
-       trade: "New event here" is the menu's own first item and is now what
-       the gesture directly does, the view switches live in the toolbar, and
-       Jump to now is a pill on the grid. A menu whose top entry is the thing
-       you were already doing is a tax, not an affordance.
-       ─────────────────────────────────────────────────────────────────── */
+    // capture-phase stopPropagation keeps base-ui's long-press timer from starting on empty grid/lane
     function onTouchStartCapture(e: TouchEvent) {
       const t = e.target as HTMLElement | null;
       if (!t?.closest) return;
@@ -2665,14 +2513,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       e.stopPropagation();
     }
 
-    /* Vertical panning is allowed on the grid for coarse pointers (see
-       `styles/kloq.css`) so a finger can scroll the day — the canvas used to
-       be `touch-action: none`, which meant the time grid could not be
-       scrolled by touch at all. Once a gesture is ours, the pan has to stop,
-       and `touch-action` cannot be changed for a touch already in flight.
-       A non-passive `touchmove` that calls `preventDefault` can: the browser
-       only ignores it once a scroll has actually begun, and by construction
-       nothing has moved while the press was maturing. */
+    // touch-action can't change for a touch in flight; a non-passive touchmove preventDefault can
     function onTouchMove(e: TouchEvent) {
       const d = s.drag;
       if (!d || !isTouch()) return;
@@ -2690,10 +2531,6 @@ export function useDragEngine(opts: DragEngineOpts) {
     // capture phase: the engine must see Escape before a focused element can swallow it
     window.addEventListener("keydown", onKey, { capture: true });
     window.addEventListener("keyup", onKey, { capture: true });
-    /* The cancel hook, published for anything that needs to take a gesture
-       off the engine. `cancelDrag` is defined inside this effect (it closes
-       over the finishers), so the ref is how it escapes to the returned API
-       without widening any of them. */
     cancelRef.current = () => {
       const d = s.drag;
       if (!d) return;
@@ -2729,5 +2566,6 @@ export function useDragEngine(opts: DragEngineOpts) {
     onEventPointerDown,
     onLanePointerDown,
     cancelActiveDrag,
+    flashEdges,
   };
 }

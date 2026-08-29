@@ -54,13 +54,11 @@ function SingleZoneGutter({
 }: TimeGutterProps) {
   const hours: number[] = [];
   for (let h = startHour; h < endHour; h++) hours.push(h);
-  /* No zone caption here: the gutter scrolls, so anything written at its top
-     is invisible at every useful scroll position. The display zone's label
-     lives in the sticky header corner — `GutterZoneLabels`. */
+  // no zone caption: the gutter scrolls; the label lives in `GutterZoneLabels`
   return (
     <div
       aria-hidden
-      className="relative w-14 shrink-0 select-none"
+      className="relative w-16 shrink-0 select-none"
       style={{ height }}
     >
       {hours.map((hour) => (

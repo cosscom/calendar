@@ -71,10 +71,8 @@ export function seriesMayOverlapWindow(
   // occurrences never precede DTSTART
   if (sortable && start >= hi) return false;
 
-  /* `UNTIL=20261212T235959Z` or `UNTIL=20261212` — RFC 5545 spells it without
-     separators, so the eight date digits are re-punctuated into a day key
-     rather than compared raw. It is UTC per the spec, which is another reason
-     the window carries two days of slack. */
+  // UNTIL guard only fires when the master's own start is also outside the window:
+  // an unparseable rule degrades to a single occurrence at the master's start
   if (sortable && start < lo) {
     const at = rrule.indexOf("UNTIL=");
     if (at >= 0) {

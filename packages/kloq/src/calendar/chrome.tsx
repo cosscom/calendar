@@ -68,12 +68,7 @@ export function KloqToolbar({ children, className }: KloqToolbarProps) {
   return (
     <header
       className={cn(
-        /* `flex-wrap` is the whole of the toolbar's responsiveness: below
-           ~640px the nav and the controls stack instead of the view switcher
-           being squeezed to nothing. It costs nothing at any width, changes
-           no state, and — unlike collapsing the view — cannot lie about a
-           controlled prop, which is why it is unconditional and the collapse
-           is opt-in (see `lib/responsive.ts`). */
+        // `flex-wrap` is the toolbar's only responsiveness: nav and controls stack when narrow
         "flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b px-4 py-2.5",
         className,
       )}

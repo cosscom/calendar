@@ -23,8 +23,6 @@ import {
 } from "../lib/event-palette";
 import { eventTitle } from "../lib/event-text";
 
-/* Re-exported for the package entry point; the palette lives in
-   `lib/event-palette.ts` so tests can score contrast without React. */
 export { EVENT_COLORS };
 
 export interface EventLayout {
@@ -67,16 +65,10 @@ export const EventBlock = memo(function EventBlock({ event, dayCount, dayNamesSh
   const title = eventTitle(event);
   const dayName = dayNamesShort[event.dayIndex] ?? `Day ${event.dayIndex + 1}`;
   const multi = selected && selection !== undefined && selection.count > 1;
-  /* A cross-midnight event is drawn as one block per day (`segment`). Both
-     edges of the cut are squared off so the two read as one continuous thing,
-     and the accessible name says so — the same "continues" wording the agenda
-     and the month view's multi-day bars already use. */
+  // a cross-midnight event is one block per day (`segment`)
   const before = continuesBefore(event);
   const after = continuesAfter(event);
-  /* A segment's own minutes are the clipped day slice — as a LABEL that
-     reads as a lie ("12:00 AM – 5:00 AM" on the morning half of an 11pm–5am
-     event). Both halves show the event's real span; a placement has always
-     carried its own instants. */
+  // a segment's minutes are the clipped slice; the label shows the event's real span
   const own = event as Partial<PlacedOccurrence>;
   const timeText =
     event.segment.n > 1 && own.start && own.end
@@ -106,8 +98,10 @@ export const EventBlock = memo(function EventBlock({ event, dayCount, dayNamesSh
   return (
     <div
       data-cal-event={event.id}
-      /* A recurring instance's id is `${masterId}#${occurrenceStart}`, so
-         indexing by it drops the pin for every seed that gained an rrule. */
+      data-day={event.dayIndex}
+      data-col={layout.col}
+      data-cols={layout.cols}
+      // recurring instance ids are `${masterId}#${occurrenceStart}`; key pins by master
       data-craft={CRAFT_PINS[masterIdOf(event.id)]}
       ref={(node) => registerNode(event.id, node)}
       onPointerDown={(e) => onPointerDown(e, event)}
@@ -122,12 +116,8 @@ export const EventBlock = memo(function EventBlock({ event, dayCount, dayNamesSh
         }
       }}
       data-selected={selected || undefined}
-      /* a second, non-colour channel for "this is one of several": the ring
-         alone reads identically at 1 and at 5 */
       data-multi-selected={multi || undefined}
-      /* free/busy: "free" means the block should not read as occupied time.
-         The canonical treatment is a hatched/outlined block rather than a
-         filled one — see chrono.css. Absent `busy` means busy. */
+      // absent `busy` means busy; "free" is hatched in chrono.css
       data-free={isBusy(event) ? undefined : ""}
       data-continues-before={before || undefined}
       data-continues-after={after || undefined}
@@ -162,19 +152,13 @@ export const EventBlock = memo(function EventBlock({ event, dayCount, dayNamesSh
         data-slot="event-bar"
         className={cn("absolute inset-y-1 left-1 w-0.75 rounded-full", c.bar)}
       />
-      {/* text clips inside this wrapper — the block itself must not clip,
-          the resize hit zones extend past its bounds */}
+      {/* text clips here, not on the block — resize zones extend past its bounds */}
       <div
         className={cn(
           "flex min-h-0 flex-1 flex-col overflow-hidden",
           compact ? "justify-center" : "gap-0.5",
         )}
       >
-        {/* The time label used to be `opacity-60`, which composites against
-            whatever is behind the block — the past-shade wash included — so
-            its contrast was neither derived nor checkable. It is now a real
-            colour mixed toward `--background`, scored across the whole theme
-            matrix in `event-contrast.test.ts`. */}
         {compact ? (
           <span className="truncate text-xs font-medium leading-none">
             {title}
@@ -202,19 +186,12 @@ export const EventBlock = memo(function EventBlock({ event, dayCount, dayNamesSh
         )}
       </div>
 
-      {/* resize hit zones — 8px tall, straddling the block edge (Fitts's law:
-          the target extends 4px beyond the visible bounds) */}
-      {/* Resize edges exist only where the block's edge is the EVENT's edge.
-          On a segment, midnight is a cut: a handle there would claim to drag
-          a boundary the event does not have. */}
+      {/* no resize edge at a midnight cut — it isn't the event's edge */}
       {before ? null : (
       <div
         aria-hidden
         data-resize-edge="start"
-        /* 8px reads fine under a mouse (the cursor hints before you arrive),
-           but it is well under WCAG 2.2's 24px target minimum for touch. On a
-           coarse pointer the hit zone grows to 24px without moving a pixel of
-           the visible block — `-top-3 h-6` is the same edge, a bigger target. */
+        // coarse pointers get a 24px hit zone (WCAG 2.2 target minimum)
         className="absolute -top-1 left-0 right-0 h-2 cursor-ns-resize pointer-coarse:-top-3 pointer-coarse:h-6"
       />
       )}

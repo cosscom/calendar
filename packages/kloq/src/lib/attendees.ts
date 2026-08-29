@@ -149,12 +149,6 @@ export const STATUS_LABEL: Record<AttendeeStatus, string> = {
   pending: "Awaiting reply",
 };
 
-/* ── RSVP & roles ─────────────────────────────────────────────────────
-   Everything the panel needs to answer two questions: "am I on this?" and
-   "whose invite is it?". Both are answered against an email the host tells
-   us is the current user — the component has no notion of an account.
-   ──────────────────────────────────────────────────────────────────── */
-
 /** Find someone on the list by address, case-insensitively. */
 export function findAttendee(
   list: readonly Attendee[] | undefined,

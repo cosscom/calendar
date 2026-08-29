@@ -43,8 +43,8 @@ export function hasFractionalOffset(
 
 export const formatZoneTime = hourLabel;
 
-/** Width of the single-zone gutter, in px — Tailwind's `w-14`. */
-export const GUTTER_WIDTH = 56;
+/** Width of the single-zone gutter, in px — Tailwind's `w-16`. */
+export const GUTTER_WIDTH = 64;
 
 /**
  * Gutter width with these extra columns. `<Kloq>` publishes it as `--kloq-gutter-width`
@@ -85,18 +85,9 @@ export function MultiTimeZoneGutter({
   const columns = zones ? normalizeLocal(zones) : g.timeZones;
   const use12 = hour12 ?? g.hour12 ?? true;
 
-  /* With a display zone, every row's instant is pure zone math the server
-     and the browser agree on. WITHOUT one, the axis is the browser's own
-     clock — `fromDisplay` degrades to `getTime()` in the runtime's zone —
-     and a server in UTC resolves "8 AM on the grid" to a different instant
-     than a viewer in Denver, so every foreign cell (text AND the midnight
-     bolding) mismatches on hydration. Those readings wait a render; the
-     main column is plain hour arithmetic and never has to. */
+  // without a display zone the axis is the browser's clock; foreign cells wait for hydration
   const zonesReady = g.hasDisplayZone || isClient;
 
-  /* The represented day, as a DISPLAY-ZONE date — i.e. one of `view.days`.
-     Falling back to "now in the display zone" keeps a standalone render
-     (a story, a test) honest rather than silently using the browser's day. */
   const day = date ?? contextDate ?? g.displayNow();
 
   const instantAtHour = (h: number) => {
@@ -106,10 +97,6 @@ export function MultiTimeZoneGutter({
     return g.fromDisplay(d);
   };
 
-  /* In-gutter headings survive ONLY on the hand-wired slot path (`zones`
-     passed explicitly): the built-in path labels its columns in the sticky
-     corner (`GutterZoneLabels`) — headings drawn here scroll away with the
-     canvas. */
   const showHeadings = zones !== undefined;
 
   const hours: number[] = [];
@@ -118,17 +105,12 @@ export function MultiTimeZoneGutter({
   for (let h = firstHour; h < endHour; h++) hours.push(h);
   const noonish = instantAtHour(12);
 
-  /* Without a display zone, fractional-offset detection reads the RUNTIME's
-     zone — a UTC server and a +5:30 viewer would disagree on the width and
-     mismatch on hydration. Until the client resolves, use the whole-hour
-     width; the fractional widening lands with the labels. */
+  // fractional widening waits for the client to avoid a hydration mismatch
   const width = zonesReady
     ? multiZoneGutterWidth(columns, noonish, g.timeZone)
     : GUTTER_WIDTH + columns.length * 46;
 
-  /* Only labelled when the host asked for a display zone: with none, the
-     value would be the server's zone on the server and the viewer's in the
-     browser, i.e. a hydration mismatch printed in the corner. */
+  // no display zone → no zone label (server and browser would disagree)
   const mainLabel = g.hasDisplayZone ? g.zoneLabel(noonish) : "local";
 
   return (

@@ -28,10 +28,7 @@ export function NowIndicator({ todayIndex, dayCount }: NowIndicatorProps) {
         width: `${pct}%`,
       }}
     >
-      {/* The line is pure colour and position: to anything that isn't looking
-          at it, the grid has no "now" at all. This is its text alternative —
-          static content, not a live region, so it is there to be found rather
-          than announced every thirty seconds. */}
+      {/* Text alternative for the line; static, not a live region. */}
       <span className="sr-only" suppressHydrationWarning>
         Current time, {g.formatMinutes(Math.round(minutes))}
       </span>

@@ -150,11 +150,7 @@ const num = (v: number | undefined, fallback: number, lo: number, hi: number) =>
  * clamped, not thrown on; an inverted day range becomes a one-hour window.
  */
 export function createSettings(config: KloqConfig = {}): KloqSettings {
-  /* Geometry resolves through ONE function (`resolveHourHeight`) so the
-     precedence — host prop beats density base, zoom multiplies whichever won
-     — cannot drift between here, the keyboard layer and the ⌘K entries. An
-     out-of-range `hourHeight` is clamped before scaling so a host passing 0
-     still lands on the floor rather than on 0 × 1.25. */
+  // hourHeight is clamped before scaling so a host passing 0 lands on the floor, not 0 × zoom.
   const density: KloqDensity = isDensity(config.density)
     ? config.density
     : DEFAULT_DENSITY;
@@ -196,15 +192,7 @@ export function createSettings(config: KloqConfig = {}): KloqSettings {
     hour12: config.hour12,
   };
 
-  /* The display zone resolves in two shapes on purpose.
-
-     `timeZone` is always a real id, for anything that needs to name a zone
-     (a label, `isForeignZone`). `displayZone` is `undefined` unless the host
-     actually asked for one, and that undefined is load-bearing: it is the
-     value every zone-aware helper treats as "the browser's wall clock", i.e.
-     the original, allocation-free, precision-preserving code path. A host
-     that passes its own zone explicitly gets the same drawing either way, so
-     the identity case is collapsed here rather than in nine call sites. */
+  // displayZone's undefined is load-bearing: helpers treat it as the browser's wall clock.
   const browser = localZone();
   const hasDisplayZone =
     config.displayTimeZone !== undefined &&

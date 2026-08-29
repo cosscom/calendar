@@ -111,9 +111,7 @@ export function resolveKeymap(overrides?: Keymap): ResolvedKeymap {
     }
   }
 
-  /* Conflict pass: overrides first (they claimed the key), then defaults,
-     table order within each tier. A loser is unbound, not re-defaulted —
-     falling back to its default could collide again, transitively. */
+  // a loser is unbound, not re-defaulted — its default could collide again, transitively
   const byKey = new Map<string, KeyActionId>();
   const tiers: KeyActionId[][] = [[], []];
   for (const spec of KEY_ACTIONS) {

@@ -107,11 +107,9 @@ export function AllDayLane({
 
   return (
     <div className="flex shrink-0 border-b">
-      {/* indents by exactly the hour gutter's width — which grows when
-          `timeZones` adds columns, hence the custom property rather than
-          a hardcoded `w-14` (see `multiZoneGutterWidth`) */}
-      <div className="flex w-[var(--kloq-gutter-width,3.5rem)] shrink-0 items-center justify-end pr-2.5 text-[10px] uppercase tracking-wide text-muted-foreground/70 select-none">
-        all-day
+      {/* gutter width grows with `timeZones`, hence the custom property */}
+      <div className="flex w-[var(--kloq-gutter-width,4rem)] shrink-0 items-center justify-end pr-2.5 text-[11px] text-muted-foreground/70 select-none">
+        All-day
       </div>
       <ContextMenu open={menu.open} onOpenChange={menu.onOpenChange}>
       <ContextMenuTrigger
@@ -119,6 +117,7 @@ export function AllDayLane({
         render={
           <div
             ref={laneRef}
+            data-cal-lane
             data-craft="allday-promote"
             onPointerDown={onLanePointerDown}
             className="relative min-w-0 flex-1 touch-none select-none"
@@ -135,11 +134,7 @@ export function AllDayLane({
           />
         ))}
 
-        {/* One labelled list for the whole lane — a multi-day chip belongs to
-            no single column, so per-column lists would have to either repeat
-            it or drop it. `pointer-events-none` on the wrapper keeps lane
-            drag-create working on the empty space between chips; the chips
-            re-enable pointer events themselves. */}
+        {/* one list for the lane; `pointer-events-none` keeps drag-create working between chips */}
         <div
           role="list"
           suppressHydrationWarning

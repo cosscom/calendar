@@ -109,10 +109,6 @@ export function AgendaView({
         ) : (
           <div role="list" aria-label="Schedule">
             {agenda.days.map((day) => {
-              /* Every row's accessible name repeats this day's full date, and
-                 a day can hold hundreds of rows. Formatted once here rather
-                 than once per row — the string is identical by construction,
-                 so this is pure deduplication. */
               const dateLabel = fullDate(day.date, g.locale);
               return (
                 <section

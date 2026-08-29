@@ -42,9 +42,7 @@ export function useRecurrenceScope(): AskRecurrenceScope | null {
 
 export function RecurrenceScopeProvider({ children }: { children: ReactNode }) {
   const [request, setRequest] = useState<RecurrenceScopeRequest | null>(null);
-  /* The pending resolver. A ref, not state: settling a promise is not a render
-     input, and putting it in state would re-render the whole calendar twice
-     per question to say nothing. */
+  // a ref, not state: settling a promise is not a render input
   const resolver = useRef<((scope: RecurrenceScope | null) => void) | null>(null);
 
   const settle = useCallback((scope: RecurrenceScope | null) => {
@@ -65,16 +63,11 @@ export function RecurrenceScopeProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  /* The first occurrence has no "this and following" worth offering: for the
-     event the master itself sits on, it means "all" — and two buttons that do
-     the same thing is a way to pick the wrong one. */
+  // on the first occurrence "this and following" equals "all", so don't offer both
   const scopes = request?.occurrence.isFirst
     ? (["this", "all"] as const)
     : RECURRENCE_SCOPES;
 
-  /* "Every week on Mon", when the rule is one we can express. An unparseable
-     rule simply has no summary — the dialog's sentence degrades to the title
-     rather than showing raw `FREQ=` to a user. */
   const parts = request?.event.rrule ? parseRRule(request.event.rrule) : null;
 
   return (

@@ -26,9 +26,7 @@ export function linearToSrgb(c: number): number {
   return c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
 }
 
-/* ── Oklab ─────────────────────────────────────────────────────────────
-   Björn Ottosson's matrices, verbatim. `color-mix(in oklab, …)` and
-   `oklch()` are the two reasons this is here. */
+// Björn Ottosson's Oklab matrices, verbatim.
 
 interface Lab {
   L: number;
@@ -69,11 +67,6 @@ export function oklabToSrgb({ L, a, b }: Lab): RGB {
     ),
   };
 }
-
-/* ── parsing ───────────────────────────────────────────────────────────
-   Only the notations the stylesheets actually use: hex, `rgb()`, `oklch()`,
-   `oklab()`, `white`/`black`/`transparent`. Anything else returns null so a
-   caller can say so loudly rather than silently score a wrong colour. */
 
 const NAMED: Record<string, RGBA> = {
   white: { r: 1, g: 1, b: 1, a: 1 },

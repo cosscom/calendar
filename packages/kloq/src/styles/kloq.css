@@ -239,16 +239,9 @@
   }
 }
 
-/* ------------------------------------------------------------------------ */
-/* kloq calendar — imperative drag-engine surfaces (appended; do not fold  */
-/* into the coss init output above)                                          */
-/* ------------------------------------------------------------------------ */
+/* kloq calendar — imperative drag-engine surfaces */
 
-/* hour lines: one crisp 1px line per hour, painted not DOM'd */
-/* Hour rules are painted, not elements — one gradient instead of 24 divs.
-   The period is the configured `hourHeight`: <Kloq> writes
-   `--kloq-hour-height` on its root, and the fallback keeps a bare stylesheet
-   (or a canvas rendered outside the component) on the historical 64px. */
+/* hour rules are one gradient, not 24 divs; period is `--kloq-hour-height`, fallback 64px */
 .cal-hour-lines {
   background-image: repeating-linear-gradient(
     to bottom,
@@ -257,8 +250,7 @@
   );
 }
 
-/* draft block — created by drag-to-create, styled here since the engine
-   writes only geometry */
+/* draft block — the engine writes only geometry */
 [data-cal-draft] {
   pointer-events: none;
   border-radius: var(--radius-md);
@@ -299,12 +291,7 @@
   bottom: calc(100% + 4px);
 }
 
-/* a block mid-move: lifted, above everything, transitions off so the engine
-   owns every frame. `--lift` (0 flat → 1 held) is written per frame by the
-   engine's spring and tweened back to 0 on drop, so the shadow grows and
-   settles with the block rather than snapping on. Registered so WAAPI can
-   interpolate it; the initial value keeps every other `[data-dragging]`
-   (month chips, sliders) at the full shadow. */
+/* mid-move: transitions off so the engine owns every frame; `--lift` (0..1) is written per frame */
 @property --lift {
   syntax: "<number>";
   inherits: false;
@@ -371,13 +358,11 @@ body[data-cal-duplicating] [data-cal-event] {
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
 }
 
-/* cross-event alignment guides — engine-pooled markers. A small caret in
-   the hour gutter at the aligned y, pointing into the grid, plus a short
-   tick on the grid edge; no line across the canvas. */
+/* drag edge markers, engine-pooled; `data-aligned` = magnetically on another event's edge */
 .cal-align-guide {
   position: absolute;
   left: 0;
-  width: 10px;
+  width: 8px;
   height: 1px;
   z-index: 25;
   pointer-events: none;
@@ -389,10 +374,33 @@ body[data-cal-duplicating] [data-cal-event] {
   right: 100%;
   top: 50%;
   margin-right: 1px;
-  border: 4px solid transparent;
-  border-left: 5px solid var(--primary);
+  border: 3px solid transparent;
+  border-left: 4px solid var(--primary);
   border-right: 0;
   translate: 0 -50%;
+}
+/* sits where the hour labels do, over a wash so a coincident label doesn't bleed through */
+.cal-align-guide::after {
+  content: attr(data-time);
+  position: absolute;
+  right: calc(100% + 10px);
+  top: 50%;
+  translate: 0 -50%;
+  padding: 0 3px;
+  margin-right: -3px;
+  border-radius: 3px;
+  background: var(--background);
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 14px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.cal-align-guide[data-aligned]::after {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--primary) 50%, transparent);
+  text-underline-offset: 2px;
 }
 .cal-align-guide[hidden] {
   display: none;
@@ -923,8 +931,7 @@ html.dark[data-kloq-theme="one"] {
     --alpha(var(--color-white) / 7%) 5px 10px
   );
 }
-/* the colour bar is the one solid cue that survives — it still identifies
-   the event, it just no longer implies a claim on the time */
+/* the colour bar still identifies the event */
 [data-cal-event][data-free] [data-slot="event-bar"] {
   opacity: 0.6;
 }
@@ -955,14 +962,9 @@ html.dark[data-kloq-theme="one"] {
 .dark [data-cal-lane-draft] [data-slot="draft-label"] {
   color: var(--color-blue-200);
 }
-/* Design mode — blueprint treatment + overlay chrome.
-   All selectors are scoped to [data-design-mode] on <html> or to
-   .dm-* classes used only by the design-mode components. */
+/* Design mode — scoped to [data-design-mode] on <html> or .dm-* classes */
 
-/* ── Blueprint treatment ─────────────────────────────────────────────
-   Applied via a backdrop layer inside the overlay (never a filter on
-   <body> — that would create a containing block and break every
-   fixed-position element on the page). */
+/* blueprint: a backdrop layer, never a filter on <body> (that would break every fixed element) */
 .dm-backdrop {
   position: fixed;
   inset: 0;
@@ -989,9 +991,7 @@ html.dark[data-kloq-theme="one"] {
   opacity: 0.5;
 }
 
-/* ── Annotation pins ───────────────────────────────────────────────── */
-/* pins retreat while a drag is live — they can't honestly track per-frame
-   transforms, so they step aside and return to the settled layout */
+/* pins retreat while a drag is live: they can't track per-frame transforms */
 [data-dragging] .dm-pin,
 [data-dragging] .dm-pin-card {
   opacity: 0 !important;
@@ -1031,6 +1031,11 @@ html.dark[data-kloq-theme="one"] {
     0 1px 3px rgb(0 0 0 / 0.5);
 }
 
+.dm-pin[data-active] {
+  transform: scale(1.3);
+  z-index: 4;
+}
+
 .dm-pin-card {
   position: fixed;
   z-index: 3;
@@ -1038,13 +1043,127 @@ html.dark[data-kloq-theme="one"] {
   pointer-events: none;
 }
 
-/* ── Hover inspect ─────────────────────────────────────────────────── */
+/* the anchor of the active pin */
+[data-dm-anchor] {
+  outline: 2px solid #ef4444 !important;
+  outline-offset: 2px;
+}
+
+.dm-snap-lines {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    color-mix(in oklab, #ef4444 45%, transparent) 0 1px,
+    transparent 1px 100%
+  );
+  background-repeat: repeat;
+}
+
+html[data-dm-hit] [data-resize-edge],
+html[data-dm-hit] [data-lane-edge] {
+  background: color-mix(in oklab, #ef4444 28%, transparent) !important;
+  outline: 1px dashed #ef4444;
+  outline-offset: -1px;
+}
+html[data-dm-hit] [data-resize-edge] > *,
+html[data-dm-hit] [data-lane-edge] > * {
+  opacity: 1 !important;
+}
+
+/* panel controls: native inputs dressed as the shadcn ones */
+.dm-switch {
+  appearance: none;
+  width: 1.75rem;
+  height: 1rem;
+  margin: 0;
+  border-radius: 9999px;
+  background: var(--color-input, #e5e5e5);
+  position: relative;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 150ms;
+}
+.dm-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 9999px;
+  background: var(--color-background, #fff);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+  transition: translate 150ms;
+}
+.dm-switch:checked {
+  background: var(--color-primary, #171717);
+}
+.dm-switch:checked::after {
+  translate: 0.75rem 0;
+}
+.dm-switch:focus-visible {
+  outline: 2px solid var(--color-ring, #a3a3a3);
+  outline-offset: 2px;
+}
+
+.dm-range {
+  appearance: none;
+  height: 1rem;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.dm-range::-webkit-slider-runnable-track {
+  height: 0.25rem;
+  border-radius: 9999px;
+  background: var(--color-input, #e5e5e5);
+}
+.dm-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-top: -0.25rem;
+  border-radius: 9999px;
+  border: 1px solid var(--color-input, #e5e5e5);
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+}
+.dm-range::-moz-range-track {
+  height: 0.25rem;
+  border-radius: 9999px;
+  background: var(--color-input, #e5e5e5);
+}
+.dm-range::-moz-range-thumb {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 9999px;
+  border: 1px solid var(--color-input, #e5e5e5);
+  background: #fff;
+}
+.dm-range:focus-visible {
+  outline: 2px solid var(--color-ring, #a3a3a3);
+  outline-offset: 2px;
+  border-radius: 9999px;
+}
+
 .dm-inspect-outline {
   position: fixed;
   z-index: 1;
   pointer-events: none;
   border: 1px solid #ef4444;
   visibility: hidden;
+}
+.dm-inspect-outline[data-kind="slot"] {
+  border-style: dashed;
+  background: color-mix(in oklab, #ef4444 8%, transparent);
+}
+.dm-inspect-outline[data-kind="event"] {
+  border-width: 2px;
+  border-radius: 6px;
 }
 
 .dm-inspect-badge {
@@ -1086,17 +1205,7 @@ html.dark[data-kloq-theme="one"] {
   background: color-mix(in oklab, var(--foreground) 2.5%, transparent);
 }
 
-/* ── unavailable: minDate/maxDate, isSlotDisabled ──────────────────────────
-   The other two washes are moods; this one is a rule, so it is the only band
-   that carries a TEXTURE and an EDGE. The hatch is what does the work — the
-   region still reads as refused with the colour channel removed, in a
-   high-contrast or forced-colours mode, and to anyone who cannot tell the
-   off-hours tint from the disabled one. The tint underneath is muted-token
-   only, never a hardcoded grey, so it composes with all 14 themes × 2 schemes
-   and never lands on top of event text (it sits below every block at z-10).
-   Screen readers get the same information as a visually-hidden list — see
-   `time-shade.tsx`.
-   ───────────────────────────────────────────────────────────────────────── */
+/* unavailable (minDate/maxDate, isSlotDisabled): the hatch carries the meaning without colour */
 .cal-blocked {
   position: absolute;
   pointer-events: none;
@@ -1122,8 +1231,7 @@ html.dark[data-kloq-theme="one"] {
   }
 }
 
-/* A refused drag: the block is already visibly not moving, and the cursor
-   says why. Declared after the grab/copy cursors so refusal wins over both. */
+/* refused drag; declared after the grab/copy cursors so it wins */
 body[data-cal-refused],
 body[data-cal-refused] [data-cal-event] {
   cursor: not-allowed;
@@ -1155,48 +1263,16 @@ body[data-cal-refused] [data-cal-event] {
   }
 }
 
-/* ------------------------------------------------------------------------ */
-/* touch & density (Tier 4 items 22 + 23)                                    */
-/*                                                                           */
-/* Everything here is either (a) unconditional CSS that makes the component  */
-/* usable with a finger, or (b) the type/padding half of the density         */
-/* setting. The GEOMETRY half of density — px per hour — is a real number    */
-/* the drag engine measures against, so it lives in `KloqSettings` and       */
-/* reaches the DOM as `--kloq-hour-height`; it cannot be a stylesheet rule.  */
-/* ------------------------------------------------------------------------ */
+/* touch & density. The geometry half of density (px per hour) lives in `KloqSettings`, not here. */
 
-/* ── scrolling the day with a finger ───────────────────────────────────────
-   The canvas is `touch-none` so the drag engine owns every gesture — correct
-   for a mouse, and on touch it meant the time grid could not be scrolled AT
-   ALL. Coarse pointers get vertical panning back; the engine's long-press
-   create is what replaces drag-on-empty-grid, and once a long press matures
-   the engine cancels the pan with a non-passive `touchmove` preventDefault
-   (see `use-drag-engine.ts`), which the browser honours because nothing has
-   moved yet. Horizontal panning stays off: there is nothing to pan to, and
-   allowing it would let a sloppy diagonal drag scroll the page sideways.
-
-   `.cal-hour-lines` is the canvas — the same element the engine measures
-   against and the same element base-ui's context menu triggers from.
-   ──────────────────────────────────────────────────────────────────────── */
+/* coarse pointers get vertical panning; a matured long press cancels it (see `use-drag-engine.ts`) */
 @media (pointer: coarse) {
   .cal-hour-lines {
     touch-action: pan-y;
   }
 }
 
-/* ── long-press create: the pre-commit affordance ──────────────────────────
-   A 500ms hold with no feedback is a mystery — nothing, nothing, then an
-   event. So the slot that WILL be created is outlined from the first frame
-   and fills in over the hold. It is a preview of the outcome rather than an
-   abstract progress ring, so there is nothing to learn and nothing to
-   misread: what you see is what you will get, and lifting early or sliding
-   away cancels it before it ever reaches full strength.
-
-   The engine writes `opacity`, `transform` and the rect from its rAF loop
-   (no CSS animation to keep in sync with the timer); this is just the skin.
-   Under reduced motion the engine steps the opacity instead of ramping it —
-   see `renderPress`.
-   ──────────────────────────────────────────────────────────────────────── */
+/* long-press create preview; the engine writes opacity/transform/rect from its rAF loop */
 .cal-press {
   position: absolute;
   z-index: 24;
@@ -1211,51 +1287,21 @@ body[data-cal-refused] [data-cal-event] {
   display: none;
 }
 
-/* ── touch target sizes (WCAG 2.2 §2.5.8, 24×24 minimum) ───────────────────
-   A general sweep, not just the resize handles. Two mechanisms, and which
-   one applies is decided by whether the target can grow without moving
-   anything else:
-
-    1. **Grow the box** where it is free-floating or sits in a row with slack.
-       `min-height`/`min-width` rather than `height`/`width`, so it beats a
-       Tailwind `h-*`/`size-*` utility without a specificity fight.
-    2. **Grow the hit area only**, with an absolutely-positioned `::before`,
-       where growing the box would wreck the layout. This is the mechanism
-       `ui/button.tsx` already uses (`pointer-coarse:after:min-h-11`) — the
-       same precedent, extended to the calendar's own surfaces rather than a
-       second invented one. `::before`, not `::after`: the duplicate-drag "+"
-       tell already owns `[data-cal-event]::after`.
-
-   The pseudo-elements are `pointer-events: none`-free on purpose (they must
-   catch the touch) but carry no paint, and they live inside the target's own
-   stacking context, so a chip at `z-20` still wins over the day-number
-   button's expanded area beneath it.
-   ──────────────────────────────────────────────────────────────────────── */
+/* touch targets (WCAG 2.2 §2.5.8): grow the box where there is slack, else a `::before` hit area
+   (`::before`, not `::after`: the duplicate-drag tell owns `[data-cal-event]::after`) */
 @media (pointer: coarse) {
-  /* An event block or all-day chip shorter than 24px is not a 24px target no
-     matter how big its resize handles are — a 15-minute event is 16px at the
-     default zoom. Blocks are absolutely positioned, so a taller minimum
-     overlaps its neighbour exactly the way the grid already handles
-     overlapping events; a chip lands flush in its 24px lane row, trading the
-     2px inter-row gap for a reachable target. */
+  /* a 15-minute event is 16px at default zoom; the taller minimum overlaps like any overlapping event */
   [data-cal-event] {
     min-height: 24px;
   }
 
-  /* The month grid's day-number button is `size-5` (20px) inside a 24px
-     header row — it has the room, so it grows.
-     `> div > button` is the header row specifically: the chips and the
-     `+N more` trigger are direct children of the cell, and neither wants a
-     square minimum. */
+  /* `> div > button` is the header row only; chips and `+N more` are direct children of the cell */
   [data-month-day] > div > button {
     min-width: 24px;
     min-height: 24px;
   }
 
-  /* `+N more` in the month grid and the all-day lane: an ~11px text button
-     whose height is an inline style computed from the chip row. It cannot
-     grow visually without pushing a chip out of the cell, so it gets hit
-     area instead. */
+  /* `+N more` cannot grow without pushing a chip out, so it gets hit area instead */
   [data-cal-more] {
     position: relative;
   }
@@ -1267,9 +1313,7 @@ body[data-cal-refused] [data-cal-event] {
     min-height: 24px;
   }
 
-  /* Menu rows. Both already clear 24px (`min-h-8`, and `sm:min-h-7` = 28px),
-     but these are primary targets in a list you scan with a thumb, so they
-     go to the 44px comfort size rather than the bare minimum. */
+  /* menu rows go to the 44px comfort size */
   [data-slot="context-menu-item"],
   [data-slot="context-menu-link-item"],
   [data-slot="context-menu-checkbox-item"],
@@ -1279,25 +1323,11 @@ body[data-cal-refused] [data-cal-event] {
     min-height: 44px;
   }
 
-  /* The jump-to-now pill, the nav chevrons, Today, the view switcher and the
-     zoom group are all coss `Button`s and already carry its
-     `pointer-coarse:after:min-h-11 min-w-11` pseudo-target — nothing to do,
-     recorded here so the next sweep does not re-check them. */
+  /* the chrome buttons are coss `Button`s and already carry a coarse-pointer pseudo-target */
 }
 
-/* ── density: the type + padding half ──────────────────────────────────────
-   Keyed on `<html data-kloq-density>`, which `lib/density.ts` stamps (and a
-   pre-paint `DENSITY_RESTORE_SCRIPT` restores), so this half works with no
-   React wiring at all. The custom properties are the seam a host can retune
-   without forking the stylesheet; the defaults reproduce today's Tailwind
-   values byte for byte, so `comfortable` changes nothing.
-
-   Vertical padding is deliberately NOT set here: `event-block.tsx` drops to
-   `py-0` for a block too short to hold two lines, and a stylesheet rule at
-   attribute specificity would win over that and clip the title on every
-   15-minute event. Compact's vertical rhythm comes from `hourHeight`, which
-   is the honest lever for it.
-   ──────────────────────────────────────────────────────────────────────── */
+/* density: keyed on `<html data-kloq-density>` (stamped by `lib/density.ts`).
+   Vertical padding is deliberately not set here: it would clip `event-block.tsx`'s `py-0` on short blocks. */
 :root {
   --kloq-event-font-size: 13px;
   --kloq-event-time-font-size: 11px;

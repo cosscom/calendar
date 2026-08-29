@@ -19,7 +19,7 @@ import { Button } from "../ui/button";
 import { Menu, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "../ui/menu";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { Kbd } from "../ui/kbd";
-import { prefersReducedMotion } from "../lib/springs";
+import { ms, prefersReducedMotion } from "../lib/springs";
 
 /** The switcher's presets. Any `number` 2–14 is still a valid `view` prop. */
 export const VIEW_OPTIONS: {
@@ -94,7 +94,7 @@ export function CalendarNav({
         { transform: `translateX(${dx}px)`, opacity: 0 },
         { transform: "none", opacity: 1 },
       ],
-      { duration: 200, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+      { duration: ms(200), easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
     );
   }, [title, lastStep]);
 
@@ -128,15 +128,11 @@ export function CalendarNav({
         </TooltipPopup>
       </Tooltip>
 
-      {/* the title is a control: it names the range AND jumps to one; range
-          changes are announced by calendar-app's single live-region seam */}
       <span ref={titleRef} className="min-w-40" suppressHydrationWarning>
         <MonthYearPicker date={date} label={title} onPick={onGoToDate} />
       </span>
 
-      {/* One dropdown, not six buttons. `aria-label` stays "Calendar view" so
-          the accessible name is stable while the visible label tracks the
-          effective view. Radio items give the checked state real semantics. */}
+      {/* `aria-label` stays "Calendar view" while the visible label tracks the view */}
       <Menu>
         <MenuTrigger
           aria-label="Calendar view"
@@ -159,13 +155,7 @@ export function CalendarNav({
             onValueChange={(value) => onSwitchView(value as KloqView)}
           >
             {VIEW_OPTIONS.map((opt) => {
-              /* A forced-narrow calendar cannot show seven columns; saying so
-                 beats accepting the press and silently rendering a day.
-
-                 Asked as "is this view narrow-safe" rather than "is it
-                 multi-column": `isNarrowSafe` is the predicate
-                 `effectiveView` itself collapses on, so the disabled state
-                 and the collapse can't disagree. */
+              // `isNarrowSafe` is the same predicate `effectiveView` collapses on
               const unavailable = collapsed && !isNarrowSafe(opt.key);
               const hint = resolvedKeys.byAction[opt.action];
               return (
@@ -228,7 +218,7 @@ function StepButton({
                     { transform: `translateX(${dir * 3}px)` },
                     { transform: "none" },
                   ],
-                  { duration: 220, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+                  { duration: ms(220), easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
                 );
               onStep(dir);
             }}

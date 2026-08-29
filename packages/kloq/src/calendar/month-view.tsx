@@ -31,8 +31,7 @@ import {
   GridContextMenu,
   type CalendarMenuTarget,
 } from "./event-context-menu";
-import { prefersReducedMotion } from "../lib/springs";
-import { springLinear } from "../lib/springs";
+import { SPRING, SPRING_MS, ms, prefersReducedMotion } from "../lib/springs";
 import { rovingTab } from "../lib/roving";
 import { eventTitle, fullDate, plural } from "../lib/event-text";
 
@@ -99,10 +98,6 @@ export function MonthView({
   const month = view.month?.getMonth();
   const inMonth = (d: Date) => month === undefined || d.getMonth() === month;
 
-  /* ── context menu ──────────────────────────────────────────────────
-     Resolved off the cell under the pointer rather than off pointer x/y
-     against a column width: a month cell is a real element, so there's no
-     geometry to re-derive and nothing to get wrong at the edges. */
   const [target, setTarget] = useState<CalendarMenuTarget | null>(null);
   const pending = useRef<CalendarMenuTarget | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -307,11 +302,7 @@ function MonthWeekRow({
         );
       })}
 
-      {/* Bars are absolutely positioned over the row, not nested in a day
-          cell: a multi-day event is ONE element spanning columns. The wrapper
-          is a `cell` so the row's children stay valid ARIA table structure;
-          `pointer-events-none` keeps the day cells clickable underneath and
-          the chips re-enable themselves. */}
+      {/* a multi-day event is one element spanning columns; `cell` keeps the ARIA table valid */}
       <div
         role="cell"
         aria-label="Events"
@@ -374,8 +365,6 @@ interface ChipBarProps {
 
 // below this a click, past it a drag
 const MONTH_DRAG_THRESHOLD = 4;
-const MONTH_SPRING = springLinear();
-const MONTH_SPRING_MS = 320;
 
 
 interface MonthDrag {
@@ -421,15 +410,7 @@ function MonthChipBar({
   const span = chip.endCol - chip.startCol + 1;
   const banner = event.allDay || span > 1;
 
-  /* ── drag to another day ──────────────────────────────────────────
-     A pointer drag on a chip moves the event a whole day at a time —
-     time-of-day is the host's to preserve. Self-contained rather than
-     wired into the grid drag engine: a month has no minute axis, no
-     snapping and no welds, so the engine's machinery would all be dead
-     weight here. The chip follows the pointer; the cell it would land on
-     is washed with the accent so the target is never a guess; Escape or
-     a zero-day drop is a no-op. The `click` that follows a real drag is
-     swallowed, so a drop never doubles as a select. */
+  // day-granularity drag, separate from the grid engine (no minute axis here)
   const drag = useRef<MonthDrag | null>(null);
   const suppressClick = useRef(false);
 
@@ -443,11 +424,7 @@ function MonthChipBar({
     d.hover = cell;
   };
 
-  /* The chip is clipped by the month's own `overflow-hidden` and stacked
-     under later rows, so it cannot be the thing that travels. A clone on
-     `body` does: fixed at the chip's rect, carrying the lifted shadow via
-     `--lift` and the same spring physics the grid uses. The chip itself
-     stays put at 0.4 as the origin ghost — the engine's move, inverted. */
+  // the chip is clipped by the month's overflow, so a fixed clone travels and the chip ghosts
   const pickUp = (node: HTMLElement, d: MonthDrag) => {
     const rect = node.getBoundingClientRect();
     const lift = node.cloneNode(true) as HTMLElement;
@@ -475,7 +452,7 @@ function MonthChipBar({
     node.style.opacity = "0.4";
     if (!d.reduced)
       node.animate([{ opacity: 1 }, { opacity: 0.4 }], {
-        duration: 160,
+        duration: ms(160),
         easing: "ease-out",
       });
     d.lift = lift;
@@ -513,7 +490,7 @@ function MonthChipBar({
       n.style.opacity = "";
       if (fade)
         n.animate([{ opacity: 0.4 }, { opacity: 1 }], {
-          duration: 120,
+          duration: ms(120),
           easing: "ease-out",
         });
     }
@@ -543,7 +520,7 @@ function MonthChipBar({
           { transform: from, "--lift": lifted },
           { transform: `translate(0px, 0px)${JIGGLE_REST}`, "--lift": "0" },
         ],
-        { duration: MONTH_SPRING_MS, easing: MONTH_SPRING },
+        { duration: SPRING_MS, easing: SPRING },
       );
       anim.onfinish = finish;
     };
@@ -552,10 +529,7 @@ function MonthChipBar({
     if (toDay === null || d.fromDay === null || toDay === d.fromDay)
       return home();
 
-    /* Glide the clone onto the chip React just rendered in the new cell,
-       and only then reveal it. The rAF is the seam: the store update has
-       rendered by then (a discrete event flushes synchronously; a deferred
-       commit flushes before resolving) and nothing has painted yet. */
+    // rAF: the store update has rendered the new chip by then, nothing has painted yet
     const land = () =>
       requestAnimationFrame(() => {
         const next = chipsOf(node);
@@ -583,7 +557,7 @@ function MonthChipBar({
               "--lift": "0",
             },
           ],
-          { duration: MONTH_SPRING_MS * 0.6, easing: MONTH_SPRING },
+          { duration: SPRING_MS * 0.6, easing: SPRING },
         );
         anim.onfinish = finish;
       });

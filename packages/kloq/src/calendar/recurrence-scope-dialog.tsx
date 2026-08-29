@@ -6,6 +6,7 @@
  */
 
 import { useState } from "react";
+import { Repeat } from "lucide-react";
 import { useRovingRadioGroup } from "./use-roving-radiogroup";
 import {
   Dialog,
@@ -27,22 +28,84 @@ export type RecurrenceScopeAction = "edit" | "delete";
 
 const LABELS: Record<RecurrenceScope, string> = {
   this: "This event",
-  following: "This and following events",
+  following: "This and following",
   all: "All events",
 };
 
 const HINTS: Record<RecurrenceScopeAction, Record<RecurrenceScope, string>> = {
   edit: {
-    this: "Only this occurrence changes. It leaves the series and becomes its own event.",
-    following: "This occurrence and every one after it. Earlier ones stay as they are.",
-    all: "Every occurrence, past and future, moves together.",
+    this: "Detaches from the series",
+    following: "Earlier ones stay as they are",
+    all: "Past and future, together",
   },
   delete: {
-    this: "Only this occurrence is removed. The rest of the series is untouched.",
-    following: "This occurrence and every one after it. Earlier ones stay as they are.",
-    all: "The whole series is removed.",
+    this: "The rest of the series stays",
+    following: "Earlier ones stay as they are",
+    all: "Removes the whole series",
   },
 };
+
+const CONFIRM: Record<RecurrenceScopeAction, Record<RecurrenceScope, string>> = {
+  edit: {
+    this: "Change this event",
+    following: "Change following",
+    all: "Change all",
+  },
+  delete: {
+    this: "Delete this event",
+    following: "Delete following",
+    all: "Delete all",
+  },
+};
+
+const DOTS = 7;
+const THIS = 3;
+
+function affected(scope: RecurrenceScope, i: number): boolean {
+  if (scope === "all") return true;
+  if (scope === "following") return i >= THIS;
+  return i === THIS;
+}
+
+function Strip({
+  scope,
+  action,
+  active,
+}: {
+  scope: RecurrenceScope;
+  action: RecurrenceScopeAction;
+  active: boolean;
+}) {
+  return (
+    <span aria-hidden className="flex shrink-0 items-center gap-[5px]">
+      {Array.from({ length: DOTS }, (_, i) => {
+        const hit = affected(scope, i);
+        return (
+          <span
+            key={i}
+            className={cn(
+              "rounded-full transition-[background-color,box-shadow,scale] duration-150",
+              i === THIS ? "size-2.5" : "size-2",
+              hit
+                ? action === "delete"
+                  ? "bg-destructive"
+                  : "bg-primary"
+                : "bg-muted-foreground/25",
+              hit && !active && "opacity-70",
+              i === THIS &&
+                "ring-2 ring-offset-1 ring-offset-popover " +
+                  (hit
+                    ? action === "delete"
+                      ? "ring-destructive/35"
+                      : "ring-primary/35"
+                    : "ring-muted-foreground/30"),
+            )}
+          />
+        );
+      })}
+    </span>
+  );
+}
 
 export interface RecurrenceScopeDialogProps {
   open: boolean;
@@ -71,11 +134,7 @@ export function RecurrenceScopeDialog({
   scopes = RECURRENCE_SCOPES,
 }: RecurrenceScopeDialogProps) {
   const [scope, setScope] = useState<RecurrenceScope>("this");
-  /* Re-opening always starts at the safe answer — a scope chosen for the last
-     event is not a preference, and remembering it would be a trap. Adjusted
-     DURING render rather than in an effect: React re-runs this component
-     before committing, so the dialog never paints a frame of the old choice
-     (and an effect here would be a cascading render). */
+  // Reset during render so the old choice never paints.
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
@@ -92,6 +151,7 @@ export function RecurrenceScopeDialog({
   };
 
   const label = title?.trim() || "Untitled";
+  const destructive = action === "delete";
 
   const radioProps = useRovingRadioGroup({
     values: scopes,
@@ -108,22 +168,35 @@ export function RecurrenceScopeDialog({
         onOpenChange(next);
       }}
     >
-      <DialogPopup className="max-w-sm" showCloseButton={false}>
-        <DialogHeader>
+      <DialogPopup
+        className="max-w-sm"
+        showCloseButton={false}
+        onKeyDown={(e) => {
+          // Enter on a radio confirms it; Space still just selects
+          if (e.key !== "Enter" || e.defaultPrevented) return;
+          if (!(e.target as HTMLElement).closest("[role=radio]")) return;
+          e.preventDefault();
+          confirm();
+        }}
+      >
+        <DialogHeader className="gap-1.5">
           <DialogTitle className="text-base">
-            {action === "delete" ? "Delete recurring event" : "Edit recurring event"}
+            {destructive ? "Delete recurring event" : "Edit recurring event"}
           </DialogTitle>
-          <DialogDescription>
-            {label}
-            {summary ? ` — ${summary.toLowerCase()}` : ""}
+          <DialogDescription className="flex min-w-0 items-center gap-1.5">
+            <Repeat aria-hidden className="size-3.5 shrink-0" />
+            <span className="truncate">
+              <span className="text-foreground">{label}</span>
+              {summary ? ` · ${summary.toLowerCase()}` : ""}
+            </span>
           </DialogDescription>
         </DialogHeader>
 
         <DialogPanel>
           <div
             role="radiogroup"
-            aria-label={action === "delete" ? "Delete scope" : "Edit scope"}
-            className="flex flex-col gap-1"
+            aria-label={destructive ? "Delete scope" : "Edit scope"}
+            className="flex flex-col overflow-hidden rounded-xl border bg-background"
           >
             {scopes.map((value) => {
               const checked = scope === value;
@@ -136,32 +209,41 @@ export function RecurrenceScopeDialog({
                   onClick={() => setScope(value)}
                   {...radioProps(value)}
                   className={cn(
-                    "flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2 text-left outline-none transition-colors",
-                    "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
-                    checked
-                      ? "border-primary/40 bg-accent/60"
-                      : "border-transparent hover:bg-accent/40",
+                    "group/scope flex cursor-pointer items-center gap-3 px-3.5 py-3 text-left outline-none transition-colors",
+                    "not-first:border-t",
+                    "focus-visible:relative focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                    checked ? "bg-accent/70" : "hover:bg-accent/40",
                   )}
                 >
                   <span
                     aria-hidden
                     className={cn(
-                      "mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border transition-colors",
-                      checked ? "border-primary" : "border-input",
+                      "grid size-4 shrink-0 place-items-center rounded-full border transition-colors",
+                      checked
+                        ? destructive
+                          ? "border-destructive bg-destructive"
+                          : "border-primary bg-primary"
+                        : "border-input bg-background group-hover/scope:border-muted-foreground/60",
                     )}
                   >
-                    {checked ? (
-                      <span className="size-2 rounded-full bg-primary" />
-                    ) : null}
+                    <span
+                      className={cn(
+                        "size-1.5 rounded-full bg-background transition-[scale] duration-150",
+                        checked ? "scale-100" : "scale-0",
+                      )}
+                    />
                   </span>
+
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm text-foreground">
+                    <span className="block text-sm font-medium text-foreground">
                       {LABELS[value]}
                     </span>
                     <span className="block text-xs text-muted-foreground">
                       {HINTS[action][value]}
                     </span>
                   </span>
+
+                  <Strip scope={value} action={action} active={checked} />
                 </button>
               );
             })}
@@ -174,14 +256,13 @@ export function RecurrenceScopeDialog({
           </Button>
           <Button
             size="sm"
-            variant={action === "delete" ? "destructive" : "default"}
+            variant={destructive ? "destructive" : "default"}
             onClick={confirm}
           >
-            {action === "delete" ? "Delete" : "Continue"}
+            {CONFIRM[action][scope]}
           </Button>
         </DialogFooter>
       </DialogPopup>
     </Dialog>
   );
 }
-

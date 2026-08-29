@@ -142,12 +142,6 @@ function formatDuration(minutes: number): string {
   return rest === 0 ? `${h}h` : `${h}h ${rest}min`;
 }
 
-/* ── secondary fields ─────────────────────────────────────────────────
-   Location / meeting URL / guests stay collapsed until they carry a value
-   or the user asks for them — the panel is 320px wide and anchored beside
-   a block, so a permanent five-row form would push it off-screen.
-   ──────────────────────────────────────────────────────────────────── */
-
 type Field = "rrule" | "reminders" | "location" | "meetingUrl" | "attendees";
 
 interface Disclosure {
@@ -217,7 +211,7 @@ function AttendeeChip({
   const label = attendeeLabel(attendee);
   return (
     <li
-      className="group/att flex items-center gap-2 rounded-md py-0.5 pr-0.5 pl-px transition-colors hover:bg-accent/60"
+      className="group/att flex items-center gap-2 rounded-md py-0.5 ps-2.5 pe-1 transition-colors hover:bg-accent/60"
       title={attendee.name ? `${attendee.name} — ${attendee.email}` : attendee.email}
     >
       <span className="relative shrink-0">
@@ -403,16 +397,7 @@ export function EventPanel({
   const eventId = event.id;
   const storeId = event.source.id;
 
-  /* ── the split placement's real time ──────────────────────────────
-     A cross-midnight event is placed once per day it touches, so this
-     placement's `startMin`/`endMin` are one DAY of it — 11 PM to midnight —
-     and reading the panel's time row off them would tell you the meeting is
-     an hour long when it is two and a half. The occurrence's own instants are
-     the truth; `formatMinutes` already reduces an hour past 24 (`% 24`), so
-     an end of 25:30 prints as 1:30 AM without any special case.
-
-     Only for a real split: an unsplit placement takes the numbers it always
-     took, so nothing about today's panel changes. */
+  // a cross-midnight placement covers one day; show the occurrence's full span instead
   const split = event.segment.n > 1;
   const spanStartMin = split
     ? minutesOfDate(new Date(parseInstant(event.start)))
@@ -425,14 +410,6 @@ export function EventPanel({
 
   const readOnly = event.readOnly === true;
 
-  /* ── inline time editing ──────────────────────────────────────────
-     The row's spans are live-bound (the engine rewrites them per frame
-     during a drag), so editing is a mode: click the time and it becomes an
-     input, parsed with the quick-add grammar — `11pm-5am`, `23:00-05:00`,
-     `9 to 10:30` — where an inverted range of plausible length ends the
-     NEXT day. A lone time keeps the event's duration. Committed through
-     `onEditTime` in the event's own day-minutes, so `1380 → 1740` is how
-     "11pm to 5am tomorrow" travels. */
   const [timeEditing, setTimeEditing] = useState(false);
   const [timeDraft, setTimeDraft] = useState("");
   const [timeInvalid, setTimeInvalid] = useState(false);
@@ -476,11 +453,6 @@ export function EventPanel({
   const anchorMs = parseInstant(event.source.start);
   const anchorDate = new Date(Number.isNaN(anchorMs) ? Date.now() : anchorMs);
 
-  /* ── recurrence: which instance is this, and what can we do to it ──
-     `occurrence` is present iff the placement came out of an expansion, which
-     is exactly when the "this / following / all" question has an answer worth
-     asking for. Neighbours are computed for the ‹ › stepper — bounded walks,
-     memoised on the rule and this occurrence's start, never per keystroke. */
   const occurrence: Occurrence | undefined = event.occurrence;
   const master = event.source;
   const series = Boolean(rrule) && occurrence !== undefined;
@@ -551,14 +523,7 @@ export function EventPanel({
     calendarStore.getSnapshot,
     calendarStore.getServerSnapshot,
   );
-  /**
-   * Attendee-aware on purpose: two meetings at 3pm that share nobody aren't a
-   * double-booking. `viewer` lets a solo block of yours collide with a
-   * meeting you're invited to. See `lib/conflicts.ts`.
-   */
-  /* A conflict has to overlap in time, so only the days this event touches
-     can hold one — the same string-compare window the projection uses, which
-     keeps a 50k store from being parsed on every open. */
+  // window first so a large store isn't parsed on every open
   const nearby = useMemo(() => {
     const startMs = parseInstant(event.source.start);
     const endMs = parseInstant(event.source.end);
@@ -722,11 +687,7 @@ export function EventPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // -- live drag binding ---------------------------------------------------
-
-  /* The subscription lives for the selection (`[eventId]`), but labels and
-     the time format can change under it — read them through a ref so the
-     frames never use stale ones. */
+  // labels/format can change under the [eventId] subscription; read via ref
   const liveRef = useLatest({ dayNamesLong, spanLabel, formatRange: g.formatRange });
 
   useEffect(() => {
@@ -808,10 +769,7 @@ export function EventPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /* On unmount, hand focus back to the block the panel was describing — and
-     only if the panel still had it, so closing by clicking somewhere else
-     doesn't teleport focus back into the grid. `getAnchor` is read from a ref
-     because this runs at unmount, when the prop is already stale. */
+  // on unmount, return focus to the block only if the panel still held it
   const restoreRef = useLatest({ getAnchor, eventId });
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -826,22 +784,12 @@ export function EventPanel({
   // Escape abandons; a drag-created event is discarded rather than left untitled
   const cancelRef = useLatest(onCancel ?? onClose);
   useEffect(() => {
-    /* While the scope dialog is up the listener isn't attached at all — it
-       owns the key. */
     if (scopeAsk !== null) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented) return;
       const wrap = wrapRef.current;
       const target = e.target as Element | null;
-      /* Escape belongs to the TOPMOST surface, and the panel is at the bottom
-         of the stack.
-         - Anything inside another layered surface (⌘K, the shortcuts overlay,
-           a menu, a listbox) is that surface's key, not ours.
-         - The rrule builder and the reminder field intercept in the CAPTURE
-           phase and `stopPropagation()`, so their Escapes never reach here —
-           deliberately; this listener MUST stay in the bubble phase.
-         Everything else — a focused block, the grid background, `<body>` after
-         a click on nothing — is ours. */
+      // topmost surface owns Escape; rrule/reminder fields stop it in capture — stay in bubble phase
       if (
         target?.closest?.(OVERLAY_SELECTOR) &&
         !(wrap && wrap.contains(target))
@@ -867,17 +815,10 @@ export function EventPanel({
   }, []);
 
   const c = EVENT_COLORS[event.color];
-  /* The colour the event actually IS: its own when it has one, its calendar's
-     otherwise (`resolveEventColor`, folded in before projection). The swatch
-     row checks this and writes an own colour, so what is checked is always
-     what is on the grid — and picking a swatch pins that colour to the event,
-     which is what an explicit pick means. */
   const own = event.color;
   const joinable = isJoinableUrl(event.meetingUrl);
   const busy = isBusy(event);
 
-  /* Roving tabindex + arrow keys for the panel's three radio groups — one
-     tab stop each, selection follows focus. */
   const colorProps = useRovingRadioGroup({
     values: COLOR_KEYS,
     checked: own,
@@ -911,11 +852,7 @@ export function EventPanel({
     <div
       ref={wrapRef}
       data-event-panel
-      /* A dialog, and now a labelled one. Deliberately NOT `aria-modal`: the
-         panel traps nothing, the grid behind it stays live (you can drag the
-         event it is describing while it follows along), and claiming modality
-         would tell a screen reader to hide the rest of the calendar — which is
-         exactly the content the panel is about. */
+      // deliberately not aria-modal: the grid behind stays live
       role="dialog"
       aria-label={`${event.title || "Untitled event"} — event details`}
       tabIndex={-1}
@@ -961,8 +898,7 @@ export function EventPanel({
             </InputGroup>
           )}
 
-          {/* When + how long. Live-bound: the drag engine rewrites these
-              spans per frame. */}
+          {/* live-bound: the drag engine rewrites these spans per frame */}
           <div className="flex items-baseline gap-2 px-2.5 text-xs">
             <Clock aria-hidden className="size-3.5 shrink-0 self-center text-muted-foreground" />
             <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5 tabular-nums">
@@ -1029,8 +965,6 @@ export function EventPanel({
               )}
             </span>
 
-            {/* All-day, as a control rather than only as a gesture. Sits in
-                the time row because that is what it changes. */}
             {onToggleAllDay && !readOnly ? (
               <button
                 type="button"
@@ -1063,11 +997,7 @@ export function EventPanel({
             </div>
           ) : null}
 
-          {/* Which events an edit lands on. The panel commits per keystroke,
-              so it can't ask the scope question on save — it says what it is
-              about to do instead, and offers the other two scopes as an
-              explicit act. Picking one detaches or splits the series right
-              here, after which this is an ordinary single event. */}
+          {/* the panel commits per keystroke, so scope is chosen up front, not on save */}
           {series && !readOnly ? (
             <div className="flex items-center justify-between gap-2 px-2.5 text-[11px] text-muted-foreground">
               <span className="min-w-0 flex-1 truncate">
@@ -1086,14 +1016,10 @@ export function EventPanel({
             </div>
           ) : null}
 
-          {/* The property stack; optional fields materialise as labelled
-              rows via the Add row at the bottom. */}
           <div className="flex flex-col gap-px pt-0.5">
             {hasCalendars ? (
               <PropertyRow label="Calendar">
-                {/* Read off the STORE event, not the placement: `calendar-app`
-                    resolves the calendar's colour onto the projection, and the
-                    `calendarId` it resolved from is the one the store holds. */}
+                {/* read off the store event, not the placement */}
                 <CalendarField
                   value={event.source.calendarId}
                   readOnly={readOnly}
@@ -1138,8 +1064,6 @@ export function EventPanel({
               </PropertyRow>
             )}
 
-            {/* Free/busy — a fact about the event, not a panel-wide mode, so
-                it sits here at property size rather than beside Done. */}
             {readOnly ? (
               busy ? null : (
                 <PropertyRow label="Show as">
@@ -1179,8 +1103,6 @@ export function EventPanel({
               </PropertyRow>
             )}
 
-            {/* recurrence — collapsed it's the describeRRule summary;
-                expanded it's presets first, custom builder second. */}
             {shows("rrule") ? (
               readOnly ? (
                 rrule ? (
@@ -1196,9 +1118,6 @@ export function EventPanel({
               ) : (
                 <PropertyRow label="Repeat" rowRef={revealRow}>
                   <div className="flex items-center gap-0.5">
-                    {/* the Notion instance stepper — ‹ Every week on Mon ›.
-                        Only for a real instance, and only when the host can
-                        move the selection for us. */}
                     {stepper ? (
                       <Button
                         variant="ghost"
@@ -1238,8 +1157,7 @@ export function EventPanel({
               )
             ) : null}
 
-            {/* reminders — data only. A host reads `nextReminderAt(event)`
-                and owns the scheduling. See `lib/reminders.ts`. */}
+            {/* reminders are data only; the host owns scheduling */}
             {shows("reminders") ? (
               readOnly ? (
                 <PropertyRow label="Remind">
@@ -1348,8 +1266,6 @@ export function EventPanel({
               )
             ) : null}
 
-            {/* the remaining optional fields, as labelled chips rather than a
-                strip of bare glyphs nobody can read */}
             {!readOnly && addable.length ? (
               <PropertyRow label="Add">
                 <div className="flex flex-wrap items-center gap-x-0.5 px-0.5">
@@ -1380,7 +1296,12 @@ export function EventPanel({
               </ReadOnlyRow>
             ) : null
           ) : (
-            <InputGroup className={GHOST_FIELD}>
+            <InputGroup
+              className={cn(
+                GHOST_FIELD,
+                "**:[textarea]:min-h-0 **:[textarea]:max-sm:min-h-0 **:[textarea]:py-[calc(--spacing(2)-1px)]",
+              )}
+            >
               <InputGroupAddon className="self-start pt-2">
                 <AlignLeft aria-hidden />
               </InputGroupAddon>
@@ -1403,20 +1324,17 @@ export function EventPanel({
           <>
             <Separator />
             <div ref={revealRow} className="flex flex-col gap-1 px-3 py-2.5">
-              <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+              <div className="flex items-center gap-1.5 px-2.5 text-[11px] text-muted-foreground">
                 <Users aria-hidden className="size-3.5" />
                 <span>{summaryLabel(attendees)}</span>
               </div>
-              {/* Your own RSVP — only when the host said who you are AND
-                  you're on the invite. Read-only shows the answer, not the
-                  control. */}
               {me ? (
                 readOnly ? (
-                  <span className="px-0.5 text-[11px] text-muted-foreground">
+                  <span className="px-2.5 text-[11px] text-muted-foreground">
                     Going? {STATUS_LABEL[attendeeStatus(me)]}
                   </span>
                 ) : (
-                  <div className="flex items-center gap-2 py-0.5">
+                  <div className="flex items-center gap-2 px-2.5 py-0.5">
                     <span className="shrink-0 text-[11px] text-muted-foreground">
                       Going?
                     </span>
@@ -1456,7 +1374,7 @@ export function EventPanel({
               ) : null}
 
               {attendees.length ? (
-                <ul className="-mx-1 flex max-h-36 flex-col overflow-y-auto px-1">
+                <ul className="flex max-h-36 flex-col overflow-y-auto">
                   {attendees.map((a) => (
                     <AttendeeChip
                       key={a.email.toLowerCase()}
@@ -1533,7 +1451,7 @@ export function EventPanel({
                 </InputGroup>
               )}
               {draftInvalid ? (
-                <span role="status" className="text-[11px] text-destructive-foreground">
+                <span role="status" className="px-2.5 text-[11px] text-destructive-foreground">
                   Enter a valid email address
                 </span>
               ) : null}
@@ -1543,9 +1461,8 @@ export function EventPanel({
 
         <Separator />
 
-        {/* footer */}
-        <div className="flex items-center justify-between px-3 py-2.5">
-          <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between px-[22px] py-2.5">
+          <div className="-ms-1.5 flex items-center gap-2">
             {readOnly ? (
               <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
                 <Lock aria-hidden className="size-3" />
@@ -1597,16 +1514,13 @@ export function EventPanel({
         </div>
       </Card>
 
-      {/* "this event / this and following / all events" — a chooser over the
-          pure transforms in `lib/recurrence.ts`, nothing more. */}
       <RecurrenceScopeDialog
         open={scopeAsk !== null}
         onOpenChange={(next) => setScopeAsk(next ? scopeAsk : null)}
         action={scopeAsk ?? "edit"}
         title={event.title}
         summary={rrule ? describeRRule(rrule) : undefined}
-        /* the first occurrence has no "and following" worth asking about: the
-           head of the split would be empty, so it means "all events" */
+        // the first occurrence has no "and following": it would mean "all events"
         scopes={
           occurrence?.isFirst ? (["this", "all"] as const) : undefined
         }

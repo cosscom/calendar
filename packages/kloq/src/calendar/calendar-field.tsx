@@ -79,9 +79,7 @@ export function CalendarField({
   const current = findCalendar(resolvedSources, value);
   const groups = calendarChoices(resolvedAccounts, resolvedSources, value);
 
-  /* Roving tabindex across the whole list (disabled read-only rows are
-     skipped). Manual activation: picking closes the popover, so arrows only
-     move focus and Enter/Space commits via the button's own click. */
+  // Manual activation: picking closes the popover, so arrows only move focus.
   const optionProps = useRovingRadioGroup({
     values: groups.flatMap((g) =>
       g.calendars.filter((c) => !c.readOnly).map((c) => c.id),
@@ -151,9 +149,6 @@ export function CalendarField({
           />
         </PopoverTrigger>
 
-        {/* A portaled popover rather than an inline reveal — growing the
-            panel taller pushed everything below out from under the pointer.
-            The reminder field and rrule builder share the pattern. */}
         <PopoverPopup
           side="bottom"
           align="start"
@@ -166,10 +161,7 @@ export function CalendarField({
           >
             {groups.map((group) => (
             <div key={group.account.id} className="flex flex-col">
-              {/* The account heading is presentational: a `group` inside a
-                  `radiogroup` isn't a shape screen readers are asked to
-                  handle, so the account name rides along on each option's
-                  label instead and this is decoration. */}
+              {/* Presentational: the account name rides on each option's label instead. */}
               <span
                 aria-hidden
                 className="truncate px-2 pt-1 pb-0.5 text-[10px] font-medium tracking-wide text-muted-foreground uppercase"

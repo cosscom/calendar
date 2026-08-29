@@ -186,11 +186,7 @@ export function KloqCommandMenu({
     setQuickValue("");
   }, [open]);
 
-  /* ── registered commands ───────────────────────────────────────────
-     Subscribed rather than read once, so a host that registers from an
-     effect (or toggles `checked`) shows up without reopening the menu.
-     Held in state instead of `useSyncExternalStore` because `getCommands()`
-     returns a fresh array each call, which that hook would spin on. */
+  // State, not useSyncExternalStore: getCommands() returns a fresh array each call.
   const [registered, setRegistered] = useState<KloqCommand[]>([]);
   useEffect(() => {
     const sync = () => setRegistered(getCommands());
@@ -255,8 +251,6 @@ export function KloqCommandMenu({
   const commandActions = useMemo<Action[]>(() => {
     const out: Action[] = [];
     const trimmed = query.trim();
-    /* live hints — the same table the keyboard dispatches from, so a
-       remapped or unbound key never advertises the wrong thing here */
     const bound = resolveKeymap(keymap).byAction;
     const hintFor = (id: KeyActionId): string | undefined => {
       const key = bound[id];
@@ -436,8 +430,6 @@ export function KloqCommandMenu({
       });
     });
 
-    /* appearance — the resolved scheme decides which way the toggle reads,
-       so the row says what it will DO, never just "toggle" */
     out.push(
       {
         id: "scheme:toggle",
@@ -536,8 +528,6 @@ export function KloqCommandMenu({
     keymap,
   ]);
 
-  /* Go to date… — the same parser the quick-add field uses, which is why
-     "next friday" and "12 aug" work here without a second date grammar. */
   const dateActions = useMemo<Action[]>(() => {
     const out: Action[] = [];
     const trimmed = query.trim();
@@ -591,8 +581,6 @@ export function KloqCommandMenu({
     return out;
   }, [query, now, onJumpToDay, days, namesLong]);
 
-  /* Set theme… — a nested picker, plus the light/dark controls right there,
-     so any theme × scheme pair is two keystrokes rather than 28 rows. */
   const themeActions = useMemo<Action[]>(() => {
     const out: Action[] = THEMES.map((t, i) => ({
       id: `theme:${t.id}`,
@@ -835,8 +823,7 @@ export function KloqCommandMenu({
   );
 }
 
-/** Nested-surface header: says where you are, and offers the way back to
-    anyone who isn't holding Escape. */
+/** Nested-surface header with a back button. */
 function SurfaceHeader({
   title,
   onBack,

@@ -192,9 +192,7 @@ const WEEKDAY_SRC = Object.keys(WEEKDAYS).sort((a, b) => b.length - a.length).jo
 
 const LOCATION_STOP = new Set(["", "at", "on", "in", "to", "the", "a", "an", "and", "with", "for", "from"]);
 
-/* The longest inverted range read as crossing midnight rather than as a
-   typo. 18 hours admits every real overnight shape (`11pm-5am`, `5pm-9am`,
-   a 7pm-7am shift) while `2pm-1pm` — 23 hours — still falls through. */
+// longest inverted range read as overnight rather than a typo: `5pm-9am` yes, `2pm-1pm` no
 const MAX_OVERNIGHT_MIN = 18 * 60;
 
 const PART_OF_DAY: Record<string, number> = {

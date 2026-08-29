@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 
 import { Kbd } from "@/components/ui/kbd";
 import { CodeBlock } from "@/components/docs/code-block";
-import { Callout, DocPage, P, Pager, Section } from "@/components/docs/doc-kit";
+import { Callout, DocPage, P, Pager, PropsTable, Section } from "@/components/docs/doc-kit";
 
 export const metadata: Metadata = {
   title: "kloq — design mode",
-  description: "⌥D: annotation pins, live computed-style inspect, and the craft bus streaming drag physics frame by frame.",
+  description: "⌥D: a calendar-aware inspector, live spring tuning with slow motion, a pin tour, geometry overlays, and a contrast-scoring theme picker.",
 };
 
 export default function DesignModePage() {
@@ -16,11 +16,12 @@ export default function DesignModePage() {
       title="Design mode"
       lead={
         <>
-          Press <Kbd>⌥D</Kbd> and the calendar annotates its own craft:
-          Figma-style pins explaining the details, a hover inspector reading
-          computed styles live, and a panel streaming the drag engine&apos;s
-          physics frame by frame. It ships on by default because it{" "}
-          <em>is</em> the product pitch — and turns off with one prop.
+          Press <Kbd>⌥D</Kbd> and the calendar opens its own design tool: a
+          calendar-aware inspector, live spring tuning with slow motion, a
+          guided tour of the craft pins, overlays for the grid&apos;s hidden
+          geometry, and a theme picker that scores its own contrast. It ships
+          on by default because it <em>is</em> the product pitch — and turns
+          off with one prop.
         </>
       }
     >
@@ -35,6 +36,41 @@ export default function DesignModePage() {
           else: <Kbd>⌥D</Kbd> fires when the calendar owns the keyboard, or
           page-wide with <code>globalShortcuts</code>.
         </P>
+      </Section>
+
+      <Section id="panel" title="The panel">
+        <P>
+          A single draggable panel — drop it on any corner, collapse it to a
+          strip, open only the sections you need. Position and open sections
+          persist per browser. Everything in it writes to the DOM directly;
+          nothing re-renders the calendar per frame.
+        </P>
+        <PropsTable
+          rows={[
+            ["Inspect", "hover", "An event shows its store record, column and overlap slot, painted background, ink, and WCAG contrast; a grid cell shows the pointer time and the slot it snaps to. ⌥-click freezes the readout."],
+            ["Motion", "live", "Velocity sparkline and frame count for the last gesture, playback at ½ / ¼ / ⅒ speed, a reduced-motion simulator, and stiffness / damping / duration sliders for the drag, resize and keyboard springs — applied to the next gesture."],
+            ["Tour", "list", "Every pin on screen, numbered; hover to highlight, click to scroll to it, ‹ › to walk them."],
+            ["Overlays", "toggles", "8pt grid, snap lines at the configured step, resize hit areas, page dim, and a host-width slider to walk the responsive breakpoints."],
+            ["Theme", "picker", "Named themes, the resolved core tokens as hex, and the contrast of every event colour against the current theme."],
+            ["Network", "sim", "Appears when the host registers a network sim — latency and failure knobs for the optimistic seam."],
+          ]}
+        />
+      </Section>
+
+      <Section id="motion-api" title="Tuning motion from code">
+        <P>
+          The sliders drive a small registry the whole engine reads from, and
+          it is exported — set a house spring once and every settle, cancel
+          and nudge follows it:
+        </P>
+        <CodeBlock
+          code={`import { setMotion, getMotion, resetMotion, subscribeMotion } from "kloq";
+
+setMotion({ drag: { stiffness: 500, damping: 34, ms: 280 } });
+setMotion({ scale: 4 });            // quarter speed, every animation
+setMotion({ reducedMotion: true }); // as if the OS asked for it
+resetMotion();`}
+        />
       </Section>
 
       <Section id="pins" title="Annotation pins">

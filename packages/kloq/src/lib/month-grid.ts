@@ -113,10 +113,7 @@ export function layoutMonth(
           startDay: s,
           endDay: t,
           slot,
-          /* Two ways a bar can be cut, and they compose: the SPAN can run
-             past this week row (an all-day event), and the EVENT can run past
-             midnight into a further placement (a timed one — `segment`). Both
-             mean "square this edge off". */
+          // cut by the week row, or by a cross-midnight segment
           continuesBefore: e.dayIndex < s || continuesBefore(e),
           continuesAfter:
             Math.max(e.dayIndex, e.endDayIndex) > t || continuesAfter(e),
@@ -125,11 +122,7 @@ export function layoutMonth(
     }
   }
 
-  /* ── make room for `+N more` ─────────────────────────────────────────
-     A day that is hiding something needs its last slot for the overflow
-     control. Demoting a bar frees it everywhere at once, which can tip a
-     neighbouring day into overflow, so this runs until it stops changing.
-     Bounded by the chip count: every pass removes exactly one chip. */
+  // demoting a bar can tip a neighbouring day into overflow, so this runs to a fixed point
   const coveredCounts = () => {
     const covered = new Array<number>(dayCount).fill(0);
     for (const c of chips)

@@ -6,6 +6,7 @@
  */
 
 import { Check, ChevronDown, ChevronLeft, Repeat } from "lucide-react";
+import { Button } from "../ui/button";
 import { useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useRovingRadioGroup } from "./use-roving-radiogroup";
 import { Input } from "../ui/input";
@@ -165,10 +166,18 @@ const GHOST_ROW = cn(
 );
 
 const SEGMENT = cn(
-  "cursor-pointer rounded-[calc(var(--radius-md)-2px)] px-2 py-0.5 text-[11px]",
+  "flex-1 cursor-pointer rounded-[calc(var(--radius-md)-2px)] px-2 py-1 text-center text-[11px] leading-4",
   "text-muted-foreground transition-colors hover:text-foreground",
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
   "aria-checked:bg-background aria-checked:text-foreground aria-checked:shadow-xs/5",
 );
+
+const PILL = cn(
+  "size-7 rounded-full text-[11px] transition-colors",
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-popover",
+);
+const PILL_ON = "bg-primary text-primary-foreground";
+const PILL_OFF = "bg-muted text-muted-foreground hover:bg-accent hover:text-foreground";
 
 const ORDINAL_WORDS = ["first", "second", "third", "fourth", "fifth"] as const;
 
@@ -182,12 +191,26 @@ const WEEKDAY_NAMES = [
   "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
 ] as const;
 
-/** Grows the disclosure in place rather than snapping the panel taller. */
-function Row({ label, children }: { label: string; children: ReactNode }) {
+function Row({
+  label,
+  align = "center",
+  children,
+}: {
+  label?: string;
+  align?: "center" | "start";
+  children: ReactNode;
+}) {
   return (
-    <div className="flex items-center justify-between gap-2">
-      <span className="shrink-0 text-[11px] text-muted-foreground">{label}</span>
-      {children}
+    <div className={cn("flex gap-2", align === "center" ? "items-center" : "items-start")}>
+      <span
+        className={cn(
+          "w-12 shrink-0 text-[11px] leading-4 text-muted-foreground",
+          align === "start" && "pt-1.5",
+        )}
+      >
+        {label}
+      </span>
+      <div className="flex min-w-0 flex-1 items-center gap-1.5">{children}</div>
     </div>
   );
 }
@@ -216,7 +239,7 @@ function Segmented({
       role="radiogroup"
       aria-label={label}
       className={cn(
-        "flex items-center gap-0.5 rounded-md bg-muted p-0.5",
+        "flex min-w-0 flex-1 items-center gap-0.5 rounded-md bg-muted p-0.5",
         className,
       )}
     >
@@ -268,9 +291,7 @@ export function RRuleBuilder({
   const [typing, setTyping] = useState<{ interval?: string; count?: string }>({});
   const rootRef = useRef<HTMLDivElement>(null);
 
-  /* Parsing and describing are memoised — they otherwise re-run on every
-     panel keystroke. `date` is re-created by the caller per render, so the
-     memos key on its epoch value instead. */
+  // `date` is re-created by the caller per render, so memos key on its epoch value.
   const dateMs = date.getTime();
   const parts = useMemo(() => (value ? parseRRule(value) : null), [value]);
   const editable = !value || (parts !== null && isExpressible(parts));
@@ -295,9 +316,7 @@ export function RRuleBuilder({
   const commit = (next: RRuleParts) => onChange(serializeRRule(next));
   const monthlyMode = monthlyModeOf(current);
 
-  /* Roving tabindex for the popover's radio groups. The preset list and the
-     calendar-style pickers that COMMIT-and-close use manual activation
-     (arrows move focus, Enter/Space picks); cheap commits follow focus. */
+  // Groups that commit-and-close use manual activation; cheap commits follow focus.
   const presetProps = useRovingRadioGroup({
     values: presets.map((p) => p.id),
     checked: activeId ?? null,
@@ -390,9 +409,14 @@ export function RRuleBuilder({
           />
         </PopoverTrigger>
 
-        {/* Portaled, like the calendar picker — see calendar-field.tsx. */}
-        <PopoverPopup side="bottom" align="start" className="w-72">
-          <div className="-m-2 flex max-h-[min(20rem,45vh)] flex-col overflow-y-auto">
+        <PopoverPopup
+          side="right"
+          align="center"
+          sideOffset={12}
+          collisionAvoidance={{ side: "flip", align: "shift" }}
+          className="w-80"
+        >
+          <div className="-m-2 flex max-h-[min(30rem,80vh)] flex-col overflow-y-auto">
           {page === "presets" ? (
             <div role="radiogroup" aria-label="Repeat" className="flex flex-col">
               {presets.map((p) => (
@@ -421,166 +445,161 @@ export function RRuleBuilder({
               ))}
             </div>
           ) : (
-            <div className="flex flex-col gap-2 p-1">
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
+            <div className="flex flex-col gap-2.5 p-1.5">
+              <div className="flex items-center gap-1.5">
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
                   aria-label="Back to repeat presets"
-                  className="-ml-1 inline-flex size-5 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                  className="-ms-1 shrink-0 text-muted-foreground"
                   onClick={() => setPage("presets")}
                 >
-                  <ChevronLeft aria-hidden className="size-3.5" />
-                </button>
-                <span className="text-[11px] text-muted-foreground">
+                  <ChevronLeft aria-hidden />
+                </Button>
+                <span className="text-xs font-medium text-foreground">
                   Custom recurrence
                 </span>
               </div>
 
-              {/* repeat every [N] [unit] */}
-              <Row label="Repeat every">
-                <div className="flex items-center gap-1.5">
-                  <Input
-                    type="number"
-                    min={1}
-                    max={999}
-                    size="sm"
-                    aria-label="Repeat interval"
-                    className="w-14"
-                    value={typing.interval ?? String(interval)}
-                    onChange={(e) => {
-                      const raw = e.target.value;
-                      setTyping((t) => ({ ...t, interval: raw }));
-                      const n = parseInterval(raw);
-                      if (n !== null) commit({ ...current, interval: n });
-                    }}
-                    onBlur={() => setTyping((t) => ({ ...t, interval: undefined }))}
-                  />
-                  <Segmented
-                    label="Repeat unit"
-                    value={current.freq}
-                    options={FREQ_OPTIONS}
-                    onSelect={(key) =>
-                      commit(setFreq(current, key as RRuleFreq, date))
-                    }
-                  />
-                </div>
+              <Row label="Every">
+                <Input
+                  type="number"
+                  min={1}
+                  max={999}
+                  size="sm"
+                  aria-label="Repeat interval"
+                  className="w-12 shrink-0"
+                  value={typing.interval ?? String(interval)}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    setTyping((t) => ({ ...t, interval: raw }));
+                    const n = parseInterval(raw);
+                    if (n !== null) commit({ ...current, interval: n });
+                  }}
+                  onBlur={() => setTyping((t) => ({ ...t, interval: undefined }))}
+                />
+                <Segmented
+                  label="Repeat unit"
+                  value={current.freq}
+                  options={FREQ_OPTIONS}
+                  onSelect={(key) =>
+                    commit(setFreq(current, key as RRuleFreq, date))
+                  }
+                />
               </Row>
 
               {current.freq === "WEEKLY" ? (
-                <div
-                  className="flex items-center justify-between gap-0.5"
-                  role="group"
-                  aria-label="Repeat on"
-                >
-                  {WEEKDAY_CODES.map((code, i) => {
-                    const on = (current.byDay ?? []).some(
-                      (d) => d.weekday === code,
-                    );
-                    return (
-                      <button
-                        key={code}
-                        type="button"
-                        aria-pressed={on}
-                        aria-label={WEEKDAY_NAMES[i]}
-                        onClick={() => commit(toggleWeekday(current, code))}
-                        className={cn(
-                          "size-6 rounded-full text-[11px] transition-colors",
-                          on
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-muted text-muted-foreground hover:text-foreground",
-                        )}
-                      >
-                        {WEEKDAY_INITIALS[i]}
-                      </button>
-                    );
-                  })}
-                </div>
+                <Row label="On">
+                  <div
+                    className="flex flex-1 items-center justify-between"
+                    role="group"
+                    aria-label="Repeat on"
+                  >
+                    {WEEKDAY_CODES.map((code, i) => {
+                      const on = (current.byDay ?? []).some(
+                        (d) => d.weekday === code,
+                      );
+                      return (
+                        <button
+                          key={code}
+                          type="button"
+                          aria-pressed={on}
+                          aria-label={WEEKDAY_NAMES[i]}
+                          onClick={() => commit(toggleWeekday(current, code))}
+                          className={cn(PILL, on ? PILL_ON : PILL_OFF)}
+                        >
+                          {WEEKDAY_INITIALS[i]}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </Row>
               ) : null}
 
               {current.freq === "YEARLY" ? (
-                <div
-                  role="radiogroup"
-                  aria-label="Month"
-                  className="grid grid-cols-6 gap-0.5"
-                >
-                  {MONTHS_SHORT.map((m, i) => {
-                    const on = (current.byMonth ?? [])[0] === i + 1;
-                    return (
-                      <button
-                        key={m}
-                        type="button"
-                        role="radio"
-                        aria-checked={on}
-                        {...monthProps(m)}
-                        onClick={() => commit({ ...current, byMonth: [i + 1] })}
-                        className={cn(
-                          "rounded-md py-0.5 text-[11px] transition-colors",
-                          on
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-muted text-muted-foreground hover:text-foreground",
-                        )}
-                      >
-                        {m}
-                      </button>
-                    );
-                  })}
-                </div>
+                <Row label="In" align="start">
+                  <div
+                    role="radiogroup"
+                    aria-label="Month"
+                    className="grid flex-1 grid-cols-6 gap-1"
+                  >
+                    {MONTHS_SHORT.map((m, i) => {
+                      const on = (current.byMonth ?? [])[0] === i + 1;
+                      return (
+                        <button
+                          key={m}
+                          type="button"
+                          role="radio"
+                          aria-checked={on}
+                          {...monthProps(m)}
+                          onClick={() => commit({ ...current, byMonth: [i + 1] })}
+                          className={cn(
+                            "rounded-md py-1 text-[11px] leading-4 transition-colors",
+                            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                            on ? PILL_ON : PILL_OFF,
+                          )}
+                        >
+                          {m}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </Row>
               ) : null}
 
               {current.freq === "MONTHLY" || current.freq === "YEARLY" ? (
-                <div
-                  role="radiogroup"
-                  aria-label="Repeat on"
-                  className="flex flex-col gap-0.5"
-                >
-                  {(
-                    [
-                      ["day", `on day ${date.getDate()}`],
-                      ["nth", `on the ${nthWord} ${anchorWeekday}`],
-                      ["last", `on the last ${anchorWeekday}`],
-                    ] as const
-                  ).map(([mode, label]) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      role="radio"
-                      aria-checked={monthlyMode === mode}
-                      {...modeProps(mode)}
-                      onClick={() =>
-                        commit(setMonthlyMode(current, mode, date))
-                      }
-                      className={cn(
-                        "flex items-center gap-2 rounded-md px-1.5 py-0.5 text-left text-[11px] transition-colors hover:bg-accent",
-                        monthlyMode === mode
-                          ? "text-foreground"
-                          : "text-muted-foreground",
-                      )}
-                    >
-                      <span
-                        aria-hidden
-                        className={cn(
-                          "size-2 shrink-0 rounded-full",
-                          monthlyMode === mode
-                            ? "bg-primary"
-                            : "bg-muted-foreground/30",
-                        )}
-                      />
-                      {label}
-                    </button>
-                  ))}
-                </div>
+                <Row label="On" align="start">
+                  <div
+                    role="radiogroup"
+                    aria-label="Repeat on"
+                    className="flex flex-1 flex-col overflow-hidden rounded-md border"
+                  >
+                    {(
+                      [
+                        ["day", `Day ${date.getDate()}`],
+                        ["nth", `The ${nthWord} ${anchorWeekday}`],
+                        ["last", `The last ${anchorWeekday}`],
+                      ] as const
+                    ).map(([mode, label]) => {
+                      const on = monthlyMode === mode;
+                      return (
+                        <button
+                          key={mode}
+                          type="button"
+                          role="radio"
+                          aria-checked={on}
+                          {...modeProps(mode)}
+                          onClick={() =>
+                            commit(setMonthlyMode(current, mode, date))
+                          }
+                          className={cn(
+                            "flex items-center gap-2 px-2 py-1.5 text-left text-[11px] leading-4 transition-colors",
+                            "not-first:border-t focus-visible:relative focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                            on
+                              ? "bg-accent/70 text-foreground"
+                              : "text-muted-foreground hover:bg-accent/40 hover:text-foreground",
+                          )}
+                        >
+                          <Check
+                            aria-hidden
+                            className={cn("size-3 shrink-0", !on && "opacity-0")}
+                          />
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </Row>
               ) : null}
 
-              <Separator />
-
-              {/* ends — routed through withEnd so COUNT/UNTIL stay exclusive */}
+              {/* routed through withEnd so COUNT/UNTIL stay exclusive */}
               <Row label="Ends">
                 <Segmented
                   label="Ends"
                   value={end.type}
                   options={[
                     { key: "never", label: "Never" },
-                    { key: "until", label: "On" },
+                    { key: "until", label: "On date" },
                     { key: "count", label: "After" },
                   ]}
                   onSelect={(key) => {
@@ -602,32 +621,35 @@ export function RRuleBuilder({
               </Row>
 
               {end.type === "until" ? (
-                <Input
-                  type="date"
-                  size="sm"
-                  aria-label="Repeat until"
-                  min={untilInputValue({
-                    ...current,
-                    until: untilFromDate(date),
-                  })}
-                  value={untilInputValue(current)}
-                  onChange={(e) => {
-                    const picked = dateFromInputValue(e.target.value);
-                    if (!picked) return;
-                    setEnd({ type: "until", until: untilFromDate(picked) });
-                  }}
-                />
+                <Row>
+                  <Input
+                    type="date"
+                    size="sm"
+                    aria-label="Repeat until"
+                    className="flex-1"
+                    min={untilInputValue({
+                      ...current,
+                      until: untilFromDate(date),
+                    })}
+                    value={untilInputValue(current)}
+                    onChange={(e) => {
+                      const picked = dateFromInputValue(e.target.value);
+                      if (!picked) return;
+                      setEnd({ type: "until", until: untilFromDate(picked) });
+                    }}
+                  />
+                </Row>
               ) : null}
 
               {end.type === "count" ? (
-                <div className="flex items-center gap-2">
+                <Row>
                   <Input
                     type="number"
                     min={1}
                     max={999}
                     size="sm"
                     aria-label="Number of occurrences"
-                    className="w-16"
+                    className="w-14 shrink-0"
                     value={typing.count ?? String(end.count)}
                     onChange={(e) => {
                       const raw = e.target.value;
@@ -638,30 +660,46 @@ export function RRuleBuilder({
                     onBlur={() => setTyping((t) => ({ ...t, count: undefined }))}
                   />
                   <span className="text-[11px] text-muted-foreground">
-                    {end.count === 1 ? "time" : "times"}
+                    {end.count === 1 ? "occurrence" : "occurrences"}
                   </span>
-                </div>
+                </Row>
               ) : null}
 
-              {/* the whole trick: what people actually read */}
-              <p
-                aria-live="polite"
-                className="rounded-md bg-muted/60 px-2 py-1 text-[11px] text-muted-foreground"
-              >
-                {liveSummary}
-              </p>
+              <Separator className="mt-0.5" />
 
-              <button
-                type="button"
-                className="self-start rounded-md px-1.5 py-0.5 text-[11px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                onClick={() => {
-                  onChange(undefined);
-                  setPage("presets");
-                  setOpen(false);
-                }}
-              >
-                Remove recurrence
-              </button>
+              <div className="flex items-center gap-2">
+                <Repeat aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+                <p
+                  aria-live="polite"
+                  className="min-w-0 flex-1 truncate text-xs text-foreground"
+                >
+                  {liveSummary}
+                </p>
+              </div>
+
+              <div className="flex items-center justify-between gap-2">
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  className="-ms-1.5 font-normal text-muted-foreground hover:text-destructive-foreground"
+                  onClick={() => {
+                    onChange(undefined);
+                    setPage("presets");
+                    setOpen(false);
+                  }}
+                >
+                  Remove recurrence
+                </Button>
+                <Button
+                  size="xs"
+                  onClick={() => {
+                    setOpen(false);
+                    triggerRef?.current?.focus();
+                  }}
+                >
+                  Done
+                </Button>
+              </div>
             </div>
           )}
           </div>

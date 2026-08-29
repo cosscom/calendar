@@ -68,10 +68,7 @@ export function TimeShade({ todayIndex, dayCount, workingHours }: TimeShadeProps
   const colPct = 100 / dayCount;
   const bottom = g.canvasHeight;
 
-  /* Sampled across the visible range at the SNAP resolution, so the hatch's
-     edge is exactly where a drag will stop. Memoised on the things that can
-     move it — never computed in the drag loop, which reads the same
-     `Constraints` object directly and probes only the one slot it needs. */
+  // sampled at snap resolution so the hatch's edge is exactly where a drag stops
   const bands = useMemo(
     () =>
       disabledBands({ days: days as Date[] }, constraints, {
@@ -126,10 +123,7 @@ export function TimeShade({ todayIndex, dayCount, workingHours }: TimeShadeProps
           }}
         />
       ))}
-      {/* …and the same information without pixels. The hatch says "not here"
-          to anyone who can see it; this says it to everyone else. A list
-          rather than one sentence, so a screen reader can step through the
-          unavailable periods the way it steps through the events. */}
+      {/* the hatch, for AT: a list so a screen reader can step through the periods */}
       {bands.length > 0 ? (
         <ul style={SR_ONLY} data-kloq-unavailable="">
           {bands.map((b) => (

@@ -133,9 +133,7 @@ export function densityByDay(
   };
 
   const expand = opts.expand ?? getRecurrenceEngine();
-  /* One day of slack at each end, exactly as the projection takes it: a span
-     that starts the day before the window still covers days inside it, and an
-     expansion never offered the occurrence would never be counted. */
+  // one day of slack at each end so a span starting the day before the window is still offered
   const range = { start: addDays(from, -1), end: addDays(to, 1) };
 
   const tally = (e: CalEvent, startAt: Instant, endAt: Instant) => {
@@ -177,9 +175,7 @@ export function densityByDay(
     for (const occ of expand(e, range).occurrences) tally(e, occ.start, occ.end);
   }
 
-  /* Bucket last, once per day rather than per event. The floor is the point:
-     a day holding only free events has no busy minutes, and painting it blank
-     while its label says "2 events" would make the two channels disagree. */
+  // floor at 1: a day holding only free events must not paint blank while its label says "2 events"
   for (const load of out.values())
     load.bucket = Math.max(
       load.count > 0 ? 1 : 0,

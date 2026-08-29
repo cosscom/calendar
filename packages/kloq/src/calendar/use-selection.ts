@@ -140,11 +140,7 @@ export function useSelectionController({
   const order = useMemo(() => selectionOrder(projected), [projected]);
   const visible = useMemo(() => new Set(order), [order]);
 
-  /* The lead placement id for each event identity on screen. This is what
-     keeps a selection alive across a re-key: resizing a 10–11pm event to 1am
-     replaces placement `base` with `base@0`/`base@1`, and the selection —
-     which knows only `base` — follows it to the new lead rather than being
-     pruned (which closed the panel mid-edit). */
+  // lead placement per event key — keeps a selection alive when a resize re-keys `base` to `base@0`
   const leadByKey = useMemo(() => {
     const byId = new Map(projected.map((p) => [p.id as string, p]));
     const m = new Map<string, string>();
@@ -155,12 +151,7 @@ export function useSelectionController({
     return m;
   }, [order, projected]);
 
-  /* An event can leave the selection without anyone telling us: deleted,
-     filtered out by a hidden calendar, or simply out of the visible range
-     after a step. Stale ids are first re-pointed at the same event's current
-     lead placement, then genuinely gone ones are pruned. Pruning during
-     render keeps `count` honest — and both helpers return the same object
-     when nothing changed, so this doesn't loop. */
+  // render-phase prune; both helpers return the same object when unchanged, so this doesn't loop
   const live = retainSelection(
     remapSelection(state, (id) =>
       visible.has(asPlacementId(id))
@@ -171,8 +162,6 @@ export function useSelectionController({
   );
   if (live !== state) setState(live);
 
-  /* Latest-values ref: the callbacks below are handed to a keyboard layer and
-     a context menu that keep them for the life of the mount. */
   const latest = useLatest({ store, view, projected, order, state: live, g, registry });
 
   const popIn = useCallback((ids: readonly string[]) => {
@@ -302,12 +291,7 @@ export function useSelectionController({
   const duplicate = useCallback(() => {
     const events = resolveForCopy();
     if (events.length === 0) return;
-    /* The copies land directly BELOW the whole selection — shifted by its
-       total span, so a three-event copy doesn't interleave with its own
-       original. If the span doesn't fit before the end of the day the copies
-       land exactly on top instead, which is the context menu's rule too: a
-       duplicate you can see and drag beats one silently clamped somewhere
-       else. */
+    // copies land below the whole selection's span; if that doesn't fit the day, exactly on top
     const anchor = events[0]!;
     const span = anchor.allDay
       ? 0

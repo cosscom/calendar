@@ -14,11 +14,9 @@ import {
   type KloqStore,
 } from "../lib/calendar-store";
 import type { CalEvent } from "../lib/calendar-types";
-import { springLinear, prefersReducedMotion } from "../lib/springs";
+import { SPRING, ms, prefersReducedMotion } from "../lib/springs";
 
 const LIMIT = 100;
-const SPRING = springLinear();
-const SPRING_MS = 200;
 
 interface Entry {
   before: CalEvent[];
@@ -68,12 +66,7 @@ export function useHistory(
     (entry: Entry, events: CalEvent[]) => {
       if (!isHistoryCapable(store)) return;
       const reduced = prefersReducedMotion();
-      // FLIP: capture where the affected blocks are now…
-      /* Keyed by PLACEMENT id, and a second map keyed by store id holding the
-         first of them. One store event can be several nodes — every occurrence
-         of a series, every day of a cross-midnight span — and the lead map is
-         the fallback for a node whose placement id CHANGED across the replay
-         (undoing a move that un-splits an event drops its `@k` suffix). */
+      // beforeLead (by store id) is the fallback for a placement id that changed across the replay
       const beforeRects = new Map<string, DOMRect>();
       const beforeLead = new Map<string, DOMRect>();
       if (!reduced)
@@ -96,7 +89,7 @@ export function useHistory(
               { opacity: 0, transform: "scale(0.94)" },
               { opacity: 1, transform: "none" },
             ],
-            { duration: 180, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+            { duration: ms(180), easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
           );
           continue;
         }
@@ -113,7 +106,7 @@ export function useHistory(
             },
             { transform: "none", transformOrigin: "top left" },
           ],
-          { duration: SPRING_MS, easing: SPRING },
+          { duration: ms(200), easing: SPRING },
         );
       }
     },

@@ -42,14 +42,9 @@ export function useResponsiveView({
   const config = resolveResponsive(responsive);
   const [width, setWidth] = useState(0);
 
-  /* The render-time answer. Computed every render from intent + width, so it
-     is never stale and never waits on an effect — the reporting below is
-     purely so a controlled host can follow, not how this works. */
   const resolved = effectiveView(width, view, config);
 
-  /* Everything the reporting effect needs that is not width, held in a ref:
-     it must re-run when the BOX changes, not when the view does, or the
-     collapse it just reported would immediately re-enter and fight the host. */
+  // held in a ref: the effect must re-run on width only, or the collapse fights the host
   const live = useRef({ view, onRequestView, config });
   useEffect(() => {
     // declared first so the width effect reads a current intent
@@ -62,9 +57,7 @@ export function useResponsiveView({
     const el = hostRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver((entries) => {
-      /* `contentRect.width` rather than `borderBoxSize`: the breakpoint is
-         about how much room the columns actually get, and the root's own
-         padding is not room. */
+      // `contentRect.width`: the root's own padding is not room for columns
       setWidth(entries[0]?.contentRect.width ?? el.clientWidth);
     });
     ro.observe(el);

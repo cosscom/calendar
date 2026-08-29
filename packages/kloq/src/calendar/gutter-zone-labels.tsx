@@ -22,9 +22,7 @@ export function GutterZoneLabels({ day, onPress }: GutterZoneLabelsProps) {
   const isClient = useIsClient();
   const columns = g.timeZones;
 
-  /* A bare render (a story, a test) may have neither the prop nor the
-     context date. "Today" is then resolved in an effect, not during render —
-     `displayNow()` in render is impure and nondeterministic on the server. */
+  // "Today" fallback resolved in an effect: displayNow() in render is impure on the server.
   const [fallbackDay, setFallbackDay] = useState<Date | null>(null);
   const needsFallback = !day && !contextDay;
   const displayNow = g.displayNow;
@@ -34,9 +32,7 @@ export function GutterZoneLabels({ day, onPress }: GutterZoneLabelsProps) {
 
   if (columns.length === 0 && !g.hasDisplayZone && !onPress) return null;
 
-  /* Read at midday, not midnight: on a changeover day midnight can still be
-     on the old side of the transition and the corner would say "GMT" for a
-     grid drawn in BST. */
+  // Read at midday, not midnight: on a DST changeover day midnight is still the old zone.
   const resolvedDay = day ?? contextDay ?? fallbackDay;
   let instant: ReturnType<typeof g.fromDisplay> | null = null;
   if (resolvedDay) {
@@ -45,9 +41,7 @@ export function GutterZoneLabels({ day, onPress }: GutterZoneLabelsProps) {
     instant = g.fromDisplay(d);
   }
 
-  /* The main column's caption. A configured display zone is knowable on the
-     server; the browser's own zone is not, so that label waits a render —
-     the same rule `useIsClient` exists for. */
+  // The browser's own zone isn't knowable on the server, so that label waits a render.
   const mainLabel = instant === null
     ? ""
     : g.hasDisplayZone

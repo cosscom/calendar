@@ -112,28 +112,7 @@ export function stepLabel(view: KloqView, dir: StepDirection): string {
   return `${dir < 0 ? "Previous" : "Next"} ${unit}`;
 }
 
-/* ────────────────────────────────────────────────────────────────────
-   ISO 8601 week numbers.
-
-   `<Kloq showWeekNumbers>` puts these in the header row's gutter corner. They
-   are ISO, and deliberately NOT "the nth week since 1 January": ISO weeks
-   always start on Monday, week 1 is the week containing the first Thursday of
-   the year, and the last days of December can therefore be week 1 of the NEXT
-   year (and the first days of January week 52 or 53 of the previous one).
-
-   That is not a quirk to paper over — it is what every European calendar,
-   payroll system and sprint board means by "week 32", and a home-grown
-   `ceil(dayOfYear / 7)` disagrees with all of them for a few days each year,
-   silently.
-
-   Independent of `weekStartsOn` on purpose: ISO week 32 is ISO week 32
-   whichever column a host chooses to draw first.
-   ──────────────────────────────────────────────────────────────────── */
-
-/**
- * The Thursday of `d`'s ISO week — the pivot the whole scheme turns on, since
- * an ISO week belongs to whichever year its Thursday falls in.
- */
+// ISO 8601 weeks: Monday-start, week 1 holds the first Thursday; independent of `weekStartsOn`
 function isoThursday(d: Date): Date {
   const out = startOfLocalDay(d);
   // Sunday is 0 from `getDay()` but day 7 in ISO terms
@@ -145,11 +124,7 @@ function isoThursday(d: Date): Date {
 export function isoWeek(d: Date): number {
   const thursday = isoThursday(d);
   const jan1 = new Date(thursday.getFullYear(), 0, 1);
-  /* Whole weeks from 1 January to this week's Thursday, plus one. The first
-     Thursday of a year is 0–6 days after 1 January, so it always lands in
-     week 1; every later Thursday is a further multiple of 7 away. Counted in
-     calendar days rather than milliseconds, so a DST changeover in between
-     can't shave a week off. */
+  // counted in calendar days, not ms, so a DST changeover can't shave a week off
   return Math.floor(daysBetween(jan1, thursday) / 7) + 1;
 }
 
@@ -158,22 +133,5 @@ export function isoWeekYear(d: Date): number {
   return isoThursday(d).getFullYear();
 }
 
-/* ────────────────────────────────────────────────────────────────────
-   What the arrow keys move by.
-   ──────────────────────────────────────────────────────────────────── */
-
-/**
- * `<Kloq navigationKeys>`.
- *
- *  - `"range"` (default) — `←`/`→` step a whole visible range: a week in week
- *    view, a month in month view, a year in year view. What a calendar app
- *    usually does, and what the ‹ › chevrons always do.
- *  - `"day"` — `←`/`→` always move exactly one day, whatever the view. What
- *    people who navigate by keyboard tend to want, because it makes the arrows
- *    a cursor rather than a pager.
- *
- * Only the ARROWS. `PageUp`/`PageDown` always step the range — they mean
- * "page" everywhere else on the web, and leaving them alone means the setting
- * takes something away without taking anything away.
- */
+/** `<Kloq navigationKeys>`: `←`/`→` step by the visible range or by one day. PageUp/Down always page. */
 export type NavigationKeys = "range" | "day";

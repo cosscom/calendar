@@ -20,9 +20,7 @@ export function DayHeader({ date, isToday, nameShort }: DayHeaderProps) {
       >
         {nameShort}
       </span>
-      {/* Every day gets the size-5 box; only today paints it. A conditional
-          box made the header row 4px shorter the moment today left the view,
-          shifting the whole grid on navigation. */}
+      {/* Every day gets the size-5 box so the header height never shifts on navigation. */}
       <span
         suppressHydrationWarning
         className={

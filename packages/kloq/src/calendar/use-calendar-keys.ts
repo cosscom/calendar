@@ -26,7 +26,7 @@ import { nodeFor } from "../lib/recurrence";
 import type { ViewDescriptor } from "../lib/calendar-types";
 import { EVENT_COLORS } from "./event-block";
 import type { KloqSelectionHandle } from "./use-selection";
-import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS, prefersReducedMotion } from "../lib/springs";
+import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS, ms, prefersReducedMotion } from "../lib/springs";
 import { MINUTES_PER_DAY } from "../lib/date-math";
 import { useLatest } from "../lib/use-latest";
 import { resetZoom, zoomBy } from "../lib/density";
@@ -62,11 +62,8 @@ export interface CalendarKeysOpts {
   stepRange: (dir: -1 | 1) => void;
   /** what ←/→ do under `navigationKeys: "day"` */
   stepDay?: (dir: -1 | 1) => void;
-  /**
-   * What `←`/`→` step by when nothing is selected. Default `"range"`, which is
-   * what these keys have always done. `PageUp`/`PageDown` ignore this
-   * entirely — see `NavigationKeys`.
-   */
+  /** show the gutter time markers for these edges, briefly */
+  flashEdges?: (mins: number[]) => void;
   navigationKeys?: NavigationKeys;
   goToday: () => void;
   switchView: (view: KloqView) => void;
@@ -89,10 +86,6 @@ function isTyping(e: KeyboardEvent): boolean {
 }
 
 export function useCalendarKeys(opts: CalendarKeysOpts) {
-  /* Keyboard nudges have to respect the SAME clipped day window the
-     projection uses. With `dayStartHour: 7`, clamping to 0–1440 lets a nudge
-     push an event outside the window, where `projectEvents` then drops it —
-     the block simply vanishes. */
   const g = useKloqSettings();
   const o = useLatest({ ...opts, g });
 
@@ -202,13 +195,7 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
       // everything below is never global: no preventDefault() on arrows for a page not looking at us
       if (!owned) return;
 
-      /* ── selection + clipboard ────────────────────────────────────
-         Scoped, never global: ⌘C/⌘X/⌘V belong to whatever the user is
-         actually looking at, and an embedded calendar quietly eating the
-         host page's copy would be the same bug the scope gate exists for.
-         They also only fire when the calendar has something to say — with an
-         empty selection ⌘C falls through to the browser's own copy, so
-         selecting text in the grid still works. */
+      // with an empty selection ⌘C falls through to the browser's own copy
       const sel = o.current.selection;
       if (sel && (e.metaKey || e.ctrlKey)) {
         const key = e.key.toLowerCase();
@@ -252,12 +239,7 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
         ? (projected.find((ev) => ev.id === selectedId) ?? null)
         : null;
 
-      /* ↵ opens the panel for the selection; Escape closes it, and only
-         with it closed clears the selection — two presses to let go of an
-         event you were editing, one for one you were merely holding. A
-         focused block handles its own Enter (and prevents default, so it
-         never reaches here); this is for the surface and the rest of the
-         root. Escape inside a layered surface is that surface's. */
+      // Escape clears only with the panel closed; inside a layered surface it is that surface's
       if (selected && !isTyping(e) && !e.metaKey && !e.ctrlKey && !e.altKey) {
         const layered = (e.target as Element | null)?.closest?.(
           '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-popup]',
@@ -274,10 +256,7 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
         }
       }
 
-      /* 1–5 — palette by keystroke. BEFORE the keymap dispatch on purpose:
-         with an event selected the digits ALWAYS recolor — that behaviour
-         is not remappable-away. A digit binding fires only in the other
-         half of the split, when nothing is selected. */
+      // before the keymap dispatch on purpose: with a selection, digits always recolor
       if (selected && /^[1-5]$/.test(e.key)) {
         e.preventDefault();
         const color = COLOR_ORDER[Number(e.key) - 1];
@@ -292,18 +271,13 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
                 { transform: "scale(1.35)" },
                 { transform: "scale(1)" },
               ],
-              { duration: 220, easing: "ease-out" },
+              { duration: ms(220), easing: "ease-out" },
             );
         });
         return;
       }
 
-      /* ── the remappable mnemonics ─────────────────────────────────
-         One dispatch through the keymap table instead of a literal per
-         key — `lib/keymap.ts` is the single source both this handler and
-         the "?" sheet read. Resolution is a few map inserts, cheap enough
-         to do per keydown, and doing it here means a keymap prop change
-         needs no listener re-wiring. */
+      // resolved per keydown so a keymap prop change needs no listener re-wiring
       const mnemonic = actionForEvent(e, resolveKeymap(o.current.keymap));
       if (mnemonic) {
         e.preventDefault();
@@ -326,10 +300,6 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
         return;
       }
 
-      /* ── navigation ────────────────────────────────────────────────
-         PageUp/PageDown step the range unconditionally: they mean "page"
-         everywhere else on the web and there's nothing else here for them
-         to do — which is also why they're not remappable. */
       if (e.key === "PageUp" || e.key === "PageDown") {
         e.preventDefault();
         o.current.stepRange(e.key === "PageUp" ? -1 : 1);
@@ -341,10 +311,7 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
       if (e.altKey && selected) {
         e.preventDefault();
         const step = g.snapMinutes;
-        /* Bulk move. Deliberately no resize path: resizing five events by the
-           same absolute amount turns a 15-minute standup negative long before
-           it turns a 2-hour workshop into anything useful. Moving preserves
-           the shape of a set; resizing destroys it. */
+        // bulk move only — no bulk resize: it would turn a 15-minute standup negative
         if (sel && sel.count > 1) {
           if (e.key === "ArrowLeft" || e.key === "ArrowRight")
             sel.nudge({ days: e.key === "ArrowRight" ? 1 : -1 });
@@ -368,14 +335,7 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
           return;
         }
         const duration = selected.endMin - selected.startMin;
-        /* On a FULL-day grid the day edges are midnights, and midnight is
-           crossable: nudging past it moves or extends the event into the
-           neighbouring day (the commit handles minutes outside [0,1440]).
-           A windowed grid (7am–8pm) keeps its hard edges — there is nothing
-           drawable on the other side of them. A split event's block is one
-           day's slice of the event, so its edges are cuts, not limits, and
-           it takes no day clamps at all — the commit applies the delta to
-           the event's own instants. */
+        // midnight is crossable on a full-day grid; a windowed grid has hard edges; a split has none
         const split = selected.segment.n > 1;
         const floorMin = split
           ? -Infinity
@@ -401,6 +361,7 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
             ),
           );
           applyAnimated(selected.id, { startMin });
+          o.current.flashEdges?.([startMin]);
         } else if (e.shiftKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
           const endMin = Math.max(
             selected.startMin + g.minEventMinutes,
@@ -410,6 +371,7 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
             ),
           );
           applyAnimated(selected.id, { endMin });
+          o.current.flashEdges?.([endMin]);
         } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
           const startMin = Math.max(
             floorMin,
@@ -422,6 +384,7 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
             startMin,
             endMin: startMin + duration,
           });
+          o.current.flashEdges?.([startMin, startMin + duration]);
         } else {
           const dayIndex = Math.max(
             0,
@@ -431,6 +394,7 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
             ),
           );
           applyAnimated(selected.id, { dayIndex });
+          o.current.flashEdges?.([selected.startMin, selected.endMin]);
         }
         reveal(selected.id);
         return;
@@ -441,10 +405,6 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
       if (!selected) {
         if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
           const dir = e.key === "ArrowLeft" ? -1 : 1;
-          /* `navigationKeys: "day"` makes these a cursor rather than a pager.
-             Only the arrows — PageUp/PageDown above are untouched, so the
-             setting takes nothing away. Falls back to a range step when a host
-             sets the mode without supplying `stepDay`. */
           if (o.current.navigationKeys === "day" && o.current.stepDay)
             o.current.stepDay(dir);
           else o.current.stepRange(dir);
@@ -463,9 +423,6 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
       }
       const next = walk(selected, e.key);
       if (next) {
-        /* ⇧ turns the walk into an EXTEND: the arrows still move, but the
-           run between the anchor and wherever they land stays selected. Same
-           key, same motion, one modifier — the file-list convention. */
         if (e.shiftKey && sel) sel.extendTo(next.id);
         else o.current.select(next.id);
         reveal(next.id);

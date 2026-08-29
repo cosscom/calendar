@@ -165,8 +165,7 @@ export function SettingsDialog({
   className,
 }: SettingsDialogProps): React.ReactElement {
   const [section, setSection] = React.useState<SettingsSection>(defaultSection);
-  /* Re-sync on every open, DURING render rather than in an effect, so a
-     reopen aimed at a different pane never paints the last-visited one. */
+  // Re-sync during render, not in an effect, so a reopen never paints the last pane.
   const [wasOpen, setWasOpen] = React.useState(open);
   const [lastDefault, setLastDefault] = React.useState(defaultSection);
   if (open !== wasOpen || defaultSection !== lastDefault) {
@@ -180,9 +179,6 @@ export function SettingsDialog({
     next: KloqPreferences[K],
   ) => onChange({ ...value, [key]: next });
 
-  /* The tablist's keyboard contract: one tab stop, arrows (either axis —
-     the list is horizontal on mobile, vertical from `sm:` up) move both
-     selection and focus. */
   const tabProps = useRovingRadioGroup({
     values: SECTIONS.map((s) => s.id),
     checked: section,
@@ -204,9 +200,7 @@ export function SettingsDialog({
         </DialogHeader>
 
         <div className="flex min-h-0 flex-col gap-4 px-6 pb-6 sm:flex-row">
-          {/* A tablist rather than four headings in one scroll — the panes
-              are unrelated. No aria-orientation: it flips at the `sm:`
-              breakpoint, and both arrow axes work regardless. */}
+          {/* No aria-orientation: it flips at `sm:`, and both arrow axes work regardless. */}
           <nav
             role="tablist"
             aria-label="Settings sections"

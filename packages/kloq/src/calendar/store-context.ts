@@ -7,6 +7,11 @@ const StoreContext = createContext<KloqStore | null>(null);
 
 export const StoreProvider = StoreContext.Provider;
 
+/** The store when rendered inside <Kloq>, else null. */
+export function useOptionalKloqStore(): KloqStore | null {
+  return useContext(StoreContext);
+}
+
 /** The active event store — slot components mutate through this. */
 export function useKloqStore(): KloqStore {
   const store = useContext(StoreContext);

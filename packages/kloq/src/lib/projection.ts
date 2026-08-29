@@ -71,11 +71,6 @@ export function projectEvents(
   if (!view.days.length) return { all, timed, allDay };
 
   const first = startOfLocalDay(view.days[0]);
-  /* `daysBetween(first, d)` re-derives `startOfLocalDay(first)` — a Date
-     allocation and a `setHours` — on every call, and it is called two to three
-     times per placed event. The left-hand side is a loop invariant, so hoist
-     it and keep only the right-hand `startOfLocalDay`. Same rounding, so DST
-     days still count as one day. */
   const firstMs = first.getTime();
   // rounded so DST days still count as one day; may be outside the view
   const columnOf = (d: Date) =>
@@ -83,11 +78,7 @@ export function projectEvents(
 
   const expand = bounds.expand ?? getRecurrenceEngine();
   const tz = bounds.timeZone;
-  /* The window the expansion is asked about, one day wider than the view at
-     both ends. The placement math below still decides what is actually drawn,
-     so the slack only ever ADDS candidates it then drops — but without it a
-     multi-day span or a cross-midnight instance that begins before the first
-     column would never be offered at all. */
+  // one day of slack each side so spans that begin before the first column are still offered
   const range = {
     start: new Date(first.getTime() - MS_PER_DAY),
     end: new Date(
@@ -142,34 +133,11 @@ export function projectEvents(
     } else {
       const startCol = columnOf(startDate);
       if (startCol >= view.dayCount) return;
-      /* The other edge used to be `startCol < 0 → return`, which is no longer
-         true: a span beginning the night before the view still shows its
-         second segment. But dropping the shortcut entirely made every event in
-         the prefilter's two days of left slack pay for the full wall-clock
-         arithmetic below — measurably, on the week view, where four of the
-         eleven candidate days are out of view.
-
-         So the shortcut is restored in the one cheap form that is still sound.
-         The last segment sits in the END's column (or one before it, when the
-         end lands exactly on a midnight), so `endCol < 0` proves no segment is
-         visible. It costs one `columnOf` on a `Date` the code below builds
-         anyway, and it is only asked when the start is already off the left —
-         a BACKWARDS event (`end < start`) can have a negative end column with
-         its start in view, and must not be dropped. */
+      // cheap prefilter only: a backwards event can have a negative end column with its start in view
       const endDate = displayDate(endMs, tz);
       if (startCol < 0 && columnOf(endDate) < 0) return;
       const rawStart = minutesOfDate(startDate);
-      /* Inlined `wallMinutesBetween(start, end, tz)`. Identical arithmetic —
-         wall-clock days × 1440 plus the minute remainder, NOT elapsed ms, so a
-         1h meeting across a spring-forward boundary stays 1h — but it reuses
-         the two parses and the display-zone proxy we have already built. The
-         call would redo `parseInstant` twice and `displayDate(start)` once,
-         and with a display zone that proxy is an `Intl.formatToParts`, which
-         is the most expensive thing in this function by an order of magnitude.
-
-         `wallStart` is `startDate` in every case except a date-only instant on
-         a NON-all-day event (malformed, but reachable), where the two disagree
-         about the zone — so the rare branch keeps the old meaning exactly. */
+      // wall-clock minutes, NOT elapsed ms, so a 1h meeting across a DST change stays 1h
       const wallStart = startIsDateOnly ? displayDate(startMs, tz) : startDate;
       const rawEnd = Math.max(
         rawStart,
@@ -178,19 +146,7 @@ export function projectEvents(
           minutesOfDate(endDate) -
           minutesOfDate(wallStart),
       );
-      /* ── the split ──────────────────────────────────────────────────
-         `rawStart`/`rawEnd` are wall-clock minutes in the START DAY's
-         coordinates, so segment `k` is the slice `[k·1440, (k+1)·1440)`.
-         Working in wall-clock minutes rather than elapsed ms is what makes a
-         23- or 25-hour DST night come out right: each segment is exactly the
-         part of the event that day's grid can draw, whatever the day's real
-         duration is.
-
-         `n` counts the days the event's own span touches, NOT the ones this
-         view can see — so an id is the same string whichever week you are
-         looking at, and `i < n - 1` means "continues past midnight" rather
-         than "ran off the edge of the view". An end landing exactly on a
-         midnight belongs to the day before it: 23:00→24:00 is one segment. */
+      // `n` counts the event's own days, not the visible ones, so segment ids are view-independent
       const n = rawEnd > rawStart ? Math.ceil(rawEnd / MINUTES_PER_DAY) : 1;
       if (startCol + n - 1 < 0) return;
 
@@ -227,12 +183,7 @@ export function projectEvents(
     }
   };
 
-  /* The window prefilter. A real store holds years of events and a view shows
-     days of them, so the common case for this loop is "not on screen" — and
-     `place` costs two `Date.parse`es, two proxy `Date`s and an object spread
-     before it works that out. `mayOverlapWindow` is two string comparisons and
-     is conservative: it never drops anything `place` would have kept.
-     See `lib/event-window.ts`. */
+  // conservative string-compare prefilter; never drops anything `place` would keep
   const visible = eventWindow(first, view.days[view.days.length - 1]);
 
   for (const e of events) {
@@ -241,10 +192,6 @@ export function projectEvents(
       place(e, e.start, e.end);
       continue;
     }
-    /* Expansion is the most expensive call in this loop — it walks candidate
-       periods from DTSTART — and a store full of series that ended, or that
-       have not begun, produces nothing for all of it. Two one-sided RFC 5545
-       facts skip those without expanding. See `seriesMayOverlapWindow`. */
     if (!seriesMayOverlapWindow(e.rrule, e.start, visible)) continue;
     const { occurrences, truncated } = expand(e, range);
     for (const occ of occurrences) place(e, occ.start, occ.end, occ, truncated);

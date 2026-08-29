@@ -16,21 +16,7 @@ import {
 import type { CalendarColor } from "./calendar-sources";
 import { MINUTES_PER_DAY } from "./date-math";
 
-/* ────────────────────────────────────────────────────────────────────
-   Lexing: unfold → content lines
-   ──────────────────────────────────────────────────────────────────── */
-
-/**
- * Undo RFC 5545 §3.1 folding — the exact inverse of `foldLine` in `ics.ts`.
- *
- * A line beginning with a space or a horizontal tab is a continuation of the
- * previous one; exactly one leading character is removed and the rest is
- * appended with no separator. Accepts CRLF, bare LF and bare CR, because
- * files arrive through copy-paste and text editors as often as over the wire.
- *
- * Blank lines are dropped, but only *after* unfolding: a folded line whose
- * continuation is a single space carries a real space.
- */
+/** Undo RFC 5545 §3.1 folding. Accepts CRLF, LF and CR; blank lines dropped after unfolding. */
 export function unfoldICS(text: string): string[] {
   // strip a UTF-8 BOM
   const src = text.replace(/^﻿/, "");
@@ -134,15 +120,10 @@ export function unescapeText(s: string): string {
         ? "\n"
         : next === "\\" || next === ";" || next === "," || next === ":"
           ? next
-          : // unknown escape: keep both characters rather than eat the backslash
-            "\\" + next;
+          : "\\" + next;
   }
   return out;
 }
-
-/* ────────────────────────────────────────────────────────────────────
-   Dates
-   ──────────────────────────────────────────────────────────────────── */
 
 const DATE_VALUE = /^(\d{4})(\d{2})(\d{2})$/;
 const DATE_TIME_VALUE = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z)?$/;
@@ -218,10 +199,6 @@ export function parseICSDuration(value: string): number | null {
     Math.round(Number(s ?? 0) / 60);
   return sign === "-" ? -minutes : minutes;
 }
-
-/* ────────────────────────────────────────────────────────────────────
-   Import
-   ──────────────────────────────────────────────────────────────────── */
 
 /** Something the file contained and this parser refused to represent. */
 export interface ICSSkip {

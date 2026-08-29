@@ -49,6 +49,8 @@ export const AllDayChip = memo(function AllDayChip({
   return (
     <div
       data-cal-event={event.id}
+      data-day={startDay}
+      data-end-day={endDay}
       data-selected={selected || undefined}
       role="button"
       // aria-pressed: role="button" doesn't support aria-selected

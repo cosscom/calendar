@@ -234,8 +234,7 @@ function AccountHeader({
     <header className="flex flex-col gap-1 px-1">
       <div className="flex items-center gap-2">
         {account.avatarUrl ? (
-          /* eslint-disable-next-line @next/next/no-img-element -- the package
-             has no framework; a host that wants next/image passes a slot. */
+          /* eslint-disable-next-line @next/next/no-img-element */
           <img
             src={account.avatarUrl}
             alt=""
@@ -390,12 +389,7 @@ function CalendarRow({
 
   return (
     <li className="group/cal flex items-center gap-1">
-      {/*
-        The whole row is the toggle. `role="checkbox"` rather than a Switch:
-        a list of eight switches reads as a settings form, and the affordance
-        people expect here — the one every calendar app ships — is a colour
-        dot that empties out when the calendar is off.
-      */}
+      {/* the whole row is the checkbox */}
       <button
         type="button"
         role="checkbox"

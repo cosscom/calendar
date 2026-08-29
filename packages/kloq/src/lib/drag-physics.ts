@@ -25,8 +25,7 @@ const TILT_DEG = 6;
 const SPEED_REF = 1400;
 const MAX_TILT_DEG = 8;
 
-/* rotate is underdamped (ζ≈0.45) so a stop overshoots and wobbles; scale is
-   closer to critical so the lift never visibly pulses */
+// rotate is underdamped (ζ≈0.45) so a stop wobbles; scale is near-critical so the lift never pulses
 const ROTATE_K = 320;
 const ROTATE_C = 16;
 const SCALE_K = 380;

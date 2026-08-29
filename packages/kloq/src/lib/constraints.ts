@@ -167,9 +167,7 @@ export function refusalOf(c: Constraints, req: DropRequest): Refusal | null {
     }
   }
 
-  /* The host's veto, last: it is the most expensive and the most likely to
-     want a fully-formed target. Never called without an event — a create has
-     nothing to hand it, which is exactly why `isSlotDisabled` exists. */
+  // Host veto last: most expensive, and never called without an event.
   if (c.hasDropRule && req.event && !c.canDrop(req.event, target))
     return { gesture, reason: "canDrop", slot: target };
 
