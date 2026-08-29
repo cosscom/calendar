@@ -1,11 +1,12 @@
 import React from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
-import { Capture, toScene } from "../Capture";
+import { CameraCapture, toScene } from "../Capture";
 import markers from "../markers/cold-open.json";
 import { MONO_STACK } from "../ui";
 
 const RELEASE = markers.markers.find((m) => m.label === "release")!.frame;
-const FROM = RELEASE - 36;
+export const COLD_FROM = RELEASE - 36;
+const FROM = COLD_FROM;
 
 /** damped spring, the shape the engine samples into CSS linear() */
 const springPath = (w: number, h: number, stiffness = 380, damping = 30, mass = 1) => {
@@ -32,7 +33,7 @@ export const ColdOpen: React.FC = () => {
   const H = 150;
   return (
     <AbsoluteFill style={{ background: "#04050a", opacity: fadeIn * fadeOut }}>
-      <Capture name="cold-open" from={FROM} zoom={1.45} origin={[0.62, 0.55]} />
+      <CameraCapture name="cold-open" track={markers} from={FROM} zoom={1.55} smooth={0.08} />
       <AbsoluteFill style={{ background: "radial-gradient(70% 70% at 60% 50%, transparent 40%, rgba(4,5,10,0.55) 100%)" }} />
       <div
         style={{

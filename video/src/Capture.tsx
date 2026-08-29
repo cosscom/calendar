@@ -10,8 +10,20 @@ import {
 } from "remotion";
 import { Keycap, MONO_STACK } from "./ui";
 
+/** Caption cards are off: the footage and the voice carry it. Flip to bring them back. */
+export const SHOW_CAPTIONS = false;
+
+/** true while a scene with a voice-over file is rendering — captions step aside */
+export const VoiceContext = React.createContext(false);
+
 export type Marker = { frame: number; label: string; keys?: string[]; hint?: string; [k: string]: unknown };
-export type Markers = { frames: number; markers: Marker[] };
+export type Markers = {
+  frames: number;
+  markers: Marker[];
+  viewport?: { width: number; height: number; dpr: number };
+  /** per capture frame: [x, y, pressed] in the capture's CSS px */
+  pointer?: number[][];
+};
 
 const GLYPH: Record<string, string> = {
   Meta: "⌘", Alt: "⌥", Shift: "⇧", Control: "⌃", Enter: "↵", Escape: "esc",
@@ -69,6 +81,71 @@ export const Capture: React.FC<{
     >
       {video}
     </div>
+  );
+};
+
+const Cursor: React.FC<{ x: number; y: number; down: boolean; scale: number }> = ({ x, y, down, scale }) => (
+  <div style={{ position: "absolute", left: x, top: y, transform: `scale(${scale * (down ? 0.86 : 1)})`, transformOrigin: "4px 3px", pointerEvents: "none" }}>
+    {down ? (
+      <div style={{ position: "absolute", left: -18, top: -18, width: 44, height: 44, borderRadius: 22, background: "rgba(129,140,248,0.22)", border: "1.5px solid rgba(129,140,248,0.55)" }} />
+    ) : null}
+    <svg width="34" height="44" viewBox="0 0 34 44" style={{ display: "block", filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.5))" }}>
+      <path d="M4 3 L4 33 L12 25 L18 39 L24 36 L18 23 L29 22 Z" fill="#0b0d14" stroke="#ffffff" strokeWidth="2.2" strokeLinejoin="round" />
+    </svg>
+  </div>
+);
+
+/**
+ * A capture with a camera. `camera="follow"` pans and zooms with the recorded
+ * pointer (smoothed); a `[x, y]` fixes the zoom origin. The cursor is drawn in
+ * post from the same pointer log, since headless captures have none.
+ */
+export const CameraCapture: React.FC<{
+  name: string;
+  track: Markers;
+  from?: number;
+  to?: number;
+  rate?: number;
+  zoom?: number;
+  camera?: "follow" | [number, number];
+  cursor?: boolean;
+  smooth?: number;
+}> = ({ name, track, from = 0, to, rate = 1, zoom = 1.8, camera = "follow", cursor = true, smooth = 0.14 }) => {
+  const frame = useCurrentFrame();
+  const vp = track.viewport ?? { width: 1280, height: 720, dpr: 1.5 };
+  const k = CAP_W / vp.width; // capture CSS px → output px
+  const pts = track.pointer ?? [];
+  const at = (f: number) => pts[Math.max(0, Math.min(pts.length - 1, Math.round(from + f * rate)))] ?? [vp.width / 2, vp.height / 2, 0];
+  // deterministic smoothing: replay the EMA from the segment's first frame
+  let tx = at(0)[0];
+  let ty = at(0)[1];
+  for (let f = 1; f <= frame; f++) {
+    const p = at(f);
+    tx += (p[0] - tx) * smooth;
+    ty += (p[1] - ty) * smooth;
+  }
+  const target = camera === "follow" ? [tx * k, ty * k] : [camera[0] * CAP_W, camera[1] * CAP_H];
+  // keep the zoomed image covering the frame
+  const cx = Math.max(CAP_W / 2 / zoom, Math.min(CAP_W - CAP_W / 2 / zoom, target[0]));
+  const cy = Math.max(CAP_H / 2 / zoom, Math.min(CAP_H - CAP_H / 2 / zoom, target[1]));
+  const p = at(frame);
+  return (
+    <AbsoluteFill style={{ overflow: "hidden" }}>
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: CAP_W,
+          height: CAP_H,
+          transform: `translate(${CAP_W / 2 - cx * zoom}px, ${CAP_H / 2 - cy * zoom}px) scale(${zoom})`,
+          transformOrigin: "0 0",
+        }}
+      >
+        <OffthreadVideo src={staticFile(`captures/${name}.mp4`)} startFrom={from} endAt={to} playbackRate={rate} muted style={{ width: CAP_W, height: CAP_H, display: "block" }} />
+        {cursor && pts.length ? <Cursor x={p[0] * k} y={p[1] * k} down={p[2] === 1} scale={1.1 / zoom} /> : null}
+      </div>
+    </AbsoluteFill>
   );
 };
 
@@ -151,7 +228,9 @@ export const Caption: React.FC<{
 }> = ({ kicker, title, sub, at = 0, until, corner = "tl", style }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const voiced = React.useContext(VoiceContext);
   const inS = spring({ frame: frame - at, fps, config: { damping: 18, stiffness: 180 } });
+  if (voiced || !SHOW_CAPTIONS) return null;
   const outO = until === undefined ? 1 : interpolate(frame, [until - 8, until], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   if (frame < at) return null;
   const pos: React.CSSProperties = {

@@ -1,10 +1,18 @@
 import React from "react";
 import { AbsoluteFill, Series, interpolate, useCurrentFrame } from "remotion";
-import { Caption, Capture, Shade } from "../Capture";
+import { CameraCapture, Caption, Shade, type Markers } from "../Capture";
+import weld from "../markers/physics-weld.json";
+import create from "../markers/physics-create.json";
+import promote from "../markers/physics-promote.json";
+import resize from "../markers/physics-resize.json";
+import align from "../markers/physics-align.json";
+import failure from "../markers/physics-failure.json";
+
+const TRACKS: Record<string, Markers> = { "physics-weld": weld, "physics-create": create, "physics-promote": promote, "physics-resize": resize, "physics-align": align, "physics-failure": failure };
 
 type Clip = { name: string; from: number; to: number; title: string; sub: string; origin: [number, number]; zoom?: number; num: number };
 
-const CLIPS: Clip[] = [
+export const CLIPS: Clip[] = [
   { name: "physics-weld", from: 6, to: 66, num: 3, title: "The weld", sub: "The point you grabbed never leaves the pointer. The origin waits at 40%.", origin: [0.3, 0.3] },
   { name: "physics-create", from: 8, to: 68, num: 2, title: "Visible magnetism", sub: "Eases into each 15-minute snap instead of teleporting.", origin: [0.14, 0.38] },
   { name: "physics-promote", from: 36, to: 104, num: 6, title: "Mid-gesture promotion", sub: "A timed draft morphs into the all-day lane without letting go.", origin: [0.6, 0.2] },
@@ -17,10 +25,10 @@ const ClipView: React.FC<{ clip: Clip }> = ({ clip }) => {
   const frame = useCurrentFrame();
   const len = clip.to - clip.from;
   const inO = interpolate(frame, [0, 5], [0, 1], { extrapolateRight: "clamp" });
-  const zoom = (clip.zoom ?? 1.3) + interpolate(frame, [0, len], [0, 0.05]);
+  const zoom = (clip.zoom ?? 1.45) + interpolate(frame, [0, len], [0, 0.05]);
   return (
     <AbsoluteFill style={{ opacity: inO }}>
-      <Capture name={clip.name} from={clip.from} to={clip.to} zoom={zoom} origin={clip.origin} />
+      <CameraCapture name={clip.name} track={TRACKS[clip.name]} from={clip.from} to={clip.to} zoom={zoom} smooth={0.1} />
       <Shade top />
       <Caption kicker={`pin ${clip.num}`} title={clip.title} sub={clip.sub} at={2} />
     </AbsoluteFill>

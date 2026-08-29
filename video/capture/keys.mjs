@@ -1,8 +1,9 @@
 import { openSession, focusGrid, ev, center } from "./harness.mjs";
-const s = await openSession({ name: "keys" });
+const s = await openSession({ name: "keys", view: "3" });
 await focusGrid(s);
 const g = await s.grid();
-await s.moveTo(g.at(6, 12).x, g.at(6, 12).y);
+// `c` creates at the next hour in today's column (Wed = 0); park the pointer there so the camera has it
+await s.moveTo(g.at(0, 11.2).x + 40, g.at(0, 11.2).y);
 await s.hold(0.4);
 await s.key("c", "c", { hint: "new event at the next hour" });
 await s.hold(0.4);

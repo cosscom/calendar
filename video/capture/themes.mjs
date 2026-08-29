@@ -1,6 +1,6 @@
 import { openSession, focusGrid } from "./harness.mjs";
-const THEMES = ["coss", "midnight", "paper", "forest", "ultraviolet", "terminal", "rose", "dracula", "nord", "tokyo-night", "catppuccin", "gruvbox", "solarized", "one"];
-const ORIGIN = { paper: "light", forest: "light", ultraviolet: "light", rose: "light", solarized: "light", coss: "light" };
+const THEMES = ["coss", "midnight", "paper", "forest", "ultraviolet", "terminal", "rose", "dracula", "nord", "tokyo-night", "catppuccin", "gruvbox", "solarized", "one", "calcom", "graphite", "ember", "geist", "ivory"];
+const ORIGIN = { paper: "light", forest: "light", ultraviolet: "light", rose: "light", solarized: "light", coss: "light", calcom: "light", ivory: "light" };
 const s = await openSession({ name: "themes", theme: "midnight", scheme: "dark" });
 await focusGrid(s);
 const g = await s.grid();

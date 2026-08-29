@@ -5,7 +5,9 @@
   "main": "index.js",
   "scripts": {
     "studio": "remotion studio",
-    "render": "remotion render"
+    "render": "remotion render kloq-launch out/kloq-launch.raw.mp4 --log=error && ffmpeg -y -loglevel error -i out/kloq-launch.raw.mp4 -c:v copy -af loudnorm=I=-16:TP=-1.5:LRA=11 -c:a aac -b:a 192k out/kloq-launch.mp4 && rm out/kloq-launch.raw.mp4",
+    "cues": "tsx src/print-cues.ts",
+    "render:scenes": "for s in cold-open component physics keys views scale command-k design-mode themes outro; do remotion render $s out/scenes/$s.mov --codec=prores --prores-profile=standard --log=error || exit 1; done"
   },
   "keywords": [],
   "author": "",

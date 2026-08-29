@@ -3,7 +3,8 @@ import { AbsoluteFill } from "remotion";
 import { Caption, Capture, ChordOverlay, Shade } from "../Capture";
 import markers from "../markers/views.json";
 
-const FROM = 10;
+export const VIEWS_FROM = 10;
+const FROM = VIEWS_FROM;
 const RATE = 1.0;
 
 export const Views: React.FC = () => (

@@ -5,8 +5,10 @@ import markers from "../markers/scale.json";
 import perf from "../markers/perf.json";
 import { MONO_STACK } from "../ui";
 
-const FROM = 12;
-const RATE = 1.15;
+export const SCALE_FROM = 12;
+export const SCALE_RATE = 1.15;
+const FROM = SCALE_FROM;
+const RATE = SCALE_RATE;
 
 const Stat: React.FC<{ v: string; k: string; delay: number }> = ({ v, k, delay }) => {
   const frame = useCurrentFrame();

@@ -11,9 +11,14 @@ import { DesignMode } from "./scenes/DesignMode";
 import { Themes } from "./scenes/Themes";
 import { Outro } from "./scenes/Outro";
 import { loadFonts } from "./fonts";
+import { cues } from "./sfx";
+import { VoiceContext } from "./Capture";
 import { FONT_STACK } from "./ui";
 
-export const SCENES = [
+/** Design mode is a builder's tool; flip this off to cut the scene from the film. */
+export const INCLUDE_DESIGN_MODE = true;
+
+const ALL_SCENES = [
   { id: "cold-open", frames: 100, C: ColdOpen },
   { id: "component", frames: 150, C: Component },
   { id: "physics", frames: PHYSICS_FRAMES, C: Physics },
@@ -25,6 +30,8 @@ export const SCENES = [
   { id: "themes", frames: 190, C: Themes },
   { id: "outro", frames: 200, C: Outro },
 ] as const;
+
+export const SCENES = ALL_SCENES.filter((s) => INCLUDE_DESIGN_MODE || s.id !== "design-mode");
 
 export const TOTAL = SCENES.reduce((a, s) => a + s.frames, 0);
 
@@ -61,6 +68,13 @@ export const Main: React.FC = () => {
           return ducked(f) ? base * 0.35 : base;
         }}
       />
+      {cues().map((c, i) =>
+        has(`audio/sfx/${c.sfx}.mp3`) ? (
+          <Sequence key={`${c.sfx}-${i}`} from={c.frame} durationInFrames={60}>
+            <Audio src={staticFile(`audio/sfx/${c.sfx}.mp3`)} volume={c.sfx === "tick" || c.sfx === "key" ? 0.5 : 0.8} />
+          </Sequence>
+        ) : null,
+      )}
       {vo.map((v) =>
         v ? (
           <Sequence key={v.file} from={v.start} durationInFrames={v.frames}>
@@ -71,7 +85,9 @@ export const Main: React.FC = () => {
       <Series>
         {SCENES.map((s) => (
           <Series.Sequence key={s.id} durationInFrames={s.frames}>
-            <s.C />
+            <VoiceContext.Provider value={has(`audio/vo/${s.id}.mp3`)}>
+              <s.C />
+            </VoiceContext.Provider>
           </Series.Sequence>
         ))}
       </Series>

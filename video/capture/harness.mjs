@@ -22,8 +22,10 @@ export async function openSession({
   scheme = "dark",
   time = new Date("2026-08-26T09:30:00"),
   prefs,
-  deviceScaleFactor = 1.5,
+  deviceScaleFactor = 2,
   onboarded = true,
+  /** a view key to press before recording: "3" (3-day), "d", "w"… */
+  view,
 }) {
   const browser = await chromium.launch({ headless: true });
   const ctx = await browser.newContext({
@@ -52,6 +54,14 @@ export async function openSession({
   await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
   await page.clock.pauseAt(new Date(time.getTime() + 60_000));
   await page.clock.runFor(500);
+  if (view) {
+    await page.mouse.click(width - 40, height * 0.6);
+    await page.clock.runFor(300);
+    await page.keyboard.press(view);
+    await page.clock.runFor(900);
+    await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()));
+    await page.clock.runFor(300);
+  }
 
   const cdp = await ctx.newCDPSession(page);
   await cdp.send("Animation.enable");
@@ -77,6 +87,8 @@ export async function openSession({
   let n = 0;
   let scale = 1;
   const markers = [];
+  const pointer = []; // per recorded frame: [x, y, down] in CSS px
+  let down = false;
 
   const step = async (dt) => {
     await page.evaluate((dt) => window.__stepAnimations(dt), dt);
@@ -108,6 +120,7 @@ export async function openSession({
           animations: "allow",
           caret: "hide",
         });
+        pointer.push([Math.round(api.mouse.x), Math.round(api.mouse.y), down ? 1 : 0]);
         n++;
       }
     },
@@ -153,6 +166,7 @@ export async function openSession({
       const pxPerMin = box.height / (24 * 60);
       return {
         box,
+        cols: cols || 7,
         colW,
         pxPerMin,
         hourH: pxPerMin * 60,
@@ -164,16 +178,35 @@ export async function openSession({
     },
     async close() {
       await browser.close();
-      writeFileSync(path.join(MARKER_ROOT, `${name}.json`), JSON.stringify({ frames: n, markers }, null, 1));
+      writeFileSync(
+        path.join(MARKER_ROOT, `${name}.json`),
+        JSON.stringify({ frames: n, viewport: { width, height, dpr: deviceScaleFactor }, markers, pointer }),
+      );
       encode(name, dir);
     },
   };
-  // track the pointer so glideTo works
+  // track the pointer so glideTo works and the cursor can be drawn in post
   const rawMove = page.mouse.move.bind(page.mouse);
   page.mouse.move = async (x, y, o) => {
     api.mouse.x = x;
     api.mouse.y = y;
     return rawMove(x, y, o);
+  };
+  const rawClick = page.mouse.click.bind(page.mouse);
+  page.mouse.click = async (x, y, o) => {
+    api.mouse.x = x;
+    api.mouse.y = y;
+    return rawClick(x, y, o);
+  };
+  const rawDown = page.mouse.down.bind(page.mouse);
+  const rawUp = page.mouse.up.bind(page.mouse);
+  page.mouse.down = async (o) => {
+    down = true;
+    return rawDown(o);
+  };
+  page.mouse.up = async (o) => {
+    down = false;
+    return rawUp(o);
   };
   return api;
 }
@@ -189,7 +222,7 @@ export function encode(name, dir) {
     "-y", "-loglevel", "error",
     "-framerate", String(FPS),
     "-i", path.join(dir, "%04d.png"),
-    "-c:v", "libx264", "-preset", "slow", "-crf", "14",
+    "-c:v", "libx264", "-preset", "slow", "-crf", "15", "-level", "5.1",
     "-pix_fmt", "yuv420p", "-movflags", "+faststart",
     out,
   ]);
@@ -206,7 +239,7 @@ export async function center(locator) {
 /** a plain click on empty grid so the calendar owns the keyboard */
 export async function focusGrid(s) {
   const g = await s.grid();
-  const p = g.at(6, 11.5);
+  const p = g.at(g.cols - 1, 11.5);
   await s.page.mouse.click(p.x, p.y);
   await s.advance(300);
 }

@@ -1,17 +1,18 @@
 import { openSession, center, ev } from "./harness.mjs";
-const s = await openSession({ name: "cold-open" });
+// 3-day view: Wed(0) Thu(1) Fri(2)
+const s = await openSession({ name: "cold-open", view: "3" });
 const g = await s.grid();
-const c = await center(ev(s, "seed-design"));
-await s.moveTo(c.x - 120, c.y + 140);
+const c = await center(ev(s, "seed-deep"));
+await s.moveTo(c.x - 160, c.y + 180);
 await s.hold(0.2);
-await s.glideTo(c.x, c.y - 4, 0.5);
+await s.glideTo(c.x, c.y - 6, 0.5);
 await s.hold(0.1);
 await s.page.mouse.down();
 s.slowmo(3);
 await s.hold(0.15);
 s.mark("pickup");
-const to = g.at(3, 14.5);
-await s.glideTo(to.x, to.y + 2, 1.3);
+const to = g.at(1, 13.75);
+await s.glideTo(to.x, to.y, 1.3);
 s.mark("release");
 s.slowmo(6);
 await s.page.mouse.up();

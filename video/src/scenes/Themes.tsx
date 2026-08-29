@@ -8,7 +8,8 @@ const NAMES: Record<string, string> = {
   rose: "Rosé", dracula: "Dracula", nord: "Nord", "tokyo-night": "Tokyo Night", catppuccin: "Catppuccin", gruvbox: "Gruvbox",
   solarized: "Solarized", one: "One",
 };
-const FROM = 8;
+export const THEMES_FROM = 8;
+const FROM = THEMES_FROM;
 const RATE = 1.0;
 
 export const Themes: React.FC = () => {
@@ -21,7 +22,7 @@ export const Themes: React.FC = () => {
     <AbsoluteFill style={{ background: "#04050a" }}>
       <Capture name="themes" from={FROM} rate={RATE} />
       <Shade top />
-      <Caption kicker="Themes" title="14 themes × light and dark" sub="4.5:1 contrast measured across every theme, scheme and event colour." at={2} />
+      <Caption kicker="Themes" title="19 themes × light and dark" sub="4.5:1 contrast measured across every theme, scheme and event colour." at={2} />
       <div style={{ position: "absolute", right: 56, top: 48, display: "flex", gap: 12, alignItems: "center" }}>
         <div style={{ padding: "10px 20px", borderRadius: 999, background: "rgba(6,7,12,0.75)", border: "1px solid rgba(255,255,255,0.12)", color: "#f4f4f8", fontSize: 30, fontWeight: 600 }}>
           {name}
