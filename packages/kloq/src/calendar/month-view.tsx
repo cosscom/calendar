@@ -25,7 +25,7 @@ import {
   stepJiggle,
   type JiggleState,
 } from "../lib/drag-physics";
-import type { CommitResult } from "./use-drag-engine";
+import type { CommitResult } from "../lib/drag-engine/types";
 import {
   EventContextMenu,
   GridContextMenu,

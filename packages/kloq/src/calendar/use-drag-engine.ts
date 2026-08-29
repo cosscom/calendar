@@ -13,17 +13,13 @@ import {
   snapMinutes,
   formatDaySpan,
   type PlacedEvent,
-  type ViewDescriptor,
 } from "../lib/calendar-types";
-import type { KloqSettings } from "../lib/calendar-config";
 import { announceRefused, type RefusedGesture } from "../lib/announce";
-import { withoutSegment } from "../lib/recurrence";
 import {
   allDaySlot,
   allows,
   NO_CONSTRAINTS,
   timedSlot,
-  type Constraints,
   type ConstraintGesture,
   type DropRequest,
 } from "../lib/constraints";
@@ -35,7 +31,6 @@ import {
   kickJiggle,
   liftOf,
   stepJiggle,
-  type JiggleState,
 } from "../lib/drag-physics";
 import {
   beginLongPress,
@@ -44,301 +39,15 @@ import {
   longPressTick,
   wantsLongPress,
   LONG_PRESS_MS,
-  type LongPressState,
 } from "../lib/long-press";
 import { SPRING, SPRING_MS, RESIZE_SPRING, ms, prefersReducedMotion } from "../lib/springs";
 import { MINUTES_PER_DAY } from "../lib/date-math";
 import { useLatest } from "../lib/use-latest";
 
-const EDGE_ZONE = 56; // px from scroll edge where auto-scroll engages
-const EDGE_MAX_V = 14; // px per frame at full ramp
-const EASE = 0.38; // per-frame lerp toward the snapped target
-const LABEL_FLIP_H = 28; // below this height the draft label moves outside
-const LANE_ROW_H = 22;
-
-/** px of overshoot per px/s of release velocity, capped at ±10px */
-const RESIZE_PUSH = 0.012;
-
-// capture throws for a pointer already gone by the time the handler runs
-const capturePointer = (el: Element, pointerId: number) => {
-  try {
-    el.setPointerCapture(pointerId);
-  } catch {
-    /* uncapturable pointer */
-  }
-};
-
-/** px window inside which an edge magnetically aligns to another event's edge */
-const ALIGN_PX = 4;
-
-// touch threshold sits above base-ui's 10px long-press cancel radius, so a drag and its menu are exclusive
-const TOUCH_THRESHOLD_PX = 12;
-const BASEUI_LONG_PRESS_MOVE_PX = 10;
-// what a long-press create makes when you lift without dragging; same as ⌘K quick-add
-const TOUCH_CREATE_MIN = 30;
-
-interface CreateDrag {
-  kind: "create";
-  pointerId: number;
-  captureEl: HTMLElement;
-  downX: number;
-  downY: number;
-  dayIndex: number;
-  anchorRawY: number;
-  moved: boolean;
-  mode: "timed" | "allday";
-  curDay: number;
-  /** whole days the growing edge has crossed past midnight (−1, 0 or 1) */
-  dayDelta: number;
-  /** the welded ghost drawn in the neighbouring column past midnight */
-  overflow: HTMLElement | null;
-  vTop: number;
-  vHeight: number;
-  vLeft: number;
-  vWidth: number;
-  /** last span the constraints accepted */
-  okStart: number;
-  okEnd: number;
-  everOk: boolean;
-}
-
-interface LaneCreateDrag {
-  kind: "lane-create";
-  pointerId: number;
-  captureEl: HTMLElement;
-  downX: number;
-  downY: number;
-  anchorDay: number;
-  curDay: number;
-  moved: boolean;
-  everOk: boolean;
-  vLeft: number;
-  vWidth: number;
-}
-
-interface LaneMoveDrag {
-  kind: "lane-move";
-  pointerId: number;
-  captureEl: HTMLElement;
-  downX: number;
-  downY: number;
-  event: PlacedEvent;
-  node: HTMLElement;
-  ghost: HTMLElement | null;
-  grabOffsetDays: number;
-  moved: boolean;
-  cancelled: boolean;
-  vDx: number;
-  jiggle: JiggleState;
-  jiggleT: number;
-  targetStartDay: number;
-}
-
-interface LaneResizeDrag {
-  kind: "lane-resize";
-  edge: "left" | "right";
-  pointerId: number;
-  captureEl: HTMLElement;
-  downX: number;
-  downY: number;
-  event: PlacedEvent;
-  node: HTMLElement;
-  moved: boolean;
-  cancelled: boolean;
-  vLeft: number;
-  vWidth: number;
-  targetStartDay: number;
-  targetEndDay: number;
-}
-
-interface MoveDrag {
-  kind: "move";
-  pointerId: number;
-  captureEl: HTMLElement;
-  downX: number;
-  downY: number;
-  event: PlacedEvent;
-  node: HTMLElement;
-  /** the other segments of a midnight split — they take the same `translate()` */
-  siblings: HTMLElement[];
-  ghost: HTMLElement | null;
-  timeEl: HTMLElement | null;
-  originTop: number;
-  originLeft: number;
-  grabOffsetY: number;
-  moved: boolean;
-  cancelled: boolean;
-  dup: boolean;
-  vDx: number;
-  vDy: number;
-  jiggle: JiggleState;
-  jiggleT: number;
-  targetDayIndex: number;
-  targetStartMin: number;
-}
-
-interface ResizeDrag {
-  kind: "resize";
-  edge: "start" | "end";
-  pointerId: number;
-  captureEl: HTMLElement;
-  downX: number;
-  downY: number;
-  event: PlacedEvent;
-  node: HTMLElement;
-  timeEl: HTMLElement | null;
-  moved: boolean;
-  cancelled: boolean;
-  vTop: number;
-  vHeight: number;
-  // minutes may leave [0,1440] when the dragged edge crosses midnight
-  targetStartMin: number;
-  targetEndMin: number;
-  overflow: HTMLElement | null;
-}
-
-type Drag = CreateDrag | MoveDrag | ResizeDrag | LaneCreateDrag | LaneMoveDrag | LaneResizeDrag;
-
-// "create": press on empty grid/lane arms a create; "yield": press on a block — base-ui's menu wins
-type PressMode = "create" | "yield";
-
-interface Shared {
-  drag: Drag | null;
-  raf: number;
-  pointer: { x: number; y: number };
-  lastPointer: { x: number; y: number; t: number };
-  velocity: number; // EMA px/s
-  vx: number;
-  vy: number;
-  altHeld: boolean;
-  reduced: boolean;
-  pointerType: string;
-  press: LongPressState | null;
-  pressMode: PressMode | null;
-  /** minimum span a long-press create shows before the finger moves; 0 on every other path */
-  holdSpan: number;
-  /** `hourHeight` the live drag's origin geometry was computed against */
-  scale: number;
-  refused: boolean;
-  refusedSaid: boolean;
-  alignCands: number[] | null;
-}
-
-/**
- * `void` = store updated synchronously. A promise leaves the block welded where it
- * dropped until it resolves: `true` once the store is updated and flushed, `false` to decline.
- */
-export type CommitResult = void | Promise<boolean>;
-
-function landCommit(
-  result: CommitResult,
-  settled: () => void,
-  declined: () => void,
-): void {
-  if (result && typeof (result as Promise<boolean>).then === "function") {
-    void (result as Promise<boolean>).then(
-      (ok) => (ok ? settled() : declined()),
-      () => declined(),
-    );
-    return;
-  }
-  settled();
-}
-
-// DOM-level lookup of a split event's other segments — no registry, usable from pointerdown
-function segmentSiblings(
-  event: PlacedEvent,
-  node: HTMLElement,
-): HTMLElement[] {
-  if (event.segment.n <= 1) return [];
-  const base = withoutSegment(event.id);
-  const root = node.closest("[data-craft='intent-threshold']") ?? node.ownerDocument;
-  const out: HTMLElement[] = [];
-  root.querySelectorAll<HTMLElement>("[data-cal-event]").forEach((el) => {
-    const id = el.dataset.calEvent;
-    if (el !== node && id && withoutSegment(id) === base) out.push(el);
-  });
-  return out;
-}
-
-function setTransformAll(
-  node: HTMLElement,
-  siblings: readonly HTMLElement[],
-  value: string,
-): void {
-  node.style.transform = value;
-  for (const sib of siblings) sib.style.transform = value;
-}
-
-// returns the node's own animation — the one whose `onfinish` drives the commit
-function animateAll(
-  node: HTMLElement,
-  siblings: readonly HTMLElement[],
-  keyframes: Keyframe[],
-  options: KeyframeAnimationOptions,
-): Animation {
-  for (const sib of siblings) sib.animate(keyframes, options);
-  return node.animate(keyframes, options);
-}
-
-function springHomeFrom(
-  node: HTMLElement,
-  from: string,
-  done: () => void,
-  siblings: readonly HTMLElement[] = [],
-): void {
-  const anim = animateAll(
-    node,
-    siblings,
-    [
-      { transform: from, "--kloq-lift": node.style.getPropertyValue("--kloq-lift") || "1" },
-      { transform: "none", "--kloq-lift": "0" },
-    ],
-    { duration: SPRING_MS, easing: SPRING },
-  );
-  anim.onfinish = () => {
-    setTransformAll(node, siblings, "");
-    done();
-  };
-}
-
-const liftFrom = (j: JiggleState) => ({ "--kloq-lift": liftOf(j).toFixed(3) });
-const LIFT_REST = { "--kloq-lift": "0" };
-
-interface DragEngineOpts {
-  /** the engine works in column space; the caller materialises instants at commit */
-  view: ViewDescriptor;
-  /** a prop, not `useKloqSettings()`: the rAF loop reads it via `optsRef` and must see changes */
-  settings: KloqSettings;
-  scrollRef: React.RefObject<HTMLDivElement | null>;
-  canvasRef: React.RefObject<HTMLDivElement | null>;
-  draftRef: React.RefObject<HTMLDivElement | null>;
-  laneRef: React.RefObject<HTMLDivElement | null>;
-  laneDraftRef: React.RefObject<HTMLDivElement | null>;
-  openEditor: (id: string) => void;
-  /** a true click on empty grid — the gesture never crossed the threshold */
-  onCanvasClick?: (at?: { clientX: number; clientY: number }) => void;
-  commitCreate: (draft: {
-    dayIndex: number;
-    startMin: number;
-    endMin: number;
-    allDay?: boolean;
-    endDayIndex?: number;
-  }) => string;
-  commitMove: (id: string, patch: { dayIndex: number; startMin: number }) => CommitResult;
-  commitResize: (id: string, patch: { startMin: number; endMin: number }) => CommitResult;
-  commitSpan: (id: string, patch: { dayIndex: number; endDayIndex: number }) => CommitResult;
-  /** ⌥-drag: clone `sourceId` at the drop target */
-  commitDuplicate: (
-    sourceId: string,
-    patch: { dayIndex: number; startMin: number },
-  ) => string;
-  /** called per frame — must return a stable array */
-  getTimedEvents: () => PlacedEvent[];
-  constraints?: Constraints;
-  /** refusals only — at most one polite sentence per gesture, one assertive on a refused release */
-  announce?: (message: string, politeness?: "polite" | "assertive") => void;
-}
+import { EDGE_ZONE, EDGE_MAX_V, EASE, LABEL_FLIP_H, LANE_ROW_H, RESIZE_PUSH, ALIGN_PX, TOUCH_THRESHOLD_PX, BASEUI_LONG_PRESS_MOVE_PX, TOUCH_CREATE_MIN } from "../lib/drag-engine/constants";
+import { capturePointer, landCommit, segmentSiblings, setTransformAll, animateAll, springHomeFrom, liftFrom, LIFT_REST } from "../lib/drag-engine/dom";
+import type { CreateDrag, LaneCreateDrag, LaneMoveDrag, LaneResizeDrag, MoveDrag, ResizeDrag, Drag, PressMode, Shared, DragEngineOpts } from "../lib/drag-engine/types";
+export type { CommitResult } from "../lib/drag-engine/types";
 
 function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
   const s: Shared = {
@@ -2577,3 +2286,4 @@ export function useDragEngine(opts: DragEngineOpts) {
   useEffect(() => engine.attach(), [engine]);
   return engine;
 }
+

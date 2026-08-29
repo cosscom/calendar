@@ -29,7 +29,7 @@ import {
   type WhenRef,
 } from "../lib/announce";
 import { useKloqSettings } from "./settings-context";
-import type { CommitResult } from "./use-drag-engine";
+import type { CommitResult } from "../lib/drag-engine/types";
 import type { AskRecurrenceScope } from "./use-recurrence-scope";
 import type { PlacedEventPatch } from "./use-calendar-keys";
 import { DEFAULT_QUICK_ADD_MIN } from "./kloq-command";
