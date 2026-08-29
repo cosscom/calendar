@@ -11,29 +11,44 @@ swappable through typed component slots.
 
 ## Install
 
-```bash
-npm install kloq
+kloq ships through the shadcn registry — one command copies the whole
+calendar (engine, views, themes, design mode) into your repo as source you
+own. It is **not on npm** (`package.json` is `private`); the npm build in
+this directory produces `dist/styles.css` for the registry and is not a
+second channel.
+
+```json
+// components.json
+{ "registries": { "@kloq": "https://kloq.dev/r/{name}.json" } }
 ```
 
-Peer dependencies: `react@^19` and `react-dom@^19`.
+```bash
+npx shadcn@latest add @kloq/kloq
+```
+
+Assumes `react@^19`, `react-dom@^19` and Tailwind CSS v4 — the same
+assumptions every shadcn project already meets. The CLI installs the five npm
+dependencies (`@base-ui/react`, `class-variance-authority`, `clsx`,
+`lucide-react`, `tailwind-merge`).
 
 ```tsx
 // app/layout.tsx (or wherever your global CSS is imported)
-import "kloq/styles.css";
+import "@/components/kloq/styles/kloq.css";
 ```
 
-`styles.css` is prebuilt and self-contained — it ships the coss design tokens,
-the base layer, all fourteen theme blocks, and every Tailwind utility the
-calendar uses. You do **not** need Tailwind in your app to use kloq.
-
-If you *do* run Tailwind v4, importing `styles.css` still works (utilities are
-emitted in the `utilities` layer, so your own layer order is respected); there
-is no "just scan the source" path yet — `dist/kloq.css` is not published, only
-the compiled `dist/styles.css`.
+`kloq.css` is scoped: every token lives on `[data-kloq-root]` — the calendar
+and the container its menus render into — and it never writes to `:root`,
+`html`, `body` or `*`. To give the whole page kloq's look, put
+`data-kloq-root` on `<body>` and also import `styles/tokens.css` for the
+page-level resets.
 
 Light/dark follows a `dark` class on `<html>` (`@custom-variant dark`), the
 standard coss/Tailwind convention. Kloq leaves that class alone unless you
 call `setScheme` — see [Light / dark](#light--dark).
+
+Everything kloq keeps in `localStorage` (events in uncontrolled mode, theme,
+scheme, density, zoom) goes through one prop: `storage={false}` keeps it all
+in memory, `storage="acme-user-42"` namespaces the keys.
 
 ## Quick start
 

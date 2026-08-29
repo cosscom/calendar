@@ -6,6 +6,7 @@
  *   npm run registry:build
  * The output is committed — the route must not read the filesystem at
  * request time, and the diff doubles as a review of what shipped.
+ * `npm run registry:check` fails when the payload is older than the sources.
  *
  * Two item shapes (see src/registry/manifest.ts):
  *  - `sourceRoot`: the whole tree (minus tests/benches) targeted to
