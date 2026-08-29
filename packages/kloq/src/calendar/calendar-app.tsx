@@ -19,7 +19,6 @@ import {
   controlledStore,
   InternalStore,
   localStorageAdapter,
-  SEED_EVENTS,
   useStoreEvents,
   type OnCommit,
   type PersistenceAdapter,
@@ -48,6 +47,10 @@ import {
 } from "../lib/calendar-types";
 import { createSettings, type KloqConfig } from "../lib/calendar-config";
 import { validateEventIds } from "../lib/ids";
+import { configureStorage, type StorageSetting } from "../lib/storage";
+
+const UNSET = Symbol("unset");
+const NO_EVENTS: CalEvent[] = [];
 import {
   getDensityState,
   getServerDensityState,
@@ -192,10 +195,16 @@ export interface KloqProps extends KloqConfig {
   events?: CalEvent[];
   /** Fired with the full next event list on every committed change (controlled mode). */
   onEventsChange?: (events: CalEvent[]) => void;
-  /** Uncontrolled starting events; default: the sample seeds. */
+  /** Uncontrolled starting events; default: none. */
   defaultEvents?: CalEvent[];
   /** Uncontrolled persistence: `false` = ephemeral, omit = localStorage, or your own adapter. */
   persistence?: false | PersistenceAdapter;
+  /**
+   * Everything kloq keeps in localStorage — events, theme, scheme, density,
+   * zoom. `false` keeps it all in memory; a string namespaces the keys (per
+   * user, per embed); an object sets both. Default: `"kloq"`.
+   */
+  storage?: StorageSetting;
   /** Optimistic seam — called on every committed change; a rejected promise reverts it. */
   onCommit?: OnCommit;
   /** Figma-style design mode (⌥D). Default on; `{ hint: false }` hides the pill. */
@@ -378,6 +387,8 @@ function nearestOfSeries<T extends { id: string; start: Instant }>(
 export function CalendarApp({
   weekStartsOn = 1,
   components,
+  storage,
+  persistence,
   designMode = true,
   workingHours = { start: 9, end: 17 },
   onEventClick,
@@ -400,6 +411,12 @@ export function CalendarApp({
     () => ({ ...DEFAULT_COMPONENTS, ...components }),
     [components],
   );
+  // during render, not an effect: children hydrate theme/density in their own layout effects, which run first
+  const storageSeen = useRef<StorageSetting | symbol>(UNSET);
+  if (storageSeen.current !== storage) {
+    storageSeen.current = storage;
+    configureStorage(storage);
+  }
   // memo keyed on primitives (and timeZones by content) so an inlined array doesn't rebuild settings
   const zonesKey = timeZones
     ? timeZones
@@ -454,6 +471,7 @@ export function CalendarApp({
             designMode={designMode}
             workingHours={workingHours}
             globalShortcuts={globalShortcuts}
+            persistence={storage === false && persistence === undefined ? false : persistence}
             {...storeProps}
           />
         </RecurrenceScopeProvider>
@@ -565,7 +583,7 @@ function CalendarAppInner({
   const internalRef = useRef<InternalStore | null>(null);
   if (!controlled && internalRef.current === null) {
     internalRef.current = new InternalStore(
-      defaultEvents ?? SEED_EVENTS,
+      defaultEvents ?? NO_EVENTS,
       persistence === false ? false : (persistence ?? localStorageAdapter()),
       seam,
     );

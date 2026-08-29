@@ -14,6 +14,18 @@ import {
   type CalEvent,
   type KloqChange,
 } from "kloq";
+import { setCraftPins } from "kloq/design-mode";
+
+// design-mode annotation pins live on the sample events
+setCraftPins({
+  "seed-standup": "weld",
+  "seed-design": "snap-ease",
+  "seed-deep": "resize-handle",
+  "seed-oneone": "ghost",
+  "seed-lunch": "align-guides",
+  "seed-interview": "keyboard-spring",
+  "seed-vendor": "optimistic-revert",
+});
 import { registerNetworkSim } from "kloq/design-mode";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";

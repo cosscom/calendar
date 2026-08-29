@@ -50,11 +50,19 @@ export { useKloqStore } from "./calendar/store-context";
 // store
 export {
   buildSeedEvents,
-  LEGACY_STORAGE_KEY,
   localStorageAdapter,
   newEventId,
   SEED_EVENTS,
   STORAGE_KEY,
+} from "./lib/calendar-store";
+export {
+  configureStorage,
+  eventsStorageKey,
+  type StorageConfig,
+  type StorageSetting,
+} from "./lib/storage";
+export { densityRestoreScript } from "./lib/density";
+export {
   type KloqChange,
   type KloqStore,
   type OnCommit,
@@ -219,6 +227,7 @@ export {
   resolveScheme,
   watchSystemScheme,
   THEME_RESTORE_SCRIPT,
+  themeRestoreScript,
   THEME_STORAGE_KEY,
   SCHEME_STORAGE_KEY,
   type KloqScheme,

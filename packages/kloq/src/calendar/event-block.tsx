@@ -4,6 +4,7 @@ import { memo } from "react";
 import type React from "react";
 import { cn } from "../lib/utils";
 import { masterIdOf } from "../lib/recurrence";
+import { craftPinFor } from "../lib/craft-pins";
 import {
   continuesAfter,
   continuesBefore,
@@ -49,15 +50,6 @@ export interface EventBlockProps {
   onActivate?: (event: PlacedEvent) => void;
 }
 
-const CRAFT_PINS: Record<string, string> = {
-  "seed-standup": "weld",
-  "seed-design": "snap-ease",
-  "seed-deep": "resize-handle",
-  "seed-oneone": "ghost",
-  "seed-lunch": "align-guides",
-  "seed-interview": "keyboard-spring",
-  "seed-vendor": "optimistic-revert",
-};
 
 export const EventBlock = memo(function EventBlock({ event, dayCount, dayNamesShort, layout, selected, selection, tabIndex, registerNode, onPointerDown, onActivate }: EventBlockProps) {
   const g = useKloqSettings();
@@ -102,7 +94,7 @@ export const EventBlock = memo(function EventBlock({ event, dayCount, dayNamesSh
       data-col={layout.col}
       data-cols={layout.cols}
       // recurring instance ids are `${masterId}#${occurrenceStart}`; key pins by master
-      data-craft={CRAFT_PINS[masterIdOf(event.id)]}
+      data-craft={craftPinFor(masterIdOf(event.id))}
       ref={(node) => registerNode(event.id, node)}
       onPointerDown={(e) => onPointerDown(e, event)}
       // `detail === 0` marks a click no pointer produced (AT activation)

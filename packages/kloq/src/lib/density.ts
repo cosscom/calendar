@@ -1,3 +1,5 @@
+import { storageEnabled, storageKey } from "./storage";
+
 /**
  * The two axes deciding how tall an hour is: density (base height + type +
  * padding) and zoom (a ladder multiplier that leaves type alone).
@@ -184,10 +186,10 @@ export const ZOOM_STORAGE_KEY = "kloq-zoom";
 export const DENSITY_ATTRIBUTE = "data-kloq-density";
 
 export function readStoredDensity(): DensityState {
-  if (typeof localStorage === "undefined") return DEFAULT_DENSITY_STATE;
+  if (!storageEnabled()) return DEFAULT_DENSITY_STATE;
   try {
-    const d = localStorage.getItem(DENSITY_STORAGE_KEY);
-    const z = localStorage.getItem(ZOOM_STORAGE_KEY);
+    const d = localStorage.getItem(storageKey("density"));
+    const z = localStorage.getItem(storageKey("zoom"));
     return {
       density: isDensity(d) ? d : DEFAULT_DENSITY,
       zoom: clampZoom(z === null ? undefined : Number(z)),
@@ -199,13 +201,14 @@ export function readStoredDensity(): DensityState {
 
 /** Persist both axes; a default value is removed, so a future default change reaches everyone. */
 export function writeStoredDensity(state: DensityState): void {
+  if (!storageEnabled()) return;
   try {
     if (state.density === DEFAULT_DENSITY)
-      localStorage.removeItem(DENSITY_STORAGE_KEY);
-    else localStorage.setItem(DENSITY_STORAGE_KEY, state.density);
+      localStorage.removeItem(storageKey("density"));
+    else localStorage.setItem(storageKey("density"), state.density);
 
-    if (isDefaultZoom(state.zoom)) localStorage.removeItem(ZOOM_STORAGE_KEY);
-    else localStorage.setItem(ZOOM_STORAGE_KEY, String(clampZoom(state.zoom)));
+    if (isDefaultZoom(state.zoom)) localStorage.removeItem(storageKey("zoom"));
+    else localStorage.setItem(storageKey("zoom"), String(clampZoom(state.zoom)));
   } catch {
     /* storage unavailable */
   }
@@ -215,11 +218,16 @@ export function writeStoredDensity(state: DensityState): void {
  * Pre-paint restore of the `<html>` attribute only; the px-per-hour half is
  * React state and would be overwritten on hydration, so `useDensity` restores it.
  */
-export const DENSITY_RESTORE_SCRIPT = `try{var d=localStorage.getItem(${JSON.stringify(
-  DENSITY_STORAGE_KEY,
-)});if(d==="compact"||d==="comfortable")document.documentElement.setAttribute(${JSON.stringify(
-  DENSITY_ATTRIBUTE,
-)},d)}catch(e){}`;
+export function densityRestoreScript(prefix = "kloq"): string {
+  return `try{var d=localStorage.getItem(${JSON.stringify(
+    `${prefix}-density`,
+  )});if(d==="compact"||d==="comfortable")document.documentElement.setAttribute(${JSON.stringify(
+    DENSITY_ATTRIBUTE,
+  )},d)}catch(e){}`;
+}
+
+/** `densityRestoreScript()` for the default prefix. */
+export const DENSITY_RESTORE_SCRIPT = densityRestoreScript();
 
 /* ── store ── */
 

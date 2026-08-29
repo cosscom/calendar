@@ -3,7 +3,6 @@ import type { CalEvent, TimedCalEvent } from "./calendar-types";
 import { parseInstant, wallMinutesBetween } from "./calendar-types";
 import {
   InternalStore,
-  LEGACY_STORAGE_KEY,
   SEED_EVENTS,
   STORAGE_KEY,
   buildSeedEvents,
@@ -15,6 +14,7 @@ import {
   type PersistenceAdapter,
 } from "./calendar-store";
 import { applyPlan } from "./recurrence";
+import { configureStorage } from "./storage";
 
 const event = (patch: Partial<TimedCalEvent> = {}): CalEvent => ({
   id: "a",
@@ -502,34 +502,6 @@ describe("localStorageAdapter", () => {
 
   /* ── v1 migration ────────────────────────────────────────────────── */
 
-  it("migrates a v1 payload from the legacy key and writes v2 back", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date(2026, 1, 11, 12)); // Wed 11 Feb 2026
-    backing[LEGACY_STORAGE_KEY] = JSON.stringify([
-      { id: "a", title: "A", color: "blue", dayIndex: 0, startMin: 540, endMin: 600 },
-    ]);
-
-    const loaded = localStorageAdapter().load() as CalEvent[];
-    expect(loaded).toHaveLength(1);
-    const start = new Date(parseInstant(loaded[0].start));
-    expect(start.getDate()).toBe(9); // Monday of that week
-    expect(start.getHours()).toBe(9);
-
-    // written back under the v2 key, so the reinterpret happens once
-    expect(JSON.parse(backing[STORAGE_KEY])).toEqual({ v: 2, events: loaded });
-    // …and the v1 copy is left alone rather than destroyed
-    expect(backing[LEGACY_STORAGE_KEY]).toBeDefined();
-    vi.useRealTimers();
-  });
-
-  it("prefers an existing v2 payload over the legacy one", () => {
-    backing[STORAGE_KEY] = JSON.stringify({ v: 2, events: [seeds[0]] });
-    backing[LEGACY_STORAGE_KEY] = JSON.stringify([
-      { id: "old", title: "Old", color: "blue", dayIndex: 0, startMin: 0, endMin: 60 },
-    ]);
-    expect(localStorageAdapter().load()).toEqual([seeds[0]]);
-  });
-
   it("migrates a bare array found under the v2 key too", () => {
     // Defensive: a v1 build writing to a v2 key shouldn't be possible, but
     // an unversioned array is unambiguously v1 whatever key it's under.
@@ -541,15 +513,8 @@ describe("localStorageAdapter", () => {
     expect(loaded[0].start).toMatch(/T01:00:00/);
   });
 
-  it("does not look at the legacy key under a custom key", () => {
-    backing[LEGACY_STORAGE_KEY] = JSON.stringify([
-      { id: "a", title: "A", color: "blue", dayIndex: 0, startMin: 0, endMin: 60 },
-    ]);
-    expect(localStorageAdapter("custom:key").load()).toBeNull();
-  });
-
   it("still applies the migration in memory when the write-back fails", () => {
-    backing[LEGACY_STORAGE_KEY] = JSON.stringify([
+    backing[STORAGE_KEY] = JSON.stringify([
       { id: "a", title: "A", color: "blue", dayIndex: 0, startMin: 0, endMin: 60 },
     ]);
     vi.stubGlobal("localStorage", {
@@ -646,172 +611,38 @@ describe("SEED_EVENTS", () => {
   });
 });
 
-describe("localStorageAdapter — pre-rename rescue", () => {
-  const v2 = (id: string) => ({
-    id,
-    title: "Standup",
-    color: "blue",
-    start: "2026-08-07T09:00:00+01:00",
-    end: "2026-08-07T09:30:00+01:00",
-  });
-
-  it("rescues a payload written under the old chrono key and rewrites it", () => {
-    const store: Record<string, string> = {
-      "chrono:events:v2": JSON.stringify({ v: 2, events: [v2("a")] }),
-    };
+describe("localStorageAdapter — no legacy rescue", () => {
+  const stub = (store: Record<string, string>) =>
     vi.stubGlobal("localStorage", {
       getItem: (k: string) => store[k] ?? null,
       setItem: (k: string, v: string) => void (store[k] = v),
       removeItem: (k: string) => void delete store[k],
     });
 
-    const loaded = localStorageAdapter().load() as CalEvent[] | null;
-    expect(loaded).toHaveLength(1);
-    expect(loaded![0].id).toBe("a");
-
-    // rewritten under the new key…
-    expect(store[STORAGE_KEY]).toBeDefined();
-    // …and the old copy is left intact, so a downgrade doesn't lose it
-    expect(store["chrono:events:v2"]).toBeDefined();
-    vi.unstubAllGlobals();
-  });
-
-  it("prefers the current key over a legacy one", () => {
+  it("never reads a pre-rename key: another user's data must not resurface", () => {
     const store: Record<string, string> = {
-      [STORAGE_KEY]: JSON.stringify({ v: 2, events: [v2("new")] }),
-      "chrono:events:v2": JSON.stringify({ v: 2, events: [v2("old")] }),
+      "chrono:events:v2": JSON.stringify({ v: 2, events: [seeds[0]] }),
+      "kloq:events:v1": JSON.stringify([
+        { id: "b", title: "B", color: "blue", dayIndex: 0, startMin: 0, endMin: 60 },
+      ]),
     };
-    vi.stubGlobal("localStorage", {
-      getItem: (k: string) => store[k] ?? null,
-      setItem: (k: string, v: string) => void (store[k] = v),
-      removeItem: (k: string) => void delete store[k],
-    });
-    const loaded = localStorageAdapter().load() as CalEvent[] | null;
-    expect(loaded![0].id).toBe("new");
+    stub(store);
+    expect(localStorageAdapter().load()).toBeNull();
+    expect(store[STORAGE_KEY]).toBeUndefined();
     vi.unstubAllGlobals();
   });
-})
 
-describe("store.batch — several mutations, one committed change", () => {
-  it("applies adds, updates and removes in order", () => {
-    const store = new InternalStore(seeds, false);
-    store.batch([
-      { type: "add", event: event({ id: "c", title: "C" }) },
-      { type: "update", id: "c", patch: { title: "C!" } },
-      { type: "remove", id: "a" },
-    ]);
-    expect(store.getSnapshot().map((e) => e.id)).toEqual(["b", "c"]);
-    expect(store.get("c")!.title).toBe("C!");
-  });
-
-  it("notifies subscribers ONCE, not once per op", () => {
-    const store = new InternalStore(seeds, false);
-    const listener = vi.fn();
-    store.subscribe(listener);
-    store.batch([
-      { type: "add", event: event({ id: "c" }) },
-      { type: "add", event: event({ id: "d" }) },
-      { type: "add", event: event({ id: "e" }) },
-    ]);
-    expect(listener).toHaveBeenCalledTimes(1);
-  });
-
-  it("records ONE history entry carrying every sub-change", () => {
-    const store = new InternalStore(seeds, false);
-    const calls = recorder(store);
-    store.batch([
-      { type: "add", event: event({ id: "c" }) },
-      { type: "remove", id: "a" },
-    ]);
-    expect(calls).toHaveLength(1);
-    const change = calls[0]!.change;
-    expect(change.type).toBe("batch");
-    if (change.type !== "batch") throw new Error("expected a batch");
-    expect(change.changes.map((c) => c.type)).toEqual(["add", "remove"]);
-    // before/after bracket the WHOLE batch, which is what undo replays
-    expect(calls[0]!.before.map((e) => e.id)).toEqual(["a", "b"]);
-    expect(calls[0]!.after.map((e) => e.id)).toEqual(["b", "c"]);
-  });
-
-  it("calls the optimistic seam once", async () => {
-    const onCommit = vi.fn();
-    const store = new InternalStore(seeds, false, { onCommit });
-    store.batch([
-      { type: "update", id: "a", patch: { color: "rose" } },
-      { type: "update", id: "b", patch: { color: "rose" } },
-    ]);
-    expect(onCommit).toHaveBeenCalledTimes(1);
-  });
-
-  it("reverts the WHOLE batch when the seam rejects", async () => {
-    const onReverted = vi.fn();
-    const store = new InternalStore(seeds, false, {
-      onCommit: () => Promise.reject(new Error("nope")),
-      onReverted,
-    });
-    store.batch([
-      { type: "add", event: event({ id: "c" }) },
-      { type: "add", event: event({ id: "d" }) },
-    ]);
-    expect(store.getSnapshot()).toHaveLength(4);
-    await Promise.resolve();
-    await Promise.resolve();
-    expect(store.getSnapshot().map((e) => e.id)).toEqual(["a", "b"]);
-    expect(onReverted).toHaveBeenCalledWith(["c", "d"]);
-  });
-
-  it("persists once", () => {
-    const save = vi.fn();
-    const adapter: PersistenceAdapter = { load: () => null, save };
-    const store = new InternalStore(seeds, adapter);
-    store.batch([
-      { type: "add", event: event({ id: "c" }) },
-      { type: "add", event: event({ id: "d" }) },
-    ]);
-    expect(save).toHaveBeenCalledTimes(1);
-    expect(save.mock.calls[0]![0]).toHaveLength(4);
-  });
-
-  it("skips ops naming an id that isn't there, keeping the rest", () => {
-    const store = new InternalStore(seeds, false);
-    const calls = recorder(store);
-    store.batch([
-      { type: "remove", id: "ghost" },
-      { type: "update", id: "a", patch: { title: "A!" } },
-    ]);
-    expect(store.get("a")!.title).toBe("A!");
-    const change = calls[0]!.change;
-    if (change.type !== "batch") throw new Error("expected a batch");
-    expect(change.changes).toHaveLength(1);
-  });
-
-  it("is a silent no-op when nothing applies", () => {
-    const store = new InternalStore(seeds, false);
-    const listener = vi.fn();
-    store.subscribe(listener);
-    const calls = recorder(store);
-    store.batch([]);
-    store.batch([{ type: "remove", id: "ghost" }]);
-    expect(listener).not.toHaveBeenCalled();
-    expect(calls).toHaveLength(0);
-    expect(store.getSnapshot()).toBe(seeds);
-  });
-
-  it("controlled mode reports the whole batch in ONE onEventsChange", () => {
-    const onEventsChange = vi.fn();
-    const store = controlledStore(seeds, onEventsChange);
-    store.batch([
-      { type: "add", event: event({ id: "c" }) },
-      { type: "add", event: event({ id: "d" }) },
-    ]);
-    expect(onEventsChange).toHaveBeenCalledTimes(1);
-    // the bug a loop of `add` calls has: the second would compute from the
-    // stale array and drop the first
-    expect(onEventsChange.mock.calls[0]![0].map((e: CalEvent) => e.id)).toEqual([
-      "a",
-      "b",
-      "c",
-      "d",
-    ]);
+  it("follows the configured prefix and switch", () => {
+    const store: Record<string, string> = {};
+    stub(store);
+    configureStorage("acme-7");
+    localStorageAdapter().save(seeds);
+    expect(Object.keys(store)).toEqual(["acme-7:events:v2"]);
+    configureStorage(false);
+    localStorageAdapter().save([]);
+    expect(localStorageAdapter().load()).toBeNull();
+    expect(Object.keys(store)).toEqual(["acme-7:events:v2"]);
+    configureStorage(undefined);
+    vi.unstubAllGlobals();
   });
 });

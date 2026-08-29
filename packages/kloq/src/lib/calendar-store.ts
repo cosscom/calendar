@@ -16,6 +16,7 @@ import {
   type StoreId,
 } from "./calendar-types";
 import { randomId } from "./ids";
+import { eventsStorageKey, storageEnabled } from "./storage";
 import { PAYLOAD_VERSION, readPayload, type PayloadV2 } from "./migrate";
 
 /** Sample week anchored on the Monday-start week containing `now`; exercises every model field. */
@@ -120,19 +121,6 @@ export interface PersistenceAdapter {
 /** Default storage key; the payload is versioned too, so the next change needn't bump it. */
 export const STORAGE_KEY = "kloq:events:v2";
 
-/**
- * Keys still read from, newest first. Migrated into {@link STORAGE_KEY} and never
- * deleted; dropping one would silently reset existing installs to the seeds.
- */
-export const LEGACY_STORAGE_KEYS = [
-  "kloq:events:v1",
-  "chrono:events:v2",
-  "chrono:events:v1",
-] as const;
-
-/** @deprecated use {@link LEGACY_STORAGE_KEYS} */
-export const LEGACY_STORAGE_KEY = LEGACY_STORAGE_KEYS[0];
-
 const read = (key: string): unknown => {
   const raw = localStorage.getItem(key);
   return raw ? JSON.parse(raw) : undefined;
@@ -142,33 +130,19 @@ const read = (key: string): unknown => {
  * localStorage persistence with a one-way v1 → v2 migration (see `lib/migrate`).
  * A migrated payload is written back immediately so the reinterpret happens once.
  */
-export function localStorageAdapter(
-  key = STORAGE_KEY,
-  legacyKeys: readonly string[] | false =
-    key === STORAGE_KEY ? LEGACY_STORAGE_KEYS : false,
-): PersistenceAdapter {
+export function localStorageAdapter(key?: string): PersistenceAdapter {
+  const k = () => key ?? eventsStorageKey();
   const write = (events: CalEvent[]) => {
     const payload: PayloadV2 = { v: PAYLOAD_VERSION, events };
-    localStorage.setItem(key, JSON.stringify(payload));
+    localStorage.setItem(k(), JSON.stringify(payload));
   };
   return {
     load() {
+      if (!storageEnabled()) return null;
       try {
-        let result = readPayload(read(key));
-        let rescued = false;
-        if (result === null && legacyKeys) {
-          for (const legacy of legacyKeys) {
-            const raw = read(legacy);
-            if (raw === undefined) continue;
-            result = readPayload(raw);
-            if (result !== null) {
-              rescued = true;
-              break;
-            }
-          }
-        }
+        const result = readPayload(read(k()));
         if (result === null) return null;
-        if (result.migrated || rescued) {
+        if (result.migrated) {
           try {
             write(result.events);
           } catch {
@@ -181,6 +155,7 @@ export function localStorageAdapter(
       }
     },
     save(events) {
+      if (!storageEnabled()) return;
       try {
         write(events);
       } catch {
@@ -189,7 +164,7 @@ export function localStorageAdapter(
     },
     clear() {
       try {
-        localStorage.removeItem(key);
+        localStorage.removeItem(k());
       } catch {
         // non-fatal
       }
