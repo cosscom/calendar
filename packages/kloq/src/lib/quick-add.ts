@@ -650,30 +650,29 @@ export function parseQuickAdd(
   // preposition of place. Two extra guards: the text after it may not start
   // with a digit, and it stops at the first phrase we already understood — so
   // "lunch at Padella tomorrow 1pm" yields exactly "Padella".
-  if (!found.location) {
-    const conn = /(^|\s)(at|@)(\s+|(?=\S))/gi;
-    let cm: RegExpExecArray | null;
-    while ((cm = conn.exec(input))) {
-      const connStart = cm.index + cm[1].length;
-      const textStart = cm.index + cm[0].length;
-      if (!claims.free(connStart, textStart) || claims.isTaken(textStart)) continue;
-      let stop = claims.nextClaimFrom(textStart);
-      const cut = input.slice(textStart, stop).search(/[,;]|\s(?:with|at)\s|\s@\s/i);
-      if (cut >= 0) stop = textStart + cut;
-      const raw = input.slice(textStart, stop);
-      const value = raw.replace(/[\s.,;]+$/, "");
-      if (!value || /^\d/.test(value)) continue;
-      // "at at at" is not a venue. A candidate made of nothing but connectives
-      // has no content word to be a place name.
-      if (!value.split(/\s+/).some((w) => !LOCATION_STOP.has(w.toLowerCase().replace(/[^a-z]/g, ""))))
-        continue;
-      const token = claims.claim(connStart, textStart + value.length, "location");
-      if (token) {
-        found.location = value.trim();
-        break;
-      }
+  const conn = /(^|\s)(at|@)(\s+|(?=\S))/gi;
+  let cm: RegExpExecArray | null;
+  while ((cm = conn.exec(input))) {
+    const connStart = cm.index + cm[1].length;
+    const textStart = cm.index + cm[0].length;
+    if (!claims.free(connStart, textStart) || claims.isTaken(textStart)) continue;
+    let stop = claims.nextClaimFrom(textStart);
+    const cut = input.slice(textStart, stop).search(/[,;]|\s(?:with|at)\s|\s@\s/i);
+    if (cut >= 0) stop = textStart + cut;
+    const raw = input.slice(textStart, stop);
+    const value = raw.replace(/[\s.,;]+$/, "");
+    if (!value || /^\d/.test(value)) continue;
+    // "at at at" is not a venue. A candidate made of nothing but connectives
+    // has no content word to be a place name.
+    if (!value.split(/\s+/).some((w) => !LOCATION_STOP.has(w.toLowerCase().replace(/[^a-z]/g, ""))))
+      continue;
+    const token = claims.claim(connStart, textStart + value.length, "location");
+    if (token) {
+      found.location = value.trim();
+      break;
     }
   }
+
 
   /* --- assemble --------------------------------------------------------- */
 

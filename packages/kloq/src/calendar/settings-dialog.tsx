@@ -226,9 +226,11 @@ export function SettingsDialog({
   /* Re-sync on every open, DURING render rather than in an effect, so a
      reopen aimed at a different pane never paints the last-visited one. */
   const [wasOpen, setWasOpen] = React.useState(open);
-  if (open !== wasOpen) {
+  const [lastDefault, setLastDefault] = React.useState(defaultSection);
+  if (open !== wasOpen || defaultSection !== lastDefault) {
     setWasOpen(open);
-    if (open) setSection(defaultSection);
+    setLastDefault(defaultSection);
+    if (open !== false) setSection(defaultSection);
   }
 
   const set = <K extends keyof KloqPreferences>(

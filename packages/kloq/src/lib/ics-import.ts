@@ -427,7 +427,7 @@ export function parseICS(
       else if (comp === "VALARM")
         note(skipped, {
           what: "VALARM",
-          reason: "reminders aren't modelled yet (roadmap item 14)",
+          reason: "reminders are not imported",
         });
       else if (comp === "VTIMEZONE")
         note(skipped, {
@@ -499,8 +499,7 @@ function buildEvent(
   if (first("RECURRENCE-ID")) {
     ctx.note("skip", {
       what: "RECURRENCE-ID",
-      reason:
-        "per-instance overrides need instance semantics (roadmap item 11c)",
+      reason: "per-instance overrides are not imported",
       uid,
     });
     return null;

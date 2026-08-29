@@ -31,11 +31,6 @@ export interface KloqChrome {
   view: ViewDescriptor;
   /** the effective view SETTING (`"week"`, `3`, `"month"`…), not the shape */
   viewSetting: KloqView;
-  /**
-   * What the consumer asked for, when it differs from `viewSetting` because
-   * the box is too narrow to honour it. `undefined` when the two agree.
-   */
-  intentView?: KloqView;
   /** true when a narrow box is overriding the consumer's view */
   collapsed?: boolean;
   /** anchor date the view is resolved around */

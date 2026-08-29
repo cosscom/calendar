@@ -46,7 +46,7 @@ export const PINS: Record<string, PinNote> = {
   },
   "align-guides": {
     title: "Magnetic alignment",
-    note: "When a dragged edge comes within 4px of another event's edge — any column — a hairline flashes across the grid and the snap bends toward the alignment. The grid suggests; other events insist.",
+    note: "When a dragged edge comes within 4px of another event's edge — any column — a caret appears in the hour gutter at that minute and the snap bends toward the alignment. The grid suggests; other events insist.",
   },
   "keyboard-spring": {
     title: "The keyboard spring",

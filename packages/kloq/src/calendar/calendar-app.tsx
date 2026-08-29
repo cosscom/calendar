@@ -2183,7 +2183,6 @@ function CalendarAppInner({
     () => ({
       view,
       viewSetting: effectiveView,
-      intentView: viewSetting,
       collapsed: responsiveView.collapsed,
       date: anchorDate,
       atToday: view.todayIndex >= 0,

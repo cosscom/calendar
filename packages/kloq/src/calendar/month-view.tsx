@@ -538,7 +538,7 @@ function MonthChipBar({
   /** Every chip of this event in the grid — a multi-week span is several. */
   const chipsOf = (node: HTMLElement) =>
     Array.from(
-      (node.closest('[role="grid"]') ?? document).querySelectorAll<HTMLElement>(
+      (node.closest('[role="table"]') ?? document).querySelectorAll<HTMLElement>(
         `[data-cal-event="${CSS.escape(event.id)}"]`,
       ),
     );

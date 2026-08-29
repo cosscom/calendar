@@ -53,7 +53,7 @@ export function parseAttendee(raw: string): Attendee | null {
  */
 export function splitAttendeeInput(raw: string): string[] {
   return raw
-    .split(/[,;\n]+/)
+    .split(/[,;\n]+(?![^<]*>)/)
     .map((s) => s.trim())
     .filter(Boolean);
 }

@@ -125,8 +125,8 @@ export function CalendarNav({
   return (
     <div className={cn("flex items-center gap-2", className)}>
       <div className="flex items-center">
-        <StepButton dir={-1} view={viewSetting} onStep={onStep} />
-        <StepButton dir={1} view={viewSetting} onStep={onStep} />
+        <StepButton dir={-1} view={viewSetting} onStep={onStep} hint={resolvedKeys.byAction["prev-period"]} />
+        <StepButton dir={1} view={viewSetting} onStep={onStep} hint={resolvedKeys.byAction["next-period"]} />
       </div>
 
       <Tooltip>
@@ -227,10 +227,12 @@ function StepButton({
   dir,
   view,
   onStep,
+  hint,
 }: {
   dir: StepDirection;
   view: KloqView;
   onStep: (dir: StepDirection) => void;
+  hint?: string | null;
 }) {
   const label = stepLabel(view, dir);
   const Icon = dir < 0 ? ChevronLeft : ChevronRight;
@@ -264,7 +266,7 @@ function StepButton({
       />
       <TooltipPopup>
         <span className="flex items-center gap-1.5">
-          {label} <Kbd>{dir < 0 ? "←" : "→"}</Kbd>
+          {label} <Kbd>{hint ? displayKey(hint) : dir < 0 ? "←" : "→"}</Kbd>
         </span>
       </TooltipPopup>
     </Tooltip>

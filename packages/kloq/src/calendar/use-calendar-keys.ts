@@ -48,6 +48,7 @@ import type { KloqSelectionHandle } from "./use-selection";
 import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS, prefersReducedMotion } from "../lib/springs";
 import { MINUTES_PER_DAY } from "../lib/date-math";
 import { useLatest } from "../lib/use-latest";
+import { resetZoom, zoomBy } from "../lib/density";
 
 const COLOR_ORDER = Object.keys(EVENT_COLORS) as EventColor[];
 
@@ -265,6 +266,13 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
         e.preventDefault();
         if (e.shiftKey) o.current.redo();
         else o.current.undo();
+        return;
+      }
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && (e.key === "," || e.key === "." || e.key === "0")) {
+        if (!owned && !global) return;
+        e.preventDefault();
+        if (e.key === "0") resetZoom();
+        else zoomBy(e.key === "." ? 1 : -1);
         return;
       }
       // From here down these are the calendar's own keys — arrows, c, ?, 1–5.

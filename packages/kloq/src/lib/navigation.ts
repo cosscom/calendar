@@ -60,8 +60,7 @@ export function stepAnchor(
       // keeping a month and a day-of-month around is dead state, and stepping
       // from 29 February would land on 1 March three years in four
       return new Date(from.getFullYear() + dir, 0, 1);
-    case "days":
-    default: {
+    case "days": {
       // step by the view's own width, so pages tile rather than overlap
       const width = Math.max(1, Math.round(n ?? (view as number)));
       return addDays(from, dir * width);

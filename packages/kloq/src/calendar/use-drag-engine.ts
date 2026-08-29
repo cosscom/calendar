@@ -1264,10 +1264,10 @@ export function useDragEngine(opts: DragEngineOpts) {
   }
 
   // -- alignment guides ----------------------------------------------------
-  // Pooled hairlines owned by the engine, written in the rAF loop — React
+  // Pooled markers owned by the engine, written in the rAF loop — React
   // never sees them. When a dragged edge lands within ALIGN_PX of another
-  // event's start/end, the snap biases to that minute and a full-width
-  // guide flashes at the aligned y.
+  // event's start/end, the snap biases to that minute and a caret appears
+  // in the gutter at the aligned y.
 
   const guideEls = useRef<HTMLElement[]>([]).current;
 
