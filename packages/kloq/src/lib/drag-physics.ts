@@ -11,7 +11,7 @@ export interface JiggleState {
   rotateV: number;
 }
 
-export interface JiggleInput {
+interface JiggleInput {
   vx: number;
   vy: number;
   dt: number;
@@ -55,7 +55,7 @@ export function jiggleTargets({
   };
 }
 
-export const DETENT_KICK = 1.4;
+const DETENT_KICK = 1.4;
 export const kickJiggle = (s: JiggleState, amount = DETENT_KICK): void => {
   s.scaleV += amount;
 };

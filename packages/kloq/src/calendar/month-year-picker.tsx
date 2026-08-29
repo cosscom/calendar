@@ -8,7 +8,7 @@ import { Button } from "../ui/button";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { cn } from "../lib/utils";
 
-export interface MonthYearPickerProps {
+interface MonthYearPickerProps {
   /** current anchor — decides which cell reads as selected */
   date: Date;
   /** move the anchor; the view is left alone */

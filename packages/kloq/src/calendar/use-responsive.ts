@@ -17,7 +17,7 @@ import {
   type ResponsiveSetting,
 } from "../lib/responsive";
 
-export interface UseResponsiveViewOptions {
+interface UseResponsiveViewOptions {
   hostRef: React.RefObject<HTMLElement | null>;
   view: KloqView;
   /** `<Kloq responsive>`; on by default, `false` opts out entirely */
@@ -26,7 +26,7 @@ export interface UseResponsiveViewOptions {
   onRequestView: (view: KloqView) => void;
 }
 
-export interface ResponsiveState extends EffectiveView {
+interface ResponsiveState extends EffectiveView {
   /** measured width of the host box, or 0 before the first observation */
   readonly width: number;
   readonly narrow: boolean;

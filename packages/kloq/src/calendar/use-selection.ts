@@ -55,12 +55,12 @@ import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS } from "../lib/springs";
 import { useLatest } from "../lib/use-latest";
 
 
-export interface PasteAnchor {
+interface PasteAnchor {
   col: number;
   startMin: number;
 }
 
-export interface NudgeDelta {
+interface NudgeDelta {
   days?: number;
   minutes?: number;
 }
@@ -98,7 +98,7 @@ export interface KloqSelectionHandle {
   nudge(delta: NudgeDelta): void;
 }
 
-export interface SelectionControllerOptions {
+interface SelectionControllerOptions {
   store: KloqStore;
   view: ViewDescriptor;
   projected: readonly PlacedEvent[];
@@ -395,7 +395,7 @@ interface ModifierEvent {
   shiftKey: boolean;
 }
 
-export function isAppleLike(): boolean {
+function isAppleLike(): boolean {
   if (typeof navigator === "undefined") return false;
   const nav = navigator as Navigator & { userAgentData?: { platform?: string } };
   return /mac|iphone|ipad|ipod/i.test(

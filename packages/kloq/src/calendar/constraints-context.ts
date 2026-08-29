@@ -8,7 +8,7 @@
 import { createContext, useContext } from "react";
 import { NO_CONSTRAINTS, type Constraints } from "../lib/constraints";
 
-export interface ConstraintScope {
+interface ConstraintScope {
   constraints: Constraints;
   /** the visible columns the constraints are being drawn against */
   days: readonly Date[];

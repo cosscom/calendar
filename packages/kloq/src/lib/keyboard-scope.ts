@@ -1,7 +1,7 @@
 /** keyboard-scope — pure predicates: does a keystroke belong to the calendar or a host widget? */
 
 /** Deliberately excludes radio/radiogroup, button and dialog — those are the calendar's own. */
-export const TEXT_ENTRY_SELECTOR =
+const TEXT_ENTRY_SELECTOR =
   'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
 
 const WIDGET_ROLES = [
@@ -63,7 +63,7 @@ interface ContainsLike {
 }
 
 /** `unowned` = nothing focused (`body`/`null`); see `ownsKeyboard`. */
-export type ScopeFocus = "inside" | "outside" | "unowned";
+type ScopeFocus = "inside" | "outside" | "unowned";
 
 export function scopeFocusState(
   root: ContainsLike | null | undefined,

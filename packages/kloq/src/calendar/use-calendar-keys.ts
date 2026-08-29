@@ -34,11 +34,11 @@ import { resetZoom, zoomBy } from "../lib/density";
 const COLOR_ORDER = Object.keys(EVENT_COLORS) as EventColor[];
 
 /** Column-space patch; `updateEvent`'s implementer converts to store space. */
-export type PlacedEventPatch = Partial<
+type PlacedEventPatch = Partial<
   Pick<PlacedEvent, "dayIndex" | "endDayIndex" | "startMin" | "endMin" | "color">
 >;
 
-export interface CalendarKeysOpts {
+interface CalendarKeysOpts {
   rootRef: RefObject<HTMLElement | null>;
   /** Let ⌘K / ⌘Z / ⇧⌘Z fire without focus. Off by default — embedded calendars must not steal undo. */
   globalShortcuts?: boolean;

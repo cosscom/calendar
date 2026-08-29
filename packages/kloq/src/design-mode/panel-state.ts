@@ -22,7 +22,7 @@ export interface PanelState {
 
 const KEY = "kloq:design-panel:v1";
 
-export const DEFAULT_PANEL: PanelState = {
+const DEFAULT_PANEL: PanelState = {
   corner: "br",
   collapsed: false,
   open: { inspect: true, motion: true, tour: false, overlays: false, theme: false, network: false },

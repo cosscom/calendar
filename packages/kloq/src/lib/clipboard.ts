@@ -25,10 +25,10 @@ import { toICS, type ToICSOptions } from "./ics";
 import { parseICS } from "./ics-import";
 import { eventTitle } from "./event-text";
 
-export const ICS_MIME = "text/calendar";
+const ICS_MIME = "text/calendar";
 
 /** Chrome only allows `"web "`-prefixed custom types in `ClipboardItem`; written alongside the real one. */
-export const ICS_WEB_MIME = "web text/calendar";
+const ICS_WEB_MIME = "web text/calendar";
 
 // `toICS` reads dates off `source`, so zeroed geometry is fine here.
 function asPlaced(e: CalEvent): PlacedEvent {
@@ -83,7 +83,7 @@ export function eventsToICS(
   );
 }
 
-export interface ClipboardTextOptions {
+interface ClipboardTextOptions {
   locale?: string;
   hour12?: boolean;
   /** replace the whole per-event block */
@@ -172,7 +172,7 @@ export function parseClipboardEvents(
   }
 }
 
-export interface RebaseOptions {
+interface RebaseOptions {
   /** where the EARLIEST copied event's start lands; a date-only target keeps each event's time of day */
   target: Instant;
   /** fresh id per pasted event; defaults to `newEventId` */
@@ -241,7 +241,7 @@ export function rebaseEvents(
   });
 }
 
-export interface ClipboardPayload {
+interface ClipboardPayload {
   events: CalEvent[];
   ics: string;
   text: string;
@@ -249,13 +249,13 @@ export interface ClipboardPayload {
 
 let internal: ClipboardPayload | null = null;
 
-export const setInternalClipboard = (p: ClipboardPayload | null): void => {
+const setInternalClipboard = (p: ClipboardPayload | null): void => {
   internal = p;
 };
-export const getInternalClipboard = (): ClipboardPayload | null => internal;
+const getInternalClipboard = (): ClipboardPayload | null => internal;
 
 /** Which route a copy took: both flavours, plain text only, or the internal buffer only. */
-export type ClipboardWriteResult =
+type ClipboardWriteResult =
   | "rich"
   | "text"
   | "internal";
@@ -307,7 +307,7 @@ export async function writeEventsToClipboard(
   }
 }
 
-export interface ClipboardReadResult {
+interface ClipboardReadResult {
   events: CalEvent[];
   /** `"internal"` means the system clipboard failed */
   source: "system" | "internal" | "none";

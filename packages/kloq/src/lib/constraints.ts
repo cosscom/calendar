@@ -40,7 +40,7 @@ export const EXEMPTS_ORIGIN: Record<ConstraintGesture, boolean> = {
 };
 
 /** Constraints as a host passes them — every field optional. */
-export interface KloqConstraints {
+interface KloqConstraints {
   /** Nothing may start before this instant (inclusive); all-day slots compare at day granularity. */
   minDate?: Date;
   /** Nothing may end after this instant; all-day slots may run to the end of its day. */
@@ -146,7 +146,7 @@ export interface DropRequest {
 }
 
 /** Why a drop was refused. `slot` is the offending piece, for the copy. */
-export interface Refusal {
+interface Refusal {
   gesture: ConstraintGesture;
   reason: "bounds" | "disabled" | "canDrop";
   slot: Slot;
@@ -207,13 +207,13 @@ export function allDaySlot(view: DayColumns, startCol: number, endCol: number): 
   };
 }
 
-export interface DisabledBand {
+interface DisabledBand {
   dayIndex: number;
   startMin: number;
   endMin: number;
 }
 
-export interface BandOptions {
+interface BandOptions {
   dayStartMin?: number;
   dayEndMin?: number;
   /** Sampling resolution; defaults to 15, callers pass `settings.snapMinutes` so bands match the snap. */

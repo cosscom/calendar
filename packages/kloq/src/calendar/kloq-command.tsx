@@ -114,7 +114,7 @@ interface Action {
 
 type MenuMode = "commands" | "quick-add" | "move-to" | "date" | "theme";
 
-export interface KloqCommandMenuProps {
+interface KloqCommandMenuProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   days: Date[];

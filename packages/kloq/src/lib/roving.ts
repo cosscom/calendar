@@ -34,7 +34,7 @@ export function focusAfterRemoval(
   return null;
 }
 
-export interface FocusGuard {
+interface FocusGuard {
   ownsFocus: boolean;
   widgetHasFocus: boolean;
   dragging: boolean;

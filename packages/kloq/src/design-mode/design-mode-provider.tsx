@@ -21,7 +21,7 @@ export function useDesignMode(): DesignModeContextValue {
   return ctx;
 }
 
-export interface DesignModeProviderProps {
+interface DesignModeProviderProps {
   children: React.ReactNode;
   /** when given, ⌥D only fires while that subtree owns the keyboard */
   scopeRef?: React.RefObject<HTMLElement | null>;

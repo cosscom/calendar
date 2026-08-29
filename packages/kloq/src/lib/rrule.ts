@@ -31,7 +31,7 @@ export interface RRuleUntil {
 }
 
 /** A property parsed structurally but not modelled; preserved verbatim. */
-export interface RRuleExtra {
+interface RRuleExtra {
   name: string;
   value: string;
 }
@@ -292,14 +292,14 @@ const formatByDay = (d: RRuleByDay) =>
   d.ordinal === undefined ? d.weekday : `${d.ordinal}${d.weekday}`;
 
 /** {@link RRuleUntil} back to its wire form. */
-export const formatUntilValue = (until: RRuleUntil): string => {
+const formatUntilValue = (until: RRuleUntil): string => {
   const date = `${pad(until.year, 4)}${pad(until.month)}${pad(until.day)}`;
   if (!until.time) return date;
   const { hour, minute, second } = until.time;
   return `${date}T${pad(hour)}${pad(minute)}${pad(second)}${until.utc ? "Z" : ""}`;
 };
 
-export interface SerializeOptions {
+interface SerializeOptions {
   /** emit the `RRULE:` prefix; off by default */
   prefix?: boolean;
 }
@@ -385,7 +385,7 @@ export const untilToDate = (until: RRuleUntil): Date =>
     0,
   );
 
-export interface UntilFromDateOptions {
+interface UntilFromDateOptions {
   /** emit the date-time form; default date-only */
   withTime?: boolean;
   /** append `Z` when emitting a time; default true */

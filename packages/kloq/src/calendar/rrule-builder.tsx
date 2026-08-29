@@ -34,7 +34,7 @@ import {
 import { pad2 } from "../lib/date-math";
 import { useEscapeCapture } from "../lib/use-escape-capture";
 
-export type MonthlyMode = "day" | "nth" | "last";
+type MonthlyMode = "day" | "nth" | "last";
 
 export const DEFAULT_COUNT = 10;
 

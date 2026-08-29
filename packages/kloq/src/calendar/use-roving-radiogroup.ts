@@ -8,7 +8,7 @@
 import { useRef, useState } from "react";
 import type React from "react";
 
-export interface RovingRadioGroupOptions<T extends string> {
+interface RovingRadioGroupOptions<T extends string> {
   values: readonly T[];
   checked: T | null | undefined;
   onCheck?: (value: T) => void;

@@ -193,7 +193,7 @@ export const continuesAfter = (e: Pick<PlacedEvent, "segment">): boolean =>
   e.segment.i < e.segment.n - 1;
 
 /** Canonical Monday-first short names. Fallback only — pass `view.namesShort` for user-visible labels. */
-export const DAY_NAMES_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const DAY_NAMES_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 /** "Thu – Fri" for a span of visible columns; `names` is per-column (`view.namesShort`). */
 export function formatDaySpan(
@@ -495,7 +495,7 @@ export function dateOnlyAfter(view: DayColumns, col: number): Instant {
 // Grid geometry defaults — public API; the component reads `useKloqSettings()` instead.
 
 export const HOUR_HEIGHT = 64;
-export const DAY_START_HOUR = 0;
+const DAY_START_HOUR = 0;
 export const DAY_END_HOUR = 24;
 export const SNAP_MIN = 15;
 export const SNAP_FINE_MIN = 5; // with ⌥ held

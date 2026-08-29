@@ -47,7 +47,7 @@ const KIND_LABEL: Record<QuickAddTokenKind, string> = {
 // the mirror and the input must share these metrics exactly
 const TYPE = "px-3 py-2 text-base leading-6 font-sans tracking-normal";
 
-export interface QuickAddInputProps {
+interface QuickAddInputProps {
   value: string;
   onValueChange: (value: string) => void;
   /** Parse of `value` against the caller's clock. */

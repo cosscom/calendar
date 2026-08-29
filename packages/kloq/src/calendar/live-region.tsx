@@ -14,10 +14,10 @@ import {
   type RefObject,
 } from "react";
 
-export type Politeness = "polite" | "assertive";
+type Politeness = "polite" | "assertive";
 
 /** Say something. Empty strings are ignored, so a builder may return "". */
-export type Announce = (message: string, politeness?: Politeness) => void;
+type Announce = (message: string, politeness?: Politeness) => void;
 
 const noop: Announce = () => {};
 
@@ -30,7 +30,7 @@ export function useAnnounce(): Announce {
   return useContext(AnnounceContext);
 }
 
-export interface Announcer {
+interface Announcer {
   announce: Announce;
   politeRef: RefObject<HTMLDivElement | null>;
   assertiveRef: RefObject<HTMLDivElement | null>;

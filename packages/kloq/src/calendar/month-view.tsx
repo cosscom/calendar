@@ -42,7 +42,7 @@ const CELL_HEAD = 24;
 const DEFAULT_SLOTS = 3;
 const MONTH_NEW_EVENT_MIN = 9 * 60;
 
-export interface MonthViewProps {
+interface MonthViewProps {
   view: ViewDescriptor;
   events: PlacedEvent[];
   selectedId: string | null;

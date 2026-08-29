@@ -8,9 +8,9 @@ import { MIN_N_DAY_VIEW, viewKind, type KloqView } from "./calendar-types";
 /** Tailwind's `sm`; below it a week column is ~83px and can't fit time + title on one line. */
 export const NARROW_BREAKPOINT = 640;
 
-export const NARROW_SAFE_VIEWS: readonly KloqView[] = ["day", "agenda"];
+const NARROW_SAFE_VIEWS: readonly KloqView[] = ["day", "agenda"];
 
-export interface ResponsiveConfig {
+interface ResponsiveConfig {
   breakpoint?: number;
   collapseTo?: KloqView;
 }

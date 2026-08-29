@@ -306,7 +306,7 @@ function springHomeFrom(
 const liftFrom = (j: JiggleState) => ({ "--lift": liftOf(j).toFixed(3) });
 const LIFT_REST = { "--lift": "0" };
 
-export interface DragEngineOpts {
+interface DragEngineOpts {
   /** the engine works in column space; the caller materialises instants at commit */
   view: ViewDescriptor;
   /** a prop, not `useKloqSettings()`: the rAF loop reads it via `optsRef` and must see changes */

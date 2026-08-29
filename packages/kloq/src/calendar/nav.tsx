@@ -36,7 +36,7 @@ export const VIEW_OPTIONS: {
 ];
 
 
-export interface CalendarNavProps {
+interface CalendarNavProps {
   /** the EFFECTIVE view descriptor — what is on screen, not what was asked for */
   view: ViewDescriptor;
   /** the EFFECTIVE view setting — `"day"` when a narrow box forced it */

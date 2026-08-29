@@ -145,7 +145,7 @@ export function densityVars(
 
 /* ── zoom-anchored scrolling ── */
 
-export interface AnchoredScrollInput {
+interface AnchoredScrollInput {
   /** minutes-from-midnight that must stay put */
   anchorMin: number;
   /** px from the viewport's top edge */
@@ -178,10 +178,10 @@ export function minuteUnderAnchor(o: {
 
 /* ── persistence ── */
 
-export const DENSITY_STORAGE_KEY = "kloq-density";
-export const ZOOM_STORAGE_KEY = "kloq-zoom";
+const DENSITY_STORAGE_KEY = "kloq-density";
+const ZOOM_STORAGE_KEY = "kloq-zoom";
 /** Stamped on `<html>` so `styles/kloq.css` can key off it pre-hydration. */
-export const DENSITY_ATTRIBUTE = "data-kloq-density";
+const DENSITY_ATTRIBUTE = "data-kloq-density";
 
 export function readStoredDensity(): DensityState {
   if (typeof localStorage === "undefined") return DEFAULT_DENSITY_STATE;

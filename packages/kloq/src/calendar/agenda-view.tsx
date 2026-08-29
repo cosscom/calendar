@@ -28,7 +28,7 @@ import { eventTitle, fullDate, plural } from "../lib/event-text";
 /** Where a "New event here" from an agenda row lands. */
 const AGENDA_NEW_EVENT_MIN = 9 * 60;
 
-export interface AgendaViewProps {
+interface AgendaViewProps {
   view: ViewDescriptor;
   events: PlacedEvent[];
   selectedId: string | null;
@@ -217,7 +217,7 @@ interface AgendaRowProps {
 }
 
 /** The time column: a range for a timed event, "All day" otherwise. */
-export function agendaTimeLabel(
+function agendaTimeLabel(
   entry: AgendaEntry,
   opts?: TimeFormatOptions,
 ): string {

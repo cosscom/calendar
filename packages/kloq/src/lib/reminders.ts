@@ -7,7 +7,7 @@ import { isDateOnly, parseInstant, type CalEvent, type Reminder } from "./calend
 import { MINUTES_PER_DAY, MS_PER_MINUTE } from "./date-math";
 export { MINUTES_PER_DAY };
 
-export const MINUTES_PER_HOUR = 60;
+const MINUTES_PER_HOUR = 60;
 export const MINUTES_PER_WEEK = 10080;
 
 /** Four weeks either side. */
@@ -148,7 +148,7 @@ export function formatReminderOffset(minutes: number): string {
   return `${amount} ${amount === 1 ? singular[unit] : unit}`;
 }
 
-export interface DescribeReminderOptions {
+interface DescribeReminderOptions {
   /** append " · email" for a non-default method */
   withMethod?: boolean;
 }
