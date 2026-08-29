@@ -29,6 +29,7 @@ import {
   continuesBefore,
   type PlacedEvent,
 } from "./calendar-types";
+import { clamp } from "./date-math";
 
 export interface MonthChip {
   event: PlacedEvent;
@@ -83,9 +84,6 @@ function compareForPacking(a: PlacedEvent, b: PlacedEvent): number {
   if (a.dayIndex !== b.dayIndex) return a.dayIndex - b.dayIndex;
   return compareForDay(a, b);
 }
-
-const clamp = (v: number, lo: number, hi: number) =>
-  Math.max(lo, Math.min(hi, v));
 
 export interface MonthLayoutOptions {
   /** columns in the grid — 42 for a normal month */

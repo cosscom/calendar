@@ -62,6 +62,7 @@ import {
   type InstantLike,
   type TimeZoneColumn,
 } from "./timezone";
+import { MINUTES_PER_DAY } from "./date-math";
 
 /** Config as a host passes it — every field optional. */
 export interface KloqConfig {
@@ -288,18 +289,18 @@ export function createSettings(config: KloqConfig = {}): KloqSettings {
     dayStartHour + 1,
     num(config.dayEndHour, DEFAULT_CONFIG.dayEndHour, 1, 24),
   );
-  const snap = num(config.snapMinutes, DEFAULT_CONFIG.snapMinutes, 1, 1440);
+  const snap = num(config.snapMinutes, DEFAULT_CONFIG.snapMinutes, 1, MINUTES_PER_DAY);
   const snapFine = num(
     config.snapFineMinutes,
     DEFAULT_CONFIG.snapFineMinutes,
     1,
-    1440,
+    MINUTES_PER_DAY,
   );
   const minEvent = num(
     config.minEventMinutes,
     DEFAULT_CONFIG.minEventMinutes,
     1,
-    1440,
+    MINUTES_PER_DAY,
   );
 
   const dayStartMin = dayStartHour * 60;

@@ -52,6 +52,7 @@
  */
 
 import type { Instant } from "./calendar-types";
+import { MS_PER_DAY, MS_PER_MINUTE, pad2 } from "./date-math";
 
 /** Anything that names a moment: epoch ms, a `Date`, or a parseable string. */
 export type InstantLike = number | Date | string;
@@ -312,7 +313,7 @@ export function zoneOffsetMinutes(
     w.year >= 0 && w.year < 100
       ? new Date(asUTC).setUTCFullYear(w.year)
       : asUTC;
-  return Math.round((utc - Math.floor(ms / 1000) * 1000) / 60000);
+  return Math.round((utc - Math.floor(ms / 1000) * 1000) / MS_PER_MINUTE);
 }
 
 /** `"+05:45"`, `"-08:00"`, `"+00:00"` — the offset as RFC 3339 spells it. */
@@ -325,8 +326,6 @@ export function zoneOffsetLabel(
   const abs = Math.abs(off);
   return `${sign}${pad2(Math.floor(abs / 60))}:${pad2(abs % 60)}`;
 }
-
-const pad2 = (n: number) => String(n).padStart(2, "0");
 
 /* ────────────────────────────────────────────────────────────────────
    Wall clock → instant: the gap and the overlap
@@ -402,12 +401,11 @@ export function resolveWallClock(
   disambiguation: Disambiguation = "compatible",
 ): WallClockResolution {
   const naive = utcFromParts(parts);
-  const DAY = 86_400_000;
-  const offA = zoneOffsetMinutes(naive - DAY, timeZone);
-  const offB = zoneOffsetMinutes(naive + DAY, timeZone);
+  const offA = zoneOffsetMinutes(naive - MS_PER_DAY, timeZone);
+  const offB = zoneOffsetMinutes(naive + MS_PER_DAY, timeZone);
 
-  const candA = naive - offA * 60000;
-  const candB = naive - offB * 60000;
+  const candA = naive - offA * MS_PER_MINUTE;
+  const candB = naive - offB * MS_PER_MINUTE;
   const lo = Math.min(candA, candB);
   const hi = Math.max(candA, candB);
 

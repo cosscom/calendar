@@ -9,6 +9,7 @@ import {
   zonedDate,
   type InstantLike,
 } from "./timezone";
+import { MS_PER_DAY, MINUTES_PER_DAY, pad2, sameDay } from "./date-math";
 
 /* ────────────────────────────────────────────────────────────────────
    Display zones.
@@ -543,11 +544,6 @@ export interface DayColumns {
   days: Date[];
 }
 
-const sameDay = (a: Date, b: Date) =>
-  a.getFullYear() === b.getFullYear() &&
-  a.getMonth() === b.getMonth() &&
-  a.getDate() === b.getDate();
-
 /** Back up to the `weekStartsOn`-aligned start of `d`'s week. Never mutates. */
 export function startOfWeek(d: Date, weekStartsOn: number = 1): Date {
   const out = startOfLocalDay(d);
@@ -736,8 +732,6 @@ export function parseInstant(s: Instant): number {
   return Date.parse(s);
 }
 
-const pad2 = (n: number) => String(n).padStart(2, "0");
-
 /** Local calendar day of a Date as `"YYYY-MM-DD"`. */
 export function toDateOnlyString(d: Date): Instant {
   return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
@@ -766,8 +760,6 @@ export function columnOfDate(view: DayColumns, d: Date): number {
 export function minutesOfDate(d: Date): number {
   return d.getHours() * 60 + d.getMinutes();
 }
-
-const MS_PER_DAY = 86_400_000;
 
 /**
  * Whole local calendar days from `a` to `b`. Rounds, so a 23- or 25-hour DST
@@ -804,7 +796,7 @@ export function wallMinutesBetween(
   if (Number.isNaN(a) || Number.isNaN(b)) return 0;
   const da = displayDate(a, timeZone);
   const db = displayDate(b, timeZone);
-  return daysBetween(da, db) * 1440 + minutesOfDate(db) - minutesOfDate(da);
+  return daysBetween(da, db) * MINUTES_PER_DAY + minutesOfDate(db) - minutesOfDate(da);
 }
 
 /** Column index clamped into the view; a view always has ≥ 1 column. */

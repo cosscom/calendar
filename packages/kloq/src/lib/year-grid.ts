@@ -72,6 +72,7 @@ import {
   type Instant,
 } from "./calendar-types";
 import { getRecurrenceEngine, type ExpandRecurrenceFn } from "./recurrence";
+import { MINUTES_PER_DAY } from "./date-math";
 
 /* ── the grid ──────────────────────────────────────────────────────── */
 
@@ -280,8 +281,8 @@ export function densityByDay(
     }
     // Split across midnight in WALL-CLOCK minutes, never elapsed ms: an event
     // running through a changeover must not gain or lose an hour of "busy".
-    add(day0, busy ? 1440 - sMin : 0);
-    for (let i = 1; i < spanDays; i++) add(addDays(day0, i), busy ? 1440 : 0);
+    add(day0, busy ? MINUTES_PER_DAY - sMin : 0);
+    for (let i = 1; i < spanDays; i++) add(addDays(day0, i), busy ? MINUTES_PER_DAY : 0);
     // an event ending exactly at midnight touches no part of the final day
     if (tMin > 0) add(addDays(day0, spanDays), busy ? tMin : 0);
   };

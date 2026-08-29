@@ -71,6 +71,7 @@ import {
   type CalEvent,
   type DayColumns,
 } from "./calendar-types";
+import { MINUTES_PER_DAY } from "./date-math";
 
 /* ── the input ─────────────────────────────────────────────────────── */
 
@@ -423,7 +424,7 @@ export function disabledBands(
 ): DisabledBand[] {
   if (!c.active || !(c.hasBounds || c.hasSlotRule)) return [];
   const from = opts.dayStartMin ?? 0;
-  const to = opts.dayEndMin ?? 1440;
+  const to = opts.dayEndMin ?? MINUTES_PER_DAY;
   const step = Math.max(1, Math.round(opts.stepMinutes ?? 15));
   const bands: DisabledBand[] = [];
 

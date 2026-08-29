@@ -26,13 +26,14 @@
  */
 
 import { isDateOnly, parseInstant, type CalEvent, type Reminder } from "./calendar-types";
+import { MINUTES_PER_DAY, MS_PER_MINUTE } from "./date-math";
+export { MINUTES_PER_DAY };
 
 /* -------------------------------------------------------------------------
  * Bounds
  * ---------------------------------------------------------------------- */
 
 export const MINUTES_PER_HOUR = 60;
-export const MINUTES_PER_DAY = 1440;
 export const MINUTES_PER_WEEK = 10080;
 
 /**
@@ -333,7 +334,7 @@ export function reminderTimes(
   return normalizeReminders(reminders)
     .map((reminder) => ({
       reminder,
-      at: base - reminder.minutesBefore * 60_000,
+      at: base - reminder.minutesBefore * MS_PER_MINUTE,
     }))
     .sort((a, b) => a.at - b.at || a.reminder.minutesBefore - b.reminder.minutesBefore);
 }

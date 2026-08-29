@@ -14,6 +14,7 @@
  */
 
 import { formatInstant, type CalEvent } from "../lib/calendar-types";
+import { pad2 } from "../lib/date-math";
 
 const COLORS = ["blue", "violet", "emerald", "amber", "rose"] as const;
 
@@ -154,6 +155,5 @@ export function seedOverlappingDay(
   return out;
 }
 
-const pad2 = (n: number) => String(n).padStart(2, "0");
 const dateOnly = (d: Date) =>
   `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;

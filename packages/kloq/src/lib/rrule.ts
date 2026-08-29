@@ -24,6 +24,7 @@
  *    edges, which use floating local-time semantics like `ics.ts` does.
  */
 
+import { pad, daysInMonth } from "./date-math";
 /* -------------------------------------------------------------------------
  * Types
  * ---------------------------------------------------------------------- */
@@ -139,15 +140,10 @@ export const weekdayCodeOf = (date: Date): RRuleWeekday =>
  * Small shared utilities
  * ---------------------------------------------------------------------- */
 
-const pad = (n: number, width = 2) => String(n).padStart(width, "0");
-
 /**
  * Days in a month, computed in UTC so it never depends on the ambient zone.
  * `month` is 1-based.
  */
-const daysInMonth = (year: number, month: number) =>
-  new Date(Date.UTC(year, month, 0)).getUTCDate();
-
 /** Strict integer parse — rejects `"1.5"`, `"1e3"`, `" 1"`, and `""`. */
 const toInt = (raw: string): number | null => {
   if (!/^[+-]?\d+$/.test(raw)) return null;

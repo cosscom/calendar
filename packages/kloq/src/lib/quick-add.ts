@@ -22,6 +22,7 @@
  *   `3pm` never gets read as a time.
  */
 
+import { MS_PER_DAY, MS_PER_MINUTE, MINUTES_PER_DAY } from "./date-math";
 /* -------------------------------------------------------------------------- */
 /* Public surface                                                             */
 /* -------------------------------------------------------------------------- */
@@ -106,7 +107,7 @@ const startOfDay = (day: Day) => at(day, 0, 0);
 const dayIndex = (day: Day) => new Date(day.y, day.m, day.d).getDay();
 
 /** Serial day number, for comparing two calendar days without time-of-day noise. */
-const daySerial = (day: Day) => Math.round(new Date(day.y, day.m, day.d).getTime() / 86400000);
+const daySerial = (day: Day) => Math.round(new Date(day.y, day.m, day.d).getTime() / MS_PER_DAY);
 
 /**
  * Next :00 or :30 strictly after `now`. "Strictly" matters: typing at exactly
@@ -613,7 +614,7 @@ export function parseQuickAdd(
       const inverted = asMin(e) <= asMin(s);
       found.hour = s.hour;
       found.minute = s.minute;
-      const overnightMin = 1440 - asMin(s) + asMin(e);
+      const overnightMin = MINUTES_PER_DAY - asMin(s) + asMin(e);
       if (inverted && overnightMin > MAX_OVERNIGHT_MIN) return; // keep the start, drop the end
       found.endHour = e.hour;
       found.endMinute = e.minute;
@@ -707,17 +708,17 @@ export function parseQuickAdd(
       const endDay = found.endNextDay ? addDays(day, 1) : day;
       end = at(endDay, found.endHour, found.endMinute);
     } else {
-      end = new Date(start.getTime() + (found.durationMin ?? defaultDurationMin) * 60000);
+      end = new Date(start.getTime() + (found.durationMin ?? defaultDurationMin) * MS_PER_MINUTE);
     }
   } else {
     // Nothing temporal at all: propose the next round half-hour.
     start = nextHalfHour(now);
-    end = new Date(start.getTime() + (found.durationMin ?? defaultDurationMin) * 60000);
+    end = new Date(start.getTime() + (found.durationMin ?? defaultDurationMin) * MS_PER_MINUTE);
   }
 
   // Belt and braces — a start may never sit after its end.
   if (!allDay && end.getTime() <= start.getTime()) {
-    end = new Date(start.getTime() + defaultDurationMin * 60000);
+    end = new Date(start.getTime() + defaultDurationMin * MS_PER_MINUTE);
   }
 
   const confidence: QuickAddResult["confidence"] =
@@ -732,7 +733,7 @@ export function parseQuickAdd(
     start,
     end,
     allDay,
-    durationMin: allDay ? null : Math.round((end.getTime() - start.getTime()) / 60000),
+    durationMin: allDay ? null : Math.round((end.getTime() - start.getTime()) / MS_PER_MINUTE),
     attendees: found.attendees,
     location: found.location,
     confidence,

@@ -53,6 +53,7 @@ import {
   type RRuleParts,
   type RRuleWeekday,
 } from "../lib/rrule";
+import { pad2 } from "../lib/date-math";
 
 /* -------------------------------------------------------------------------
  * Pure builder-state helpers (unit-tested in rrule-builder.test.ts)
@@ -202,8 +203,6 @@ export const defaultUntilDate = (date: Date, freq: RRuleFreq): Date => {
   out.setMonth(out.getMonth() + months);
   return out;
 };
-
-const pad2 = (n: number) => String(n).padStart(2, "0");
 
 /** `RRuleUntil` → the `YYYY-MM-DD` an `<input type="date">` wants. */
 export const untilInputValue = (parts: RRuleParts): string => {

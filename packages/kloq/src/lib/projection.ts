@@ -71,6 +71,7 @@ import {
   mayOverlapWindow,
   seriesMayOverlapWindow,
 } from "./event-window";
+import { MS_PER_DAY, MINUTES_PER_DAY } from "./date-math";
 
 /**
  * A placement that knows which occurrence of a series it is.
@@ -132,8 +133,6 @@ export interface DayBounds {
 }
 
 /** One day of slack each side, so a span that starts off-screen still shows. */
-const MS_PER_DAY = 86_400_000;
-
 export function projectEvents(
   events: readonly CalEvent[],
   view: Pick<ViewDescriptor, "days" | "dayCount">,
@@ -266,7 +265,7 @@ export function projectEvents(
       const rawEnd = Math.max(
         rawStart,
         rawStart +
-          daysBetween(wallStart, endDate) * 1440 +
+          daysBetween(wallStart, endDate) * MINUTES_PER_DAY +
           minutesOfDate(endDate) -
           minutesOfDate(wallStart),
       );
@@ -283,7 +282,7 @@ export function projectEvents(
          looking at, and `i < n - 1` means "continues past midnight" rather
          than "ran off the edge of the view". An end landing exactly on a
          midnight belongs to the day before it: 23:00→24:00 is one segment. */
-      const n = rawEnd > rawStart ? Math.ceil(rawEnd / 1440) : 1;
+      const n = rawEnd > rawStart ? Math.ceil(rawEnd / MINUTES_PER_DAY) : 1;
       // the exact left-edge test — the cheap one above is only a prefilter
       if (startCol + n - 1 < 0) return;
 
@@ -293,7 +292,7 @@ export function projectEvents(
         if (col >= view.dayCount) break;
         // this segment's own minutes, in ITS day's coordinates
         const segStart = i === 0 ? rawStart : 0;
-        const segEnd = Math.min(rawEnd - i * 1440, 1440);
+        const segEnd = Math.min(rawEnd - i * MINUTES_PER_DAY, MINUTES_PER_DAY);
         // A CLIPPED day range (7am–8pm) drops what it can't draw rather than
         // placing it off-canvas: a segment wholly before or after the window
         // isn't in this view at all. A zero-length event exactly at the top

@@ -19,6 +19,7 @@ import {
   type CalEvent,
 } from "./calendar-types";
 import { normalizeQuery } from "./command-model";
+import { sameDay, MS_PER_MINUTE } from "./date-math";
 
 /* -------------------------------------------------------------------------- */
 /* Search                                                                     */
@@ -153,11 +154,6 @@ export function formatDayLabel(date: Date, now: Date): string {
   });
 }
 
-const sameDay = (a: Date, b: Date) =>
-  a.getFullYear() === b.getFullYear() &&
-  a.getMonth() === b.getMonth() &&
-  a.getDate() === b.getDate();
-
 /**
  * The one-line "when" string: `"Fri, 8 Aug · 1:00 PM – 2:00 PM · 1h"` for a
  * timed event, `"Fri, 8 Aug · All day"` for a one-day banner, and a day span
@@ -183,7 +179,7 @@ export function formatWhen(
   // Minutes past the START day, so an event running to 1am reads "1:00 AM"
   // on the same line rather than sprouting a second date for 60 minutes.
   const endMin = minutesOfDate(end);
-  const durationMin = Math.round((end.getTime() - start.getTime()) / 60000);
+  const durationMin = Math.round((end.getTime() - start.getTime()) / MS_PER_MINUTE);
   const crossesDay = !sameDay(start, end);
   const range = `${formatMinutes(startMin)} – ${formatMinutes(endMin)}${
     crossesDay ? ` (${formatDayLabel(end, now)})` : ""

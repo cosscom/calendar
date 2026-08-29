@@ -54,6 +54,7 @@ import {
   type LongPressState,
 } from "../lib/long-press";
 import { SPRING, SPRING_MS, RESIZE_SPRING, prefersReducedMotion } from "../lib/springs";
+import { MINUTES_PER_DAY } from "../lib/date-math";
 
 // column count comes from the live view descriptor (see DragEngineOpts.view)
 const EDGE_ZONE = 56; // px from scroll edge where auto-scroll engages
@@ -776,7 +777,7 @@ export function useDragEngine(opts: DragEngineOpts) {
        is minute 1740 of the anchor's day. Every commit rolls the date. */
     const curMin =
       g().clampMinutes(snapMinutes(g().pxToMinutes(rawY), step)) +
-      d.dayDelta * 1440;
+      d.dayDelta * MINUTES_PER_DAY;
     let startMin = Math.min(anchorMin, curMin);
     let endMin = Math.max(anchorMin, curMin);
     /* `holdSpan` is 0 on every mouse path, so this reads exactly as it always
@@ -889,7 +890,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     /* Crossing midnight: same rules as a resize — full-day grids only, no
        active constraints (their slots are single-day), one column at a time. */
     const crossable =
-      g().dayStartMin === 0 && g().dayEndMin === 1440 && !cs().active;
+      g().dayStartMin === 0 && g().dayEndMin === MINUTES_PER_DAY && !cs().active;
     d.dayDelta = crossable
       ? Math.max(-1, Math.min(1, d.curDay - d.dayIndex))
       : 0;
@@ -913,14 +914,14 @@ export function useDragEngine(opts: DragEngineOpts) {
        welded ghost in the neighbouring column, exactly like a live resize —
        snapped positioning, no spring, because it appears at a hard cut. */
     const over =
-      t.endMin > 1440 ? t.endMin - 1440 : t.startMin < 0 ? -t.startMin : 0;
+      t.endMin > MINUTES_PER_DAY ? t.endMin - MINUTES_PER_DAY : t.startMin < 0 ? -t.startMin : 0;
     if (over > 0) {
       const topMin = Math.max(0, t.startMin);
-      const botMin = Math.min(1440, t.endMin);
+      const botMin = Math.min(MINUTES_PER_DAY, t.endMin);
       const topPx = g().minutesToPx(topMin);
       draft.style.translate = `0 ${topPx}px`;
       draft.style.height = `${Math.max(6, g().minutesToPx(botMin) - topPx)}px`;
-      setCutCorners(draft, t.endMin > 1440 ? "end" : "start", true);
+      setCutCorners(draft, t.endMin > MINUTES_PER_DAY ? "end" : "start", true);
       if (!d.overflow) {
         const c = draft.cloneNode(true) as HTMLElement;
         c.setAttribute("aria-hidden", "true");
@@ -931,11 +932,11 @@ export function useDragEngine(opts: DragEngineOpts) {
         d.overflow = c;
       }
       const c = d.overflow;
-      const dir = t.endMin > 1440 ? 1 : -1;
+      const dir = t.endMin > MINUTES_PER_DAY ? 1 : -1;
       c.style.left = `${(d.dayIndex + dir) * (100 / vc())}%`;
       c.style.width = `calc(${100 / vc()}% - 5px)`;
       c.style.translate = `0 ${
-        dir === 1 ? 0 : g().minutesToPx(1440 - over)
+        dir === 1 ? 0 : g().minutesToPx(MINUTES_PER_DAY - over)
       }px`;
       c.style.height = `${Math.max(6, g().durationToPx(over))}px`;
       c.removeAttribute("hidden");
@@ -1491,7 +1492,7 @@ export function useDragEngine(opts: DragEngineOpts) {
        grid (a 7am–8pm calendar has nothing drawable across its edges) or
        under active constraints, whose slots are single-day. */
     const crossable =
-      g().dayStartMin === 0 && g().dayEndMin === 1440 && !cs().active;
+      g().dayStartMin === 0 && g().dayEndMin === MINUTES_PER_DAY && !cs().active;
     const rawDelta = crossable
       ? dayFromX(s.pointer.x, rect, colWidth) - d.event.dayIndex
       : 0;
@@ -1499,7 +1500,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       d.edge === "end"
         ? Math.max(0, Math.min(1, rawDelta))
         : Math.min(0, Math.max(-1, rawDelta));
-    let min = dayDelta * 1440 + g().clampMinutes(snapMinutes(raw, step));
+    let min = dayDelta * MINUTES_PER_DAY + g().clampMinutes(snapMinutes(raw, step));
     // the dragged edge magnetically aligns to other events' edges — a
     // same-column affair; across midnight there is nothing to align to
     const aligned =
@@ -1586,15 +1587,15 @@ export function useDragEngine(opts: DragEngineOpts) {
        hard cut, so there is nothing continuous for it to ease from. */
     const over =
       d.edge === "end"
-        ? Math.max(0, d.targetEndMin - 1440)
+        ? Math.max(0, d.targetEndMin - MINUTES_PER_DAY)
         : Math.max(0, -d.targetStartMin);
     if (over > 0) {
       const top =
         d.edge === "end" ? g().minutesToPx(Math.max(0, d.targetStartMin)) : 0;
       const bottom =
         d.edge === "end"
-          ? g().minutesToPx(1440)
-          : g().minutesToPx(Math.min(1440, d.targetEndMin));
+          ? g().minutesToPx(MINUTES_PER_DAY)
+          : g().minutesToPx(Math.min(MINUTES_PER_DAY, d.targetEndMin));
       d.node.style.top = `${top}px`;
       d.node.style.height = `${Math.max(bottom - top - 2, 14)}px`;
       setCutCorners(d.node, d.edge, true);
@@ -1611,7 +1612,7 @@ export function useDragEngine(opts: DragEngineOpts) {
       const dir = d.edge === "end" ? 1 : -1;
       c.style.left = `${d.node.offsetLeft + dir * colWidth}px`;
       c.style.width = `${d.node.offsetWidth}px`;
-      c.style.top = `${d.edge === "end" ? 0 : g().minutesToPx(1440 - over)}px`;
+      c.style.top = `${d.edge === "end" ? 0 : g().minutesToPx(MINUTES_PER_DAY - over)}px`;
       c.style.height = `${Math.max(g().durationToPx(over) - 2, 4)}px`;
       // the ghost's cut is the OPPOSITE corner pair to the block's
       setCutCorners(c, d.edge === "end" ? "start" : "end", true);

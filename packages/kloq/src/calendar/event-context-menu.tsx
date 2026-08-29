@@ -72,6 +72,7 @@ import { useKloqStore } from "./store-context";
 import { useKloqSelection } from "./use-selection";
 import { prefersReducedMotion } from "../lib/springs";
 import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS } from "../lib/springs";
+import { clamp } from "../lib/date-math";
 
 /** Menu-created events match the double-click quick-create length. */
 const NEW_EVENT_MIN = 30;
@@ -92,9 +93,6 @@ export type CalendarMenuTarget =
   | { kind: "event"; event: PlacedEvent }
   /** empty surface — column + snapped minute, ready for a store `add` */
   | { kind: "slot"; col: number; startMin: number; allDay: boolean };
-
-const clamp = (v: number, lo: number, hi: number) =>
-  Math.max(lo, Math.min(hi, v));
 
 /**
  * Fallback column dates for a host that doesn't hand `days` in: anchor on

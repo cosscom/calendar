@@ -9,6 +9,7 @@
  * Pure so the tuning is testable: no DOM, no clock — the caller passes `dt`.
  */
 
+import { clamp } from "./date-math";
 export interface JiggleState {
   scale: number;
   rotate: number;
@@ -52,9 +53,6 @@ export const createJiggle = (): JiggleState => ({
   scaleV: 0,
   rotateV: 0,
 });
-
-const clamp = (v: number, lo: number, hi: number) =>
-  Math.min(hi, Math.max(lo, v));
 
 /** Where the springs are pulling toward for a given pointer velocity. */
 export function jiggleTargets({

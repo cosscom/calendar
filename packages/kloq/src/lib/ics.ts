@@ -26,15 +26,14 @@ import {
   type PlacedEvent,
 } from "./calendar-types";
 import { attendeeStatus } from "./attendees";
-
-const pad = (n: number) => String(n).padStart(2, "0");
+import { pad2 } from "./date-math";
 
 const dateStamp = (d: Date) =>
-  `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+  `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}`;
 
 /** Floating local time — no Z, no TZID. Hour 24 can never appear: it's a Date. */
 const dateTimeStamp = (d: Date) =>
-  `${dateStamp(d)}T${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+  `${dateStamp(d)}T${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}`;
 
 /** Parse an instant, falling back rather than emitting `NaN` into the file. */
 const at = (instant: string, fallback: Date): Date => {
@@ -44,8 +43,8 @@ const at = (instant: string, fallback: Date): Date => {
 
 /** DTSTAMP must be UTC per RFC 5545 §3.8.7.2, unlike the floating DTSTART. */
 const utcStamp = (d: Date) =>
-  `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}` +
-  `T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`;
+  `${d.getUTCFullYear()}${pad2(d.getUTCMonth() + 1)}${pad2(d.getUTCDate())}` +
+  `T${pad2(d.getUTCHours())}${pad2(d.getUTCMinutes())}${pad2(d.getUTCSeconds())}Z`;
 
 /** RFC 5545 TEXT escaping: backslash, semicolon, comma, newline. */
 const escapeText = (s: string) =>

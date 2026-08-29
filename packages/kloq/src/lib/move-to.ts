@@ -21,6 +21,7 @@
  */
 
 import { parseQuickAdd, type QuickAddOptions, type QuickAddToken } from "./quick-add";
+import { MS_PER_MINUTE } from "./date-math";
 
 export interface MoveTarget {
   /** the new start */
@@ -39,8 +40,6 @@ export interface MoveToOptions extends QuickAddOptions {
   /** treat a bare number as hours rather than minutes in "+2" (default false) */
   bareUnitIsHours?: boolean;
 }
-
-const MIN = 60_000;
 
 /**
  * Relative shifts. Deliberately narrow: an unrecognised phrase should fall
@@ -114,7 +113,7 @@ export function parseMoveTarget(
 
   const shiftMin = parseRelative(text, opts);
   if (shiftMin !== null) {
-    const start = new Date(current.start.getTime() + shiftMin * MIN);
+    const start = new Date(current.start.getTime() + shiftMin * MS_PER_MINUTE);
     return {
       start,
       end: new Date(start.getTime() + durationMs),

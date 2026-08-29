@@ -63,6 +63,7 @@ import {
   type RRuleParts,
   type RRuleWeekday,
 } from "./rrule";
+import { MS_PER_DAY, MINUTES_PER_DAY, daysInMonth } from "./date-math";
 
 /* -------------------------------------------------------------------------
  * Types
@@ -308,9 +309,6 @@ export function getRecurrenceEngine(): ExpandRecurrenceFn {
  * ---------------------------------------------------------------------- */
 
 /** Days in a 1-based month, computed in UTC so the ambient zone can't skew it. */
-const daysInMonth = (year: number, month: number) =>
-  new Date(Date.UTC(year, month, 0)).getUTCDate();
-
 const weekdayIndexOf = (code: RRuleWeekday) => WEEKDAY_CODES.indexOf(code);
 
 /** Local midnight of a `{y, m (1-based), d}` triple. */
@@ -378,7 +376,7 @@ function anchorOf(event: CalEvent, startMs: number): Anchor {
     minute: allDay ? 0 : date.getMinutes(),
     second: allDay ? 0 : date.getSeconds(),
     durationMin: Math.max(
-      allDay ? 1440 : 0,
+      allDay ? MINUTES_PER_DAY : 0,
       wallMinutesBetween(event.start, event.end),
     ),
   };
@@ -396,7 +394,7 @@ function anchorOf(event: CalEvent, startMs: number): Anchor {
 function materialise(anchor: Anchor, day: Date): { start: Instant; end: Instant } {
   if (anchor.allDay) {
     const start = toDateOnlyString(day);
-    const days = Math.max(1, Math.round(anchor.durationMin / 1440));
+    const days = Math.max(1, Math.round(anchor.durationMin / MINUTES_PER_DAY));
     return { start, end: toDateOnlyString(addDays(day, days)) };
   }
   const start = formatInstant(
@@ -670,7 +668,7 @@ export function nextOccurrence(event: CalEvent, from: Instant): Occurrence | nul
   for (const days of LOOKAHEAD_DAYS) {
     const { occurrences, truncated } = expand(event, {
       start: new Date(ms + 1),
-      end: new Date(ms + days * 86_400_000),
+      end: new Date(ms + days * MS_PER_DAY),
     });
     const hit = occurrences.find((o) => parseInstant(o.start) > ms);
     if (hit) return hit;
@@ -758,7 +756,7 @@ function shifted(allDay: boolean, instant: Instant, minutes: number): Instant {
   if (!allDay) return instantPlus(instant, minutes);
   const ms = parseInstant(instant);
   if (Number.isNaN(ms)) return instant;
-  return toDateOnlyString(addDays(new Date(ms), Math.round(minutes / 1440)));
+  return toDateOnlyString(addDays(new Date(ms), Math.round(minutes / MINUTES_PER_DAY)));
 }
 
 /** `start` + a wall-clock duration, in the event's own spelling. */
@@ -767,7 +765,7 @@ function endFrom(allDay: boolean, start: Instant, minutes: number): Instant {
   const ms = parseInstant(start);
   if (Number.isNaN(ms)) return start;
   return toDateOnlyString(
-    addDays(new Date(ms), Math.max(1, Math.round(minutes / 1440))),
+    addDays(new Date(ms), Math.max(1, Math.round(minutes / MINUTES_PER_DAY))),
   );
 }
 

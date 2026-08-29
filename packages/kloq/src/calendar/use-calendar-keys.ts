@@ -47,6 +47,7 @@ import type { ViewDescriptor } from "../lib/calendar-types";
 import { EVENT_COLORS } from "./event-block";
 import type { KloqSelectionHandle } from "./use-selection";
 import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS, prefersReducedMotion } from "../lib/springs";
+import { MINUTES_PER_DAY } from "../lib/date-math";
 
 const COLOR_ORDER = Object.keys(EVENT_COLORS) as EventColor[];
 
@@ -463,7 +464,7 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
             : -Infinity;
         const ceilMin = split
           ? Infinity
-          : g.dayEndMin < 1440
+          : g.dayEndMin < MINUTES_PER_DAY
             ? g.dayEndMin
             : Infinity;
         // ⌥⇧⌘↑/↓ — the START edge. ⌥⇧ alone moves the end, so the start

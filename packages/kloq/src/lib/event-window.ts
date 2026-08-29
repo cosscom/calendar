@@ -48,6 +48,7 @@
  */
 
 import type { CalEvent, Instant } from "./calendar-types";
+import { pad2 } from "./date-math";
 
 /**
  * Days of slack at each end of the window. Must exceed the largest possible
@@ -63,8 +64,6 @@ export interface EventWindow {
   /** first day it may NOT touch — exclusive */
   hi: string;
 }
-
-const pad2 = (n: number) => String(n).padStart(2, "0");
 
 const dayKey = (d: Date, offsetDays: number): string => {
   const out = new Date(d);

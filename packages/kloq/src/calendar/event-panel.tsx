@@ -115,6 +115,7 @@ import { EVENT_COLORS } from "../lib/event-palette";
 import { announceCalendar, announceColor, announceDeleted } from "../lib/announce";
 import { useAnnounce } from "./live-region";
 import { prefersReducedMotion } from "../lib/springs";
+import { MS_PER_MINUTE } from "../lib/date-math";
 
 // day labels come from the view descriptor (column space)
 const PANEL_W = 320;
@@ -566,7 +567,7 @@ export function EventPanel({
     }
     const startMin = r.start!.getHours() * 60 + r.start!.getMinutes();
     const duration = r.end
-      ? Math.round((r.end.getTime() - r.start!.getTime()) / 60000)
+      ? Math.round((r.end.getTime() - r.start!.getTime()) / MS_PER_MINUTE)
       : spanEndMin - spanStartMin;
     if (duration <= 0) {
       setTimeInvalid(true);

@@ -29,6 +29,7 @@ import {
   type Instant,
 } from "./calendar-types";
 import type { CalendarColor } from "./calendar-sources";
+import { MINUTES_PER_DAY } from "./date-math";
 
 /* ────────────────────────────────────────────────────────────────────
    Lexing: unfold → content lines
@@ -263,8 +264,8 @@ export function parseICSDuration(value: string): number | null {
   const [, sign, w, d, h, mi, s] = m;
   if (!w && !d && !h && !mi && !s) return null; // bare "P" is not a duration
   const minutes =
-    Number(w ?? 0) * 7 * 1440 +
-    Number(d ?? 0) * 1440 +
+    Number(w ?? 0) * 7 * MINUTES_PER_DAY +
+    Number(d ?? 0) * MINUTES_PER_DAY +
     Number(h ?? 0) * 60 +
     Number(mi ?? 0) +
     Math.round(Number(s ?? 0) / 60);
@@ -563,7 +564,7 @@ function buildEvent(
     else if (dtend) end = toDateOnlyString(new Date(parseInstant(dtend.instant)));
     else if (duration !== null && duration > 0)
       end = toDateOnlyString(
-        addDays(startDay, Math.max(1, Math.round(duration / 1440))),
+        addDays(startDay, Math.max(1, Math.round(duration / MINUTES_PER_DAY))),
       );
     else end = toDateOnlyString(addDays(startDay, 1));
 

@@ -145,6 +145,7 @@ import { eventKeyOf, selectionOrder } from "../lib/selection";
 import { INTERACTIVE_WIDGET_SELECTOR } from "../lib/keyboard-scope";
 import type React from "react";
 import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS, springLinear, prefersReducedMotion } from "../lib/springs";
+import { MINUTES_PER_DAY } from "../lib/date-math";
 
 /** How a view names itself out loud. */
 function viewLabel(view: KloqView): string {
@@ -1497,7 +1498,7 @@ function CalendarAppInner({
         const start = split
           ? instantPlus(
               placed.start,
-              (patch.dayIndex - placed.dayIndex) * 1440 +
+              (patch.dayIndex - placed.dayIndex) * MINUTES_PER_DAY +
                 (patch.startMin - placed.startMin),
               g.displayZone,
             )
@@ -1603,7 +1604,7 @@ function CalendarAppInner({
         const start = split
           ? instantPlus(
               placed.start,
-              (patch.dayIndex - placed.dayIndex) * 1440 +
+              (patch.dayIndex - placed.dayIndex) * MINUTES_PER_DAY +
                 (patch.startMin - placed.startMin),
               g.displayZone,
             )
@@ -2002,7 +2003,7 @@ function CalendarAppInner({
               : placed.end;
           } else {
             const delta =
-              (col - placed.dayIndex) * 1440 +
+              (col - placed.dayIndex) * MINUTES_PER_DAY +
               ((patch.startMin ?? placed.startMin) - placed.startMin);
             if (delta === 0) return;
             const duration = wallMinutesBetween(
@@ -2320,7 +2321,7 @@ function CalendarAppInner({
                 );
                 const start = instantPlus(
                   placed.start,
-                  days * 1440,
+                  days * MINUTES_PER_DAY,
                   g.displayZone,
                 );
                 const ownStartMin = minutesOfDate(
