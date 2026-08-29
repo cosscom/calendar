@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { CodeBlock } from "@/components/docs/code-block";
 import { Callout, DocPage, P, Pager, PropsTable, Section } from "@/components/docs/doc-kit";
@@ -7,7 +6,7 @@ import { REGISTRY_ITEMS } from "@/registry/manifest";
 
 export const metadata: Metadata = {
   title: "kloq — the registry",
-  description: "How kloq ships: pro blocks delivered by the shadcn CLI as source you own. No npm package.",
+  description: "How kloq ships: blocks delivered by the shadcn CLI as source you own. No npm package.",
 };
 
 export default function RegistryPage() {
@@ -18,7 +17,7 @@ export default function RegistryPage() {
       lead={
         <>
           kloq has no npm package — the registry <em>is</em> the product.
-          Every item is a pro block delivered by the shadcn CLI as source
+          Every item is a block delivered by the shadcn CLI as source
           files copied into your project: the calendar itself, and the
           add-on blocks built around it. You own the code from the moment it
           lands.
@@ -27,19 +26,15 @@ export default function RegistryPage() {
     >
       <Section id="setup" title="Point the CLI at kloq">
         <P>
-          Add the registry to your <code>components.json</code> once with
-          your token (<Link href="/docs/registry-pro" className="text-foreground underline">Tokens &amp; access</Link>),
-          then install items by name with the <code>@kloq</code> namespace.
+          Add the registry to your <code>components.json</code> once, then
+          install items by name with the <code>@kloq</code> namespace.
         </P>
         <CodeBlock
           title="components.json"
           lang="json"
           code={`{
   "registries": {
-    "@kloq": {
-      "url": "https://kloq.dev/r/{name}.json",
-      "headers": { "Authorization": "Bearer \${KLOQ_REGISTRY_TOKEN}" }
-    }
+    "@kloq": "https://kloq.dev/r/{name}.json"
   }
 }`}
         />
@@ -69,8 +64,7 @@ npx shadcn@latest add @kloq/booking-picker  # blocks built on it`}
         </P>
         <Callout>
           The machine-readable index lives at{" "}
-          <code>https://kloq.dev/r/registry.json</code> — item metadata is
-          public; fetching any item&apos;s files requires the token.
+          <code>https://kloq.dev/r/registry.json</code>.
         </Callout>
       </Section>
 

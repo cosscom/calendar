@@ -99,8 +99,6 @@ const items = await Promise.all(
         ? { registryDependencies: item.registryDependencies }
         : {}),
       files,
-      // kloq extension, stripped before serving: which tier gates this item.
-      pro: item.pro,
     };
   }),
 );
@@ -109,5 +107,5 @@ const out = join(root, "src", "registry", "generated.json");
 await writeFile(out, JSON.stringify({ items }, null, 2) + "\n");
 const total = items.reduce((n, i) => n + i.files.length, 0);
 console.log(
-  `wrote ${items.length} items, ${total} files (${items.filter((i) => i.pro).length} pro) → ${out}`,
+  `wrote ${items.length} items, ${total} files → ${out}`,
 );

@@ -83,7 +83,10 @@ const [date, setDate] = useState(() => new Date());
           <code>[start, end)</code>, <code>end</code> being midnight after
           the last visible day. It fires once on mount and then on every view
           or date change — exactly the signal a host with a real backend
-          needs to know what to fetch.
+          needs to know what to fetch. <code>rangePadding</code> widens what
+          it reports by N days (or <code>{"{ before, after }"}</code>), so
+          each fetch already covers the next page and stepping into it never
+          shows a stale one.
         </P>
         <CodeBlock
           code={`<Kloq
@@ -113,6 +116,7 @@ const [date, setDate] = useState(() => new Date());
             ["date / defaultDate / onDateChange", "Date", "The anchor date. Controlled when date is set."],
             ["events / defaultEvents / onEventsChange", "CalEvent[]", "The store. Controlled when events is set — persistence off."],
             ["onRangeChange", "(start: Date, end: Date) => void", "Visible [start, end); fires on mount and every view/date change."],
+            ["rangePadding", "number | { before, after }", "Days to widen the reported range by, so a fetch prefetches the neighbouring page. Default 0."],
             ["onUndo / onRedo", "() => void", "⌘Z/⇧⌘Z targets in controlled mode; ignored when uncontrolled."],
           ]}
         />

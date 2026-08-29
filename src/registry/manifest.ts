@@ -6,8 +6,7 @@
  *
  * kloq is registry-only: there is no npm package. The `kloq` item IS the
  * calendar — the whole library source, copied into the consumer's repo —
- * and every item is pro: fetching any of them requires a registry token
- * belonging to a paid plan.
+ * and every item is public.
  *
  * Items with `sourceRoot` have their file list computed by the build script
  * (everything under the root except tests and benches), targeted to
@@ -21,7 +20,6 @@ export interface RegistryItemDef {
   title: string;
   description: string;
   type: "registry:block" | "registry:component";
-  pro: boolean;
   /** npm deps the shadcn CLI should install alongside the files */
   dependencies: string[];
   /** other registry items (full URLs) the CLI must install first */
@@ -46,7 +44,6 @@ export const REGISTRY_ITEMS: RegistryItemDef[] = [
     description:
       "The calendar itself — the full library source (drag engine, views, themes, ⌘K, design mode) copied into your repo as code you own.",
     type: "registry:component",
-    pro: true,
     dependencies: [
       "@base-ui/react",
       "class-variance-authority",
@@ -62,7 +59,6 @@ export const REGISTRY_ITEMS: RegistryItemDef[] = [
     description:
       "A full-page kloq calendar with the stock toolbar — the quick start as a drop-in block.",
     type: "registry:block",
-    pro: true,
     dependencies: [],
     registryDependencies: [CORE_ITEM_URL],
     files: [
@@ -78,7 +74,6 @@ export const REGISTRY_ITEMS: RegistryItemDef[] = [
     description:
       "A two-column time axis (UTC + local) for the TimeGutter slot — the slot contract in its simplest useful form.",
     type: "registry:component",
-    pro: true,
     dependencies: [],
     registryDependencies: [CORE_ITEM_URL],
     files: [
@@ -94,7 +89,6 @@ export const REGISTRY_ITEMS: RegistryItemDef[] = [
     description:
       "A time axis with extra columns for any IANA zones, DST-correct against the represented day.",
     type: "registry:component",
-    pro: true,
     dependencies: [],
     registryDependencies: [CORE_ITEM_URL],
     files: [
@@ -110,7 +104,6 @@ export const REGISTRY_ITEMS: RegistryItemDef[] = [
     description:
       "A booking-page slot picker: busy times as the backdrop, snapped slot clicks, a draft block you can re-place, confirm.",
     type: "registry:block",
-    pro: true,
     dependencies: [],
     registryDependencies: [CORE_ITEM_URL],
     files: [

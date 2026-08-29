@@ -1,1 +1,0 @@
-ALTER TABLE "user_preferences" ADD COLUMN "onboarded_at" timestamp with time zone;

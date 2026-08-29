@@ -4,7 +4,8 @@ A calendar obsessed with micro-perfection. Built on [coss ui](https://coss.com/u
 
 > Ships through the kloq shadcn registry (`npx shadcn add @kloq/kloq`) — the
 > whole library lands in your repo as source. [`packages/kloq`](packages/kloq)
-> is that source's home; this repo root is the demo app + registry server.
+> is that source's home; this repo root is the docs site, live demo, and
+> registry server.
 
 Every interaction is hand-tuned: drag-to-create with visible snap magnetism, a
 pointer weld that never drifts, ramped edge auto-scroll, springs sampled into

@@ -30,8 +30,7 @@ export const DOCS_NAV: DocGroup[] = [
   {
     label: "Registry",
     pages: [
-      { slug: "registry", title: "The registry", description: "How kloq ships: pro blocks you install and own." },
-      { slug: "registry-pro", title: "Tokens & access", description: "Mint a token, wire components.json, install anywhere." },
+      { slug: "registry", title: "The registry", description: "How kloq ships: blocks you install and own." },
     ],
   },
   {

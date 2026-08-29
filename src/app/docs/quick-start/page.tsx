@@ -63,14 +63,12 @@ export default function Calendar() {
           in these docs is about taking control of pieces of it.
         </P>
         <P>
-          The free tier is the app, not the source: kloq.dev itself is a
-          free calendar tool built on this exact component — sign up and use
-          it daily, or open the{" "}
+          Want to feel it before installing? The{" "}
           <Link href="/demo" className="text-foreground underline">
             demo
           </Link>{" "}
-          with no account at all. Buying the block is for putting the
-          calendar in <em>your</em> product.
+          is this exact component, backed by localStorage — nothing leaves
+          your browser.
         </P>
       </Section>
 

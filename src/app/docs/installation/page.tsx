@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { CodeBlock } from "@/components/docs/code-block";
 import { Callout, DocPage, P, Pager, PropsTable, Section } from "@/components/docs/doc-kit";
@@ -18,36 +17,17 @@ export default function InstallationPage() {
         <>
           kloq is not on npm. It ships through the shadcn registry: one CLI
           command copies the whole calendar — engine, views, themes, design
-          mode — into your repo as source you own. A pro block, in the most
-          literal sense.
+          mode — into your repo as source you own.
         </>
       }
     >
-      <Section id="token" title="1 — Get your token">
-        <P>
-          Every registry item is part of{" "}
-          <Link href="/pricing" className="text-foreground underline">
-            kloq Pro
-          </Link>
-          . Mint a registry token in{" "}
-          <Link href="/settings?tab=developer" className="text-foreground underline">
-            Settings → Developer
-          </Link>{" "}
-          and export it where the CLI runs — full walkthrough on the{" "}
-          <Link href="/docs/registry-pro" className="text-foreground underline">
-            Tokens &amp; access
-          </Link>{" "}
-          page.
-        </P>
+      <Section id="registry" title="1 — Point the CLI at kloq">
         <CodeBlock
           title="components.json"
           lang="json"
           code={`{
   "registries": {
-    "@kloq": {
-      "url": "https://kloq.dev/r/{name}.json",
-      "headers": { "Authorization": "Bearer \${KLOQ_REGISTRY_TOKEN}" }
-    }
+    "@kloq": "https://kloq.dev/r/{name}.json"
   }
 }`}
         />

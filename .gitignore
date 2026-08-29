@@ -53,3 +53,7 @@ packages/kloq/dist/
 # playwright
 /test-results/
 /playwright-report/
+
+# remotion render output
+video/out/
+video/stills/

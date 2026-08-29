@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { getSession } from "@/server/identity";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import { HeroCalendar } from "@/components/landing/hero-calendar";
@@ -245,14 +244,9 @@ const FEATURES = [
   },
 ] as const;
 
-export default async function Home() {
-  const session = await getSession();
-  const signedIn = session !== null;
-
-  const primaryCta = signedIn ? (
-    <Button render={<Link href="/calendar" />}>Open my calendar</Button>
-  ) : (
-    <Button render={<Link href="/sign-up" />}>Get started</Button>
+export default function Home() {
+  const primaryCta = (
+    <Button render={<Link href="/docs/installation" />}>Install it</Button>
   );
 
   return (
@@ -264,7 +258,7 @@ export default async function Home() {
         }
       `}</style>
 
-      <SiteHeader signedIn={signedIn} />
+      <SiteHeader />
 
       <main className="flex flex-1 flex-col">
         {/* Hero */}
@@ -298,14 +292,14 @@ export default async function Home() {
               </Button>
             </div>
             <p className="landing-rise mt-5 text-sm text-muted-foreground [animation-delay:300ms]">
-              A free calendar app — built on a component you can{" "}
+              A calendar component you{" "}
               <Link
                 href="/docs/registry"
                 className="font-medium text-foreground underline-offset-4 hover:underline"
               >
-                install in your own product
-              </Link>
-              .
+                install as source
+              </Link>{" "}
+              and own.
             </p>
           </div>
 
@@ -366,65 +360,29 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* App vs. library — the one calendar, both ways to have it */}
+        {/* The library */}
         <section className="border-t bg-muted/30 py-24 sm:py-32">
           <div className="mx-auto max-w-6xl px-6">
             <h2 className="max-w-[22ch] font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-              One calendar. Use it, or ship it.
+              The same calendar, in your product.
             </h2>
             <p className="mt-4 max-w-2xl text-pretty text-lg text-muted-foreground">
-              Everything on this page is the same component. kloq the app is
-              our calendar built on it — free. kloq the library is that exact
-              component, delivered as source you own.
+              No npm package — the shadcn CLI copies the full source into your
+              repo: drag engine, every view, themes, the palette. Edit
+              anything. You own the code from the moment it lands.
             </p>
-
-            <div className="mt-12 grid gap-6 lg:grid-cols-2">
-              <div className="landing-reveal flex flex-col rounded-xl border bg-card p-6 shadow-xs">
-                <p className="w-fit rounded-full border bg-background px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
-                  The app · free
-                </p>
-                <h3 className="mt-4 font-heading text-xl font-semibold">
-                  A calendar you&apos;d actually switch to
-                </h3>
-                <p className="mt-2 flex-1 text-pretty text-muted-foreground">
-                  Sign up and it&apos;s yours: Google Calendar sync, natural-
-                  language quick add, ⌘K, timezones, themes. One plan, every
-                  feature, zero dollars.
-                </p>
-                <div className="mt-6 flex items-center gap-3">
-                  {primaryCta}
-                  <Button variant="ghost" render={<Link href="/pricing" />}>
-                    Why it&apos;s free
-                  </Button>
-                </div>
-              </div>
-
-              <div className="landing-reveal flex flex-col rounded-xl border bg-card p-6 shadow-xs">
-                <p className="w-fit rounded-full border bg-background px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
-                  The library · pro
-                </p>
-                <h3 className="mt-4 font-heading text-xl font-semibold">
-                  The same calendar, in your product
-                </h3>
-                <p className="mt-2 text-pretty text-muted-foreground">
-                  No npm package — the shadcn CLI copies the full source into
-                  your repo: drag engine, every view, themes, the palette.
-                  Edit anything. You own the code from the moment it lands.
-                </p>
-                <div className="mt-4 flex-1">
-                  <pre className="overflow-x-auto rounded-lg border bg-background px-4 py-3 font-mono text-xs text-muted-foreground">
-                    <code>npx shadcn@latest add @kloq/kloq</code>
-                  </pre>
-                </div>
-                <div className="mt-6 flex items-center gap-3">
-                  <Button variant="outline" render={<Link href="/docs/registry" />}>
-                    Read the registry docs
-                  </Button>
-                  <Button variant="ghost" render={<Link href="/docs/playground" />}>
-                    Play with the props
-                  </Button>
-                </div>
-              </div>
+            <div className="landing-reveal mt-8 max-w-xl">
+              <pre className="overflow-x-auto rounded-lg border bg-background px-4 py-3 font-mono text-sm text-muted-foreground">
+                <code>npx shadcn@latest add @kloq/kloq</code>
+              </pre>
+            </div>
+            <div className="landing-reveal mt-6 flex items-center gap-3">
+              <Button render={<Link href="/docs/registry" />}>
+                Read the registry docs
+              </Button>
+              <Button variant="ghost" render={<Link href="/docs/playground" />}>
+                Play with the props
+              </Button>
             </div>
           </div>
         </section>
