@@ -5,7 +5,7 @@
  * One state object, one rAF loop, direct DOM writes; React sees nothing until drop.
  */
 
-import { useCallback, useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { craftBus, type DragFrame, type DragKind } from "../lib/craft-bus";
 import {
@@ -76,7 +76,6 @@ const TOUCH_THRESHOLD_PX = 12;
 const BASEUI_LONG_PRESS_MOVE_PX = 10;
 // what a long-press create makes when you lift without dragging; same as ⌘K quick-add
 const TOUCH_CREATE_MIN = 30;
-
 
 interface CreateDrag {
   kind: "create";
@@ -341,8 +340,8 @@ interface DragEngineOpts {
   announce?: (message: string, politeness?: "polite" | "assertive") => void;
 }
 
-export function useDragEngine(opts: DragEngineOpts) {
-  const s = useRef<Shared>({
+function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
+  const s: Shared = {
     drag: null,
     raf: 0,
     pointer: { x: 0, y: 0 },
@@ -360,9 +359,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     refused: false,
     refusedSaid: false,
     alignCands: null,
-  }).current;
-
-  const optsRef = useLatest(opts);
+  };
 
   const vc = () => optsRef.current.view.dayCount;
 
@@ -370,19 +367,19 @@ export function useDragEngine(opts: DragEngineOpts) {
 
   // -- geometry ------------------------------------------------------------
 
-  const geom = useCallback(() => {
+  const geom = () => {
     const canvas = optsRef.current.canvasRef.current!;
     const rect = canvas.getBoundingClientRect();
     const colWidth = rect.width / vc();
     return { canvas, rect, colWidth };
-  }, []);
+  };
 
-  const laneGeom = useCallback(() => {
+  const laneGeom = () => {
     const lane = optsRef.current.laneRef.current!;
     const rect = lane.getBoundingClientRect();
     const colWidth = rect.width / vc();
     return { lane, rect, colWidth };
-  }, []);
+  };
 
   const dayFromX = (x: number, rect: DOMRect, colWidth: number) =>
     Math.max(0, Math.min(vc() - 1, Math.floor((x - rect.left) / colWidth)));
@@ -403,7 +400,7 @@ export function useDragEngine(opts: DragEngineOpts) {
   const cs = () => optsRef.current.constraints ?? NO_CONSTRAINTS;
 
   // memoised on the snapped target, so the host's predicate runs on boundary crossings only
-  const probe = useRef({ key: "", ok: true }).current;
+  const probe = { key: "", ok: true };
 
   function askAllowed(
     key: string,
@@ -814,8 +811,8 @@ export function useDragEngine(opts: DragEngineOpts) {
 
   // -- long-press affordance: the slot that will be created, outlined and filling in over the hold
 
-  const pressElRef = useRef<HTMLElement | null>(null);
-  const cancelRef = useRef<() => void>(() => {});
+  const pressElRef = { current: null as HTMLElement | null };
+  const cancelRef = { current: (() => {}) as () => void };
 
   function pressEl(host: HTMLElement): HTMLElement {
     let el = pressElRef.current;
@@ -943,7 +940,7 @@ export function useDragEngine(opts: DragEngineOpts) {
 
   // -- edge markers: engine-owned pooled carets in the gutter, written in the rAF loop
 
-  const guideEls = useRef<HTMLElement[]>([]).current;
+  const guideEls: HTMLElement[] = [];
 
   function guideEl(i: number): HTMLElement | null {
     const canvas = optsRef.current.canvasRef.current;
@@ -980,7 +977,7 @@ export function useDragEngine(opts: DragEngineOpts) {
     }
   }
 
-  const flashTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const flashTimer = { current: undefined as ReturnType<typeof setTimeout> | undefined };
   /** Keyboard nudges have no release: show the edge markers, then let go. */
   function flashEdges(mins: number[], holdMs = 900) {
     if (s.drag) return;
@@ -1489,7 +1486,7 @@ export function useDragEngine(opts: DragEngineOpts) {
 
   // -- lifecycle: create ---------------------------------------------------
 
-  const onCanvasPointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+  const onCanvasPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     // ctrlKey: macOS ctrl+click fires contextmenu AND pointerdown with button 0
     if (e.button !== 0 || e.ctrlKey || s.drag) return;
     if ((e.target as HTMLElement).closest("[data-cal-event]")) return;
@@ -1530,12 +1527,12 @@ export function useDragEngine(opts: DragEngineOpts) {
     };
     s.drag = d;
     startLoop();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+
+  };
 
   // -- lifecycle: lane create ----------------------------------------------
 
-  const onLanePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+  const onLanePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 || e.ctrlKey || s.drag) return;
     if ((e.target as HTMLElement).closest("[data-cal-event]")) return;
     const { rect, colWidth } = laneGeom();
@@ -1565,12 +1562,12 @@ export function useDragEngine(opts: DragEngineOpts) {
     };
     s.drag = d;
     startLoop();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+
+  };
 
   // -- lifecycle: move -----------------------------------------------------
 
-  const onEventPointerDown = useCallback((e: React.PointerEvent<HTMLElement>, event: PlacedEvent) => {
+  const onEventPointerDown = (e: React.PointerEvent<HTMLElement>, event: PlacedEvent) => {
     if (e.button !== 0 || e.ctrlKey || s.drag) return;
     // read-only: run the click half by hand so the event stays selectable, skip the drag half
     if (event.readOnly) {
@@ -1703,8 +1700,8 @@ export function useDragEngine(opts: DragEngineOpts) {
     };
     s.drag = d;
     startLoop();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+
+  };
 
   // -- engage (threshold crossed) -----------------------------------------
 
@@ -2408,7 +2405,7 @@ export function useDragEngine(opts: DragEngineOpts) {
 
   // -- global listeners ----------------------------------------------------
 
-  useEffect(() => {
+  const attach = () => {
     function onMove(e: PointerEvent) {
       const d = s.drag;
       if (!d || e.pointerId !== d.pointerId) return;
@@ -2555,11 +2552,11 @@ export function useDragEngine(opts: DragEngineOpts) {
       for (const el of guideEls) el.remove();
       guideEls.length = 0;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+
+  };
 
   /** An engaged drag springs home as Escape would; a pre-threshold one is forgotten. Idempotent. */
-  const cancelActiveDrag = useCallback(() => cancelRef.current(), []);
+  const cancelActiveDrag = () => cancelRef.current();
 
   return {
     onCanvasPointerDown,
@@ -2567,5 +2564,16 @@ export function useDragEngine(opts: DragEngineOpts) {
     onLanePointerDown,
     cancelActiveDrag,
     flashEdges,
+    attach,
   };
+}
+
+export type DragEngine = ReturnType<typeof createDragEngine>;
+
+/** One engine per mount; options are read through a ref, so nothing here re-renders or re-binds. */
+export function useDragEngine(opts: DragEngineOpts) {
+  const optsRef = useLatest(opts);
+  const [engine] = useState(() => createDragEngine(optsRef));
+  useEffect(() => engine.attach(), [engine]);
+  return engine;
 }
