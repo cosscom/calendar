@@ -226,18 +226,21 @@
   --sidebar-ring: var(--color-neutral-400);
 }
 
-/* the calendar paints its own ground; page-level resets are in tokens.css (opt-in) */
-[data-kloq-root] {
-  background: var(--background);
-  color: var(--foreground);
-  border-color: var(--border);
-  outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
-}
-[data-kloq-root] *,
-[data-kloq-root] *::before,
-[data-kloq-root] *::after {
-  border-color: var(--border);
-  outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
+/* the calendar paints its own ground; page-level resets are in tokens.css (opt-in).
+   `@layer base` so utilities like `border-transparent` still win, as with Tailwind's preflight. */
+@layer base {
+  [data-kloq-root] {
+    background: var(--background);
+    color: var(--foreground);
+    border-color: var(--border);
+    outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
+  }
+  [data-kloq-root] *,
+  [data-kloq-root] *::before,
+  [data-kloq-root] *::after {
+    border-color: var(--border);
+    outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
+  }
 }
 [data-kloq-root] code,
 [data-kloq-root] kbd,
