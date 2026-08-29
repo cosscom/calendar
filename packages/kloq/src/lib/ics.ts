@@ -7,98 +7,40 @@ import {
   addDays,
   isBusy,
   parseInstant,
-  type AttendeeStatus,
+  type CalEvent,
   type PlacedEvent,
 } from "./calendar-types";
 import { attendeeStatus } from "./attendees";
-import { pad2 } from "./date-math";
+import {
+  dateStamp,
+  dateTimeStamp,
+  escapeText,
+  partstatOf,
+  quoteParam,
+  utcStamp,
+  vcalendar,
+} from "./ics-format";
+
+export { foldLine } from "./ics-format";
 import { eventTitle } from "./event-text";
-
-const dateStamp = (d: Date) =>
-  `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}`;
-
-/** Floating local time — no Z, no TZID. */
-const dateTimeStamp = (d: Date) =>
-  `${dateStamp(d)}T${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}`;
 
 const at = (instant: string, fallback: Date): Date => {
   const ms = parseInstant(instant);
   return Number.isNaN(ms) ? fallback : new Date(ms);
 };
 
-/** DTSTAMP must be UTC (RFC 5545 §3.8.7.2). */
-const utcStamp = (d: Date) =>
-  `${d.getUTCFullYear()}${pad2(d.getUTCMonth() + 1)}${pad2(d.getUTCDate())}` +
-  `T${pad2(d.getUTCHours())}${pad2(d.getUTCMinutes())}${pad2(d.getUTCSeconds())}Z`;
-
-const escapeText = (s: string) =>
-  s
-    .replace(/\\/g, "\\\\")
-    .replace(/;/g, "\\;")
-    .replace(/,/g, "\\,")
-    .replace(/\r?\n/g, "\\n");
-
-const MAX_OCTETS = 75;
-
-const encoder = new TextEncoder();
-const octets = (s: string) => encoder.encode(s).length;
-
-/** RFC 5545 §3.1 folding at 75 octets, breaking only between code points or escape pairs. */
-export function foldLine(line: string): string {
-  if (octets(line) <= MAX_OCTETS) return line;
-
-  const cps = Array.from(line);
-  const atoms: string[] = [];
-  for (let i = 0; i < cps.length; i++) {
-    if (cps[i] === "\\" && i + 1 < cps.length) atoms.push(cps[i] + cps[++i]);
-    else atoms.push(cps[i]!);
-  }
-
-  const chunks: string[] = [];
-  let cur = "";
-  let curOctets = 0;
-  // continuations spend one octet on the leading space
-  let limit = MAX_OCTETS;
-  for (const atom of atoms) {
-    const size = octets(atom);
-    if (cur !== "" && curOctets + size > limit) {
-      chunks.push(cur);
-      cur = "";
-      curOctets = 0;
-      limit = MAX_OCTETS - 1;
-    }
-    cur += atom;
-    curOctets += size;
-  }
-  if (cur !== "") chunks.push(cur);
-  return chunks.join("\r\n ");
-}
-
 export interface ToICSOptions {
   prodId?: string;
 }
 
-// RFC 5545 §3.1: quote on `,;:`; an embedded double quote has no escape, so it is dropped
-const quoteParam = (v: string) =>
-  /[,;:]/.test(v) ? `"${v.replace(/"/g, "")}"` : v.replace(/"/g, "");
-
-const PARTSTAT: Record<AttendeeStatus, string> = {
-  accepted: "ACCEPTED",
-  declined: "DECLINED",
-  tentative: "TENTATIVE",
-  pending: "NEEDS-ACTION",
-};
-
+/** Accepts a store event or a placement; a placement contributes its own id and title. */
 export function toICS(
-  event: PlacedEvent,
+  event: CalEvent | PlacedEvent,
   { prodId }: ToICSOptions = {},
 ): string {
-  const src = event.source;
+  const src = "source" in event ? event.source : event;
   const now = new Date();
   const lines = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    `PRODID:-//${prodId ?? "kloq"}//EN`,
     "BEGIN:VEVENT",
     `UID:${event.id}@kloq`,
     `DTSTAMP:${utcStamp(now)}`,
@@ -135,17 +77,17 @@ export function toICS(
     const params = [
       a.name ? `CN=${quoteParam(a.name)}` : null,
       `ROLE=${a.optional ? "OPT-PARTICIPANT" : "REQ-PARTICIPANT"}`,
-      `PARTSTAT=${PARTSTAT[attendeeStatus(a)]}`,
+      `PARTSTAT=${partstatOf(attendeeStatus(a))}`,
       "RSVP=TRUE",
     ].filter(Boolean);
     lines.push(`ATTENDEE;${params.join(";")}:mailto:${a.email}`);
   }
 
-  lines.push("END:VEVENT", "END:VCALENDAR");
-  return lines.map(foldLine).join("\r\n") + "\r\n";
+  lines.push("END:VEVENT");
+  return vcalendar(lines, prodId);
 }
 
-export function downloadICS(event: PlacedEvent, opts: ToICSOptions = {}): void {
+export function downloadICS(event: CalEvent | PlacedEvent, opts: ToICSOptions = {}): void {
   const blob = new Blob([toICS(event, opts)], {
     type: "text/calendar;charset=utf-8",
   });

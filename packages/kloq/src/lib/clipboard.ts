@@ -9,7 +9,6 @@ import {
   formatInstant,
   instantPlus,
   isDateOnly,
-  DEFAULT_EVENT_COLOR,
   minutesOfDate,
   parseInstant,
   startOfLocalDay,
@@ -17,11 +16,10 @@ import {
   wallMinutesBetween,
   type CalEvent,
   type Instant,
-  type PlacedEvent,
-  asPlacementId,
 } from "./calendar-types";
 import { newEventId } from "./calendar-store";
 import { toICS, type ToICSOptions } from "./ics";
+import { vcalendar } from "./ics-format";
 import { parseICS } from "./ics-import";
 import { eventTitle } from "./event-text";
 
@@ -31,27 +29,6 @@ const ICS_MIME = "text/calendar";
 const ICS_WEB_MIME = "web text/calendar";
 
 // `toICS` reads dates off `source`, so zeroed geometry is fine here.
-function asPlaced(e: CalEvent): PlacedEvent {
-  return {
-    id: asPlacementId(e.id),
-    title: e.title,
-    description: e.description,
-    color: e.color ?? DEFAULT_EVENT_COLOR,
-    location: e.location,
-    meetingUrl: e.meetingUrl,
-    attendees: e.attendees,
-    busy: e.busy,
-    readOnly: e.readOnly,
-    calendarId: e.calendarId,
-    allDay: e.allDay === true,
-    dayIndex: 0,
-    endDayIndex: 0,
-    startMin: 0,
-    endMin: 0,
-    segment: { i: 0, n: 1 },
-    source: e,
-  };
-}
 
 const VEVENT_OPEN = "BEGIN:VEVENT";
 const VEVENT_CLOSE = "END:VEVENT";
@@ -64,7 +41,7 @@ export function eventsToICS(
   if (events.length === 0) return "";
   const blocks: string[] = [];
   for (const e of events) {
-    const doc = toICS(asPlaced(e), opts);
+    const doc = toICS(e, opts);
     const lines = doc.split("\r\n");
     const from = lines.indexOf(VEVENT_OPEN);
     const to = lines.lastIndexOf(VEVENT_CLOSE);
@@ -73,13 +50,7 @@ export function eventsToICS(
   }
   if (blocks.length === 0) return "";
   return (
-    [
-      "BEGIN:VCALENDAR",
-      "VERSION:2.0",
-      `PRODID:-//${opts.prodId ?? "kloq"}//EN`,
-      ...blocks,
-      "END:VCALENDAR",
-    ].join("\r\n") + "\r\n"
+    vcalendar(blocks, opts.prodId)
   );
 }
 
