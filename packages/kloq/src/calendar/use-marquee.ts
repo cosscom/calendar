@@ -22,14 +22,12 @@ import { DRAG_THRESHOLD_PX, type PlacedEvent } from "../lib/calendar-types";
 import { eventsInMarquee, type MarqueeRect } from "../lib/selection";
 import { useKloqSettings } from "./settings-context";
 import { isToggleModifier } from "./use-selection";
+import { prefersReducedMotion } from "../lib/springs";
 
 /** px from the scroll edge where auto-scroll engages (engine constants). */
 const EDGE_ZONE = 56;
 const EDGE_MAX_V = 14;
 
-const reducedMotion = () =>
-  typeof matchMedia !== "undefined" &&
-  matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export interface MarqueeOptions {
   /** the grid canvas — every coordinate here is relative to it */
@@ -205,7 +203,7 @@ export function useMarquee(opts: MarqueeOptions): MarqueeHandle {
     if (!st || !box) return;
     st.moved = true;
     box.hidden = false;
-    if (!reducedMotion())
+    if (!prefersReducedMotion())
       box.animate([{ opacity: 0 }, { opacity: 1 }], {
         duration: 90,
         easing: "ease-out",

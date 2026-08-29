@@ -1,3 +1,4 @@
+import { prefersReducedMotion } from "./springs";
 /**
  * kloq themes — authored sets of coss token overrides.
  *
@@ -74,7 +75,7 @@ export function getTheme(): string {
  */
 export function setTheme(id: string): void {
   const root = document.documentElement;
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduced = prefersReducedMotion();
 
   if (!reduced) {
     root.classList.add("kloq-theme-fading");
@@ -131,7 +132,7 @@ export function resolveScheme(pref: KloqScheme = getScheme()): "light" | "dark" 
 export function setScheme(pref: KloqScheme): void {
   const root = document.documentElement;
 
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (!prefersReducedMotion()) {
     root.classList.add("kloq-theme-fading");
     window.setTimeout(() => root.classList.remove("kloq-theme-fading"), 260);
   }

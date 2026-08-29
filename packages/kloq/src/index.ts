@@ -23,7 +23,7 @@ export {
 } from "./lib/calendar-config";
 export { useKloqSettings } from "./calendar/settings-context";
 export { EVENT_COLORS } from "./calendar/event-block";
-export { springLinear } from "./calendar/use-drag-engine";
+export { springLinear } from "./lib/springs";
 
 // slots — swap any visual piece, keep the physics
 export {

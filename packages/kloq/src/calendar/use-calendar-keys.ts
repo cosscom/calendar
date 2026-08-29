@@ -45,8 +45,8 @@ import { useKloqSettings } from "./settings-context";
 import { nodeFor } from "../lib/recurrence";
 import type { ViewDescriptor } from "../lib/calendar-types";
 import { EVENT_COLORS } from "./event-block";
-import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS } from "./use-drag-engine";
 import type { KloqSelectionHandle } from "./use-selection";
+import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS, prefersReducedMotion } from "../lib/springs";
 
 const COLOR_ORDER = Object.keys(EVENT_COLORS) as EventColor[];
 
@@ -182,7 +182,7 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
       if (
         !old ||
         !after ||
-        matchMedia("(prefers-reduced-motion: reduce)").matches
+        prefersReducedMotion()
       )
         return;
       const now = after.getBoundingClientRect();

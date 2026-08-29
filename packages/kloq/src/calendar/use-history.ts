@@ -22,7 +22,7 @@ import {
   type KloqStore,
 } from "../lib/calendar-store";
 import type { CalEvent } from "../lib/calendar-types";
-import { springLinear } from "./use-drag-engine";
+import { springLinear, prefersReducedMotion } from "../lib/springs";
 
 const LIMIT = 100;
 const SPRING = springLinear();
@@ -79,7 +79,7 @@ export function useHistory(
   const replay = useCallback(
     (entry: Entry, events: CalEvent[]) => {
       if (!isHistoryCapable(store)) return;
-      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const reduced = prefersReducedMotion();
       // FLIP: capture where the affected blocks are now…
       /* Keyed by PLACEMENT id, and a second map keyed by store id holding the
          first of them. One store event can be several nodes — every occurrence

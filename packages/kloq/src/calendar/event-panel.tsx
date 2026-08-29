@@ -114,6 +114,7 @@ import { cn } from "../lib/utils";
 import { EVENT_COLORS } from "../lib/event-palette";
 import { announceCalendar, announceColor, announceDeleted } from "../lib/announce";
 import { useAnnounce } from "./live-region";
+import { prefersReducedMotion } from "../lib/springs";
 
 // day labels come from the view descriptor (column space)
 const PANEL_W = 320;
@@ -126,10 +127,6 @@ interface Pos {
   y: number;
   /** which side of the block the panel sits on */
   side: "right" | "left";
-}
-
-function reduced(): boolean {
-  return matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 /**
@@ -204,7 +201,7 @@ const ADDABLE: readonly [Field, typeof MapPin, string][] = [
 
 /** Rows enter by growing in place rather than snapping the panel taller. */
 function revealRow(el: HTMLElement | null) {
-  if (!el || reduced() || el.dataset.revealed !== undefined) return;
+  if (!el || prefersReducedMotion() || el.dataset.revealed !== undefined) return;
   el.dataset.revealed = "";
   el.animate(
     [
@@ -790,7 +787,7 @@ export function EventPanel({
     if (!anchor || !wrap) return;
     const prev = posRef.current;
     const next = computePos(anchor.getBoundingClientRect());
-    if (animate && !reduced()) {
+    if (animate && !prefersReducedMotion()) {
       wrap.animate(
         [
           { transform: `translate(${prev.x}px, ${prev.y}px)` },
@@ -817,7 +814,7 @@ export function EventPanel({
       if (card) {
         card.style.transformOrigin = p.side === "right" ? "left top" : "right top";
         card.animate(
-          reduced()
+          prefersReducedMotion()
             ? [{ opacity: 0 }, { opacity: 1 }]
             : [
                 {
@@ -826,7 +823,7 @@ export function EventPanel({
                 },
                 { opacity: 1, transform: "none" },
               ],
-          { duration: reduced() ? 120 : 240, easing: EASE },
+          { duration: prefersReducedMotion() ? 120 : 240, easing: EASE },
         );
       }
     } else {

@@ -38,15 +38,13 @@ import {
 } from "../lib/year-grid";
 import { cn } from "../lib/utils";
 import { useKloqSettings } from "./settings-context";
+import { prefersReducedMotion } from "../lib/springs";
 
 /** Stagger between mini-month tiles, ms. Twelve of them at 26ms is a beat. */
 const TILE_STAGGER_MS = 26;
 /** The shared snap easing — every entrance in the component uses it. */
 const SNAP_EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
 
-const reducedMotion = () =>
-  typeof matchMedia === "function" &&
-  matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export interface YearViewProps {
   /** the resolved year descriptor — `days` is 1 Jan to 31 Dec */
@@ -188,7 +186,7 @@ export function YearView({
      replays it, which is the whole feedback that the range moved. */
   useLayoutEffect(() => {
     const root = rootRef.current;
-    if (!root || reducedMotion()) return;
+    if (!root || prefersReducedMotion()) return;
     const tiles = root.querySelectorAll<HTMLElement>("[data-year-month]");
     tiles.forEach((tile, i) =>
       tile.animate(

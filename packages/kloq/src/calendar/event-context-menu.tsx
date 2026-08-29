@@ -70,7 +70,8 @@ import { Kbd } from "../ui/kbd";
 import { EVENT_COLORS } from "./event-block";
 import { useKloqStore } from "./store-context";
 import { useKloqSelection } from "./use-selection";
-import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS } from "./use-drag-engine";
+import { prefersReducedMotion } from "../lib/springs";
+import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS } from "../lib/springs";
 
 /** Menu-created events match the double-click quick-create length. */
 const NEW_EVENT_MIN = 30;
@@ -198,9 +199,6 @@ export function useCalendarContextMenu({
 
 /* ── shared DOM helpers ────────────────────────────────────────────── */
 
-const reducedMotion = () =>
-  typeof matchMedia === "function" &&
-  matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const findNode = (host: HTMLElement | null, id: string) =>
   host?.querySelector<HTMLElement>(`[data-cal-event="${CSS.escape(id)}"]`) ??
@@ -211,7 +209,7 @@ function popIn(host: HTMLElement | null, id: string) {
   requestAnimationFrame(() =>
     requestAnimationFrame(() => {
       const node = findNode(host, id);
-      if (!node || reducedMotion()) return;
+      if (!node || prefersReducedMotion()) return;
       node.animate(
         [
           { opacity: 0, transform: "scale(0.92)" },
@@ -263,7 +261,7 @@ function paintColor(
 /** Damped spring on scrollTop — the same integrator the "Now" pill uses. */
 function springScrollTo(scroller: HTMLElement, target: number) {
   const to = clamp(target, 0, scroller.scrollHeight - scroller.clientHeight);
-  if (reducedMotion()) {
+  if (prefersReducedMotion()) {
     scroller.scrollTop = to;
     return;
   }
@@ -513,7 +511,7 @@ export function EventContextMenu({
       return;
     }
 
-    if (!node || reducedMotion()) {
+    if (!node || prefersReducedMotion()) {
       drop();
       return;
     }

@@ -24,6 +24,7 @@ import { formatDaySpan, formatRange } from "../lib/calendar-types";
 import { cn } from "../lib/utils";
 import { PIN_ORDER, PINS } from "./pins";
 import { useDesignMode } from "./design-mode-provider";
+import { prefersReducedMotion } from "../lib/springs";
 
 /* ────────────────────────────────────────────────────────────────────
    Annotation pins
@@ -114,7 +115,7 @@ function Pins(): React.ReactElement {
     if (didAnimate.current || pins.length === 0 || !containerRef.current)
       return;
     didAnimate.current = true;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (prefersReducedMotion()) return;
     const dots =
       containerRef.current.querySelectorAll<HTMLElement>("[data-dm-pin]");
     dots.forEach((dot, i) => {

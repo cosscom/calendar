@@ -12,6 +12,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "../ui/button";
 import { useKloqSettings } from "./settings-context";
 import { useNowMinutes } from "./time-shade";
+import { prefersReducedMotion } from "../lib/springs";
 
 interface JumpToNowProps {
   scrollRef: React.RefObject<HTMLDivElement | null>;
@@ -85,7 +86,7 @@ export function JumpToNow({ scrollRef, todayIndex }: JumpToNowProps) {
         scroll.scrollHeight - scroll.clientHeight,
       ),
     );
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (prefersReducedMotion()) {
       scroll.scrollTop = target;
       return;
     }

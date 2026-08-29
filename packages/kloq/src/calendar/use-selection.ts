@@ -60,11 +60,9 @@ import {
 } from "../lib/clipboard";
 import { useKloqSettings } from "./settings-context";
 import type { KloqSettings } from "../lib/calendar-config";
-import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS } from "./use-drag-engine";
+import { prefersReducedMotion } from "../lib/springs";
+import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS } from "../lib/springs";
 
-const reducedMotion = () =>
-  typeof matchMedia === "function" &&
-  matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Where a paste lands when the pointer is somewhere over the grid. */
 export interface PasteAnchor {
@@ -221,7 +219,7 @@ export function useSelectionController({
   });
 
   const popIn = useCallback((ids: readonly string[]) => {
-    if (reducedMotion()) return;
+    if (prefersReducedMotion()) return;
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
         for (const id of ids) {

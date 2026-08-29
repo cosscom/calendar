@@ -39,12 +39,14 @@ import {
   stepJiggle,
   type JiggleState,
 } from "../lib/drag-physics";
-import { springLinear, type CommitResult } from "./use-drag-engine";
+import type { CommitResult } from "./use-drag-engine";
 import {
   EventContextMenu,
   GridContextMenu,
   type CalendarMenuTarget,
 } from "./event-context-menu";
+import { prefersReducedMotion } from "../lib/springs";
+import { springLinear } from "../lib/springs";
 
 /** Chip row height in px — chip (18) + 2px gap. */
 const CHIP_H = 20;
@@ -426,9 +428,6 @@ const MONTH_DRAG_THRESHOLD = 4;
 const MONTH_SPRING = springLinear();
 const MONTH_SPRING_MS = 320;
 
-const reducedMotion = () =>
-  typeof matchMedia !== "undefined" &&
-  matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 interface MonthDrag {
   pointerId: number;
@@ -681,7 +680,7 @@ function MonthChipBar({
               vx: 0,
               vy: 0,
               raf: 0,
-              reduced: reducedMotion(),
+              reduced: prefersReducedMotion(),
             };
           },
           onPointerMove: (e: React.PointerEvent<HTMLButtonElement>) => {

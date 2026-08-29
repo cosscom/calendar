@@ -107,11 +107,7 @@ import {
   useRecurrenceScope,
 } from "./use-recurrence-scope";
 import { useHistory } from "./use-history";
-import {
-  KEYBOARD_SPRING,
-  KEYBOARD_SPRING_MS,
-  type CommitResult,
-} from "./use-drag-engine";
+import type { CommitResult } from "./use-drag-engine";
 import {
   DEFAULT_COMPONENTS,
   SlotsProvider,
@@ -123,7 +119,7 @@ import { GutterDateProvider, gutterDateFor } from "./time-gutter";
 import { GutterZoneLabels } from "./gutter-zone-labels";
 import { GUTTER_WIDTH, multiZoneGutterWidth } from "./multi-tz-gutter";
 import type { WorkingHours } from "./time-shade";
-import { springLinear, useDragEngine } from "./use-drag-engine";
+import { useDragEngine } from "./use-drag-engine";
 import { WeekGrid } from "./week-grid";
 import { cn } from "../lib/utils";
 import { AnnounceProvider, LiveRegions, useAnnouncer } from "./live-region";
@@ -148,6 +144,7 @@ import { focusAfterRemoval, rovingTarget, shouldFollowFocus } from "../lib/rovin
 import { eventKeyOf, selectionOrder } from "../lib/selection";
 import { INTERACTIVE_WIDGET_SELECTOR } from "../lib/keyboard-scope";
 import type React from "react";
+import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS, springLinear, prefersReducedMotion } from "../lib/springs";
 
 /** How a view names itself out loud. */
 function viewLabel(view: KloqView): string {
@@ -415,7 +412,7 @@ function captureSnapshot(
 }
 
 function playViewMorph(root: HTMLElement | null, before: Snapshot) {
-  if (!root || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!root || prefersReducedMotion()) return;
   if (before.commit && performance.now() - before.at > SNAPSHOT_TTL_MS) return;
   const EASE = before.commit ? COMMIT_SPRING : "cubic-bezier(0.2, 0.8, 0.2, 1)";
   const MS = before.commit ? COMMIT_SPRING_MS : 220;
@@ -468,7 +465,7 @@ function playViewMorph(root: HTMLElement | null, before: Snapshot) {
  * starts tracking content rather than reading the transition.
  */
 function playRangeSlide(surface: HTMLElement | null, dir: StepDirection) {
-  if (!surface || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!surface || prefersReducedMotion()) return;
   surface.animate(
     [
       { transform: `translateX(${dir * 12}px)`, opacity: 0.4 },
@@ -1028,7 +1025,7 @@ function CalendarAppInner({
       announceReverted(ids.map((id) => eventOf(id))),
       "assertive",
     );
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (prefersReducedMotion()) return;
     /* Keyed by PLACEMENT id — one store event can be several nodes (every
        occurrence of a series, every day of a cross-midnight span) and each of
        them has to spring from its OWN rect. `preLead` is the fallback for a
@@ -1814,7 +1811,7 @@ function CalendarAppInner({
           const node = nodeFor(registry, id);
           if (!node) return;
           node.scrollIntoView({ block: "center", behavior: "smooth" });
-          if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+          if (!prefersReducedMotion())
             node.animate(
               [
                 { opacity: 0, transform: "scale(0.92)" },
@@ -2124,7 +2121,7 @@ function CalendarAppInner({
     // must not snap them back.
     if (scroll && scroll.scrollTop === 0) scroll.scrollTop = initialScrollTop();
 
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (prefersReducedMotion()) return;
     // month and agenda have no lane or canvas; fall back to the whole root so
     // the stagger lands whichever surface mounted first
     const blocks = canvasRef.current

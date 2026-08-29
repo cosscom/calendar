@@ -25,6 +25,7 @@ import { Button } from "../ui/button";
 import { Menu, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "../ui/menu";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { Kbd } from "../ui/kbd";
+import { prefersReducedMotion } from "../lib/springs";
 
 /**
  * The switcher's presets. Any `number` 2–14 is still a valid `view` prop.
@@ -44,9 +45,6 @@ export const VIEW_OPTIONS: {
   { key: "agenda", label: "Schedule", action: "view-agenda" },
 ];
 
-const reducedMotion = () =>
-  typeof matchMedia === "function" &&
-  matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export interface CalendarNavProps {
   /** the EFFECTIVE view descriptor — what is on screen, not what was asked for */
@@ -113,7 +111,7 @@ export function CalendarNav({
     if (!node) return;
     if (lastTitle.current === title) return;
     lastTitle.current = title;
-    if (reducedMotion() || !lastStep) return;
+    if (prefersReducedMotion() || !lastStep) return;
     const dx = lastStep * 8;
     node.animate(
       [
@@ -248,7 +246,7 @@ function StepButton({
             className="text-muted-foreground"
             onClick={(e) => {
               const icon = (e.currentTarget as HTMLElement).querySelector("svg");
-              if (icon && !reducedMotion())
+              if (icon && !prefersReducedMotion())
                 icon.animate(
                   [
                     { transform: "none" },

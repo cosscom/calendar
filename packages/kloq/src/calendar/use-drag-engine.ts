@@ -53,6 +53,7 @@ import {
   LONG_PRESS_MS,
   type LongPressState,
 } from "../lib/long-press";
+import { SPRING, SPRING_MS, RESIZE_SPRING, prefersReducedMotion } from "../lib/springs";
 
 // column count comes from the live view descriptor (see DragEngineOpts.view)
 const EDGE_ZONE = 56; // px from scroll edge where auto-scroll engages
@@ -61,30 +62,6 @@ const EASE = 0.38; // per-frame lerp toward the snapped target — the visible m
 const LABEL_FLIP_H = 28; // below this height the draft label moves outside
 const LANE_ROW_H = 22; // all-day chip height (px)
 
-/** Damped-spring sampled into a CSS linear() easing so WAAPI can play it. */
-export function springLinear(stiffness = 380, damping = 30, samples = 40): string {
-  const stops: string[] = [];
-  let x = 0;
-  let v = 0;
-  const dt = 1 / 60;
-  // run to rest, collect normalized progress
-  const frames: number[] = [];
-  for (let i = 0; i < 120; i++) {
-    const a = stiffness * (1 - x) - damping * v;
-    v += a * dt;
-    x += v * dt;
-    frames.push(x);
-    if (Math.abs(1 - x) < 0.001 && Math.abs(v) < 0.001) break;
-  }
-  const step = Math.max(1, Math.floor(frames.length / samples));
-  for (let i = 0; i < frames.length; i += step) stops.push(frames[i].toFixed(4));
-  stops.push("1");
-  return `linear(0, ${stops.join(", ")})`;
-}
-
-const SPRING = springLinear();
-/* the dragged edge of a resize overshoots its snap and comes back — ζ≈0.55 */
-const RESIZE_SPRING = springLinear(300, 19);
 /** px of overshoot per px/s of release velocity, capped at ±10px */
 const RESIZE_PUSH = 0.012;
 
@@ -97,14 +74,6 @@ const capturePointer = (el: Element, pointerId: number) => {
     /* uncapturable pointer */
   }
 };
-const SPRING_MS = 320;
-
-/**
- * Keyboard motion gets a SHORTER spring than pointer motion — a keypress has
- * no physical momentum to honor, so the settle is ~180ms and snappier.
- */
-export const KEYBOARD_SPRING = springLinear(700, 36);
-export const KEYBOARD_SPRING_MS = 180;
 
 /** px window inside which an edge magnetically aligns to another event's edge */
 const ALIGN_PX = 4;
@@ -136,9 +105,6 @@ const BASEUI_LONG_PRESS_MOVE_PX = 10;
  */
 const TOUCH_CREATE_MIN = 30;
 
-function prefersReducedMotion(): boolean {
-  return typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
 
 // ---------------------------------------------------------------------------
 
