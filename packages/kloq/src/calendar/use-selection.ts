@@ -24,7 +24,12 @@ import {
 } from "../lib/calendar-types";
 import type { KloqBatchOp, KloqStore } from "../lib/calendar-store";
 import { newEventId } from "../lib/calendar-store";
-import { masterIdOf, nodesFor, withoutSegment } from "../lib/recurrence";
+import {
+  masterIdOf,
+  nodesFor,
+  occurrenceStartOf,
+  withoutSegment,
+} from "../lib/recurrence";
 import type { PlacedOccurrence } from "../lib/projection";
 import {
   applySelectionClick,
@@ -32,6 +37,7 @@ import {
   EMPTY_SELECTION,
   eventKeyOf,
   isSelected,
+  nearestOfSeries,
   remapSelection,
   removeFromSelection,
   replaceSelection,
@@ -151,12 +157,18 @@ export function useSelectionController({
     return m;
   }, [order, projected]);
 
-  // render-phase prune; both helpers return the same object when unchanged, so this doesn't loop
+  // render-phase prune; both helpers return the same object when unchanged, so this doesn't loop.
+  // An id that vanished under a rule edit follows its series to the nearest occurrence.
   const live = retainSelection(
     remapSelection(state, (id) =>
       visible.has(asPlacementId(id))
         ? undefined
-        : leadByKey.get(withoutSegment(id)),
+        : (leadByKey.get(withoutSegment(id)) ??
+          nearestOfSeries(
+            projected,
+            id,
+            occurrenceStartOf(id) ?? store.get(masterIdOf(id))?.start ?? null,
+          )),
     ),
     visible,
   );

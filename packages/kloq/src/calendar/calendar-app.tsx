@@ -35,7 +35,6 @@ import {
   instantPlus,
   minutesOfDate,
   parseInstant,
-  type Instant,
   isTimeGridView,
   resolveView,
   snapMinutes,
@@ -343,25 +342,6 @@ function atNoon(day: Date | undefined): Date {
   return d;
 }
 
-function nearestOfSeries<T extends { id: string; start: Instant }>(
-  all: readonly T[],
-  id: string,
-  near: number | null,
-): T | null {
-  const master = masterIdOf(id);
-  let best: T | null = null;
-  let bestGap = Infinity;
-  for (const e of all) {
-    if (masterIdOf(e.id) !== master) continue;
-    const gap = near === null ? 0 : Math.abs(parseInstant(e.start) - near);
-    if (gap < bestGap) {
-      best = e;
-      bestGap = gap;
-    }
-  }
-  return best;
-}
-
 export function CalendarApp({
   weekStartsOn = 1,
   components,
@@ -558,7 +538,6 @@ function CalendarAppInner({
   const [newId, setNewId] = useState<string | null>(null);
   // the panel is not the selection: it shows only while `panelId` is also the selection lead
   const [panelId, setPanelId] = useState<string | null>(null);
-  const lastSelectedStart = useRef<number | null>(null);
 
   // view + anchor date: controlled when the prop is present
   const viewControlled = viewProp !== undefined;
@@ -1715,23 +1694,20 @@ function CalendarAppInner({
   // A rule edit can rename the occurrence under the panel (`id` → `id#instant`
   // when an event starts repeating) or drop it entirely (weekly → monthly).
   // Stay on the same series instead of losing the panel mid-edit.
-  const exactSelected = selectedId
+  const selectedEvent = selectedId
     ? (projected.all.find((e) => e.id === selectedId) ?? null)
     : null;
-  const selectedEvent =
-    exactSelected ??
-    (selectedId
-      ? nearestOfSeries(projected.all, selectedId, lastSelectedStart.current)
-      : null);
-  if (selectedEvent) lastSelectedStart.current = parseInstant(selectedEvent.start);
 
-  const followedId = selectedEvent && selectedEvent.id !== selectedId ? selectedEvent.id : null;
-  useEffect(() => {
-    if (!followedId) return;
-    selection.setLead(followedId);
-    setPanelId((id) => (id === selectedId ? followedId : id));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [followedId]);
+  // the selection follows its series through a rule edit (see use-selection);
+  // the panel follows the selection, render-phase so it never unmounts in between
+  if (
+    panelId !== null &&
+    selectedId !== null &&
+    panelId !== selectedId &&
+    masterIdOf(panelId) === masterIdOf(selectedId)
+  ) {
+    setPanelId(selectedId);
+  }
 
   const panelOpen = panelId !== null && panelId === selectedId;
 
