@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { KloqWordmark } from "@/components/kloq-wordmark";
+import { HANDS, KloqWordmark } from "@/components/kloq-wordmark";
 
 /**
  * 404 — around here it's always 4:04. The zero in the giant "4:04" is a
@@ -19,17 +19,18 @@ function ClockZero() {
       style={{ height: "0.72em", width: "auto" }}
       className="mx-[0.03em]"
     >
-      <g fill="none" stroke="currentColor" strokeLinecap="round">
-        <circle cx="16" cy="16" r="13.8" strokeWidth="4.3" />
+      <g fill="none" strokeLinecap="round">
+        <circle cx="16" cy="16" r="13.8" stroke="currentColor" strokeWidth="4.3" />
         <path
           d="M16 16l3.5-7.8"
+          stroke={HANDS.red}
           strokeWidth="3.4"
           style={{
             transformOrigin: "16px 16px",
             animation: "kloq-stuck-tick 5s ease-in-out infinite",
           }}
         />
-        <path d="M16 16l5.8 3.9" strokeWidth="3.4" />
+        <path d="M16 16l5.8 3.9" stroke="currentColor" strokeWidth="3.4" />
       </g>
     </svg>
   );

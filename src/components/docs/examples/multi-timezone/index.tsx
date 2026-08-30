@@ -70,7 +70,7 @@ export default function MultiTimezoneExample() {
           <KloqToolbar>
             <KloqNav />
             <span className="font-mono text-xs text-muted-foreground tabular-nums">
-              {resolvedZone ? `${resolvedZone} · UTC${zoneOffsetLabel(Date.now(), resolvedZone)}` : ""}
+              {resolvedZone ? `${resolvedZone} · UTC${zoneOffsetLabel(new Date(), resolvedZone)}` : ""}
             </span>
           </KloqToolbar>
         </Kloq>

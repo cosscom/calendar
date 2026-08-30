@@ -3,9 +3,9 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 /**
- * The shared OG card: kloq lockup top-left, a big Inter SemiBold title, and
- * the site's grid-fragment motif — hour lines, one tinted event block, the
- * red now-line stuck at 4:04 — along the bottom.
+ * The shared OG card: kloq lockup top-left (the tile reads 4:04, minute hand in
+ * now-red), a big Inter SemiBold title, and the site's grid-fragment motif — hour
+ * lines, one tinted event block, the red now-line stuck at 4:04 — along the bottom.
  */
 
 export const OG_SIZE = { width: 1200, height: 630 };
@@ -66,10 +66,10 @@ export async function ogImage({ title, eyebrow, event }: OgCard) {
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
             <svg width="56" height="56" viewBox="0 0 32 32">
               <rect width="32" height="32" rx="7" fill={ZINC_950} />
-              <g fill="none" stroke="#ffffff" strokeLinecap="round">
-                <circle cx="16" cy="16" r="7.4" strokeWidth="2.8" />
-                <path d="M16 16v-4.4" strokeWidth="2.5" />
-                <path d="M16 16h3.6" strokeWidth="2.5" />
+              <g fill="none" strokeLinecap="round">
+                <circle cx="16" cy="16" r="7.6" stroke="#ffffff" strokeWidth="2.8" />
+                <path d="M16 16L19.65 18.28" stroke="#ffffff" strokeWidth="2.6" />
+                <path d="M16 16L18.44 10.52" stroke={RED} strokeWidth="2.6" />
               </g>
             </svg>
             <span

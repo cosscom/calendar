@@ -4,8 +4,23 @@ export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 
 // The clock-"o" mark from the wordmark, scaled up from icon.svg's 32-grid
-// (×5.625). Satori has no SVG stroke primitives, so the circle is a border
-// and the hands are rounded rects.
+// (×5.625). Satori has no SVG stroke primitives, so the ring is a border and
+// each hand is a rounded rect pinned at the centre and rotated into place —
+// 4:04, the house time, minute hand in now-red.
+const S = 5.625;
+const C = 16 * S;
+const hand = (length: number, width: number, deg: number, color: string) => ({
+  position: "absolute" as const,
+  left: C - width / 2,
+  top: C - length,
+  width,
+  height: length + width / 2,
+  background: color,
+  borderRadius: width / 2,
+  transformOrigin: `${width / 2}px ${length}px`,
+  transform: `rotate(${deg}deg)`,
+});
+
 export default function AppleIcon() {
   return new ImageResponse(
     (
@@ -21,38 +36,16 @@ export default function AppleIcon() {
         <div
           style={{
             position: "absolute",
-            left: 40.5,
-            top: 40.5,
-            width: 99,
-            height: 99,
-            border: "16px solid #fafafa",
+            left: C - 7.6 * S - 1.4 * S,
+            top: C - 7.6 * S - 1.4 * S,
+            width: (7.6 + 1.4) * 2 * S,
+            height: (7.6 + 1.4) * 2 * S,
+            border: `${2.8 * S}px solid #fafafa`,
             borderRadius: "50%",
           }}
         />
-        {/* minute hand: center up */}
-        <div
-          style={{
-            position: "absolute",
-            left: 83,
-            top: 58,
-            width: 14,
-            height: 39,
-            background: "#fafafa",
-            borderRadius: 7,
-          }}
-        />
-        {/* hour hand: center right — 3:00 */}
-        <div
-          style={{
-            position: "absolute",
-            left: 83,
-            top: 83,
-            width: 34,
-            height: 14,
-            background: "#fafafa",
-            borderRadius: 7,
-          }}
-        />
+        <div style={hand(4.3 * S, 2.6 * S, 122, "#fafafa")} />
+        <div style={hand(6 * S, 2.6 * S, 24, "#ef4444")} />
       </div>
     ),
     { ...size },

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
+import { HANDS } from "@/components/kloq-wordmark";
 import { HeroCalendarLazy } from "@/components/landing/hero-calendar-lazy";
 import { Install } from "@/components/landing/install";
 import { Keyboard } from "@/components/landing/keyboard";
@@ -16,7 +17,7 @@ import { SiteFooter, SiteHeader } from "@/components/landing/site-chrome";
 import { Specimen } from "@/components/landing/specimen";
 import { SpringLab } from "@/components/landing/spring-lab";
 
-/** The wordmark's clock-for-an-"o" trick, at headline scale, minute hand sweeping. */
+/** The wordmark's clock-for-an-"o", at headline scale: 4:04, the red minute hand sweeping on from there. */
 function ClockO() {
   return (
     <svg
@@ -25,14 +26,15 @@ function ClockO() {
       style={{ height: "0.74em", width: "auto" }}
       className="mx-[0.04em] inline-block -translate-y-[0.015em]"
     >
-      <g fill="none" stroke="currentColor" strokeLinecap="round">
-        <circle cx="16" cy="16" r="13.8" strokeWidth="4.3" />
+      <g fill="none" strokeLinecap="round">
+        <circle cx="16" cy="16" r="13.8" stroke="currentColor" strokeWidth="4.3" />
+        <path d="M16 16L21.5 19.4" stroke="currentColor" strokeWidth="3.4" />
         <path
-          d="M16 16v-8.2"
+          d="M16 16L19.7 7.7"
+          stroke={HANDS.red}
           strokeWidth="3.4"
           style={{ transformOrigin: "16px 16px", animation: "landing-sweep 60s linear infinite" }}
         />
-        <path d="M16 16l5.4 3.6" strokeWidth="3.4" />
       </g>
     </svg>
   );
