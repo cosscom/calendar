@@ -31,7 +31,8 @@ test.describe("landing page", () => {
 
   test("the spring lab draws the engine's curves", async ({ page }) => {
     await page.goto("/");
-    const cards = page.getByRole("button", { name: /^Play the .* spring$/ });
+    // the card's own text is its accessible name — the verb is an sr-only prefix
+    const cards = page.getByRole("button", { name: /^Play the / });
     await expect(cards).toHaveCount(3);
     await expect(cards.first().locator("svg path")).toHaveAttribute("d", /^M.*L/);
   });

@@ -211,6 +211,10 @@ export function RecurrenceScopeDialog({
                   className={cn(
                     "group/scope flex cursor-pointer items-center gap-3 px-3.5 py-3 text-left outline-none transition-colors",
                     "not-first:border-t",
+                    // rows carry the group's inner radius so the inset focus
+                    // ring reads as a rounded highlight, not a stray square
+                    // border cutting across the rounded container
+                    "rounded-[calc(var(--radius-xl)-1px)]",
                     "focus-visible:relative focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                     checked ? "bg-accent/70" : "hover:bg-accent/40",
                   )}

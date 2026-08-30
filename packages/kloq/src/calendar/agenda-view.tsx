@@ -260,14 +260,14 @@ function AgendaRow({
         suppressHydrationWarning
       >
         {time}
-      </span>
+      </span>{" "}
       <span
         aria-hidden
         className={cn("size-2 shrink-0 rounded-full", c.bar)}
       />
       <span className="min-w-0 flex-1 truncate text-sm font-medium">
         {eventTitle(event)}
-      </span>
+      </span>{" "}
       {event.location ? (
         <span className="hidden shrink-0 truncate text-xs text-muted-foreground sm:block">
           {event.location}
@@ -285,5 +285,8 @@ function rowLabel(
 ): string {
   const title = eventTitle(event);
   const tail = continuesAfter ? ", continues" : "";
-  return `${title}, ${dateLabel}, ${time}${tail}`;
+  const where = event.location ? `, ${event.location}` : "";
+  // time then title then location, the order the row renders them: the visible
+  // text has to be part of the accessible name (label-content-name-mismatch)
+  return `${time}, ${title}${where}, ${dateLabel}${tail}`;
 }

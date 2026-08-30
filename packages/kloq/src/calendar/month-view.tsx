@@ -381,7 +381,9 @@ export function chipLabel(
       ? `${title}, all day, ${span} days from ${when}`
       : `${title}, all day, ${when}`;
   }
-  return `${title}, ${when}, ${formatRange(event.startMin, event.endMin, opts)}`;
+  // title then time, in the order a chip renders them — the visible text has to
+  // be part of the accessible name (label-content-name-mismatch)
+  return `${title}, ${formatRange(event.startMin, event.endMin, opts)}, ${when}`;
 }
 
 interface ChipBarProps {
@@ -713,7 +715,7 @@ function MonthChipBar({
       )}
       <span className="truncate font-medium">
         {eventTitle(event)}
-      </span>
+      </span>{" "}
       {banner ? null : (
         <span className="shrink-0 truncate text-muted-foreground">
           {g.formatMinutes(event.startMin)}
@@ -777,7 +779,7 @@ function MoreButton({ day, view, layout, slots, onSelect }: MoreButtonProps) {
                 />
                 <span className="truncate font-medium">
                   {eventTitle(event)}
-                </span>
+                </span>{" "}
                 {event.allDay ? null : (
                   <span className="ms-auto shrink-0 text-muted-foreground">
                     {g.formatMinutes(event.startMin)}

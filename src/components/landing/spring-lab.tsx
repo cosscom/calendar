@@ -89,9 +89,11 @@ function SpringCard({ name, spec, color, what }: (typeof SPRINGS)[number]) {
       type="button"
       onClick={play}
       onPointerEnter={play}
-      aria-label={`Play the ${name} spring`}
       className="group flex flex-col rounded-xl border bg-card p-5 text-left shadow-xs transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
     >
+      {/* the verb lives in the content, not an aria-label: an overriding label
+          would drop the card's own text from the accessible name */}
+      <span className="sr-only">Play the </span>
       <div className="flex items-baseline justify-between gap-4">
         <h3 className="font-medium">{name}</h3>
         <span className="font-mono text-xs text-muted-foreground tabular-nums">

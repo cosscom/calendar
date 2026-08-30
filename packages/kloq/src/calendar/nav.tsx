@@ -84,6 +84,10 @@ export function CalendarNav({
   const resolvedKeys = useMemo(() => resolveKeymap(keymap), [keymap]);
   const todayKey = resolvedKeys.byAction["today"];
   const title = formatViewTitle(view, undefined, { short: narrow });
+  const viewLabel =
+    typeof viewSetting === "number"
+      ? `${viewSetting} days`
+      : VIEW_OPTIONS.find((o) => o.key === viewSetting)?.label ?? "Week";
   const titleRef = useRef<HTMLSpanElement>(null);
   const lastTitle = useRef(title);
 
@@ -138,10 +142,11 @@ export function CalendarNav({
         <MonthYearPicker date={date} label={title} onPick={onGoToDate} />
       </span>
 
-      {/* `aria-label` stays "Calendar view" while the visible label tracks the view */}
+      {/* the label leads with the visible view name — a labelled widget whose
+          visible text isn't part of its accessible name breaks speech input */}
       <Menu>
         <MenuTrigger
-          aria-label="Calendar view"
+          aria-label={`${viewLabel}, calendar view`}
           render={
             <Button
               variant="ghost"
@@ -150,9 +155,7 @@ export function CalendarNav({
             />
           }
         >
-          {typeof viewSetting === "number"
-            ? `${viewSetting} days`
-            : VIEW_OPTIONS.find((o) => o.key === viewSetting)?.label ?? "Week"}
+          {viewLabel}
           <ChevronDown aria-hidden className="size-3.5!" />
         </MenuTrigger>
         <MenuPopup align="end">

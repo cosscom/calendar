@@ -164,12 +164,16 @@ export function QuickAddInput({
       <div
         id="kloq-quick-add-preview"
         aria-live="polite"
-        className="flex min-h-14 flex-col gap-1 border-t px-5 py-3"
+        // a fixed height, not a minimum: the preview rewrites itself on every
+        // keystroke, and a growing box shifts everything below it
+        className="flex h-17 flex-col gap-1 overflow-hidden border-t px-5 py-3"
       >
         {ready ? (
           <>
             <div className="flex items-baseline gap-2">
-              <span className="truncate font-medium text-sm text-foreground">
+              {/* flex-1: the title's box stays put as the text rewrites, so the
+                  confidence note beside it never moves */}
+              <span className="min-w-0 flex-1 truncate font-medium text-sm text-foreground">
                 {preview.title}
               </span>
               {preview.confidence !== "full" ? (
@@ -178,15 +182,16 @@ export function QuickAddInput({
                 </span>
               ) : null}
             </div>
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5">
+            {/* one line that scrolls, never a second line that grows the box */}
+            <div className="flex items-center gap-x-2 overflow-x-auto text-xs text-muted-foreground [scrollbar-width:none]">
+              <span className="inline-flex shrink-0 items-center gap-1.5">
                 <CalendarClock className="size-3.5" />
                 {preview.when ?? "—"}
               </span>
               {preview.chips.map((chip) => (
                 <span
                   key={chip}
-                  className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground"
+                  className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground"
                 >
                   {chip}
                 </span>

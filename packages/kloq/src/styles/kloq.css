@@ -176,6 +176,16 @@
   --code-foreground: var(--foreground);
   --code-highlight: --alpha(var(--color-black) / 4%);
   --radius: 0.625rem;
+  /* the derived scale, again as runtime variables: the `@theme inline` block
+     above inlines these into utilities and never emits them, so component
+     classes like `rounded-[calc(var(--radius-lg)-1px)]` resolved to 0 */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
   --shadow-color: var(--color-black);
   --shadow-xs: 0 1px 2px 0 --alpha(var(--shadow-color) / 5%);
   --shadow-sm: 0 1px 3px 0 --alpha(var(--shadow-color) / 5%), 0 1px 2px -1px --alpha(var(--shadow-color) / 5%);
@@ -193,6 +203,7 @@
 
 .dark [data-kloq-root],
 [data-kloq-root].dark {
+  color-scheme: dark;
   --destructive-foreground: var(--color-red-400);
   --info: var(--color-blue-500);
   --info-foreground: var(--color-blue-400);
@@ -240,6 +251,9 @@
    `@layer base` so utilities like `border-transparent` still win, as with Tailwind's preflight. */
 @layer base {
   [data-kloq-root] {
+    /* native UA surfaces (scrollbars, form controls) follow the calendar's own
+       scheme — without this a dark calendar renders a light scrollbar track */
+    color-scheme: light;
     background: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji");

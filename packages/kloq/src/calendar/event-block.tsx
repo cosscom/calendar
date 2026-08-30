@@ -72,8 +72,11 @@ export const EventBlock = memo(function EventBlock({ event, dayCount, dayNamesSh
           );
         })()
       : g.formatRange(event.startMin, event.endMin);
+  // title then time, in the order the block renders them: a labelled widget
+  // whose visible text isn't part of its accessible name breaks speech input
+  // (and trips axe's label-content-name-mismatch)
   const label =
-    `${title}, ${dayName}, ${timeText}` +
+    `${title}, ${timeText}, ${dayName}` +
     (before ? ", continued from the previous day" : "") +
     (after ? ", continues" : "") +
     (multi ? `, ${selection!.index} of ${selection!.count} selected` : "");
@@ -149,9 +152,9 @@ export const EventBlock = memo(function EventBlock({ event, dayCount, dayNamesSh
       >
         {compact ? (
           <span className="truncate text-xs font-medium leading-none">
-            {title}
+            {title}{" "}
             <span
-              className="ml-1.5"
+              className="ml-0.5"
               style={{ color: EVENT_TIME_CSS }}
               data-slot="event-time"
             >
@@ -162,7 +165,7 @@ export const EventBlock = memo(function EventBlock({ event, dayCount, dayNamesSh
           <>
             <span className="truncate text-[13px] font-medium leading-tight">
               {title}
-            </span>
+            </span>{" "}
             <span
               className="truncate text-[11px] leading-tight"
               style={{ color: EVENT_TIME_CSS }}
