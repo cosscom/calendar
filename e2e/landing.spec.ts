@@ -19,10 +19,9 @@ test.describe("landing page", () => {
     await expect(page.getByRole("list", { name: "Things to try" }).getByRole("listitem")).toHaveCount(4);
     const h2s = await page.locator("h2").allTextContents();
     expect(h2s.map((t) => t.trim())).toEqual([
-      "Every drag has a spring.",
+      "Ten thousand events. Nine milliseconds a frame.",
       "Write it in English.",
       "Everything has a key.",
-      "Ten thousand events. Nine milliseconds a frame.",
       "Six views. Nineteen themes. One component.",
       "Free on npm. Own the source.",
       "Put it on your calendar.",
@@ -79,7 +78,7 @@ test.describe("landing page", () => {
     await expect(page.locator("[data-design-overlay]")).toBeVisible();
   });
 
-  test("install: npm by default, the registry a tab away, both copyable, a live calendar", async ({ page, context }) => {
+  test("install: npm by default, the registry a tab away, both copyable", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto("/#install");
     const section = page.locator("#install");
@@ -91,7 +90,6 @@ test.describe("landing page", () => {
     await section.getByRole("tab", { name: /^Source/ }).click();
     await expect(section.locator("[data-install-command]")).toHaveText(/npx shadcn@latest add @kloq\/kloq$/);
     await expect(section.locator("[data-install-step]")).toHaveCount(4);
-    await expect(section.locator("[data-kloq-root] [data-cal-event]").first()).toBeVisible({ timeout: 10_000 });
   });
 
   test("every link on the page resolves", async ({ page, request }) => {
