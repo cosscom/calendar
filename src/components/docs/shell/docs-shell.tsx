@@ -35,13 +35,15 @@ declare global {
   }
 }
 
-/* Replays a ⌘K that EARLY_SEARCH_SCRIPT caught before hydration (see early-search-script.ts). */
+/* Replays a ⌘K that EARLY_SEARCH_SCRIPT caught before hydration (see early-search-script.ts).
+   Armed from a macrotask so the early listener outlives every effect of the mount commit. */
 function EarlySearch() {
   const { setOpenSearch } = useSearchContext();
   useEffect(() => {
-    const pending = window.__kloqDocsSearchArm?.();
-    console.log("EarlySearch effect: pending=" + pending);
-    if (pending) setOpenSearch(true);
+    const t = window.setTimeout(() => {
+      if (window.__kloqDocsSearchArm?.()) setOpenSearch(true);
+    }, 0);
+    return () => window.clearTimeout(t);
   }, [setOpenSearch]);
   return null;
 }

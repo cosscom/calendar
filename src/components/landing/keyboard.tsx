@@ -174,31 +174,35 @@ export function Keyboard() {
       <div
         role="group"
         aria-label="A keyboard showing which keys are bound in the selected modifier layer"
-        className="flex flex-col gap-1 rounded-xl border bg-muted/40 p-2 select-none sm:gap-1.5 sm:p-3"
+        className="@container flex flex-col gap-[3px] rounded-xl border bg-muted/40 p-1.5 select-none sm:gap-1.5 sm:p-3"
       >
         {ROWS.map((row, r) => (
-          <div key={r} className="flex gap-1 sm:gap-1.5">
+          <div key={r} className="flex gap-[3px] sm:gap-1.5">
             {row.map((k) => {
               const label = bind[k.code];
               const isMod = !!k.mod;
               const on = isMod ? active.has(k.mod!) : !!label;
               const down = pressed.has(k.code) || (isMod && held.has(k.mod!));
               const cls = cn(
-                "flex min-w-0 flex-col items-center justify-center rounded-md border font-mono leading-none transition-[translate,box-shadow,background-color,color] duration-100",
-                "h-8 text-[10px] sm:h-14 sm:text-sm",
+                "flex min-w-0 flex-col items-center justify-center border font-mono leading-none transition-[translate,box-shadow,background-color,color] duration-100",
+                // phones: one unit square — 15 units and 14 gaps across the keyboard's own width; from sm: real keycaps
+                "h-[calc((100cqw-54px)/15)] rounded-[4px] text-[8px] sm:h-14 sm:rounded-md sm:text-sm",
                 on
-                  ? "border-foreground bg-foreground text-background shadow-[0_2px_0_0_var(--foreground)]"
-                  : "border-border bg-card text-muted-foreground shadow-[0_2px_0_0_var(--border)]",
-                isMod && on && "ring-2 ring-red-500/70 ring-offset-1 ring-offset-background",
-                down && "translate-y-0.5 shadow-none",
+                  ? "border-foreground bg-foreground text-background shadow-[0_1px_0_0_var(--foreground)] sm:shadow-[0_2px_0_0_var(--foreground)]"
+                  : "border-border bg-card text-muted-foreground shadow-[0_1px_0_0_var(--border)] sm:shadow-[0_2px_0_0_var(--border)]",
+                isMod && on && "ring-1 ring-red-500/70 sm:ring-2 sm:ring-offset-1 sm:ring-offset-background",
+                down && "translate-y-px shadow-none sm:translate-y-0.5",
               );
               const style = { flex: `${k.u ?? 1} ${k.u ?? 1} 0%` } as CSSProperties;
               const body =
                 k.code === "ArrowUpDown" ? (
-                  <span className="flex flex-col items-center gap-px">
-                    <span>↑</span>
-                    <span>↓</span>
-                  </span>
+                  <>
+                    <span className="sm:hidden">↕</span>
+                    <span className="flex flex-col items-center gap-px max-sm:hidden">
+                      <span>↑</span>
+                      <span>↓</span>
+                    </span>
+                  </>
                 ) : (
                   <span className={cn(label && "sm:-translate-y-1")}>{k.cap.length === 1 ? k.cap.toUpperCase() : k.cap}</span>
                 );
