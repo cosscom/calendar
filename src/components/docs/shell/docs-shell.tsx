@@ -39,7 +39,9 @@ declare global {
 function EarlySearch() {
   const { setOpenSearch } = useSearchContext();
   useEffect(() => {
-    if (window.__kloqDocsSearchArm?.()) setOpenSearch(true);
+    const pending = window.__kloqDocsSearchArm?.();
+    console.log("EarlySearch effect: pending=" + pending);
+    if (pending) setOpenSearch(true);
   }, [setOpenSearch]);
   return null;
 }
