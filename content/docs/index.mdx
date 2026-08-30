@@ -1,43 +1,7 @@
 ---
 title: Overview
-description: Everything on kloq.dev is one React component — the manual for installing, configuring and customising it.
+description: One React component and the manual for it — installing, configuring and customising kloq, with the calendar running live.
+full: true
 ---
 
-Everything on kloq.dev is one React component — `<Kloq>`, shipped through the
-shadcn registry as source you own. It renders no chrome of its own, persists
-wherever you tell it to, and keeps the springs no matter what you swap.
-
-## The one-minute version
-
-Install the package, import the stylesheet once, give the component a sized
-container. With no props you get an uncontrolled week view with sample events
-and localStorage persistence.
-
-```tsx title="app/calendar.tsx"
-import { Kloq } from "@/components/kloq";
-import "@/components/kloq/styles/kloq.css";
-
-export default function Calendar() {
-  return (
-    <div className="h-dvh">
-      <Kloq />
-    </div>
-  );
-}
-```
-
-<DocDemo toolbar height="24rem" />
-
-<Callout>
-  The demo above is the real component with an ephemeral store — drag things
-  around; nothing leaves the page.
-</Callout>
-
-## Where to go next
-
-<Cards>
-  <Card title="Installation" href="/docs/installation" description="One CLI command; the calendar lands in your repo as source." />
-  <Card title="Quick start" href="/docs/quick-start" description="A working calendar in one component." />
-  <Card title="Playground" href="/docs/playground" description="Every prop on knobs, with a snippet that writes itself." />
-  <Card title="API reference" href="/docs/api" description="Every export, grouped by area." />
-</Cards>
+<DocsHome />

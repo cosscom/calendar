@@ -1,6 +1,7 @@
 import React from "react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { Caption, Capture, Shade, toScene } from "../Capture";
+import { useCurrentFrame } from "remotion";
+import { Capture, Shade, toScene } from "../Capture";
+import { Kinetic, Stage, Window, inLength } from "../kinetic/Kinetic";
 import markers from "../markers/themes.json";
 
 const NAMES: Record<string, string> = {
@@ -12,6 +13,9 @@ export const THEMES_FROM = 8;
 const FROM = THEMES_FROM;
 const RATE = 1.0;
 
+const WINDOW = inLength("*19* themes", "chars") + 8;
+const CARD2 = 110;
+
 export const Themes: React.FC = () => {
   const frame = useCurrentFrame();
   const list = markers.markers as { frame: number; theme: string; dark: boolean; label: string }[];
@@ -19,18 +23,21 @@ export const Themes: React.FC = () => {
   for (const m of list) if (toScene(m.frame, FROM, RATE) <= frame) cur = m;
   const name = NAMES[cur.theme] ?? cur.theme;
   return (
-    <AbsoluteFill style={{ background: "#04050a" }}>
-      <Capture name="themes" from={FROM} rate={RATE} />
-      <Shade top />
-      <Caption kicker="Themes" title="19 themes × light and dark" sub="4.5:1 contrast measured across every theme, scheme and event colour." at={2} />
-      <div style={{ position: "absolute", right: 56, top: 48, display: "flex", gap: 12, alignItems: "center" }}>
-        <div style={{ padding: "10px 20px", borderRadius: 999, background: "rgba(6,7,12,0.75)", border: "1px solid rgba(255,255,255,0.12)", color: "#f4f4f8", fontSize: 30, fontWeight: 600 }}>
-          {name}
+    <Stage>
+      <Window at={WINDOW}>
+        <Capture name="themes" from={FROM} rate={RATE} />
+        <Shade top />
+        <div style={{ position: "absolute", right: 56, top: 48, display: "flex", gap: 12, alignItems: "center" }}>
+          <div style={{ padding: "10px 20px", borderRadius: 999, background: "rgba(6,7,12,0.75)", border: "1px solid rgba(255,255,255,0.12)", color: "#f4f4f8", fontSize: 30, fontWeight: 600 }}>
+            {name}
+          </div>
+          <div style={{ padding: "10px 16px", borderRadius: 999, background: "rgba(6,7,12,0.75)", border: "1px solid rgba(255,255,255,0.12)", color: "#aab0c2", fontSize: 24 }}>
+            {cur.dark ? "dark" : "light"}
+          </div>
         </div>
-        <div style={{ padding: "10px 16px", borderRadius: 999, background: "rgba(6,7,12,0.75)", border: "1px solid rgba(255,255,255,0.12)", color: "#aab0c2", fontSize: 24 }}>
-          {cur.dark ? "dark" : "light"}
-        </div>
-      </div>
-    </AbsoluteFill>
+      </Window>
+      <Kinetic text="*19* themes" mode="chars" size={170} hold={15} park until={CARD2} />
+      <Kinetic text="All *measured.* 4.5:1" mode="words" size={96} weight={600} at={CARD2} hold={40} />
+    </Stage>
   );
 };

@@ -1,6 +1,7 @@
 import React from "react";
-import { AbsoluteFill, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { Caption, Capture, ChordOverlay, Shade } from "../Capture";
+import { spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { Capture, ChordOverlay, Shade } from "../Capture";
+import { Kinetic, Stage, Window, inLength } from "../kinetic/Kinetic";
 import markers from "../markers/scale.json";
 import perf from "../markers/perf.json";
 import { MONO_STACK } from "../ui";
@@ -22,15 +23,22 @@ const Stat: React.FC<{ v: string; k: string; delay: number }> = ({ v, k, delay }
   );
 };
 
+const CARD1 = `*${perf.count.toLocaleString()}* events`;
+const WINDOW = inLength(CARD1, "chars") + 8;
+const CARD2 = 130;
+
 export const Scale: React.FC = () => (
-  <AbsoluteFill style={{ background: "#04050a" }}>
-    <Capture name="scale" from={FROM} rate={RATE} />
-    <Shade top bottom />
-    <Caption kicker="Scale" title={`${perf.count.toLocaleString()} events in the store`} sub="Projection is lazy. Search indexes on open. The drag loop never touches React." at={2} />
-    <div style={{ position: "absolute", right: 56, top: 48, display: "flex", flexDirection: "column", gap: 18, alignItems: "flex-end", padding: "18px 26px 20px", borderRadius: 18, background: "rgba(6,7,12,0.78)", border: "1px solid rgba(255,255,255,0.1)", backdropFilter: "blur(12px)" }}>
-      <Stat v={`${perf.avgMs} ms`} k="avg frame · measured, headless Chromium" delay={20} />
-      <Stat v={`${perf.p95Ms} ms`} k="p95 frame · scroll, month, agenda, year" delay={30} />
-    </div>
-    <ChordOverlay markers={markers} from={FROM} rate={RATE} size={60} bottom={56} />
-  </AbsoluteFill>
+  <Stage>
+    <Window at={WINDOW}>
+      <Capture name="scale" from={FROM} rate={RATE} />
+      <Shade top bottom />
+      <div style={{ position: "absolute", right: 56, top: 48, display: "flex", flexDirection: "column", gap: 18, alignItems: "flex-end", padding: "18px 26px 20px", borderRadius: 18, background: "rgba(6,7,12,0.78)", border: "1px solid rgba(255,255,255,0.1)", backdropFilter: "blur(12px)" }}>
+        <Stat v={`${perf.avgMs} ms`} k="avg frame · measured, headless Chromium" delay={WINDOW + 10} />
+        <Stat v={`${perf.p95Ms} ms`} k="p95 frame · scroll, month, agenda, year" delay={WINDOW + 20} />
+      </div>
+      <ChordOverlay markers={markers} from={FROM} rate={RATE} size={60} bottom={56} />
+    </Window>
+    <Kinetic text={CARD1} mode="chars" size={160} hold={20} park until={CARD2} />
+    <Kinetic text={`${Math.round(perf.avgMs)} ms a frame`} mode="fade" size={44} weight={600} at={CARD2} hold={70} y={488} />
+  </Stage>
 );

@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import {
-  DocsBody,
-  DocsDescription,
-  DocsPage,
-  DocsTitle,
-} from "fumadocs-ui/layouts/docs/page";
 import { createRelativeLink } from "fumadocs-ui/mdx";
 import { source } from "@/lib/source";
 import { getMDXComponents } from "@/components/docs/mdx";
+import { DocsPageShell } from "@/components/docs/shell/page-shell";
+import { sectionOf } from "@/components/docs/shell/section";
+import { GITHUB_URL } from "@/components/landing/site-chrome";
 
 export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
   const { slug } = await props.params;
@@ -16,14 +13,19 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
   if (!page) notFound();
 
   const MDX = page.data.body;
+  // the index page is a hero (<DocsHome />) that carries its own eyebrow and h1
+  const header = slug?.length
+    ? { section: sectionOf(source.getPageTree(), page.url), title: page.data.title, description: page.data.description }
+    : undefined;
   return (
-    <DocsPage toc={page.data.toc} full={page.data.full}>
-      <DocsTitle>{page.data.title}</DocsTitle>
-      <DocsDescription>{page.data.description}</DocsDescription>
-      <DocsBody>
-        <MDX components={getMDXComponents({ a: createRelativeLink(source, page) })} />
-      </DocsBody>
-    </DocsPage>
+    <DocsPageShell
+      toc={page.data.toc}
+      full={page.data.full}
+      header={header}
+      editUrl={`${GITHUB_URL}/blob/main/content/docs/${page.path}`}
+    >
+      <MDX components={getMDXComponents({ a: createRelativeLink(source, page) })} />
+    </DocsPageShell>
   );
 }
 

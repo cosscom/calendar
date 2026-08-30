@@ -11,11 +11,21 @@ swappable through typed component slots.
 
 ## Install
 
-kloq ships through the shadcn registry — one command copies the whole
-calendar (engine, views, themes, design mode) into your repo as source you
-own. It is **not on npm** (`package.json` is `private`); the npm build in
-this directory produces `dist/styles.css` for the registry and is not a
-second channel.
+Two ways in. **npm** is the free, compiled build:
+
+```bash
+npm install kloq
+```
+
+```tsx
+// app/layout.tsx — once, in the root layout (CSS imported in a page only reaches that route)
+import "kloq/styles.css";
+```
+
+The **source registry** copies the whole calendar (engine, views, themes,
+design mode) into your repo as code you own, through one shadcn CLI command.
+Same component, same API — imports change from `kloq/...` to
+`@/components/kloq/...`:
 
 ```json
 // components.json
@@ -27,14 +37,9 @@ npx shadcn@latest add @kloq/kloq
 ```
 
 Assumes `react@^19`, `react-dom@^19` and Tailwind CSS v4 — the same
-assumptions every shadcn project already meets. The CLI installs the five npm
+assumptions every shadcn project already meets. The registry route installs the five npm
 dependencies (`@base-ui/react`, `class-variance-authority`, `clsx`,
 `lucide-react`, `tailwind-merge`).
-
-```tsx
-// app/layout.tsx (or wherever your global CSS is imported)
-import "@/components/kloq/styles/kloq.css";
-```
 
 `kloq.css` is scoped: every token lives on `[data-kloq-root]` — the calendar
 and the container its menus render into — and it never writes to `:root`,
@@ -44,7 +49,9 @@ page-level resets.
 
 Light/dark follows a `dark` class on `<html>` (`@custom-variant dark`), the
 standard coss/Tailwind convention. Kloq leaves that class alone unless you
-call `setScheme` — see [Light / dark](#light--dark).
+call `setScheme` — see [Light / dark](#light--dark). If `<html>` carries
+neither `dark` nor `light`, the calendar follows the OS on its own, scoped
+to itself.
 
 Everything kloq keeps in `localStorage` (events in uncontrolled mode, theme,
 scheme, density, zoom) goes through one prop: `storage={false}` keeps it all
@@ -66,6 +73,10 @@ export default function Page() {
 
 `<Kloq />` is a client component (`"use client"` is baked into every built
 chunk, so it works in a Next.js server component tree without a wrapper).
+One caveat: a server component can't read a property off a client export, so
+the dotted forms — `Kloq.Toolbar`, `Kloq.Nav`, `Kloq.Reset` — work only in
+`"use client"` files. From a server component, use the identical named
+exports `KloqToolbar` / `KloqNav` / `KloqReset`.
 
 **It renders no chrome and fills its container** (`h-full`), so give it a box
 with a height. The app bar is opt-in, composed from parts that read the same

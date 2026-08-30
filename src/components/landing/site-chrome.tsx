@@ -28,6 +28,9 @@ export function SiteHeader() {
           <Button size="sm" variant="ghost" render={<Link href="/docs" />}>
             Docs
           </Button>
+          <Button size="sm" variant="ghost" render={<Link href="/pricing" />}>
+            Pricing
+          </Button>
           <Button size="icon-sm" variant="ghost" render={<a href={GITHUB_URL} aria-label="GitHub" />} className="max-sm:hidden">
             <GithubMark className="size-4" />
           </Button>
@@ -54,6 +57,7 @@ export function SiteFooter() {
         <nav className="flex flex-wrap items-center gap-6 text-sm text-muted-foreground">
           <Link href="/demo" className="hover:text-foreground">Demo</Link>
           <Link href="/docs" className="hover:text-foreground">Docs</Link>
+          <Link href="/pricing" className="hover:text-foreground">Pricing</Link>
           <Link href="/docs/registry" className="hover:text-foreground">Registry</Link>
           <Link href="/docs/playground" className="hover:text-foreground">Playground</Link>
           <a href={GITHUB_URL} className="hover:text-foreground">GitHub</a>

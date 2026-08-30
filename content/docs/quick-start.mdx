@@ -5,24 +5,40 @@ description: "A working calendar in one component: container, toolbar, defaults,
 
 `<Kloq>` fills its container and renders no app bar of its own — the toolbar
 is a child you compose. With no props at all you get an uncontrolled week
-view, sample events, and localStorage persistence.
+view, sample events, and localStorage persistence — pass
+`defaultEvents={[]}` to start empty.
 
 ## Your first calendar
 
-```tsx title="app/calendar.tsx"
-import { Kloq } from "@/components/kloq";
-import "@/components/kloq/styles/kloq.css";
+Import the stylesheet once, in your root layout — CSS imported inside a page
+or component only reaches that route.
 
-export default function Calendar() {
+```tsx title="app/layout.tsx"
+import "kloq/styles.css";
+```
+
+Then render the calendar. It works straight from a server component:
+
+```tsx title="app/page.tsx"
+import { Kloq, KloqToolbar } from "kloq";
+
+export default function Page() {
   return (
     <div className="h-dvh">
       <Kloq>
-        <Kloq.Toolbar />
+        <KloqToolbar />
       </Kloq>
     </div>
   );
 }
 ```
+
+<Callout>
+  The dotted forms — `Kloq.Toolbar`, `Kloq.Nav`, `Kloq.Reset` — are the same
+  components, but a server component can't reach a property of a client
+  export, so use them only inside files marked `"use client"`. From a server
+  component, use the named exports.
+</Callout>
 
 That is the whole program. This one is live — drag on empty grid to create,
 grab a block to move it, take an edge to resize, double-click for quick add,

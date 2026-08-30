@@ -1,0 +1,40 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("pricing page", () => {
+  test("the invite is a real calendar event; the card's RSVP buys, defers, or declines", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(String(e)));
+    await page.goto("/pricing");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("invite");
+    await expect(page.locator("[data-kloq-root] [data-cal-event]").first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText("You · pending")).toBeVisible();
+
+    await page.getByRole("button", { name: /Maybe — try the demo first/ }).click();
+    await expect(page.getByText("Fair enough.")).toBeVisible();
+    await page.getByRole("button", { name: "change answer" }).click();
+
+    await page.getByRole("button", { name: /Yes — own the source/ }).click();
+    await expect(page.getByText("You're in.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Continue to checkout" })).toBeVisible();
+    await expect(page.getByText("You · accepted")).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test("what lands is counted from the registry payload", async ({ page, request }) => {
+    await page.goto("/pricing");
+    const res = await request.get("/r/kloq.json");
+    const item = (await res.json()) as { files: { content: string }[] };
+    await expect(page.getByRole("heading", { level: 2, name: new RegExp(`^${item.files.length} files\\.`) })).toBeVisible();
+  });
+
+  test("every link resolves", async ({ page, request }) => {
+    await page.goto("/pricing");
+    const hrefs = new Set(
+      await page.locator("a[href^='/']").evaluateAll((as) => as.map((a) => a.getAttribute("href")!.split("#")[0])),
+    );
+    for (const href of hrefs) {
+      const res = await request.get(href);
+      expect(res.status(), href).toBeLessThan(400);
+    }
+  });
+});

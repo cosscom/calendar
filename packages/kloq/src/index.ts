@@ -176,6 +176,9 @@ export {
   type QuickAddSegment,
 } from "./lib/quick-add-view";
 export { DEFAULT_QUICK_ADD_MIN } from "./calendar/kloq-command";
+// the ⌘K fields themselves, for hosts that want the surface outside the menu
+export { QuickAddInput } from "./calendar/quick-add-input";
+export { MoveToInput } from "./calendar/move-to-input";
 
 // event search + "when" formatters
 export {

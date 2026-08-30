@@ -1,0 +1,43 @@
+---
+title: Booking page
+description: A Cal.com-style availability picker — office hours only, existing bookings locked, click a slot to book.
+---
+
+Three days of a host's calendar, clipped to 9–18. The rose blocks are her
+existing bookings; the tinted band is her working hours. Click any free
+half-hour and a green draft appears with a confirm card beside it. Drag or
+resize the draft to adjust it, then confirm.
+
+<Example name="booking-page" />
+
+## How it works
+
+- `dayStartHour={9}` and `dayEndHour={18}` clip the grid to the hours a
+  visitor may book; `workingHours` tints the host's real availability inside
+  that window. `snapMinutes={30}` and `minEventMinutes={30}` make every drag
+  land on a half-hour. See [Settings](/docs/settings) for the full config.
+- Existing bookings are events with `readOnly: true`. The engine skips the
+  drag half of a pointer-down on them, so they can't be moved, resized or
+  deleted from the UI — see [Events](/docs/events).
+- `events` / `onEventsChange` keep the array in React state
+  ([Controlled state](/docs/controlled-state)). The handler in `index.tsx`
+  keeps the read-only blocks and folds whatever else the grid hands back —
+  a drag-create, a moved draft — into one `draft` event.
+- `onSlotClick` fires for a click on empty canvas, already snapped. The
+  example checks the slot is inside the host's hours and clear of every
+  locked block before proposing it.
+- `components={{ EventPanel: () => null }}` swaps the built-in editor for
+  nothing; the confirm card on the left is the panel ([Slots](/docs/slots)).
+- `view={3}` with `responsive={false}` keeps three columns at every width,
+  and the custom bar uses `useKloq()` for ‹ › and Today
+  ([Toolbar & chrome](/docs/chrome)).
+
+## Take it further
+
+- Draw the grid in the host's zone with `displayTimeZone="Europe/London"`
+  and add the visitor's as a gutter column with `timeZones`
+  ([Time zones](/docs/time-zones)).
+- Replace `existingBookings()` with a fetch keyed on `onRangeChange`, so
+  paging to next week loads that week's blocks.
+- On confirm, `POST` the booking and hand the visitor a `.ics` with
+  `downloadICS(booking)` ([ICS](/docs/ics)).

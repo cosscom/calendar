@@ -4,9 +4,9 @@
  * stripping), inlines the file contents, and writes
  * `src/registry/generated.json`; the `/r/[name]` route serves that.
  *
- * kloq is registry-only: there is no npm package. The `kloq` item IS the
- * calendar — the whole library source, copied into the consumer's repo —
- * and every item is public.
+ * The npm package `kloq` is the free, compiled build. The registry is the
+ * source tier: the `kloq` item IS the calendar — the whole library source,
+ * copied into the consumer's repo — and the add-on items build on it.
  *
  * Items with `sourceRoot` have their file list computed by the build script
  * (everything under the root except tests and benches), targeted to

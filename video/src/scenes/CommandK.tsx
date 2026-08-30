@@ -1,6 +1,7 @@
 import React from "react";
-import { AbsoluteFill, Series } from "remotion";
-import { CameraCapture, Caption, Capture, ChordOverlay, Shade, toScene } from "../Capture";
+import { Series } from "remotion";
+import { CameraCapture, Capture, ChordOverlay, Shade, toScene } from "../Capture";
+import { Kinetic, Stage, Window } from "../kinetic/Kinetic";
 import cmdk from "../markers/cmdk.json";
 import tz from "../markers/timezones.json";
 
@@ -16,26 +17,33 @@ const lenB = toScene(CK_B.to, CK_B.from, RATE);
 const TZ_FROM = tz.markers.find((m) => m.label === "grid")!.frame - 6;
 export const COMMANDK_FRAMES = lenA + lenB + 100;
 
+const WINDOW = 6;
+const CARD1 = "Write it in English."; // the capture does the typing; the card names it
+const CARD2 = lenA;
+const CARD3 = lenA + lenB;
+
 export const CommandK: React.FC = () => (
-  <AbsoluteFill style={{ background: "#04050a" }}>
-    <Series>
-      <Series.Sequence durationInFrames={lenA}>
-        <CameraCapture name="cmdk" track={cmdk} from={CK_A.from} to={CK_A.to} rate={RATE} zoom={1.45} camera={[0.5, 0.3]} />
-        <Shade top bottom />
-        <Caption kicker="⌘K" title="Write the event." sub="Quick add parses dates, times, durations, people and places as you type — and underlines what it understood." at={2} corner="bl" />
-        <ChordOverlay markers={cmdk} from={CK_A.from} rate={RATE} size={60} bottom={220} />
-      </Series.Sequence>
-      <Series.Sequence durationInFrames={lenB}>
-        <CameraCapture name="cmdk" track={cmdk} from={CK_B.from} to={CK_B.to} rate={RATE} zoom={1.45} camera={[0.5, 0.35]} />
-        <Shade top bottom />
-        <Caption kicker="⌘K" title="Then move it in English." sub="“friday 3pm”, “+2h”, “a day later” — natural-language move on the selection." at={2} corner="bl" />
-        <ChordOverlay markers={cmdk} from={CK_B.from} rate={RATE} size={60} bottom={220} />
-      </Series.Sequence>
-      <Series.Sequence durationInFrames={100}>
-        <Capture name="timezones" from={TZ_FROM} zoom={1.25} origin={[0, 0.5]} />
-        <Shade top bottom />
-        <Caption kicker="Time zones" title="A second zone, in the gutter." sub="Redraw the grid in Tokyo, keep New York beside it. All Intl — no tz database shipped." at={2} corner="tr" />
-      </Series.Sequence>
-    </Series>
-  </AbsoluteFill>
+  <Stage>
+    <Window at={WINDOW}>
+      <Series>
+        <Series.Sequence durationInFrames={lenA}>
+          <CameraCapture name="cmdk" track={cmdk} from={CK_A.from} to={CK_A.to} rate={RATE} zoom={1.45} camera={[0.5, 0.3]} />
+          <Shade top bottom />
+          <ChordOverlay markers={cmdk} from={CK_A.from} rate={RATE} size={60} bottom={220} />
+        </Series.Sequence>
+        <Series.Sequence durationInFrames={lenB}>
+          <CameraCapture name="cmdk" track={cmdk} from={CK_B.from} to={CK_B.to} rate={RATE} zoom={1.45} camera={[0.5, 0.35]} />
+          <Shade top bottom />
+          <ChordOverlay markers={cmdk} from={CK_B.from} rate={RATE} size={60} bottom={220} />
+        </Series.Sequence>
+        <Series.Sequence durationInFrames={100}>
+          <Capture name="timezones" from={TZ_FROM} zoom={1.25} origin={[0, 0.5]} />
+          <Shade top bottom />
+        </Series.Sequence>
+      </Series>
+    </Window>
+    <Kinetic text={CARD1} mode="type" caret="|" size={96} at={4} hold={30} park until={CARD2} />
+    <Kinetic text="Move it *✨* in English" mode="words" size={96} at={CARD2} hold={30} park until={CARD3} />
+    <Kinetic text="Tokyo, *in the gutter.*" mode="words" size={84} weight={600} at={CARD3 + 6} hold={30} park />
+  </Stage>
 );

@@ -1,0 +1,56 @@
+"use client";
+
+import { useEffect, useSyncExternalStore, type ReactNode } from "react";
+import type * as PageTree from "fumadocs-core/page-tree";
+import { useSearchContext } from "fumadocs-ui/contexts/search";
+import { DocsLayout } from "fumadocs-ui/layouts/docs";
+import { SidebarProvider, SidebarTrigger, useSidebar } from "fumadocs-ui/layouts/docs/slots/sidebar";
+import { RootProvider } from "fumadocs-ui/provider/next";
+import { baseOptions } from "@/lib/layout.shared";
+import { DocsContainer } from "./container";
+import { DocsSidebar } from "./sidebar";
+
+const slots = {
+  container: DocsContainer,
+  sidebar: { provider: SidebarProvider, root: DocsSidebar, trigger: SidebarTrigger, useSidebar },
+};
+
+const noSubscribe = () => () => {};
+const isApple = () => !/Windows|Linux/i.test(window.navigator.userAgent);
+
+function MetaOrControl() {
+  return useSyncExternalStore(noSubscribe, isApple, () => true) ? "⌘" : "Ctrl";
+}
+
+/* A live <Kloq> that owns the keyboard claims ⌘K for its palette (and preventDefaults it on
+   `document`, ahead of fumadocs' window listener); the search only answers unclaimed presses. */
+const SEARCH_HOTKEY = [
+  { key: (e: KeyboardEvent) => (e.metaKey || e.ctrlKey) && !e.defaultPrevented, display: <MetaOrControl /> },
+  { key: "k", display: "K" },
+];
+
+declare global {
+  interface Window {
+    __kloqDocsSearchArm?: () => boolean;
+  }
+}
+
+/* Replays a ⌘K that EARLY_SEARCH_SCRIPT caught before hydration (see early-search-script.ts). */
+function EarlySearch() {
+  const { setOpenSearch } = useSearchContext();
+  useEffect(() => {
+    if (window.__kloqDocsSearchArm?.()) setOpenSearch(true);
+  }, [setOpenSearch]);
+  return null;
+}
+
+export function DocsShell({ tree, children }: { tree: PageTree.Root; children: ReactNode }) {
+  return (
+    <RootProvider theme={{ enabled: false }} search={{ hotKey: SEARCH_HOTKEY }}>
+      <EarlySearch />
+      <DocsLayout tree={tree} {...baseOptions()} slots={slots}>
+        {children}
+      </DocsLayout>
+    </RootProvider>
+  );
+}

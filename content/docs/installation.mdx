@@ -1,13 +1,41 @@
 ---
 title: Installation
-description: kloq ships through the shadcn registry only — one CLI command and the calendar source lands in your repo.
+description: Two ways in — the free npm package, or the source registry that lands the whole calendar in your repo.
 ---
 
-kloq is not on npm. It ships through the shadcn registry: one CLI command
-copies the whole calendar — engine, views, themes, design mode — into your
-repo as source you own.
+kloq ships two ways. **npm** gives you the compiled, typed build for free.
+The **source registry** copies the whole calendar — engine, views, themes,
+design mode — into your repo as code you own, through one shadcn CLI command.
+Same component, same API; the difference is whether the code lives in
+`node_modules` or in your tree.
 
-## 1 — Point the CLI at kloq
+## npm — the free build
+
+```bash title="terminal"
+npm install kloq
+```
+
+`react` ≥ 19 and Tailwind CSS v4 are assumed. Import the stylesheet once, in
+your root layout — CSS imported inside a page or component only reaches that
+route:
+
+```tsx title="app/layout.tsx"
+import "kloq/styles.css";
+```
+
+| Import | Notes |
+| --- | --- |
+| `kloq` | The `<Kloq>` component, chrome parts, types, store helpers, the command registry, quick add, ICS. |
+| `kloq/themes` | The theme system: `setTheme` / `setScheme`, and the pre-paint restore script for zero-flash SSR. |
+| `kloq/settings` | The optional preferences dialog and its `KloqPreferences` model. |
+| `kloq/design-mode` | The ⌥D design-mode surface, importable on its own. |
+| `kloq/styles.css` | The single stylesheet. Import once. |
+
+## Registry — own the source
+
+The registry delivers the same calendar as source files under
+`components/kloq/`, so a custom slot is just another file and a spring tweak
+is a line you can edit. Point the CLI at kloq once:
 
 ```json title="components.json"
 {
@@ -17,26 +45,26 @@ repo as source you own.
 }
 ```
 
-## 2 — Install the calendar
-
 ```bash title="terminal"
 npx shadcn@latest add @kloq/kloq
 ```
 
-That lands the library under `components/kloq/` and installs its five npm
+The CLI lands the library under `components/kloq/` and installs its five npm
 dependencies (`@base-ui/react`, `class-variance-authority`, `clsx`,
-`lucide-react`, `tailwind-merge`). `react` ≥ 19 and Tailwind CSS v4 are
-assumed — the same assumptions every shadcn project already meets.
-
-## 3 — Import the stylesheet
-
-Every token, spring and theme lives in one stylesheet in the copied tree.
-Import it once, anywhere above the component — the root layout is the usual
-place.
+`lucide-react`, `tailwind-merge`). Import paths change from `kloq/...` to
+`@/components/kloq/...`:
 
 ```tsx title="app/layout.tsx"
 import "@/components/kloq/styles/kloq.css";
 ```
+
+| Import | Type | Notes |
+| --- | --- | --- |
+| `@/components/kloq` | component + API | Everything the `kloq` npm entry exports. |
+| `@/components/kloq/lib/themes` | theme system | `kloq/themes`. |
+| `@/components/kloq/settings` | settings dialog | `kloq/settings`. |
+| `@/components/kloq/design-mode` | inspector | `kloq/design-mode`. |
+| `@/components/kloq/styles/kloq.css` | stylesheet | `kloq/styles.css`. |
 
 <Callout>
   The stylesheet is scoped: every token lives on `[data-kloq-root]` — the
@@ -46,18 +74,13 @@ import "@/components/kloq/styles/kloq.css";
   page-level resets.
 </Callout>
 
-## What you now own
+## Light and dark
 
-The copied tree is a normal part of your codebase — edit anything. Four
-modules matter day to day:
-
-| Import | Type | Notes |
-| --- | --- | --- |
-| `@/components/kloq` | component + API | The `<Kloq>` component, chrome parts, types, store helpers, the command registry, quick add, ICS. |
-| `@/components/kloq/lib/themes` | theme system | The nineteen themes, `setTheme` / `setScheme`, and the pre-paint restore script for zero-flash SSR. |
-| `@/components/kloq/settings` | settings dialog | The optional preferences dialog and its `KloqPreferences` model — for hosts without their own settings screen. |
-| `@/components/kloq/design-mode` | inspector | The ⌥D design-mode surface, importable on its own for custom tooling. |
-| `@/components/kloq/styles/kloq.css` | stylesheet | The single stylesheet. Import once. |
+kloq follows a `dark` class on `<html>` — the coss / shadcn convention — and
+leaves that class alone unless you call `setScheme`. If your app runs no
+scheme convention at all (no `dark` or `light` class on `<html>`), the
+calendar follows the OS on its own, scoped to itself, so it never paints
+white on a dark page.
 
 ## Requirements
 

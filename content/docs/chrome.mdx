@@ -24,6 +24,13 @@ business.
 </div>
 ```
 
+<Callout>
+  Use the dotted forms in `"use client"` files. A server component can't read
+  `Kloq.Toolbar` off the client export (it arrives as `undefined` and the
+  build fails), so there use the named exports `KloqToolbar` / `KloqNav` /
+  `KloqReset` — identical components.
+</Callout>
+
 | Part | Type | Notes |
 | --- | --- | --- |
 | `Kloq.Toolbar` | `KloqToolbarProps` | A bordered app-bar row above the surface. Pure layout — holds no state. With no children it renders the built-in arrangement: nav left, Reset right, no wordmark. |

@@ -4,6 +4,7 @@ import { AbsoluteFill } from "remotion";
 import { Main, SCENES, TOTAL } from "./Main";
 import { loadFonts } from "./fonts";
 import { FONT_STACK } from "./ui";
+import { CARDS, CARD_FRAMES, Presets } from "./kinetic/Presets";
 
 const solo = (C: React.FC): React.FC => () => {
   loadFonts();
@@ -17,6 +18,7 @@ const solo = (C: React.FC): React.FC => () => {
 export const Root: React.FC = () => (
   <>
     <Composition id="kloq-launch" component={Main} durationInFrames={TOTAL} fps={30} width={1920} height={1080} />
+    <Composition id="presets" component={Presets} durationInFrames={CARDS.length * CARD_FRAMES} fps={30} width={1920} height={1080} />
     <Folder name="scenes">
       {SCENES.map((s) => (
         <Composition key={s.id} id={s.id} component={solo(s.C)} durationInFrames={s.frames} fps={30} width={1920} height={1080} />

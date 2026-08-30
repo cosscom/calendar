@@ -1,0 +1,96 @@
+/* Docs MDX/component styling. Rules here are unlayered on purpose: they must
+   win over the prose plugin's (0,2,0) selectors without `!important`. */
+@reference "../../app/globals.css";
+
+/* inline code, kbd */
+.docs-inline-code {
+  @apply rounded-md border-0 bg-muted px-1.5 py-0.5 font-mono text-[0.85em] font-normal text-foreground;
+}
+/* literal <kbd> in MDX bypasses the component map, so the Kbd look lives here too */
+.docs-kbd,
+.prose kbd {
+  @apply inline-flex h-5 min-w-5 items-center justify-center rounded-[0.25rem] border-0 bg-muted px-1 py-0 font-sans text-xs font-medium text-muted-foreground shadow-none;
+}
+
+/* code blocks: shiki notation lines */
+.docs-code .highlighted {
+  @apply bg-red-500/8;
+}
+.docs-code .highlighted::after {
+  @apply border-red-500/60;
+}
+.docs-code .highlighted-word {
+  @apply border-red-500/30 bg-red-500/8;
+}
+.docs-code[data-line-numbers] .line::after {
+  @apply text-muted-foreground/60;
+}
+
+/* callouts, tab panels, steps: prose content without its outer margins.
+   `!important` because docs.css addresses prose children from `#nd-page`. */
+.docs-prose-body > :first-child {
+  margin-top: 0 !important;
+}
+.docs-prose-body > :last-child {
+  margin-bottom: 0 !important;
+}
+.docs-prose-body > p {
+  @apply my-2!;
+}
+.docs-tab-panel > figure:only-child {
+  @apply -m-4 rounded-none border-0 shadow-none;
+}
+
+/* steps: red pins on a hairline rail */
+.docs-steps {
+  counter-reset: step;
+  @apply relative my-6 ms-2.5 border-s ps-7;
+}
+.docs-step {
+  counter-increment: step;
+  @apply relative pb-6 last:pb-0;
+}
+.docs-step::before {
+  content: counter(step);
+  @apply absolute -start-[calc(1.75rem+0.625rem)] top-0.5 grid size-5 place-items-center rounded-full bg-red-500 font-mono text-[10px] font-semibold leading-none text-white tabular-nums;
+}
+.docs-step > :first-child {
+  margin-top: 0 !important;
+}
+.docs-step > :last-child {
+  margin-bottom: 0 !important;
+}
+
+/* cards: optional running index */
+.docs-cards {
+  counter-reset: card;
+}
+.docs-cards[data-numbered] > .docs-card::before {
+  counter-increment: card;
+  content: counter(card, decimal-leading-zero);
+  @apply mb-3 block font-mono text-xs text-red-500 tabular-nums;
+}
+
+/* markdown tables */
+.docs-table {
+  @apply my-6 overflow-x-auto;
+}
+.docs-table table {
+  @apply w-full border-collapse text-sm leading-relaxed;
+}
+.docs-table th,
+.docs-table td {
+  @apply border-b py-2.5 pr-4 text-left align-top last:pr-0;
+}
+.docs-table thead th {
+  @apply py-2 font-mono text-xs font-normal text-muted-foreground;
+}
+.docs-table tbody td {
+  @apply text-muted-foreground;
+}
+.docs-table tbody td:first-child {
+  @apply text-foreground;
+}
+.docs-table code {
+  @apply whitespace-nowrap;
+}

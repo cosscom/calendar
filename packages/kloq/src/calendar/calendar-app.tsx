@@ -19,7 +19,7 @@ import {
   type OnCommit,
   type PersistenceAdapter,
 } from "../lib/calendar-store";
-import { watchSystemScheme } from "../lib/themes";
+import { getScheme, watchSystemScheme } from "../lib/themes";
 import { StoreProvider } from "./store-context";
 import {
   displayDate,
@@ -33,7 +33,7 @@ import {
 } from "../lib/calendar-types";
 import { createSettings, type KloqConfig } from "../lib/calendar-config";
 import { configureStorage, type StorageSetting } from "../lib/storage";
-import { PortalContainerProvider } from "../ui/portal-container";
+import { PortalContainerProvider, usePortalContainer } from "../ui/portal-container";
 
 const UNSET = Symbol("unset");
 import {
@@ -451,6 +451,26 @@ function CalendarAppInner({
   const [panelId, setPanelId] = useState<string | null>(null);
 
   const rootRef = useRef<HTMLDivElement>(null);
+  // hosts with no scheme convention at all (no `dark`/`light` on <html>) follow the OS, scoped to the calendar
+  const portalEl = usePortalContainer();
+  useLayoutEffect(() => {
+    const els = [rootRef.current, portalEl].filter((el): el is HTMLElement => !!el);
+    const mq = matchMedia("(prefers-color-scheme: dark)");
+    const html = document.documentElement;
+    const apply = () => {
+      const bare = !html.classList.contains("dark") && !html.classList.contains("light");
+      const on = bare && getScheme() === "system" && mq.matches;
+      for (const el of els) el.classList.toggle("dark", on);
+    };
+    apply();
+    mq.addEventListener("change", apply);
+    const mo = new MutationObserver(apply);
+    mo.observe(html, { attributes: true, attributeFilter: ["class"] });
+    return () => {
+      mq.removeEventListener("change", apply);
+      mo.disconnect();
+    };
+  }, [portalEl]);
   const nav = useViewNavigation({
     viewProp,
     defaultView,

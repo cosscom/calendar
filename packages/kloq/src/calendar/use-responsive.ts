@@ -26,7 +26,7 @@ interface UseResponsiveViewOptions {
   onRequestView: (view: KloqView) => void;
 }
 
-interface ResponsiveState extends EffectiveView {
+export interface ResponsiveState extends EffectiveView {
   /** measured width of the host box, or 0 before the first observation */
   readonly width: number;
   readonly narrow: boolean;

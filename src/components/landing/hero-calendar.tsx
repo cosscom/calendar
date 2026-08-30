@@ -4,6 +4,7 @@ import { useEffect, useMemo } from "react";
 import { Kloq } from "kloq";
 import { mockSeedEvents, registerMockAccounts } from "@/demo/mock-accounts";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { DesignModeButton } from "./design-mode-button";
 import { MiniEvent } from "./mini-event";
 
 /** Wednesday of the current week — the seed's busiest day, so the phone hero isn't an empty grid. */
@@ -14,17 +15,19 @@ export function busyWeekday(): Date {
   return d;
 }
 
+const HEIGHT = "h-120 sm:h-152";
+
 /**
  * The hero is the product: a real <Kloq> with the demo's seed events, ephemeral so
- * playing here never touches /demo's store. The grid's scrollport is wheel-inert
- * (overflow hidden) so the wheel keeps scrolling the page.
+ * playing here never touches /demo's store. Design mode is on (its own button in
+ * the toolbar; ⌥D once the calendar owns the keyboard).
  */
 export function HeroCalendar() {
   useEffect(() => registerMockAccounts(), []);
   const events = useMemo(() => mockSeedEvents(), []);
   const phone = useMediaQuery("max-sm");
   return (
-    <div className="h-120 sm:h-132 [&_[data-craft=edge-scroll]]:overflow-y-hidden [&_[data-craft=edge-scroll]]:overscroll-auto">
+    <div className={`${HEIGHT} [&_[data-craft=edge-scroll]]:overscroll-auto`}>
       <Kloq
         key={phone ? "day" : "week"}
         defaultEvents={events}
@@ -32,9 +35,15 @@ export function HeroCalendar() {
         defaultView={phone ? "day" : "week"}
         defaultDate={phone ? busyWeekday() : undefined}
         responsive={!phone}
-        designMode={false}
+        designMode={{ hint: false }}
       >
-        <Kloq.Toolbar />
+        <Kloq.Toolbar>
+          <Kloq.Nav />
+          <div className="flex items-center gap-2">
+            <DesignModeButton />
+            <Kloq.Reset />
+          </div>
+        </Kloq.Toolbar>
       </Kloq>
     </div>
   );
@@ -42,9 +51,9 @@ export function HeroCalendar() {
 
 /** What paints before the calendar bundle arrives: the same silhouette, no JavaScript. */
 export function HeroFrame() {
-  const hours = ["8 AM", "9 AM", "10 AM", "11 AM", "12 PM", "1 PM"];
+  const hours = ["8 AM", "9 AM", "10 AM", "11 AM", "12 PM", "1 PM", "2 PM"];
   return (
-    <div aria-hidden className="relative h-120 overflow-hidden sm:h-132">
+    <div aria-hidden className={`relative ${HEIGHT} overflow-hidden`}>
       <div className="flex h-12 items-center gap-3 border-b px-4 text-sm text-muted-foreground">
         <span className="rounded-md border px-2 py-0.5 text-xs">Today</span>
         <span className="font-medium text-foreground">This week</span>

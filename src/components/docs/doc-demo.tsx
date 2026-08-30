@@ -2,14 +2,11 @@
 
 import type { ComponentProps, ReactNode } from "react";
 import { Kloq } from "kloq";
+import { Dot, Live, LiveFrame, StatusBar, StatusText } from "./ui/live-frame";
 
-import { cn } from "@/lib/utils";
+const viewLabel = (v: unknown) => (typeof v === "number" ? `${v}-day` : typeof v === "string" ? v : "week");
 
-/**
- * A live <Kloq> embedded in a docs page: fixed height, ephemeral store
- * (nothing persists), design-mode hint off so the pin doesn't photobomb the
- * page. Pass children/props exactly as the adjacent code block shows.
- */
+/** A live <Kloq> in a docs page: ephemeral store, design-mode hint off. */
 export function DocDemo({
   className,
   height = "28rem",
@@ -18,20 +15,28 @@ export function DocDemo({
   ...props
 }: ComponentProps<typeof Kloq> & {
   height?: string;
-  /** render the stock <Kloq.Toolbar /> — a prop rather than a child because
-      server-component pages can't reach statics on a client reference */
+  /** the stock <Kloq.Toolbar /> — a prop because server-component pages can't reach statics on a client reference */
   toolbar?: boolean;
   children?: ReactNode;
 }) {
   return (
-    <div
-      className={cn("overflow-hidden rounded-xl border shadow-lg", className)}
-      style={{ height }}
-    >
-      <Kloq persistence={false} designMode={false} {...props}>
-        {toolbar ? <Kloq.Toolbar /> : null}
-        {children}
-      </Kloq>
-    </div>
+    <LiveFrame data-doc-demo className={className}>
+      <StatusBar>
+        <StatusText>
+          <Live />
+          <Dot />
+          <span>{viewLabel(props.view ?? props.defaultView)}</span>
+          <Dot />
+          <span>nothing is saved</span>
+        </StatusText>
+        <StatusText className="max-sm:hidden">drag anything</StatusText>
+      </StatusBar>
+      <div className="bg-background" style={{ height }}>
+        <Kloq persistence={false} designMode={false} {...props}>
+          {toolbar ? <Kloq.Toolbar /> : null}
+          {children}
+        </Kloq>
+      </div>
+    </LiveFrame>
   );
 }

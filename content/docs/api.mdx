@@ -14,7 +14,7 @@ Every export, grouped by area — the component and its chrome, then the pure la
 | Export | Kind | Notes |
 | --- | --- | --- |
 | Kloq | component | The calendar. Also carries `Kloq.Toolbar` / `Kloq.Nav` / `Kloq.Reset`. Props: `KloqProps`. |
-| KloqToolbar / KloqNav / KloqReset | components | The chrome parts as named exports — identical to the dotted forms. |
+| KloqToolbar / KloqNav / KloqReset | components | The chrome parts as named exports — identical to the dotted forms, and the ones to use from a server component (dotted access doesn't cross the client boundary). |
 | useKloq() | hook | Live view state (view, date, range, navigation) inside `<Kloq>` children. |
 | KloqProps / KloqChrome / KloqToolbarProps | types | The prop surfaces above. |
 

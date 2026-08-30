@@ -2,6 +2,7 @@ import { toScene } from "./Capture";
 import { SCENES } from "./Main";
 import { COLD_FROM } from "./scenes/ColdOpen";
 import { CLIPS } from "./scenes/Physics";
+import { TYPED } from "./scenes/Component";
 import { KEYS_FROM, KEYS_RATE } from "./scenes/Keys";
 import { VIEWS_FROM } from "./scenes/Views";
 import { SCALE_FROM, SCALE_RATE } from "./scenes/Scale";
@@ -43,8 +44,8 @@ export const cues = (): Cue[] => {
   add("cold-open", "pickup", toScene(coldOpen.markers.find((m) => m.label === "pickup")!.frame, COLD_FROM));
   add("cold-open", "drop", toScene(release, COLD_FROM) + 6);
 
-  add("component", "type", 8);
-  add("component", "install-done", 62);
+  add("component", "type", 0);
+  add("component", "install-done", TYPED);
 
   let at = 0;
   for (const c of CLIPS) {
@@ -70,6 +71,6 @@ export const cues = (): Cue[] => {
 
   add("design-mode", "toggle", toScene(designMode.markers[0].frame, DM_FROM));
   for (const m of themes.markers) add("themes", "tick", toScene(m.frame, THEMES_FROM));
-  add("outro", "hit", 44);
+  add("outro", "hit", 26);
   return out.sort((a, b) => a.frame - b.frame);
 };

@@ -4,14 +4,13 @@ import {
   controlledStore,
   InternalStore,
   localStorageAdapter,
+  SEED_EVENTS,
   useStoreEvents,
   type OnCommit,
   type PersistenceAdapter,
 } from "../lib/calendar-store";
 import type { CalEvent } from "../lib/event-types";
 import { validateEventIds } from "../lib/ids";
-
-const NO_EVENTS: CalEvent[] = [];
 
 const warned = new Set<string>();
 function warnOnce(message: string) {
@@ -48,7 +47,7 @@ export function useEventStore({
   const internalRef = useRef<InternalStore | null>(null);
   if (!controlled && internalRef.current === null) {
     internalRef.current = new InternalStore(
-      defaultEvents ?? NO_EVENTS,
+      defaultEvents ?? SEED_EVENTS,
       persistence === false ? false : (persistence ?? localStorageAdapter()),
       seam,
     );

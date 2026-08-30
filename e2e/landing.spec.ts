@@ -14,35 +14,82 @@ test.describe("landing page", () => {
     expect(errors).toEqual([]);
   });
 
-  test("the facts strip and every section heading are present, in order", async ({ page }) => {
+  test("the try-list and every section heading are present, in order", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("list", { name: "What's in the box" }).getByRole("listitem")).toHaveCount(9);
+    await expect(page.getByRole("list", { name: "Things to try" }).getByRole("listitem")).toHaveCount(4);
     const h2s = await page.locator("h2").allTextContents();
     expect(h2s.map((t) => t.trim())).toEqual([
-      "Serious about the little things.",
-      "The same calendar, in your product.",
-      "Your day, to the minute.",
+      "Every drag has a spring.",
+      "Write it in English.",
+      "Everything has a key.",
+      "Ten thousand events. Nine milliseconds a frame.",
+      "Six views. Nineteen themes. One component.",
+      "Free on npm. Own the source.",
       "Put it on your calendar.",
     ]);
   });
 
-  test("feature cards are visible once scrolled to (no reveal trap)", async ({ page }) => {
+  test("the spring lab draws the engine's curves", async ({ page }) => {
     await page.goto("/");
-    const card = page.locator("main section").nth(1).getByRole("listitem").first();
-    await card.scrollIntoViewIfNeeded();
-    await expect(card).toBeVisible();
-    await expect.poll(async () => Number(await card.evaluate((el) => getComputedStyle(el).opacity))).toBeGreaterThan(0.9);
+    const cards = page.getByRole("button", { name: /^Play the .* spring$/ });
+    await expect(cards).toHaveCount(3);
+    await expect(cards.first().locator("svg path")).toHaveAttribute("d", /^M.*L/);
   });
 
-  test("install section: copyable command, three steps, a live calendar", async ({ page, context }) => {
+  test("quick add: the real ⌘K field parses what you type", async ({ page }) => {
+    await page.goto("/");
+    const section = page.locator("main > section").nth(2);
+    const field = section.getByLabel("Quick add an event");
+    await field.fill("lunch with sam tomorrow 1pm at Padella");
+    // the package's own preview line: title stripped of every consumed phrase, then the when
+    await expect(section.locator("span", { hasText: /^lunch with sam$/ })).toBeVisible();
+    await expect(section.getByText("Padella", { exact: true })).toBeVisible();
+    await field.press("Enter");
+    await expect(section.getByText(/created — lunch with sam/)).toBeVisible();
+  });
+
+  test("keyboard: clicking a modifier switches the layer", async ({ page }) => {
+    await page.goto("/");
+    const bindings = page.getByRole("list", { name: "Bindings" });
+    await expect(bindings).toContainText("Back to today");
+    await page.getByRole("button", { name: "⌘ layer" }).first().click();
+    await expect(bindings).toContainText("Command menu");
+    await page.getByRole("tab", { name: "⌥⇧⌘" }).click();
+    await expect(bindings).toContainText("Grow / shrink from the start");
+  });
+
+  test("the specimen switches views, and themes through the real setTheme", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("tab", { name: "Month" }).click();
+    await expect(page.getByRole("tab", { name: "Month" })).toHaveAttribute("aria-selected", "true");
+    await page.getByRole("button", { name: "Dracula" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-kloq-theme", "dracula");
+    await expect(page.getByRole("button", { name: "Dracula" })).toHaveAttribute("aria-pressed", "true");
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-kloq-theme", "dracula"); // it sticks
+    await page.getByRole("button", { name: "Coss" }).click();
+    expect(await page.locator("html").getAttribute("data-kloq-theme")).toBeNull();
+  });
+
+  test("hero: the design-mode button opens the real inspector", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("[data-kloq-root] [data-cal-event]").first()).toBeVisible({ timeout: 10_000 });
+    await page.getByRole("button", { name: /design mode/ }).first().click();
+    await expect(page.locator("[data-design-overlay]")).toBeVisible();
+  });
+
+  test("install: npm by default, the registry a tab away, both copyable, a live calendar", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto("/#install");
     const section = page.locator("#install");
-    await expect(section.locator("[data-install-command]")).toHaveText("npx shadcn@latest add @kloq/kloq");
+    await expect(section.locator("[data-install-command]")).toHaveText(/npm install kloq$/);
+    await expect(section.locator("[data-install-step]")).toHaveCount(3);
     await section.getByRole("button", { name: "Copy install command" }).click();
     await expect(section.getByRole("button", { name: "Copied" })).toBeVisible();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("npx shadcn@latest add @kloq/kloq");
-    await expect(section.getByRole("list").first().getByRole("listitem")).toHaveCount(3);
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("npm install kloq");
+    await section.getByRole("tab", { name: /^Source/ }).click();
+    await expect(section.locator("[data-install-command]")).toHaveText(/npx shadcn@latest add @kloq\/kloq$/);
+    await expect(section.locator("[data-install-step]")).toHaveCount(4);
     await expect(section.locator("[data-kloq-root] [data-cal-event]").first()).toBeVisible({ timeout: 10_000 });
   });
 
@@ -73,7 +120,7 @@ test.describe("landing page", () => {
     await page.goto("/");
     await expect(page.locator("[data-kloq-root] [data-cal-event]").first()).toBeVisible({ timeout: 10_000 });
     const height = await page.evaluate(() => document.documentElement.scrollHeight);
-    expect(height).toBeLessThan(9000);
+    expect(height).toBeLessThan(13_000);
     await ctx.close();
   });
 });

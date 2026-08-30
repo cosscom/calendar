@@ -1,0 +1,25 @@
+wrote /Users/sean/personal/chrono/video/public/captures/cold-open.mp4
+wrote /Users/sean/personal/chrono/video/public/captures/physics-weld.mp4
+wrote /Users/sean/personal/chrono/video/public/captures/physics-create.mp4
+wrote /Users/sean/personal/chrono/video/public/captures/physics-promote.mp4
+wrote /Users/sean/personal/chrono/video/public/captures/physics-resize.mp4
+wrote /Users/sean/personal/chrono/video/public/captures/physics-failure.mp4
+wrote /Users/sean/personal/chrono/video/public/captures/physics-align.mp4
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+locator.boundingBox: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-cal-event="seed-oneone"]').first()[22m
+
+    at center (/Users/sean/personal/chrono/video/capture/harness.mjs:234:27)
+    at escape (/Users/sean/personal/chrono/video/capture/physics.mjs:112:21)
+    at async file:///Users/sean/personal/chrono/video/capture/physics.mjs:146:3 {
+  log: [
+    `  - waiting for locator('[data-cal-event="seed-oneone"]').first()`
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.22.2

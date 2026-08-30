@@ -4,10 +4,16 @@ import { join } from "node:path";
 
 const MOD = process.platform === "darwin" ? "Meta" : "Control";
 
-const meta = JSON.parse(
-  readFileSync(join(process.cwd(), "content/docs/meta.json"), "utf8"),
-) as { pages: string[] };
-const SLUGS = meta.pages.filter((p) => !p.startsWith("---"));
+const readMeta = (dir: string) =>
+  JSON.parse(readFileSync(join(process.cwd(), "content/docs", dir, "meta.json"), "utf8")) as { pages: string[] };
+// "...folder" extracts a folder's index + pages into the sidebar level (fumadocs page conventions)
+const SLUGS = readMeta("").pages
+  .filter((p) => !p.startsWith("---"))
+  .flatMap((p) => {
+    if (!p.startsWith("...")) return [p];
+    const dir = p.slice(3);
+    return [dir, ...readMeta(dir).pages.filter((q) => !q.startsWith("---")).map((q) => `${dir}/${q}`)];
+  });
 const hrefOf = (slug: string) => (slug === "index" ? "/docs" : `/docs/${slug}`);
 
 function collectErrors(page: Page) {

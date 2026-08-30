@@ -1,0 +1,41 @@
+---
+title: Shift roster
+description: A week of shifts for a small café in compact density, days off as all-day chips, 6 AM to 10 PM.
+---
+
+Five people, one week, opening to close. Each shift is an event coloured by
+the person working it; days off sit in the all-day lane. The legend counts
+rostered hours from the live events — resize Ben's Saturday and his number
+moves.
+
+<Example name="shift-roster" />
+
+## How it works
+
+- `density="compact"` shrinks type, padding and the hour height together;
+  `hourHeight={24}` then pins the scale so 16 hours fit the box without
+  scrolling. `dayStartHour={6}` / `dayEndHour={22}` clip the day and
+  `workingHours={false}` drops the office-hours tint
+  ([Settings](/docs/settings)).
+- `view="week"` with `weekStartsOn={1}` is a Monday-first week; a fortnight
+  roster is `view={14}` ([Views](/docs/views)).
+- A shift is an event whose one attendee is the person working it. The colour
+  is set on the event, so it survives any move; the legend swatches read the
+  same `EVENT_COLORS` table the blocks use ([Events](/docs/events)).
+- Days off are `allDay: true` events with a date-only `start` and an
+  exclusive `end` (`dateOnlyAfter`), `busy: false` so they never count as a
+  conflict.
+- `events` / `onEventsChange` make the roster React state
+  ([Controlled state](/docs/controlled-state)); `hoursByPerson` in `data.ts`
+  sums `wallMinutesBetween` over it on every render, which is why the legend
+  follows a resize.
+
+## Take it further
+
+- Put each person on a registered calendar and use `<CalendarList />` to hide
+  them one at a time — the [team calendar](/docs/examples/team-schedule)
+  pattern.
+- Add `onCommit` to push each change to a rota service and let a rejection
+  spring the shift back ([Optimistic sync](/docs/optimistic-sync)).
+- Flag understaffed hours: `findConflicts` gives you overlaps, and the gaps
+  are the complement.

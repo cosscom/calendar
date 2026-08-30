@@ -14,6 +14,7 @@ export default defineConfig({
   // output rather than source — flip this back if that ever costs more than
   // the bytes save.
   sourcemap: false,
+  minify: true,
   clean: true,
   external: ["react", "react-dom"],
   // Next/RSC consumers need the directive intact on every client chunk.

@@ -1,16 +1,16 @@
-import { DocsLayout } from "fumadocs-ui/layouts/docs";
-import { RootProvider } from "fumadocs-ui/provider/next";
 import { source } from "@/lib/source";
-import { baseOptions } from "@/lib/layout.shared";
+import { DocsShell } from "@/components/docs/shell/docs-shell";
+import { EARLY_SEARCH_SCRIPT } from "@/components/docs/shell/early-search-script";
+import "./docs.css";
 
+// the search provider lives in DocsShell, scoped to /docs so ⌘K never reaches the demo or landing page
 export default function Layout({ children }: LayoutProps<"/docs">) {
-  // scoped to /docs so the search ⌘K never reaches the demo or landing page;
-  // kloq's restore script owns `.dark`, so next-themes stays off
   return (
-    <RootProvider theme={{ enabled: false }}>
-      <DocsLayout tree={source.getPageTree()} {...baseOptions()}>
-        {children}
-      </DocsLayout>
-    </RootProvider>
+    <>
+      {/* wrapped in a div, not a <script> element: React logs an error for script elements it
+          renders on the client, while the HTML parser still runs this one on a full load */}
+      <div hidden dangerouslySetInnerHTML={{ __html: `<script>${EARLY_SEARCH_SCRIPT}</script>` }} />
+      <DocsShell tree={source.getPageTree()}>{children}</DocsShell>
+    </>
   );
 }

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -30,6 +30,7 @@ export function MiniEvent({
   time,
   className,
   children,
+  ref,
   ...rest
 }: {
   color: MiniEventColor;
@@ -37,11 +38,13 @@ export function MiniEvent({
   time?: string;
   className?: string;
   children?: ReactNode;
+  ref?: Ref<HTMLDivElement>;
 } & React.HTMLAttributes<HTMLDivElement>) {
   const c = COLORS[color];
   return (
     <div
       {...rest}
+      ref={ref}
       className={cn("rounded-md py-1 pl-2.5 pr-2", c.tint, className)}
     >
       <span

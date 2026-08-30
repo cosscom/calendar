@@ -1,7 +1,7 @@
 import React from "react";
-import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { Scene } from "../Scene";
-import { FadeIn, MONO_STACK, Typewriter } from "../ui";
+import { AbsoluteFill, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { Kinetic, Stage, Window, inLength } from "../kinetic/Kinetic";
+import { MONO_STACK } from "../ui";
 
 const CMD = "npx shadcn@latest add @kloq/kloq";
 const FILES = [
@@ -22,82 +22,55 @@ const FILES = [
   "styles/kloq.css",
 ];
 
-export const Component: React.FC = () => {
+const TYPE_STAGGER = 1.2;
+export const TYPED = inLength(CMD, "type", TYPE_STAGGER);
+const WINDOW = TYPED + 10;
+const CARD2 = WINDOW + 10;
+
+const Terminal: React.FC<{ at: number }> = ({ at }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const typed = frame >= 8 + CMD.length / 1.1;
-  const done = 62;
+  const f = frame - at;
   return (
-    <Scene>
-      <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 64 }}>
-        <FadeIn delay={2} rise={20}>
-          <div
-            style={{
-              width: 900,
-              borderRadius: 18,
-              background: "#0b0d14",
-              border: "1px solid rgba(255,255,255,0.1)",
-              boxShadow: "0 30px 90px rgba(0,0,0,0.6)",
-              fontFamily: MONO_STACK,
-              fontSize: 26,
-              overflow: "hidden",
-            }}
-          >
-            <div style={{ display: "flex", gap: 8, padding: "14px 18px", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
-              {["#ff5f57", "#febc2e", "#28c840"].map((c) => (
-                <span key={c} style={{ width: 13, height: 13, borderRadius: 7, background: c, display: "inline-block" }} />
-              ))}
-            </div>
-            <div style={{ padding: "26px 30px", lineHeight: 1.7, minHeight: 330 }}>
-              <div>
-                <span style={{ color: "#6b7080" }}>$ </span>
-                <Typewriter text={CMD} startAt={8} charsPerFrame={1.1} style={{ color: "#f4f4f8" }} />
-              </div>
-              {typed && (
-                <div style={{ color: "#9aa0b4" }}>
-                  {[
-                    ["✔", "Checking registry."],
-                    ["✔", "Installing dependencies."],
-                    ["✔", "Created 132 files:"],
-                  ].map(([g, t], i) =>
-                    frame > done - 24 + i * 8 ? (
-                      <div key={t}>
-                        <span style={{ color: "#34d399" }}>{g}</span> {t}
-                      </div>
-                    ) : null,
-                  )}
-                  {FILES.map((f, i) => {
-                    const t = spring({ frame: frame - (done + i * 2), fps, config: { damping: 200 } });
-                    return frame > done + i * 2 ? (
-                      <div key={f} style={{ opacity: t, transform: `translateX(${(1 - t) * 10}px)`, color: "#7c83a0", fontSize: 22, lineHeight: 1.45 }}>
-                        {"  "}components/kloq/{f}
-                      </div>
-                    ) : null;
-                  })}
-                  {frame > done + FILES.length * 2 + 4 ? <div style={{ color: "#7c83a0", fontSize: 22 }}>{"  "}… and 117 more</div> : null}
-                </div>
-              )}
-            </div>
-          </div>
-        </FadeIn>
-        <div style={{ width: 620 }}>
-          <FadeIn delay={30} rise={18}>
-            <div style={{ color: "#818cf8", fontSize: 22, fontWeight: 600, letterSpacing: 5, textTransform: "uppercase", marginBottom: 18 }}>
-              It&apos;s a component
-            </div>
-          </FadeIn>
-          <FadeIn delay={38} rise={18}>
-            <div style={{ color: "#f4f4f8", fontSize: 64, fontWeight: 800, letterSpacing: -2, lineHeight: 1.05 }}>
-              The source lands in your repo.
-            </div>
-          </FadeIn>
-          <FadeIn delay={70} rise={14}>
-            <div style={{ color: "#8b90a3", fontSize: 26, marginTop: 24, lineHeight: 1.45 }}>
-              Not a black box on npm. Every spring, every keybinding, every theme token — yours to read and change.
-            </div>
-          </FadeIn>
+    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center" }}>
+      <div style={{ width: 1400, fontFamily: MONO_STACK, fontSize: 30, padding: "40px 56px", lineHeight: 1.7 }}>
+        <div>
+          <span style={{ color: "#6b7080" }}>$ </span>
+          <span style={{ color: "#f4f4f8" }}>{CMD}</span>
         </div>
-      </AbsoluteFill>
-    </Scene>
+        <div style={{ color: "#9aa0b4" }}>
+          {[
+            ["✔", "Checking registry."],
+            ["✔", "Installing dependencies."],
+            ["✔", "Created 132 files:"],
+          ].map(([g, t], i) =>
+            f > i * 6 ? (
+              <div key={t}>
+                <span style={{ color: "#34d399" }}>{g}</span> {t}
+              </div>
+            ) : null,
+          )}
+          {FILES.map((file, i) => {
+            const t = spring({ frame: f - (20 + i * 2), fps, config: { damping: 200 } });
+            return f > 20 + i * 2 ? (
+              <div key={file} style={{ opacity: t, transform: `translateX(${(1 - t) * 10}px)`, color: "#7c83a0", fontSize: 26, lineHeight: 1.45 }}>
+                {"  "}components/kloq/{file}
+              </div>
+            ) : null;
+          })}
+          {f > 20 + FILES.length * 2 + 4 ? <div style={{ color: "#7c83a0", fontSize: 26 }}>{"  "}… and 117 more</div> : null}
+        </div>
+      </div>
+    </AbsoluteFill>
   );
 };
+
+export const Component: React.FC = () => (
+  <Stage>
+    <Window at={WINDOW}>
+      <Terminal at={WINDOW} />
+    </Window>
+    <Kinetic text={CMD} mode="type" mono size={64} stagger={TYPE_STAGGER} hold={10} park until={CARD2} blink={false} />
+    <Kinetic text={"*One command.*\nThe source lands in your repo."} mode="words" size={84} at={CARD2} hold={200} />
+  </Stage>
+);

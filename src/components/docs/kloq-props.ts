@@ -36,7 +36,7 @@ export const KLOQ_PROPS: KloqPropDef[] = [
   { name: "onDateChange", type: "(date: Date) => void", description: "Fired whenever something asks to move the anchor date.", group: "Callbacks" },
   { name: "events", type: "CalEvent[]", description: "Controlled events. Switches the internal store off — pair with onEventsChange.", group: "State" },
   { name: "onEventsChange", type: "(events: CalEvent[]) => void", description: "The full next event list on every committed change (controlled mode).", group: "Callbacks" },
-  { name: "defaultEvents", type: "CalEvent[]", description: "Uncontrolled starting events.", default: "[]", group: "State" },
+  { name: "defaultEvents", type: "CalEvent[]", description: "Uncontrolled starting events. Omit for the sample events; pass [] to start empty.", default: "sample events", group: "State" },
   { name: "persistence", type: "false | PersistenceAdapter", description: "Uncontrolled persistence: false is ephemeral, omit is localStorage, or bring an adapter.", default: "localStorage", group: "State" },
   { name: "storage", type: "StorageSetting", description: "Everything kloq keeps in localStorage. false keeps it in memory; a string namespaces the keys.", default: '"kloq"', group: "State" },
   { name: "onCommit", type: "OnCommit", description: "Optimistic seam — called on every committed change; a rejected promise reverts it.", group: "Callbacks" },

@@ -52,169 +52,30 @@
   }
 }
 
-@keyframes landing-reveal {
-  from {
-    opacity: 0;
-    translate: 0 16px;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
-  }
-}
-
+/* `landing-reveal` is driven by the <Reveal> wrapper: hidden until it scrolls into view, then a
+   short rise. Only under motion-safe, so reduced-motion users get the content immediately. */
 @utility landing-reveal {
   @variant motion-safe {
-    @supports (animation-timeline: view()) {
-      animation: landing-reveal 1s cubic-bezier(0.22, 1, 0.36, 1) both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 40%;
+    opacity: 0;
+    translate: 0 14px;
+    transition:
+      opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      translate 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    &[data-in] {
+      opacity: 1;
+      translate: 0 0;
     }
   }
 }
 
-/* Feature-card vignettes: each card's stage plays its scene on hover
-   (`group-hover`), and re-plays on every hover because the animation class
-   comes and goes with the state. */
-@theme {
-  --animate-demo-drag: demo-drag 1.6s cubic-bezier(0.34, 1.4, 0.64, 1) both;
-  --animate-demo-revert: demo-revert 1.5s ease-in-out both;
-  --animate-demo-flash: demo-flash 1.5s linear both;
-  --animate-demo-palette: demo-palette 1.4s ease-in-out both;
-  --animate-demo-type: demo-type 1.2s steps(28) both;
-  --animate-demo-pop: demo-pop 1.9s cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-demo-tz: demo-tz 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-demo-tint: demo-tint 1.8s ease-in-out both;
+/* kloq.css maps `--font-mono` into the theme but never defines it; the site does. */
+[data-kloq-root] {
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
 
-  /* pick up (lift + shadow), jiggle while held, carry down, settle */
-  @keyframes demo-drag {
-    0% {
-      translate: 0 0;
-      scale: 1;
-      rotate: 0deg;
-      box-shadow: 0 0 0 rgb(0 0 0 / 0);
-    }
-    12% {
-      scale: 1.05;
-      rotate: -2.5deg;
-      box-shadow: 0 6px 16px rgb(0 0 0 / 0.14);
-    }
-    24% {
-      rotate: 2deg;
-    }
-    36% {
-      translate: 0 0;
-      scale: 1.05;
-      rotate: -1.5deg;
-      box-shadow: 0 6px 16px rgb(0 0 0 / 0.14);
-    }
-    68% {
-      translate: 0 43px;
-      scale: 1.05;
-      rotate: 1.5deg;
-      box-shadow: 0 6px 16px rgb(0 0 0 / 0.14);
-    }
-    84% {
-      translate: 0 39px;
-      scale: 1;
-      rotate: -0.75deg;
-      box-shadow: 0 0 0 rgb(0 0 0 / 0);
-    }
-    100% {
-      translate: 0 40px;
-      scale: 1;
-      rotate: 0deg;
-      box-shadow: 0 0 0 rgb(0 0 0 / 0);
-    }
-  }
-  @keyframes demo-revert {
-    0% {
-      translate: 0 0;
-    }
-    30%,
-    55% {
-      translate: 44px 0;
-    }
-    72% {
-      translate: -5px 0;
-    }
-    82% {
-      translate: 4px 0;
-    }
-    91% {
-      translate: -2px 0;
-    }
-    100% {
-      translate: 0 0;
-    }
-  }
-  @keyframes demo-flash {
-    0%,
-    40% {
-      opacity: 0;
-    }
-    50%,
-    62% {
-      opacity: 1;
-    }
-    80%,
-    100% {
-      opacity: 0;
-    }
-  }
-  @keyframes demo-palette {
-    0%,
-    20% {
-      translate: 0 0;
-    }
-    40%,
-    60% {
-      translate: 0 28px;
-    }
-    80%,
-    100% {
-      translate: 0 56px;
-    }
-  }
-  @keyframes demo-type {
-    from {
-      width: 0;
-    }
-    to {
-      width: 100%;
-    }
-  }
-  @keyframes demo-pop {
-    0%,
-    70% {
-      opacity: 0;
-      scale: 0.92;
-    }
-    88% {
-      opacity: 1;
-      scale: 1.04;
-    }
-    100% {
-      opacity: 1;
-      scale: 1;
-    }
-  }
-  @keyframes demo-tz {
-    from {
-      opacity: 0;
-      translate: -10px 0;
-    }
-    to {
-      opacity: 1;
-      translate: 0 0;
-    }
-  }
-  @keyframes demo-tint {
-    from {
-      filter: hue-rotate(0deg);
-    }
-    to {
-      filter: hue-rotate(360deg);
-    }
+/* Landing motifs */
+@keyframes landing-sweep {
+  to {
+    transform: rotate(360deg);
   }
 }
