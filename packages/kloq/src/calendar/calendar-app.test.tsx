@@ -1,15 +1,17 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render } from "@testing-library/react";
-import { CalendarApp as Kloq } from "./calendar-app";
+import { CalendarApp as Kloq, type KloqProps } from "./calendar-app";
 import { parseInstant, type CalEvent } from "../lib/calendar-types";
+import { BUILT_IN_COMMANDS } from "../lib/command-model";
+import { clearCommands, registerCommands } from "../lib/command-registry";
 import { ANCHOR, keydown, timed } from "../test/fixtures";
 
-function mount(events: CalEvent[]) {
+function mount(events: CalEvent[], extra: KloqProps = {}) {
   const onEventsChange = vi.fn();
   const r = render(
     <div style={{ height: 800 }}>
-      <Kloq events={events} onEventsChange={onEventsChange} view="week" date={ANCHOR} persistence={false} />
+      <Kloq events={events} onEventsChange={onEventsChange} view="week" date={ANCHOR} persistence={false} {...extra} />
     </div>,
   );
   const root = r.container.querySelector<HTMLElement>("[data-kloq-root]")!;
@@ -76,5 +78,46 @@ describe("<Kloq> mount smoke", () => {
     // controlled mode: undo is the host's job, so nothing further is emitted
     expect(onEventsChange.mock.calls.length).toBe(moved);
     expect(last()).toBeDefined();
+  });
+});
+
+describe("<Kloq> ⌘K palette", () => {
+  afterEach(() => {
+    cleanup();
+    clearCommands();
+    document.body.innerHTML = "";
+  });
+
+  const openPalette = (root: HTMLElement) =>
+    act(() => void keydown(root, "k", { metaKey: true }));
+
+  it("⌘K opens the menu with the built-ins", () => {
+    const { root } = mount([]);
+    openPalette(root);
+    expect(document.body.textContent).toContain("Reset sample events");
+    expect(document.body.textContent).toContain("Go to today");
+  });
+
+  it("commandPalette: false mounts no menu", () => {
+    const { root } = mount([], { commandPalette: false });
+    openPalette(root);
+    expect(document.body.textContent).not.toContain("Reset sample events");
+  });
+
+  it("an allowlist drops the unlisted built-ins", () => {
+    const { root } = mount([], {
+      commandPalette: { commands: BUILT_IN_COMMANDS.filter((c) => c !== "reset") },
+    });
+    openPalette(root);
+    expect(document.body.textContent).toContain("Go to today");
+    expect(document.body.textContent).not.toContain("Reset sample events");
+  });
+
+  it("registering a built-in's id replaces it", () => {
+    registerCommands({ id: "reset", label: "Wipe demo data", group: "Calendar", run: vi.fn() });
+    const { root } = mount([]);
+    openPalette(root);
+    expect(document.body.textContent).toContain("Wipe demo data");
+    expect(document.body.textContent).not.toContain("Reset sample events");
   });
 });

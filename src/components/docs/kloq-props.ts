@@ -79,6 +79,7 @@ export const KLOQ_PROPS: KloqPropDef[] = [
 
   // ── Behaviour ──────────────────────────────────────────────────────────
   { name: "designMode", type: "boolean | { hint?: boolean }", description: "Figma-style design mode (⌥D). { hint: false } hides the pill.", default: "true", group: "Behaviour" },
+  { name: "commandPalette", type: "boolean | { commands?: string[] }", description: "⌘K. false removes the binding and the menu; { commands } narrows the built-ins — spread BUILT_IN_COMMANDS and filter.", default: "true", group: "Behaviour" },
   { name: "globalShortcuts", type: "boolean", description: "Let ⌘K / ⌘Z / ⌥D fire when focus is outside the calendar.", default: "false", group: "Behaviour" },
   { name: "navigationKeys", type: '"range" | "day"', description: "What ←/→ move by. PageUp/PageDown always step the range.", default: '"range"', group: "Behaviour",
     knob: { kind: "select", defaultValue: "range", options: [ { label: "range", value: "range" }, { label: "day", value: "day" } ] } },

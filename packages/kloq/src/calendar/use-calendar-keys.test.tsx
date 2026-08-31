@@ -15,6 +15,7 @@ function mount(
   config: KloqConfig = {},
   bounds?: { dayStartMin?: number; dayEndMin?: number },
   globalShortcuts = false,
+  commandPalette?: boolean,
 ) {
   const root = document.createElement("div");
   const focusable = document.createElement("button");
@@ -27,6 +28,7 @@ function mount(
   const opts = {
     rootRef: { current: root },
     globalShortcuts,
+    commandPalette,
     projected,
     view,
     selectedId,
@@ -175,6 +177,20 @@ describe("useCalendarKeys — everything else", () => {
     keydown(outside, "z", { metaKey: true });
     expect(opts.updateEvent).not.toHaveBeenCalled();
     expect(opts.undo).not.toHaveBeenCalled();
+  });
+
+  it("⌘K toggles the palette and claims the key", () => {
+    const { opts, focusable } = mount([], null);
+    const e = keydown(focusable, "k", { metaKey: true });
+    expect(opts.openCommand).toHaveBeenCalledTimes(1);
+    expect(e.defaultPrevented).toBe(true);
+  });
+
+  it("commandPalette: false leaves ⌘K entirely alone", () => {
+    const { opts, focusable } = mount([], null, {}, undefined, false, false);
+    const e = keydown(focusable, "k", { metaKey: true });
+    expect(opts.openCommand).not.toHaveBeenCalled();
+    expect(e.defaultPrevented).toBe(false);
   });
 
   it("⌘Z still fires from outside with globalShortcuts", () => {

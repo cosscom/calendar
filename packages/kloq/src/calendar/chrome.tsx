@@ -43,6 +43,7 @@ export interface KloqChrome {
   /** move the anchor date, leaving the view alone */
   goToDate: (date: Date) => void;
   reset: () => void;
+  /** toggle ⌘K; a no-op under `commandPalette: false` */
   openCommand: () => void;
   openShortcuts: () => void;
   /** keymap overrides, so advertised keys show the live binding */

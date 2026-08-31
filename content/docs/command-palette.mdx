@@ -87,6 +87,42 @@ import {
   <kbd>⌘K</kbd>, and everything actionable belongs in it.
 </Callout>
 
+## Removing, replacing, turning it off
+
+The `commandPalette` prop owns all three. `false` removes <kbd>⌘K</kbd>
+entirely: the binding is never claimed — an app shell's own palette keeps the
+key even with focus in the grid — the menu never mounts,
+`useKloq().openCommand` becomes a no-op, and the shortcuts sheet stops
+advertising it:
+
+```tsx
+<Kloq commandPalette={false} />
+```
+
+To remove *some* built-ins, pass an allowlist of ids. `BUILT_IN_COMMANDS` is
+the full list, exported — spread and filter it. A `:*` entry is a family
+minted at render time — `event:*` the search results, `jump:*` the
+visible-day jumps, `view:*` the view switches — and a family can also be
+narrowed to exact members (`"view:week"`):
+
+```tsx
+import { BUILT_IN_COMMANDS } from "@/components/kloq";
+
+<Kloq
+  commandPalette={{
+    commands: BUILT_IN_COMMANDS.filter(
+      (c) => c !== "reset" && c !== "design-mode",
+    ),
+  }}
+/>
+```
+
+To *replace* a built-in, register your own command with its id — a registered
+command always shadows the built-in sharing one, so
+`registerCommands({ id: "reset", label: "Clear my calendar", run: wipe })`
+swaps the stock reset for yours. The allowlist never touches registered
+commands: you added them, they show.
+
 ## Searching events
 
 Typing doesn't just filter commands — the same query runs over every event in

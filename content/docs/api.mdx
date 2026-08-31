@@ -68,6 +68,7 @@ Every export, grouped by area — the component and its chrome, then the pure la
 | --- | --- | --- |
 | registerCommands / clearCommands / getCommands / subscribeCommands / KloqCommand | functions + type | The open ⌘K registry — see [Command palette](/docs/command-palette). |
 | COMMAND_GROUPS / DEFAULT_COMMAND_GROUP / groupCommands / matchesQuery / normalizeQuery | constants + functions | The palette's grouping and ranking model. |
+| BUILT_IN_COMMANDS / commandAllowed / BuiltInCommand | constant + function + type | Every built-in ⌘K id (families as `:*`) and the allowlist matcher behind `commandPalette.commands`. |
 | parseQuickAdd / quickAddPreview / highlightSegments / UNTITLED / DEFAULT_QUICK_ADD_MIN | functions + constants | Natural-language event entry — see [Quick add](/docs/quick-add). |
 | searchEvents / EventSearchOptions / EventSearchResult | function + types | Whole-store search, as ⌘K uses it. |
 | formatWhen / formatEventWhen / formatDayLabel / formatDurationShort / allDayDisplayEnd | functions | The shared "when" formatters. |
