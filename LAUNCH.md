@@ -48,7 +48,10 @@ Verify after deploy:
       and the site footer/sidebar say "MIT · © 2026 kloq"
       (`src/components/landing/site-chrome.tsx`, `src/components/docs/shell/sidebar.tsx`).
       Options: free tier genuinely MIT (fine, keep, but say "core is MIT" not blanket MIT),
-      or proprietary EULA everywhere.
+      or proprietary EULA everywhere. Note: the paid `/r/kloq.json` payload ships no
+      license/terms text at all (audited 2026-08-31) — buyers get 162 source files with
+      no statement of what they may do with them; add a LICENSE/terms file to the payload
+      once decided.
 - [ ] Support channel: `repository`/`bugs` in `packages/kloq/package.json` point at
       the GitHub repo, which is going private and is scrubbed from the site.
       Replace with a kloq.dev page or support email before npm publish.
