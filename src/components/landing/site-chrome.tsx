@@ -17,7 +17,7 @@ export function SiteHeader() {
           <Button size="sm" variant="ghost" render={<Link href="/docs" />}>
             Docs
           </Button>
-          <Button size="sm" variant="ghost" render={<Link href="/pricing" />}>
+          <Button size="sm" variant="ghost" render={<Link href="/pricing" />} className="max-[359px]:hidden">
             Pricing
           </Button>
           <SchemeToggle />

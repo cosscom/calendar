@@ -9,7 +9,7 @@ export function Install({ channels }: { channels: InstallChannel[] }) {
   const [id, setId] = useState<InstallChannel["id"]>("npm");
   const channel = channels.find((c) => c.id === id) ?? channels[0];
   return (
-    <div>
+    <div className="min-w-0">
       <div role="tablist" aria-label="Install channel" className="inline-flex rounded-lg border bg-card p-0.5 shadow-xs">
         {channels.map((c) => {
           const on = c.id === id;

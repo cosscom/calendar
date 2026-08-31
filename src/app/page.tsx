@@ -338,8 +338,12 @@ export default async function Home() {
                   p95 {PERF.p95} ms · worst {PERF.worst} ms · {PERF.frames} frames. The demo takes the same seed, so you can
                   watch it yourself.
                 </p>
-                <div className="flex items-center px-6 py-6">
-                  <Button variant="outline" render={<Link href="/demo?events=10000" />}>
+                <div className="flex min-w-0 items-center px-6 py-6">
+                  <Button
+                    variant="outline"
+                    render={<Link href="/demo?events=10000" />}
+                    className="max-sm:h-auto max-sm:min-h-9 max-sm:whitespace-normal"
+                  >
                     Open the demo with 10,000 events
                   </Button>
                 </div>
