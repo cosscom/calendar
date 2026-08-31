@@ -1,12 +1,11 @@
 /**
  * The two ways in, and where "buy" goes.
  *
- * `CHECKOUT_HREF` is the one place the purchase points — swap it for the checkout URL once
- * there is one; every accept/buy action on the site reads it. `PRICE` is a placeholder until
- * the real number is set.
+ * `CHECKOUT_HREF` redirects to a fresh Stripe Checkout Session; deployments
+ * without a Stripe key fall back to the registry docs.
  */
 export const SOURCE_HREF = "/pricing";
-export const CHECKOUT_HREF = "/docs/registry";
+export const CHECKOUT_HREF = "/api/checkout";
 
 export const PRICE = { amount: 299, currency: "$", cadence: "one-time", scope: "per team" } as const;
 

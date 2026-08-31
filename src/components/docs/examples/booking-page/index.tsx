@@ -1,17 +1,26 @@
 "use client";
 
-import { useState } from "react";
-import { Kloq, formatViewTitle, localZone, useIsClient, useKloq, type CalEvent } from "kloq";
+import { useMemo, useState } from "react";
+import {
+  Kloq,
+  createConstraints,
+  formatViewTitle,
+  localZone,
+  slotAllowed,
+  useIsClient,
+  useKloq,
+  type CalEvent,
+} from "kloq";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   DRAFT_ID,
   HOST,
   asDraft,
+  busyCalendar,
   confirmBooking,
   draftBooking,
-  existingBookings,
-  isFree,
+  hostConstraints,
   whenLabel,
 } from "./data";
 
@@ -19,19 +28,24 @@ import {
 const SLOTS = { EventPanel: () => null };
 
 export default function BookingPageExample() {
-  const [events, setEvents] = useState<CalEvent[]>(() => existingBookings());
+  const [events, setEvents] = useState<CalEvent[]>([]);
+  const [busy] = useState(() => busyCalendar()); // what a fetch would set
   const [booked, setBooked] = useState<CalEvent | null>(null);
   const draft = events.find((e) => e.id === DRAFT_ID);
 
+  // busy windows + host hours + confirmed bookings; rebuilt as bookings land
+  const constraints = useMemo(() => hostConstraints(busy, events), [busy, events]);
+
   const onEventsChange = (next: CalEvent[]) => {
-    const locked = next.filter((e) => e.readOnly);
+    const confirmed = next.filter((e) => e.readOnly);
     const proposed = next.filter((e) => !e.readOnly).at(-1);
-    setEvents(proposed ? [...locked, asDraft(proposed)] : locked);
+    setEvents(proposed ? [...confirmed, asDraft(proposed)] : confirmed);
   };
 
   const propose = ({ start }: { start: Date }) => {
     const end = new Date(start.getTime() + HOST.minutes * 60_000);
-    if (!isFree(start, end, events)) return;
+    // the same pure check the grid runs — a 30-min call must fit the clicked slot
+    if (!slotAllowed(createConstraints(constraints), { start, end, allDay: false })) return;
     setBooked(null);
     setEvents((prev) => [...prev.filter((e) => e.readOnly), draftBooking(start, end)]);
   };
@@ -78,7 +92,8 @@ export default function BookingPageExample() {
           </form>
         ) : (
           <p className="border-t pt-4 text-sm text-muted-foreground">
-            Click a free slot. Busy times are locked; drag the green block to adjust.
+            Click a free slot. The hatched time is busy — the grid refuses it. Drag the green block
+            to adjust.
           </p>
         )}
       </aside>
@@ -91,6 +106,7 @@ export default function BookingPageExample() {
         snapMinutes={30}
         minEventMinutes={30}
         workingHours={HOST.hours}
+        constraints={constraints}
         events={events}
         onEventsChange={onEventsChange}
         onSlotClick={propose}
@@ -117,7 +133,7 @@ function Host() {
       <p className="text-sm text-muted-foreground">
         {HOST.title} · {HOST.minutes} min
       </p>
-      <p className="mt-2 font-mono text-xs text-muted-foreground">{isClient ? localZone() : " "}</p>
+      <p className="mt-2 font-mono text-xs text-muted-foreground">{isClient ? localZone() : " "}</p>
     </div>
   );
 }
@@ -129,7 +145,7 @@ function Nav() {
     <div className="flex items-center gap-1">
       <Button variant="ghost" size="icon-xs" aria-label="Earlier" onClick={() => k.step(-1)}>‹</Button>
       <span className="min-w-36 text-center font-mono text-xs text-muted-foreground tabular-nums">
-        {isClient ? formatViewTitle(k.view) : " "}
+        {isClient ? formatViewTitle(k.view) : " "}
       </span>
       <Button variant="ghost" size="icon-xs" aria-label="Later" onClick={() => k.step(1)}>›</Button>
       {!k.atToday && (

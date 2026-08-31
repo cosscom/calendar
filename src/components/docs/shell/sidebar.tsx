@@ -22,7 +22,6 @@ import type { SidebarProps } from "fumadocs-ui/layouts/docs/slots/sidebar";
 import { PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { SchemeToggle } from "@/components/landing/scheme-toggle";
-import { GITHUB_URL } from "@/components/landing/site-chrome";
 import { cn } from "@/lib/utils";
 
 const ROW =
@@ -78,9 +77,6 @@ function Footer({ children }: { children?: ReactNode }) {
   return (
     <div className="flex shrink-0 items-center gap-4 border-t ps-5 pe-3 py-2.5 font-mono text-xs text-muted-foreground">
       <span className="tabular-nums">v0.1.0 · MIT</span>
-      <a href={GITHUB_URL} className="transition-colors hover:text-foreground">
-        github ↗
-      </a>
       {children}
     </div>
   );

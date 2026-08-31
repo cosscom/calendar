@@ -10,13 +10,21 @@ You own the code from the moment it lands.
 
 ## Point the CLI at kloq
 
-Add the registry to your `components.json` once, then install items by name
-with the `@kloq` namespace.
+Buying [Source](/pricing) gets you a registry token — shown at checkout and
+emailed to you. Put it in `.env.local`, add the registry to `components.json`
+once, then install items by name with the `@kloq` namespace.
+
+```bash title=".env.local"
+KLOQ_REGISTRY_TOKEN=kloq_…
+```
 
 ```json title="components.json"
 {
   "registries": {
-    "@kloq": "https://kloq.dev/r/{name}.json"
+    "@kloq": {
+      "url": "https://kloq.dev/r/{name}.json",
+      "headers": { "Authorization": "Bearer ${KLOQ_REGISTRY_TOKEN}" }
+    }
   }
 }
 ```
@@ -25,6 +33,10 @@ with the `@kloq` namespace.
 npx shadcn@latest add @kloq/kloq       # the calendar
 npx shadcn@latest add @kloq/calendar   # blocks built on it
 ```
+
+Lost the token, or want to rotate it? [kloq.dev/registry/token](https://kloq.dev/registry/token)
+sends a sign-in link to your purchase email; rotating mints a new token and
+invalidates every old one.
 
 ## The catalog
 
@@ -41,7 +53,9 @@ declare it as a registry dependency, so the CLI pulls the calendar in
 automatically the first time you install any block.
 
 <Callout>
-  The machine-readable index lives at `https://kloq.dev/r/registry.json`.
+  The machine-readable index at `https://kloq.dev/r/registry.json` is public —
+  names, descriptions, and file paths, no contents. Item payloads need the
+  token; without one they answer 401 with a note on where to get it.
 </Callout>
 
 ## Why source, not a dependency

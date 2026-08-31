@@ -40,7 +40,7 @@ export const EXEMPTS_ORIGIN: Record<ConstraintGesture, boolean> = {
 };
 
 /** Constraints as a host passes them — every field optional. */
-interface KloqConstraints {
+export interface KloqConstraints {
   /** Nothing may start before this instant (inclusive); all-day slots compare at day granularity. */
   minDate?: Date;
   /** Nothing may end after this instant; all-day slots may run to the end of its day. */

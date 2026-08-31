@@ -57,6 +57,8 @@ interface CalendarKeysOpts {
   undo: () => void;
   redo: () => void;
   openCommand: () => void;
+  /** `false` leaves ⌘K entirely alone — no preventDefault, so the host's own palette keeps it */
+  commandPalette?: boolean;
   openShortcuts: () => void;
   /** PageUp/PageDown always; ←/→ only when nothing is selected */
   stepRange: (dir: -1 | 1) => void;
@@ -171,6 +173,7 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
 
       // ⌘K works even while typing
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        if (o.current.commandPalette === false) return;
         if (!owned && !global) return;
         e.preventDefault();
         o.current.openCommand();

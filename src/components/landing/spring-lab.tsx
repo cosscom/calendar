@@ -38,7 +38,7 @@ function reducedMotion() {
 
 function SpringCard({ name, spec, color, what }: (typeof SPRINGS)[number]) {
   const samples = useMemo(() => springSamples(spec.stiffness, spec.damping), [spec]);
-  const { d, targetY, peak } = useMemo(() => {
+  const { d, targetY } = useMemo(() => {
     const max = Math.max(1, ...samples);
     const top = PAD + 6;
     const x = (i: number) => PAD + (i / Math.max(1, samples.length - 1)) * (W - PAD * 2);
@@ -46,7 +46,6 @@ function SpringCard({ name, spec, color, what }: (typeof SPRINGS)[number]) {
     return {
       d: samples.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" "),
       targetY: y(1),
-      peak: max,
     };
   }, [samples]);
 
@@ -89,7 +88,7 @@ function SpringCard({ name, spec, color, what }: (typeof SPRINGS)[number]) {
       type="button"
       onClick={play}
       onPointerEnter={play}
-      className="group flex flex-col rounded-xl border bg-card p-5 text-left shadow-xs transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      className="group flex flex-col rounded-xl border bg-card p-5 text-left shadow-(--shadow-lg) focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
     >
       {/* the verb lives in the content, not an aria-label: an overriding label
           would drop the card's own text from the accessible name */}
@@ -100,9 +99,9 @@ function SpringCard({ name, spec, color, what }: (typeof SPRINGS)[number]) {
           k {spec.stiffness} · c {spec.damping} · {spec.ms} ms
         </span>
       </div>
-      <p className="mt-1 text-sm text-muted-foreground">{what}</p>
+      <p className="mt-1 min-h-10 text-sm text-muted-foreground">{what}</p>
 
-      <div className="mt-4 grid grid-cols-[1fr_5.5rem] gap-3">
+      <div className="mt-auto grid grid-cols-[1fr_5.5rem] gap-3 pt-4">
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full overflow-visible text-foreground" aria-hidden>
           <line x1={PAD} x2={W - PAD} y1={targetY} y2={targetY} className="stroke-border" strokeDasharray="2 4" />
           <line x1={PAD} x2={W - PAD} y1={H - PAD} y2={H - PAD} className="stroke-border" />
@@ -118,10 +117,6 @@ function SpringCard({ name, spec, color, what }: (typeof SPRINGS)[number]) {
           <MiniEvent ref={block} color={color} title="" className="absolute inset-x-2 top-[calc(66%-0.75rem)] h-6" />
         </div>
       </div>
-
-      <p className="mt-3 font-mono text-xs text-muted-foreground tabular-nums">
-        {samples.length} frames sampled · peak {peak.toFixed(3)} · {peak > 1.02 ? "overshoots" : "settles clean"} · plays as CSS linear()
-      </p>
     </button>
   );
 }

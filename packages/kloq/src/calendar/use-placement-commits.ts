@@ -3,11 +3,12 @@ import { useCallback, useMemo, type RefObject } from "react";
 import { useLatest } from "../lib/use-latest";
 import { flushSync } from "react-dom";
 import type { KloqStore } from "../lib/calendar-store";
-import type { CalEventPatch } from "../lib/event-types";
+import type { CalEvent, CalEventPatch } from "../lib/event-types";
 import type { PlacedEvent } from "../lib/placement";
 import type { Projection } from "../lib/projection";
 import type { ViewDescriptor } from "../lib/view";
-import { dateOnlyAfter, dateOnlyAt, instantAt, instantPlus } from "../lib/instant";
+import { dateOnlyAfter, dateOnlyAt, instantAt, instantPlus, parseInstant } from "../lib/instant";
+import { allDaySlot, allows, type Constraints, type Slot } from "../lib/constraints";
 import { MINUTES_PER_DAY } from "../lib/date-math";
 import {
   applyPlan,
@@ -24,6 +25,7 @@ import {
   announceCreated,
   announceDuplicated,
   announceMoved,
+  announceRefused,
   announceResized,
   announceSpanned,
   type WhenRef,
@@ -50,6 +52,7 @@ export interface PlacementCommitOptions {
   view: ViewDescriptor;
   projectedRef: RefObject<Projection>;
   askScope: AskRecurrenceScope | null;
+  constraints?: Constraints;
   announce: (message: string) => void;
   whenOf: (p: WhenInput) => WhenRef;
   eventOf: (id: string) => { title?: string };
@@ -67,6 +70,7 @@ export function usePlacementCommits({
   view,
   projectedRef,
   askScope,
+  constraints,
   announce,
   whenOf,
   eventOf,
@@ -79,6 +83,27 @@ export function usePlacementCommits({
   const g = useKloqSettings();
   const zone = g.displayZone;
   const cb = useLatest({ snapshot, onPlanSelected, onCreated });
+  const guard = useLatest({ constraints, announce });
+
+  const timedWindow = (start: string, end: string): Slot => ({
+    start: new Date(parseInstant(start)),
+    end: new Date(parseInstant(end)),
+    allDay: false,
+  });
+
+  /** Gesture-level refusal for the non-engine paths; the engine runs its own live probe. */
+  const refuse = (
+    gesture: "move" | "resize" | "duplicate",
+    target: Slot,
+    origin: Slot | undefined,
+    event?: CalEvent,
+  ): boolean => {
+    const { constraints: c, announce: say } = guard.current;
+    if (!c?.active) return false;
+    if (allows(c, { gesture, target, origin, event })) return false;
+    say(announceRefused(gesture, event));
+    return true;
+  };
 
   const commitPlacement = useCallback(
     (placementId: string, patch: CalEventPatch, say?: string): CommitResult => {
@@ -217,11 +242,13 @@ export function usePlacementCommits({
       const duration = wallDuration(src, zone);
       const placed = timedAt(sourceId);
       const start = movedStart(placed, view, zone, patch);
+      const end = instantPlus(start, duration, zone);
+      if (refuse("duplicate", timedWindow(start, end), undefined, src)) return id;
       // copy THAT occurrence, not the series: `...src` would carry the master's `rrule`
       const detach = src.rrule
         ? ({ rrule: undefined, exdates: undefined, recurrenceId: undefined } as const)
         : null;
-      store.add({ ...src, ...detach, id, start, end: instantPlus(start, duration, zone) });
+      store.add({ ...src, ...detach, id, start, end });
       announce(announceDuplicated(src, whenOf(landedWhen(placed, zone, patch, duration))));
       return id;
     },
@@ -235,6 +262,9 @@ export function usePlacementCommits({
       const id = placed.id;
       if (placed.source.readOnly) return;
       if (allDay) {
+        // the origin is discarded on an all-day-ness flip (`newlyOccupied`), so none is built
+        if (refuse("move", allDaySlot(view, placed.dayIndex, placed.endDayIndex), undefined, placed.source))
+          return;
         void commitPlacement(
           id,
           {
@@ -248,13 +278,12 @@ export function usePlacementCommits({
       }
       const startMin = g.clampMinutes(DEMOTED_START_MIN);
       const endMin = Math.min(g.dayEndMin, startMin + Math.max(g.minEventMinutes, DEFAULT_QUICK_ADD_MIN));
+      const start = instantAt(view, placed.dayIndex, startMin, zone);
+      const end = instantAt(view, placed.dayIndex, endMin, zone);
+      if (refuse("move", timedWindow(start, end), undefined, placed.source)) return;
       void commitPlacement(
         id,
-        {
-          allDay: false,
-          start: instantAt(view, placed.dayIndex, startMin, zone),
-          end: instantAt(view, placed.dayIndex, endMin, zone),
-        } as CalEventPatch,
+        { allDay: false, start, end } as CalEventPatch,
         announceAllDay(placed.source, false, {
           day: view.namesLong[placed.dayIndex],
           time: g.formatRange(startMin, endMin),
@@ -273,6 +302,15 @@ export function usePlacementCommits({
         // clamp so the whole span stays on the grid
         const lo = Math.max(-placed.dayIndex, Math.min(view.dayCount - 1 - placed.endDayIndex, days));
         if (lo === 0) return;
+        if (
+          refuse(
+            "move",
+            allDaySlot(view, placed.dayIndex + lo, placed.endDayIndex + lo),
+            allDaySlot(view, placed.dayIndex, placed.endDayIndex),
+            placed.source,
+          )
+        )
+          return;
         return commitPlacement(
           id,
           { start: dateOnlyAt(view, placed.dayIndex + lo), end: dateOnlyAfter(view, placed.endDayIndex + lo) },
@@ -285,9 +323,11 @@ export function usePlacementCommits({
       const duration = wallDuration(placed, zone);
       const target = { dayIndex: placed.dayIndex + days, startMin: placed.startMin };
       const start = movedStart(placed, view, zone, target, true);
+      const end = instantPlus(start, duration, zone);
+      if (refuse("move", timedWindow(start, end), timedWindow(placed.start, placed.end), placed.source)) return;
       return commitPlacement(
         id,
-        { start, end: instantPlus(start, duration, zone) },
+        { start, end },
         announceMoved(placed.source, whenOf(landedWhen(placed, zone, target, duration, true))),
       );
     },
@@ -336,8 +376,17 @@ export function usePlacementCommits({
           next.end = instantAt(view, col, patch.endMin ?? placed.endMin, zone);
         }
       }
-      // the announcement is handed to the commit, which may be deferred behind the scope dialog
       const resizeOnly = patch.startMin === undefined && patch.endMin !== undefined && patch.dayIndex === undefined;
+      if (movesInTime) {
+        const target = placed.allDay
+          ? allDaySlot(view, col, patch.endDayIndex ?? placed.endDayIndex)
+          : timedWindow(next.start as string, next.end as string);
+        const origin = placed.allDay
+          ? allDaySlot(view, placed.dayIndex, placed.endDayIndex)
+          : timedWindow(placed.start, placed.end);
+        if (refuse(resizeOnly ? "resize" : "move", target, origin, placed.source)) return;
+      }
+      // the announcement is handed to the commit, which may be deferred behind the scope dialog
       const say =
         patch.color !== undefined
           ? announceColor([placed.source], patch.color)

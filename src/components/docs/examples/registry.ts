@@ -18,7 +18,7 @@ export const EXAMPLE_GROUPS: { id: ExampleGroup; title: string; lede: string }[]
 ];
 
 export const EXAMPLES: ExampleEntry[] = [
-  { slug: "booking-page", title: "Booking page", description: "A Cal.com-style availability picker: office hours only, existing bookings locked, click a slot to book.", group: "products", tags: ["controlled", "read-only", "clipped day"], uses: ["dayStartHour", "dayEndHour", "onSlotClick", "readOnly", "onEventsChange", "components"] },
+  { slug: "booking-page", title: "Booking page", description: "A Cal.com-style availability picker: busy time hatched and refused by constraints, click a free slot to book.", group: "products", tags: ["constraints", "controlled", "clipped day"], uses: ["constraints", "isSlotDisabled", "slotAllowed", "onSlotClick", "onEventsChange"] },
   { slug: "team-schedule", title: "Team calendar", description: "Two accounts, five calendars, colour inherited from the calendar — with a calendar list that toggles each one.", group: "products", tags: ["multi-calendar", "accounts"], uses: ["registerCalendarAccount", "CalendarList", "calendarId", "resolveEventColor"] },
   { slug: "shift-roster", title: "Shift roster", description: "A week of shifts for a small team in compact density, days off as all-day chips, 6 AM to 10 PM.", group: "products", tags: ["compact", "all-day", "week"], uses: ["density", "hourHeight", "weekStartsOn", "allDay", "workingHours"] },
   { slug: "conference-agenda", title: "Conference agenda", description: "A public, read-only programme in 24-hour time with tracks as locations and a details sheet on click.", group: "products", tags: ["read-only", "agenda", "24h"], uses: ["readOnly", "hour12", "locale", "components", "view", "date"] },

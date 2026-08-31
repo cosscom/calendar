@@ -43,6 +43,7 @@ import {
   type KloqCommand,
 } from "../lib/command-registry";
 import {
+  commandAllowed,
   DEFAULT_COMMAND_GROUP,
   groupCommands,
   matchesQuery,
@@ -139,6 +140,8 @@ interface KloqCommandMenuProps {
   selectedOccurrence?: Occurrence | null;
   /** Keymap overrides so key hints show the real bindings. */
   keymap?: Keymap;
+  /** Built-in allowlist (see `BUILT_IN_COMMANDS`); omit for all. Registered commands always show. */
+  commands?: readonly string[];
 }
 
 export function KloqCommandMenu({
@@ -160,6 +163,7 @@ export function KloqCommandMenu({
   selectedEvent,
   selectedOccurrence,
   keymap,
+  commands,
 }: KloqCommandMenuProps) {
   const { toggle: toggleDesignMode } = useDesignMode();
   const store = useKloqStore();
@@ -487,8 +491,13 @@ export function KloqCommandMenu({
       },
     );
 
+    // a registered command sharing a built-in's id replaces it; the rest pass the allowlist
+    const shadowed = new Set(registered.map((c) => c.id));
+    const merged = out.filter(
+      (a) => !shadowed.has(a.id) && commandAllowed(a.id, commands),
+    );
     for (const c of registered) {
-      out.push({
+      merged.push({
         id: c.id,
         search: `${c.label} ${c.keywords ?? ""}`,
         label: c.label,
@@ -501,7 +510,7 @@ export function KloqCommandMenu({
       });
     }
 
-    return out;
+    return merged;
   }, [
     query,
     now,
@@ -525,6 +534,7 @@ export function KloqCommandMenu({
     registered,
     selectedEvent,
     keymap,
+    commands,
   ]);
 
   const dateActions = useMemo<Action[]>(() => {

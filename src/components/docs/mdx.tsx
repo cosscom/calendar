@@ -12,6 +12,8 @@ import { Tab, Tabs } from "./ui/tabs";
 import { TypeTable } from "./ui/type-table";
 import { Table } from "./ui/table";
 import { Heading } from "./ui/heading";
+import { ConstraintsDemo } from "./constraints-demo";
+import { QuickAddInputDemo } from "./quick-add-input-demo";
 import { DocDemo } from "./doc-demo";
 import { Playground } from "./playground";
 import { PropsReference } from "./props-reference";
@@ -49,6 +51,8 @@ export function getMDXComponents(components?: MDXComponents) {
     Tab,
     Steps,
     Step,
+    ConstraintsDemo,
+    QuickAddInputDemo,
     DocDemo,
     Playground,
     PropsReference,

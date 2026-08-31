@@ -5,7 +5,8 @@ import type { ViewDescriptor } from "../lib/view";
 import { instantAt, instantPlus, parseInstant } from "../lib/instant";
 import { snapMinutes } from "../lib/grid-defaults";
 import { nodeFor } from "../lib/recurrence";
-import { announceCreated, type WhenRef } from "../lib/announce";
+import { announceCreated, announceRefused, type WhenRef } from "../lib/announce";
+import { slotAllowed, timedSlot, type Constraints } from "../lib/constraints";
 import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS, prefersReducedMotion } from "../lib/springs";
 import { useLatest } from "../lib/use-latest";
 import { useKloqSettings } from "./settings-context";
@@ -19,6 +20,7 @@ export function useQuickCreate({
   canvasRef,
   onDefaultCalendar,
   authoredZone,
+  constraints,
   announce,
   whenOf,
   onCreated,
@@ -29,6 +31,7 @@ export function useQuickCreate({
   canvasRef: RefObject<HTMLDivElement | null>;
   onDefaultCalendar: { calendarId?: string } | undefined;
   authoredZone: { timeZone: string } | undefined;
+  constraints?: Constraints;
   announce: (message: string) => void;
   whenOf: (p: WhenInput) => WhenRef;
   onCreated: (id: string) => void;
@@ -63,6 +66,13 @@ export function useQuickCreate({
             g.dayEndMin - DEFAULT_QUICK_ADD_MIN,
           ),
         );
+      if (
+        constraints?.active &&
+        !slotAllowed(constraints, timedSlot(view, day, start, start + DEFAULT_QUICK_ADD_MIN, g.fromDisplay))
+      ) {
+        announce(announceRefused("create"));
+        return;
+      }
       const id = g.makeId();
       store.add({
         id,
@@ -99,7 +109,7 @@ export function useQuickCreate({
         }),
       );
     },
-    [view, store, registry, g, announce, whenOf, onDefaultCalendar, authoredZone, cb],
+    [view, store, registry, g, announce, whenOf, onDefaultCalendar, authoredZone, constraints, cb],
   );
 
   // promote to / demote from the all-day lane — the keyboard's only route in

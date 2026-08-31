@@ -19,6 +19,8 @@ import {
 import { useLatest } from "../lib/use-latest";
 import { rovingTab } from "../lib/roving";
 import { eventTitle, plural } from "../lib/event-text";
+import { disabledAllDayColumns } from "../lib/constraints";
+import { useConstraints } from "./constraints-context";
 
 
 const ROW_H = 24; // chip height (22) + 2px gap
@@ -98,6 +100,11 @@ export function AllDayLane({
   }, [events]);
 
   const columns = days ?? fallbackDays(dayCount, -1);
+  const { constraints } = useConstraints();
+  const blockedCols = useMemo(
+    () => disabledAllDayColumns({ days: columns }, constraints),
+    [columns, constraints],
+  );
   const menu = useCalendarContextMenu({
     hostRef: laneRef,
     events: allDay,
@@ -131,6 +138,15 @@ export function AllDayLane({
             aria-hidden
             className="pointer-events-none absolute inset-y-0 border-l border-border/70"
             style={{ left: `${(i / dayCount) * 100}%` }}
+          />
+        ))}
+
+        {blockedCols.map((col) => (
+          <div
+            key={col}
+            aria-hidden
+            className="cal-blocked inset-y-0"
+            style={{ left: `${(col / dayCount) * 100}%`, width: `${100 / dayCount}%` }}
           />
         ))}
 

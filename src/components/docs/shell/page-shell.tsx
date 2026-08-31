@@ -38,31 +38,15 @@ export function DocsPageShell({
   toc,
   full,
   header,
-  editUrl,
   children,
 }: {
   toc: TOCItemType[];
   full?: boolean;
   header?: { section: Section; title: string; description?: string };
-  editUrl: string;
   children: ReactNode;
 }) {
   return (
-    <DocsPage
-      toc={toc}
-      full={full}
-      slots={slots}
-      breadcrumb={{ enabled: false }}
-      footer={{
-        children: (
-          <p className="border-t py-4 font-mono text-xs text-muted-foreground">
-            <a href={editUrl} target="_blank" rel="noreferrer noopener" className="transition-colors hover:text-foreground">
-              Edit on GitHub ↗
-            </a>
-          </p>
-        ),
-      }}
-    >
+    <DocsPage toc={toc} full={full} slots={slots} breadcrumb={{ enabled: false }}>
       {header && (
         <header className="mb-10 border-b pb-8">
           <div className="max-w-[44rem]">

@@ -131,17 +131,28 @@ interface ShortcutsOverlayProps {
   onOpenChange: (open: boolean) => void;
   /** Host keymap overrides. */
   keymap?: Keymap;
+  /** `false` drops the ⌘K rows — nothing advertised that can't fire. */
+  commandPalette?: boolean;
   /** "Customize…" was pressed. Omit and the button isn't rendered. */
   onCustomize?: () => void;
 }
+
+const isCmdK = (row: Row) => row.keys?.[0] === "⌘" && row.keys?.[1] === "K";
 
 export function ShortcutsOverlay({
   open,
   onOpenChange,
   keymap,
+  commandPalette = true,
   onCustomize,
 }: ShortcutsOverlayProps) {
   const resolved = useMemo(() => resolveKeymap(keymap), [keymap]);
+  const sections = commandPalette
+    ? SECTIONS
+    : SECTIONS.filter((s) => s.title !== "Inside ⌘K").map((s) => ({
+        ...s,
+        rows: s.rows.filter((r) => !isCmdK(r)),
+      }));
   const keysOf = (row: Row): string[] | null => {
     if (row.keys) return row.keys;
     const binding = row.action ? resolved.byAction[row.action] : null;
@@ -154,7 +165,7 @@ export function ShortcutsOverlay({
           <DialogTitle>Keyboard shortcuts</DialogTitle>
         </DialogHeader>
         <DialogPanel className="flex flex-col gap-4">
-          {SECTIONS.map((section, i) => (
+          {sections.map((section, i) => (
             <div key={section.title} className="flex flex-col gap-2">
               {i > 0 ? <Separator className="mb-1" /> : null}
               <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">

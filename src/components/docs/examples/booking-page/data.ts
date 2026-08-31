@@ -1,13 +1,15 @@
 import {
+  dateOnlyAt,
   formatInstant,
   formatRange,
-  instantAt,
   minutesOfDate,
   newEventId,
   parseInstant,
   resolveView,
+  toDateOnlyString,
   type Attendee,
   type CalEvent,
+  type KloqConstraints,
 } from "kloq";
 
 export const HOST = {
@@ -20,28 +22,53 @@ export const HOST = {
 
 export const DRAFT_ID = "draft";
 
-/** Slots already taken, as read-only blocks — the visitor sees "Busy", never the details. */
-export function existingBookings(now = new Date()): CalEvent[] {
+type Hhmm = `${number}:${number}`;
+
+/** Busy windows keyed by ISO date, each `["HH:mm", "HH:mm")` — the shape an availability endpoint returns. */
+export type BusyCalendar = Record<string, [Hhmm, Hhmm][]>;
+
+/** Demo stand-in for that endpoint: three days of busy time, keyed to the visible dates. */
+export function busyCalendar(now = new Date()): BusyCalendar {
   const days = resolveView(3, 1, now);
-  const busy = (day: number, from: number, to: number): CalEvent => ({
-    id: `busy-${day}-${from}`,
-    title: "Busy",
-    start: instantAt(days, day, from * 60),
-    end: instantAt(days, day, to * 60),
-    color: "rose",
-    readOnly: true,
-  });
-  return [
-    busy(0, 9, 10),
-    busy(0, 12, 13),
-    busy(0, 14.5, 15.5),
-    busy(1, 10, 11.5),
-    busy(1, 12, 13),
-    busy(1, 16, 17),
-    busy(2, 9, 9.5),
-    busy(2, 12, 13),
-    busy(2, 13.5, 15),
-  ];
+  return {
+    [dateOnlyAt(days, 0)]: [["09:00", "10:00"], ["12:00", "13:00"], ["14:30", "15:30"]],
+    [dateOnlyAt(days, 1)]: [["10:00", "11:30"], ["12:00", "13:00"], ["16:00", "17:00"]],
+    [dateOnlyAt(days, 2)]: [["09:00", "09:30"], ["12:00", "13:00"], ["13:30", "15:00"]],
+  };
+}
+
+const minuteOf = (t: Hhmm) => {
+  const [h, m] = t.split(":").map(Number);
+  return h * 60 + m;
+};
+
+/**
+ * Everything the grid must refuse: the past, time outside the host's hours,
+ * her busy windows, and any booking already confirmed.
+ */
+export function hostConstraints(
+  busy: BusyCalendar,
+  bookings: CalEvent[],
+  now = new Date(),
+): KloqConstraints {
+  const confirmed = bookings
+    .filter((b) => b.readOnly)
+    .map((b) => ({ start: parseInstant(b.start), end: parseInstant(b.end) }));
+
+  return {
+    minDate: now,
+    isSlotDisabled(slot) {
+      if (slot.allDay) return true; // a call is never all-day
+      const startMin = minutesOfDate(slot.start);
+      const endMin = startMin + (slot.end.getTime() - slot.start.getTime()) / 60_000;
+      if (startMin < HOST.hours.start * 60 || endMin > HOST.hours.end * 60) return true;
+      const windows = busy[toDateOnlyString(slot.start)] ?? [];
+      if (windows.some(([from, to]) => startMin < minuteOf(to) && endMin > minuteOf(from))) return true;
+      return confirmed.some(
+        (w) => slot.start.getTime() < w.end && slot.end.getTime() > w.start,
+      );
+    },
+  };
 }
 
 export function draftBooking(start: Date, end: Date): CalEvent {
@@ -54,7 +81,7 @@ export function draftBooking(start: Date, end: Date): CalEvent {
   };
 }
 
-/** Anything the grid created or moved becomes the one draft — a visitor never edits the host's blocks. */
+/** Anything the grid created or moved becomes the one draft — a visitor books one slot at a time. */
 export function asDraft(event: CalEvent): CalEvent {
   return { ...event, id: DRAFT_ID, title: "Your booking", color: "emerald" };
 }
@@ -70,17 +97,6 @@ export function confirmBooking(draft: CalEvent, guest: Attendee): CalEvent {
       { ...guest, status: "accepted" },
     ],
   };
-}
-
-/** Inside the host's hours and clear of every existing booking. */
-export function isFree(start: Date, end: Date, events: CalEvent[]): boolean {
-  if (minutesOfDate(end) > HOST.hours.end * 60) return false;
-  return events.every(
-    (e) =>
-      !e.readOnly ||
-      parseInstant(e.end) <= start.getTime() ||
-      parseInstant(e.start) >= end.getTime(),
-  );
 }
 
 export function whenLabel(event: CalEvent): string {

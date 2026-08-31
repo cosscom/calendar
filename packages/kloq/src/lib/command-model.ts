@@ -16,6 +16,46 @@ export type BuiltInCommandGroup = (typeof COMMAND_GROUPS)[number];
 /** Group for a command that doesn't name one. */
 export const DEFAULT_COMMAND_GROUP = "Commands";
 
+/**
+ * Every built-in ⌘K command, as ids. A `:*` entry is a family whose members are
+ * minted at render time: `event:*` the search results, `jump:*` the visible-day
+ * jumps, `view:*` the view switches, `range:*` prev/next, `scheme:*` light/dark/system.
+ * Spread and filter this for `commandPalette.commands`; a family can also be
+ * narrowed to exact ids (`"view:week"`).
+ */
+export const BUILT_IN_COMMANDS = [
+  "quick-add:query",
+  "event:*",
+  "new-event",
+  "quick-add",
+  "move-to",
+  "reset",
+  "today",
+  "go-to-date",
+  "range:*",
+  "jump:*",
+  "view:*",
+  "scheme:*",
+  "theme:picker",
+  "design-mode",
+  "shortcuts",
+] as const;
+
+export type BuiltInCommand = (typeof BUILT_IN_COMMANDS)[number];
+
+/** Is `id` in the allowlist? Entries match exactly, or a whole family via a `:*` suffix. */
+export function commandAllowed(
+  id: string,
+  allowed: readonly string[] | undefined,
+): boolean {
+  if (!allowed) return true;
+  return allowed.some(
+    (entry) =>
+      entry === id ||
+      (entry.endsWith(":*") && id.startsWith(entry.slice(0, -1))),
+  );
+}
+
 export interface CommandGroupModel<T> {
   value: string;
   items: T[];

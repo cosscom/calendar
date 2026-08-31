@@ -38,7 +38,7 @@ function ClockZero() {
 
 function GridFragment() {
   return (
-    <div className="w-full max-w-sm overflow-hidden rounded-xl border bg-card text-left shadow-xs">
+    <div className="w-full max-w-sm overflow-hidden rounded-xl border bg-card text-left shadow-(--shadow-lg)">
       <div className="relative h-36">
         {/* hour rows */}
         <div className="absolute inset-x-0 top-8 border-t" />

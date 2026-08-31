@@ -74,7 +74,7 @@ export default function Pricing() {
       <SiteHeader />
 
       <main className="flex flex-1 flex-col">
-        <section className="mt-10 sm:mt-16">
+        <section className="mt-8 sm:mt-12">
           <Sheet>
             <Row>
               <p className="landing-rise flex flex-wrap items-center gap-x-2 py-3 font-mono text-xs text-muted-foreground">
@@ -86,7 +86,7 @@ export default function Pricing() {
               </p>
             </Row>
             <Row>
-              <h1 className="landing-rise py-8 font-heading text-[clamp(2.25rem,7.5vw,6.25rem)] font-semibold leading-[0.98] tracking-[-0.03em] text-balance [animation-delay:80ms] sm:py-12">
+              <h1 className="landing-rise py-5 font-heading text-[clamp(2rem,4.5vw,3.75rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-balance [animation-delay:80ms] sm:py-7">
                 Your invite is on the calendar.
               </h1>
             </Row>

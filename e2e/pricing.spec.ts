@@ -20,11 +20,19 @@ test.describe("pricing page", () => {
     expect(errors).toEqual([]);
   });
 
-  test("what lands is counted from the registry payload", async ({ page, request }) => {
+  test("what lands is counted from the registry index", async ({ page, request }) => {
     await page.goto("/pricing");
-    const res = await request.get("/r/kloq.json");
-    const item = (await res.json()) as { files: { content: string }[] };
+    const res = await request.get("/r/registry.json");
+    const index = (await res.json()) as { items: { name: string; files: unknown[] }[] };
+    const item = index.items.find((i) => i.name === "kloq")!;
     await expect(page.getByRole("heading", { level: 2, name: new RegExp(`^${item.files.length} files\\.`) })).toBeVisible();
+  });
+
+  test("the source payload is token-gated", async ({ request }) => {
+    const res = await request.get("/r/kloq.json");
+    expect(res.ok()).toBe(false);
+    const body = (await res.json()) as { message: string };
+    expect(body.message).toBeTruthy();
   });
 
   test("every link resolves", async ({ page, request }) => {

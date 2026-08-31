@@ -10,9 +10,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import { KloqWordmark } from "@/components/kloq-wordmark";
 import { SchemeToggle } from "@/components/landing/scheme-toggle";
-import { GITHUB_URL } from "@/components/landing/site-chrome";
 import { cn } from "@/lib/utils";
-import { GithubMark } from "./github-mark";
 
 const NAV = [
   {
@@ -58,14 +56,6 @@ export function DocsTopBar() {
             );
           })}
           <SearchPill className="mx-1 max-md:hidden" />
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            render={<a href={GITHUB_URL} aria-label="GitHub" />}
-            className="max-md:hidden"
-          >
-            <GithubMark className="size-4" />
-          </Button>
           <span className="max-md:hidden md:contents">
             <SchemeToggle />
           </span>

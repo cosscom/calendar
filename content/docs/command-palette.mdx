@@ -1,6 +1,6 @@
 ---
 title: Command palette
-description: ⌘K ships with the component, and the registry is open. Register your own commands and they rank alongside the built-ins.
+description: ⌘K ships with the component — an open command registry, whole-store event search, and a natural-language "move to…". Your commands rank alongside the built-ins.
 ---
 
 <kbd>⌘K</kbd> ships with the component, built on one rule borrowed from Notion
@@ -86,3 +86,62 @@ import {
   page, shared by every `<Kloq>` on it. That is the point — a page has one
   <kbd>⌘K</kbd>, and everything actionable belongs in it.
 </Callout>
+
+## Searching events
+
+Typing doesn't just filter commands — the same query runs over every event in
+the store (the whole store, not the visible range) and matches land in the
+Events group with a when-line each. Picking one jumps to its date, selects it,
+and opens the panel, so <kbd>⌘K</kbd> is also "take me to that meeting in
+March". The ranking is `searchEvents`, pure and exported:
+
+```tsx
+import { searchEvents, formatEventWhen } from "@/components/kloq";
+
+const hits = searchEvents(events, "standup sam", { now, limit: 6 });
+hits[0].event;                       // best match
+formatEventWhen(hits[0].event, now); // "Fri, 8 Aug · 1:00 PM – 2:00 PM · 1h"
+```
+
+The matcher is the same AND-of-tokens rule as commands, but *where* a token
+lands is scored: exact title, then title prefix, word start, substring, then
+location, attendees (name or email), description. Equal scores break on
+distance from `now` — of ten "standup"s the nearest one wins, past or
+future — then on start time, then id, so the ranking is fully deterministic.
+
+`formatEventWhen` is the when-line itself: the year appears only when it isn't
+`now`'s, a cross-midnight end is labelled with its day, and an all-day event's
+exclusive stored end becomes the inclusive last day you'd say out loud. The
+pieces ship separately — `formatWhen`, `formatDayLabel`,
+`formatDurationShort`, `allDayDisplayEnd` — for rendering your own result
+rows.
+
+## Move to…
+
+With an event selected, the palette offers *Move "…" to…* — reschedule it in
+the same language quick add understands. `parseMoveTarget` is the pure half:
+
+```tsx
+import { parseMoveTarget } from "@/components/kloq";
+
+const t = parseMoveTarget("next tuesday", { start, end }, now);
+// t.start / t.end — the destination, duration preserved
+// t.changed      → { date: true, time: false } — the time was inherited
+```
+
+Two grammars, tried in order. A relative shift — `+2h`, `-30m`, `an hour
+later`, `2 weeks forward` — moves the event by exactly that much, and
+`-30m earlier` reads as a typo rather than a double negative: backwards wins.
+Everything else falls through to `parseQuickAdd`, and only the halves the
+input named are replaced — `3pm` keeps the day, `next tuesday` keeps the
+time — with `t.changed` reporting which, so the preview can badge "same day"
+or "same time". Duration is always preserved (`end` is definitionally
+`start` + the original duration), `tokens` carries the understood spans for
+the same live underline quick add draws, and `null` means nothing was
+understood — Enter stays inert instead of guessing.
+
+The field inside the menu is exported too: `MoveToInput` — controlled value,
+the live before → after preview with its inherited-half badge, `onCommit`
+handing you the resolved `MoveTarget` on <kbd>↵</kbd>. Like
+[`QuickAddInput`](/docs/quick-add-input), it's there for hosts mounting the
+surface outside the menu.

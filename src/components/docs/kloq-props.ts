@@ -61,6 +61,7 @@ export const KLOQ_PROPS: KloqPropDef[] = [
   { name: "minEventMinutes", type: "number", description: "Shortest event a resize can produce.", default: "15", group: "Geometry" },
   { name: "weekStartsOn", type: "0 | 1 | 2 | 3 | 4 | 5 | 6", description: "0 = Sunday … 6 = Saturday.", default: "1", group: "Geometry",
     knob: { kind: "select", defaultValue: 1, options: [ { label: "Monday", value: 1 }, { label: "Sunday", value: 0 }, { label: "Saturday", value: 6 } ] } },
+  { name: "constraints", type: "KloqConstraints", description: "Bounds (minDate/maxDate), a per-slot refusal and a per-event veto. Refused time draws as a hatch; every gesture honours it.", group: "Behaviour" },
   { name: "workingHours", type: "{ start: number; end: number } | false", description: "Working-hours tint boundaries; false disables the tint.", default: "{ start: 9, end: 17 }", group: "Geometry",
     knob: { kind: "select", defaultValue: { start: 9, end: 17 }, options: [ { label: "9–17", value: { start: 9, end: 17 } }, { label: "8–18", value: { start: 8, end: 18 } }, { label: "off", value: false } ] } },
   { name: "showWeekNumbers", type: "boolean", description: "ISO 8601 week numbers in the gutter corner (time-grid views).", default: "false", group: "Geometry",

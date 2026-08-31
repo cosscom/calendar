@@ -35,12 +35,16 @@ import "kloq/styles.css";
 
 The registry delivers the same calendar as source files under
 `components/kloq/`, so a custom slot is just another file and a spring tweak
-is a line you can edit. Point the CLI at kloq once:
+is a line you can edit. [Buying Source](/pricing) gets you a registry token
+(`KLOQ_REGISTRY_TOKEN` in `.env.local`); point the CLI at kloq once:
 
 ```json title="components.json"
 {
   "registries": {
-    "@kloq": "https://kloq.dev/r/{name}.json"
+    "@kloq": {
+      "url": "https://kloq.dev/r/{name}.json",
+      "headers": { "Authorization": "Bearer ${KLOQ_REGISTRY_TOKEN}" }
+    }
   }
 }
 ```

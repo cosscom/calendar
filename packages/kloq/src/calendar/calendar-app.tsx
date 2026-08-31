@@ -105,6 +105,8 @@ import {
 } from "./slots";
 import { JumpToNow } from "./jump-to-now";
 import { GutterDateProvider, gutterDateFor } from "./time-gutter";
+import { createConstraints, slotAllowed, type KloqConstraints } from "../lib/constraints";
+import { ConstraintsProvider } from "./constraints-context";
 import { GutterZoneLabels } from "./gutter-zone-labels";
 import { GUTTER_WIDTH, multiZoneGutterWidth } from "./multi-tz-gutter";
 import type { WorkingHours } from "./time-shade";
@@ -172,8 +174,22 @@ export interface KloqProps extends KloqConfig {
   onCommit?: OnCommit;
   /** Figma-style design mode (⌥D). Default on; `{ hint: false }` hides the pill. */
   designMode?: boolean | { hint?: boolean };
+  /**
+   * ⌘K. `false` removes the binding and the menu — the key is left untouched for the host's
+   * own palette. `{ commands }` narrows the built-ins to the listed ids: spread
+   * `BUILT_IN_COMMANDS` and filter. Registered commands always render, and registering a
+   * built-in's id replaces that built-in. Default on, all built-ins.
+   */
+  commandPalette?: boolean | { commands?: readonly string[] };
   /** Working-hours tint boundaries (default 9–17); `false` disables the tint. */
   workingHours?: WorkingHours | false;
+  /**
+   * What the grid refuses: date bounds (`minDate`/`maxDate`), a per-slot refusal
+   * (`isSlotDisabled`) and a per-event drop veto (`canDrop`). Refused time is hatched,
+   * and every gesture honours it — drag, resize, keyboard, quick create, ⌥-duplicate.
+   * Only gestures are constrained: events already in refused time render and stay put.
+   */
+  constraints?: KloqConstraints;
   /** Controlled-mode undo — ⌘Z calls it. Ignored in uncontrolled mode, where history is built in. */
   onUndo?: () => void;
   /** Controlled-mode redo — ⇧⌘Z calls it. Ignored in uncontrolled mode. */
@@ -241,6 +257,7 @@ export function CalendarApp({
   storage,
   persistence,
   designMode = true,
+  commandPalette = true,
   workingHours = { start: 9, end: 17 },
   onEventClick,
   globalShortcuts = false,
@@ -333,6 +350,7 @@ export function CalendarApp({
           <CalendarAppInner
             weekStartsOn={weekStartsOn}
             designMode={designMode}
+            commandPalette={commandPalette}
             workingHours={workingHours}
             globalShortcuts={globalShortcuts}
             persistence={storage === false && persistence === undefined ? false : persistence}
@@ -367,11 +385,13 @@ interface InnerProps
     | "onDateChange"
     | "onRangeChange"
     | "rangePadding"
+    | "constraints"
     | "children"
     | "className"
   > {
   weekStartsOn: number;
   designMode: boolean | { hint?: boolean };
+  commandPalette: boolean | { commands?: readonly string[] };
   workingHours: WorkingHours | false;
   onEventClick?: KloqProps["onEventClick"];
   onEventDoubleClick?: KloqProps["onEventDoubleClick"];
@@ -402,12 +422,14 @@ function CalendarAppInner({
   onDateChange,
   onRangeChange,
   rangePadding = 0,
+  constraints,
   events: eventsProp,
   onEventsChange,
   defaultEvents,
   persistence,
   onCommit,
   designMode,
+  commandPalette,
   workingHours,
   onEventClick,
   onEventDoubleClick,
@@ -691,6 +713,12 @@ function CalendarAppInner({
   const projectedRef = useRef(projected);
   projectedRef.current = projected;
 
+  const resolvedConstraints = useMemo(() => createConstraints(constraints), [constraints]);
+  const constraintScope = useMemo(
+    () => ({ constraints: resolvedConstraints, days: view.days }),
+    [resolvedConstraints, view.days],
+  );
+
   const askScope = useRecurrenceScope();
   const {
     commitPlacement,
@@ -707,6 +735,7 @@ function CalendarAppInner({
     view,
     projectedRef,
     askScope,
+    constraints: resolvedConstraints,
     announce,
     whenOf,
     eventOf,
@@ -744,7 +773,7 @@ function CalendarAppInner({
         selection.clear();
         if (onSlotClick && e) {
           const slot = slotAtPointer(e);
-          if (slot) onSlotClick(slot);
+          if (slot && slotAllowed(resolvedConstraints, slot)) onSlotClick(slot);
         }
       },
       commitCreate,
@@ -753,6 +782,8 @@ function CalendarAppInner({
       commitSpan,
       commitDuplicate,
       getTimedEvents: () => projectedRef.current.timed,
+      constraints: resolvedConstraints,
+      announce,
     });
 
   const history = useHistory(calendarStore, registry);
@@ -837,6 +868,9 @@ function CalendarAppInner({
   );
 
   const [commandOpen, setCommandOpen] = useState(false);
+  const paletteOn = commandPalette !== false;
+  const paletteCommands =
+    typeof commandPalette === "object" ? commandPalette.commands : undefined;
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
 
   /** Create a snap-sized event, pop it in, select it, reveal it. */
@@ -847,6 +881,7 @@ function CalendarAppInner({
     canvasRef,
     onDefaultCalendar,
     authoredZone,
+    constraints: resolvedConstraints,
     announce,
     whenOf,
     onCreated: (id) => {
@@ -882,6 +917,7 @@ function CalendarAppInner({
     undo,
     redo,
     openCommand: () => setCommandOpen((v) => !v),
+    commandPalette: paletteOn,
     openShortcuts: () => setShortcutsOpen(true),
     stepRange: step,
     stepDay,
@@ -945,7 +981,7 @@ function CalendarAppInner({
         selection.clear();
         calendarStore.reset();
       },
-      openCommand: () => setCommandOpen((v) => !v),
+      openCommand: paletteOn ? () => setCommandOpen((v) => !v) : () => {},
       openShortcuts: () => setShortcutsOpen(true),
       keymap,
     }),
@@ -967,6 +1003,7 @@ function CalendarAppInner({
       selection,
       calendarStore,
       keymap,
+      paletteOn,
     ],
   );
 
@@ -976,6 +1013,7 @@ function CalendarAppInner({
     <StoreProvider value={calendarStore}>
     <SelectionProvider value={speakingSelection}>
     <ChromeProvider value={chrome}>
+    <ConstraintsProvider value={constraintScope}>
       {/* `h-full`, never `h-dvh`: the component fills whatever box the host gives it */}
       <div
         ref={rootRef}
@@ -1188,8 +1226,10 @@ function CalendarAppInner({
           />
         ) : null}
 
+        {paletteOn ? (
         <KloqCommandMenu
           keymap={keymap}
+          commands={paletteCommands}
           open={commandOpen}
           onOpenChange={setCommandOpen}
           selectedEvent={selectedEvent?.source ?? null}
@@ -1225,16 +1265,19 @@ function CalendarAppInner({
             );
           }}
         />
+        ) : null}
         <ShortcutsOverlay
           open={shortcutsOpen}
           onOpenChange={setShortcutsOpen}
           keymap={keymap}
+          commandPalette={paletteOn}
           onCustomize={onCustomizeKeybinds}
         />
 
         {dmEnabled ? <DesignModeOverlay /> : null}
         {dmHint ? <DesignModeHint /> : null}
       </div>
+    </ConstraintsProvider>
     </ChromeProvider>
     </SelectionProvider>
     </StoreProvider>

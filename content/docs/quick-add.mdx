@@ -58,6 +58,9 @@ Options: `dateOrder` ("month-first" default; either way an unambiguous half wins
 
 The view half is exported too. `highlightSegments` interleaves the input with its tokens — concatenating every segment's text reproduces the input exactly, the property the caret-aligned underline overlay depends on. `quickAddPreview` folds a result into one renderable line: the title (never blank — `UNTITLED` covers an all-metadata input), the resolved when, and chips for location and attendees.
 
+And the finished field — underline, preview line, commit — ships assembled as
+[`QuickAddInput`](/docs/quick-add-input), with a live demo on its own page.
+
 <Callout>
   The parser guarantees tokens are sorted, disjoint, in bounds, and that
   `input.slice(t.start, t.end) === t.text` — so the underline can never

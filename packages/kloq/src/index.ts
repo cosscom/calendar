@@ -70,6 +70,17 @@ export {
 } from "./lib/calendar-store";
 
 export type { WorkingHours } from "./calendar/time-shade";
+
+/* constraints — what the grid refuses; the pure half lives in lib/constraints */
+export {
+  createConstraints,
+  slotAllowed,
+  disabledBands,
+  type Constraints,
+  type KloqConstraints,
+  type ConstraintGesture,
+  type Slot as ConstraintSlot,
+} from "./lib/constraints";
 export type {
   Attendee,
   AttendeeStatus,
@@ -151,11 +162,14 @@ export {
   type KloqCommand,
 } from "./lib/command-registry";
 export {
+  BUILT_IN_COMMANDS,
   COMMAND_GROUPS,
   DEFAULT_COMMAND_GROUP,
+  commandAllowed,
   groupCommands,
   matchesQuery,
   normalizeQuery,
+  type BuiltInCommand,
   type BuiltInCommandGroup,
   type CommandGroupModel,
 } from "./lib/command-model";

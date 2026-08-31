@@ -5,6 +5,7 @@ import { Kbd } from "@/components/ui/kbd";
 import { HANDS } from "@/components/kloq-wordmark";
 import { HeroCalendarLazy } from "@/components/landing/hero-calendar-lazy";
 import { Install } from "@/components/landing/install";
+import { installChannels } from "@/components/landing/install-data";
 import { Keyboard } from "@/components/landing/keyboard";
 import { MiniEvent } from "@/components/landing/mini-event";
 import { QuickAddLab } from "@/components/landing/quick-add-lab";
@@ -43,7 +44,7 @@ function ClockO() {
 /** The 404's grid fragment, inverted: this meeting made it onto the calendar. */
 function ScheduledFragment() {
   return (
-    <div className="w-full max-w-sm overflow-hidden rounded-xl border bg-card text-left shadow-xs">
+    <div className="w-full max-w-sm overflow-hidden rounded-xl border bg-card text-left shadow-(--shadow-lg)">
       <div className="relative h-36">
         <div className="absolute inset-x-0 top-8 border-t" />
         <div className="absolute inset-x-0 top-24 border-t" />
@@ -116,7 +117,8 @@ function Stat({ value, unit, label, className }: { value: string; unit?: string;
   );
 }
 
-export default function Home() {
+export default async function Home() {
+  const channels = await installChannels();
   return (
     <div className="flex flex-1 flex-col">
       <SiteHeader />
@@ -379,7 +381,7 @@ export default function Home() {
 
           <Reveal delay={120}>
           <div id="channels" className="mt-12 grid scroll-mt-24 gap-12 lg:grid-cols-[minmax(0,30rem)_1fr] lg:gap-16">
-            <Install />
+            <Install channels={channels} />
             <div className="flex min-w-0 flex-col">
               <Mono className="mb-3 flex items-center gap-2">
                 <span className="size-1.5 rounded-full bg-red-500" />
