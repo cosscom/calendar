@@ -49,6 +49,9 @@ packages/kloq/dist/
 
 # local tooling
 .orca/
+.agents/
+.claude/skills/
+skills-lock.json
 
 # playwright
 /test-results/
