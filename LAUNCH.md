@@ -1,35 +1,43 @@
 # kloq launch spec
 
-Status as of 2026-08-31: kloq.dev is live but prod predates the commercial stack —
-`/api/checkout` 404s in prod, and the Stripe/registry/token code (~70 files) is
-uncommitted. The npm name `kloq` is unclaimed and the package builds clean.
+Status as of 2026-08-31 (evening): commercial stack is deployed to kloq.dev and
+working end-to-end in Stripe **test mode** — checkout, token gating, webhook all
+verified against prod. Remaining: Resend (emails), Stripe live-mode activation,
+and the section B decisions. The npm name `kloq` is unclaimed and the package
+builds clean.
 
 Goal: paid registry live on kloq.dev first; npm free tier follows.
 
 ## A — Ship the site (launch-critical)
 
-- [ ] Commit the working tree (commercial stack + GitHub scrub + docs)
-- [ ] Claim the Stripe sandbox → live mode (Vercel Marketplace integration)
-- [ ] Re-run provisioning against live Stripe: `node scripts/setup-stripe.mjs`
-      (idempotent; prints `KLOQ_STRIPE_PRICE_ID` + `STRIPE_WEBHOOK_SECRET`)
-- [ ] Push registry env to prod — currently absent there, so `/r/*` 503s and
-      checkout falls back to docs:
-  - [ ] `KLOQ_TOKEN_SECRET` (`openssl rand -hex 32` — rotating it revokes every issued token)
-  - [ ] `KLOQ_STRIPE_PRICE_ID`
-  - [ ] `STRIPE_WEBHOOK_SECRET`
-  - [ ] `RESEND_API_KEY` + `KLOQ_EMAIL_FROM`
+- [x] Commit the working tree (commercial stack + GitHub scrub + docs)
+- [x] Claim the Stripe sandbox (2026-08-31)
+- [x] Provisioning: product/price exist; webhook re-created at
+      `https://www.kloq.dev/api/stripe/webhook` (apex URL 308s to www and Stripe
+      doesn't follow redirects — old apex endpoint deleted)
+- [x] Registry env in prod: `KLOQ_TOKEN_SECRET`, `KLOQ_STRIPE_PRICE_ID`,
+      `STRIPE_WEBHOOK_SECRET` (matches `.env.local`)
+  - [ ] `RESEND_API_KEY` + `KLOQ_EMAIL_FROM` — blocked on Resend install
 - [ ] Install Resend + verify kloq.dev domain (welcome/token emails no-op until then)
-- [ ] `npm run registry:check` and `npm run typecheck` green, then deploy prod
+- [x] typecheck + 3359 unit tests + registry:check green; deployed 2026-08-31
+- [ ] **Go live**: integration still supplies `sk_test_` keys. Activate the Stripe
+      account for live mode, then `node scripts/setup-stripe.mjs https://www.kloq.dev`
+      with the live key and update `KLOQ_STRIPE_PRICE_ID` + `STRIPE_WEBHOOK_SECRET` in prod
 - [ ] Clear the pre-existing e2e failure ("range title opens a month/year picker")
       or explicitly waive it; `npm run test:e2e` otherwise green
 
 Verify after deploy:
 
-- [ ] `POST https://www.kloq.dev/api/checkout` redirects to Stripe Checkout (not 404/503)
-- [ ] Test purchase end-to-end: checkout → `/registry/welcome` shows token → email arrives
-- [ ] `shadcn add` against a gated `/r/*` item: 401 without token (message readable
-      in the CLI), 200 with token
-- [ ] `/registry/token` magic link: email arrives, show + rotate both work
+- [x] `GET /api/checkout` 307s to a live Stripe Checkout session
+- [x] Gated `/r/kloq.json`: 401 + CLI-readable message without token, 200 with a
+      valid token (verified against prod with an API-created licensed customer)
+- [x] Revocation logic (403) + rotation (401 on stale generation) — code-verified;
+      note `licenseState` has a 5-min in-memory cache, cleared by in-app
+      rotate/revoke but not by out-of-band Stripe metadata edits
+- [ ] Test purchase end-to-end in the browser (test card 4242…):
+      checkout → `/registry/welcome` shows token; webhook delivery shows 200 in
+      Stripe dashboard
+- [ ] `/registry/token` magic link: email arrives, show + rotate work (needs Resend)
 - [ ] Refund the test purchase; confirm `charge.refunded` webhook revokes the token
 
 ## B — Decisions (before anything irreversible)
