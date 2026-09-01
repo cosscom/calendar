@@ -13,6 +13,9 @@ export interface OffHoursBand {
   endMin: number;
 }
 
+/** The calendar's own default (`WeekGrid`'s `workingHours` prop) — shared so the app and the row never drift apart. */
+export const DEFAULT_WORKING_HOURS: WorkingHours = { start: 9, end: 17 };
+
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 /**

@@ -306,6 +306,7 @@ describe("move — optimistic commit revert (jsdom harness)", () => {
       rowHeight: 50,
       snapMinutes: 15,
       minDurationMinutes: 15,
+      formatBarTime: (s, e) => `${s}-${e}`,
       commitCreate: () => "unused",
       commitMove,
       commitResize: () => undefined,
@@ -364,6 +365,156 @@ describe("move — optimistic commit revert (jsdom harness)", () => {
     expect(barEl.style.transform).toBe("");
     expect(barEl.style.left).toBe("80px");
     expect(barEl.style.top).toBe("20px");
+  });
+});
+
+/**
+ * CRITICAL regression guard: gap #2 (bringing the calendar's title+time
+ * treatment to the timeline) turned `[data-slot="event-time"]` from
+ * `sr-only` into VISIBLE text — and `use-timeline-drag.ts` had no code
+ * writing to it during a drag (`renderMove`/`renderResize` only wrote
+ * `transform`/`width`). The label FROZE at its pre-drag value for the whole
+ * gesture, then jumped to the truth on commit. This drives a real move and
+ * asserts the label actually tracks the pointer, mirroring
+ * `../calendar/use-drag-engine.ts`'s `timeEl` writes
+ * (`renderMove`/`renderResize` there).
+ */
+describe("move — live time label (jsdom harness)", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  function rect(partial: Partial<DOMRect>): DOMRect {
+    return { x: 0, y: 0, width: 0, height: 0, top: 0, right: 0, bottom: 0, left: 0, toJSON: () => ({}), ...partial };
+  }
+
+  function setup() {
+    const canvasEl = document.createElement("div");
+    const trackEl = document.createElement("div");
+    const draftEl = document.createElement("div");
+    const barEl = document.createElement("div");
+    const timeEl = document.createElement("span");
+    timeEl.setAttribute("data-slot", "event-time");
+    barEl.append(timeEl);
+    document.body.append(canvasEl, trackEl, draftEl);
+    canvasEl.append(barEl);
+
+    canvasEl.getBoundingClientRect = () => rect({ top: 0, bottom: 150, left: 0, right: 800 });
+    trackEl.getBoundingClientRect = () => rect({ top: 0, bottom: 150, left: 0, right: 800 });
+    barEl.getBoundingClientRect = () => rect({ top: 70, bottom: 98, left: 80, right: 160, height: 28, width: 80 });
+    barEl.style.left = "80px";
+    barEl.style.top = "20px";
+
+    const lanes: Lane[] = [
+      { id: "room-a", label: "A" },
+      { id: "room-b", label: "B" },
+      { id: "room-c", label: "C" },
+    ];
+
+    const timelineWindow = resolveWindow({
+      start: new Date(2026, 0, 1, 0, 0),
+      end: new Date(2026, 0, 1, 10, 0),
+      slotMinutes: 30,
+      pxPerSlot: 40,
+    });
+
+    const source = {
+      id: "e1",
+      title: "Standup",
+      color: "blue",
+      start: "2026-01-01T01:00:00Z",
+      end: "2026-01-01T02:00:00Z",
+    } as CalEvent;
+
+    const event: PlacedEvent = {
+      id: asPlacementId("e1"),
+      title: "Standup",
+      color: "blue",
+      allDay: false,
+      laneIndex: 1,
+      endLaneIndex: 1,
+      dayIndex: 1,
+      endDayIndex: 1,
+      startMin: 60,
+      endMin: 120,
+      segment: { i: 0, n: 1 },
+      source,
+    };
+
+    // a deterministic stub, distinct from the real calendar-matching
+    // formatter — this test cares only that the label tracks whatever
+    // `formatBarTime` is asked to render, not what the real conversion does
+    // (that's `timeline-block.test.tsx`'s job)
+    const formatBarTime = (s: number, e: number) => `${s}-${e}`;
+    const commitMove = vi.fn().mockReturnValue(undefined);
+
+    const opts: TimelineDragOpts = {
+      canvasRef: { current: canvasEl },
+      trackRef: { current: trackEl },
+      draftRef: { current: draftEl },
+      window: timelineWindow,
+      lanes,
+      rowHeight: 50,
+      snapMinutes: 15,
+      minDurationMinutes: 15,
+      formatBarTime,
+      commitCreate: () => "unused",
+      commitMove,
+      commitResize: () => undefined,
+      openEditor: () => {},
+    };
+
+    return { barEl, timeEl, event, opts, commitMove, formatBarTime };
+  }
+
+  it("updates the visible time label mid-drag, then agrees with the committed span at drop", () => {
+    const { barEl, timeEl, event, opts, commitMove, formatBarTime } = setup();
+    const { result } = renderHook(() => useTimelineDrag(opts));
+
+    // pre-drag: the static render (`TimelineBlock`, exercised separately in
+    // `timeline-block.test.tsx`) is what populates this in the real app —
+    // this bare-DOM harness starts it empty on purpose, so the assertion
+    // below can only pass if the DRAG ITSELF wrote the label.
+    expect(timeEl.textContent).toBe("");
+
+    const downEvent = {
+      button: 0,
+      ctrlKey: false,
+      clientX: 100,
+      clientY: 84,
+      pointerId: 1,
+      pointerType: "mouse",
+      currentTarget: barEl,
+      target: barEl,
+      stopPropagation: () => {},
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any;
+
+    act(() => {
+      result.current.onEventPointerDown(downEvent, event);
+    });
+
+    // past the threshold, into a different lane and a later time — same
+    // gesture as the optimistic-commit-revert harness above
+    act(() => {
+      window.dispatchEvent(
+        Object.assign(new Event("pointermove"), { pointerId: 1, clientX: 220, clientY: 20 }),
+      );
+    });
+
+    // THE point of this test: mid-drag, the label must have moved off its
+    // pre-drag value and match the in-flight target span the engine computed
+    // (asserted independently below via `commitMove`'s argument).
+    expect(timeEl.textContent).not.toBe(formatBarTime(event.startMin, event.endMin));
+    expect(timeEl.textContent).toBe(formatBarTime(150, 210));
+
+    act(() => {
+      window.dispatchEvent(Object.assign(new Event("pointerup"), { pointerId: 1 }));
+    });
+
+    expect(commitMove).toHaveBeenCalledWith("e1", { laneId: "room-a", startMin: 150, endMin: 210 });
+    // the label at drop agrees with what was actually committed
+    expect(timeEl.textContent).toBe(formatBarTime(150, 210));
   });
 });
 
@@ -468,6 +619,7 @@ describe("resize — optimistic commit revert (jsdom harness)", () => {
       rowHeight: 50,
       snapMinutes: 15,
       minDurationMinutes: 15,
+      formatBarTime: (s, e) => `${s}-${e}`,
       commitCreate: () => "unused",
       commitMove: () => undefined,
       commitResize,
@@ -641,6 +793,7 @@ describe("constraint refusal (jsdom harness)", () => {
       rowHeight: 50,
       snapMinutes: 15,
       minDurationMinutes: 15,
+      formatBarTime: (s, e) => `${s}-${e}`,
       commitCreate,
       commitMove: () => undefined,
       commitResize: () => undefined,
@@ -732,6 +885,7 @@ describe("constraint refusal (jsdom harness)", () => {
       rowHeight: 50,
       snapMinutes: 15,
       minDurationMinutes: 15,
+      formatBarTime: (s, e) => `${s}-${e}`,
       commitCreate: () => "unused",
       commitMove,
       commitResize: () => undefined,
@@ -829,6 +983,7 @@ describe("constraint refusal (jsdom harness)", () => {
       rowHeight: 50,
       snapMinutes: 15,
       minDurationMinutes: 15,
+      formatBarTime: (s, e) => `${s}-${e}`,
       commitCreate: () => "unused",
       commitMove: () => undefined,
       commitResize,
@@ -936,6 +1091,7 @@ describe("constraint refusal (jsdom harness)", () => {
       rowHeight: 50,
       snapMinutes: 15,
       minDurationMinutes: 15,
+      formatBarTime: (s, e) => `${s}-${e}`,
       commitCreate: () => "unused",
       commitMove: () => undefined,
       commitResize,
@@ -1031,6 +1187,7 @@ describe("constraint refusal (jsdom harness)", () => {
       rowHeight: 50,
       snapMinutes: 15,
       minDurationMinutes: 15,
+      formatBarTime: (s, e) => `${s}-${e}`,
       commitCreate: () => "unused",
       commitMove,
       commitResize: () => undefined,
@@ -1140,6 +1297,7 @@ describe("click / Escape on an existing bar", () => {
       rowHeight: 50,
       snapMinutes: 15,
       minDurationMinutes: 15,
+      formatBarTime: (s, e) => `${s}-${e}`,
       commitCreate: () => "unused",
       commitMove: () => undefined,
       commitResize: () => undefined,

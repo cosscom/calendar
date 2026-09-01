@@ -259,6 +259,15 @@ export interface TimelineDragOpts {
   rowHeight: number;
   snapMinutes: number;
   minDurationMinutes: number;
+  /**
+   * Window-relative minutes → the calendar-matching time-range label (the
+   * same conversion `TimelineBlock`'s static render uses: `instantAtMinute`
+   * through the display zone, then the settings' own formatter). Used to
+   * keep `[data-slot="event-time"]` — and the create draft's own label — live
+   * every frame during a drag, mirroring `../calendar/use-drag-engine.ts`'s
+   * `timeEl` writes.
+   */
+  formatBarTime: (startMin: number, endMin: number) => string;
   /** commits the draft, returning the id of the created placement */
   commitCreate: (input: TimelineCreateInput) => string;
   /**
@@ -310,6 +319,8 @@ interface CreateDrag {
   /** eased (visual) left/width in px, lerped toward the snapped target every frame */
   vLeft: number;
   vWidth: number;
+  /** the draft's own `[data-slot="draft-label"]` node, cached once at pointerdown */
+  labelEl: HTMLElement | null;
 }
 
 interface MoveDrag {
@@ -347,6 +358,8 @@ interface MoveDrag {
   /** eased (visual) translate delta in px, relative to `originLeft`/`originTop` */
   vDx: number;
   vDy: number;
+  /** the bar's own `[data-slot="event-time"]` node, cached once at pointerdown */
+  timeEl: HTMLElement | null;
 }
 
 interface ResizeDrag {
@@ -387,6 +400,8 @@ interface ResizeDrag {
   vDx: number;
   /** eased (visual) width in px */
   vWidth: number;
+  /** the bar's own `[data-slot="event-time"]` node, cached once at pointerdown */
+  timeEl: HTMLElement | null;
 }
 
 type Drag = CreateDrag | MoveDrag | ResizeDrag;
@@ -543,13 +558,18 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     };
   }
 
-  function renderDraft(d: CreateDrag) {
+  function renderDraft(d: CreateDrag, span: { startMin: number; endMin: number }) {
     const node = optsRef.current.draftRef.current;
     if (!node) return;
     node.style.left = `${d.vLeft}px`;
     node.style.width = `${d.vWidth}px`;
     node.style.top = `${d.rowTop}px`;
     node.style.height = `${d.rowHeight}px`;
+    if (d.labelEl)
+      d.labelEl.textContent = optsRef.current.formatBarTime(
+        Math.round(span.startMin),
+        Math.round(span.endMin),
+      );
   }
 
   /**
@@ -581,7 +601,7 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     d.vWidth = Math.max(2, a.durationToPx(span.endMin - span.startMin));
     const node = optsRef.current.draftRef.current;
     if (node) {
-      renderDraft(d);
+      renderDraft(d, span);
       node.removeAttribute("hidden");
     }
     publish("drag:start", createFrameOf(d));
@@ -592,7 +612,7 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     const a = axis();
     const span = currentSpan(d, a);
     stepEase(d, a, span);
-    renderDraft(d);
+    renderDraft(d, span);
     publish("drag:frame", createFrameOf(d));
   }
 
@@ -702,8 +722,13 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
    * the same way the calendar's move (`use-drag-engine.ts`) never has to
    * reason about a node's containing block.
    */
-  function renderMove(d: MoveDrag) {
+  function renderMove(d: MoveDrag, span: { startMin: number; endMin: number }) {
     d.node.style.transform = `translate(${d.vDx}px, ${d.vDy}px)`;
+    if (d.timeEl)
+      d.timeEl.textContent = optsRef.current.formatBarTime(
+        Math.round(span.startMin),
+        Math.round(span.endMin),
+      );
   }
 
   function engageMove(d: MoveDrag) {
@@ -713,7 +738,7 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     d.vDx = a.toPx(geo.span.startMin) - d.originLeft;
     d.vDy = geo.row.top - d.originTop;
     d.node.setAttribute("data-dragging", "");
-    renderMove(d);
+    renderMove(d, geo.span);
     publish("drag:start", moveFrameOf(d, geo));
   }
 
@@ -723,7 +748,7 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     const geo = moveGeometry(d, a);
     d.vDx = easeTo(d.vDx, a.toPx(geo.span.startMin) - d.originLeft);
     d.vDy = easeTo(d.vDy, geo.row.top - d.originTop);
-    renderMove(d);
+    renderMove(d, geo.span);
     publish("drag:frame", moveFrameOf(d, geo));
   }
 
@@ -739,6 +764,11 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
   function restoreMove(d: MoveDrag) {
     d.node.style.transform = "";
     d.node.removeAttribute("data-dragging");
+    if (d.timeEl)
+      d.timeEl.textContent = optsRef.current.formatBarTime(
+        d.event.startMin,
+        d.event.endMin,
+      );
   }
 
   function finishMove(d: MoveDrag, commit: boolean) {
@@ -833,9 +863,14 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
    * such mismatch (it isn't relative to any origin), so it's written
    * straight through.
    */
-  function renderResize(d: ResizeDrag) {
+  function renderResize(d: ResizeDrag, span: { startMin: number; endMin: number }) {
     d.node.style.transform = `translate(${d.vDx}px, 0)`;
     d.node.style.width = `${d.vWidth}px`;
+    if (d.timeEl)
+      d.timeEl.textContent = optsRef.current.formatBarTime(
+        Math.round(span.startMin),
+        Math.round(span.endMin),
+      );
   }
 
   function engageResize(d: ResizeDrag) {
@@ -845,7 +880,7 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     d.vDx = a.toPx(span.startMin) - d.originLeft;
     d.vWidth = Math.max(2, a.durationToPx(span.endMin - span.startMin));
     d.node.setAttribute("data-resizing", "");
-    renderResize(d);
+    renderResize(d, span);
     publish("drag:start", resizeFrameOf(d, span));
   }
 
@@ -855,7 +890,7 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     const span = resizeSpan(d, a);
     d.vDx = easeTo(d.vDx, a.toPx(span.startMin) - d.originLeft);
     d.vWidth = easeTo(d.vWidth, Math.max(2, a.durationToPx(span.endMin - span.startMin)));
-    renderResize(d);
+    renderResize(d, span);
     publish("drag:frame", resizeFrameOf(d, span));
   }
 
@@ -874,6 +909,11 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     d.node.style.transform = "";
     d.node.style.width = `${d.originWidth}px`;
     d.node.removeAttribute("data-resizing");
+    if (d.timeEl)
+      d.timeEl.textContent = optsRef.current.formatBarTime(
+        d.event.startMin,
+        d.event.endMin,
+      );
   }
 
   function finishResize(d: ResizeDrag, commit: boolean) {
@@ -1046,6 +1086,9 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
       moved: false,
       vLeft: 0,
       vWidth: 0,
+      labelEl: optsRef.current.draftRef.current?.querySelector<HTMLElement>(
+        '[data-slot="draft-label"]',
+      ) ?? null,
     };
     s.drag = d;
     s.press = isTouch()
@@ -1103,6 +1146,7 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
         moved: false,
         vDx: 0,
         vWidth: 0,
+        timeEl: node.querySelector<HTMLElement>('[data-slot="event-time"]'),
       };
       s.drag = r;
       s.press = isTouch()
@@ -1136,6 +1180,7 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
       moved: false,
       vDx: 0,
       vDy: 0,
+      timeEl: node.querySelector<HTMLElement>('[data-slot="event-time"]'),
     };
     s.drag = d;
     s.press = isTouch()

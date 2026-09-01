@@ -13,7 +13,7 @@ import { useSlots } from "../calendar/slots";
 import { useKloqSettings } from "../calendar/settings-context";
 import type { WorkingHours } from "../calendar/time-shade";
 import { ticksOf, type TimelineWindow } from "../lib/timeline-window";
-import { offHoursBands } from "./timeline-shade";
+import { DEFAULT_WORKING_HOURS, offHoursBands } from "./timeline-shade";
 import { rovingTab } from "../lib/roving";
 import { cn } from "../lib/utils";
 
@@ -53,7 +53,7 @@ export function TimelineRow({
   rowHeight,
   barHeight,
   selectedId,
-  workingHours = { start: 9, end: 17 },
+  workingHours = DEFAULT_WORKING_HOURS,
   registerNode,
   onEventPointerDown,
   onEventActivate,

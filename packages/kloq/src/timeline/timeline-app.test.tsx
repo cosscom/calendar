@@ -10,6 +10,7 @@ import { createSettings } from "../lib/calendar-config";
 import { byResourceId, type Lane } from "../lib/lane";
 import { parseInstant } from "../lib/instant";
 import { resolveWindow } from "../lib/timeline-window";
+import type { CalEvent } from "../lib/event-types";
 
 function rect(partial: Partial<DOMRect>): DOMRect {
   return { x: 0, y: 0, width: 0, height: 0, top: 0, right: 0, bottom: 0, left: 0, toJSON: () => ({}), ...partial };
@@ -23,9 +24,20 @@ const WINDOW = resolveWindow({
   pxPerSlot: 40,
 });
 
-function mount(onSelect = vi.fn()) {
-  const store = new InternalStore([], false);
+/** A fresh registry per mount, standing in for the shell's own `registry`/`registerNode` (`calendar-app.tsx:639,733`). */
+function makeRegistry() {
+  const registry = new Map<string, HTMLElement>();
+  const registerNode = (id: string, node: HTMLElement | null) => {
+    if (node) registry.set(id, node);
+    else registry.delete(id);
+  };
+  return { registry, registerNode };
+}
+
+function mount(onSelect = vi.fn(), events: CalEvent[] = []) {
+  const store = new InternalStore(events, false);
   const g = createSettings({});
+  const { registry, registerNode } = makeRegistry();
   const utils = render(
     <SettingsProvider value={g}>
       <StoreProvider value={store}>
@@ -35,11 +47,12 @@ function mount(onSelect = vi.fn()) {
           window={WINDOW}
           selectedId={null}
           onSelect={onSelect}
+          registerNode={registerNode}
         />
       </StoreProvider>
     </SettingsProvider>,
   );
-  return { store, onSelect, ...utils };
+  return { store, onSelect, registry, ...utils };
 }
 
 describe("TimelineApp — create commits through the store", () => {
@@ -53,8 +66,12 @@ describe("TimelineApp — create commits through the store", () => {
     expect(canvasEl).toBeTruthy();
     expect(rowEl).toBeTruthy();
 
-    // one lane, ROW_HEIGHT (48px) tall; the row starts GUTTER_WIDTH (160px)
-    // into the canvas, same as the real layout (gutter + row as flex siblings)
+    // one lane; the exact row height doesn't matter here (this test drives
+    // the horizontal/time math only, and a single lane resolves to laneIndex
+    // 0 regardless of its bounds) — ROW_HEIGHT itself now derives from
+    // densityTokens rather than being a fixed 48px. The row starts
+    // GUTTER_WIDTH (160px) into the canvas, same as the real layout (gutter +
+    // row as flex siblings).
     canvasEl.getBoundingClientRect = () => rect({ top: 0, bottom: 48, left: 0, right: 960 });
     rowEl.getBoundingClientRect = () => rect({ top: 0, bottom: 48, left: 160, right: 960 });
 
@@ -105,6 +122,7 @@ describe("TimelineApp — slot overrides are honoured", () => {
               adapter={byResourceId()}
               window={WINDOW}
               selectedId={null}
+              registerNode={() => {}}
             />
           </StoreProvider>
         </SettingsProvider>
@@ -129,6 +147,7 @@ describe("TimelineApp — slot overrides are honoured", () => {
               adapter={byResourceId()}
               window={WINDOW}
               selectedId={null}
+              registerNode={() => {}}
             />
           </StoreProvider>
         </SettingsProvider>
@@ -136,5 +155,35 @@ describe("TimelineApp — slot overrides are honoured", () => {
     );
     expect(screen.getByTestId("custom-row")).toBeTruthy();
     expect(document.querySelector('[data-slot="timeline-row"]')).toBeNull();
+  });
+});
+
+describe("TimelineApp — shares the caller's node registry (not a private one)", () => {
+  afterEach(cleanup);
+
+  /**
+   * Regression guard: a private `Map` inside `TimelineApp` left the shell's
+   * own registry blind to timeline bars, so `getAnchor` (`calendar-app.tsx:1227`,
+   * `nodeFor(registry, id)`) always resolved to `null` and the event panel
+   * opened pinned at (0, 0) instead of beside the clicked bar. Asserting the
+   * bar's node lands in the CALLER-supplied registry — the same one
+   * `getAnchor` reads — is the precise thing that broke.
+   */
+  it("registers a rendered bar's node into the registry passed in via registerNode", () => {
+    const event = {
+      id: "e1",
+      title: "Standup",
+      start: "2026-09-01T09:00:00",
+      end: "2026-09-01T09:30:00",
+      resourceId: "room-a",
+    } as unknown as CalEvent;
+
+    const { registry, container } = mount(vi.fn(), [event]);
+
+    const barEl = container.querySelector('[data-cal-event="e1"]') as HTMLElement | null;
+    expect(barEl).toBeTruthy();
+
+    // this is exactly what `getAnchor(id) => nodeFor(registry, id) ?? null` reads
+    expect(registry.get("e1")).toBe(barEl);
   });
 });

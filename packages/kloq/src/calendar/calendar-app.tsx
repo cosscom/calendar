@@ -1117,6 +1117,7 @@ function CalendarAppInner({
               window={resolvedTimelineWindow}
               selectedId={selectedId}
               onSelect={select}
+              registerNode={registerNode}
             />
           ) : (
             <GutterDateProvider value={gutterDate}>

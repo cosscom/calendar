@@ -20,7 +20,30 @@ import { eventTitle } from "../lib/event-text";
 import { EVENT_COLORS, EVENT_TEXT_CSS, EVENT_TIME_CSS } from "../lib/event-palette";
 import { instantAtMinute, type TimelineWindow } from "../lib/timeline-window";
 import { useKloqSettings } from "../calendar/settings-context";
+import type { KloqSettings } from "../lib/calendar-config";
 import { cn } from "../lib/utils";
+
+/**
+ * Window-relative minutes (a placement's `startMin`/`endMin`, measured from
+ * the window origin, never midnight) → the calendar-matching time-range
+ * label: convert to a real instant via `instantAtMinute`, read the
+ * wall-clock minute-of-day in the display zone, then format through the
+ * settings' own formatter so locale/12-24h are honoured. The single source
+ * both the static render below AND the drag engine's live label
+ * (`use-timeline-drag.ts`'s `formatBarTime` option) call, so the two can
+ * never disagree.
+ */
+export function formatBarRange(
+  window: TimelineWindow,
+  g: Pick<KloqSettings, "displayZone" | "formatRange">,
+  startMin: number,
+  endMin: number,
+): string {
+  const startOfDay = minutesOfDate(
+    displayDate(instantAtMinute(window, startMin), g.displayZone),
+  );
+  return g.formatRange(startOfDay, startOfDay + (endMin - startMin));
+}
 
 export interface TimelineBlockProps {
   event: PlacedEvent;
@@ -55,15 +78,7 @@ export function TimelineBlock({
   const g = useKloqSettings();
   const c = EVENT_COLORS[event.color];
   const title = eventTitle(event);
-  // startMin/endMin are minutes from the WINDOW ORIGIN, not midnight — convert
-  // to a real instant, then read the wall-clock minute-of-day in the display
-  // zone before formatting, same as the calendar's cross-midnight segments do.
-  const startOfDay = minutesOfDate(
-    displayDate(instantAtMinute(window, event.startMin), g.displayZone),
-  );
-  const durationMin = event.endMin - event.startMin;
-  const timeText = g.formatRange(startOfDay, startOfDay + durationMin);
-  const compact = height < 32;
+  const timeText = formatBarRange(window, g, event.startMin, event.endMin);
 
   const label = `${title}, ${timeText}`;
 
@@ -100,12 +115,9 @@ export function TimelineBlock({
         data-slot="event-bar"
         className={cn("absolute inset-y-1 left-1 w-0.75 rounded-full", c.bar)}
       />
-      <div
-        className={cn(
-          "flex min-w-0 flex-1 items-baseline overflow-hidden",
-          compact ? "gap-1" : "flex-col gap-0.5",
-        )}
-      >
+      {/* the bar's fixed, density-driven height only ever fits one line —
+          title and time sit side by side, never stacked */}
+      <div className="flex min-w-0 flex-1 items-baseline gap-1 overflow-hidden">
         <span className="truncate text-[13px] font-medium leading-tight">
           {title}
         </span>

@@ -26,6 +26,8 @@ import { instantAtMinute, type TimelineWindow } from "../lib/timeline-window";
 import type { Lane, LaneAdapter } from "../lib/lane";
 import type { WorkingHours } from "../calendar/time-shade";
 import { TimelineGrid } from "./timeline-grid";
+import { formatBarRange } from "./timeline-block";
+import { DEFAULT_WORKING_HOURS } from "./timeline-shade";
 import { useSlots } from "../calendar/slots";
 import { useTimelineDrag, type TimelineCreateInput } from "./use-timeline-drag";
 
@@ -39,6 +41,15 @@ export interface TimelineAppProps {
   onSelect?: (id: string | null, opts?: { isNew?: boolean }) => void;
   /** false = no working-hours tint, mirroring `Kloq`'s own `workingHours` prop */
   workingHours?: WorkingHours | false;
+  /**
+   * the SHELL's own node registry (`calendar-app.tsx`'s `registry`/`registerNode`),
+   * not a private one — the event panel's `getAnchor` (`calendar-app.tsx:1227`)
+   * looks a placement's node up in the shell's registry, and `useRevertAnimation`/
+   * `useHistory` read the same map. A timeline that registered into its own
+   * `Map` left every one of those blind to timeline bars; there is exactly
+   * one registry per `<Kloq>` instance, and this is it.
+   */
+  registerNode: (id: string, node: HTMLElement | null) => void;
 }
 
 export function TimelineApp({
@@ -47,7 +58,8 @@ export function TimelineApp({
   window,
   selectedId,
   onSelect,
-  workingHours = { start: 9, end: 17 },
+  workingHours = DEFAULT_WORKING_HOURS,
+  registerNode,
 }: TimelineAppProps) {
   const C = useSlots();
   const g = useKloqSettings();
@@ -59,7 +71,6 @@ export function TimelineApp({
   const canvasRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const draftRef = useRef<HTMLDivElement>(null);
-  const registry = useRef(new Map<string, HTMLElement>()).current;
 
   // bar/row geometry responds to density, like the calendar's own event
   // blocks do (`densityTokens.chipHeight` is the built-in single-line-chip
@@ -75,14 +86,6 @@ export function TimelineApp({
   const projected = useMemo(
     () => projectTimeline(events, lanes, zoomed, adapter),
     [events, lanes, zoomed, adapter],
-  );
-
-  const registerNode = useMemo(
-    () => (id: string, node: HTMLElement | null) => {
-      if (node) registry.set(id, node);
-      else registry.delete(id);
-    },
-    [registry],
   );
 
   const commitCreate = useCallback(
@@ -142,6 +145,12 @@ export function TimelineApp({
     commitCreate,
     commitMove,
     commitResize,
+    // the SAME conversion the static render uses (`TimelineBlock`'s
+    // `formatBarRange`) — the drag engine's own `startMin`/`endMin` are also
+    // window-relative, so this must go through `instantAtMinute` too, or the
+    // live label would disagree with the committed one.
+    formatBarTime: (startMin, endMin) =>
+      formatBarRange(zoomed, g, startMin, endMin),
     openEditor: (id) => onSelect?.(id),
     onCanvasClick: () => onSelect?.(null),
   });
