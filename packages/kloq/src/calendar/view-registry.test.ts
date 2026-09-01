@@ -26,3 +26,10 @@ describe("view capabilities", () => {
     expect(caps.projects).toBe("day-columns");
   });
 });
+
+describe("timeline capabilities", () => {
+  it("projects into lanes and owns a scrollable canvas", () => {
+    expect(capabilitiesOf("timeline").projects).toBe("lanes");
+    expect(capabilitiesOf("timeline").timeGrid).toBe(true);
+  });
+});

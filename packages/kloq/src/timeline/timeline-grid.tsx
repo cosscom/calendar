@@ -31,6 +31,13 @@ export interface TimelineGridProps {
   rowHeight: number;
   barHeight: number;
   canvasRef: React.RefObject<HTMLDivElement | null>;
+  /**
+   * the drag engine's horizontal origin — see `TimelineDragOpts.trackRef`'s
+   * doc (`use-timeline-drag.ts`). Optional: a host measuring geometry itself
+   * (or a test rendering the grid in isolation) doesn't need it. Forwarded to
+   * the first rendered row, whose left edge is the same as every other row's.
+   */
+  trackRef?: React.RefObject<HTMLDivElement | null>;
   registerNode: (id: string, node: HTMLElement | null) => void;
   onCanvasPointerDown?: (e: React.PointerEvent<HTMLDivElement>) => void;
   onEventPointerDown?: (
@@ -49,6 +56,7 @@ export function TimelineGrid({
   rowHeight,
   barHeight,
   canvasRef,
+  trackRef,
   registerNode,
   onCanvasPointerDown,
   onEventPointerDown,
@@ -85,6 +93,7 @@ export function TimelineGrid({
             selectedId={selectedId}
             registerNode={registerNode}
             onEventPointerDown={onEventPointerDown}
+            trackRef={i === 0 ? trackRef : undefined}
           />
         </div>
       ))}

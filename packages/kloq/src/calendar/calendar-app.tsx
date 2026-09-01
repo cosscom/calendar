@@ -112,6 +112,9 @@ import { GUTTER_WIDTH, multiZoneGutterWidth } from "./multi-tz-gutter";
 import type { WorkingHours } from "./time-shade";
 import { useDragEngine } from "./use-drag-engine";
 import { WeekGrid } from "./week-grid";
+import { byResourceId, type Lane, type LaneAdapter } from "../lib/lane";
+import { resolveWindow, type TimelineWindow } from "../lib/timeline-window";
+import { TimelineApp } from "../timeline/timeline-app";
 import { cn } from "../lib/utils";
 import { AnnounceProvider, LiveRegions, useAnnouncer } from "./live-region";
 import {
@@ -231,6 +234,12 @@ export interface KloqProps extends KloqConfig {
    * controlled, `date`/`defaultDate` is supplied and `displayTimeZone` is supplied.
    */
   ssr?: boolean;
+  /** Rows for `view="timeline"`. Ignored by every other view. Empty by default — nothing renders without lanes. */
+  lanes?: readonly Lane[];
+  /** How an event maps onto a lane. Defaults to `byResourceId()`, reading `event.resourceId`. */
+  laneAdapter?: LaneAdapter;
+  /** The timeline's visible span and slot size. Unset fields fall back to `resolveWindow`'s defaults (a working day, 30-minute slots). */
+  timelineWindow?: Partial<TimelineWindow>;
 }
 
 /** Has `email` declined this event? Only a real `declined` RSVP counts. */
@@ -388,6 +397,9 @@ interface InnerProps
     | "constraints"
     | "children"
     | "className"
+    | "lanes"
+    | "laneAdapter"
+    | "timelineWindow"
   > {
   weekStartsOn: number;
   designMode: boolean | { hint?: boolean };
@@ -411,6 +423,10 @@ interface InnerProps
 
 /** Stable empty density for every view that is not a year. */
 const EMPTY_DENSITY: ReadonlyMap<string, DayLoad> = new Map();
+
+/** Stable identity so a host that never passes `lanes` doesn't rebuild the timeline projection every render. */
+const EMPTY_LANES: readonly Lane[] = [];
+const DEFAULT_LANE_ADAPTER: LaneAdapter = byResourceId();
 
 function CalendarAppInner({
   weekStartsOn,
@@ -449,6 +465,9 @@ function CalendarAppInner({
   onRedo,
   children,
   className,
+  lanes,
+  laneAdapter,
+  timelineWindow,
 }: InnerProps) {
   const C = useSlots();
   const g = useKloqSettings();
@@ -534,6 +553,10 @@ function CalendarAppInner({
   const pendingMorph = pending.morph;
   const caps = capabilitiesOf(view.kind);
   const isTimeGrid = caps.timeGrid;
+  const resolvedTimelineWindow = useMemo(
+    () => resolveWindow(timelineWindow),
+    [timelineWindow],
+  );
 
   // a second zone reads ONE day's offsets — today's if visible, else the first (DST can differ by day)
   const gutterDate = gutterDateFor(view.days, view.todayIndex);
@@ -1081,6 +1104,14 @@ function CalendarAppInner({
               viewSetting={effectiveView}
               onSwitchView={switchView}
               rovingId={rovingId}
+            />
+          ) : view.kind === "timeline" ? (
+            <TimelineApp
+              lanes={lanes ?? EMPTY_LANES}
+              adapter={laneAdapter ?? DEFAULT_LANE_ADAPTER}
+              window={resolvedTimelineWindow}
+              selectedId={selectedId}
+              onSelect={select}
             />
           ) : (
             <GutterDateProvider value={gutterDate}>

@@ -25,6 +25,8 @@ export function stepAnchor(
   switch (kind) {
     case "day":
       return addDays(from, dir);
+    case "timeline":
+      return addDays(from, dir);
     case "week":
       return addDays(from, dir * 7);
     case "agenda":

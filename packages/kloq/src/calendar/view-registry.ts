@@ -29,6 +29,7 @@ export const VIEW_CAPABILITIES: Record<KloqViewKind, ViewCapabilities> = {
   month: LIST,
   agenda: LIST,
   year: { timeGrid: false, ssr: true, projects: "range" },
+  timeline: { timeGrid: true, ssr: false, projects: "lanes" },
 };
 
 /** Capabilities for a kind, with a safe non-grid fallback for anything unknown. */

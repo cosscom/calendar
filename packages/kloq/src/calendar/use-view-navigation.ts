@@ -18,6 +18,7 @@ import {
   type StepDirection,
 } from "../lib/navigation";
 import { announceView, describeRange } from "../lib/announce";
+import { capabilitiesOf } from "./view-registry";
 import { useLatest } from "../lib/use-latest";
 import type { Projection } from "../lib/projection";
 import type { ResponsiveSetting } from "../lib/responsive";
@@ -196,7 +197,7 @@ export function useViewNavigation({
   // the surface's accessible name and the live-region sentence, built once so they can't drift
   const rangeLabel = useMemo(
     () =>
-      view.kind === "year"
+      capabilitiesOf(view.kind).projects === "range"
         ? formatViewTitle(view, g.locale)
         : describeRange(view.days, (d: Date) =>
             d.toLocaleDateString(g.locale, { month: "long", day: "numeric" }),

@@ -279,3 +279,15 @@ describe("resolveView — month & agenda", () => {
     expect(resolveView(4, 1, localDate(2026, 2, 11)).kind).toBe("days");
   });
 });
+
+describe("timeline navigation", () => {
+  it("steps a timeline by one day", () => {
+    const from = new Date(2026, 8, 1);
+    expect(stepAnchor("timeline", from, 1).getDate()).toBe(2);
+    expect(stepAnchor("timeline", from, -1).getDate()).toBe(31);
+  });
+
+  it("names the step", () => {
+    expect(stepLabel("timeline", 1)).toBe("Next timeline");
+  });
+});

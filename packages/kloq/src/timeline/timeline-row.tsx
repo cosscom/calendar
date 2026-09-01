@@ -23,6 +23,13 @@ export interface TimelineRowProps {
     e: React.PointerEvent<HTMLElement>,
     event: PlacedEvent,
   ) => void;
+  /**
+   * the drag engine's horizontal origin (`TimelineDragOpts.trackRef`) — every
+   * row's own left edge lines up with every other's (a fixed-width gutter
+   * precedes each one), so any one row can stand in for "the track". Passed
+   * only on the first rendered row.
+   */
+  trackRef?: React.RefObject<HTMLDivElement | null>;
 }
 
 export function TimelineRow({
@@ -34,6 +41,7 @@ export function TimelineRow({
   selectedId,
   registerNode,
   onEventPointerDown,
+  trackRef,
 }: TimelineRowProps) {
   const height = lane.height ?? rowHeight;
   const cap = maxSubRows(lane, rowHeight, barHeight);
@@ -42,6 +50,7 @@ export function TimelineRow({
 
   return (
     <div
+      ref={trackRef}
       className="relative border-b border-border"
       style={{ width: axis.extentPx, height }}
       data-slot="timeline-row"

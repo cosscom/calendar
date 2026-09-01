@@ -2,7 +2,7 @@
 import { sameDay } from "./date-math";
 import { daysBetween, displayNow, startOfLocalDay } from "./instant";
 
-export type KloqView = "week" | "day" | "month" | "agenda" | "year" | number;
+export type KloqView = "week" | "day" | "month" | "agenda" | "year" | "timeline" | number;
 
 /** A view's shape, independent of how many days it shows. `"days"` is the n-day view. */
 export type KloqViewKind =
@@ -11,7 +11,8 @@ export type KloqViewKind =
   | "week"
   | "month"
   | "agenda"
-  | "year";
+  | "year"
+  | "timeline";
 
 /** n-day bounds; a 1-day n-view is just `"day"`. */
 export const MIN_N_DAY_VIEW = 2;
@@ -34,7 +35,8 @@ export function viewKind(view: KloqView): KloqViewKind {
     view === "day" ||
     view === "month" ||
     view === "agenda" ||
-    view === "year"
+    view === "year" ||
+    view === "timeline"
   )
     return view;
   return "days";
@@ -111,6 +113,12 @@ export function resolveView(
   } else if (kind === "agenda") {
     start = anchor;
     count = AGENDA_DAYS;
+  } else if (kind === "timeline") {
+    // the timeline owns its own window (`lib/timeline-window.ts`); `days`
+    // here is never read, but must still resolve to something valid rather
+    // than falling into the n-day branch below and reading `view` as a number.
+    start = anchor;
+    count = 1;
   } else {
     start = anchor;
     count = Math.max(

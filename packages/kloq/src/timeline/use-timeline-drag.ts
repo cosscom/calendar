@@ -943,10 +943,21 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     else abandonResize(d);
   }
 
+  // a plain click (no movement) on an existing bar reuses `openEditor` — the
+  // same hook `finishCreate` calls after a successful create — rather than a
+  // dedicated selection callback, matching the calendar engine's own onUp
+  // dispatch (`../calendar/use-drag-engine.ts`), which opens the same way on
+  // a click whether the block is new or pre-existing.
   function finish(d: Drag, commit: boolean) {
-    if (d.kind === "create") finishCreate(d, commit);
-    else if (d.kind === "move") finishMove(d, commit);
+    if (d.kind === "create") {
+      finishCreate(d, commit);
+      return;
+    }
+    const wasClick = !d.moved;
+    const event = d.event;
+    if (d.kind === "move") finishMove(d, commit);
     else finishResize(d, commit);
+    if (wasClick) optsRef.current.openEditor(event.id);
   }
 
   function cleanup(d: Drag) {

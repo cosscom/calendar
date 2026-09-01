@@ -110,6 +110,8 @@ export function effectiveView(
 ): EffectiveView {
   const same = { intent, effective: intent, collapsed: false } as const;
   if (!cfg.enabled) return same;
+  // a timeline has no narrower n-day span to collapse to — it scrolls instead
+  if (viewKind(intent) === "timeline") return same;
   if (!Number.isFinite(width) || width <= 0) return same;
   if (width < cfg.breakpoint) {
     if (isNarrowSafe(intent)) return same;

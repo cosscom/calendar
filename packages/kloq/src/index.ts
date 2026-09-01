@@ -44,6 +44,10 @@ export {
   type EventPanelProps,
   type NowIndicatorProps,
   type TimeGutterProps,
+  type ResourceGutterProps,
+  type TimelineHeaderProps,
+  type TimelineRowProps,
+  type TimelineBlockProps,
 } from "./calendar/slots";
 export { useKloqStore } from "./calendar/store-context";
 
@@ -565,3 +569,9 @@ export type { KloqBatchOp } from "./lib/calendar-store";
 
 /* move-to */
 export { parseMoveTarget, describeMove, type MoveTarget, type MoveToOptions } from "./lib/move-to";
+
+/* timeline — the row-binding seam, the window and its axis, and the grid slot */
+export { byResourceId, type Lane, type LaneAdapter } from "./lib/lane";
+export { resolveWindow, type TimelineWindow } from "./lib/timeline-window";
+export type { KloqAxis } from "./lib/axis";
+export { TimelineGrid, type TimelineGridProps } from "./timeline/timeline-grid";

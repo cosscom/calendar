@@ -17,6 +17,15 @@
  *    forwarding, [data-lane-edge="left" | "right"] resize zones.
  *  - TimeGutter: position labels with the provided minutesToPx — never a
  *    re-derived scale.
+ *  - TimelineBlock root: data-cal-event={id}, registerNode(id, node),
+ *    onPointerDown forwarding, a [data-slot="event-time"] text node, and
+ *    [data-resize-edge="start" | "end"] resize zones — the timeline's own
+ *    bar, mirroring EventBlock's contract exactly (see `../timeline/timeline-block.tsx`).
+ *  - ResourceGutter: the sticky row label beside `TimelineRow`; no engine hooks.
+ *  - TimelineHeader: the tick strip above the rows; no engine hooks.
+ *  - TimelineRow: one lane's strip of canvas — the drag engine's horizontal
+ *    origin is read off its own root (`use-timeline-drag.ts`'s `trackRef`),
+ *    so an override must keep that root as the outermost positioned element.
  */
 
 import { createContext, useContext } from "react";
@@ -27,6 +36,10 @@ import { EventBlock, type EventBlockProps } from "./event-block";
 import { EventPanel, type EventPanelProps } from "./event-panel";
 import { NowIndicator, type NowIndicatorProps } from "./now-indicator";
 import { TimeGutter, type TimeGutterProps } from "./time-gutter";
+import { ResourceGutter, type ResourceGutterProps } from "../timeline/resource-gutter";
+import { TimelineHeader, type TimelineHeaderProps } from "../timeline/timeline-header";
+import { TimelineRow, type TimelineRowProps } from "../timeline/timeline-row";
+import { TimelineBlock, type TimelineBlockProps } from "../timeline/timeline-block";
 
 export type {
   AllDayChipProps,
@@ -35,6 +48,10 @@ export type {
   EventPanelProps,
   NowIndicatorProps,
   TimeGutterProps,
+  ResourceGutterProps,
+  TimelineHeaderProps,
+  TimelineRowProps,
+  TimelineBlockProps,
 };
 
 export interface KloqComponents {
@@ -44,6 +61,10 @@ export interface KloqComponents {
   TimeGutter: ComponentType<TimeGutterProps>;
   DayHeader: ComponentType<DayHeaderProps>;
   NowIndicator: ComponentType<NowIndicatorProps>;
+  ResourceGutter: ComponentType<ResourceGutterProps>;
+  TimelineHeader: ComponentType<TimelineHeaderProps>;
+  TimelineRow: ComponentType<TimelineRowProps>;
+  TimelineBlock: ComponentType<TimelineBlockProps>;
 }
 
 export const DEFAULT_COMPONENTS: KloqComponents = {
@@ -53,6 +74,10 @@ export const DEFAULT_COMPONENTS: KloqComponents = {
   TimeGutter,
   DayHeader,
   NowIndicator,
+  ResourceGutter,
+  TimelineHeader,
+  TimelineRow,
+  TimelineBlock,
 };
 
 const SlotsContext = createContext<KloqComponents>(DEFAULT_COMPONENTS);
