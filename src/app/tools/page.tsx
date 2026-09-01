@@ -8,9 +8,9 @@ import { SiteFooter, SiteHeader } from "@/components/landing/site-chrome";
 import { TOOLS } from "@/lib/tools";
 import { abs, canonical } from "@/lib/site";
 
-const TITLE = "Free calendar and date tools — RRULE, spring easing, date parsing";
+const TITLE = "Free calendar and date tools — RRULE, time zones, spring easing";
 const DESCRIPTION =
-  "Three small tools built from the functions inside kloq: an RRULE explainer, a spring-to-CSS-linear() generator, and a natural-language date parser that shows its working.";
+  "Five small tools built from the functions inside kloq: an RRULE explainer and builder, a time zone overlap map, a spring-to-CSS-linear() generator, and a natural-language date parser that shows its working.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -39,16 +39,16 @@ export default function Tools() {
             </Row>
             <Row>
               <h1 className="landing-rise py-5 font-heading text-[clamp(2rem,4.5vw,3.75rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-balance [animation-delay:80ms] sm:py-7">
-                Three functions, taken out of the calendar.
+                Five functions, taken out of the calendar.
               </h1>
             </Row>
             <Row flush inner="grid divide-y xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] xl:divide-x xl:divide-y-0">
               <p className="landing-rise max-w-3xl px-6 py-6 text-pretty text-lg text-muted-foreground [animation-delay:160ms]">
                 A calendar has to solve some genuinely annoying problems that have nothing to
-                do with calendars: what a recurrence rule actually means, what easing a spring
-                makes, which words in a sentence were a date. kloq solves all three as pure,
-                exported, tested functions — so here they are as pages, free, with nothing to
-                sign up for.
+                do with calendars: what a recurrence rule means and how to write one, what
+                easing a spring makes, which words in a sentence were a date, when everyone is
+                awake at once. kloq solves all of them as pure, exported, tested functions — so
+                here they are as pages, free, with nothing to sign up for.
               </p>
               <p className="landing-rise px-6 py-6 text-pretty text-sm text-muted-foreground [animation-delay:200ms]">
                 Each page runs the real export, not a copy. If a tool here gets something
@@ -91,8 +91,8 @@ export default function Tools() {
             <SectionHead
               index="02"
               label="the calendar they came from"
-              title="All three ship inside one React component."
-              lede="Recurrence, quick add and the spring sampler are exported from kloq alongside the calendar itself — free on npm, or as source you own."
+              title="All five ship inside one React component."
+              lede="Recurrence, quick add, the zone layer and the spring sampler are all exported from kloq alongside the calendar itself — free on npm, or as source you own."
             />
           </Reveal>
           <Reveal delay={80}>

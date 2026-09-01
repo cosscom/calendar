@@ -72,7 +72,7 @@ export function ToolShell({ tool, children }: { tool: Tool; children: ReactNode 
 
         <Section>
           <Reveal>
-            <SectionHead index="—" label="also free" title="The other two." />
+            <SectionHead index="—" label="also free" title="The other four." />
           </Reveal>
           <div className="mt-10 grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2">
             {others.map((other) => (

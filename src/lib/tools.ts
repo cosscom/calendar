@@ -67,6 +67,32 @@ export const TOOLS: Tool[] = [
     color: "amber",
     detail: "a sentence in, an event and its source offsets out",
   },
+  {
+    slug: "rrule-builder",
+    name: "RRULE builder",
+    title: "RRULE generator — build an RFC 5545 recurrence rule",
+    description:
+      "Pick a frequency, the days, and how it ends; get a valid RRULE string, the sentence it means, and the dates it produces. No iCalendar spec required.",
+    lede:
+      "Writing an RRULE by hand means reading RFC 5545 to find out that the last Friday of the month is BYDAY=-1FR. Pick it from a menu instead, and watch the rule and the dates it produces update as you go.",
+    built: "serializeRRule(), describeRRule() and presetsFor() from kloq",
+    docs: "/docs/recurrence",
+    color: "blue",
+    detail: "controls in, a valid RRULE out",
+  },
+  {
+    slug: "timezones",
+    name: "Time zone overlap map",
+    title: "Time zone meeting planner — find the overlapping hours",
+    description:
+      "A day-and-night map of your team's time zones on one timeline. See where working hours overlap, what time it is everywhere right now, and which hour to put the meeting in.",
+    lede:
+      "Not a map of the world — a map of the day. Each row is one zone's next 24 hours on a shared timeline, so night steps across the rows the way a terminator sweeps a globe, and the hours where everyone is awake are the ones worth booking.",
+    built: "the zone layer from kloq — zoneOffsetMinutes(), zoneAbbr() and formatInZone()",
+    docs: "/docs/time-zones",
+    color: "sky",
+    detail: "day, night, and the hours everyone is awake",
+  },
 ];
 
 export const toolBySlug = (slug: string) => TOOLS.find((t) => t.slug === slug);
