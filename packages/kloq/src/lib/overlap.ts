@@ -3,21 +3,16 @@
  * (half-open), then greedy first-fit columns; `cols` is cluster-wide, not the local clique.
  */
 
+import { bucketByLane } from "./lane";
+
 /**
- * Split placements into one bucket per visible column, preserving order.
- * Out-of-range `dayIndex` values are dropped, not clamped.
+ * @deprecated use `bucketByLane`. Kept so existing call sites and any host code
+ * reading the old name keep working for one release.
  */
-export function bucketByDay<T extends { dayIndex: number }>(
+export const bucketByDay = <T extends { laneIndex: number }>(
   events: readonly T[],
   dayCount: number,
-): T[][] {
-  const buckets: T[][] = Array.from({ length: Math.max(0, dayCount) }, () => []);
-  for (const e of events) {
-    const bucket = buckets[e.dayIndex];
-    if (bucket) bucket.push(e);
-  }
-  return buckets;
-}
+): T[][] => bucketByLane(events, dayCount);
 
 export interface OverlapLayout {
   col: number;

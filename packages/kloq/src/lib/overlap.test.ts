@@ -366,7 +366,7 @@ describe("layoutDay — realistic day", () => {
 });
 
 describe("bucketByDay", () => {
-  const at = (id: string, dayIndex: number) => ({ id, dayIndex });
+  const at = (id: string, laneIndex: number) => ({ id, laneIndex });
 
   it("splits into one array per column, preserving input order", () => {
     const out = bucketByDay(
@@ -399,7 +399,7 @@ describe("bucketByDay", () => {
     const events = Array.from({ length: 200 }, (_, i) => at(`e${i}`, i % 7));
     const bucketed = bucketByDay(events, 7);
     for (let d = 0; d < 7; d++)
-      expect(bucketed[d]).toEqual(events.filter((e) => e.dayIndex === d));
+      expect(bucketed[d]).toEqual(events.filter((e) => e.laneIndex === d));
   });
 });
 

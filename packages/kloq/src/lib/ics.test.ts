@@ -56,6 +56,8 @@ const event = ({
     ...source,
     id: asPlacementId(source.id),
     allDay,
+    laneIndex: col,
+    endLaneIndex: col,
     dayIndex: col,
     endDayIndex: col,
     startMin: allDay ? 0 : startMin,

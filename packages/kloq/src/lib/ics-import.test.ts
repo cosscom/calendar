@@ -579,6 +579,8 @@ const placed = (source: CalEvent): PlacedEvent => ({
   // is optional
   color: source.color ?? "blue",
   allDay: source.allDay === true,
+  laneIndex: 0,
+  endLaneIndex: 0,
   dayIndex: 0,
   endDayIndex: 0,
   startMin: 0,

@@ -31,9 +31,13 @@ export interface PlacedEvent {
   calendarId?: string;
 
   allDay: boolean;
-  /** visible column, not a canonical weekday */
+  /** the row this placement sits on: a visible column in the calendar, a resource in a timeline */
+  laneIndex: number;
+  /** inclusive last row; `=== laneIndex` for a timed event and for every timeline bar */
+  endLaneIndex: number;
+  /** @deprecated use `laneIndex`. Populated with the same value; removed next release. */
   dayIndex: number;
-  /** inclusive last column; `=== dayIndex` for a timed event */
+  /** @deprecated use `endLaneIndex`. Populated with the same value; removed next release. */
   endDayIndex: number;
   startMin: number;
   endMin: number;

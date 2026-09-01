@@ -30,6 +30,8 @@ function placed(
     title: opts.title ?? id,
     color: "blue",
     allDay: opts.allDay ?? false,
+    laneIndex: dayIndex,
+    endLaneIndex: opts.endDayIndex ?? dayIndex,
     dayIndex,
     endDayIndex: opts.endDayIndex ?? dayIndex,
     startMin: opts.startMin ?? 540,

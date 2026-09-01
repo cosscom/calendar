@@ -40,6 +40,8 @@ const place = (
   title: id,
   color: "blue",
   allDay: false,
+  laneIndex: dayIndex,
+  endLaneIndex: dayIndex,
   dayIndex,
   endDayIndex: dayIndex,
   startMin,
