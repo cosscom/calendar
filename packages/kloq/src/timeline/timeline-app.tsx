@@ -19,17 +19,17 @@ import { useConstraints } from "../calendar/constraints-context";
 import { useStoreEvents } from "../lib/calendar-store";
 import type { CommitResult } from "../lib/drag-engine/types";
 import type { CalEvent } from "../lib/event-types";
+import type { PlacedEvent } from "../lib/calendar-types";
 import { formatInstant } from "../lib/instant";
 import { projectTimeline } from "../lib/timeline-projection";
 import { instantAtMinute, type TimelineWindow } from "../lib/timeline-window";
 import type { Lane, LaneAdapter } from "../lib/lane";
+import type { WorkingHours } from "../calendar/time-shade";
 import { TimelineGrid } from "./timeline-grid";
 import { useSlots } from "../calendar/slots";
 import { useTimelineDrag, type TimelineCreateInput } from "./use-timeline-drag";
 
 const GUTTER_WIDTH = 160;
-const ROW_HEIGHT = 48;
-const BAR_HEIGHT = 24;
 
 export interface TimelineAppProps {
   lanes: readonly Lane[];
@@ -37,6 +37,8 @@ export interface TimelineAppProps {
   window: TimelineWindow;
   selectedId: string | null;
   onSelect?: (id: string | null, opts?: { isNew?: boolean }) => void;
+  /** false = no working-hours tint, mirroring `Kloq`'s own `workingHours` prop */
+  workingHours?: WorkingHours | false;
 }
 
 export function TimelineApp({
@@ -45,6 +47,7 @@ export function TimelineApp({
   window,
   selectedId,
   onSelect,
+  workingHours = { start: 9, end: 17 },
 }: TimelineAppProps) {
   const C = useSlots();
   const g = useKloqSettings();
@@ -57,6 +60,13 @@ export function TimelineApp({
   const trackRef = useRef<HTMLDivElement>(null);
   const draftRef = useRef<HTMLDivElement>(null);
   const registry = useRef(new Map<string, HTMLElement>()).current;
+
+  // bar/row geometry responds to density, like the calendar's own event
+  // blocks do (`densityTokens.chipHeight` is the built-in single-line-chip
+  // analogue); a fixed cap of two stacked bars per lane is kept, matching
+  // the previous 48/24 ratio.
+  const BAR_HEIGHT = g.densityTokens.chipHeight + 8;
+  const ROW_HEIGHT = BAR_HEIGHT * 2 + 6;
 
   // Task 15 replaces this with `zoomWindow(window, g.zoom)`; for now the
   // window is used exactly as the host resolved it.
@@ -136,6 +146,14 @@ export function TimelineApp({
     onCanvasClick: () => onSelect?.(null),
   });
 
+  const onEventActivate = useCallback(
+    (event: PlacedEvent) => onSelect?.(event.id),
+    [onSelect],
+  );
+  // roving tabindex: the selected bar when there is one, else the first
+  // visible bar — mirroring `WeekGrid`'s single-tab-stop pattern.
+  const rovingId = selectedId ?? projected.all[0]?.id ?? null;
+
   return (
     <div className="flex h-full flex-col" data-slot="timeline">
       <C.TimelineHeader
@@ -157,7 +175,10 @@ export function TimelineApp({
           registerNode={registerNode}
           onCanvasPointerDown={onCanvasPointerDown}
           onEventPointerDown={onEventPointerDown}
+          onEventActivate={onEventActivate}
           selectedId={selectedId}
+          workingHours={workingHours}
+          rovingId={rovingId}
         />
         {/*
           The draft's containing block must reproduce `trackRef`'s horizontal

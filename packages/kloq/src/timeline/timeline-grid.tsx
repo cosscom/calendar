@@ -16,6 +16,8 @@ import type { PlacedEvent } from "../lib/calendar-types";
 import { bucketByLane, type Lane } from "../lib/lane";
 import type { PlacedOccurrence } from "../lib/projection";
 import { useSlots } from "../calendar/slots";
+import type { WorkingHours } from "../calendar/time-shade";
+import { TimelineNow } from "./timeline-now";
 
 const GUTTER_WIDTH = 160;
 
@@ -43,7 +45,12 @@ export interface TimelineGridProps {
     e: React.PointerEvent<HTMLElement>,
     event: PlacedEvent,
   ) => void;
+  onEventActivate?: (event: PlacedEvent) => void;
   selectedId: string | null;
+  /** false = no working-hours tint, mirroring `WeekGrid`'s `workingHours` prop */
+  workingHours?: WorkingHours | false;
+  /** the one event carrying `tabIndex={0}` — see `lib/roving.ts` */
+  rovingId?: string | null;
 }
 
 export function TimelineGrid({
@@ -59,7 +66,10 @@ export function TimelineGrid({
   registerNode,
   onCanvasPointerDown,
   onEventPointerDown,
+  onEventActivate,
   selectedId,
+  workingHours,
+  rovingId,
 }: TimelineGridProps) {
   const C = useSlots();
   const axis = useMemo(() => createHorizontalAxis(window), [window]);
@@ -88,15 +98,21 @@ export function TimelineGrid({
             lane={lane}
             events={buckets[from + i] ?? []}
             axis={axis}
+            window={window}
             rowHeight={rowHeight}
             barHeight={barHeight}
             selectedId={selectedId}
+            workingHours={workingHours}
             registerNode={registerNode}
             onEventPointerDown={onEventPointerDown}
+            onEventActivate={onEventActivate}
+            rovingId={rovingId}
             trackRef={i === 0 ? trackRef : undefined}
           />
         </div>
       ))}
+
+      <TimelineNow window={window} axis={axis} gutterWidth={GUTTER_WIDTH} />
     </div>
   );
 }

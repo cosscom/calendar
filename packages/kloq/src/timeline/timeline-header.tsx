@@ -25,14 +25,16 @@ export function TimelineHeader({ window, locale, gutterWidth }: TimelineHeaderPr
           <div
             key={tick.min}
             className={cn(
-              "absolute top-0 h-full border-l text-[11px] tabular-nums",
-              tick.major
-                ? "border-border text-foreground/70"
-                : "border-border/40 text-foreground/40",
+              "absolute top-0 h-full border-l tabular-nums",
+              tick.major ? "border-border" : "border-border/40",
             )}
             style={{ left: axis.toPx(tick.min) }}
           >
-            {tick.major ? <span className="pl-1">{tick.label}</span> : null}
+            {tick.major ? (
+              <span className="pl-1.5 text-xs text-muted-foreground">
+                {tick.label}
+              </span>
+            ) : null}
           </div>
         ))}
       </div>
