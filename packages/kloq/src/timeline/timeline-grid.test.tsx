@@ -65,6 +65,19 @@ describe("TimelineGrid", () => {
     expect(screen.queryByText("Room A")).toBeNull();
   });
 
+  it("keeps a bar on its own lane's row when the slice starts mid-array", () => {
+    // Regression guard: buckets are indexed against the FULL lanes array, so a
+    // sliced row at position i must read bucket `from + i`. If the grid read
+    // bucket `i` instead, "Standup" (room-b, bucket index 1) would render
+    // under the room-c row once from=1 shifts every row down by one.
+    renderGrid(1, 3);
+    const roomBRow = screen.getByText("Room B").closest('[role="row"]') as HTMLElement;
+    const roomCRow = screen.getByText("Room C").closest('[role="row"]') as HTMLElement;
+    const bar = screen.getByText("Standup").closest("[data-cal-event]") as HTMLElement;
+    expect(roomBRow.contains(bar)).toBe(true);
+    expect(roomCRow.contains(bar)).toBe(false);
+  });
+
   it("labels each row with its lane", () => {
     renderGrid();
     expect(screen.getByText("Room B")).toBeTruthy();
