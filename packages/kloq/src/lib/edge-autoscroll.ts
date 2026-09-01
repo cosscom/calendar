@@ -24,6 +24,10 @@ export interface EdgeVelocityOptions {
   max: number;
 }
 
+// Fixed at 40px regardless of `zone` (shipped as a literal, not derived from
+// EDGE_ZONE/EDGE_MAX_V) so a pointer flung well outside the container stops
+// auto-scrolling instead of running away at full speed forever; it is not a
+// saturation point, it is a disengage threshold.
 const OVERSHOOT_CUTOFF_PX = 40;
 
 export function edgeVelocity({ pointer, near, far, zone, max }: EdgeVelocityOptions): number {

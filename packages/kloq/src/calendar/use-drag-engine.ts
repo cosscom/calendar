@@ -211,7 +211,8 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
     const scroll = optsRef.current.scrollRef.current;
     if (!scroll) return;
     const r = scroll.getBoundingClientRect();
-    scroll.scrollTop += autoScrollDelta(r, s.pointer, "y", EDGE_ZONE, EDGE_MAX_V);
+    const dv = autoScrollDelta(r, s.pointer, "y", EDGE_ZONE, EDGE_MAX_V);
+    if (dv !== 0) scroll.scrollTop += dv;
   }
 
   // -- create flow ---------------------------------------------------------
