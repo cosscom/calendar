@@ -1,30 +1,38 @@
 ---
 title: Shift scheduler
-description: A week of café shifts as a roster — compact density, days off as all-day chips, 6 AM to 10 PM.
+description: Five people, one week, as timeline lanes — drag to schedule, drag across rows to reassign a shift to someone else.
 ---
 
-Five people, one week, opening to close. Each shift is an event coloured by
-the person working it; days off sit in the all-day lane. The legend counts
-rostered hours from the live events — resize Ben's Saturday and his number
-moves.
+Five people, one week, opening to close, each on their own row. A shift is a
+bar coloured by the person working it; days off are just wider bars covering
+the whole day, tinted with the same colour. The legend counts rostered hours
+from the live events — resize Ben's Saturday and his number moves.
 
 <Example name="shift-roster" />
 
 ## How it works
 
-- `density="compact"` shrinks type, padding and the hour height together;
-  `hourHeight={24}` then pins the scale so 16 hours fit the box without
-  scrolling. `dayStartHour={6}` / `dayEndHour={22}` clip the day and
-  `workingHours={false}` drops the office-hours tint
-  ([Settings](/docs/settings)).
-- `view="week"` with `weekStartsOn={1}` is a Monday-first week; a fortnight
-  roster is `view={14}` ([Views](/docs/views)).
-- A shift is an event whose one attendee is the person working it. The colour
-  is set on the event, so it survives any move; the legend swatches read the
-  same `EVENT_COLORS` table the blocks use ([Events](/docs/events)).
-- Days off are `allDay: true` events with a date-only `start` and an
-  exclusive `end` (`dateOnlyAfter`), `busy: false` so they never count as a
-  conflict.
+- `view="timeline"` with `lanes={LANES}` — one [`Lane`](/docs/resources) per
+  person, rather than the day columns a `week` view would give this a
+  calendar-shaped approximation of ([Resource timeline](/docs/timeline)).
+- `timelineWindow` is **controlled**: `start`/`end` pin the window to this
+  calendar week exactly (`slotMinutes: 60`), so the roster never drifts —
+  there's no toolbar ‹ › here, because a controlled window doesn't move with
+  it ([the two `timelineWindow` modes](/docs/timeline#the-visible-span-timelinewindow)).
+- The `LaneAdapter` is hand-rolled, not `byResourceId()`: reassigning a shift
+  to someone else's row doesn't just repoint `personId` — `assign` also
+  repaints the bar's colour and retitles it to the new person, so a dragged
+  shift reads correctly on arrival instead of carrying its old owner's name
+  along. `assign`'s contract is "the patch that puts this event on `laneId`",
+  and nothing limits that patch to the field `laneOf` reads
+  ([a worked custom adapter](/docs/resources#a-row-is-whatever-you-say-it-is)).
+- Days off are ordinary events with `allDay: true` spanning midnight to
+  midnight (`dateOnlyAt` / `dateOnlyAfter`, unchanged from before) — the
+  timeline has no all-day lane to promote them into, so they simply render as
+  a bar the width of the day, same as any other timed booking.
+- `workingHours={{ start: 6, end: 22 }}` tints outside the café's hours on
+  every day the window covers, and `density="compact"` shrinks the bars to
+  fit five rows without scrolling.
 - `events` / `onEventsChange` make the roster React state
   ([Controlled state](/docs/controlled-state)); `hoursByPerson` in `data.ts`
   sums `wallMinutesBetween` over it on every render, which is why the legend
@@ -32,9 +40,10 @@ moves.
 
 ## Take it further
 
-- Put each person on a registered calendar and use `<CalendarList />` to hide
-  them one at a time — the [team calendar](/docs/examples/team-schedule)
-  pattern.
+- Put each person's row height up with `Lane.height` for anyone who
+  regularly gets double-covered, the same lever the
+  [room booking](/docs/examples/room-booking) example uses for its busiest
+  room ([the overflow cap](/docs/timeline#row-height-and-the-overflow-cap)).
 - Add `onCommit` to push each change to a rota service and let a rejection
   spring the shift back ([Optimistic sync](/docs/optimistic-sync)).
 - Flag understaffed hours: `findConflicts` gives you overlaps, and the gaps

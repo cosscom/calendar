@@ -53,4 +53,6 @@ npm run dev   # → http://localhost:3000
 Shipped: npm packaging with controlled/uncontrolled events + persistence
 adapters and an optimistic-commit seam, swappable component slots (typed
 contracts, coss defaults), view config (`week` / `day` / n-day) with animated
-switching, themes. Next: undo/redo, `⌘K` command menu, keyboard navigation.
+switching, themes, and a resource timeline (`view="timeline"`) — rooms,
+staff or machines as lanes, drag to book, drag across rows to reassign. Next:
+undo/redo, `⌘K` command menu, keyboard navigation.
