@@ -2,8 +2,10 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { KloqWordmark } from "@/components/kloq-wordmark";
 import { SchemeToggle } from "./scheme-toggle";
+import { sourceCta } from "@/flags";
 
-export function SiteHeader() {
+export async function SiteHeader() {
+  const cta = await sourceCta();
   return (
     <header className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur">
       <div className="flex h-14 w-full items-center justify-between px-6">
@@ -20,8 +22,8 @@ export function SiteHeader() {
           <Button size="sm" variant="ghost" render={<Link href="/compare" />} className="max-lg:hidden">
             Compare
           </Button>
-          <Button size="sm" variant="ghost" render={<Link href="/pricing" />} className="max-[359px]:hidden">
-            Pricing
+          <Button size="sm" variant="ghost" render={<Link href={cta.href} />} className="max-[359px]:hidden">
+            {cta.nav}
           </Button>
           <SchemeToggle />
           <Button size="sm" render={<Link href="/docs/installation" />}>
@@ -33,7 +35,8 @@ export function SiteHeader() {
   );
 }
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const cta = await sourceCta();
   return (
     <footer className="border-t">
       <div className="mx-auto max-w-6xl px-6 py-8">
@@ -47,7 +50,7 @@ export function SiteFooter() {
           <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
             <Link href="/docs" className="hover:text-foreground">Docs</Link>
             <Link href="/demo" className="hover:text-foreground">Demo</Link>
-            <Link href="/pricing" className="hover:text-foreground">Pricing</Link>
+            <Link href={cta.href} className="hover:text-foreground">{cta.nav}</Link>
             <Link href="/compare" className="hover:text-foreground">Compare</Link>
           </nav>
         </div>

@@ -1,6 +1,11 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("pricing page", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/pricing");
+    test.skip(page.url().endsWith("/waitlist"), "waitlist flag is on: /pricing redirects");
+  });
+
   test("the invite is a real calendar event; the card's RSVP buys, defers, or declines", async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(String(e)));
@@ -28,13 +33,6 @@ test.describe("pricing page", () => {
     await expect(page.getByRole("heading", { level: 2, name: new RegExp(`^${item.files.length} files\\.`) })).toBeVisible();
   });
 
-  test("the source payload is token-gated", async ({ request }) => {
-    const res = await request.get("/r/kloq.json");
-    expect(res.ok()).toBe(false);
-    const body = (await res.json()) as { message: string };
-    expect(body.message).toBeTruthy();
-  });
-
   test("every link resolves", async ({ page, request }) => {
     await page.goto("/pricing");
     const hrefs = new Set(
@@ -45,4 +43,11 @@ test.describe("pricing page", () => {
       expect(res.status(), href).toBeLessThan(400);
     }
   });
+});
+
+test("the source payload is token-gated", async ({ request }) => {
+  const res = await request.get("/r/kloq.json");
+  expect(res.ok()).toBe(false);
+  const body = (await res.json()) as { message: string };
+  expect(body.message).toBeTruthy();
 });

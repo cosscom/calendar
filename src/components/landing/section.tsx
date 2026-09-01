@@ -1,6 +1,4 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
-import { SOURCE_HREF } from "./tiers";
 import { cn } from "@/lib/utils";
 
 export function Section({
@@ -99,18 +97,5 @@ export function Row({
     <div className={cn("border-t", className)}>
       <div className={cn("relative mx-auto max-w-7xl", !flush && "px-6", inner)}>{children}</div>
     </div>
-  );
-}
-
-/** One-line pitch for the paid tier, placed where owning the code is the payoff. */
-export function Upsell({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <p className={cn("flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-muted-foreground", className)}>
-      <span className="rounded-full border border-foreground/25 px-1.5 py-px text-[10px] leading-4 text-foreground">Source</span>
-      <span>{children}</span>
-      <Link href={SOURCE_HREF} className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
-        own the code →
-      </Link>
-    </p>
   );
 }

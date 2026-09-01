@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { PRICE, TIERS } from "./tiers";
+import { sourceCta } from "@/flags";
 
-/** Free beside Source. `sourceHref` is the pricing page from the landing, checkout from pricing. */
-export function TierCards({ freeHref, sourceHref }: { freeHref: string; sourceHref: string }) {
+/** Free beside Source. Pass `sourceHref` to pin the paid link (pricing → checkout); otherwise the flag decides. */
+export async function TierCards({ freeHref, sourceHref }: { freeHref: string; sourceHref?: string }) {
+  const cta = await sourceCta();
   return (
     <div className="grid divide-y overflow-hidden rounded-xl border bg-card shadow-xs md:grid-cols-2 md:divide-x md:divide-y-0">
       <div className="flex flex-col p-6 sm:p-8">
@@ -41,8 +43,8 @@ export function TierCards({ freeHref, sourceHref }: { freeHref: string; sourceHr
           ))}
         </ul>
         <div className="mt-auto flex items-center justify-between gap-4 pt-6">
-          <Button render={<Link href={sourceHref} />} className="border-background bg-background text-foreground shadow-none hover:bg-background/90">
-            {TIERS.source.cta}
+          <Button render={<Link href={sourceHref ?? cta.href} />} className="border-background bg-background text-foreground shadow-none hover:bg-background/90">
+            {sourceHref ? TIERS.source.cta : cta.label}
           </Button>
           <span className="font-mono text-xs text-background/70 tabular-nums">
             {PRICE.currency}

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { waitlist } from "@/flags";
 import registry from "@/registry/generated.json";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/landing/reveal";
@@ -77,7 +79,8 @@ const FAQ: [string, string][] = [
   ],
 ];
 
-export default function Pricing() {
+export default async function Pricing() {
+  if (await waitlist()) redirect("/waitlist");
   return (
     <div className="flex flex-1 flex-col">
       <JsonLd data={productSchema} />

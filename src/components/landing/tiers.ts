@@ -6,6 +6,27 @@
  */
 export const SOURCE_HREF = "/pricing";
 export const CHECKOUT_HREF = "/api/checkout";
+export const WAITLIST_HREF = "/waitlist";
+
+/** What the paid-tier links say and where they go — Source when selling, waitlist when the flag is on. */
+export const CTA = {
+  source: {
+    href: SOURCE_HREF,
+    label: "Get the source",
+    link: "license the source →",
+    upsell: "own the code →",
+    nav: "Pricing",
+    tagline: "Source is the paid tier: every file, yours",
+  },
+  waitlist: {
+    href: WAITLIST_HREF,
+    label: "Join waitlist",
+    link: "join the waitlist →",
+    upsell: "join the waitlist →",
+    nav: "Waitlist",
+    tagline: "Source is invite-only, for now",
+  },
+} as const;
 
 export const PRICE = { amount: 299, currency: "$", cadence: "one-time", scope: "per team" } as const;
 

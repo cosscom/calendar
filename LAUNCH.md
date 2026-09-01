@@ -77,3 +77,19 @@ Verify after deploy:
       theming + i18n, slots/fields/id remap
 - [ ] Launch video: main cut still missing logo, spring-trace, quick-add segments
 - [ ] Prune dead Vercel env (Inngest/Better Auth/Neon/Google vars from the old stack)
+
+## Waitlist (Vercel flag `waitlist`)
+
+While the flag is on, every Source CTA reads "Join waitlist", the header/footer
+link says Waitlist, and `/pricing` 307s to `/waitlist`. The form posts to
+`/api/waitlist`, which rate-limits (5/IP/10 min, 2/email/hour, 300/hour total)
+and forwards to a Cal.com routing form server-side — the API key never ships.
+
+- [x] Flag created; on in development + preview, **off in production** —
+      `vercel flags enable waitlist production` when ready
+- [ ] Cal.com env in prod (and `.env.local` via `vercel env pull`):
+      `CAL_API_KEY`, `CAL_ROUTING_FORM_ID`, and `CAL_ORG_ID` (or `CAL_TEAM_ID`
+      for a team outside an org). Until set, the API answers 503.
+- [ ] Routing form fields must use these identifiers: `email`, `name`,
+      `company`, `notes`. A routing rule that ends in a redirect or custom
+      message is shown to the submitter after they join.

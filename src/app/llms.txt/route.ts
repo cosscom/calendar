@@ -26,6 +26,7 @@ export function GET() {
     `- [Home](${abs("/")}): what kloq is, the interactions, and the two ways to install it.`,
     `- [Live demo](${abs("/demo")}): the full calendar backed by localStorage — drag things around.`,
     `- [Pricing](${abs("/pricing")}): free on npm; source is a one-time license through the registry.`,
+    `- [Waitlist](${abs("/waitlist")}): Source is invite-only for now — join the list and get one email when your copy is ready.`,
   ];
 
   for (const section of docsSections()) {

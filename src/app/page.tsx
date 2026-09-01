@@ -12,9 +12,10 @@ import { MiniEvent } from "@/components/landing/mini-event";
 import { QuickAddLab } from "@/components/landing/quick-add-lab";
 import { SampleCalendar } from "@/components/landing/sample-calendar";
 import { Reveal } from "@/components/landing/reveal";
-import { Mono, Pin, Row, Section, SectionHead, Sheet, Upsell } from "@/components/landing/section";
+import { Mono, Pin, Row, Section, SectionHead, Sheet } from "@/components/landing/section";
+import { Upsell } from "@/components/landing/upsell";
 import { TierCards } from "@/components/landing/tier-cards";
-import { SOURCE_HREF } from "@/components/landing/tiers";
+import { sourceCta } from "@/flags";
 import { SiteFooter, SiteHeader } from "@/components/landing/site-chrome";
 import { JsonLd } from "@/components/seo/json-ld";
 import { canonical, abs } from "@/lib/site";
@@ -127,6 +128,7 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
+  const cta = await sourceCta();
   const channels = await installChannels();
   return (
     <div className="flex flex-1 flex-col">
@@ -148,8 +150,8 @@ export default async function Home() {
               <span aria-hidden>·</span>
               <span className="text-foreground">free on npm</span>
               <span aria-hidden>·</span>
-              <Link href={SOURCE_HREF} className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
-                license the source →
+              <Link href={cta.href} className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
+                {cta.link}
               </Link>
             </p>
           </Row>
@@ -183,11 +185,10 @@ export default async function Home() {
                 </Button>
               </div>
               <p className="font-mono text-xs text-muted-foreground">
-                free on npm ·{" "}
-                <Link href={SOURCE_HREF} className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
-                  Source
-                </Link>{" "}
-                is the paid tier: every file, yours
+                free on npm · {cta.tagline} ·{" "}
+                <Link href={cta.href} className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
+                  {cta.link}
+                </Link>
               </p>
             </div>
           </Row>
@@ -391,7 +392,7 @@ export default async function Home() {
           </Reveal>
 
           <Reveal delay={80} className="mt-12">
-            <TierCards freeHref="#channels" sourceHref={SOURCE_HREF} />
+            <TierCards freeHref="#channels" />
           </Reveal>
 
           <Reveal delay={120}>
@@ -432,8 +433,8 @@ export default async function Home() {
               <Button variant="outline" render={<a href="#install" />}>
                 Install it
               </Button>
-              <Button variant="ghost" render={<Link href={SOURCE_HREF} />}>
-                Get the source
+              <Button variant="ghost" render={<Link href={cta.href} />}>
+                {cta.label}
               </Button>
             </div>
           </div>
