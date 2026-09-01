@@ -1,0 +1,54 @@
+/**
+ * Ramped edge auto-scroll, extracted from the calendar's drag engine so both
+ * engines can use it, on either axis.
+ *
+ * The ramp is a quadratic (t*t) ease from zero at the zone's inner edge to
+ * `max` at the boundary, staying at `max` through a hardcoded 40px overshoot
+ * band past the boundary, then disengaging entirely (velocity 0) once the
+ * pointer clears that band.
+ *
+ * The arithmetic is the calendar's, unchanged. Nothing here may alter how the
+ * calendar feels.
+ */
+
+export interface EdgeVelocityOptions {
+  /** pointer position along the axis, in client px */
+  pointer: number;
+  /** the container's low edge along the axis */
+  near: number;
+  /** the container's high edge along the axis */
+  far: number;
+  /** how deep the trigger zone reaches, in px */
+  zone: number;
+  /** px per frame at the boundary */
+  max: number;
+}
+
+const OVERSHOOT_CUTOFF_PX = 40;
+
+export function edgeVelocity({ pointer, near, far, zone, max }: EdgeVelocityOptions): number {
+  const nearD = pointer - near;
+  const farD = far - pointer;
+  if (nearD < zone && nearD > -OVERSHOOT_CUTOFF_PX) {
+    const t = 1 - Math.max(0, nearD) / zone;
+    return -max * t * t;
+  }
+  if (farD < zone && farD > -OVERSHOOT_CUTOFF_PX) {
+    const t = 1 - Math.max(0, farD) / zone;
+    return max * t * t;
+  }
+  return 0;
+}
+
+/** The same ramp, reading whichever pair of edges the axis names. */
+export function autoScrollDelta(
+  rect: DOMRect,
+  pointer: { x: number; y: number },
+  axis: "x" | "y",
+  zone: number,
+  max: number,
+): number {
+  return axis === "x"
+    ? edgeVelocity({ pointer: pointer.x, near: rect.left, far: rect.right, zone, max })
+    : edgeVelocity({ pointer: pointer.y, near: rect.top, far: rect.bottom, zone, max });
+}

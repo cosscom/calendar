@@ -42,6 +42,7 @@ import {
 } from "../lib/long-press";
 import { SPRING, SPRING_MS, RESIZE_SPRING, ms, prefersReducedMotion } from "../lib/springs";
 import { MINUTES_PER_DAY } from "../lib/date-math";
+import { autoScrollDelta } from "../lib/edge-autoscroll";
 import { useLatest } from "../lib/use-latest";
 
 import { EDGE_ZONE, EDGE_MAX_V, EASE, LABEL_FLIP_H, LANE_ROW_H, RESIZE_PUSH, ALIGN_PX, TOUCH_THRESHOLD_PX, BASEUI_LONG_PRESS_MOVE_PX, TOUCH_CREATE_MIN } from "../lib/drag-engine/constants";
@@ -210,16 +211,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
     const scroll = optsRef.current.scrollRef.current;
     if (!scroll) return;
     const r = scroll.getBoundingClientRect();
-    const y = s.pointer.y;
-    const topD = y - r.top;
-    const botD = r.bottom - y;
-    if (topD < EDGE_ZONE && topD > -40) {
-      const t = 1 - Math.max(0, topD) / EDGE_ZONE;
-      scroll.scrollTop -= EDGE_MAX_V * t * t;
-    } else if (botD < EDGE_ZONE && botD > -40) {
-      const t = 1 - Math.max(0, botD) / EDGE_ZONE;
-      scroll.scrollTop += EDGE_MAX_V * t * t;
-    }
+    scroll.scrollTop += autoScrollDelta(r, s.pointer, "y", EDGE_ZONE, EDGE_MAX_V);
   }
 
   // -- create flow ---------------------------------------------------------
