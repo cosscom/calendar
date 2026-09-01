@@ -2,10 +2,19 @@
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Kloq, type KloqView } from "kloq";
-import { THEMES, getTheme, setTheme, toggleScheme } from "kloq/themes";
+import { THEMES } from "kloq/themes";
 import { mockSeedEvents, registerMockAccounts } from "@/demo/mock-accounts";
 import { cn } from "@/lib/utils";
 import { busyWeekday } from "./hero-calendar";
+
+/* until the visitor pins a scheme, the demo follows the page's `.dark` */
+const subscribeDark = (cb: () => void) => {
+  const mo = new MutationObserver(cb);
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  return () => mo.disconnect();
+};
+const readDark = () => document.documentElement.classList.contains("dark");
+const serverDark = () => false;
 
 const VIEWS: { id: KloqView; label: string }[] = [
   { id: "day", label: "Day" },
@@ -16,30 +25,21 @@ const VIEWS: { id: KloqView; label: string }[] = [
   { id: "year", label: "Year" },
 ];
 
-/* <html> is the source of truth for theme and scheme — the same attributes the product's own picker writes. */
-const subscribe = (cb: () => void) => {
-  const mo = new MutationObserver(cb);
-  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-kloq-theme", "class"] });
-  return () => mo.disconnect();
-};
-const readTheme = () => getTheme();
-const readDark = () => document.documentElement.classList.contains("dark");
-const serverTheme = () => "coss";
-const serverDark = () => false;
-
 /**
- * One live calendar, re-dressed through the real API: a chip calls `setTheme`, which stamps
- * `<html data-kloq-theme>` and persists it — so the whole site follows, exactly as it would in an app.
+ * One live calendar, re-dressed through the real API: a chip sets the `theme` prop, which
+ * scopes the tokens to this instance and its portals — the rest of the page keeps its own.
  */
 export function Specimen() {
   useEffect(() => registerMockAccounts(), []);
   const events = useMemo(() => mockSeedEvents(), []);
   const [view, setView] = useState<KloqView>("week");
-  const themeId = useSyncExternalStore(subscribe, readTheme, serverTheme);
-  const dark = useSyncExternalStore(subscribe, readDark, serverDark);
+  const [themeId, setThemeId] = useState("coss");
+  const [scheme, setScheme] = useState<"light" | "dark" | undefined>(undefined);
+  const siteDark = useSyncExternalStore(subscribeDark, readDark, serverDark);
+  const effective = scheme ?? (siteDark ? "dark" : "light");
   const theme = THEMES.find((t) => t.id === themeId) ?? THEMES[0];
   const origin = theme.origin ?? "light";
-  const offScheme = (origin === "dark") !== dark;
+  const offScheme = origin !== effective;
 
   return (
     <div>
@@ -70,15 +70,13 @@ export function Specimen() {
             {theme.credit && theme.credit !== theme.name && ` · ${theme.credit}`}
             {` · ${origin}-first`}
           </span>
-          {offScheme && (
-            <button
-              type="button"
-              onClick={() => toggleScheme()}
-              className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
-            >
-              see it in {origin} →
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setScheme(offScheme ? origin : effective === "dark" ? "light" : "dark")}
+            className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+          >
+            see it in {offScheme ? origin : effective === "dark" ? "light" : "dark"} →
+          </button>
         </p>
       </div>
 
@@ -90,7 +88,10 @@ export function Specimen() {
               key={t.id}
               type="button"
               aria-pressed={on}
-              onClick={() => setTheme(t.id)}
+              onClick={() => {
+                setThemeId(t.id);
+                setScheme(t.origin ?? "light");
+              }}
               className={cn(
                 "inline-flex shrink-0 items-center gap-2 rounded-full border py-1 pr-3 pl-1.5 text-xs transition-colors",
                 on ? "border-foreground bg-foreground text-background" : "bg-card text-muted-foreground hover:text-foreground",
@@ -107,7 +108,7 @@ export function Specimen() {
         })}
       </div>
       <p className="mt-1 font-mono text-xs text-muted-foreground">
-        the real <span className="text-foreground">setTheme()</span> — the whole site follows, and it sticks
+        one prop — <span className="text-foreground">{`theme="${themeId}"`}</span> — this calendar only; setTheme() when you want the whole site
       </p>
 
       <div className="mt-4 h-[26rem] overflow-hidden rounded-xl border bg-background text-foreground shadow-sm sm:h-[32rem] [&_[data-craft=edge-scroll]]:overscroll-auto">
@@ -118,6 +119,8 @@ export function Specimen() {
           persistence={false}
           defaultDate={busyWeekday()}
           designMode={false}
+          theme={themeId}
+          scheme={scheme}
         >
           <Kloq.Toolbar />
         </Kloq>

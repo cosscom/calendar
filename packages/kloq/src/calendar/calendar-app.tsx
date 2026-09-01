@@ -10,6 +10,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { prefersReducedMotion } from "../lib/springs";
 import {
   DesignModeHint,
   DesignModeOverlay,
@@ -136,6 +137,13 @@ export interface KloqProps extends KloqConfig {
   children?: ReactNode;
   /** Merged onto the root element's classes. The root is `h-full`. */
   className?: string;
+  /**
+   * Scope a theme to this calendar: stamps `data-kloq-theme` on the root and its
+   * portal container, nothing else. Omit to follow the page (`setTheme` / `<html>`).
+   */
+  theme?: string;
+  /** Pin this calendar's colour scheme regardless of the page's `.dark`. Omit to follow the page. */
+  scheme?: "light" | "dark";
   /**
    * The current view — `"day"`, `"week"`, `"month"`, `"agenda"`, `"year"`, or an n-day span (2–14).
    * Controlled when provided: the switcher and ⌘K only request a change through `onViewChange`.
@@ -268,6 +276,8 @@ function atNoon(day: Date | undefined): Date {
 export function CalendarApp({
   weekStartsOn = 1,
   components,
+  theme,
+  scheme,
   storage,
   persistence,
   designMode = true,
@@ -305,6 +315,30 @@ export function CalendarApp({
       el.remove();
     };
   }, []);
+  // a scoped theme/scheme must reach the portals too — they live under <body>, outside the root
+  useLayoutEffect(() => {
+    if (!portalEl) return;
+    if (theme && theme !== "coss") portalEl.setAttribute("data-kloq-theme", theme);
+    else portalEl.removeAttribute("data-kloq-theme");
+    portalEl.classList.toggle("dark", scheme === "dark");
+    portalEl.classList.toggle("light", scheme === "light");
+  }, [portalEl, theme, scheme]);
+  // same crossfade setTheme() gives a page-level swap
+  const themeSeen = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    const key = `${theme ?? ""}|${scheme ?? ""}`;
+    if (themeSeen.current === undefined) {
+      themeSeen.current = key;
+      return;
+    }
+    if (themeSeen.current === key) return;
+    themeSeen.current = key;
+    if (prefersReducedMotion()) return;
+    const root = document.documentElement;
+    root.classList.add("kloq-theme-fading");
+    const t = window.setTimeout(() => root.classList.remove("kloq-theme-fading"), 260);
+    return () => window.clearTimeout(t);
+  }, [theme, scheme]);
   // during render, not an effect: children hydrate theme/density in their own layout effects, which run first
   const storageSeen = useRef<StorageSetting | symbol>(UNSET);
   if (storageSeen.current !== storage) {
@@ -363,6 +397,8 @@ export function CalendarApp({
         <RecurrenceScopeProvider>
           <CalendarAppInner
             weekStartsOn={weekStartsOn}
+            theme={theme}
+            scheme={scheme}
             designMode={designMode}
             commandPalette={commandPalette}
             workingHours={workingHours}
@@ -405,6 +441,8 @@ interface InnerProps
     | "lanes"
     | "laneAdapter"
     | "timelineWindow"
+    | "theme"
+    | "scheme"
   > {
   weekStartsOn: number;
   designMode: boolean | { hint?: boolean };
@@ -435,6 +473,8 @@ const DEFAULT_LANE_ADAPTER: LaneAdapter = byResourceId();
 
 function CalendarAppInner({
   weekStartsOn,
+  theme,
+  scheme,
   view: viewProp,
   defaultView,
   onViewChange,
@@ -504,6 +544,7 @@ function CalendarAppInner({
     const mq = matchMedia("(prefers-color-scheme: dark)");
     const html = document.documentElement;
     const apply = () => {
+      if (scheme) return; // a pinned `scheme` owns the class
       const bare = !html.classList.contains("dark") && !html.classList.contains("light");
       const on = bare && getScheme() === "system" && mq.matches;
       for (const el of els) el.classList.toggle("dark", on);
@@ -516,7 +557,7 @@ function CalendarAppInner({
       mq.removeEventListener("change", apply);
       mo.disconnect();
     };
-  }, [portalEl]);
+  }, [portalEl, scheme]);
   const nav = useViewNavigation({
     viewProp,
     defaultView,
@@ -1047,6 +1088,7 @@ function CalendarAppInner({
       <div
         ref={rootRef}
         data-kloq-root
+        data-kloq-theme={theme && theme !== "coss" ? theme : undefined}
         onDoubleClick={(e) => {
           if (!onEventDoubleClick) return;
           const el = (e.target as Element).closest<HTMLElement>("[data-cal-event]");
@@ -1055,7 +1097,7 @@ function CalendarAppInner({
           const ev = calendarStore.get(masterIdOf(id));
           if (ev) onEventDoubleClick(ev, id);
         }}
-        className={cn("flex h-full flex-col overflow-hidden", className)}
+        className={cn("flex h-full flex-col overflow-hidden", scheme, className)}
         style={
           {
             "--kloq-hour-height": `${g.hourHeight}px`,

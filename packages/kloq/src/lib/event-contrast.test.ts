@@ -90,7 +90,7 @@ function scope(theme: string | null, scheme: "light" | "dark"): Vars {
     for (const [k, v] of block(
       css,
       scheme === "dark"
-        ? `[data-kloq-theme="${theme}"] .dark [data-kloq-root]`
+        ? `[data-kloq-theme="${theme}"][data-kloq-root].dark`
         : `[data-kloq-theme="${theme}"][data-kloq-root]`,
     ))
       vars.set(k, v);

@@ -1,4 +1,4 @@
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is(.dark *):not(:where(.light, .light *)));
 
 /* `reference`: map the font utilities to the host's variables without emitting a
    cyclic `--font-sans: var(--font-sans)` on :root that would clobber the host's own. */
@@ -201,7 +201,7 @@
   --sidebar-ring: var(--color-neutral-400);
 }
 
-.dark [data-kloq-root],
+.dark [data-kloq-root]:not(:where(.light)),
 [data-kloq-root].dark {
   color-scheme: dark;
   --destructive-foreground: var(--color-red-400);
@@ -450,7 +450,8 @@ body[data-cal-duplicating] [data-cal-event] {
     transition-property: opacity !important;
   }
 }
-/* kloq themes — token overrides for a [data-kloq-root] under [data-kloq-theme] / .dark[data-kloq-theme] (html, usually).
+/* kloq themes — token overrides for a [data-kloq-root] under [data-kloq-theme] / .dark[data-kloq-theme] (html, usually),
+   or with the attribute and a pinned .light/.dark on the root itself — how the `theme`/`scheme` props scope one instance.
    Colours, --radius, fonts and the --shadow-xs/sm/md/lg stacks (which every elevated surface reads at runtime). */
 
 /* theme swap crossfade, added briefly by setTheme() */
@@ -485,9 +486,11 @@ body[data-cal-duplicating] [data-cal-event] {
   --input: --alpha(var(--color-indigo-950) / 12%);
   --ring: var(--color-indigo-400);
 }
-.dark[data-kloq-theme="midnight"] [data-kloq-root],
-.dark [data-kloq-theme="midnight"] [data-kloq-root],
-[data-kloq-theme="midnight"] .dark [data-kloq-root] {
+.dark[data-kloq-theme="midnight"] [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="midnight"] [data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="midnight"] .dark [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="midnight"][data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="midnight"][data-kloq-root].dark {
   --background: color-mix(in srgb, var(--color-slate-950) 82%, var(--color-indigo-950));
   --foreground: var(--color-slate-100);
   --card: color-mix(in srgb, var(--color-slate-950) 72%, var(--color-indigo-950));
@@ -526,9 +529,11 @@ body[data-cal-duplicating] [data-cal-event] {
   --input: --alpha(var(--color-stone-800) / 14%);
   --ring: var(--color-amber-700);
 }
-.dark[data-kloq-theme="paper"] [data-kloq-root],
-.dark [data-kloq-theme="paper"] [data-kloq-root],
-[data-kloq-theme="paper"] .dark [data-kloq-root] {
+.dark[data-kloq-theme="paper"] [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="paper"] [data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="paper"] .dark [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="paper"][data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="paper"][data-kloq-root].dark {
   --font-heading: Georgia, "Times New Roman", serif;
   --radius: 0.25rem;
   --background: color-mix(in srgb, var(--color-stone-950) 94%, var(--color-amber-400));
@@ -568,9 +573,11 @@ body[data-cal-duplicating] [data-cal-event] {
   --input: --alpha(var(--color-emerald-950) / 14%);
   --ring: var(--color-emerald-600);
 }
-.dark[data-kloq-theme="forest"] [data-kloq-root],
-.dark [data-kloq-theme="forest"] [data-kloq-root],
-[data-kloq-theme="forest"] .dark [data-kloq-root] {
+.dark[data-kloq-theme="forest"] [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="forest"] [data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="forest"] .dark [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="forest"][data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="forest"][data-kloq-root].dark {
   --radius: 0.5rem;
   --background: color-mix(in srgb, var(--color-neutral-950) 88%, var(--color-emerald-900));
   --foreground: color-mix(in srgb, var(--color-neutral-100) 88%, var(--color-emerald-200));
@@ -609,9 +616,11 @@ body[data-cal-duplicating] [data-cal-event] {
   --input: --alpha(var(--color-violet-950) / 13%);
   --ring: var(--color-violet-500);
 }
-.dark[data-kloq-theme="ultraviolet"] [data-kloq-root],
-.dark [data-kloq-theme="ultraviolet"] [data-kloq-root],
-[data-kloq-theme="ultraviolet"] .dark [data-kloq-root] {
+.dark[data-kloq-theme="ultraviolet"] [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="ultraviolet"] [data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="ultraviolet"] .dark [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="ultraviolet"][data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="ultraviolet"][data-kloq-root].dark {
   --radius: 0.875rem;
   --background: color-mix(in srgb, var(--color-neutral-950) 80%, var(--color-violet-950));
   --foreground: var(--color-violet-50);
@@ -652,9 +661,11 @@ body[data-cal-duplicating] [data-cal-event] {
   --input: --alpha(var(--color-green-950) / 16%);
   --ring: var(--color-green-600);
 }
-.dark[data-kloq-theme="terminal"] [data-kloq-root],
-.dark [data-kloq-theme="terminal"] [data-kloq-root],
-[data-kloq-theme="terminal"] .dark [data-kloq-root] {
+.dark[data-kloq-theme="terminal"] [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="terminal"] [data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="terminal"] .dark [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="terminal"][data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="terminal"][data-kloq-root].dark {
   --font-sans: var(--font-geist-mono), ui-monospace, monospace;
   --font-heading: var(--font-geist-mono), ui-monospace, monospace;
   --radius: 0.125rem;
@@ -695,9 +706,11 @@ body[data-cal-duplicating] [data-cal-event] {
   --input: --alpha(var(--color-rose-950) / 13%);
   --ring: var(--color-rose-400);
 }
-.dark[data-kloq-theme="rose"] [data-kloq-root],
-.dark [data-kloq-theme="rose"] [data-kloq-root],
-[data-kloq-theme="rose"] .dark [data-kloq-root] {
+.dark[data-kloq-theme="rose"] [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="rose"] [data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="rose"] .dark [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="rose"][data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="rose"][data-kloq-root].dark {
   --radius: 0.875rem;
   --background: color-mix(in srgb, var(--color-neutral-950) 88%, var(--color-rose-900));
   --foreground: var(--color-rose-50);
@@ -737,9 +750,11 @@ body[data-cal-duplicating] [data-cal-event] {
   --input: --alpha(#6c664b / 26%);
   --ring: #a3144d;
 }
-.dark[data-kloq-theme="dracula"] [data-kloq-root],
-.dark [data-kloq-theme="dracula"] [data-kloq-root],
-[data-kloq-theme="dracula"] .dark [data-kloq-root] {
+.dark[data-kloq-theme="dracula"] [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="dracula"] [data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="dracula"] .dark [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="dracula"][data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="dracula"][data-kloq-root].dark {
   --background: #282a36;
   --foreground: #f8f8f2;
   --card: #2f3240;
@@ -776,9 +791,11 @@ body[data-cal-duplicating] [data-cal-event] {
   --input: --alpha(#4c566a / 26%);
   --ring: #88c0d0;
 }
-.dark[data-kloq-theme="nord"] [data-kloq-root],
-.dark [data-kloq-theme="nord"] [data-kloq-root],
-[data-kloq-theme="nord"] .dark [data-kloq-root] {
+.dark[data-kloq-theme="nord"] [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="nord"] [data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="nord"] .dark [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="nord"][data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="nord"][data-kloq-root].dark {
   --background: #2e3440;
   --foreground: #eceff4;
   --card: #3b4252;
@@ -815,9 +832,11 @@ body[data-cal-duplicating] [data-cal-event] {
   --input: --alpha(#848cb5 / 38%);
   --ring: #9854f1;
 }
-.dark[data-kloq-theme="tokyo-night"] [data-kloq-root],
-.dark [data-kloq-theme="tokyo-night"] [data-kloq-root],
-[data-kloq-theme="tokyo-night"] .dark [data-kloq-root] {
+.dark[data-kloq-theme="tokyo-night"] [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="tokyo-night"] [data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="tokyo-night"] .dark [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="tokyo-night"][data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="tokyo-night"][data-kloq-root].dark {
   --background: #1a1b26;
   --foreground: #c0caf5;
   --card: #24283b;
@@ -854,9 +873,11 @@ body[data-cal-duplicating] [data-cal-event] {
   --input: --alpha(#9ca0b0 / 44%);
   --ring: #1e66d5;
 }
-.dark[data-kloq-theme="catppuccin"] [data-kloq-root],
-.dark [data-kloq-theme="catppuccin"] [data-kloq-root],
-[data-kloq-theme="catppuccin"] .dark [data-kloq-root] {
+.dark[data-kloq-theme="catppuccin"] [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="catppuccin"] [data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="catppuccin"] .dark [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="catppuccin"][data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="catppuccin"][data-kloq-root].dark {
   --background: #1e1e2e;
   --foreground: #cdd6f4;
   --card: #313244;
@@ -894,9 +915,11 @@ body[data-cal-duplicating] [data-cal-event] {
   --input: --alpha(#7c6f64 / 38%);
   --ring: #b57614;
 }
-.dark[data-kloq-theme="gruvbox"] [data-kloq-root],
-.dark [data-kloq-theme="gruvbox"] [data-kloq-root],
-[data-kloq-theme="gruvbox"] .dark [data-kloq-root] {
+.dark[data-kloq-theme="gruvbox"] [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="gruvbox"] [data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="gruvbox"] .dark [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="gruvbox"][data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="gruvbox"][data-kloq-root].dark {
   --radius: 0.25rem;
   --background: #282828;
   --foreground: #ebdbb2;
@@ -934,9 +957,11 @@ body[data-cal-duplicating] [data-cal-event] {
   --input: --alpha(#93a1a1 / 52%);
   --ring: #b58900;
 }
-.dark[data-kloq-theme="solarized"] [data-kloq-root],
-.dark [data-kloq-theme="solarized"] [data-kloq-root],
-[data-kloq-theme="solarized"] .dark [data-kloq-root] {
+.dark[data-kloq-theme="solarized"] [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="solarized"] [data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="solarized"] .dark [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="solarized"][data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="solarized"][data-kloq-root].dark {
   --background: #002b36;
   --foreground: #839496;
   --card: #073642;
@@ -973,9 +998,11 @@ body[data-cal-duplicating] [data-cal-event] {
   --input: --alpha(#a0a1a7 / 42%);
   --ring: #a626a4;
 }
-.dark[data-kloq-theme="one"] [data-kloq-root],
-.dark [data-kloq-theme="one"] [data-kloq-root],
-[data-kloq-theme="one"] .dark [data-kloq-root] {
+.dark[data-kloq-theme="one"] [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="one"] [data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="one"] .dark [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="one"][data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="one"][data-kloq-root].dark {
   --background: #282c34;
   --foreground: #abb2bf;
   --card: #31353f;
@@ -1018,9 +1045,11 @@ body[data-cal-duplicating] [data-cal-event] {
   --shadow-md: 0 2px 6px -1px --alpha(var(--shadow-color) / 8%);
   --shadow-lg: 0 2px 6px -1px --alpha(var(--shadow-color) / 8%), 0 8px 24px -4px --alpha(var(--shadow-color) / 8%);
 }
-.dark[data-kloq-theme="calcom"] [data-kloq-root],
-.dark [data-kloq-theme="calcom"] [data-kloq-root],
-[data-kloq-theme="calcom"] .dark [data-kloq-root] {
+.dark[data-kloq-theme="calcom"] [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="calcom"] [data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="calcom"] .dark [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="calcom"][data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="calcom"][data-kloq-root].dark {
   --font-heading: var(--font-cal-sans, "Cal Sans"), var(--font-sans);
   --radius: 0.5rem;
   --background: #101010;
@@ -1069,9 +1098,11 @@ body[data-cal-duplicating] [data-cal-event] {
   --shadow-md: 0 2px 4px 0 --alpha(var(--shadow-color) / 6%), 0 6px 12px -4px --alpha(var(--shadow-color) / 8%);
   --shadow-lg: 0 4px 8px -4px --alpha(var(--shadow-color) / 10%), 0 12px 32px -8px --alpha(var(--shadow-color) / 14%);
 }
-.dark[data-kloq-theme="graphite"] [data-kloq-root],
-.dark [data-kloq-theme="graphite"] [data-kloq-root],
-[data-kloq-theme="graphite"] .dark [data-kloq-root] {
+.dark[data-kloq-theme="graphite"] [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="graphite"] [data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="graphite"] .dark [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="graphite"][data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="graphite"][data-kloq-root].dark {
   --radius: 0.5rem;
   --background: #08090a;
   --foreground: #f7f8f8;
@@ -1119,9 +1150,11 @@ body[data-cal-duplicating] [data-cal-event] {
   --shadow-md: 0 4px 16px -2px --alpha(var(--shadow-color) / 12%);
   --shadow-lg: 0 2px 8px 0 --alpha(var(--shadow-color) / 8%), 0 8px 32px -4px --alpha(var(--shadow-color) / 18%);
 }
-.dark[data-kloq-theme="ember"] [data-kloq-root],
-.dark [data-kloq-theme="ember"] [data-kloq-root],
-[data-kloq-theme="ember"] .dark [data-kloq-root] {
+.dark[data-kloq-theme="ember"] [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="ember"] [data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="ember"] .dark [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="ember"][data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="ember"][data-kloq-root].dark {
   --radius: 0.75rem;
   --background: #07080a;
   --foreground: #f5f5f5;
@@ -1170,9 +1203,11 @@ body[data-cal-duplicating] [data-cal-event] {
   --shadow-md: 0 2px 2px 0 --alpha(var(--shadow-color) / 4%), 0 8px 8px -8px --alpha(var(--shadow-color) / 4%);
   --shadow-lg: 0 1px 1px 0 --alpha(var(--shadow-color) / 2%), 0 4px 8px -4px --alpha(var(--shadow-color) / 4%), 0 16px 24px -8px --alpha(var(--shadow-color) / 6%);
 }
-.dark[data-kloq-theme="geist"] [data-kloq-root],
-.dark [data-kloq-theme="geist"] [data-kloq-root],
-[data-kloq-theme="geist"] .dark [data-kloq-root] {
+.dark[data-kloq-theme="geist"] [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="geist"] [data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="geist"] .dark [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="geist"][data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="geist"][data-kloq-root].dark {
   --font-sans: var(--font-geist-sans, "Geist"), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-geist-sans, "Geist"), ui-sans-serif, system-ui, sans-serif;
   --radius: 0.375rem;
@@ -1223,9 +1258,11 @@ body[data-cal-duplicating] [data-cal-event] {
   --shadow-md: 0 4px 12px 0 --alpha(var(--shadow-color) / 6%);
   --shadow-lg: 0 1px 2px 0 --alpha(var(--shadow-color) / 4%), 0 8px 24px 0 --alpha(var(--shadow-color) / 8%);
 }
-.dark[data-kloq-theme="ivory"] [data-kloq-root],
-.dark [data-kloq-theme="ivory"] [data-kloq-root],
-[data-kloq-theme="ivory"] .dark [data-kloq-root] {
+.dark[data-kloq-theme="ivory"] [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="ivory"] [data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="ivory"] .dark [data-kloq-root]:not(:where(.light)),
+.dark [data-kloq-theme="ivory"][data-kloq-root]:not(:where(.light)),
+[data-kloq-theme="ivory"][data-kloq-root].dark {
   --font-sans: ui-sans-serif, -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
   --font-heading: ui-sans-serif, -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
   --radius: 0.75rem;

@@ -87,6 +87,8 @@ export const KLOQ_PROPS: KloqPropDef[] = [
   { name: "currentUserEmail", type: "string", description: 'Who "you" are. Enables RSVP, per-person conflicts and showDeclinedEvents.', group: "Behaviour" },
   { name: "showDeclinedEvents", type: "boolean", description: "Draw events you have declined.", default: "true", group: "Behaviour" },
   { name: "keymap", type: "Keymap", description: "Overrides for the remappable mnemonics.", group: "Behaviour" },
+  { name: "theme", type: "string", description: "Scope a theme to this calendar and its portals — no <html> attribute, no localStorage. Omit to follow the page (setTheme). See Theming.", group: "Behaviour" },
+  { name: "scheme", type: '"light" | "dark"', description: "Pin this calendar's colour scheme regardless of the page's .dark. Omit to follow the page.", group: "Behaviour" },
   { name: "components", type: "Partial<KloqComponents>", description: "Slot overrides — swap any visual piece; the engine keeps the physics.", group: "Advanced" },
   { name: "makeId", type: "() => string", description: "Id factory for everything the calendar creates.", default: "random UUID", group: "Advanced" },
   { name: "ssr", type: "boolean", description: "Render the event layer on the server too. Only hydration-safe with controlled events, a date and displayTimeZone.", default: "false", group: "Advanced" },

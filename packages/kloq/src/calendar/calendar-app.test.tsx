@@ -282,3 +282,43 @@ describe("<Kloq> ⌘K palette", () => {
     expect(document.body.textContent).not.toContain("Reset sample events");
   });
 });
+
+describe("<Kloq> scoped theme and scheme", () => {
+  afterEach(cleanup);
+
+  const portal = () => document.body.querySelector<HTMLElement>("[data-kloq-portal]")!;
+
+  it("theme stamps data-kloq-theme on the root and the portal container", () => {
+    const { root } = mount([], { theme: "dracula" });
+    expect(root.getAttribute("data-kloq-theme")).toBe("dracula");
+    expect(portal().getAttribute("data-kloq-theme")).toBe("dracula");
+  });
+
+  it("scheme pins a class on both; omitting both leaves the page in charge", () => {
+    const { root, rerender } = mount([], { theme: "nord", scheme: "dark" });
+    expect(root.classList.contains("dark")).toBe(true);
+    expect(portal().classList.contains("dark")).toBe(true);
+    rerender(
+      <div style={{ height: 800 }}>
+        <Kloq events={[]} view="week" date={ANCHOR} persistence={false} theme="nord" scheme="light" />
+      </div>,
+    );
+    expect(root.classList.contains("dark")).toBe(false);
+    expect(root.classList.contains("light")).toBe(true);
+    expect(portal().classList.contains("light")).toBe(true);
+    rerender(
+      <div style={{ height: 800 }}>
+        <Kloq events={[]} view="week" date={ANCHOR} persistence={false} />
+      </div>,
+    );
+    expect(root.hasAttribute("data-kloq-theme")).toBe(false);
+    expect(portal().hasAttribute("data-kloq-theme")).toBe(false);
+    expect(portal().classList.contains("light")).toBe(false);
+  });
+
+  it('theme="coss" means the base tokens — no attribute, like setTheme("coss")', () => {
+    const { root } = mount([], { theme: "coss" });
+    expect(root.hasAttribute("data-kloq-theme")).toBe(false);
+    expect(portal().hasAttribute("data-kloq-theme")).toBe(false);
+  });
+});

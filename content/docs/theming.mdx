@@ -78,6 +78,25 @@ import {
 const off = watchSystemScheme(); // re-applies on OS changes while pref is "system"
 ```
 
+## Scoping a theme to one calendar
+
+`setTheme` and `setScheme` are page-level: they stamp `<html>` and persist, and
+every calendar on the page follows. To dress a single instance instead —
+two calendars in two brands, a themed embed inside a host with its own look, a
+theme picker that previews without committing — pass `theme` and `scheme` as
+props. They stamp the calendar's root and its portal container (menus, popovers
+and dialogs render at body level, so the scope has to travel with them) and
+touch nothing else: no `<html>` attribute, no localStorage.
+
+```tsx
+<Kloq theme="dracula" scheme="dark" />
+<Kloq theme="solarized" scheme="light" />
+```
+
+Omit either prop and that axis follows the page again. `scheme` pins the
+colour scheme even when the page's `.dark` disagrees — a `scheme="light"`
+calendar stays light on a dark page, `dark:` utilities included.
+
 ## Zero-flash SSR restore
 
 Theme and scheme persist in localStorage, which the server cannot read — so a
