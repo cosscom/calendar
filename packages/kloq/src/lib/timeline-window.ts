@@ -6,6 +6,7 @@
  */
 
 import { createVerticalAxis, type KloqAxis } from "./axis";
+import { clampZoom, ZOOM_STEPS } from "./density";
 import { startOfLocalDay } from "./instant";
 
 export interface TimelineWindow {
@@ -101,6 +102,19 @@ export function resolveWindow(
       ? proposed
       : new Date(start.getTime() + slotMinutes * MS_PER_MIN);
   return { start, end, slotMinutes, pxPerSlot };
+}
+
+/**
+ * Apply a zoom rung. The same ladder the calendar's hour height uses, applied
+ * to px per slot: zoom changes how wide time is drawn, never how much of it is
+ * shown. `w` is already a resolved window with concrete `start`/`end` (the
+ * caller derives those off the anchor before zooming), so routing the scaled
+ * result back through `resolveWindow` lands in its controlled branch — a
+ * pure passthrough for `start`/`end` here, not a mode change — while still
+ * getting `pxPerSlot`'s own clamping rules applied.
+ */
+export function zoomWindow(w: TimelineWindow, zoom: number): TimelineWindow {
+  return resolveWindow({ ...w, pxPerSlot: w.pxPerSlot * ZOOM_STEPS[clampZoom(zoom)] });
 }
 
 /** Minutes from the window's start to an instant. Negative before it. */

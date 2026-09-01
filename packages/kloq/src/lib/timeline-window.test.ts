@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createHorizontalAxis, resolveWindow, ticksOf } from "./timeline-window";
+import { createHorizontalAxis, resolveWindow, ticksOf, zoomWindow } from "./timeline-window";
+import { ZOOM_DEFAULT } from "./density";
 
 /** One working day, half-hour slots, 40px each — the room-booking shape. */
 const dayWindow = () =>
@@ -123,5 +124,25 @@ describe("ticksOf", () => {
 
   it("labels every tick", () => {
     for (const tick of ticksOf(dayWindow())) expect(tick.label).not.toBe("");
+  });
+});
+
+describe("zoomWindow", () => {
+  it("leaves the default rung untouched", () => {
+    const w = dayWindow();
+    expect(zoomWindow(w, ZOOM_DEFAULT).pxPerSlot).toBe(w.pxPerSlot);
+  });
+
+  it("scales only the px, never the time span", () => {
+    const w = dayWindow();
+    const zoomed = zoomWindow(w, ZOOM_DEFAULT + 2);
+    expect(zoomed.pxPerSlot).toBeGreaterThan(w.pxPerSlot);
+    expect(zoomed.slotMinutes).toBe(w.slotMinutes);
+    expect(zoomed.start).toEqual(w.start);
+    expect(zoomed.end).toEqual(w.end);
+  });
+
+  it("coerces a junk rung to the default rather than throwing", () => {
+    expect(zoomWindow(dayWindow(), NaN).pxPerSlot).toBe(dayWindow().pxPerSlot);
   });
 });

@@ -8,8 +8,11 @@
  * persistence, the optimistic commit seam, constraints and design mode all work
  * here with no extra wiring.
  *
- * Zoom is not wired yet: `window` is used exactly as passed. A later task
- * layers `zoomWindow` in here without touching anything else in this file.
+ * Zoom is driven by the calendar's existing zoom control: `zoomWindow`
+ * scales `window`'s `pxPerSlot` off `useKloqSettings().zoom`, the same
+ * ladder the calendar's own hour height uses. Everything downstream
+ * (`projectTimeline`, `useTimelineDrag`, the grid) reads the zoomed window,
+ * never the raw prop.
  */
 
 import { useCallback, useMemo, useRef } from "react";
@@ -24,7 +27,7 @@ import type { PlacedEvent } from "../lib/calendar-types";
 import { formatInstant } from "../lib/instant";
 import { allows, NO_CONSTRAINTS } from "../lib/constraints";
 import { projectTimeline } from "../lib/timeline-projection";
-import { createHorizontalAxis, defaultBookingSpan, instantAtMinute, type TimelineWindow } from "../lib/timeline-window";
+import { createHorizontalAxis, defaultBookingSpan, instantAtMinute, zoomWindow, type TimelineWindow } from "../lib/timeline-window";
 import type { Lane, LaneAdapter } from "../lib/lane";
 import type { WorkingHours } from "../calendar/time-shade";
 import { TimelineGrid } from "./timeline-grid";
@@ -133,9 +136,7 @@ export function TimelineApp({
   const BAR_HEIGHT = g.densityTokens.chipHeight + 8;
   const ROW_HEIGHT = BAR_HEIGHT * DEFAULT_LANE_SUBROWS + 6;
 
-  // Task 15 replaces this with `zoomWindow(window, g.zoom)`; for now the
-  // window is used exactly as the host resolved it.
-  const zoomed = window;
+  const zoomed = useMemo(() => zoomWindow(window, g.zoom), [window, g.zoom]);
 
   const projected = useMemo(
     () => projectTimeline(events, lanes, zoomed, adapter),
