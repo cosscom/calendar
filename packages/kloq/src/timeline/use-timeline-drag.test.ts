@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { clampSpan, createDraft, laneIndexAt, rowOffsets } from "./use-timeline-drag";
+import {
+  clampSpan,
+  createDraft,
+  laneFromY,
+  meetsMinDuration,
+  moveTarget,
+  rowOffsets,
+} from "./use-timeline-drag";
 import type { Lane } from "../lib/lane";
 
 const draft = (anchorMin: number, pointerMin: number) =>
@@ -76,39 +83,83 @@ describe("rowOffsets", () => {
   });
 });
 
-describe("laneIndexAt", () => {
-  const rows = rowOffsets(
-    [
-      { id: "a", label: "A", height: 40 },
-      { id: "b", label: "B", height: 30 },
-      { id: "c", label: "C", height: 60 },
-    ],
-    30,
-  );
+describe("moveTarget", () => {
+  const move = (pointerMin: number) =>
+    moveTarget({
+      grabOffsetMin: 20,
+      pointerMin,
+      duration: 60,
+      snap: 15,
+      windowEndMin: 600,
+    });
 
-  it("resolves the first row at its top edge", () => {
-    expect(laneIndexAt(0, rows)).toBe(0);
+  it("keeps the grabbed point welded under the pointer", () => {
+    expect(move(200)).toEqual({ startMin: 180, endMin: 240 });
   });
 
-  it("resolves the boundary between two rows to the lower row", () => {
-    expect(laneIndexAt(39.9, rows)).toBe(0);
-    expect(laneIndexAt(40, rows)).toBe(1);
+  it("snaps the start, preserving the duration exactly", () => {
+    const out = move(208);
+    expect(out.endMin - out.startMin).toBe(60);
+    expect(out.startMin % 15).toBe(0);
   });
 
-  it("resolves the boundary into the last row", () => {
-    expect(laneIndexAt(69.9, rows)).toBe(1);
-    expect(laneIndexAt(70, rows)).toBe(2);
+  it("refuses to run off the left edge", () => {
+    expect(move(0)).toEqual({ startMin: 0, endMin: 60 });
   });
 
-  it("clamps a y above the first row to the first row", () => {
-    expect(laneIndexAt(-20, rows)).toBe(0);
+  it("refuses to run off the right edge", () => {
+    expect(move(9999)).toEqual({ startMin: 540, endMin: 600 });
+  });
+});
+
+describe("laneFromY", () => {
+  // three 48px rows starting at y=0
+  const tops = [0, 48, 96];
+  const rect = { top: 0, bottom: 144 } as DOMRect;
+
+  it("finds the row under the pointer", () => {
+    expect(laneFromY(10, rect, tops)).toBe(0);
+    expect(laneFromY(60, rect, tops)).toBe(1);
+    expect(laneFromY(100, rect, tops)).toBe(2);
   });
 
-  it("clamps a y below the last row to the last row", () => {
-    expect(laneIndexAt(10_000, rows)).toBe(2);
+  it("clamps above the first row and below the last", () => {
+    expect(laneFromY(-50, rect, tops)).toBe(0);
+    expect(laneFromY(9999, rect, tops)).toBe(2);
   });
 
-  it("returns 0 (an index into nothing) when there are no rows", () => {
-    expect(laneIndexAt(50, [])).toBe(0);
+  it("agrees with rowOffsets-derived tops on row boundaries", () => {
+    const rows = rowOffsets(
+      [
+        { id: "a", label: "A", height: 40 },
+        { id: "b", label: "B", height: 30 },
+        { id: "c", label: "C", height: 60 },
+      ],
+      30,
+    );
+    const laneTops = rows.map((r) => r.top);
+    const bandRect = { top: 0, bottom: 130 } as DOMRect;
+    expect(laneFromY(0, bandRect, laneTops)).toBe(0);
+    expect(laneFromY(39.9, bandRect, laneTops)).toBe(0);
+    expect(laneFromY(40, bandRect, laneTops)).toBe(1);
+    expect(laneFromY(69.9, bandRect, laneTops)).toBe(1);
+    expect(laneFromY(70, bandRect, laneTops)).toBe(2);
+  });
+});
+
+describe("meetsMinDuration", () => {
+  it("refuses the clamped zero-length edge case (anchor 597, snap 15, window 600)", () => {
+    const raw = createDraft({ anchorMin: 597, pointerMin: 597, snap: 15, minDuration: 15 });
+    const span = clampSpan(raw, 0, 600);
+    expect(span).toEqual({ startMin: 600, endMin: 600 });
+    expect(meetsMinDuration(span, 15)).toBe(false);
+  });
+
+  it("accepts a span exactly at the floor", () => {
+    expect(meetsMinDuration({ startMin: 0, endMin: 15 }, 15)).toBe(true);
+  });
+
+  it("refuses a span short of the floor", () => {
+    expect(meetsMinDuration({ startMin: 0, endMin: 10 }, 15)).toBe(false);
   });
 });

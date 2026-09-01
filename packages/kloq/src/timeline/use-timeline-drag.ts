@@ -10,9 +10,8 @@
  * shared drag-engine constants and DOM leaf helpers) but never touches the
  * calendar engine itself.
  *
- * Scope for this task: the create gesture only — drag across an empty row to
- * draft a booking. Move and resize land in later tasks and will extend the
- * `Drag` union this file defines.
+ * Scope for this task: create and move. Resize lands in Task 13 and will
+ * extend the `Drag` union this file defines.
  */
 
 import { useEffect, useState } from "react";
@@ -38,7 +37,8 @@ import type { KloqAxis } from "../lib/axis";
 import type { Lane } from "../lib/lane";
 import { useLatest } from "../lib/use-latest";
 import { EDGE_ZONE, EDGE_MAX_V, EASE, TOUCH_CREATE_MIN } from "../lib/drag-engine/constants";
-import { capturePointer } from "../lib/drag-engine/dom";
+import { capturePointer, landCommit } from "../lib/drag-engine/dom";
+import type { CommitResult } from "../lib/drag-engine/types";
 
 export interface CreateDraftOptions {
   /** where the gesture started, in minutes from the window origin */
@@ -93,6 +93,61 @@ export function clampSpan(
   };
 }
 
+/**
+ * The floor `finishCreate`/`finishMove` share before committing: the
+ * calendar's `finishCreate` refuses to commit a span shorter than
+ * `minEventMinutes` rather than let a clamped edge case (a window-edge
+ * anchor, snapped past the window boundary) create a zero-minute booking.
+ */
+export function meetsMinDuration(
+  span: { startMin: number; endMin: number },
+  minDurationMinutes: number,
+): boolean {
+  return span.endMin - span.startMin >= minDurationMinutes;
+}
+
+export interface MoveTargetOptions {
+  /** how far into the bar, in minutes, the pointer grabbed it */
+  grabOffsetMin: number;
+  pointerMin: number;
+  /** the bar's length, preserved exactly across the move */
+  duration: number;
+  snap: number;
+  /** the window's last minute */
+  windowEndMin: number;
+}
+
+/**
+ * A move preserves duration exactly and welds the grabbed point under the
+ * pointer; only the start snaps, and the whole bar is held inside the window.
+ */
+export function moveTarget({
+  grabOffsetMin,
+  pointerMin,
+  duration,
+  snap,
+  windowEndMin,
+}: MoveTargetOptions): { startMin: number; endMin: number } {
+  const raw = pointerMin - grabOffsetMin;
+  const snapped = Math.round(raw / snap) * snap;
+  const startMin = Math.max(0, Math.min(windowEndMin - duration, snapped));
+  return { startMin, endMin: startMin + duration };
+}
+
+/** The row under a pointer, clamped to the ends rather than reporting -1. */
+export function laneFromY(
+  y: number,
+  rect: DOMRect,
+  laneTops: readonly number[],
+): number {
+  const local = y - rect.top;
+  let index = 0;
+  for (let i = 0; i < laneTops.length; i += 1) {
+    if (local >= laneTops[i]) index = i;
+  }
+  return Math.max(0, Math.min(laneTops.length - 1, index));
+}
+
 /** One row's vertical band, top-down. Lane heights vary, so this can't be a division. */
 export interface RowBand {
   top: number;
@@ -113,22 +168,6 @@ export function rowOffsets(lanes: readonly Lane[], rowHeight: number): RowBand[]
     y += height;
     return { top, height };
   });
-}
-
-/**
- * Which row a y-coordinate (relative to the same origin `rows` was built
- * from) falls in. Clamped at both ends: a y above the first row or below the
- * last still resolves to a row, the way `dayFromX` clamps a day index in the
- * calendar engine. `rows.length === 0` returns 0 — an index into an empty
- * array — because a caller with no lanes has nothing to index into anyway;
- * it never dereferences without checking the lane exists.
- */
-export function laneIndexAt(y: number, rows: readonly RowBand[]): number {
-  if (rows.length === 0) return 0;
-  for (let i = 0; i < rows.length; i++) {
-    if (y < rows[i].top + rows[i].height) return i;
-  }
-  return rows.length - 1;
 }
 
 /** What the create gesture hands back on commit. */
@@ -173,12 +212,24 @@ export interface TimelineDragOpts {
   minDurationMinutes: number;
   /** commits the draft, returning the id of the created placement */
   commitCreate: (input: TimelineCreateInput) => string;
+  /**
+   * commits a move, including a cross-row reassignment — the engine always
+   * reports the resolved `laneId`, even when it's unchanged, and leaves it to
+   * the host to merge `adapter.assign` and no-op when the lane didn't move.
+   * May return a promise: a rejected commit must revert the bar, which is why
+   * this routes through the shared `landCommit` rather than settling eagerly.
+   */
+  commitMove: (
+    id: string,
+    patch: { laneId: string; startMin: number; endMin: number },
+  ) => CommitResult;
   openEditor: (id: string) => void;
   /** fired on a plain click (no movement) on empty canvas */
   onCanvasClick?: (pos: { clientX: number; clientY: number }) => void;
 }
 
 interface CreateDrag {
+  kind: "create";
   pointerId: number;
   captureEl: HTMLElement;
   downX: number;
@@ -195,8 +246,38 @@ interface CreateDrag {
   vWidth: number;
 }
 
+interface MoveDrag {
+  kind: "move";
+  pointerId: number;
+  captureEl: HTMLElement;
+  /** the real bar's own DOM node — the hook writes straight to it, same as the create draft */
+  node: HTMLElement;
+  event: PlacedEvent;
+  downX: number;
+  downY: number;
+  /** how far into the bar, in minutes, the pointer grabbed it — captured at pointerdown */
+  grabOffsetMin: number;
+  /** the bar's length; preserved exactly across the move, so it never has to be recomputed */
+  duration: number;
+  /** the bar's px width at the current zoom, captured once at engage */
+  width: number;
+  /** row bands for the visible lane slice, captured at pointerdown */
+  rows: RowBand[];
+  /** first visible lane index, captured at pointerdown */
+  from: number;
+  /** the bar's original left/top, in px — where a cancelled or refused move snaps back to */
+  originLeft: number;
+  originTop: number;
+  moved: boolean;
+  /** eased (visual) left/top in px */
+  vLeft: number;
+  vTop: number;
+}
+
+type Drag = CreateDrag | MoveDrag;
+
 interface Shared {
-  drag: CreateDrag | null;
+  drag: Drag | null;
   raf: number;
   pointer: { x: number; y: number };
   pointerType: string;
@@ -204,6 +285,13 @@ interface Shared {
   reduced: boolean;
   /** the floor a long-press-armed touch create holds to (`TOUCH_CREATE_MIN`); 0 otherwise */
   holdSpan: number;
+}
+
+/** The resolved target of an in-flight move: snapped span, target lane, and its row band. */
+interface MoveGeometry {
+  span: { startMin: number; endMin: number };
+  laneIndex: number;
+  row: RowBand;
 }
 
 function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts }) {
@@ -252,6 +340,8 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     if (dv !== 0) scroll.scrollLeft += dv;
   }
 
+  // -- create flow -------------------------------------------------------------
+
   /** the snapped, window-clamped span the pointer names right now */
   function currentSpan(d: CreateDrag, a: KloqAxis) {
     const rect = trackRect();
@@ -267,7 +357,7 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
   }
 
   /** the published frame reflects the eased (visual) position, same as the calendar's `createFrame` */
-  function frameOf(d: CreateDrag): DragFrame {
+  function createFrameOf(d: CreateDrag): DragFrame {
     const a = axis();
     const startMin = a.pxToMinutes(d.vLeft);
     const endMin = startMin + a.pxToDuration(d.vWidth);
@@ -307,51 +397,7 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     if (Math.abs(targetWidth - d.vWidth) < 0.5) d.vWidth = targetWidth;
   }
 
-  // -- rAF loop ----------------------------------------------------------------
-
-  function tick() {
-    const d = s.drag;
-    if (!d) return;
-
-    // the long-press clock rides the rAF loop, same as the calendar engine —
-    // the arming instant and the frame that engages the drag are the same frame
-    if (s.press) {
-      const next = longPressTick(s.press, performance.now());
-      if (next !== s.press) {
-        s.press = next;
-        if (next.phase === "armed") {
-          // what a long-press create makes when you lift without dragging further
-          s.holdSpan = TOUCH_CREATE_MIN;
-          engage(d);
-          if (!s.drag) return;
-        }
-      }
-    }
-
-    if (d.moved) {
-      autoScroll();
-      const a = axis();
-      const span = currentSpan(d, a);
-      stepEase(d, a, span);
-      renderDraft(d);
-      publish("drag:frame", frameOf(d));
-    }
-    s.raf = requestAnimationFrame(tick);
-  }
-
-  function startLoop() {
-    cancelAnimationFrame(s.raf);
-    s.raf = requestAnimationFrame(tick);
-  }
-
-  function stopLoop() {
-    cancelAnimationFrame(s.raf);
-    s.raf = 0;
-  }
-
-  // -- lifecycle -----------------------------------------------------------
-
-  function engage(d: CreateDrag) {
+  function engageCreate(d: CreateDrag) {
     d.moved = true;
     const a = axis();
     const span = currentSpan(d, a);
@@ -362,31 +408,28 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
       renderDraft(d);
       node.removeAttribute("hidden");
     }
-    publish("drag:start", frameOf(d));
+    publish("drag:start", createFrameOf(d));
   }
 
-  function cleanup(d: CreateDrag) {
-    stopLoop();
-    s.drag = null;
-    s.press = null;
-    s.holdSpan = 0;
-    try {
-      d.captureEl.releasePointerCapture(d.pointerId);
-    } catch {
-      /* already released */
-    }
+  function stepCreate(d: CreateDrag) {
+    autoScroll();
+    const a = axis();
+    const span = currentSpan(d, a);
+    stepEase(d, a, span);
+    renderDraft(d);
+    publish("drag:frame", createFrameOf(d));
   }
 
   // a scroll (touch moved pre-arm) or Escape: nothing should be left behind
-  function abandon(d: CreateDrag) {
+  function abandonCreate(d: CreateDrag) {
     cleanup(d);
     optsRef.current.draftRef.current?.setAttribute("hidden", "");
   }
 
-  function finish(d: CreateDrag, commit: boolean) {
+  function finishCreate(d: CreateDrag, commit: boolean) {
     const a = axis();
     const span = currentSpan(d, a);
-    const frame = frameOf(d);
+    const frame = createFrameOf(d);
     const node = optsRef.current.draftRef.current;
     const moved = d.moved;
     const wasClick = !moved;
@@ -400,8 +443,8 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     }
 
     const lane = optsRef.current.lanes[d.laneIndex];
-    if (!lane) {
-      // nothing to commit onto — this is a cancel, not a silent success
+    if (!lane || !meetsMinDuration(span, optsRef.current.minDurationMinutes)) {
+      // nothing to commit onto, or the clamped span is too short — a cancel, not a silent success
       node?.setAttribute("hidden", "");
       endPublish(frame, true);
       return;
@@ -425,6 +468,196 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     );
   }
 
+  // -- move flow -----------------------------------------------------------
+
+  /** the target span, row and absolute lane index the pointer currently names */
+  function moveGeometry(d: MoveDrag, a: KloqAxis): MoveGeometry {
+    const trackR = trackRect();
+    const rawPointerMin = trackR ? a.pxToMinutes(s.pointer.x - trackR.left) : 0;
+    const span = moveTarget({
+      grabOffsetMin: d.grabOffsetMin,
+      pointerMin: rawPointerMin,
+      duration: d.duration,
+      snap: optsRef.current.snapMinutes,
+      windowEndMin: a.endMin,
+    });
+    const canvasR = canvasRect();
+    const laneTops = d.rows.map((row) => row.top);
+    const rel = canvasR && laneTops.length > 0 ? laneFromY(s.pointer.y, canvasR, laneTops) : 0;
+    const row = d.rows[rel] ?? { top: d.originTop, height: optsRef.current.rowHeight };
+    return { span, laneIndex: d.from + rel, row };
+  }
+
+  function moveFrameOf(d: MoveDrag, geo: MoveGeometry): DragFrame {
+    return {
+      kind: "move",
+      id: d.event.id,
+      velocity: 0,
+      rect: { x: d.vLeft, y: d.vTop, width: d.width, height: geo.row.height },
+      startMin: Math.round(geo.span.startMin),
+      endMin: Math.round(geo.span.endMin),
+      dayIndex: geo.laneIndex,
+      pointer: { ...s.pointer },
+    };
+  }
+
+  function renderMove(d: MoveDrag) {
+    d.node.style.left = `${d.vLeft}px`;
+    d.node.style.top = `${d.vTop}px`;
+  }
+
+  /** same 0.38 lerp + 0.5px settle `stepEase` uses for create — a move that teleported would be an obvious inconsistency */
+  function stepEaseMove(d: MoveDrag, targetLeft: number, targetTop: number) {
+    if (s.reduced) {
+      d.vLeft = targetLeft;
+      d.vTop = targetTop;
+      return;
+    }
+    d.vLeft += (targetLeft - d.vLeft) * EASE;
+    d.vTop += (targetTop - d.vTop) * EASE;
+    if (Math.abs(targetLeft - d.vLeft) < 0.5) d.vLeft = targetLeft;
+    if (Math.abs(targetTop - d.vTop) < 0.5) d.vTop = targetTop;
+  }
+
+  function engageMove(d: MoveDrag) {
+    d.moved = true;
+    const a = axis();
+    d.width = Math.max(2, a.durationToPx(d.duration));
+    const geo = moveGeometry(d, a);
+    d.vLeft = a.toPx(geo.span.startMin);
+    d.vTop = geo.row.top;
+    d.node.setAttribute("data-dragging", "");
+    renderMove(d);
+    publish("drag:start", moveFrameOf(d, geo));
+  }
+
+  function stepMove(d: MoveDrag) {
+    autoScroll();
+    const a = axis();
+    const geo = moveGeometry(d, a);
+    stepEaseMove(d, a.toPx(geo.span.startMin), geo.row.top);
+    renderMove(d);
+    publish("drag:frame", moveFrameOf(d, geo));
+  }
+
+  function abandonMove(d: MoveDrag) {
+    cleanup(d);
+  }
+
+  /** snaps the bar back to where the gesture grabbed it — a cancel, a refusal, or a rejected commit */
+  function restoreMove(d: MoveDrag) {
+    d.node.style.left = `${d.originLeft}px`;
+    d.node.style.top = `${d.originTop}px`;
+    d.node.removeAttribute("data-dragging");
+  }
+
+  function finishMove(d: MoveDrag, commit: boolean) {
+    const a = axis();
+    const geo = moveGeometry(d, a);
+    const frame = moveFrameOf(d, geo);
+    const moved = d.moved;
+    cleanup(d);
+
+    if (!commit || !moved) {
+      restoreMove(d);
+      endPublish(frame, true);
+      return;
+    }
+
+    const lane = optsRef.current.lanes[geo.laneIndex];
+    if (!lane || !meetsMinDuration(geo.span, optsRef.current.minDurationMinutes)) {
+      restoreMove(d);
+      endPublish(frame, true);
+      return;
+    }
+
+    const result = optsRef.current.commitMove(d.event.id, {
+      laneId: lane.id,
+      startMin: geo.span.startMin,
+      endMin: geo.span.endMin,
+    });
+    endPublish(frame, false);
+    landCommit(
+      result,
+      () => {
+        // land where the pointer named it; the next React render will confirm with real props
+        d.node.style.left = `${a.toPx(geo.span.startMin)}px`;
+        d.node.style.top = `${geo.row.top}px`;
+        d.node.removeAttribute("data-dragging");
+      },
+      () => restoreMove(d),
+    );
+  }
+
+  // -- shared lifecycle -----------------------------------------------------
+
+  function engage(d: Drag) {
+    if (d.kind === "create") engageCreate(d);
+    else engageMove(d);
+  }
+
+  function step(d: Drag) {
+    if (d.kind === "create") stepCreate(d);
+    else stepMove(d);
+  }
+
+  function abandon(d: Drag) {
+    if (d.kind === "create") abandonCreate(d);
+    else abandonMove(d);
+  }
+
+  function finish(d: Drag, commit: boolean) {
+    if (d.kind === "create") finishCreate(d, commit);
+    else finishMove(d, commit);
+  }
+
+  function cleanup(d: Drag) {
+    stopLoop();
+    s.drag = null;
+    s.press = null;
+    s.holdSpan = 0;
+    try {
+      d.captureEl.releasePointerCapture(d.pointerId);
+    } catch {
+      /* already released */
+    }
+  }
+
+  // -- rAF loop ----------------------------------------------------------------
+
+  function tick() {
+    const d = s.drag;
+    if (!d) return;
+
+    // the long-press clock rides the rAF loop, same as the calendar engine —
+    // the arming instant and the frame that engages the drag are the same frame
+    if (s.press) {
+      const next = longPressTick(s.press, performance.now());
+      if (next !== s.press) {
+        s.press = next;
+        if (next.phase === "armed") {
+          // what a long-press create makes when you lift without dragging further
+          if (d.kind === "create") s.holdSpan = TOUCH_CREATE_MIN;
+          engage(d);
+          if (!s.drag) return;
+        }
+      }
+    }
+
+    if (d.moved) step(d);
+    s.raf = requestAnimationFrame(tick);
+  }
+
+  function startLoop() {
+    cancelAnimationFrame(s.raf);
+    s.raf = requestAnimationFrame(tick);
+  }
+
+  function stopLoop() {
+    cancelAnimationFrame(s.raf);
+    s.raf = 0;
+  }
+
   // -- pointerdown -----------------------------------------------------------
 
   const onCanvasPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -443,12 +676,13 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
 
     const { from, lanes } = visibleLanes();
     const rows = rowOffsets(lanes, optsRef.current.rowHeight);
-    const rel = laneIndexAt(e.clientY - canvasR.top, rows);
+    const rel = laneFromY(e.clientY, canvasR, rows.map((r) => r.top));
     const row = rows[rel] ?? { top: 0, height: optsRef.current.rowHeight };
     const a = axis();
     const anchorMin = trackR ? a.clamp(a.pxToMinutes(e.clientX - trackR.left)) : a.startMin;
 
     const d: CreateDrag = {
+      kind: "create",
       pointerId: e.pointerId,
       captureEl: el,
       downX: e.clientX,
@@ -471,11 +705,53 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     startLoop();
   };
 
-  // Move and resize aren't in scope for this task (Tasks 12/13 add them); an
-  // event pointerdown just keeps the gesture from also starting a canvas
-  // create underneath it.
-  const onEventPointerDown = (e: React.PointerEvent<HTMLElement>, _event: PlacedEvent) => {
+  const onEventPointerDown = (e: React.PointerEvent<HTMLElement>, event: PlacedEvent) => {
     e.stopPropagation();
+    if (e.button !== 0 || e.ctrlKey || s.drag) return;
+    const canvasR = canvasRect();
+    if (!canvasR) return;
+    const trackR = trackRect();
+    const node = e.currentTarget;
+    capturePointer(node, e.pointerId);
+    s.reduced = prefersReducedMotion();
+    s.pointerType = e.pointerType || "mouse";
+    s.holdSpan = 0;
+    s.pointer = { x: e.clientX, y: e.clientY };
+
+    const { from, lanes } = visibleLanes();
+    const rows = rowOffsets(lanes, optsRef.current.rowHeight);
+    const rel = event.laneIndex - from;
+    const row = rows[rel] ?? { top: 0, height: optsRef.current.rowHeight };
+    const a = axis();
+    const pointerMin = trackR ? a.pxToMinutes(e.clientX - trackR.left) : event.startMin;
+
+    const d: MoveDrag = {
+      kind: "move",
+      pointerId: e.pointerId,
+      captureEl: node,
+      node,
+      event,
+      downX: e.clientX,
+      downY: e.clientY,
+      grabOffsetMin: pointerMin - event.startMin,
+      duration: event.endMin - event.startMin,
+      width: a.durationToPx(event.endMin - event.startMin),
+      rows,
+      from,
+      originLeft: a.toPx(event.startMin),
+      originTop: row.top,
+      moved: false,
+      vLeft: a.toPx(event.startMin),
+      vTop: row.top,
+    };
+    s.drag = d;
+    s.press = isTouch()
+      ? beginLongPress(e.clientX, e.clientY, performance.now(), {
+          delayMs: LONG_PRESS_MS,
+          movePx: DRAG_THRESHOLD_PX,
+        })
+      : null;
+    startLoop();
   };
 
   // -- global listeners --------------------------------------------------------
