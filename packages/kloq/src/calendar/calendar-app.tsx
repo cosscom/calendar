@@ -26,11 +26,11 @@ import {
   instantPlus,
   minutesOfDate,
   parseInstant,
-  isTimeGridView,
   startOfLocalDay,
   type CalEvent,
   type KloqView,
 } from "../lib/calendar-types";
+import { capabilitiesOf } from "./view-registry";
 import { createSettings, type KloqConfig } from "../lib/calendar-config";
 import { configureStorage, type StorageSetting } from "../lib/storage";
 import { PortalContainerProvider, usePortalContainer } from "../ui/portal-container";
@@ -532,7 +532,8 @@ function CalendarAppInner({
     pending,
   } = nav;
   const pendingMorph = pending.morph;
-  const isTimeGrid = isTimeGridView(view.kind);
+  const caps = capabilitiesOf(view.kind);
+  const isTimeGrid = caps.timeGrid;
 
   // a second zone reads ONE day's offsets — today's if visible, else the first (DST can differ by day)
   const gutterDate = gutterDateFor(view.days, view.todayIndex);
@@ -586,7 +587,7 @@ function CalendarAppInner({
     [visibleEvents, sources],
   );
   // a year view is not projected (365 columns for one integer per day); it aggregates off the store
-  const isYear = view.kind === "year";
+  const isYear = caps.projects === "range";
   const projected = useMemo(
     () =>
       (ssr || isClient) && !isYear
