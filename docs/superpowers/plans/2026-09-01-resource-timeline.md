@@ -2998,6 +2998,121 @@ git commit -m "test(e2e): cover the timeline create, move and resize journey"
 
 ---
 
+### Task 19: The comparison pages
+
+This is the task the whole project exists for: `src/lib/compare.ts:109` is the
+sentence that surfaced the gap.
+
+**Files:**
+- Modify: `src/lib/compare.ts`
+
+**The rule this file sets for itself, from its own header:** every claim about
+another library is checkable and says where it came from, and the comparison
+pages are the only place kloq admits in public where it loses — *"which is the
+part that makes the rest of it believable."* A dishonest flip here costs more
+than the feature earns. v1 has no virtualization, no dependency arrows, no
+resource tree and no critical path; FullCalendar's and Schedule-X's resource
+plugins are mature. Say so.
+
+- [ ] **Step 1: Update the FullCalendar row**
+
+Replace the row at `src/lib/compare.ts:105`:
+
+```ts
+    {
+      label: "Resource / timeline views",
+      kloq: "Not built",
+      them: "Premium plugins",
+      loss: true,
+      note: "If you need to schedule rooms, staff or machines along a horizontal timeline, kloq has nothing for you yet.",
+    },
+```
+
+with:
+
+```ts
+    {
+      label: "Resource / timeline views",
+      kloq: "Built in, free",
+      them: "Premium plugins",
+      note: "kloq schedules rooms, staff or machines on a horizontal timeline with the same drag engine as the calendar. FullCalendar's plugins are older and go further: theirs virtualise thousands of rows and group resources into trees, and kloq does neither yet. Above a few hundred rows, theirs is the one that works.",
+    },
+```
+
+Note there is deliberately no `win: true`. The row is no longer a loss, and it
+is not yet a win either.
+
+- [ ] **Step 2: Update the Schedule-X row**
+
+Replace the row at `src/lib/compare.ts:394`:
+
+```ts
+    {
+      label: "Resource scheduler",
+      kloq: "Not built",
+      them: "Premium plugin",
+      loss: true,
+    },
+```
+
+with:
+
+```ts
+    {
+      label: "Resource scheduler",
+      kloq: "Built in, free",
+      them: "Premium plugin",
+      win: true,
+      note: "Both schedule resources on a horizontal axis. kloq's is included at both tiers; Schedule-X's is behind the premium licence.",
+    },
+```
+
+This one earns `win: true` — the comparison is pricing, and the pricing claim is
+checkable against Schedule-X's own page already linked in that entry's
+`sources`.
+
+- [ ] **Step 3: Add the react-big-calendar row**
+
+That competitor has no such row and no resource view. Add one to its `rows`
+array, immediately after its `"Views"` row so it reads in a sensible order:
+
+```ts
+    {
+      label: "Resource / timeline views",
+      kloq: "Built in, free",
+      them: "Not built",
+      win: true,
+      note: "react-big-calendar has day, week, month and agenda views, all with days as columns. Nothing schedules along a horizontal axis.",
+    },
+```
+
+- [ ] **Step 4: Verify the claim about their side is still true**
+
+Before committing, confirm each competitor's current state rather than trusting
+the note as written:
+
+Run: `npm view @fullcalendar/resource version`
+Run: `npm view @schedule-x/resource-scheduler version`
+
+Check each project's pricing page — linked in that competitor's `sources` — and
+update `CHECKED` at `src/lib/compare.ts:16` to today's date. If a competitor has
+shipped something that changes a claim, change the claim, not the date.
+
+- [ ] **Step 5: Confirm nothing else still says the feature is missing**
+
+Run: `grep -rn "Not built\|nothing for you yet" src/lib/compare.ts`
+Expected: no hit referring to resource or timeline views.
+
+- [ ] **Step 6: Build and commit**
+
+```bash
+npm run build
+git add src/lib/compare.ts
+git commit -m "content: comparison pages reflect the shipped resource timeline"
+```
+
+---
+
 ## Final verification
 
 - [ ] `npm run typecheck` passes
@@ -3005,5 +3120,6 @@ git commit -m "test(e2e): cover the timeline create, move and resize journey"
 - [ ] `npm run test:e2e` passes
 - [ ] `npm run build` passes
 - [ ] `npm run registry:check` passes
+- [ ] `grep -rn "Not built" src/lib/compare.ts` shows no resource or timeline row
 - [ ] `git diff main --stat -- packages/kloq/src/calendar/use-drag-engine.ts` shows only the Task 10 auto-scroll change
 - [ ] `grep -rn "view-registry" packages/kloq/src/index.ts content/docs/` returns nothing
