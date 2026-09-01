@@ -1,16 +1,16 @@
 ---
 title: Installation
-description: Two ways in — the free npm package, or the source registry that lands the whole calendar in your repo.
+description: Two ways in — the npm package, or the source registry that lands the whole calendar in your repo.
 ---
 
-kloq ships two ways. **npm** gives you the compiled, typed build for free.
+kloq ships two ways. **npm** gives you the compiled, typed build.
 The **source registry** copies the whole calendar — engine, views, themes,
-design mode — into your repo as commercially licensed source you can edit,
+design mode — into your repo as licensed source you can edit,
 through one shadcn CLI command.
 Same component, same API; the difference is whether the code lives in
 `node_modules` or in your tree.
 
-## npm — the free build
+## npm — the compiled build
 
 ```bash title="terminal"
 npm install kloq
@@ -37,7 +37,7 @@ import "kloq/styles.css";
 The registry delivers the same calendar as source files under
 `components/kloq/`, so a custom slot is just another file and a spring tweak
 is a line you can edit. Use is governed by the
-[Kloq Source License](/source-license). [Buying Source](/pricing) gets you a registry token
+[Kloq Source License](/source-license). Source access comes with a registry token — [join the waitlist](/waitlist) for yours
 (`KLOQ_REGISTRY_TOKEN` in `.env.local`); point the CLI at kloq once:
 
 ```json title="components.json"

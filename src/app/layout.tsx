@@ -4,6 +4,7 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import { THEME_RESTORE_SCRIPT } from "kloq/themes";
 import { SITE_URL } from "@/lib/site";
+import { sourceCta } from "@/flags";
 
 const interHeading = Inter({subsets:['latin'],variable:'--font-heading'});
 
@@ -20,17 +21,19 @@ const geistMono = Geist_Mono({
 });
 
 const TITLE = "kloq — a React calendar obsessed with micro-perfection";
-const DESCRIPTION =
-  "Hand-tuned drag physics, a design mode that annotates its own craft, and a command palette that reaches everything. One React component, free on npm or available as commercially licensed source.";
+const DESCRIPTION = (tail: string) =>
+  `Hand-tuned drag physics, a design mode that annotates its own craft, and a command palette that reaches everything. One React component, ${tail}.`;
 
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  const description = DESCRIPTION((await sourceCta()).siteDescription);
+  return {
   // www, not the apex: the apex 308s here, and a redirecting canonical or OG URL
   // is a wasted hop for every crawler and unfurler that follows it
   metadataBase: new URL(SITE_URL),
   // brand last: "kloq" is worth nothing in a title until people search for it,
   // and the first words are the ones that get weighted and shown
   title: { default: TITLE, template: "%s · kloq" },
-  description: DESCRIPTION,
+  description,
   applicationName: "kloq",
   // pages set their own `alternates.canonical` and `openGraph.url` — inheriting
   // either here would point every page at the same URL
@@ -39,10 +42,11 @@ export const metadata: Metadata = {
     siteName: "kloq",
     locale: "en_US",
     title: TITLE,
-    description: DESCRIPTION,
+    description,
   },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
-};
+  twitter: { card: "summary_large_image", title: TITLE, description },
+  };
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

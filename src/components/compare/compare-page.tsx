@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Check, Minus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PlanCopy } from "@/components/landing/plan-copy";
 import { Reveal } from "@/components/landing/reveal";
 import { Row, Section, SectionHead, Sheet } from "@/components/landing/section";
 import { SiteFooter, SiteHeader } from "@/components/landing/site-chrome";
@@ -239,7 +240,7 @@ export function ComparePage({ competitor: c }: { competitor: Competitor }) {
             <div className="mt-12 flex flex-wrap gap-3">
               <Button render={<Link href="/demo" />}>Try the calendar</Button>
               <Button variant="outline" render={<Link href="/docs/installation" />}>
-                Install free from npm
+                <PlanCopy of="installCta" />
               </Button>
               <Button variant="ghost" render={<Link href="/compare" />}>
                 All comparisons

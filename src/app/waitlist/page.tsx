@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Reveal } from "@/components/landing/reveal";
 import { Row, Section, SectionHead, Sheet } from "@/components/landing/section";
 import { SiteFooter, SiteHeader } from "@/components/landing/site-chrome";
@@ -7,9 +6,9 @@ import { TIERS } from "@/components/landing/tiers";
 import { WaitlistForm } from "@/components/waitlist/form";
 import { abs, canonical } from "@/lib/site";
 
-const TITLE = "Waitlist — kloq Source";
+const TITLE = "Waitlist — kloq is coming soon";
 const DESCRIPTION =
-  "Source is invite-only for now: the whole calendar as commercially licensed files in your repo. Join the waitlist and we'll email you when your copy is ready.";
+  "kloq is opening in small batches. Join the waitlist and we’ll email you when your copy of the calendar is ready.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -20,9 +19,10 @@ export const metadata: Metadata = {
 };
 
 const FAQ: [string, string][] = [
-  ["What is Source?", `${TIERS.source.blurb} npm stays free, forever, with every feature.`],
-  ["When do invites go out?", "In small batches, oldest first. You get one email when it's your turn, with a link to check out."],
-  ["Do I need to wait to use kloq?", "No. npm install kloq gives you the compiled build today. Switching to Source later is a change of import paths."],
+  ["What is kloq?", "A calendar component for React 19 and Tailwind v4: six views, hand-tuned drag physics, a ⌘K palette and a design mode, all behind one <Kloq>."],
+  ["What do I get?", "Two ways in. npm gives you the compiled, typed build. The registry copies the whole calendar into your repo as files you can edit, through one shadcn command. Same component, same API."],
+  ["When do invites go out?", "In small batches, oldest first. You get one email when it’s your turn."],
+  ["Can I try it now?", "Yes — everything on this site is the real component. Open the demo, drag things around, press ⌥D."],
 ];
 
 export default function Waitlist() {
@@ -36,9 +36,7 @@ export default function Waitlist() {
               <p className="landing-rise flex flex-wrap items-center gap-x-2 py-3 font-mono text-xs text-muted-foreground">
                 <span>waitlist</span>
                 <span aria-hidden>·</span>
-                <span>free on npm</span>
-                <span aria-hidden>·</span>
-                <span className="text-foreground">Source is invite-only</span>
+                <span className="text-foreground">coming soon</span>
               </p>
             </Row>
             <Row>
@@ -49,8 +47,9 @@ export default function Waitlist() {
             <Row flush inner="grid divide-y xl:grid-cols-[minmax(0,1fr)_minmax(0,32rem)] xl:divide-x xl:divide-y-0">
               <div className="landing-rise flex flex-col gap-4 px-6 py-6 [animation-delay:160ms]">
                 <p className="max-w-2xl text-pretty text-lg text-muted-foreground">
-                  Source is the paid tier: the whole calendar as files in your repo, through the shadcn registry. We’re
-                  opening it in small batches. Leave your email and we’ll send one message when your copy is ready.
+                  kloq ships two ways: the compiled build on npm, or the whole calendar as files in your repo through the
+                  shadcn registry. We’re opening both in small batches. Leave your email and we’ll send one message when
+                  your copy is ready.
                 </p>
                 <ul className="flex flex-col gap-2 text-sm text-muted-foreground">
                   {TIERS.source.points.map((pt) => (
@@ -60,12 +59,6 @@ export default function Waitlist() {
                     </li>
                   ))}
                 </ul>
-                <p className="font-mono text-xs text-muted-foreground">
-                  can’t wait?{" "}
-                  <Link href="/docs/installation" className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
-                    npm install kloq →
-                  </Link>
-                </p>
               </div>
               <div className="landing-rise px-6 py-6 [animation-delay:200ms]">
                 <WaitlistForm />

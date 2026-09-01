@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PlanCopy } from "@/components/landing/plan-copy";
 import { Reveal } from "@/components/landing/reveal";
 import { Row, Section, SectionHead, Sheet } from "@/components/landing/section";
 import { SiteFooter, SiteHeader } from "@/components/landing/site-chrome";
@@ -92,7 +93,7 @@ export default function Tools() {
               index="02"
               label="the calendar they came from"
               title="All five ship inside one React component."
-              lede="Recurrence, quick add, the zone layer and the spring sampler are all exported from kloq alongside the calendar itself — free on npm, or as commercially licensed source."
+              lede={<>Recurrence, quick add, the zone layer and the spring sampler are all exported from kloq alongside the calendar itself — <PlanCopy of="toolsLede" />.</>}
             />
           </Reveal>
           <Reveal delay={80}>

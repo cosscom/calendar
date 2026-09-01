@@ -129,11 +129,11 @@ export const metadata: Metadata = {
 
 export default async function Home() {
   const cta = await sourceCta();
-  const channels = await installChannels();
+  const channels = await installChannels({ tagged: cta.tiers });
   return (
     <div className="flex flex-1 flex-col">
       <JsonLd data={websiteSchema} />
-      <JsonLd data={softwareSchema} />
+      <JsonLd data={softwareSchema(cta.tiers)} />
       <SiteHeader />
 
       <main className="flex flex-1 flex-col">
@@ -148,7 +148,7 @@ export default async function Home() {
               <span aria-hidden>·</span>
               <span>Tailwind v4</span>
               <span aria-hidden>·</span>
-              <span className="text-foreground">free on npm</span>
+              <span className="text-foreground">{cta.eyebrow}</span>
               <span aria-hidden>·</span>
               <Link href={cta.href} className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
                 {cta.link}
@@ -173,7 +173,7 @@ export default async function Home() {
           <Row flush inner="grid divide-y xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:divide-x xl:divide-y-0">
             <p className="landing-rise max-w-3xl px-6 py-6 text-pretty text-lg text-muted-foreground [animation-delay:160ms]">
               Hand-tuned drag physics, a design mode that annotates its own craft, and a command palette
-              that reaches everything. One React component — free on npm, or as commercially licensed source.
+              that reaches everything. One React component — {cta.heroTail}.
             </p>
             <div className="landing-rise flex flex-col justify-center gap-3 px-6 py-6 [animation-delay:200ms]">
               <div className="flex flex-wrap items-center gap-3">
@@ -185,7 +185,7 @@ export default async function Home() {
                 </Button>
               </div>
               <p className="font-mono text-xs text-muted-foreground">
-                free on npm · {cta.tagline} ·{" "}
+                {cta.heroLine}{" "}
                 <Link href={cta.href} className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
                   {cta.link}
                 </Link>
@@ -386,8 +386,8 @@ export default async function Home() {
           <SectionHead
             index="06"
             label="install"
-            title="Free on npm. License the source."
-            lede="npm gives you the compiled, typed build for free — every feature, every theme. Source is the paid tier: the whole calendar copied into your repo through the shadcn registry under a commercial licence. Same component, same API; the difference is whether it lives in node_modules or in your tree."
+            title={cta.installTitle}
+            lede={cta.installLede}
           />
           </Reveal>
 
@@ -426,7 +426,7 @@ export default async function Home() {
               Put it on your calendar.
             </h2>
             <p className="mt-4 max-w-md text-pretty text-lg text-muted-foreground">
-              Free on npm in about a minute. License the source when you want to bend it.
+              {cta.outro}
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <Button render={<Link href="/demo" />}>Try the live demo</Button>

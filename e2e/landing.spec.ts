@@ -18,13 +18,15 @@ test.describe("landing page", () => {
     await page.goto("/");
     await expect(page.getByRole("list", { name: "Things to try" }).getByRole("listitem")).toHaveCount(4);
     const h2s = await page.locator("h2").allTextContents();
-    expect(h2s.map((t) => t.trim())).toEqual([
+    // section 06 reads differently while the waitlist flag is on
+    const install = /^(Free on npm\. License the source\.|Two ways in\. Both on the way\.)$/;
+    expect(h2s.map((t) => t.trim()).map((t) => (install.test(t) ? "install" : t))).toEqual([
       "Every drag has a spring.",
       "Write it in English.",
       "Everything has a key.",
       "Ten thousand events. Nine milliseconds a frame.",
       "Six views. Nineteen themes. One component.",
-      "Free on npm. License the source.",
+      "install",
       "Put it on your calendar.",
     ]);
   });

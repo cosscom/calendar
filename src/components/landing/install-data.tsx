@@ -49,7 +49,7 @@ const RAW: { id: InstallChannel["id"]; label: string; tag: string; note: string;
     id: "npm",
     label: "npm",
     tag: "free",
-    note: "Free. Compiled and typed, in node_modules. React 19 and Tailwind v4 assumed. Updates with npm update.",
+    note: "Compiled and typed, in node_modules. React 19 and Tailwind v4 assumed. Updates with npm update.",
     panes: [
       { file: "terminal", code: "npm install kloq", lang: "bash", command: true },
       { file: "app/layout.tsx", code: `import "kloq/styles.css";`, lang: "tsx" },
@@ -60,7 +60,7 @@ const RAW: { id: InstallChannel["id"]; label: string; tag: string; note: string;
     id: "registry",
     label: "Source",
     tag: "paid",
-    note: "Paid. The whole calendar lands under components/kloq/ as files you own — a custom slot is another file, a spring tweak is a line you can edit. Nothing updates unless you re-run the CLI.",
+    note: "The whole calendar lands under components/kloq/ as files you own — a custom slot is another file, a spring tweak is a line you can edit. Nothing updates unless you re-run the CLI.",
     panes: [
       {
         file: "components.json",
@@ -76,10 +76,11 @@ const RAW: { id: InstallChannel["id"]; label: string; tag: string; note: string;
   },
 ];
 
-export async function installChannels(): Promise<InstallChannel[]> {
+export async function installChannels({ tagged = true }: { tagged?: boolean } = {}): Promise<InstallChannel[]> {
   return Promise.all(
     RAW.map(async ({ panes, ...channel }) => ({
       ...channel,
+      tag: tagged ? channel.tag : "",
       panes: await Promise.all(
         panes.map(async ({ lang, ...pane }) => ({
           ...pane,

@@ -24,7 +24,7 @@ export const websiteSchema = {
   publisher: ORGANIZATION,
 };
 
-export const softwareSchema = {
+export const softwareSchema = (selling: boolean) => ({
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   name: "kloq",
@@ -47,6 +47,8 @@ export const softwareSchema = {
   ],
   author: ORGANIZATION,
   offers: [
+    ...(selling ? [] : [{ "@type": "Offer", name: "Waitlist", availability: "https://schema.org/PreOrder", url: abs("/waitlist") }]),
+    ...(selling ? [
     {
       "@type": "Offer",
       name: "npm",
@@ -64,8 +66,9 @@ export const softwareSchema = {
         "A one-time license: the whole calendar as files in your repo, delivered by the shadcn registry.",
       url: abs("/pricing"),
     },
+  ] : []),
   ],
-};
+});
 
 export const productSchema = {
   "@context": "https://schema.org",

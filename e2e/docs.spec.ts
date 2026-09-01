@@ -61,6 +61,7 @@ test.describe("docs pages", () => {
   });
 
   test("internal links on every page resolve", async ({ page, request }) => {
+    test.slow(); // one loop over every page; the dev server compiles each on first hit
     const seen = new Set<string>();
     for (const slug of SLUGS) {
       await page.goto(hrefOf(slug));

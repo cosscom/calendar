@@ -1,14 +1,8 @@
-/**
- * The two ways in, and where "buy" goes.
- *
- * `CHECKOUT_HREF` redirects to a fresh Stripe Checkout Session; deployments
- * without a Stripe key fall back to the registry docs.
- */
 export const SOURCE_HREF = "/pricing";
 export const CHECKOUT_HREF = "/api/checkout";
 export const WAITLIST_HREF = "/waitlist";
 
-/** What the paid-tier links say and where they go — Source when selling, waitlist when the flag is on. */
+/** Everything the site says about the two ways in — one vocabulary while selling, another while the waitlist is open. */
 export const CTA = {
   source: {
     href: SOURCE_HREF,
@@ -16,7 +10,18 @@ export const CTA = {
     link: "license the source →",
     upsell: "own the code →",
     nav: "Pricing",
-    tagline: "Source is the paid tier: every file, yours",
+    eyebrow: "free on npm",
+    heroTail: "free on npm, or as commercially licensed source",
+    heroLine: "free on npm · Source is the paid tier: every file, yours ·",
+    installTitle: "Free on npm. License the source.",
+    installLede:
+      "npm gives you the compiled, typed build for free — every feature, every theme. Source is the paid tier: the whole calendar copied into your repo through the shadcn registry under a commercial licence. Same component, same API; the difference is whether it lives in node_modules or in your tree.",
+    outro: "Free on npm in about a minute. License the source when you want to bend it.",
+    toolsLede: "free on npm, or as commercially licensed source",
+    docsHome: "Install it free from npm, or license the source through the shadcn registry.",
+    installCta: "Install free from npm",
+    siteDescription: "free on npm or available as commercially licensed source",
+    tiers: true,
   },
   waitlist: {
     href: WAITLIST_HREF,
@@ -24,9 +29,22 @@ export const CTA = {
     link: "join the waitlist →",
     upsell: "join the waitlist →",
     nav: "Waitlist",
-    tagline: "Source is invite-only, for now",
+    eyebrow: "coming soon",
+    heroTail: "coming soon",
+    heroLine: "coming soon ·",
+    installTitle: "Two ways in. Both on the way.",
+    installLede:
+      "npm gives you the compiled, typed build — every feature, every theme. The registry copies the whole calendar into your repo through the shadcn CLI, as files you can edit. Same component, same API; the difference is whether it lives in node_modules or in your tree. Join the waitlist and we'll email you when yours is ready.",
+    outro: "Coming soon. Join the waitlist and we'll email you when it's your turn.",
+    toolsLede: "coming soon",
+    docsHome: "It's coming soon — join the waitlist and we'll email you when it's your turn.",
+    installCta: "Join waitlist",
+    siteDescription: "coming soon",
+    tiers: false,
   },
 } as const;
+
+export type Cta = (typeof CTA)[keyof typeof CTA];
 
 export const PRICE = { amount: 299, currency: "$", cadence: "one-time", scope: "per team" } as const;
 
@@ -41,7 +59,7 @@ export const TIERS = {
   source: {
     name: "Source",
     tag: "paid",
-    blurb: "The whole calendar as commercially licensed files in your repo, through the shadcn registry. Edit anything from the moment it lands.",
+    blurb: "The whole calendar as licensed files in your repo, through the shadcn registry. Edit anything from the moment it lands.",
     points: [
       "Engine, views, themes, ⌘K and design mode as source",
       "A spring tweak is a line; a custom slot is a file",

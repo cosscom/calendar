@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PlanCopy } from "@/components/landing/plan-copy";
 import { Reveal } from "@/components/landing/reveal";
 import { Row, Section, SectionHead, Sheet } from "@/components/landing/section";
 import { SiteFooter, SiteHeader } from "@/components/landing/site-chrome";
@@ -116,7 +117,7 @@ export default function Compare() {
             <div className="mt-10 flex flex-wrap gap-3">
               <Button render={<Link href="/demo" />}>Open the live demo</Button>
               <Button variant="outline" render={<Link href="/docs/installation" />}>
-                Install free from npm
+                <PlanCopy of="installCta" />
               </Button>
             </div>
           </Reveal>
