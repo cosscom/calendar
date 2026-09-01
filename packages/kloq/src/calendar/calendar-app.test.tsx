@@ -5,6 +5,8 @@ import { CalendarApp as Kloq, type KloqProps } from "./calendar-app";
 import { parseInstant, type CalEvent } from "../lib/calendar-types";
 import { BUILT_IN_COMMANDS } from "../lib/command-model";
 import { clearCommands, registerCommands } from "../lib/command-registry";
+import { ZOOM_DEFAULT } from "../lib/density";
+import { stepAnchor } from "../lib/navigation";
 import { ANCHOR, at, keydown, timed } from "../test/fixtures";
 
 function mount(events: CalEvent[], extra: KloqProps = {}) {
@@ -107,6 +109,136 @@ describe("<Kloq> timeline shell wiring (task 15B)", () => {
   it("the default working hours (9–17) DO shade the default 8am–6pm timeline window", () => {
     const { container } = mount([evt], { view: "timeline", lanes: LANES });
     expect(container.querySelectorAll(".cal-offhours").length).toBeGreaterThan(0);
+  });
+});
+
+/**
+ * Task 15 review, finding I2: every `zoomWindow` test so far ran on an
+ * already-resolved window in isolation. None exercised the round trip that
+ * actually decides whether navigation can freeze: `calendar-app.tsx` ->
+ * `resolveWindow(config, anchor)` -> `zoomWindow` -> the anchor changes ->
+ * does the window move. This mounts the real `<Kloq view="timeline">` shell
+ * (not `resolveWindow`/`zoomWindow` called directly), zooms it via the
+ * `zoom` prop, then advances the anchor through the same controlled
+ * `date`/`onDateChange` round trip a real host performs when its own "Next"
+ * button fires, and reads the answer off the DOM: which day's booking is
+ * actually visible.
+ *
+ * Two events one day apart, one lane. A DERIVED window (no explicit
+ * `start`/`end`) must follow the anchor: only the anchor's own day's booking
+ * shows. A CONTROLLED window (explicit `start`/`end`) must NOT: the pinned
+ * range keeps showing the same booking no matter where the anchor moves.
+ * Both halves together are what pin the derived-vs-controlled distinction —
+ * either one alone would pass even if the other were broken.
+ */
+describe("<Kloq> timeline window follows (or doesn't) the stepped anchor, zoomed", () => {
+  afterEach(cleanup);
+
+  const LANES = [{ id: "room-a", label: "Room A" }];
+  // one lane, one booking per day, both inside the default/derived 8am-6pm span
+  const dayTwoEvent: CalEvent = {
+    id: "day-two",
+    title: "day-two",
+    start: at(2, 9),
+    end: at(2, 9, 30),
+    resourceId: "room-a",
+  } as unknown as CalEvent;
+  const dayThreeEvent: CalEvent = {
+    id: "day-three",
+    title: "day-three",
+    start: at(3, 9),
+    end: at(3, 9, 30),
+    resourceId: "room-a",
+  } as unknown as CalEvent;
+  const EVENTS = [dayTwoEvent, dayThreeEvent];
+
+  // a zoom rung away from the default, applied throughout — proves zoom and
+  // the anchor-follows behaviour don't interfere with each other
+  const ZOOMED = ZOOM_DEFAULT + 3;
+
+  function renderTimeline(extra: KloqProps) {
+    const onDateChange = vi.fn();
+    const r = render(
+      <div style={{ height: 800 }}>
+        <Kloq
+          events={EVENTS}
+          view="timeline"
+          lanes={LANES}
+          zoom={ZOOMED}
+          persistence={false}
+          date={ANCHOR}
+          onDateChange={onDateChange}
+          {...extra}
+        />
+      </div>,
+    );
+    return { ...r, onDateChange };
+  }
+
+  /** stepped exactly the way `nav.step`/a real "Next" button would compute it */
+  const steppedAnchor = stepAnchor("timeline", ANCHOR, 1);
+
+  it("DERIVED window: stepping the anchor moves which day's booking is visible", () => {
+    const { container, rerender } = renderTimeline({});
+
+    expect(container.querySelector('[data-cal-event="day-two"]')).not.toBeNull();
+    expect(container.querySelector('[data-cal-event="day-three"]')).toBeNull();
+
+    // the controlled round trip: the host receives `onDateChange` and echoes
+    // the new date back in as `date` — simulated directly here with the
+    // library's own `stepAnchor`, the exact function a "Next" click resolves to
+    act(() => {
+      rerender(
+        <div style={{ height: 800 }}>
+          <Kloq
+            events={EVENTS}
+            view="timeline"
+            lanes={LANES}
+            zoom={ZOOMED}
+            persistence={false}
+            date={steppedAnchor}
+            onDateChange={() => {}}
+          />
+        </div>,
+      );
+    });
+
+    expect(container.querySelector('[data-cal-event="day-two"]')).toBeNull();
+    expect(container.querySelector('[data-cal-event="day-three"]')).not.toBeNull();
+  });
+
+  it("CONTROLLED window: stepping the anchor does NOT move it — same booking stays visible", () => {
+    // pinned to day two's own span; explicit start/end is what makes this controlled
+    const timelineWindow = {
+      start: new Date(2026, 7, 12, 8, 0),
+      end: new Date(2026, 7, 12, 18, 0),
+    };
+    const { container, rerender } = renderTimeline({ timelineWindow });
+
+    expect(container.querySelector('[data-cal-event="day-two"]')).not.toBeNull();
+    expect(container.querySelector('[data-cal-event="day-three"]')).toBeNull();
+
+    act(() => {
+      rerender(
+        <div style={{ height: 800 }}>
+          <Kloq
+            events={EVENTS}
+            view="timeline"
+            lanes={LANES}
+            zoom={ZOOMED}
+            persistence={false}
+            timelineWindow={timelineWindow}
+            date={steppedAnchor}
+            onDateChange={() => {}}
+          />
+        </div>,
+      );
+    });
+
+    // navigation is NOT frozen at the app level (the anchor prop did change);
+    // only this pinned timeline window stays put, exactly as documented
+    expect(container.querySelector('[data-cal-event="day-two"]')).not.toBeNull();
+    expect(container.querySelector('[data-cal-event="day-three"]')).toBeNull();
   });
 });
 

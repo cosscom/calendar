@@ -114,6 +114,12 @@ export function resolveWindow(
  * getting `pxPerSlot`'s own clamping rules applied.
  */
 export function zoomWindow(w: TimelineWindow, zoom: number): TimelineWindow {
+  // INVARIANT this leans on: `w.start`/`w.end` are already consistent with
+  // whatever anchor produced `w` (the caller re-derives on every anchor
+  // change before this runs), so handing both to `resolveWindow` lands in
+  // its controlled branch as a no-op passthrough, not a mode change — it
+  // only re-clamps `pxPerSlot`/`slotMinutes` here. If `w` could ever be
+  // stale relative to the anchor, this call would freeze it in place.
   return resolveWindow({ ...w, pxPerSlot: w.pxPerSlot * ZOOM_STEPS[clampZoom(zoom)] });
 }
 

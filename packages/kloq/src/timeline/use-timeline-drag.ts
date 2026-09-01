@@ -336,8 +336,6 @@ interface MoveDrag {
   grabOffsetMin: number;
   /** the bar's length; preserved exactly across the move, so it never has to be recomputed */
   duration: number;
-  /** the bar's px width at the current zoom, captured once at engage */
-  width: number;
   /** the bar's own rendered height in px, captured at pointerdown (`node.getBoundingClientRect().height`) */
   height: number;
   /** row bands for the visible lane slice, captured at pointerdown */
@@ -345,14 +343,25 @@ interface MoveDrag {
   /** first visible lane index, captured at pointerdown */
   from: number;
   /**
-   * the bar's origin position in the shared track/canvas frame — used ONLY to
-   * compute translate deltas, never written to the node directly. The node's
-   * own `left`/`top` stay exactly what React gave it (a sub-row offset inside
-   * its own lane's `TimelineRow`, not a canvas-cumulative one); writing those
-   * frames' numbers straight into the node's style, as an earlier round did,
-   * silently mixed the two coordinate systems.
+   * the bar's origin ROW TOP in the shared canvas frame — used ONLY to
+   * compute the vertical translate delta, never written to the node
+   * directly. The node's own `left`/`top` stay exactly what React gave it (a
+   * sub-row offset inside its own lane's `TimelineRow`, not a
+   * canvas-cumulative one); writing those frames' numbers straight into the
+   * node's style, as an earlier round did, silently mixed the two coordinate
+   * systems. Unlike the horizontal origin (see below), rows don't rescale
+   * with zoom, so this is safe to cache as a px value.
+   *
+   * There is deliberately NO cached horizontal origin (`originLeft`/`width`
+   * used to live here). Zoom can change `pxPerSlot` mid-gesture (the
+   * calendar's zoom shortcuts are plain `keydown` listeners; pointer capture
+   * does not block them), so a px value captured at pointerdown would go
+   * stale the instant the scale changes while every OTHER read in this
+   * engine rebuilds its axis fresh (`axis()` reads `optsRef.current.window`
+   * live). The horizontal origin is re-derived every frame instead, from
+   * `d.event.startMin` (a minute value, invariant under zoom) through the
+   * live axis — see `originLeftOf`.
    */
-  originLeft: number;
   originTop: number;
   moved: boolean;
   /** eased (visual) translate delta in px, relative to `originLeft`/`originTop` */
@@ -383,16 +392,14 @@ interface ResizeDrag {
    * minute with no notion of where inside the handle it was grabbed.
    */
   grabOffsetMin: number;
-  /**
-   * the bar's origin left/width in the shared track frame, captured at
-   * pointerdown — used ONLY to compute the translate delta and to restore the
-   * exact original width on cancel/refusal/reject. Never written back as an
-   * absolute `left`; see `MoveDrag.originLeft`'s doc for why.
-   */
-  originLeft: number;
-  originWidth: number;
   /** the bar's row top, captured at pointerdown — a resize never changes lane */
   originTop: number;
+  /**
+   * NO cached `originLeft`/`originWidth` here either, for the same reason
+   * `MoveDrag` doesn't cache one — see its doc. Both are re-derived per frame
+   * from `d.event.startMin`/`endMin` (minutes, invariant under zoom) through
+   * the live axis via `originLeftOf`/`originWidthOf`.
+   */
   /** the bar's own rendered height in px, captured at pointerdown */
   height: number;
   moved: boolean;
@@ -669,6 +676,25 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
   // -- move flow -----------------------------------------------------------
 
   /**
+   * The horizontal origin `MoveDrag`/`ResizeDrag` translate deltas are
+   * relative to, re-derived from the event's own (minute-valued, zoom-
+   * invariant) `startMin` through the LIVE axis every time it's needed —
+   * never cached in px. Caching it in px at pointerdown was the bug: zoom's
+   * `⌘.`/`⌘,` shortcuts fire on plain `keydown`, which pointer capture does
+   * not block, so a px origin captured under the old scale would silently
+   * disagree with a freshly-rebuilt-axis target for the rest of the gesture.
+   */
+  function originLeftOf(a: KloqAxis, startMin: number): number {
+    return a.toPx(startMin);
+  }
+
+  /** Same reasoning as `originLeftOf`, for a bar's width. */
+  function originWidthOf(a: KloqAxis, startMin: number, endMin: number): number {
+    return Math.max(2, a.durationToPx(endMin - startMin));
+  }
+
+
+  /**
    * The target span, row and absolute lane index the pointer currently
    * names. A missing `trackRect()`/`canvasRect()` (component torn down
    * mid-drag) falls back to holding the bar exactly at its origin — the same
@@ -697,13 +723,15 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     return { span, laneIndex: d.from + rel, row };
   }
 
-  function moveFrameOf(d: MoveDrag, geo: MoveGeometry): DragFrame {
+  function moveFrameOf(d: MoveDrag, geo: MoveGeometry, a: KloqAxis): DragFrame {
+    const originLeft = originLeftOf(a, d.event.startMin);
+    const width = originWidthOf(a, d.event.startMin, d.event.endMin);
     return {
       kind: "move",
       id: d.event.id,
       velocity: 0,
       // the bar's OWN height, not the (taller, sub-row-stacking) lane band
-      rect: { x: d.originLeft + d.vDx, y: d.originTop + d.vDy, width: d.width, height: d.height },
+      rect: { x: originLeft + d.vDx, y: d.originTop + d.vDy, width, height: d.height },
       startMin: Math.round(geo.span.startMin),
       endMin: Math.round(geo.span.endMin),
       dayIndex: geo.laneIndex,
@@ -735,21 +763,21 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     d.moved = true;
     const a = axis();
     const geo = moveGeometry(d, a);
-    d.vDx = a.toPx(geo.span.startMin) - d.originLeft;
+    d.vDx = a.toPx(geo.span.startMin) - originLeftOf(a, d.event.startMin);
     d.vDy = geo.row.top - d.originTop;
     d.node.setAttribute("data-dragging", "");
     renderMove(d, geo.span);
-    publish("drag:start", moveFrameOf(d, geo));
+    publish("drag:start", moveFrameOf(d, geo, a));
   }
 
   function stepMove(d: MoveDrag) {
     autoScroll();
     const a = axis();
     const geo = moveGeometry(d, a);
-    d.vDx = easeTo(d.vDx, a.toPx(geo.span.startMin) - d.originLeft);
+    d.vDx = easeTo(d.vDx, a.toPx(geo.span.startMin) - originLeftOf(a, d.event.startMin));
     d.vDy = easeTo(d.vDy, geo.row.top - d.originTop);
     renderMove(d, geo.span);
-    publish("drag:frame", moveFrameOf(d, geo));
+    publish("drag:frame", moveFrameOf(d, geo, a));
   }
 
   function abandonMove(d: MoveDrag) {
@@ -774,7 +802,7 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
   function finishMove(d: MoveDrag, commit: boolean) {
     const a = axis();
     const geo = moveGeometry(d, a);
-    const frame = moveFrameOf(d, geo);
+    const frame = moveFrameOf(d, geo, a);
     const moved = d.moved;
     cleanup(d);
 
@@ -842,12 +870,17 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     return span;
   }
 
-  function resizeFrameOf(d: ResizeDrag, span: { startMin: number; endMin: number }): DragFrame {
+  function resizeFrameOf(
+    d: ResizeDrag,
+    span: { startMin: number; endMin: number },
+    a: KloqAxis,
+  ): DragFrame {
+    const originLeft = originLeftOf(a, d.event.startMin);
     return {
       kind: d.edge === "start" ? "resize-start" : "resize-end",
       id: d.event.id,
       velocity: 0,
-      rect: { x: d.originLeft + d.vDx, y: d.originTop, width: d.vWidth, height: d.height },
+      rect: { x: originLeft + d.vDx, y: d.originTop, width: d.vWidth, height: d.height },
       startMin: Math.round(span.startMin),
       endMin: Math.round(span.endMin),
       dayIndex: d.event.laneIndex,
@@ -877,21 +910,21 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     d.moved = true;
     const a = axis();
     const span = resizeSpan(d, a);
-    d.vDx = a.toPx(span.startMin) - d.originLeft;
+    d.vDx = a.toPx(span.startMin) - originLeftOf(a, d.event.startMin);
     d.vWidth = Math.max(2, a.durationToPx(span.endMin - span.startMin));
     d.node.setAttribute("data-resizing", "");
     renderResize(d, span);
-    publish("drag:start", resizeFrameOf(d, span));
+    publish("drag:start", resizeFrameOf(d, span, a));
   }
 
   function stepResize(d: ResizeDrag) {
     autoScroll();
     const a = axis();
     const span = resizeSpan(d, a);
-    d.vDx = easeTo(d.vDx, a.toPx(span.startMin) - d.originLeft);
+    d.vDx = easeTo(d.vDx, a.toPx(span.startMin) - originLeftOf(a, d.event.startMin));
     d.vWidth = easeTo(d.vWidth, Math.max(2, a.durationToPx(span.endMin - span.startMin)));
     renderResize(d, span);
-    publish("drag:frame", resizeFrameOf(d, span));
+    publish("drag:frame", resizeFrameOf(d, span, a));
   }
 
   function abandonResize(d: ResizeDrag) {
@@ -907,7 +940,10 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
    */
   function restoreResize(d: ResizeDrag) {
     d.node.style.transform = "";
-    d.node.style.width = `${d.originWidth}px`;
+    // re-derived from the live axis, not a px value cached at pointerdown —
+    // a rejected commit's restore can land well after a mid-gesture zoom
+    // change, and the original width must be drawn at the CURRENT scale
+    d.node.style.width = `${originWidthOf(axis(), d.event.startMin, d.event.endMin)}px`;
     d.node.removeAttribute("data-resizing");
     if (d.timeEl)
       d.timeEl.textContent = optsRef.current.formatBarTime(
@@ -919,7 +955,7 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
   function finishResize(d: ResizeDrag, commit: boolean) {
     const a = axis();
     const span = resizeSpan(d, a);
-    const frame = resizeFrameOf(d, span);
+    const frame = resizeFrameOf(d, span, a);
     const moved = d.moved;
     cleanup(d);
 
@@ -1145,8 +1181,6 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
         downY: e.clientY,
         fixedMin: edge === "end" ? event.startMin : event.endMin,
         grabOffsetMin: pointerMinAtDown - movingEdgeMin,
-        originLeft: a.toPx(event.startMin),
-        originWidth: Math.max(2, a.durationToPx(event.endMin - event.startMin)),
         originTop: row.top,
         height: node.getBoundingClientRect().height,
         moved: false,
@@ -1177,11 +1211,9 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
       downY: e.clientY,
       grabOffsetMin: pointerMin - event.startMin,
       duration: event.endMin - event.startMin,
-      width: Math.max(2, a.durationToPx(event.endMin - event.startMin)),
       height: node.getBoundingClientRect().height,
       rows,
       from,
-      originLeft: a.toPx(event.startMin),
       originTop: row.top,
       moved: false,
       vDx: 0,

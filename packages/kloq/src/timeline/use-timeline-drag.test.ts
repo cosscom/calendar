@@ -369,6 +369,156 @@ describe("move — optimistic commit revert (jsdom harness)", () => {
 });
 
 /**
+ * Task 15 review, finding I1: zoom's `⌘.`/`⌘,` shortcuts are plain `keydown`
+ * listeners, so pointer capture never blocks them — a zoom change is
+ * reachable mid-gesture. `axis()` was never stale (it always reads
+ * `optsRef.current.window` live), but `MoveDrag`/`ResizeDrag` used to cache
+ * their horizontal origin as a PX value at pointerdown; a later frame then
+ * rebuilt the axis fresh but subtracted that stale px origin, so origin and
+ * target disagreed the instant the scale changed. This drives a real move,
+ * changes `opts.window`'s `pxPerSlot` between the engaging move and a later
+ * one (exactly what `TimelineApp` re-passing a freshly `zoomWindow`-ed
+ * window does), and asserts the rendered transform reflects the NEW scale
+ * throughout — not the scale captured at pointerdown.
+ */
+describe("move — mid-gesture zoom (jsdom harness)", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  function rect(partial: Partial<DOMRect>): DOMRect {
+    return { x: 0, y: 0, width: 0, height: 0, top: 0, right: 0, bottom: 0, left: 0, toJSON: () => ({}), ...partial };
+  }
+
+  /** slotMinutes 60, pxPerSlot 60 -> a clean 1px/minute at the starting zoom rung. */
+  function makeWindow(pxPerSlot: number) {
+    return resolveWindow({
+      start: new Date(2026, 0, 1, 0, 0),
+      end: new Date(2026, 0, 1, 10, 0),
+      slotMinutes: 60,
+      pxPerSlot,
+    });
+  }
+
+  function setup() {
+    const canvasEl = document.createElement("div");
+    const trackEl = document.createElement("div");
+    const draftEl = document.createElement("div");
+    const barEl = document.createElement("div");
+    document.body.append(canvasEl, trackEl, draftEl);
+    canvasEl.append(barEl);
+
+    canvasEl.getBoundingClientRect = () => rect({ top: 0, bottom: 50, left: 0, right: 800 });
+    trackEl.getBoundingClientRect = () => rect({ top: 0, bottom: 50, left: 0, right: 800 });
+    barEl.getBoundingClientRect = () => rect({ top: 0, bottom: 28, left: 60, right: 120, height: 28, width: 60 });
+    barEl.style.left = "60px";
+    barEl.style.top = "0px";
+
+    const lanes: Lane[] = [{ id: "room-a", label: "A" }];
+
+    const source = {
+      id: "e1",
+      title: "Standup",
+      color: "blue",
+      start: "2026-01-01T01:00:00Z",
+      end: "2026-01-01T02:00:00Z",
+    } as CalEvent;
+
+    // 1:00 PM window-local start, 60min duration, at the 1px/min starting zoom
+    const event: PlacedEvent = {
+      id: asPlacementId("e1"),
+      title: "Standup",
+      color: "blue",
+      allDay: false,
+      laneIndex: 0,
+      endLaneIndex: 0,
+      dayIndex: 0,
+      endDayIndex: 0,
+      startMin: 60,
+      endMin: 120,
+      segment: { i: 0, n: 1 },
+      source,
+    };
+
+    const commitMove = vi.fn().mockReturnValue(undefined);
+
+    function makeOpts(window: ReturnType<typeof makeWindow>): TimelineDragOpts {
+      return {
+        canvasRef: { current: canvasEl },
+        trackRef: { current: trackEl },
+        draftRef: { current: draftEl },
+        window,
+        lanes,
+        rowHeight: 50,
+        snapMinutes: 1,
+        minDurationMinutes: 15,
+        formatBarTime: (s, e) => `${s}-${e}`,
+        commitCreate: () => "unused",
+        commitMove,
+        commitResize: () => undefined,
+        openEditor: () => {},
+      };
+    }
+
+    return { barEl, event, makeOpts, commitMove };
+  }
+
+  it("re-derives the horizontal origin from the live axis after a mid-gesture zoom, not the pointerdown scale", () => {
+    const { barEl, event, makeOpts } = setup();
+    const { result, rerender } = renderHook(
+      (opts: TimelineDragOpts) => useTimelineDrag(opts),
+      { initialProps: makeOpts(makeWindow(60)) },
+    );
+
+    const downEvent = {
+      button: 0,
+      ctrlKey: false,
+      // grabs exactly at the bar's own start (toPx(60) === 60 at 1px/min) —
+      // this is the moment a px-valued origin would have been captured by
+      // the pre-fix code
+      clientX: 60,
+      clientY: 14,
+      pointerId: 1,
+      pointerType: "mouse",
+      currentTarget: barEl,
+      target: barEl,
+      stopPropagation: () => {},
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any;
+
+    act(() => {
+      result.current.onEventPointerDown(downEvent, event);
+    });
+
+    // TimelineApp re-passing `zoomWindow(window, newZoom)` — same
+    // start/end/slotMinutes, doubled pxPerSlot (2px/min) — BEFORE the drag
+    // has engaged at all. Zoom's `⌘.`/`⌘,` shortcuts are `keydown`
+    // listeners; pointer capture never blocks them, so this ordering
+    // (pointerdown, then a zoom keystroke, then the first move past the
+    // drag threshold) is exactly what a real gesture can produce.
+    act(() => {
+      rerender(makeOpts(makeWindow(120)));
+    });
+
+    // the FIRST move past the threshold — this is what engages the drag and
+    // computes the origin. clientX 210 -> pxToMinutes(210) at the NEW
+    // (2px/min) scale = 105 -> target startMin 105 (grabOffsetMin is 0).
+    // Correct origin at the new scale is toPx(60) = 120, so the correct
+    // delta is toPx(105) - 120 = 90. The pre-fix bug captured the origin in
+    // PX at pointerdown — under the OLD (1px/min) scale that was toPx(60) =
+    // 60 — so it would render translate(150px, ...) instead: a fixed px
+    // value read against a freshly-rebuilt axis it no longer agrees with.
+    act(() => {
+      window.dispatchEvent(
+        Object.assign(new Event("pointermove"), { pointerId: 1, clientX: 210, clientY: 14 }),
+      );
+    });
+
+    expect(barEl.style.transform).toBe("translate(90px, 0px)");
+  });
+});
+
+/**
  * CRITICAL regression guard: gap #2 (bringing the calendar's title+time
  * treatment to the timeline) turned `[data-slot="event-time"]` from
  * `sr-only` into VISIBLE text — and `use-timeline-drag.ts` had no code
