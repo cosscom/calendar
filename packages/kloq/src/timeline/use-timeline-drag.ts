@@ -39,7 +39,13 @@ import { useLatest } from "../lib/use-latest";
 import { EDGE_ZONE, EDGE_MAX_V, EASE, TOUCH_CREATE_MIN } from "../lib/drag-engine/constants";
 import { capturePointer, landCommit } from "../lib/drag-engine/dom";
 import type { CommitResult } from "../lib/drag-engine/types";
-import { NO_CONSTRAINTS, slotAllowed, type Constraints } from "../lib/constraints";
+import {
+  NO_CONSTRAINTS,
+  allows,
+  type Constraints,
+  type DropRequest,
+} from "../lib/constraints";
+import { announceRefused, type RefusedGesture } from "../lib/announce";
 
 export interface CreateDraftOptions {
   /** where the gesture started, in minutes from the window origin */
@@ -279,6 +285,13 @@ export interface TimelineDragOpts {
   openEditor: (id: string) => void;
   /** fired on a plain click (no movement) on empty canvas */
   onCanvasClick?: (pos: { clientX: number; clientY: number }) => void;
+  /**
+   * live-region announcer for constraint refusals — one polite sentence when
+   * a drag first enters refused territory, one assertive sentence on a
+   * refused release. Omit for silence. Mirrors the calendar's
+   * `DragEngineOpts.announce` (`../lib/drag-engine/types.ts`).
+   */
+  announce?: (message: string, politeness?: "polite" | "assertive") => void;
 }
 
 interface CreateDrag {
@@ -349,6 +362,15 @@ interface ResizeDrag {
   /** the edge that stays put, in window minutes — captured once at pointerdown */
   fixedMin: number;
   /**
+   * how far into the moving edge's grab zone the pointer landed, in minutes
+   * — captured at pointerdown, same idea as `MoveDrag.grabOffsetMin`. The
+   * resize handle has width; without this, grabbing anywhere inside it
+   * would jump the edge by up to a handle-width the instant the drag
+   * engages, since the pure `resizeTarget` contract takes a raw pointer
+   * minute with no notion of where inside the handle it was grabbed.
+   */
+  grabOffsetMin: number;
+  /**
    * the bar's origin left/width in the shared track frame, captured at
    * pointerdown — used ONLY to compute the translate delta and to restore the
    * exact original width on cancel/refusal/reject. Never written back as an
@@ -378,6 +400,10 @@ interface Shared {
   reduced: boolean;
   /** the floor a long-press-armed touch create holds to (`TOUCH_CREATE_MIN`); 0 otherwise */
   holdSpan: number;
+  /** is the in-flight target currently refused? drives `data-cal-refused` */
+  refused: boolean;
+  /** has the polite in-flight announcement already fired for this gesture? at most once */
+  refusedSaid: boolean;
 }
 
 /** The resolved target of an in-flight move: snapped span, target lane, and its row band. */
@@ -396,6 +422,8 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     press: null,
     reduced: false,
     holdSpan: 0,
+    refused: false,
+    refusedSaid: false,
   };
 
   const isTouch = () => wantsLongPress(s.pointerType);
@@ -411,6 +439,51 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
   const trackRect = () => optsRef.current.trackRef.current?.getBoundingClientRect() ?? canvasRect();
 
   const constraintsOf = () => optsRef.current.constraints ?? NO_CONSTRAINTS;
+
+  /**
+   * Builds the `DropRequest` a gesture's current span wants checked. `create`
+   * gets no `origin`/`event` — `EXEMPTS_ORIGIN.create` is `false` and
+   * `canDrop` is documented as never called on create (`lib/constraints.ts`),
+   * so create's request must stay bare. `lane-move`/`lane-resize` carry the
+   * event's own current span as `origin` (so a shrink or a change that
+   * vacates refused time isn't refused just because the event already
+   * overlapped it) and `event.source` (so a host `canDrop` sees the real
+   * event, the only lane-aware refusal channel that exists).
+   */
+  function dropRequest(
+    gesture: "create" | "lane-move" | "lane-resize",
+    span: { startMin: number; endMin: number },
+    event?: PlacedEvent,
+  ): DropRequest {
+    const w = optsRef.current.window;
+    const target = slotForGesture(w, span.startMin, span.endMin);
+    if (gesture === "create" || !event) return { gesture, target };
+    return {
+      gesture,
+      target,
+      origin: slotForGesture(w, event.startMin, event.endMin),
+      event: event.source,
+    };
+  }
+
+  // the cursor/announce affordance for a refused in-flight target — same
+  // shape as the calendar's `setRefused`/`refuseRelease` (`use-drag-engine.ts`)
+  function setRefused(on: boolean, gesture: RefusedGesture, e?: PlacedEvent) {
+    if (s.refused === on) return;
+    s.refused = on;
+    if (!on) {
+      document.body.removeAttribute("data-cal-refused");
+      return;
+    }
+    document.body.setAttribute("data-cal-refused", "");
+    if (s.refusedSaid) return;
+    s.refusedSaid = true;
+    optsRef.current.announce?.(announceRefused(gesture, e));
+  }
+
+  function refuseRelease(gesture: RefusedGesture, e?: PlacedEvent) {
+    optsRef.current.announce?.(announceRefused(gesture, e), "assertive");
+  }
 
   function visibleLanes() {
     const { lanes, from = 0, to } = optsRef.current;
@@ -448,7 +521,9 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
       snap: optsRef.current.snapMinutes,
       minDuration: floor,
     });
-    return clampSpan(raw, a.startMin, a.endMin);
+    const span = clampSpan(raw, a.startMin, a.endMin);
+    setRefused(!allows(constraintsOf(), dropRequest("create", span)), "create");
+    return span;
   }
 
   /** the published frame reflects the eased (visual) position, same as the calendar's `createFrame` */
@@ -544,19 +619,16 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     }
 
     const lane = optsRef.current.lanes[d.laneIndex];
-    const w = optsRef.current.window;
-    const slot = slotForGesture(w, span.startMin, span.endMin);
-    if (
-      !lane ||
-      !meetsMinDuration(span, optsRef.current.minDurationMinutes) ||
-      !slotAllowed(constraintsOf(), slot)
-    ) {
+    const ok = allows(constraintsOf(), dropRequest("create", span));
+    if (!lane || !meetsMinDuration(span, optsRef.current.minDurationMinutes) || !ok) {
       // nothing to commit onto, too short, or refused by the host — a cancel, not a silent success
       node?.setAttribute("hidden", "");
       endPublish(frame, true);
+      if (!ok) refuseRelease("create");
       return;
     }
 
+    const w = optsRef.current.window;
     const id = optsRef.current.commitCreate({
       laneId: lane.id,
       startMin: span.startMin,
@@ -601,6 +673,7 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     const originRel = d.event.laneIndex - d.from;
     const rel = canvasR && laneTops.length > 0 ? laneFromY(s.pointer.y, canvasR, laneTops) : originRel;
     const row = d.rows[rel] ?? { top: d.originTop, height: optsRef.current.rowHeight };
+    setRefused(!allows(constraintsOf(), dropRequest("lane-move", span, d.event)), "move", d.event);
     return { span, laneIndex: d.from + rel, row };
   }
 
@@ -682,14 +755,11 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     }
 
     const lane = optsRef.current.lanes[geo.laneIndex];
-    const slot = slotForGesture(optsRef.current.window, geo.span.startMin, geo.span.endMin);
-    if (
-      !lane ||
-      !meetsMinDuration(geo.span, optsRef.current.minDurationMinutes) ||
-      !slotAllowed(constraintsOf(), slot)
-    ) {
+    const ok = allows(constraintsOf(), dropRequest("lane-move", geo.span, d.event));
+    if (!lane || !meetsMinDuration(geo.span, optsRef.current.minDurationMinutes) || !ok) {
       restoreMove(d);
       endPublish(frame, true);
+      if (!ok) refuseRelease("move", d.event);
       return;
     }
 
@@ -713,10 +783,19 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
 
   // -- resize flow -----------------------------------------------------------
 
-  /** the snapped, window-clamped span the pointer names right now */
+  /**
+   * The snapped, window-clamped span the pointer names right now. Subtracts
+   * `grabOffsetMin` before handing the pointer minute to the pure
+   * `resizeTarget` (whose frozen contract has no notion of a grab offset) —
+   * the same weld-the-grabbed-point idea `moveTarget` bakes in directly,
+   * applied at the call site instead since `resizeTarget`'s signature can't
+   * change.
+   */
   function resizeSpan(d: ResizeDrag, a: KloqAxis) {
     const rect = trackRect();
-    const rawPointerMin = rect ? a.pxToMinutes(s.pointer.x - rect.left) : d.fixedMin;
+    const rawPointerMin = rect
+      ? a.pxToMinutes(s.pointer.x - rect.left) - d.grabOffsetMin
+      : d.fixedMin;
     const raw = resizeTarget({
       edge: d.edge,
       fixedMin: d.fixedMin,
@@ -724,7 +803,13 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
       snap: optsRef.current.snapMinutes,
       minDuration: optsRef.current.minDurationMinutes,
     });
-    return clampSpan(raw, a.startMin, a.endMin);
+    const span = clampSpan(raw, a.startMin, a.endMin);
+    setRefused(
+      !allows(constraintsOf(), dropRequest("lane-resize", span, d.event)),
+      "resize",
+      d.event,
+    );
+    return span;
   }
 
   function resizeFrameOf(d: ResizeDrag, span: { startMin: number; endMin: number }): DragFrame {
@@ -804,13 +889,11 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
       return;
     }
 
-    const slot = slotForGesture(optsRef.current.window, span.startMin, span.endMin);
-    if (
-      !meetsMinDuration(span, optsRef.current.minDurationMinutes) ||
-      !slotAllowed(constraintsOf(), slot)
-    ) {
+    const ok = allows(constraintsOf(), dropRequest("lane-resize", span, d.event));
+    if (!meetsMinDuration(span, optsRef.current.minDurationMinutes) || !ok) {
       restoreResize(d);
       endPublish(frame, true);
+      if (!ok) refuseRelease("resize", d.event);
       return;
     }
 
@@ -819,13 +902,21 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
       endMin: span.endMin,
     });
     endPublish(frame, false);
+    // the concrete committed width — `width` is a React-managed style
+    // (`TimelineBlock`'s `style={{ left, width, top, height }}`), and React
+    // only rewrites it when the computed value CHANGES, so a settle that
+    // resolves to the identical span (or a host that no-ops the commit)
+    // would otherwise leave the node with no inline width at all and it
+    // collapses to content width. Never clear it to "".
+    const settledWidth = Math.max(2, a.durationToPx(span.endMin - span.startMin));
     landCommit(
       result,
       () => {
         // the host's next render will confirm with real left/width props;
-        // clearing these here just stops double-applying the drag's own write
+        // clearing the transform here just stops double-applying the drag's
+        // own write — `transform` is never React-managed, so "" is safe there
         d.node.style.transform = "";
-        d.node.style.width = "";
+        d.node.style.width = `${settledWidth}px`;
         d.node.removeAttribute("data-resizing");
       },
       () => restoreResize(d),
@@ -863,6 +954,9 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     s.drag = null;
     s.press = null;
     s.holdSpan = 0;
+    s.refused = false;
+    s.refusedSaid = false;
+    document.body.removeAttribute("data-cal-refused");
     try {
       d.captureEl.releasePointerCapture(d.pointerId);
     } catch {
@@ -974,6 +1068,12 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     const edgeEl = (e.target as HTMLElement).closest?.("[data-resize-edge]");
     const edge = edgeEl?.getAttribute("data-resize-edge");
     if (edge === "start" || edge === "end") {
+      // welds the grabbed point on the handle to the moving edge, same idea
+      // as the move gesture's `grabOffsetMin` — see `resizeSpan`'s doc
+      const movingEdgeMin = edge === "end" ? event.endMin : event.startMin;
+      const pointerMinAtDown = trackR
+        ? a.pxToMinutes(e.clientX - trackR.left)
+        : movingEdgeMin;
       const r: ResizeDrag = {
         kind: "resize",
         pointerId: e.pointerId,
@@ -984,6 +1084,7 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
         downX: e.clientX,
         downY: e.clientY,
         fixedMin: edge === "end" ? event.startMin : event.endMin,
+        grabOffsetMin: pointerMinAtDown - movingEdgeMin,
         originLeft: a.toPx(event.startMin),
         originWidth: Math.max(2, a.durationToPx(event.endMin - event.startMin)),
         originTop: row.top,
