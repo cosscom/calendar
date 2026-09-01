@@ -13,7 +13,7 @@
  * Two item shapes (see src/registry/manifest.ts):
  *  - `sourceRoot`: the whole tree (minus tests/benches) targeted to
  *    components/kloq/… — this is how the core `kloq` item ships the library.
- *  - `files`: hand-listed add-on files. These are written against the
+ *  - `files`: additional hand-listed files. These are written against the
  *    workspace's `"kloq"` path aliases so they compile in this repo; the
  *    build rewrites those imports to the copied-source locations consumers
  *    actually have.
@@ -67,7 +67,7 @@ const fileType = (path) =>
 export async function buildRegistry() {
   const items = await Promise.all(
     REGISTRY_ITEMS.map(async (item) => {
-      let files;
+      let files = [];
       if (item.sourceRoot) {
         const abs = join(root, item.sourceRoot);
         files = await Promise.all(
@@ -81,8 +81,10 @@ export async function buildRegistry() {
             };
           }),
         );
-      } else {
-        files = await Promise.all(
+      }
+
+      files.push(
+        ...(await Promise.all(
           (item.files ?? []).map(async (file) => ({
             path: file.target,
             target: file.target,
@@ -91,8 +93,8 @@ export async function buildRegistry() {
               await readFile(join(root, file.path), "utf8"),
             ),
           })),
-        );
-      }
+        )),
+      );
 
       return {
         $schema: "https://ui.shadcn.com/schema/registry-item.json",

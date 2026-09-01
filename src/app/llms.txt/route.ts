@@ -16,7 +16,7 @@ export function GET() {
     "> physics, a design mode that annotates its own craft, a ⌘K command palette,",
     "> RRULE recurrence and ICS in both directions. Ships two ways — `npm install",
     "> kloq` for the compiled build, or the shadcn registry (`npx shadcn add",
-    "> @kloq/kloq`) which lands the whole library in your repo as source you own.",
+    "> @kloq/kloq`) which lands the whole library in your repo as commercially licensed source you can edit.",
     "",
     "Every docs page below is also served as raw markdown at the same URL + `.mdx`.",
     `The whole manual as one file: ${abs("/llms-full.txt")}`,

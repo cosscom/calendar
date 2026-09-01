@@ -149,7 +149,7 @@ export default async function Home() {
               <span className="text-foreground">free on npm</span>
               <span aria-hidden>·</span>
               <Link href={SOURCE_HREF} className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
-                own the source →
+                license the source →
               </Link>
             </p>
           </Row>
@@ -171,7 +171,7 @@ export default async function Home() {
           <Row flush inner="grid divide-y xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:divide-x xl:divide-y-0">
             <p className="landing-rise max-w-3xl px-6 py-6 text-pretty text-lg text-muted-foreground [animation-delay:160ms]">
               Hand-tuned drag physics, a design mode that annotates its own craft, and a command palette
-              that reaches everything. One React component — free on npm, or as source you own.
+              that reaches everything. One React component — free on npm, or as commercially licensed source.
             </p>
             <div className="landing-rise flex flex-col justify-center gap-3 px-6 py-6 [animation-delay:200ms]">
               <div className="flex flex-wrap items-center gap-3">
@@ -385,8 +385,8 @@ export default async function Home() {
           <SectionHead
             index="06"
             label="install"
-            title="Free on npm. Own the source."
-            lede="npm gives you the compiled, typed build for free — every feature, every theme. Source is the paid tier: the whole calendar copied into your repo through the shadcn registry, as code you own. Same component, same API; the difference is whether it lives in node_modules or in your tree."
+            title="Free on npm. License the source."
+            lede="npm gives you the compiled, typed build for free — every feature, every theme. Source is the paid tier: the whole calendar copied into your repo through the shadcn registry under a commercial licence. Same component, same API; the difference is whether it lives in node_modules or in your tree."
           />
           </Reveal>
 
@@ -425,7 +425,7 @@ export default async function Home() {
               Put it on your calendar.
             </h2>
             <p className="mt-4 max-w-md text-pretty text-lg text-muted-foreground">
-              Free on npm in about a minute. Own the source when you want to bend it.
+              Free on npm in about a minute. License the source when you want to bend it.
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <Button render={<Link href="/demo" />}>Try the live demo</Button>

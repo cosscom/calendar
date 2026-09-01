@@ -154,7 +154,7 @@ export function Invite() {
                   onClick={() => answer("accepted")}
                   className="flex items-center justify-between gap-3 rounded-lg border border-primary bg-primary px-4 py-3 text-left text-primary-foreground shadow-xs transition hover:bg-primary/90"
                 >
-                  <span className="font-medium">Yes — own the source</span>
+                  <span className="font-medium">Yes — license the source</span>
                   <span className="font-mono text-xs tabular-nums opacity-80">
                     {PRICE.currency}
                     {PRICE.amount} · {PRICE.cadence} · {PRICE.scope}
@@ -207,6 +207,15 @@ export function Invite() {
                   change answer
                 </button>
               </div>
+              {rsvp === "accepted" && (
+                <p className="mt-3 text-xs leading-5 text-muted-foreground">
+                  By continuing, you agree to the{" "}
+                  <Link className="underline underline-offset-4 hover:text-foreground" href="/source-license">
+                    Kloq Source License
+                  </Link>
+                  .
+                </p>
+              )}
             </div>
           )}
         </div>

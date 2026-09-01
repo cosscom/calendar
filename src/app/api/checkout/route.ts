@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
     invoice_creation: { enabled: true },
     allow_promotion_codes: true,
     integration_identifier: "kloq-source-vqmzhwbt",
-    metadata: { kloq: "source" },
+    metadata: { kloq: "source", kloq_license: "1.0-2026-09-01" },
     success_url: `${origin}/registry/welcome?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/pricing`,
   });

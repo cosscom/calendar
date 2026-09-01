@@ -92,7 +92,7 @@ export default function Tools() {
               index="02"
               label="the calendar they came from"
               title="All five ship inside one React component."
-              lede="Recurrence, quick add, the zone layer and the spring sampler are all exported from kloq alongside the calendar itself — free on npm, or as source you own."
+              lede="Recurrence, quick add, the zone layer and the spring sampler are all exported from kloq alongside the calendar itself — free on npm, or as commercially licensed source."
             />
           </Reveal>
           <Reveal delay={80}>

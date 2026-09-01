@@ -118,7 +118,7 @@ export function DocsHome() {
         <p className="mt-5 max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">
           kloq is a calendar for React 19 and Tailwind v4: six views, hand-tuned drag physics, a <Kbd>⌘</Kbd>
           <Kbd>K</Kbd> palette and a design mode, all behind one <Code>{"<Kloq>"}</Code>. Install it free from npm,
-          or own the source through the shadcn registry.
+          or license the source through the shadcn registry.
         </p>
         <div className="mt-7 flex flex-wrap items-center gap-3">
           <Button size="lg" render={<Link href="/docs/quick-start" />}>

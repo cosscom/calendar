@@ -3,9 +3,10 @@ title: Views & navigation
 description: Day, week, n-day, month, agenda, year — what each shows, what prev/next step by, and the responsive collapse.
 ---
 
-Six view shapes — day, n-day, week, month, agenda, year — behind one prop.
-`KloqView` is a string name or a number: pass `3` and you have a 3-day view, up
-to 14. Switching animates: events shared across views FLIP to their new columns
+Six calendar-shaped views — day, n-day, week, month, agenda, year — behind one
+prop, plus a seventh that isn't calendar-shaped at all. `KloqView` is a
+string name or a number: pass `3` and you have a 3-day view, up to 14.
+Switching animates: events shared across views FLIP to their new columns
 rather than teleporting.
 
 ## Try them
@@ -22,17 +23,36 @@ rather than teleporting.
 | `"month"` | month cells | Always 6 rows of 7 — a stable height beats a jumping one. Neighbouring-month days render dimmed. |
 | `"agenda"` | list | A 30-day rolling list from the anchor date. |
 | `"year"` | heat map | Twelve mini-month grids for the anchor's calendar year. |
+| `"timeline"` | resource rows | Rooms, staff or machines as rows along a horizontal time axis. See [Resource timeline](/docs/timeline). |
 
 Only the time-grid shapes — day, n-day, week — draw the scrollable hour grid,
 and with it the all-day lane, the now-line and the drag engine. Month and
 agenda are selection-and-navigation surfaces; drags there are deliberately not
 a thing.
 
+## The odd one out: `"timeline"`
+
+`"timeline"` shares the drag engine with the time-grid shapes — create, move,
+resize, all constraint-aware — but nothing else about its layout. Rows are
+lanes you supply via `lanes`, not days; there's no all-day lane, because
+there's no day column for an all-day event to sit above; and its own visible
+span is set by [`timelineWindow`](/docs/timeline#the-visible-span-timelinewindow),
+which can be tied to the anchor date the way every other view's range is, or
+pinned independently of it. It's also the one view the [responsive
+collapse](#the-responsive-collapse) leaves alone — there's no narrower n-day
+span to fall back to, so a timeline just scrolls instead of collapsing.
+Reach for it when the axis your host cares about is a resource, not a day —
+see [Resource timeline](/docs/timeline) and [Resources & lanes](/docs/resources).
+
 ## What ‹ › step by
 
 A step moves by the view's own unit: a day in day view, n days in an n-day view
 (pages tile rather than overlap), a week in week view, a *calendar* month in
-month view, 30 days in agenda, a year in year view. Adding 30 days to a month
+month view, 30 days in agenda, a year in year view, and a day in timeline
+(one step of the anchor, regardless of how many hours or days
+`timelineWindow` derives around it — see [Resource
+timeline](/docs/timeline#the-visible-span-timelinewindow) for what that
+anchor drives and what a controlled `timelineWindow` opts out of). Adding 30 days to a month
 view would drift off the 1st within a year — so a month anchor is normalised to
 the 1st, and a year anchor to 1 January, where stepping cannot overflow. All of
 this is pure and exported, so a custom toolbar can reuse it instead of

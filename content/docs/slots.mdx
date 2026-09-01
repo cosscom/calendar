@@ -1,6 +1,6 @@
 ---
 title: Slots
-description: Six swappable visual pieces with typed contracts. The engine, grid math and craft-bus stay fixed; overrides plug into them.
+description: Ten swappable visual pieces with typed contracts. The engine, grid math and craft-bus stay fixed; overrides plug into them.
 ---
 
 Every visual piece of the calendar can be swapped via `components`. The
@@ -8,7 +8,7 @@ engine, grid math, and craft-bus stay fixed; overrides plug into them through
 typed contracts — honor a contract and a custom component inherits the full
 interaction model for free.
 
-## The six slots
+## The six calendar slots
 
 | Slot | Type | Notes |
 | --- | --- | --- |
@@ -18,6 +18,19 @@ interaction model for free.
 | `TimeGutter` | `TimeGutterProps` | The hour axis. Receives the engine's px↔time mapping. |
 | `DayHeader` | `DayHeaderProps` | One column header: date, short name, today marker. |
 | `NowIndicator` | `NowIndicatorProps` | The now-line, drawn in the display zone's clock. |
+
+## The four timeline slots
+
+[`view="timeline"`](/docs/timeline) draws with its own four slots rather than
+reusing the six above — a lane isn't a day column, and its axis runs
+horizontally.
+
+| Slot | Type | Notes |
+| --- | --- | --- |
+| `TimelineBlock` | `TimelineBlockProps` | One bar — the timeline's `EventBlock`. Same engine contract, mirrored exactly. |
+| `ResourceGutter` | `ResourceGutterProps` | The sticky row label beside a `TimelineRow` — name, sublabel, no engine hooks. |
+| `TimelineHeader` | `TimelineHeaderProps` | The two-tier tick strip above the rows — no engine hooks. |
+| `TimelineRow` | `TimelineRowProps` | One lane's strip of canvas: its bars, tick grid, working-hours tint and overflow control. |
 
 ```tsx
 import { Kloq, DEFAULT_COMPONENTS, type TimeGutterProps } from "@/components/kloq";
@@ -44,6 +57,16 @@ live label updates mid-drag, and mark its resize zones with
 `data-resize-edge="start" | "end"`. A custom `AllDayChip` is the horizontal
 twin: `data-lane-edge="left" | "right"` for resize, plus the same registration
 and forwarding.
+
+`TimelineBlock` carries the identical contract — `data-cal-event={id}`,
+`registerNode`, pointerdown forwarding, a `[data-slot="event-time"]` node, and
+`data-resize-edge="start" | "end"` zones — because the timeline reuses the
+same drag engine primitives, just against a horizontal axis. `TimelineRow` has
+its own, unrelated obligation: the drag engine reads its horizontal origin
+straight off the row's root (`use-timeline-drag.ts`'s `trackRef`), so an
+override must keep that root as the outermost positioned element or every bar
+in the row will drag from the wrong x. `ResourceGutter` and `TimelineHeader`
+carry no engine hooks at all — pure presentation, safe to replace outright.
 
 <Callout type="warn">
   Skip the contract and the physics break — the weld, the snap magnetism, the

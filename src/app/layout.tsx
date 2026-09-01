@@ -21,7 +21,7 @@ const geistMono = Geist_Mono({
 
 const TITLE = "kloq — a React calendar obsessed with micro-perfection";
 const DESCRIPTION =
-  "Hand-tuned drag physics, a design mode that annotates its own craft, and a command palette that reaches everything. One React component, installed as source you own.";
+  "Hand-tuned drag physics, a design mode that annotates its own craft, and a command palette that reaches everything. One React component, free on npm or available as commercially licensed source.";
 
 export const metadata: Metadata = {
   // www, not the apex: the apex 308s here, and a redirecting canonical or OG URL

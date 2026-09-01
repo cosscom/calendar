@@ -1,12 +1,13 @@
 ---
 title: The registry
-description: "The source tier: the calendar and its add-on blocks, delivered by the shadcn CLI as code you own."
+description: "The source tier: the calendar and its add-on blocks, delivered by the shadcn CLI as commercially licensed source."
 ---
 
 The npm package is the free, compiled build. The registry is the source
 tier: every item is delivered by the shadcn CLI as source files copied into
 your project — the calendar itself, and the add-on blocks built around it.
-You own the code from the moment it lands.
+You can edit the code from the moment it lands. It is licensed per team under
+the [Kloq Source License](/source-license) included in the installed files.
 
 ## Point the CLI at kloq
 
@@ -42,7 +43,7 @@ invalidates every old one.
 
 | Item | Type | Notes |
 | --- | --- | --- |
-| `@kloq/kloq` | component | The calendar itself — the full library source (drag engine, views, themes, ⌘K, design mode) copied into your repo as code you own. |
+| `@kloq/kloq` | component | The calendar itself — the full library source (drag engine, views, themes, ⌘K, design mode) copied into your repo under the Kloq Source License. |
 | `@kloq/calendar` | block | A full-page kloq calendar with the stock toolbar — the quick start as a drop-in block. |
 | `@kloq/utc-gutter` | component | A two-column time axis (UTC + local) for the TimeGutter slot — the slot contract in its simplest useful form. |
 | `@kloq/zone-gutter` | component | A time axis with extra columns for any IANA zones, DST-correct against the represented day. |
@@ -64,4 +65,4 @@ A calendar this opinionated is *meant* to be edited — the package puts a
 wall between you and the springs. Source in your repo means a custom slot is
 just another file, a theme tweak is a CSS edit, and nothing updates under you
 unless you re-run the CLI on purpose. The trade is honest: you take
-ownership, and ownership is the feature.
+control, and that control is the feature.

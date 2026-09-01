@@ -1,3 +1,10 @@
+Scope notice
+
+This MIT License applies only to the files actually distributed in the
+official `kloq` package published on npm. It does not apply to human-readable
+source files obtained from the private kloq repository or paid source
+registry; those files are separately licensed.
+
 MIT License
 
 Copyright (c) 2026 Sean Brydon

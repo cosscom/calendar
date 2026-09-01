@@ -139,6 +139,23 @@ The hatch is sampled at `snapMinutes`, so its edge is exactly where a drag
 stops; a screen reader gets the blocked periods as a list, and a refused
 keyboard gesture is announced once, not per keypress.
 
+## Timeline gestures
+
+[`view="timeline"`](/docs/timeline) runs through the same `KloqConstraints`
+object, unchanged — `minDate`/`maxDate`, `isSlotDisabled` and `canDrop` all
+apply, including the origin exemption. It reports its own gesture names
+rather than reusing the calendar's, in case a `canDrop` wants to branch on
+which surface asked:
+
+| Gesture | When |
+| --- | --- |
+| `"create"` | Drag-create or double-click-create on empty canvas. No origin exemption — there's no existing event to be exempt. |
+| `"lane-move"` | Dragging a bar, including across rows (a reassignment). Origin-exempt. |
+| `"lane-resize"` | Dragging either edge of a bar. Origin-exempt. |
+
+The calendar's own `"move"` and `"resize"` never fire on a timeline, and
+`"lane-move"`/`"lane-resize"` never fire on the calendar's time grid.
+
 ## The pure layer
 
 The same primitives the grid uses are exported for your own surfaces —

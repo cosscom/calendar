@@ -8,11 +8,11 @@
  * source tier: the `kloq` item IS the calendar — the whole library source,
  * copied into the consumer's repo — and the add-on items build on it.
  *
- * Items with `sourceRoot` have their file list computed by the build script
- * (everything under the root except tests and benches), targeted to
- * `components/kloq/…` preserving structure. Items with explicit `files`
- * additionally get their imports rewritten from the workspace's `"kloq"`
- * specifiers to the copied-source paths — see IMPORT_REWRITES in the script.
+ * Items with `sourceRoot` have their source file list computed by the build
+ * script (everything under the root except tests and benches), targeted to
+ * `components/kloq/…` preserving structure. Explicit `files` are appended,
+ * and their imports are rewritten from the workspace's `"kloq"` specifiers
+ * to the copied-source paths — see IMPORT_REWRITES in the script.
  */
 
 export interface RegistryItemDef {
@@ -24,7 +24,7 @@ export interface RegistryItemDef {
   dependencies: string[];
   /** other registry items (full URLs) the CLI must install first */
   registryDependencies?: string[];
-  /** copy an entire tree (repo-relative); mutually exclusive with `files` */
+  /** copy an entire tree (repo-relative) */
   sourceRoot?: string;
   files?: {
     /** repo path under src/registry */
@@ -42,7 +42,7 @@ export const REGISTRY_ITEMS: RegistryItemDef[] = [
     name: "kloq",
     title: "kloq",
     description:
-      "The calendar itself — the full library source (drag engine, views, themes, ⌘K, design mode) copied into your repo as code you own.",
+      "The calendar itself — the full library source (drag engine, views, themes, ⌘K, design mode) copied into your repo under the Kloq Source License.",
     type: "registry:component",
     dependencies: [
       "@base-ui/react",
@@ -52,6 +52,12 @@ export const REGISTRY_ITEMS: RegistryItemDef[] = [
       "tailwind-merge",
     ],
     sourceRoot: "packages/kloq/src",
+    files: [
+      {
+        path: "KLOQ-SOURCE-LICENSE.md",
+        target: "components/kloq/LICENSE.kloq.md",
+      },
+    ],
   },
   {
     name: "calendar",

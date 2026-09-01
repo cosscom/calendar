@@ -12,7 +12,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { abs, canonical } from "@/lib/site";
 import { faqSchema, productSchema } from "@/lib/structured-data";
 
-const TITLE = "Pricing — free on npm, or own the source";
+const TITLE = "Pricing — free on npm, or license the source";
 const DESCRIPTION =
   "Free on npm, forever. Source is a one-time license: the whole calendar as files in your repo, through the shadcn registry.";
 
@@ -61,7 +61,7 @@ const FAQ: [string, string][] = [
   ],
   [
     "Does it update under me?",
-    "Never. Nothing changes unless you re-run the CLI on purpose. That is the trade: you own it, and ownership is the feature.",
+    "Never. Nothing changes unless you re-run the CLI on purpose. That is the trade: the licensed source lives in your tree, under your control.",
   ],
   [
     "What do I need?",
@@ -130,7 +130,7 @@ export default function Pricing() {
               label="what lands"
               title={
                 <>
-                  {FILES} files. {LINES.toLocaleString("en-US")} lines. Yours.
+                  {FILES} files. {LINES.toLocaleString("en-US")} lines. In your tree.
                 </>
               }
               lede="Counted from the payload the registry serves, not a brochure. One command copies all of it under components/kloq/ and installs the five dependencies it needs."
@@ -202,6 +202,13 @@ export default function Pricing() {
               <p className="mt-4 max-w-md text-pretty text-lg text-muted-foreground">
                 {PRICE.currency}
                 {PRICE.amount}, {PRICE.cadence}. Or stay on npm for free — it is the same calendar.
+              </p>
+              <p className="mt-3 max-w-md text-pretty text-sm text-muted-foreground">
+                Source purchases are governed by the{" "}
+                <Link className="underline underline-offset-4 hover:text-foreground" href="/source-license">
+                  Kloq Source License
+                </Link>
+                .
               </p>
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
                 <Button size="lg" render={<Link href={CHECKOUT_HREF} />}>

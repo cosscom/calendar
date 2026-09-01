@@ -51,8 +51,9 @@ export function SiteFooter() {
           <Link href="/docs/playground" className="hover:text-foreground">Playground</Link>
           <Link href="/compare" className="hover:text-foreground">Compare</Link>
           <Link href="/tools" className="hover:text-foreground">Tools</Link>
+          <Link href="/source-license" className="hover:text-foreground">Source license</Link>
         </nav>
-        <p className="text-sm text-muted-foreground">MIT · © 2026 kloq</p>
+        <p className="text-sm text-muted-foreground">npm: MIT · Source: proprietary · © 2026 kloq</p>
       </div>
     </footer>
   );

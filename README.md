@@ -4,7 +4,7 @@ A calendar obsessed with micro-perfection. Built on [coss ui](https://coss.com/u
 
 > Two ways in: `npm install kloq` (the free, compiled build) or the kloq
 > shadcn registry (`npx shadcn add @kloq/kloq`), which lands the whole library
-> in your repo as source you own. [`packages/kloq`](packages/kloq) is that
+> in your repo as commercially licensed source you can edit. [`packages/kloq`](packages/kloq) is that
 > source's home; this repo root is the docs site, live demo, and registry
 > server.
 

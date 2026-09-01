@@ -20,7 +20,7 @@ export const TIERS = {
   source: {
     name: "Source",
     tag: "paid",
-    blurb: "The whole calendar as files in your repo, through the shadcn registry. Edit anything — you own it from the moment it lands.",
+    blurb: "The whole calendar as commercially licensed files in your repo, through the shadcn registry. Edit anything from the moment it lands.",
     points: [
       "Engine, views, themes, ⌘K and design mode as source",
       "A spring tweak is a line; a custom slot is a file",

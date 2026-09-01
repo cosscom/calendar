@@ -46,7 +46,7 @@ if (product) {
   product = await stripe.products.create({
     name: "kloq Source",
     description: "The whole calendar as source in your repo, through the shadcn registry. One-time, per team.",
-    metadata: { kloq: "source" },
+    metadata: { kloq: "source", kloq_license: "1.0-2026-09-01" },
   });
   console.log(`product created: ${product.id}`);
 }

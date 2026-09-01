@@ -23,7 +23,7 @@ import "kloq/styles.css";
 ```
 
 The **source registry** copies the whole calendar (engine, views, themes,
-design mode) into your repo as code you own, through one shadcn CLI command.
+design mode) into your repo as source you can edit, through one shadcn CLI command.
 Same component, same API — imports change from `kloq/...` to
 `@/components/kloq/...`:
 
@@ -932,8 +932,7 @@ This is 0.1.0. Known gaps, so nothing surprises you:
   auth in this package.
 - **Not virtualized.** Nothing here has been measured against thousands of
   events in one range.
-- **Accessibility is improving but incomplete** — see `PLAN.md` for the
-  audit and what remains. What is in place: a polite and an assertive live
+- **Accessibility is improving but incomplete.** What is in place: a polite and an assertive live
   region announcing every commit (drag, keyboard, create, delete, undo/redo,
   colour, view and range changes, and — assertively — an optimistic commit
   that came back rejected); a shared roving tabindex so the whole calendar is
@@ -948,9 +947,8 @@ renders identically, because the instants alone place the block. It records
 the zone a wall-clock time was authored in, so "9am in London" can still say so
 when you're reading the calendar in Tokyo.
 
-Progress against all of this lives in [`PLAN.md`](../../PLAN.md) at the repo
-root.
-
 ## License
 
-MIT
+The files distributed in the official npm package are MIT licensed. Source
+files delivered through the paid kloq registry use the proprietary Kloq Source
+License included with that download.
