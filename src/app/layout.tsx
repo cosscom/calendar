@@ -4,6 +4,7 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import { THEME_RESTORE_SCRIPT } from "kloq/themes";
 import { SITE_URL } from "@/lib/site";
+import { Analytics } from "@vercel/analytics/next";
 
 const interHeading = Inter({subsets:['latin'],variable:'--font-heading'});
 
@@ -67,6 +68,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body data-kloq-root className="min-h-full flex flex-col">
         {children}
+        <Analytics />
       </body>
     </html>
   );
