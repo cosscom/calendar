@@ -1054,7 +1054,13 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
 
   const onCanvasPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 || e.ctrlKey || s.drag) return;
-    if ((e.target as HTMLElement).closest("[data-cal-event]")) return;
+    // `[data-cal-more]`: the overflow control (`timeline-row.tsx`'s
+    // `TimelineMoreButton`) sits inside the canvas the same way a bar does.
+    // Without this exclusion, the very pointerdown that opens it also arms a
+    // create-drag and captures the pointer onto the canvas, so the click the
+    // popover needs never reaches it — same failure mode `[data-cal-event]`
+    // is already excluded from.
+    if ((e.target as HTMLElement).closest("[data-cal-event], [data-cal-more]")) return;
     const canvasR = canvasRect();
     if (!canvasR) return;
     const trackR = trackRect();

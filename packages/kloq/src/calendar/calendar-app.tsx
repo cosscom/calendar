@@ -1118,6 +1118,8 @@ function CalendarAppInner({
               selectedId={selectedId}
               onSelect={select}
               registerNode={registerNode}
+              workingHours={workingHours}
+              rovingId={rovingId}
             />
           ) : (
             <GutterDateProvider value={gutterDate}>

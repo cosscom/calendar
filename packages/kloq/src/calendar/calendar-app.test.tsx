@@ -5,7 +5,7 @@ import { CalendarApp as Kloq, type KloqProps } from "./calendar-app";
 import { parseInstant, type CalEvent } from "../lib/calendar-types";
 import { BUILT_IN_COMMANDS } from "../lib/command-model";
 import { clearCommands, registerCommands } from "../lib/command-registry";
-import { ANCHOR, keydown, timed } from "../test/fixtures";
+import { ANCHOR, at, keydown, timed } from "../test/fixtures";
 
 function mount(events: CalEvent[], extra: KloqProps = {}) {
   const onEventsChange = vi.fn();
@@ -78,6 +78,35 @@ describe("<Kloq> mount smoke", () => {
     // controlled mode: undo is the host's job, so nothing further is emitted
     expect(onEventsChange.mock.calls.length).toBe(moved);
     expect(last()).toBeDefined();
+  });
+});
+
+describe("<Kloq> timeline shell wiring (task 15B)", () => {
+  afterEach(cleanup);
+
+  const LANES = [{ id: "room-a", label: "Room A" }];
+  const evt: CalEvent = {
+    id: "a",
+    title: "a",
+    start: at(2, 9),
+    end: at(2, 9, 30),
+    resourceId: "room-a",
+  } as unknown as CalEvent;
+
+  /**
+   * Regression guard: `calendar-app.tsx` never passed `workingHours` to
+   * `TimelineApp` — the prop always fell back to the built-in 9–17 default,
+   * so `<Kloq workingHours={false}>` still shaded the timeline. This mounts
+   * the real shell (not `TimelineApp` in isolation) with `view="timeline"`.
+   */
+  it("workingHours={false} on <Kloq> suppresses the timeline's own tint", () => {
+    const { container } = mount([evt], { view: "timeline", lanes: LANES, workingHours: false });
+    expect(container.querySelectorAll(".cal-offhours")).toHaveLength(0);
+  });
+
+  it("the default working hours (9–17) DO shade the default 8am–6pm timeline window", () => {
+    const { container } = mount([evt], { view: "timeline", lanes: LANES });
+    expect(container.querySelectorAll(".cal-offhours").length).toBeGreaterThan(0);
   });
 });
 

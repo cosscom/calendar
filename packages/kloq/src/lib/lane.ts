@@ -15,6 +15,13 @@ export interface Lane {
    * Row height in px. Declared, never measured from content: a known height is
    * what lets a windowing layer be added later without a rewrite. Omit and the
    * settings default applies.
+   *
+   * This is also what caps overlapping bookings: `height ÷ bar height`,
+   * floored, is how many sub-rows the lane draws before the rest collapse
+   * into the "+N more" overflow control (`lib/timeline-layout.ts`'s
+   * `maxSubRows`). A lane that regularly double- or triple-books — a busy
+   * room, a shift with backup coverage — wants a taller `height`, not a
+   * different cap; there is no separate "max overlaps" knob.
    */
   height?: number;
   /** reserved for grouping; ignored in v1 */

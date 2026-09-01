@@ -13,6 +13,7 @@
  */
 
 import { useCallback, useMemo, useRef } from "react";
+import type React from "react";
 import { useKloqSettings } from "../calendar/settings-context";
 import { useKloqStore } from "../calendar/store-context";
 import { useConstraints } from "../calendar/constraints-context";
@@ -21,17 +22,35 @@ import type { CommitResult } from "../lib/drag-engine/types";
 import type { CalEvent } from "../lib/event-types";
 import type { PlacedEvent } from "../lib/calendar-types";
 import { formatInstant } from "../lib/instant";
+import { allows, NO_CONSTRAINTS } from "../lib/constraints";
 import { projectTimeline } from "../lib/timeline-projection";
-import { instantAtMinute, type TimelineWindow } from "../lib/timeline-window";
+import { createHorizontalAxis, instantAtMinute, type TimelineWindow } from "../lib/timeline-window";
 import type { Lane, LaneAdapter } from "../lib/lane";
 import type { WorkingHours } from "../calendar/time-shade";
 import { TimelineGrid } from "./timeline-grid";
 import { formatBarRange } from "./timeline-block";
 import { DEFAULT_WORKING_HOURS } from "./timeline-shade";
+import { defaultBookingSpan } from "./timeline-context-menu";
 import { useSlots } from "../calendar/slots";
-import { useTimelineDrag, type TimelineCreateInput } from "./use-timeline-drag";
+import {
+  slotForGesture,
+  useTimelineDrag,
+  type TimelineCreateInput,
+} from "./use-timeline-drag";
 
 const GUTTER_WIDTH = 160;
+
+/**
+ * How many overlapping bookings the DEFAULT row height shows before the rest
+ * collapse into "+N more" — matches `all-day-lane.tsx`'s `MAX_ROWS`. A
+ * module constant, not a prop: it and `ROW_HEIGHT` must stay in lockstep
+ * (`maxSubRows` derives the cap FROM the height), and the one lever a host
+ * already has for "show more overlaps on this lane" is `Lane.height` —
+ * raising `Lane.height` raises this lane's own cap without touching every
+ * other lane's row height. A separate cap prop would let the two drift and
+ * break that relationship.
+ */
+const DEFAULT_LANE_SUBROWS = 3;
 
 export interface TimelineAppProps {
   lanes: readonly Lane[];
@@ -50,6 +69,14 @@ export interface TimelineAppProps {
    * one registry per `<Kloq>` instance, and this is it.
    */
   registerNode: (id: string, node: HTMLElement | null) => void;
+  /**
+   * the shell's single roving tab stop (`calendar-app.tsx:705`'s
+   * `rovingId`), shared across every view so Tab always lands on the same
+   * logical stop the shell's focus-follow machinery (`useFocusFollow`) is
+   * tracking. Omit for a standalone `TimelineApp` (outside `<Kloq>`) and it
+   * falls back to the selection, then the first visible bar.
+   */
+  rovingId?: string | null;
 }
 
 export function TimelineApp({
@@ -60,6 +87,7 @@ export function TimelineApp({
   onSelect,
   workingHours = DEFAULT_WORKING_HOURS,
   registerNode,
+  rovingId: rovingIdProp,
 }: TimelineAppProps) {
   const C = useSlots();
   const g = useKloqSettings();
@@ -74,10 +102,15 @@ export function TimelineApp({
 
   // bar/row geometry responds to density, like the calendar's own event
   // blocks do (`densityTokens.chipHeight` is the built-in single-line-chip
-  // analogue); a fixed cap of two stacked bars per lane is kept, matching
-  // the previous 48/24 ratio.
+  // analogue). `DEFAULT_LANE_SUBROWS` is the default height's stacking cap
+  // (`maxSubRows`, `lib/timeline-layout.ts`) — how many overlapping bookings
+  // a lane shows before the rest collapse into "+N more". 3 matches the
+  // calendar's own all-day lane (`all-day-lane.tsx`'s `MAX_ROWS`); a room or
+  // shift that's routinely double- or triple-booked should get a taller
+  // `Lane.height` rather than a bespoke cap — there is deliberately no
+  // separate "max overlaps" knob (see `Lane.height`'s own doc).
   const BAR_HEIGHT = g.densityTokens.chipHeight + 8;
-  const ROW_HEIGHT = BAR_HEIGHT * 2 + 6;
+  const ROW_HEIGHT = BAR_HEIGHT * DEFAULT_LANE_SUBROWS + 6;
 
   // Task 15 replaces this with `zoomWindow(window, g.zoom)`; for now the
   // window is used exactly as the host resolved it.
@@ -159,9 +192,51 @@ export function TimelineApp({
     (event: PlacedEvent) => onSelect?.(event.id),
     [onSelect],
   );
-  // roving tabindex: the selected bar when there is one, else the first
-  // visible bar — mirroring `WeekGrid`'s single-tab-stop pattern.
-  const rovingId = selectedId ?? projected.all[0]?.id ?? null;
+  // roving tabindex: the shell's own single tab stop when it's threaded in
+  // (`calendar-app.tsx`'s `rovingId`, kept in step with `useFocusFollow`);
+  // otherwise the selected bar, else the first visible one, mirroring
+  // `WeekGrid`'s standalone fallback.
+  const rovingId = rovingIdProp ?? selectedId ?? projected.all[0]?.id ?? null;
+
+  // Double-click-to-create: the canvas equivalent of the calendar's
+  // `onCanvasDoubleClick` (`use-quick-create.ts`), but resolved against a
+  // lane + window-relative minute instead of a day column. Mirrors
+  // `quickCreate`'s own constraint check (silently refuses rather than
+  // creating outside what the host allows).
+  const onCanvasDoubleClick = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      // The FIRST click of this double-click already ran a pointerdown
+      // through the drag engine, which sets pointer capture on the canvas
+      // for the tap-to-deselect gesture; a captured element becomes the
+      // `target` of every subsequent pointer/mouse event in that gesture,
+      // including this synthesised `dblclick` — so `e.target` can be the
+      // canvas root itself rather than the row or bar actually under the
+      // pointer. `elementFromPoint` is a real hit-test, unaffected by
+      // capture, so fall back to it only when the direct target misses.
+      const direct = e.target as HTMLElement;
+      const hit = direct.closest('[data-slot="timeline-row"], [data-cal-event]')
+        ? direct
+        : ((document.elementFromPoint?.(e.clientX, e.clientY) as HTMLElement | null) ?? direct);
+      if (hit.closest("[data-cal-event]")) return;
+      const row = hit.closest('[data-slot="timeline-row"]') as HTMLElement | null;
+      const laneId = row?.dataset.lane;
+      if (!row || !laneId) return;
+
+      const rowAxis = createHorizontalAxis(zoomed);
+      const rect = row.getBoundingClientRect();
+      const rawMin = rowAxis.pxToMinutes(e.clientX - rect.left);
+      const { startMin, endMin } = defaultBookingSpan(zoomed, rawMin);
+      const span = slotForGesture(zoomed, startMin, endMin);
+      if (!allows(constraints ?? NO_CONSTRAINTS, { gesture: "create", target: span }))
+        return;
+
+      const start = instantAtMinute(zoomed, startMin);
+      const end = instantAtMinute(zoomed, endMin);
+      const id = commitCreate({ laneId, startMin, endMin, start, end });
+      onSelect?.(id, { isNew: true });
+    },
+    [zoomed, constraints, commitCreate, onSelect],
+  );
 
   return (
     <div className="flex h-full flex-col" data-slot="timeline">
@@ -183,11 +258,14 @@ export function TimelineApp({
           trackRef={trackRef}
           registerNode={registerNode}
           onCanvasPointerDown={onCanvasPointerDown}
+          onCanvasDoubleClick={onCanvasDoubleClick}
           onEventPointerDown={onEventPointerDown}
           onEventActivate={onEventActivate}
           selectedId={selectedId}
           workingHours={workingHours}
           rovingId={rovingId}
+          onSelect={onSelect}
+          commitCreate={commitCreate}
         />
         {/*
           The draft's containing block must reproduce `trackRef`'s horizontal

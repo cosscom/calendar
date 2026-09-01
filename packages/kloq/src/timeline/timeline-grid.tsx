@@ -17,6 +17,13 @@ import { bucketByLane, type Lane } from "../lib/lane";
 import type { PlacedOccurrence } from "../lib/projection";
 import { useSlots } from "../calendar/slots";
 import type { WorkingHours } from "../calendar/time-shade";
+import { ContextMenu, ContextMenuTrigger } from "../ui/context-menu";
+import {
+  TimelineEventContextMenu,
+  TimelineSlotContextMenu,
+  useTimelineContextMenu,
+} from "./timeline-context-menu";
+import type { TimelineCreateInput } from "./use-timeline-drag";
 import { TimelineNow } from "./timeline-now";
 
 const GUTTER_WIDTH = 160;
@@ -41,6 +48,7 @@ export interface TimelineGridProps {
   trackRef?: React.RefObject<HTMLDivElement | null>;
   registerNode: (id: string, node: HTMLElement | null) => void;
   onCanvasPointerDown?: (e: React.PointerEvent<HTMLDivElement>) => void;
+  onCanvasDoubleClick?: (e: React.MouseEvent<HTMLDivElement>) => void;
   onEventPointerDown?: (
     e: React.PointerEvent<HTMLElement>,
     event: PlacedEvent,
@@ -51,6 +59,10 @@ export interface TimelineGridProps {
   workingHours?: WorkingHours | false;
   /** the one event carrying `tabIndex={0}` — see `lib/roving.ts` */
   rovingId?: string | null;
+  /** Select an event, or a freshly created bar (`isNew` marks a draft) — what the context menu's Edit/New booking items call. */
+  onSelect?: (id: string | null, opts?: { isNew?: boolean }) => void;
+  /** the SAME create the drag engine and double-click use — the "New booking here" menu item calls it too. */
+  commitCreate?: (input: TimelineCreateInput) => string;
 }
 
 export function TimelineGrid({
@@ -65,11 +77,14 @@ export function TimelineGrid({
   trackRef,
   registerNode,
   onCanvasPointerDown,
+  onCanvasDoubleClick,
   onEventPointerDown,
   onEventActivate,
   selectedId,
   workingHours,
   rovingId,
+  onSelect,
+  commitCreate,
 }: TimelineGridProps) {
   const C = useSlots();
   const axis = useMemo(() => createHorizontalAxis(window), [window]);
@@ -79,40 +94,69 @@ export function TimelineGrid({
   );
   const slice = lanes.slice(from, to);
 
-  return (
-    <div
-      ref={canvasRef}
-      role="grid"
-      className="relative flex flex-col"
-      onPointerDown={onCanvasPointerDown}
-      data-slot="timeline-canvas"
-    >
-      {slice.map((lane, i) => (
-        <div key={lane.id} role="row" className="flex">
-          <C.ResourceGutter
-            lane={lane}
-            height={lane.height ?? rowHeight}
-            width={GUTTER_WIDTH}
-          />
-          <C.TimelineRow
-            lane={lane}
-            events={buckets[from + i] ?? []}
-            axis={axis}
-            window={window}
-            rowHeight={rowHeight}
-            barHeight={barHeight}
-            selectedId={selectedId}
-            workingHours={workingHours}
-            registerNode={registerNode}
-            onEventPointerDown={onEventPointerDown}
-            onEventActivate={onEventActivate}
-            rovingId={rovingId}
-            trackRef={i === 0 ? trackRef : undefined}
-          />
-        </div>
-      ))}
+  const menu = useTimelineContextMenu({ hostRef: canvasRef, events, window });
 
-      <TimelineNow window={window} axis={axis} gutterWidth={GUTTER_WIDTH} />
-    </div>
+  return (
+    <ContextMenu open={menu.open} onOpenChange={menu.onOpenChange}>
+      <ContextMenuTrigger
+        onContextMenuCapture={menu.onContextMenuCapture}
+        render={
+          <div
+            ref={canvasRef}
+            role="grid"
+            className="relative flex flex-col"
+            onPointerDown={onCanvasPointerDown}
+            onDoubleClick={onCanvasDoubleClick}
+            data-slot="timeline-canvas"
+          />
+        }
+      >
+        {slice.map((lane, i) => (
+          <div key={lane.id} role="row" className="flex">
+            <C.ResourceGutter
+              lane={lane}
+              height={lane.height ?? rowHeight}
+              width={GUTTER_WIDTH}
+            />
+            <C.TimelineRow
+              lane={lane}
+              events={buckets[from + i] ?? []}
+              axis={axis}
+              window={window}
+              rowHeight={rowHeight}
+              barHeight={barHeight}
+              selectedId={selectedId}
+              workingHours={workingHours}
+              registerNode={registerNode}
+              onEventPointerDown={onEventPointerDown}
+              onEventActivate={onEventActivate}
+              rovingId={rovingId}
+              trackRef={i === 0 ? trackRef : undefined}
+            />
+          </div>
+        ))}
+
+        <TimelineNow window={window} axis={axis} gutterWidth={GUTTER_WIDTH} />
+      </ContextMenuTrigger>
+
+      {menu.target?.kind === "event" ? (
+        <TimelineEventContextMenu
+          event={menu.target.event}
+          selected={menu.target.event.id === selectedId}
+          host={canvasRef}
+          onSelect={onSelect}
+          close={menu.close}
+        />
+      ) : menu.target?.kind === "slot" && commitCreate ? (
+        <TimelineSlotContextMenu
+          slot={menu.target}
+          window={window}
+          commitCreate={commitCreate}
+          host={canvasRef}
+          onSelect={onSelect}
+          close={menu.close}
+        />
+      ) : null}
+    </ContextMenu>
   );
 }

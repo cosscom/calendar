@@ -2,12 +2,12 @@
 
 /** timeline-row — one lane's strip of canvas, with its bars stacked into sub-rows. */
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type React from "react";
 import type { KloqAxis } from "../lib/axis";
 import type { PlacedEvent } from "../lib/calendar-types";
 import type { Lane } from "../lib/lane";
-import { layoutLane, maxSubRows, overflowCount } from "../lib/timeline-layout";
+import { layoutLane, maxSubRows } from "../lib/timeline-layout";
 import type { PlacedOccurrence } from "../lib/projection";
 import { useSlots } from "../calendar/slots";
 import { useKloqSettings } from "../calendar/settings-context";
@@ -16,6 +16,9 @@ import { ticksOf, type TimelineWindow } from "../lib/timeline-window";
 import { DEFAULT_WORKING_HOURS, offHoursBands } from "./timeline-shade";
 import { rovingTab } from "../lib/roving";
 import { cn } from "../lib/utils";
+import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
+import { EVENT_COLORS } from "../lib/event-palette";
+import { eventTitle, plural } from "../lib/event-text";
 
 export interface TimelineRowProps {
   lane: Lane;
@@ -65,7 +68,10 @@ export function TimelineRow({
   const height = lane.height ?? rowHeight;
   const cap = maxSubRows(lane, rowHeight, barHeight);
   const layout = useMemo(() => layoutLane(events, cap), [events, cap]);
-  const hidden = overflowCount(layout);
+  const hiddenEvents = useMemo(
+    () => events.filter((e) => layout.get(e.id)?.hidden),
+    [events, layout],
+  );
 
   const ticks = useMemo(() => ticksOf(window, g.locale), [window, g.locale]);
   const bands = useMemo(
@@ -124,11 +130,61 @@ export function TimelineRow({
           />
         );
       })}
-      {hidden > 0 ? (
-        <span className="absolute right-1 bottom-1 z-10 text-[11px] text-muted-foreground">
-          +{hidden} more
-        </span>
+      {hiddenEvents.length > 0 ? (
+        <TimelineMoreButton hidden={hiddenEvents} onSelect={onEventActivate} />
       ) : null}
     </div>
+  );
+}
+
+/**
+ * The lane's overflow control — same treatment as `all-day-lane.tsx`'s own
+ * `LaneMoreButton` (itself "the same treatment as the month view's"): a real
+ * `data-cal-more` trigger with an accessible name, not a bare count, that
+ * opens a popover listing what the cap hid.
+ */
+function TimelineMoreButton({
+  hidden,
+  onSelect,
+}: {
+  hidden: PlacedOccurrence[];
+  onSelect?: (event: PlacedEvent) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const n = hidden.length;
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
+        data-cal-more
+        className="absolute right-1 bottom-1 z-20 cursor-pointer rounded-[4px] px-1 text-[11px] leading-none text-muted-foreground outline-none transition-colors duration-150 hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
+        aria-label={`Show ${plural(n, "more booking")}`}
+      >
+        +{n} more
+      </PopoverTrigger>
+      <PopoverPopup className="w-56" side="top" align="end">
+        <div className="flex flex-col gap-1">
+          <div className="px-1 pb-1 text-xs font-medium text-muted-foreground">
+            {plural(n, "more booking")}
+          </div>
+          {hidden.map((event) => {
+            const c = EVENT_COLORS[event.color];
+            return (
+              <button
+                key={event.id}
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  onSelect?.(event);
+                }}
+                className="flex cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-xs outline-none transition-colors duration-150 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", c.bar)} />
+                <span className="truncate font-medium">{eventTitle(event)}</span>
+              </button>
+            );
+          })}
+        </div>
+      </PopoverPopup>
+    </Popover>
   );
 }

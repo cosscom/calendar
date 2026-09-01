@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
+import type React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { TimelineApp } from "./timeline-app";
 import { SettingsProvider } from "../calendar/settings-context";
 import { StoreProvider } from "../calendar/store-context";
@@ -34,7 +35,11 @@ function makeRegistry() {
   return { registry, registerNode };
 }
 
-function mount(onSelect = vi.fn(), events: CalEvent[] = []) {
+function mount(
+  onSelect = vi.fn(),
+  events: CalEvent[] = [],
+  overrides: Partial<React.ComponentProps<typeof TimelineApp>> = {},
+) {
   const store = new InternalStore(events, false);
   const g = createSettings({});
   const { registry, registerNode } = makeRegistry();
@@ -48,6 +53,7 @@ function mount(onSelect = vi.fn(), events: CalEvent[] = []) {
           selectedId={null}
           onSelect={onSelect}
           registerNode={registerNode}
+          {...overrides}
         />
       </StoreProvider>
     </SettingsProvider>,
@@ -185,5 +191,268 @@ describe("TimelineApp — shares the caller's node registry (not a private one)"
 
     // this is exactly what `getAnchor(id) => nodeFor(registry, id) ?? null` reads
     expect(registry.get("e1")).toBe(barEl);
+  });
+});
+
+describe("TimelineApp — workingHours reaches the row (task 15B)", () => {
+  afterEach(cleanup);
+
+  /**
+   * Regression guard: `calendar-app.tsx` never passed `workingHours` to
+   * `TimelineApp`, so the prop always fell back to the 9–17 default —
+   * `<Kloq workingHours={false}>` still tinted the timeline. Before this
+   * fix, `workingHours` had no effect on what `TimelineApp` rendered from
+   * the outside in; this asserts the shell's value actually lands.
+   */
+  it("workingHours={false} renders no off-hours tint", () => {
+    const { container } = mount(vi.fn(), [], { workingHours: false });
+    expect(container.querySelectorAll(".cal-offhours")).toHaveLength(0);
+  });
+
+  it("the default 9–17 window shades before 9am and after 5pm", () => {
+    const { container } = mount(vi.fn(), []); // WINDOW is 8:00–18:00
+    expect(container.querySelectorAll(".cal-offhours").length).toBeGreaterThan(0);
+  });
+
+  it("a custom range is honoured: hours matching the window exactly shade nothing", () => {
+    const { container } = mount(vi.fn(), [], { workingHours: { start: 8, end: 18 } });
+    expect(container.querySelectorAll(".cal-offhours")).toHaveLength(0);
+  });
+});
+
+describe("TimelineApp — rovingId reaches the bar (task 15B)", () => {
+  afterEach(cleanup);
+
+  const EVENTS: CalEvent[] = [
+    {
+      id: "e1",
+      title: "Standup",
+      start: "2026-09-01T09:00:00",
+      end: "2026-09-01T09:30:00",
+      resourceId: "room-a",
+    } as unknown as CalEvent,
+    {
+      id: "e2",
+      title: "Sync",
+      start: "2026-09-01T11:00:00",
+      end: "2026-09-01T11:30:00",
+      resourceId: "room-a",
+    } as unknown as CalEvent,
+  ];
+
+  /**
+   * Regression guard: `TimelineGrid`/`TimelineRow`/`TimelineBlock` already
+   * accepted `rovingId` and called `rovingTab()`, but `TimelineApp` never
+   * received the shell's own value (`calendar-app.tsx:705`) — it computed
+   * its own local fallback instead. Passing the shell's `rovingId` in must
+   * actually change which bar gets `tabIndex={0}`.
+   */
+  it("the shell's rovingId — not the local first-bar fallback — gets tabIndex={0}", () => {
+    const { container } = mount(vi.fn(), EVENTS, { rovingId: "e2" });
+    const e1 = container.querySelector('[data-cal-event="e1"]') as HTMLElement;
+    const e2 = container.querySelector('[data-cal-event="e2"]') as HTMLElement;
+    expect(e2.tabIndex).toBe(0);
+    expect(e1.tabIndex).toBe(-1);
+  });
+});
+
+describe("TimelineApp — double-click creates a booking (task 15B)", () => {
+  afterEach(cleanup);
+
+  function rect(partial: Partial<DOMRect>): DOMRect {
+    return { x: 0, y: 0, width: 0, height: 0, top: 0, right: 0, bottom: 0, left: 0, toJSON: () => ({}), ...partial };
+  }
+
+  /**
+   * Regression guard: the calendar passes `onCanvasDoubleClick` to
+   * `WeekGrid`; nothing wired an equivalent for the timeline, so
+   * double-clicking empty track did nothing. This is the lane-appropriate
+   * version: resolve the lane via `[data-slot="timeline-row"]`, the minute
+   * via the horizontal axis, and commit through the SAME `commitCreate`
+   * the drag engine uses.
+   */
+  it("creates a default-duration booking on the lane and slot double-clicked", () => {
+    const { container, store } = mount();
+    const rowEl = container.querySelector('[data-slot="timeline-row"]') as HTMLElement;
+    rowEl.getBoundingClientRect = () => rect({ top: 0, bottom: 48, left: 160, right: 960 });
+
+    // window starts 8:00; 40px per 30-min slot = 80px/hour. clientX 240 =
+    // trackLeft(160) + 80px = 60 min in = 9:00.
+    fireEvent.doubleClick(rowEl, { clientX: 240, clientY: 10 });
+
+    const events = store.getSnapshot();
+    expect(events).toHaveLength(1);
+    const ev = events[0] as unknown as { resourceId?: string; start: string; end: string };
+    expect(ev.resourceId).toBe("room-a");
+    expect(parseInstant(ev.start)).toBe(new Date(2026, 8, 1, 9, 0).getTime());
+    // default duration is 30 minutes, same as the calendar's own quick-create
+    expect(parseInstant(ev.end)).toBe(new Date(2026, 8, 1, 9, 30).getTime());
+  });
+
+  it("does nothing when double-clicking an existing bar", () => {
+    const event = {
+      id: "e1",
+      title: "Standup",
+      start: "2026-09-01T09:00:00",
+      end: "2026-09-01T09:30:00",
+      resourceId: "room-a",
+    } as unknown as CalEvent;
+    const { container, store } = mount(vi.fn(), [event]);
+    const barEl = container.querySelector('[data-cal-event="e1"]') as HTMLElement;
+    fireEvent.doubleClick(barEl, { clientX: 240, clientY: 10 });
+    expect(store.getSnapshot()).toHaveLength(1);
+  });
+});
+
+describe("TimelineApp — context menu (task 15B)", () => {
+  afterEach(cleanup);
+
+  function rect(partial: Partial<DOMRect>): DOMRect {
+    return { x: 0, y: 0, width: 0, height: 0, top: 0, right: 0, bottom: 0, left: 0, toJSON: () => ({}), ...partial };
+  }
+
+  /**
+   * Regression guard: right-clicking a timeline bar or empty track did
+   * nothing at all — no `ContextMenu`/`ContextMenuTrigger` wrapped the
+   * canvas. Opening over a bar must expose the event actions that make
+   * sense on a resource timeline (day-column items — Paste, view-switch —
+   * are omitted, not stubbed).
+   */
+  it("opens the event menu over a bar with Edit/Duplicate/Copy/Cut/Delete", () => {
+    const event = {
+      id: "e1",
+      title: "Standup",
+      start: "2026-09-01T09:00:00",
+      end: "2026-09-01T09:30:00",
+      resourceId: "room-a",
+    } as unknown as CalEvent;
+    mount(vi.fn(), [event]);
+
+    const barEl = document.querySelector('[data-cal-event="e1"]') as HTMLElement;
+    fireEvent.contextMenu(barEl, { clientX: 10, clientY: 10 });
+
+    expect(screen.getByText("Edit")).toBeTruthy();
+    expect(screen.getByText("Duplicate")).toBeTruthy();
+    expect(screen.getByText("Copy")).toBeTruthy();
+    expect(screen.getByText("Cut")).toBeTruthy();
+    expect(screen.getByText("Copy as ICS")).toBeTruthy();
+    expect(screen.getByText("Delete")).toBeTruthy();
+    // day-column concepts have no lane equivalent wired: never present
+    expect(screen.queryByText("Paste")).toBeNull();
+  });
+
+  it("opens the slot menu over empty track with New booking here, and it creates", () => {
+    const { container, store } = mount();
+    const rowEl = container.querySelector('[data-slot="timeline-row"]') as HTMLElement;
+    rowEl.getBoundingClientRect = () => rect({ top: 0, bottom: 48, left: 160, right: 960 });
+
+    fireEvent.contextMenu(rowEl, { clientX: 240, clientY: 10 });
+
+    const item = screen.getByText("New booking here");
+    expect(item).toBeTruthy();
+    expect(screen.queryByText("Paste")).toBeNull();
+    expect(screen.queryByText("View")).toBeNull();
+
+    fireEvent.click(item);
+    expect(store.getSnapshot()).toHaveLength(1);
+  });
+
+  it("does not arm a drag on right-click (no pointer capture, no draft)", () => {
+    const { container } = mount();
+    const canvasEl = container.querySelector('[data-slot="timeline-canvas"]') as HTMLElement;
+    const draftEl = container.querySelector("[data-cal-draft]") as HTMLElement;
+
+    act(() => {
+      canvasEl.dispatchEvent(
+        Object.assign(new Event("pointerdown", { bubbles: true }), {
+          button: 2,
+          ctrlKey: false,
+          clientX: 240,
+          clientY: 10,
+          pointerId: 1,
+        }),
+      );
+    });
+
+    expect(draftEl.hidden).toBe(true);
+  });
+});
+
+describe("TimelineApp — sub-row cap and overflow control (task 15B follow-up)", () => {
+  afterEach(cleanup);
+
+  /** Four fully-overlapping bookings on one lane — well past any cap in play. */
+  function overlapping(n: number, resourceId: string): CalEvent[] {
+    return Array.from({ length: n }, (_, i) => ({
+      id: `${resourceId}-ov-${i}`,
+      title: `Booking ${i + 1}`,
+      start: "2026-09-01T09:00:00",
+      end: "2026-09-01T10:00:00",
+      resourceId,
+    })) as unknown as CalEvent[];
+  }
+
+  /**
+   * Regression guard: `ROW_HEIGHT` used to be `BAR_HEIGHT * 2 + 6`, an
+   * unexplained literal that capped every lane at two visible bookings —
+   * stricter than the calendar's own all-day lane (`MAX_ROWS = 3`). The
+   * default should show three before anything overflows.
+   */
+  it("the default row height shows 3 overlapping bookings before overflowing", () => {
+    const { container } = mount(vi.fn(), overlapping(4, "room-a"));
+    const bars = container.querySelectorAll('[data-slot="timeline-row"] [data-cal-event]');
+    expect(bars).toHaveLength(3);
+    expect(screen.getByText("+1 more")).toBeTruthy();
+  });
+
+  /**
+   * `Lane.height` is the one lever a host has for a different cap
+   * (`maxSubRows` derives it from the height); a lane declaring a height for
+   * only one bar's worth of space must cap at 1, independent of the default.
+   */
+  it("a lane with a custom height gets a correspondingly different cap", () => {
+    const g = createSettings({});
+    const barHeight = g.densityTokens.chipHeight + 8;
+    const shortLane: Lane[] = [{ id: "room-a", label: "Room A", height: barHeight }];
+    const { registry, registerNode } = makeRegistry();
+    const { container } = render(
+      <SettingsProvider value={g}>
+        <StoreProvider value={new InternalStore(overlapping(3, "room-a"), false)}>
+          <TimelineApp
+            lanes={shortLane}
+            adapter={byResourceId()}
+            window={WINDOW}
+            selectedId={null}
+            registerNode={registerNode}
+          />
+        </StoreProvider>
+      </SettingsProvider>,
+    );
+    void registry;
+    const bars = container.querySelectorAll('[data-slot="timeline-row"] [data-cal-event]');
+    expect(bars).toHaveLength(1);
+    expect(screen.getByText("+2 more")).toBeTruthy();
+  });
+
+  /**
+   * Regression guard: the overflow affordance used to be a bare `+N more`
+   * span — no accessible name, no way to reach the hidden bookings at all.
+   * It must now be a real control (`data-cal-more`, an accessible name, and
+   * a popover that actually opens the hidden items).
+   */
+  it("the overflow control has an accessible name and reveals + selects a hidden booking", () => {
+    const onSelect = vi.fn();
+    mount(onSelect, overlapping(4, "room-a"));
+
+    const trigger = document.querySelector('[data-cal-more]') as HTMLElement;
+    expect(trigger).toBeTruthy();
+    expect(trigger.getAttribute("aria-label")).toBe("Show 1 more booking");
+
+    fireEvent.click(trigger);
+    const hiddenItem = screen.getByText("Booking 4");
+    expect(hiddenItem).toBeTruthy();
+
+    fireEvent.click(hiddenItem);
+    expect(onSelect).toHaveBeenCalledWith("room-a-ov-3");
   });
 });
