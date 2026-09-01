@@ -3,6 +3,7 @@ import type React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { TimelineApp } from "./timeline-app";
+import { GUTTER_WIDTH } from "./timeline-grid";
 import { SettingsProvider } from "../calendar/settings-context";
 import { StoreProvider } from "../calendar/store-context";
 import { DEFAULT_COMPONENTS, SlotsProvider } from "../calendar/slots";
@@ -79,7 +80,7 @@ describe("TimelineApp — create commits through the store", () => {
     // GUTTER_WIDTH (160px) into the canvas, same as the real layout (gutter +
     // row as flex siblings).
     canvasEl.getBoundingClientRect = () => rect({ top: 0, bottom: 48, left: 0, right: 960 });
-    rowEl.getBoundingClientRect = () => rect({ top: 0, bottom: 48, left: 160, right: 960 });
+    rowEl.getBoundingClientRect = () => rect({ top: 0, bottom: 48, left: GUTTER_WIDTH, right: 960 });
 
     // window starts 8:00; 40px per 30-min slot = 80px/hour.
     // clientX 240 = trackLeft(160) + 80px = 60 min in = 9:00.
@@ -89,7 +90,7 @@ describe("TimelineApp — create commits through the store", () => {
         Object.assign(new Event("pointerdown", { bubbles: true }), {
           button: 0,
           ctrlKey: false,
-          clientX: 240,
+          clientX: GUTTER_WIDTH + 80,
           clientY: 10,
           pointerId: 1,
         }),
@@ -97,7 +98,7 @@ describe("TimelineApp — create commits through the store", () => {
     });
     act(() => {
       window.dispatchEvent(
-        Object.assign(new Event("pointermove"), { pointerId: 1, clientX: 320, clientY: 10 }),
+        Object.assign(new Event("pointermove"), { pointerId: 1, clientX: GUTTER_WIDTH + 160, clientY: 10 }),
       );
     });
     act(() => {
@@ -274,11 +275,11 @@ describe("TimelineApp — double-click creates a booking (task 15B)", () => {
   it("creates a default-duration booking on the lane and slot double-clicked", () => {
     const { container, store } = mount();
     const rowEl = container.querySelector('[data-slot="timeline-row"]') as HTMLElement;
-    rowEl.getBoundingClientRect = () => rect({ top: 0, bottom: 48, left: 160, right: 960 });
+    rowEl.getBoundingClientRect = () => rect({ top: 0, bottom: 48, left: GUTTER_WIDTH, right: 960 });
 
     // window starts 8:00; 40px per 30-min slot = 80px/hour. clientX 240 =
     // trackLeft(160) + 80px = 60 min in = 9:00.
-    fireEvent.doubleClick(rowEl, { clientX: 240, clientY: 10 });
+    fireEvent.doubleClick(rowEl, { clientX: GUTTER_WIDTH + 80, clientY: 10 });
 
     const events = store.getSnapshot();
     expect(events).toHaveLength(1);
@@ -287,6 +288,19 @@ describe("TimelineApp — double-click creates a booking (task 15B)", () => {
     expect(parseInstant(ev.start)).toBe(new Date(2026, 8, 1, 9, 0).getTime());
     // default duration is 30 minutes, same as the calendar's own quick-create
     expect(parseInstant(ev.end)).toBe(new Date(2026, 8, 1, 9, 30).getTime());
+  });
+
+  it("a created booking carries the shell's default calendarId", () => {
+    const { container, store } = mount(vi.fn(), [], {
+      onDefaultCalendar: { calendarId: "work" },
+    });
+    const rowEl = container.querySelector('[data-slot="timeline-row"]') as HTMLElement;
+    rowEl.getBoundingClientRect = () => rect({ top: 0, bottom: 48, left: GUTTER_WIDTH, right: 960 });
+
+    fireEvent.doubleClick(rowEl, { clientX: GUTTER_WIDTH + 80, clientY: 10 });
+
+    const ev = store.getSnapshot()[0] as unknown as { calendarId?: string };
+    expect(ev.calendarId).toBe("work");
   });
 
   it("does nothing when double-clicking an existing bar", () => {
@@ -299,7 +313,7 @@ describe("TimelineApp — double-click creates a booking (task 15B)", () => {
     } as unknown as CalEvent;
     const { container, store } = mount(vi.fn(), [event]);
     const barEl = container.querySelector('[data-cal-event="e1"]') as HTMLElement;
-    fireEvent.doubleClick(barEl, { clientX: 240, clientY: 10 });
+    fireEvent.doubleClick(barEl, { clientX: GUTTER_WIDTH + 80, clientY: 10 });
     expect(store.getSnapshot()).toHaveLength(1);
   });
 
@@ -319,12 +333,12 @@ describe("TimelineApp — double-click creates a booking (task 15B)", () => {
     const { container, store } = mount();
     const canvasEl = container.querySelector('[data-slot="timeline-canvas"]') as HTMLElement;
     const rowEl = container.querySelector('[data-slot="timeline-row"]') as HTMLElement;
-    rowEl.getBoundingClientRect = () => rect({ top: 0, bottom: 48, left: 160, right: 960 });
+    rowEl.getBoundingClientRect = () => rect({ top: 0, bottom: 48, left: GUTTER_WIDTH, right: 960 });
 
     const originalEFP = document.elementFromPoint;
     document.elementFromPoint = (() => rowEl) as typeof document.elementFromPoint;
     try {
-      fireEvent.doubleClick(canvasEl, { clientX: 240, clientY: 10, target: canvasEl });
+      fireEvent.doubleClick(canvasEl, { clientX: GUTTER_WIDTH + 80, clientY: 10, target: canvasEl });
     } finally {
       document.elementFromPoint = originalEFP;
     }
@@ -376,9 +390,9 @@ describe("TimelineApp — context menu (task 15B)", () => {
   it("opens the slot menu over empty track with New booking here, and it creates", () => {
     const { container, store } = mount();
     const rowEl = container.querySelector('[data-slot="timeline-row"]') as HTMLElement;
-    rowEl.getBoundingClientRect = () => rect({ top: 0, bottom: 48, left: 160, right: 960 });
+    rowEl.getBoundingClientRect = () => rect({ top: 0, bottom: 48, left: GUTTER_WIDTH, right: 960 });
 
-    fireEvent.contextMenu(rowEl, { clientX: 240, clientY: 10 });
+    fireEvent.contextMenu(rowEl, { clientX: GUTTER_WIDTH + 80, clientY: 10 });
 
     const item = screen.getByText("New booking here");
     expect(item).toBeTruthy();
@@ -399,7 +413,7 @@ describe("TimelineApp — context menu (task 15B)", () => {
         Object.assign(new Event("pointerdown", { bubbles: true }), {
           button: 2,
           ctrlKey: false,
-          clientX: 240,
+          clientX: GUTTER_WIDTH + 80,
           clientY: 10,
           pointerId: 1,
         }),

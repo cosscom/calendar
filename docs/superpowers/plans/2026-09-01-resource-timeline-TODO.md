@@ -41,7 +41,26 @@ to do with the code.
 - **Docs** — `timeline.mdx`, `resources.mdx`, `room-booking` and `shift-roster`
   examples, plus `api`/`constraints`/`registry`/`slots`/`views` updates.
 
-## Left to do
+## Update — 2026-09-01, later
+
+Items 1–4 below are **done** (e2e spec at `e2e/timeline.spec.ts`, docs reviewed
+and corrected, scratch page deleted, deferred minors all fixed). What remains
+open is the three follow-ups, now with one addition to follow-up 1: the docs
+review confirmed that on a multi-day window, a bar dated off the anchor date
+cannot hold a selection at all (`view.ts` gives a timeline a one-day
+`projectEvents` window and `retainSelection` prunes against it) — so
+copy/cut/duplicate/delete and even click-to-open-panel silently no-op for
+those bars. Same structural cause, now stated in `timeline.mdx`'s keyboard
+limitation.
+
+Two e2e-facts worth knowing before touching `e2e/timeline.spec.ts`:
+Escape while the quick-create panel is open DISCARDS the new booking
+(`use-panel-keys.ts` — "Escape abandons"); settle a create by clicking
+neutral gutter instead. And the resize-edge hit zones straddle the bar
+boundary, so a grab at the zone's centre lands on the row and draws a new
+booking instead of resizing — grab a couple of px inside the bar.
+
+## Left to do (original)
 
 ### 1. e2e journey for the timeline (was plan Task 18) — highest value
 

@@ -13,7 +13,7 @@ rather than teleporting.
 
 <Playground knobs={["defaultView", "weekStartsOn", "showWeekNumbers"]} toolbar height="30rem" />
 
-## The six shapes
+## The seven shapes
 
 | View | Type | Notes |
 | --- | --- | --- |
@@ -25,10 +25,11 @@ rather than teleporting.
 | `"year"` | heat map | Twelve mini-month grids for the anchor's calendar year. |
 | `"timeline"` | resource rows | Rooms, staff or machines as rows along a horizontal time axis. See [Resource timeline](/docs/timeline). |
 
-Only the time-grid shapes — day, n-day, week — draw the scrollable hour grid,
-and with it the all-day lane, the now-line and the drag engine. Month and
-agenda are selection-and-navigation surfaces; drags there are deliberately not
-a thing.
+Only the time-grid shapes — day, n-day, week — draw the scrollable hour grid
+and its all-day lane. Month and agenda are selection-and-navigation surfaces;
+drags there are deliberately not a thing. The timeline draws its own
+horizontal surface, with the drag engine and a now indicator of its own —
+next section.
 
 ## The odd one out: `"timeline"`
 

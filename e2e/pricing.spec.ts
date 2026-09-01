@@ -13,7 +13,7 @@ test.describe("pricing page", () => {
     await expect(page.getByText("Fair enough.")).toBeVisible();
     await page.getByRole("button", { name: "change answer" }).click();
 
-    await page.getByRole("button", { name: /Yes — own the source/ }).click();
+    await page.getByRole("button", { name: /Yes — license the source/ }).click();
     await expect(page.getByText("You're in.")).toBeVisible();
     await expect(page.getByRole("link", { name: "Continue to checkout" })).toBeVisible();
     await expect(page.getByText("You · accepted")).toBeVisible();

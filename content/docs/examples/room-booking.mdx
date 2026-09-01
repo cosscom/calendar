@@ -7,7 +7,7 @@ Four rooms, one working day, 7 AM to 7 PM. Each booking is a bar on its
 room's row; drag on empty canvas to book a new one, drag an existing bar onto
 a different room to move the meeting there, drag either edge to change how
 long it runs. The boardroom's row is taller than the others — it books solid
-often enough that it earns a third overlap slot before bookings collapse into
+often enough that it earns a fourth overlap slot before bookings collapse into
 "+N more".
 
 <Example name="room-booking" />
@@ -26,8 +26,10 @@ often enough that it earns a third overlap slot before bookings collapse into
   it sideways — the drop calls `byResourceId()`'s `assign(event, "boardroom")`,
   which returns `{ resourceId: "boardroom" }`, committed like any other
   change ([Resources & lanes](/docs/resources)).
-- The Boardroom's `height: 132` (default is 84) raises its overlap cap from 3
-  to roughly 4 — the one lever for "this room double-books a lot," rather
+- The Boardroom's `height: 132` raises its overlap cap from 3 to 4 — the cap
+  is height ÷ bar height, floored, so the exact numbers move with `density`
+  (this example's comfortable default: 30px bars, 96px rows). It's the one
+  lever for "this room double-books a lot," rather
   than a separate max-overlaps prop
   ([the overflow cap](/docs/timeline#row-height-and-the-overflow-cap)).
 - `events` / `onEventsChange` keep the bookings in React state
@@ -47,5 +49,5 @@ often enough that it earns a third overlap slot before bookings collapse into
   worked example does exactly this for triage status.
 - Pin `timelineWindow`'s `start`/`end` to a specific business day instead of
   deriving off the anchor, the way [Shift scheduler](/docs/examples/shift-roster)
-  pins a fortnight — trading next/prev navigation for an exact,
+  pins the current week — trading next/prev navigation for an exact,
   server-driven window.

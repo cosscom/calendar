@@ -105,7 +105,7 @@ const FULLCALENDAR: Competitor = {
       label: "Resource / timeline views",
       kloq: "Built in, free",
       them: "Premium plugins",
-      note: "kloq schedules rooms, staff or machines on a horizontal timeline with the same drag engine as the calendar: create, move a bar across rows to reassign its resource, resize, a context menu, zoom and a now indicator. FullCalendar's plugins are older and go further: theirs groups resources into a tree, and kloq has no grouping and is untested past a few hundred rows. Above that, or if you need a resource hierarchy, theirs is the one that works.",
+      note: "kloq schedules rooms, staff or machines on a horizontal timeline with the same drag primitives as the calendar: create, move a bar across rows to reassign its resource, resize, a context menu, zoom and a now indicator. FullCalendar's plugins are older and go further: theirs groups resources into a tree, and kloq has no grouping and is untested past a few hundred rows. Above that, or if you need a resource hierarchy, theirs is the one that works.",
     },
     {
       label: "Frameworks",
@@ -425,7 +425,7 @@ const SCHEDULE_X: Competitor = {
   chooseThem: [
     {
       title: "You want a more established resource scheduler",
-      body: "Schedule-X's resource view has shipped for longer, even though it sits behind the premium licence and kloq's is free at both tiers.",
+      body: "kloq's resource timeline is new in 0.1.0, with no production miles on it yet. Schedule-X's predates it — though theirs sits behind the premium licence and kloq's is free at both tiers.",
     },
     {
       title: "You want a Temporal-based date model",

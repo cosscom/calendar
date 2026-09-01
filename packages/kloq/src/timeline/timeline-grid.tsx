@@ -26,7 +26,8 @@ import {
 import type { TimelineCreateInput } from "./use-timeline-drag";
 import { TimelineNow } from "./timeline-now";
 
-const GUTTER_WIDTH = 160;
+/* the one gutter width — timeline-app positions the track by it */
+export const GUTTER_WIDTH = 160;
 
 export interface TimelineGridProps {
   lanes: readonly Lane[];

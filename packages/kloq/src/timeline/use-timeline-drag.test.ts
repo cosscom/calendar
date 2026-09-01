@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { GUTTER_WIDTH } from "./timeline-grid";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import {
   clampSpan,
@@ -687,11 +688,10 @@ describe("resize — optimistic commit revert (jsdom harness)", () => {
     return { x: 0, y: 0, width: 0, height: 0, top: 0, right: 0, bottom: 0, left: 0, toJSON: () => ({}), ...partial };
   }
 
-  // the real resource gutter's width (`timeline-grid.tsx`'s GUTTER_WIDTH):
-  // trackEl sits this many px to the right of canvasEl in client space, so a
-  // horizontal frame mix-up (reading pointer x against the wrong rect) is
-  // visible rather than accidentally cancelling out at left:0/left:0.
-  const GUTTER_WIDTH = 160;
+  // the real resource gutter's width: trackEl sits this many px to the right
+  // of canvasEl in client space, so a horizontal frame mix-up (reading
+  // pointer x against the wrong rect) is visible rather than accidentally
+  // cancelling out at left:0/left:0.
 
   function setup() {
     const canvasEl = document.createElement("div");

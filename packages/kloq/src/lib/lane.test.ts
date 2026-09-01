@@ -34,6 +34,10 @@ describe("byResourceId", () => {
     expect(byResourceId().laneOf(ev("e1"))).toEqual([]);
   });
 
+  it("treats an empty-string field the same as a missing one", () => {
+    expect(byResourceId().laneOf(ev("e1", { resourceId: "" }))).toEqual([]);
+  });
+
   it("produces the patch a cross-row drop needs", () => {
     expect(byResourceId().assign(ev("e1"), "room-c")).toEqual({ resourceId: "room-c" });
     expect(byResourceId("staffId").assign(ev("e1"), "sam")).toEqual({ staffId: "sam" });

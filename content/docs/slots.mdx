@@ -65,8 +65,13 @@ same drag engine primitives, just against a horizontal axis. `TimelineRow` has
 its own, unrelated obligation: the drag engine reads its horizontal origin
 straight off the row's root (`use-timeline-drag.ts`'s `trackRef`), so an
 override must keep that root as the outermost positioned element or every bar
-in the row will drag from the wrong x. `ResourceGutter` and `TimelineHeader`
-carry no engine hooks at all — pure presentation, safe to replace outright.
+in the row will drag from the wrong x. Keep `data-slot="timeline-row"` and
+`data-lane={lane.id}` on that root too — double-click-to-create resolves the
+clicked lane through them and silently dies without them. `ResourceGutter` and `TimelineHeader`
+carry no engine hooks at all — pure presentation, safe to replace outright,
+with one sizing rule: render `ResourceGutter` at the `width` it is handed.
+The header spacer, now-line and drag frame are positioned by that width, not
+by measuring the DOM, so a wider gutter shears them off the rows.
 
 <Callout type="warn">
   Skip the contract and the physics break — the weld, the snap magnetism, the

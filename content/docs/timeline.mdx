@@ -83,8 +83,9 @@ A worked room-booking config — a bookable working day, half-hour slots:
 />
 ```
 
-And a roster spanning a fixed fortnight — controlled, with day-sized slots,
-because a shift roster is about *dates*, not the calendar's current anchor:
+And a roster pinned to a fixed span — controlled, because a shift roster is
+about *dates*, not the calendar's current anchor. Day-sized slots turn it
+into a fortnight planner:
 
 ```tsx
 <Kloq
@@ -92,7 +93,7 @@ because a shift roster is about *dates*, not the calendar's current anchor:
   lanes={staff}
   timelineWindow={{
     start: periodStart,
-    end: addDays(periodStart, 14),
+    end: periodEnd, // any pair of Dates — 14 days here
     slotMinutes: 1440, // one slot per day
     pxPerSlot: 96,
   }}
@@ -100,14 +101,16 @@ because a shift roster is about *dates*, not the calendar's current anchor:
 ```
 
 See the [full example](/docs/examples/room-booking) for the first shape end
-to end, and [Shift scheduler](/docs/examples/shift-roster) for the second.
+to end; [Shift scheduler](/docs/examples/shift-roster) is the controlled
+shape too, pinning the current calendar week with hour slots.
 
 <Callout type="warn">
-  `ticksOf` reads each tick's hour and minute off the *local* clock, so a
-  window that spans a daylight-saving transition draws its tick labels
-  against a clock that just shifted underneath it. Day-window room booking
-  and fortnight rosters never cross a transition mid-window in practice, but
-  a long-running or unusually timed window can.
+  `ticksOf` positions ticks and derives their labels off the *local* clock,
+  so a window that spans a daylight-saving transition computes against a 23-
+  or 25-hour day. Transitions land in the small hours, so a window inside
+  the working day never sees one; a full-day, week or longer window does,
+  twice a year — expect the ticks after the boundary to drift by the shifted
+  hour.
 </Callout>
 
 ## Try it
@@ -154,18 +157,18 @@ on screen; it never shows you more or less of the day.
 many overlapping bookings that row draws before the rest collapse into a
 "+N more" popover, the same treatment the calendar's all-day lane uses for
 an over-full day. The cap is `height ÷ bar height`, floored, with a floor of
-one row. The default row height caps at **3** overlapping bookings
-(`DEFAULT_LANE_SUBROWS`); a room or shift that's routinely double- or
+one row. The default row height caps at **3** overlapping bookings; a room
+or shift that's routinely double- or
 triple-booked wants a taller `Lane.height`, not a different prop — there is
 deliberately no separate "max overlaps" knob.
 
 ```tsx
-{ id: "boardroom", label: "Boardroom", height: 132 } // room 2 or 3 booking-cap
+{ id: "boardroom", label: "Boardroom", height: 132 } // taller row, higher cap: height ÷ bar height, floored
 ```
 
 ## Slots
 
-Four new [component slots](/docs/slots#the-six-slots) join the six the
+Four new [component slots](/docs/slots#the-six-calendar-slots) join the six the
 calendar already has: `TimelineBlock`, `ResourceGutter`, `TimelineHeader`,
 `TimelineRow`. Their contracts are on the [Slots](/docs/slots) page.
 
@@ -182,9 +185,14 @@ This ships the surface, not a project-management tool:
   list in the order you pass them.
 - **No dependency arrows, critical path, or baselines.** This is a booking
   grid, not a Gantt chart.
-- **Keyboard support is partial.** ⌘K, undo/redo, copy/cut/duplicate/delete
-  and page up/down all work, and Tab reaches bars through the shell's usual
-  roving tabindex. Arrow-key navigation *between* bars, `⌥`+arrow move/resize,
-  select-all, and Escape/Enter on a selected bar do not — those are wired to
-  the calendar's day-column geometry and don't yet have a lane-aware
-  equivalent. Mouse and touch gestures are unaffected.
+- **Keyboard support is partial.** ⌘K, undo/redo and page up/down work, and
+  Tab reaches bars through the shell's usual roving tabindex.
+  Copy/cut/duplicate/delete work for bars on the window's anchor *date*
+  only: the selection layer still reasons about the calendar's day-column
+  projection, which for a timeline covers just that one day, so on a
+  multi-day window a bar on any other day can't hold a selection. Arrow-key
+  navigation *between* bars, `⌥`+arrow move/resize, select-all, Escape/Enter
+  on a selected bar, the 1–5 recolour keys and `n`-to-create don't work —
+  same cause, no lane-aware equivalent yet. Drag, resize and create gestures
+  are unaffected on any day; click-to-select (and the panel it opens) shares
+  the selection layer's anchor-date limit.

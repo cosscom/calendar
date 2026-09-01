@@ -24,7 +24,7 @@ test.describe("landing page", () => {
       "Everything has a key.",
       "Ten thousand events. Nine milliseconds a frame.",
       "Six views. Nineteen themes. One component.",
-      "Free on npm. Own the source.",
+      "Free on npm. License the source.",
       "Put it on your calendar.",
     ]);
   });
@@ -59,17 +59,22 @@ test.describe("landing page", () => {
     await expect(bindings).toContainText("Grow / shrink from the start");
   });
 
-  test("the specimen switches views, and themes through the real setTheme", async ({ page }) => {
+  test("the specimen switches views, and themes only itself through the theme prop", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("tab", { name: "Month" }).click();
     await expect(page.getByRole("tab", { name: "Month" })).toHaveAttribute("aria-selected", "true");
     await page.getByRole("button", { name: "Dracula" }).click();
-    await expect(page.locator("html")).toHaveAttribute("data-kloq-theme", "dracula");
     await expect(page.getByRole("button", { name: "Dracula" })).toHaveAttribute("aria-pressed", "true");
-    await page.reload();
-    await expect(page.locator("html")).toHaveAttribute("data-kloq-theme", "dracula"); // it sticks
-    await page.getByRole("button", { name: "Coss" }).click();
+    // scoped: the calendar root AND its body-level portal container carry the theme…
+    const themed = page.locator('[data-kloq-root][data-kloq-theme="dracula"]');
+    await expect(themed).toHaveCount(2);
+    // …pinned to the theme's own dark origin, while the page keeps its own look
+    await expect(themed.first()).toHaveClass(/dark/);
     expect(await page.locator("html").getAttribute("data-kloq-theme")).toBeNull();
+    await page.reload();
+    // nothing persisted: a demo choice is not a site setting
+    expect(await page.locator("html").getAttribute("data-kloq-theme")).toBeNull();
+    await expect(page.locator("[data-kloq-theme]")).toHaveCount(0);
   });
 
   test("hero: the design-mode button opens the real inspector", async ({ page }) => {

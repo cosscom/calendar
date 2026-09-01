@@ -34,7 +34,7 @@ function byResourceId(field: string = "resourceId"): LaneAdapter;
 ```
 
 ```tsx
-import { Kloq, byResourceId, type Lane } from "kloq";
+import { Kloq, byResourceId, type CalEvent, type Lane } from "kloq";
 
 type Booking = CalEvent & { resourceId: string };
 
@@ -77,7 +77,7 @@ const STATUS_LANES: Lane[] = [
 
 const byStatus: LaneAdapter = {
   laneOf: (event) => (event as Ticket).status,
-  assign: (_event, laneId): CalEventPatch => ({ status: laneId as Ticket["status"] }),
+  assign: (_event, laneId) => ({ status: laneId }) as CalEventPatch,
 };
 
 <Kloq view="timeline" lanes={STATUS_LANES} laneAdapter={byStatus} />
@@ -92,9 +92,9 @@ same constraints. The lane list is the one place a "board" idea and a
 
 ## `laneIndexOf`: resolving an id to a position
 
-Most hosts never call this directly — the timeline's own projection does —
-but it's exported because a custom `ResourceGutter` or a hand-rolled
-[`TimelineRow`](/docs/slots) sometimes needs the same resolution:
+Hosts never call this — it's internal to the timeline's projection, not an
+export (a custom `ResourceGutter` or [`TimelineRow`](/docs/slots) gets its
+lane and bars handed in as props) — but its rule decides what renders:
 
 ```ts
 function laneIndexOf(adapter: LaneAdapter, lanes: readonly Lane[], event: CalEvent): number;

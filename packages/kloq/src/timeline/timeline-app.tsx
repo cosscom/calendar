@@ -30,7 +30,7 @@ import { projectTimeline } from "../lib/timeline-projection";
 import { createHorizontalAxis, defaultBookingSpan, instantAtMinute, zoomWindow, type TimelineWindow } from "../lib/timeline-window";
 import type { Lane, LaneAdapter } from "../lib/lane";
 import type { WorkingHours } from "../calendar/time-shade";
-import { TimelineGrid } from "./timeline-grid";
+import { GUTTER_WIDTH, TimelineGrid } from "./timeline-grid";
 import { formatBarRange } from "./timeline-block";
 import { DEFAULT_WORKING_HOURS } from "./timeline-shade";
 import { announceCreated } from "../lib/announce";
@@ -41,8 +41,6 @@ import {
   useTimelineDrag,
   type TimelineCreateInput,
 } from "./use-timeline-drag";
-
-const GUTTER_WIDTH = 160;
 
 /**
  * How many overlapping bookings the DEFAULT row height shows before the rest
