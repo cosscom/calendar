@@ -103,10 +103,9 @@ const FULLCALENDAR: Competitor = {
     },
     {
       label: "Resource / timeline views",
-      kloq: "Not built",
+      kloq: "Built in, free",
       them: "Premium plugins",
-      loss: true,
-      note: "If you need to schedule rooms, staff or machines along a horizontal timeline, kloq has nothing for you yet.",
+      note: "kloq schedules rooms, staff or machines on a horizontal timeline with the same drag engine as the calendar: create, move a bar across rows to reassign its resource, resize, a context menu, zoom and a now indicator. FullCalendar's plugins are older and go further: theirs groups resources into a tree, and kloq has no grouping and is untested past a few hundred rows. Above that, or if you need a resource hierarchy, theirs is the one that works.",
     },
     {
       label: "Frameworks",
@@ -140,8 +139,8 @@ const FULLCALENDAR: Competitor = {
   ],
   chooseThem: [
     {
-      title: "You need resource or timeline scheduling",
-      body: "Rooms down the side, time across the top. FullCalendar's premium timeline and vertical-resource views are the mature answer and kloq has no equivalent.",
+      title: "You need resource grouping or hundreds of rows",
+      body: "Rooms down the side, time across the top: kloq does this now too. But FullCalendar's premium timeline view groups resources into a tree, and kloq has no grouping and no virtualization — past a few hundred rows, theirs is the one built for it.",
     },
     {
       title: "You are not on React 19",
@@ -246,6 +245,13 @@ const REACT_BIG_CALENDAR: Competitor = {
       kloq: "Day, n-day (2–14), week, month, agenda, year",
       them: "Month, week, day, agenda",
       note: "Drag only runs on kloq's time-grid views; month and agenda are navigation surfaces by design, where react-big-calendar does let you drag.",
+    },
+    {
+      label: "Resource / timeline views",
+      kloq: "Built in, free",
+      them: "Not built",
+      win: true,
+      note: "react-big-calendar can split its day and week views into per-resource columns, but time still runs top to bottom. Nothing lays resources down the side with time running horizontally, which is what kloq's timeline does.",
     },
     {
       label: "React versions",
@@ -392,9 +398,10 @@ const SCHEDULE_X: Competitor = {
     },
     {
       label: "Resource scheduler",
-      kloq: "Not built",
+      kloq: "Built in, free",
       them: "Premium plugin",
-      loss: true,
+      win: true,
+      note: "Both schedule resources on a horizontal axis. kloq's is included at both tiers; Schedule-X's resource view is behind the premium licence.",
     },
     {
       label: "Runtime",
@@ -417,8 +424,8 @@ const SCHEDULE_X: Competitor = {
   ],
   chooseThem: [
     {
-      title: "You need a resource scheduler",
-      body: "Schedule-X has one as a premium plugin. kloq has nothing for scheduling against resources.",
+      title: "You want a more established resource scheduler",
+      body: "Schedule-X's resource view has shipped for longer, even though it sits behind the premium licence and kloq's is free at both tiers.",
     },
     {
       title: "You want a Temporal-based date model",
