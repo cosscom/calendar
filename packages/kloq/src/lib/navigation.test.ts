@@ -290,4 +290,13 @@ describe("timeline navigation", () => {
   it("names the step", () => {
     expect(stepLabel("timeline", 1)).toBe("Next timeline");
   });
+
+  it("resolves without crashing — regression guard for the RangeError a timeline view used to throw on mount", () => {
+    // `resolveView`'s n-day fallback branch used to run `Math.round("timeline" as number)`,
+    // producing NaN and then `Array.from({ length: NaN }, ...)`, which throws.
+    const v = resolveView("timeline", 1, localDate(2026, 8, 1));
+    expect(v.kind).toBe("timeline");
+    expect(v.dayCount).toBeGreaterThan(0);
+    expect(Array.isArray(v.days)).toBe(true);
+  });
 });

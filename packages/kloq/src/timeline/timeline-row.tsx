@@ -9,7 +9,7 @@ import type { PlacedEvent } from "../lib/calendar-types";
 import type { Lane } from "../lib/lane";
 import { layoutLane, maxSubRows, overflowCount } from "../lib/timeline-layout";
 import type { PlacedOccurrence } from "../lib/projection";
-import { TimelineBlock } from "./timeline-block";
+import { useSlots } from "../calendar/slots";
 
 export interface TimelineRowProps {
   lane: Lane;
@@ -43,6 +43,7 @@ export function TimelineRow({
   onEventPointerDown,
   trackRef,
 }: TimelineRowProps) {
+  const C = useSlots();
   const height = lane.height ?? rowHeight;
   const cap = maxSubRows(lane, rowHeight, barHeight);
   const layout = useMemo(() => layoutLane(events, cap), [events, cap]);
@@ -60,7 +61,7 @@ export function TimelineRow({
         const slot = layout.get(event.id);
         if (!slot || slot.hidden) return null;
         return (
-          <TimelineBlock
+          <C.TimelineBlock
             key={event.id}
             event={event}
             left={axis.toPx(event.startMin)}

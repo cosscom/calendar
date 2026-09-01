@@ -37,6 +37,38 @@ describe("resolveWindow", () => {
   });
 });
 
+describe("resolveWindow — anchor binding (derived vs. controlled)", () => {
+  it("derives the window off the anchor when start/end are omitted, so stepping the anchor moves it", () => {
+    const day1 = resolveWindow({}, new Date(2026, 8, 1, 12, 0));
+    const day2 = resolveWindow({}, new Date(2026, 8, 2, 12, 0));
+    expect(day2.start.getTime() - day1.start.getTime()).toBe(24 * 60 * 60_000);
+    expect(day2.end.getTime() - day1.end.getTime()).toBe(24 * 60 * 60_000);
+    // default derived shape: 8:00 AM - 6:00 PM, a 10-hour span
+    expect(day1.start.getHours()).toBe(8);
+    expect(day1.end.getHours()).toBe(18);
+  });
+
+  it("honours an explicit start/end exactly, ignoring the anchor entirely — the controlled mode", () => {
+    const start = new Date(2026, 8, 1, 8, 0);
+    const end = new Date(2026, 8, 1, 18, 0);
+    const anchor1 = resolveWindow({ start, end }, new Date(2026, 8, 1));
+    const anchor2 = resolveWindow({ start, end }, new Date(2026, 11, 25));
+    expect(anchor1.start.getTime()).toBe(start.getTime());
+    expect(anchor1.end.getTime()).toBe(end.getTime());
+    expect(anchor2.start.getTime()).toBe(start.getTime());
+    expect(anchor2.end.getTime()).toBe(end.getTime());
+  });
+
+  it("honours startOffsetMinutes/spanMinutes overrides in derived mode", () => {
+    const w = resolveWindow(
+      { startOffsetMinutes: 6 * 60, spanMinutes: 4 * 60 },
+      new Date(2026, 8, 1, 12, 0),
+    );
+    expect(w.start.getHours()).toBe(6);
+    expect(w.end.getHours()).toBe(10);
+  });
+});
+
 describe("createHorizontalAxis", () => {
   it("is oriented along x and starts at zero", () => {
     const axis = createHorizontalAxis(dayWindow());

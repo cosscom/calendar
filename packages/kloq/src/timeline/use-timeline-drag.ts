@@ -1193,7 +1193,11 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
       if (e.key === "Escape" && e.type === "keydown") {
         e.preventDefault();
         e.stopImmediatePropagation();
-        finish(d, false);
+        // Escape must never select: on an unmoved press this ends the
+        // gesture the same way `onCancel` does, skipping the wasClick ->
+        // openEditor path in `finish` entirely.
+        if (!d.moved) abandon(d);
+        else finish(d, false);
       }
     }
 

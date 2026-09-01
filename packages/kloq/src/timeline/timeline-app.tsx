@@ -24,7 +24,7 @@ import { projectTimeline } from "../lib/timeline-projection";
 import { instantAtMinute, type TimelineWindow } from "../lib/timeline-window";
 import type { Lane, LaneAdapter } from "../lib/lane";
 import { TimelineGrid } from "./timeline-grid";
-import { TimelineHeader } from "./timeline-header";
+import { useSlots } from "../calendar/slots";
 import { useTimelineDrag, type TimelineCreateInput } from "./use-timeline-drag";
 
 const GUTTER_WIDTH = 160;
@@ -46,6 +46,7 @@ export function TimelineApp({
   selectedId,
   onSelect,
 }: TimelineAppProps) {
+  const C = useSlots();
   const g = useKloqSettings();
   const store = useKloqStore();
   const events = useStoreEvents(store);
@@ -137,7 +138,7 @@ export function TimelineApp({
 
   return (
     <div className="flex h-full flex-col" data-slot="timeline">
-      <TimelineHeader
+      <C.TimelineHeader
         window={zoomed}
         locale={g.locale}
         gutterWidth={GUTTER_WIDTH}
@@ -158,7 +159,21 @@ export function TimelineApp({
           onEventPointerDown={onEventPointerDown}
           selectedId={selectedId}
         />
-        <div ref={draftRef} className="pointer-events-none absolute" hidden />
+        {/*
+          The draft's containing block must reproduce `trackRef`'s horizontal
+          origin (the track starts `GUTTER_WIDTH` px into the canvas — see
+          `TimelineDragOpts.trackRef`'s doc) and `canvasRef`'s vertical origin
+          (the canvas's own top, since nothing sits above it inside the
+          scroller). This wrapper is that frame; the engine writes plain
+          track/canvas-relative `left`/`top`/`width`/`height` onto `draftRef`
+          itself, same as `week-grid.tsx`'s draft.
+        */}
+        <div className="absolute" style={{ left: GUTTER_WIDTH, top: 0 }}>
+          <div ref={draftRef} hidden data-cal-draft className="absolute z-30">
+            <span aria-hidden data-slot="draft-bar" />
+            <span data-slot="draft-label" />
+          </div>
+        </div>
       </div>
     </div>
   );

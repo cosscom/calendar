@@ -7,6 +7,8 @@ import { projectTimeline } from "../lib/timeline-projection";
 import { byResourceId, type Lane } from "../lib/lane";
 import type { CalEvent } from "../lib/event-types";
 import { createRef } from "react";
+import type React from "react";
+import { DEFAULT_COMPONENTS, SlotsProvider } from "../calendar/slots";
 
 const LANES: Lane[] = [
   { id: "room-a", label: "Room A" },
@@ -31,7 +33,14 @@ const EVENTS = [
   },
 ] as unknown as CalEvent[];
 
-const renderGrid = (from = 0, to = LANES.length) => {
+const renderGrid = (
+  from = 0,
+  to = LANES.length,
+  refs: {
+    canvasRef?: React.RefObject<HTMLDivElement | null>;
+    trackRef?: React.RefObject<HTMLDivElement | null>;
+  } = {},
+) => {
   const { all } = projectTimeline(EVENTS, LANES, WINDOW, byResourceId(), {
     expand: false,
   });
@@ -44,7 +53,8 @@ const renderGrid = (from = 0, to = LANES.length) => {
       window={WINDOW}
       rowHeight={48}
       barHeight={24}
-      canvasRef={createRef()}
+      canvasRef={refs.canvasRef ?? createRef()}
+      trackRef={refs.trackRef}
       registerNode={() => {}}
       selectedId={null}
     />,
@@ -94,5 +104,77 @@ describe("TimelineGrid", () => {
   it("marks bars with data-cal-event so the engine can find them", () => {
     renderGrid();
     expect(document.querySelectorAll("[data-cal-event]")).toHaveLength(1);
+  });
+
+  it("lands trackRef on the first row's own root, not the canvas", () => {
+    // the engine's most dangerous invariant (`TimelineDragOpts.trackRef`'s
+    // doc): a mis-wired trackRef degrades silently to the canvas frame,
+    // which is 160px (GUTTER_WIDTH) off. Guard the wiring directly.
+    const canvasRef = createRef<HTMLDivElement>();
+    const trackRef = createRef<HTMLDivElement>();
+    renderGrid(0, LANES.length, { canvasRef, trackRef });
+
+    expect(trackRef.current).not.toBeNull();
+    expect(trackRef.current?.getAttribute("data-slot")).toBe("timeline-row");
+    expect(trackRef.current).not.toBe(canvasRef.current);
+    expect(canvasRef.current?.contains(trackRef.current)).toBe(true);
+  });
+});
+
+describe("TimelineGrid — slot overrides are honoured", () => {
+  afterEach(cleanup);
+
+  it("reads ResourceGutter through the slots context", () => {
+    const { all } = projectTimeline(EVENTS, LANES, WINDOW, byResourceId(), { expand: false });
+    render(
+      <SlotsProvider
+        value={{
+          ...DEFAULT_COMPONENTS,
+          ResourceGutter: ({ lane }) => <div data-testid="custom-gutter">{lane.label} (custom)</div>,
+        }}
+      >
+        <TimelineGrid
+          lanes={LANES}
+          from={0}
+          to={LANES.length}
+          events={all}
+          window={WINDOW}
+          rowHeight={48}
+          barHeight={24}
+          canvasRef={createRef()}
+          registerNode={() => {}}
+          selectedId={null}
+        />
+      </SlotsProvider>,
+    );
+    expect(screen.getByText("Room A (custom)")).toBeTruthy();
+    expect(screen.getAllByTestId("custom-gutter")).toHaveLength(3);
+  });
+
+  it("reads TimelineBlock through the slots context (two levels down, via TimelineRow's own default)", () => {
+    const { all } = projectTimeline(EVENTS, LANES, WINDOW, byResourceId(), { expand: false });
+    render(
+      <SlotsProvider
+        value={{
+          ...DEFAULT_COMPONENTS,
+          TimelineBlock: ({ event }) => <div data-testid="custom-block">{event.title}!!</div>,
+        }}
+      >
+        <TimelineGrid
+          lanes={LANES}
+          from={0}
+          to={LANES.length}
+          events={all}
+          window={WINDOW}
+          rowHeight={48}
+          barHeight={24}
+          canvasRef={createRef()}
+          registerNode={() => {}}
+          selectedId={null}
+        />
+      </SlotsProvider>,
+    );
+    expect(screen.getByText("Standup!!")).toBeTruthy();
+    expect(document.querySelectorAll("[data-cal-event]")).toHaveLength(0);
   });
 });

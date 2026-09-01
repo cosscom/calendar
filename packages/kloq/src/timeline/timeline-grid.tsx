@@ -15,8 +15,7 @@ import { createHorizontalAxis, type TimelineWindow } from "../lib/timeline-windo
 import type { PlacedEvent } from "../lib/calendar-types";
 import { bucketByLane, type Lane } from "../lib/lane";
 import type { PlacedOccurrence } from "../lib/projection";
-import { ResourceGutter } from "./resource-gutter";
-import { TimelineRow } from "./timeline-row";
+import { useSlots } from "../calendar/slots";
 
 const GUTTER_WIDTH = 160;
 
@@ -62,6 +61,7 @@ export function TimelineGrid({
   onEventPointerDown,
   selectedId,
 }: TimelineGridProps) {
+  const C = useSlots();
   const axis = useMemo(() => createHorizontalAxis(window), [window]);
   const buckets = useMemo(
     () => bucketByLane(events, lanes.length),
@@ -79,12 +79,12 @@ export function TimelineGrid({
     >
       {slice.map((lane, i) => (
         <div key={lane.id} role="row" className="flex">
-          <ResourceGutter
+          <C.ResourceGutter
             lane={lane}
             height={lane.height ?? rowHeight}
             width={GUTTER_WIDTH}
           />
-          <TimelineRow
+          <C.TimelineRow
             lane={lane}
             events={buckets[from + i] ?? []}
             axis={axis}

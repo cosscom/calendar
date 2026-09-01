@@ -113,7 +113,7 @@ import type { WorkingHours } from "./time-shade";
 import { useDragEngine } from "./use-drag-engine";
 import { WeekGrid } from "./week-grid";
 import { byResourceId, type Lane, type LaneAdapter } from "../lib/lane";
-import { resolveWindow, type TimelineWindow } from "../lib/timeline-window";
+import { resolveWindow, type TimelineWindowConfig } from "../lib/timeline-window";
 import { TimelineApp } from "../timeline/timeline-app";
 import { cn } from "../lib/utils";
 import { AnnounceProvider, LiveRegions, useAnnouncer } from "./live-region";
@@ -238,8 +238,13 @@ export interface KloqProps extends KloqConfig {
   lanes?: readonly Lane[];
   /** How an event maps onto a lane. Defaults to `byResourceId()`, reading `event.resourceId`. */
   laneAdapter?: LaneAdapter;
-  /** The timeline's visible span and slot size. Unset fields fall back to `resolveWindow`'s defaults (a working day, 30-minute slots). */
-  timelineWindow?: Partial<TimelineWindow>;
+  /**
+   * The timeline's visible span and slot size. Pass both `start` and `end` to
+   * control the window exactly; omit them (the default) and the window is
+   * derived from the current anchor date instead, so `stepAnchor`/next-prev
+   * move it like every other view's range. See `TimelineWindowConfig`.
+   */
+  timelineWindow?: TimelineWindowConfig;
 }
 
 /** Has `email` declined this event? Only a real `declined` RSVP counts. */
@@ -554,8 +559,8 @@ function CalendarAppInner({
   const caps = capabilitiesOf(view.kind);
   const isTimeGrid = caps.timeGrid;
   const resolvedTimelineWindow = useMemo(
-    () => resolveWindow(timelineWindow),
-    [timelineWindow],
+    () => resolveWindow(timelineWindow, anchorDate),
+    [timelineWindow, anchorDate],
   );
 
   // a second zone reads ONE day's offsets — today's if visible, else the first (DST can differ by day)

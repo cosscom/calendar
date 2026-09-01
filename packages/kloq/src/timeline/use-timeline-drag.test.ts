@@ -1069,3 +1069,132 @@ describe("constraint refusal (jsdom harness)", () => {
     expect(barEl.style.transform).toBe("");
   });
 });
+
+/**
+ * Finding 3 from the round-1 review: `finish()` calls `openEditor` on a
+ * `wasClick` (unmoved) release, reusing the same hook the calendar engine
+ * uses for both a click on a fresh create and a click on an existing bar.
+ * Escape must never travel that path — it is a cancel, not a click.
+ */
+describe("click / Escape on an existing bar", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  function rect(partial: Partial<DOMRect>): DOMRect {
+    return { x: 0, y: 0, width: 0, height: 0, top: 0, right: 0, bottom: 0, left: 0, toJSON: () => ({}), ...partial };
+  }
+
+  function setup(openEditor: (id: string) => void) {
+    const canvasEl = document.createElement("div");
+    const trackEl = document.createElement("div");
+    const draftEl = document.createElement("div");
+    const barEl = document.createElement("div");
+    document.body.append(canvasEl, trackEl, draftEl);
+    canvasEl.append(barEl);
+
+    canvasEl.getBoundingClientRect = () => rect({ top: 0, bottom: 150, left: 0, right: 800 });
+    trackEl.getBoundingClientRect = () => rect({ top: 0, bottom: 150, left: 0, right: 800 });
+    barEl.getBoundingClientRect = () => rect({ top: 0, bottom: 28, left: 80, right: 160, height: 28, width: 80 });
+    barEl.style.left = "80px";
+    barEl.style.top = "0px";
+
+    const lanes: Lane[] = [{ id: "room-a", label: "A" }];
+
+    const timelineWindow = resolveWindow({
+      start: new Date(2026, 0, 1, 0, 0),
+      end: new Date(2026, 0, 1, 10, 0),
+      slotMinutes: 30,
+      pxPerSlot: 40,
+    });
+
+    const source = {
+      id: "e1",
+      title: "Standup",
+      color: "blue",
+      start: "2026-01-01T01:00:00Z",
+      end: "2026-01-01T02:00:00Z",
+    } as CalEvent;
+
+    const event: PlacedEvent = {
+      id: asPlacementId("e1"),
+      title: "Standup",
+      color: "blue",
+      allDay: false,
+      laneIndex: 0,
+      endLaneIndex: 0,
+      dayIndex: 0,
+      endDayIndex: 0,
+      startMin: 60,
+      endMin: 120,
+      segment: { i: 0, n: 1 },
+      source,
+    };
+
+    const opts: TimelineDragOpts = {
+      canvasRef: { current: canvasEl },
+      trackRef: { current: trackEl },
+      draftRef: { current: draftEl },
+      window: timelineWindow,
+      lanes,
+      rowHeight: 50,
+      snapMinutes: 15,
+      minDurationMinutes: 15,
+      commitCreate: () => "unused",
+      commitMove: () => undefined,
+      commitResize: () => undefined,
+      openEditor,
+    };
+
+    return { barEl, event, opts };
+  }
+
+  const downEvent = (barEl: HTMLElement) =>
+    ({
+      button: 0,
+      ctrlKey: false,
+      clientX: 100,
+      clientY: 10,
+      pointerId: 1,
+      pointerType: "mouse",
+      currentTarget: barEl,
+      target: barEl,
+      stopPropagation: () => {},
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    }) as any;
+
+  it("a plain pointerdown/up on a bar (no movement) fires openEditor", () => {
+    const openEditor = vi.fn();
+    const { barEl, event, opts } = setup(openEditor);
+    const { result } = renderHook(() => useTimelineDrag(opts));
+
+    act(() => {
+      result.current.onEventPointerDown(downEvent(barEl), event);
+    });
+    act(() => {
+      window.dispatchEvent(Object.assign(new Event("pointerup"), { pointerId: 1 }));
+    });
+
+    expect(openEditor).toHaveBeenCalledWith("e1");
+  });
+
+  it("Escape on an unmoved press does NOT fire openEditor", () => {
+    const openEditor = vi.fn();
+    const { barEl, event, opts } = setup(openEditor);
+    const { result } = renderHook(() => useTimelineDrag(opts));
+
+    act(() => {
+      result.current.onEventPointerDown(downEvent(barEl), event);
+    });
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    });
+    // release the (now-abandoned) gesture, so a lingering pointerup can't
+    // sneak the click path in after the fact either
+    act(() => {
+      window.dispatchEvent(Object.assign(new Event("pointerup"), { pointerId: 1 }));
+    });
+
+    expect(openEditor).not.toHaveBeenCalled();
+  });
+});
