@@ -3,6 +3,7 @@
   "pages": [
     "booking-page",
     "team-schedule",
+    "room-booking",
     "shift-roster",
     "conference-agenda",
     "app-shell",

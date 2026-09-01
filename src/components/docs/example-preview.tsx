@@ -5,6 +5,7 @@ import { lazy, Suspense, type ComponentType } from "react";
 const LOADERS: Record<string, () => Promise<{ default: ComponentType }>> = {
   "booking-page": () => import("./examples/booking-page"),
   "team-schedule": () => import("./examples/team-schedule"),
+  "room-booking": () => import("./examples/room-booking"),
   "shift-roster": () => import("./examples/shift-roster"),
   "conference-agenda": () => import("./examples/conference-agenda"),
   "app-shell": () => import("./examples/app-shell"),

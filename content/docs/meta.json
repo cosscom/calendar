@@ -16,6 +16,8 @@
     "persistence",
     "optimistic-sync",
     "views",
+    "timeline",
+    "resources",
     "constraints",
     "---Customization---",
     "theming",

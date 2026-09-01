@@ -25,7 +25,7 @@ export interface KloqPropDef {
 
 export const KLOQ_PROPS: KloqPropDef[] = [
   // ── State ──────────────────────────────────────────────────────────────
-  { name: "view", type: '"day" | "week" | "month" | "agenda" | "year" | number', description: "Controlled view. A number is an n-day span (2–14). Pair with onViewChange.", group: "State" },
+  { name: "view", type: '"day" | "week" | "month" | "agenda" | "year" | "timeline" | number', description: "Controlled view. A number is an n-day span (2–14). Pair with onViewChange.", group: "State" },
   { name: "defaultView", type: 'KloqView', description: "Uncontrolled starting view. Ignored when view is set.", default: '"week"', group: "State",
     knob: { kind: "select", defaultValue: "week", options: [
       { label: "day", value: "day" }, { label: "week", value: "week" }, { label: "3-day", value: 3 },
@@ -37,6 +37,7 @@ export const KLOQ_PROPS: KloqPropDef[] = [
   { name: "events", type: "CalEvent[]", description: "Controlled events. Switches the internal store off — pair with onEventsChange.", group: "State" },
   { name: "onEventsChange", type: "(events: CalEvent[]) => void", description: "The full next event list on every committed change (controlled mode).", group: "Callbacks" },
   { name: "defaultEvents", type: "CalEvent[]", description: "Uncontrolled starting events. Omit for the sample events; pass [] to start empty.", default: "sample events", group: "State" },
+  { name: "lanes", type: "readonly Lane[]", description: "Rows for view=\"timeline\". Ignored by every other view. Empty by default — nothing renders without lanes.", default: "[]", group: "State" },
   { name: "persistence", type: "false | PersistenceAdapter", description: "Uncontrolled persistence: false is ephemeral, omit is localStorage, or bring an adapter.", default: "localStorage", group: "State" },
   { name: "storage", type: "StorageSetting", description: "Everything kloq keeps in localStorage. false keeps it in memory; a string namespaces the keys.", default: '"kloq"', group: "State" },
   { name: "onCommit", type: "OnCommit", description: "Optimistic seam — called on every committed change; a rejected promise reverts it.", group: "Callbacks" },
@@ -89,6 +90,8 @@ export const KLOQ_PROPS: KloqPropDef[] = [
   { name: "components", type: "Partial<KloqComponents>", description: "Slot overrides — swap any visual piece; the engine keeps the physics.", group: "Advanced" },
   { name: "makeId", type: "() => string", description: "Id factory for everything the calendar creates.", default: "random UUID", group: "Advanced" },
   { name: "ssr", type: "boolean", description: "Render the event layer on the server too. Only hydration-safe with controlled events, a date and displayTimeZone.", default: "false", group: "Advanced" },
+  { name: "laneAdapter", type: "LaneAdapter", description: "How an event maps onto a lane, for view=\"timeline\". See Resources & lanes.", default: "byResourceId()", group: "Advanced" },
+  { name: "timelineWindow", type: "TimelineWindowConfig", description: "The timeline's visible span and slot size — controlled (pass start and end) or derived from the anchor date. See Resource timeline.", group: "Advanced" },
 
   // ── Callbacks ──────────────────────────────────────────────────────────
   { name: "onEventClick", type: "(event: CalEvent, placementId: string) => void", description: "An event was clicked, not dragged.", group: "Callbacks" },

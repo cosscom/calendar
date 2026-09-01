@@ -36,24 +36,31 @@ export function SiteHeader() {
 export function SiteFooter() {
   return (
     <footer className="border-t">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-8">
-        <div className="flex items-center gap-3">
-          <Link href="/" className="text-foreground">
-            <KloqWordmark className="h-4.5" />
-          </Link>
-          <span className="rounded-full border px-2 py-0.5 font-mono text-[11px] text-muted-foreground">v0.1.0</span>
+      <div className="mx-auto max-w-6xl px-6 py-8">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <Link href="/" className="text-foreground">
+              <KloqWordmark className="h-4.5" />
+            </Link>
+            <span className="rounded-full border px-2 py-0.5 font-mono text-[11px] text-muted-foreground">v0.1.0</span>
+          </div>
+          <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+            <Link href="/docs" className="hover:text-foreground">Docs</Link>
+            <Link href="/demo" className="hover:text-foreground">Demo</Link>
+            <Link href="/pricing" className="hover:text-foreground">Pricing</Link>
+            <Link href="/compare" className="hover:text-foreground">Compare</Link>
+          </nav>
         </div>
-        <nav className="flex flex-wrap items-center gap-6 text-sm text-muted-foreground">
-          <Link href="/demo" className="hover:text-foreground">Demo</Link>
-          <Link href="/docs" className="hover:text-foreground">Docs</Link>
-          <Link href="/pricing" className="hover:text-foreground">Pricing</Link>
-          <Link href="/docs/registry" className="hover:text-foreground">Registry</Link>
-          <Link href="/docs/playground" className="hover:text-foreground">Playground</Link>
-          <Link href="/compare" className="hover:text-foreground">Compare</Link>
-          <Link href="/tools" className="hover:text-foreground">Tools</Link>
-          <Link href="/source-license" className="hover:text-foreground">Source license</Link>
-        </nav>
-        <p className="text-sm text-muted-foreground">npm: MIT · Source: proprietary · © 2026 kloq</p>
+        <div className="mt-6 flex flex-col gap-2 border-t pt-4 font-mono text-[11px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+          <p>© 2026 kloq</p>
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span>npm · MIT</span>
+            <span aria-hidden>·</span>
+            <Link href="/source-license" className="underline decoration-border underline-offset-4 hover:text-foreground">
+              Source license
+            </Link>
+          </p>
+        </div>
       </div>
     </footer>
   );
