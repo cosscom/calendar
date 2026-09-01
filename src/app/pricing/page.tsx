@@ -8,11 +8,20 @@ import { SiteFooter, SiteHeader } from "@/components/landing/site-chrome";
 import { TierCards } from "@/components/landing/tier-cards";
 import { CHECKOUT_HREF, PRICE } from "@/components/landing/tiers";
 import { Invite } from "@/components/pricing/invite";
+import { JsonLd } from "@/components/seo/json-ld";
+import { abs, canonical } from "@/lib/site";
+import { faqSchema, productSchema } from "@/lib/structured-data";
+
+const TITLE = "Pricing — free on npm, or own the source";
+const DESCRIPTION =
+  "Free on npm, forever. Source is a one-time license: the whole calendar as files in your repo, through the shadcn registry.";
 
 export const metadata: Metadata = {
-  title: "kloq — pricing",
-  description:
-    "Free on npm, forever. Source is a one-time license: the whole calendar as files in your repo, through the shadcn registry.",
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: canonical("/pricing"),
+  openGraph: { title: TITLE, description: DESCRIPTION, url: abs("/pricing") },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
 /* What the registry actually ships — counted from the payload /r/kloq.json serves, so it can't drift. */
@@ -71,6 +80,8 @@ const FAQ: [string, string][] = [
 export default function Pricing() {
   return (
     <div className="flex flex-1 flex-col">
+      <JsonLd data={productSchema} />
+      <JsonLd data={faqSchema(FAQ)} />
       <SiteHeader />
 
       <main className="flex flex-1 flex-col">

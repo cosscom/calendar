@@ -17,6 +17,9 @@ export function SiteHeader() {
           <Button size="sm" variant="ghost" render={<Link href="/docs" />}>
             Docs
           </Button>
+          <Button size="sm" variant="ghost" render={<Link href="/compare" />} className="max-lg:hidden">
+            Compare
+          </Button>
           <Button size="sm" variant="ghost" render={<Link href="/pricing" />} className="max-[359px]:hidden">
             Pricing
           </Button>
@@ -46,6 +49,8 @@ export function SiteFooter() {
           <Link href="/pricing" className="hover:text-foreground">Pricing</Link>
           <Link href="/docs/registry" className="hover:text-foreground">Registry</Link>
           <Link href="/docs/playground" className="hover:text-foreground">Playground</Link>
+          <Link href="/compare" className="hover:text-foreground">Compare</Link>
+          <Link href="/tools" className="hover:text-foreground">Tools</Link>
         </nav>
         <p className="text-sm text-muted-foreground">MIT · © 2026 kloq</p>
       </div>

@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { THEME_RESTORE_SCRIPT } from "kloq/themes";
+import { SITE_URL } from "@/lib/site";
 
 const interHeading = Inter({subsets:['latin'],variable:'--font-heading'});
 
@@ -18,12 +19,29 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const TITLE = "kloq — a React calendar obsessed with micro-perfection";
+const DESCRIPTION =
+  "Hand-tuned drag physics, a design mode that annotates its own craft, and a command palette that reaches everything. One React component, installed as source you own.";
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://kloq.dev"),
-  title: "kloq — a calendar obsessed with micro-perfection",
-  description:
-    "Hand-tuned drag physics, a design mode that annotates its own craft, and a command palette that reaches everything. One React component, installed as source you own.",
+  // www, not the apex: the apex 308s here, and a redirecting canonical or OG URL
+  // is a wasted hop for every crawler and unfurler that follows it
+  metadataBase: new URL(SITE_URL),
+  // brand last: "kloq" is worth nothing in a title until people search for it,
+  // and the first words are the ones that get weighted and shown
+  title: { default: TITLE, template: "%s · kloq" },
+  description: DESCRIPTION,
   applicationName: "kloq",
+  // pages set their own `alternates.canonical` and `openGraph.url` — inheriting
+  // either here would point every page at the same URL
+  openGraph: {
+    type: "website",
+    siteName: "kloq",
+    locale: "en_US",
+    title: TITLE,
+    description: DESCRIPTION,
+  },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

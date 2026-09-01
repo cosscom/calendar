@@ -6,7 +6,9 @@
  *   npm run registry:build
  * The output is committed — the route must not read the filesystem at
  * request time, and the diff doubles as a review of what shipped.
- * `npm run registry:check` fails when the payload is older than the sources.
+ *
+ * `buildRegistry()` is exported so `npm run registry:check` can rebuild the
+ * payload in memory and compare it to the committed file.
  *
  * Two item shapes (see src/registry/manifest.ts):
  *  - `sourceRoot`: the whole tree (minus tests/benches) targeted to
@@ -20,6 +22,7 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { argv } from "node:process";
 
 import { REGISTRY_ITEMS } from "../src/registry/manifest.ts";
 
@@ -60,53 +63,61 @@ async function walk(dir) {
 const fileType = (path) =>
   /\.(ts|tsx)$/.test(path) ? "registry:component" : "registry:file";
 
-const items = await Promise.all(
-  REGISTRY_ITEMS.map(async (item) => {
-    let files;
-    if (item.sourceRoot) {
-      const abs = join(root, item.sourceRoot);
-      files = await Promise.all(
-        (await walk(abs)).map(async (path) => {
-          const target = join("components/kloq", relative(abs, path));
-          return {
-            path: target,
-            target,
-            type: fileType(path),
-            content: await readFile(path, "utf8"),
-          };
-        }),
-      );
-    } else {
-      files = await Promise.all(
-        (item.files ?? []).map(async (file) => ({
-          path: file.target,
-          target: file.target,
-          type: fileType(file.path),
-          content: rewriteImports(
-            await readFile(join(root, file.path), "utf8"),
-          ),
-        })),
-      );
-    }
+/** The payload, exactly as it is written to disk — trailing newline included. */
+export async function buildRegistry() {
+  const items = await Promise.all(
+    REGISTRY_ITEMS.map(async (item) => {
+      let files;
+      if (item.sourceRoot) {
+        const abs = join(root, item.sourceRoot);
+        files = await Promise.all(
+          (await walk(abs)).map(async (path) => {
+            const target = join("components/kloq", relative(abs, path));
+            return {
+              path: target,
+              target,
+              type: fileType(path),
+              content: await readFile(path, "utf8"),
+            };
+          }),
+        );
+      } else {
+        files = await Promise.all(
+          (item.files ?? []).map(async (file) => ({
+            path: file.target,
+            target: file.target,
+            type: fileType(file.path),
+            content: rewriteImports(
+              await readFile(join(root, file.path), "utf8"),
+            ),
+          })),
+        );
+      }
 
-    return {
-      $schema: "https://ui.shadcn.com/schema/registry-item.json",
-      name: item.name,
-      type: item.type,
-      title: item.title,
-      description: item.description,
-      dependencies: item.dependencies,
-      ...(item.registryDependencies
-        ? { registryDependencies: item.registryDependencies }
-        : {}),
-      files,
-    };
-  }),
-);
+      return {
+        $schema: "https://ui.shadcn.com/schema/registry-item.json",
+        name: item.name,
+        type: item.type,
+        title: item.title,
+        description: item.description,
+        dependencies: item.dependencies,
+        ...(item.registryDependencies
+          ? { registryDependencies: item.registryDependencies }
+          : {}),
+        files,
+      };
+    }),
+  );
 
-const out = join(root, "src", "registry", "generated.json");
-await writeFile(out, JSON.stringify({ items }, null, 2) + "\n");
-const total = items.reduce((n, i) => n + i.files.length, 0);
-console.log(
-  `wrote ${items.length} items, ${total} files → ${out}`,
-);
+  return { items, json: JSON.stringify({ items }, null, 2) + "\n" };
+}
+
+export const GENERATED_PATH = join(root, "src", "registry", "generated.json");
+
+// only when run as a script — `registry:check` imports buildRegistry instead
+if (argv[1] === fileURLToPath(import.meta.url)) {
+  const { items, json } = await buildRegistry();
+  await writeFile(GENERATED_PATH, json);
+  const total = items.reduce((n, i) => n + i.files.length, 0);
+  console.log(`wrote ${items.length} items, ${total} files → ${GENERATED_PATH}`);
+}

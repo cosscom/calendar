@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,9 @@ import { Mono, Pin, Row, Section, SectionHead, Sheet, Upsell } from "@/component
 import { TierCards } from "@/components/landing/tier-cards";
 import { SOURCE_HREF } from "@/components/landing/tiers";
 import { SiteFooter, SiteHeader } from "@/components/landing/site-chrome";
+import { JsonLd } from "@/components/seo/json-ld";
+import { canonical, abs } from "@/lib/site";
+import { softwareSchema, websiteSchema } from "@/lib/structured-data";
 import { Specimen } from "@/components/landing/specimen";
 import { SpringLab } from "@/components/landing/spring-lab";
 
@@ -117,10 +121,17 @@ function Stat({ value, unit, label, className }: { value: string; unit?: string;
   );
 }
 
+export const metadata: Metadata = {
+  alternates: canonical("/"),
+  openGraph: { url: abs("/") },
+};
+
 export default async function Home() {
   const channels = await installChannels();
   return (
     <div className="flex flex-1 flex-col">
+      <JsonLd data={websiteSchema} />
+      <JsonLd data={softwareSchema} />
       <SiteHeader />
 
       <main className="flex flex-1 flex-col">

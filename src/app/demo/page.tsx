@@ -1,11 +1,18 @@
 import type { Metadata } from "next";
 import { DemoCalendar } from "@/demo/demo-calendar";
 import { parseStress } from "@/demo/stress";
+import { abs, canonical } from "@/lib/site";
+
+const TITLE = "Live demo — a React calendar you can drag";
+const DESCRIPTION =
+  "The full kloq calendar, backed by localStorage. Drag to create, move and resize events; press ⌥D for design mode. Nothing leaves your browser.";
 
 export const metadata: Metadata = {
-  title: "kloq — live demo",
-  description:
-    "The full kloq calendar, backed by localStorage. Drag things around; nothing leaves your browser.",
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: canonical("/demo"),
+  openGraph: { title: TITLE, description: DESCRIPTION, url: abs("/demo") },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
 /**
