@@ -261,17 +261,26 @@ interface MoveDrag {
   duration: number;
   /** the bar's px width at the current zoom, captured once at engage */
   width: number;
+  /** the bar's own rendered height in px, captured at pointerdown (`node.getBoundingClientRect().height`) */
+  height: number;
   /** row bands for the visible lane slice, captured at pointerdown */
   rows: RowBand[];
   /** first visible lane index, captured at pointerdown */
   from: number;
-  /** the bar's original left/top, in px — where a cancelled or refused move snaps back to */
+  /**
+   * the bar's origin position in the shared track/canvas frame — used ONLY to
+   * compute translate deltas, never written to the node directly. The node's
+   * own `left`/`top` stay exactly what React gave it (a sub-row offset inside
+   * its own lane's `TimelineRow`, not a canvas-cumulative one); writing those
+   * frames' numbers straight into the node's style, as an earlier round did,
+   * silently mixed the two coordinate systems.
+   */
   originLeft: number;
   originTop: number;
   moved: boolean;
-  /** eased (visual) left/top in px */
-  vLeft: number;
-  vTop: number;
+  /** eased (visual) translate delta in px, relative to `originLeft`/`originTop` */
+  vDx: number;
+  vDy: number;
 }
 
 type Drag = CreateDrag | MoveDrag;
@@ -382,19 +391,25 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     node.style.height = `${d.rowHeight}px`;
   }
 
+  /**
+   * The one lerp both gestures share: 0.38 per-frame toward `target`, settling
+   * exactly once within 0.5px, snapping outright under reduced motion. Create
+   * eases `vLeft`/`vWidth`, move eases `vDx`/`vDy` — same channel-at-a-time
+   * shape, so this is the single place either one's easing curve lives.
+   * Task 13's resize should reuse this rather than fork a third copy.
+   */
+  function easeTo(current: number, target: number): number {
+    if (s.reduced) return target;
+    const next = current + (target - current) * EASE;
+    return Math.abs(target - next) < 0.5 ? target : next;
+  }
+
   /** eases `vLeft`/`vWidth` toward the snapped target, same 0.38 lerp + 0.5px settle as the calendar's create draft */
   function stepEase(d: CreateDrag, a: KloqAxis, span: { startMin: number; endMin: number }) {
     const targetLeft = a.toPx(span.startMin);
     const targetWidth = Math.max(2, a.durationToPx(span.endMin - span.startMin));
-    if (s.reduced) {
-      d.vLeft = targetLeft;
-      d.vWidth = targetWidth;
-      return;
-    }
-    d.vLeft += (targetLeft - d.vLeft) * EASE;
-    d.vWidth += (targetWidth - d.vWidth) * EASE;
-    if (Math.abs(targetLeft - d.vLeft) < 0.5) d.vLeft = targetLeft;
-    if (Math.abs(targetWidth - d.vWidth) < 0.5) d.vWidth = targetWidth;
+    d.vLeft = easeTo(d.vLeft, targetLeft);
+    d.vWidth = easeTo(d.vWidth, targetWidth);
   }
 
   function engageCreate(d: CreateDrag) {
@@ -470,10 +485,19 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
 
   // -- move flow -----------------------------------------------------------
 
-  /** the target span, row and absolute lane index the pointer currently names */
+  /**
+   * The target span, row and absolute lane index the pointer currently
+   * names. A missing `trackRect()`/`canvasRect()` (component torn down
+   * mid-drag) falls back to holding the bar exactly at its origin — the same
+   * "hold still" shape `currentSpan` uses (falling back to `d.anchorMin`) —
+   * rather than resolving to the window/lane-0 origin, which would read as a
+   * teleport.
+   */
   function moveGeometry(d: MoveDrag, a: KloqAxis): MoveGeometry {
     const trackR = trackRect();
-    const rawPointerMin = trackR ? a.pxToMinutes(s.pointer.x - trackR.left) : 0;
+    const rawPointerMin = trackR
+      ? a.pxToMinutes(s.pointer.x - trackR.left)
+      : d.event.startMin + d.grabOffsetMin;
     const span = moveTarget({
       grabOffsetMin: d.grabOffsetMin,
       pointerMin: rawPointerMin,
@@ -483,7 +507,8 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     });
     const canvasR = canvasRect();
     const laneTops = d.rows.map((row) => row.top);
-    const rel = canvasR && laneTops.length > 0 ? laneFromY(s.pointer.y, canvasR, laneTops) : 0;
+    const originRel = d.event.laneIndex - d.from;
+    const rel = canvasR && laneTops.length > 0 ? laneFromY(s.pointer.y, canvasR, laneTops) : originRel;
     const row = d.rows[rel] ?? { top: d.originTop, height: optsRef.current.rowHeight };
     return { span, laneIndex: d.from + rel, row };
   }
@@ -493,7 +518,8 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
       kind: "move",
       id: d.event.id,
       velocity: 0,
-      rect: { x: d.vLeft, y: d.vTop, width: d.width, height: geo.row.height },
+      // the bar's OWN height, not the (taller, sub-row-stacking) lane band
+      rect: { x: d.originLeft + d.vDx, y: d.originTop + d.vDy, width: d.width, height: d.height },
       startMin: Math.round(geo.span.startMin),
       endMin: Math.round(geo.span.endMin),
       dayIndex: geo.laneIndex,
@@ -501,31 +527,27 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     };
   }
 
+  /**
+   * Moves the node by a translate delta from wherever React put it — never by
+   * writing an absolute `left`/`top`. `left`/`top` are expressed in the
+   * node's own offset parent (its lane's `TimelineRow`, sub-row-relative);
+   * `originLeft`/`originTop` and the row tops `moveGeometry` resolves against
+   * are canvas/track-cumulative. A translate delta is frame-agnostic — it
+   * shifts the rendered box by that many px regardless of which coordinate
+   * system produced the number — so this sidesteps the mismatch entirely,
+   * the same way the calendar's move (`use-drag-engine.ts`) never has to
+   * reason about a node's containing block.
+   */
   function renderMove(d: MoveDrag) {
-    d.node.style.left = `${d.vLeft}px`;
-    d.node.style.top = `${d.vTop}px`;
-  }
-
-  /** same 0.38 lerp + 0.5px settle `stepEase` uses for create — a move that teleported would be an obvious inconsistency */
-  function stepEaseMove(d: MoveDrag, targetLeft: number, targetTop: number) {
-    if (s.reduced) {
-      d.vLeft = targetLeft;
-      d.vTop = targetTop;
-      return;
-    }
-    d.vLeft += (targetLeft - d.vLeft) * EASE;
-    d.vTop += (targetTop - d.vTop) * EASE;
-    if (Math.abs(targetLeft - d.vLeft) < 0.5) d.vLeft = targetLeft;
-    if (Math.abs(targetTop - d.vTop) < 0.5) d.vTop = targetTop;
+    d.node.style.transform = `translate(${d.vDx}px, ${d.vDy}px)`;
   }
 
   function engageMove(d: MoveDrag) {
     d.moved = true;
     const a = axis();
-    d.width = Math.max(2, a.durationToPx(d.duration));
     const geo = moveGeometry(d, a);
-    d.vLeft = a.toPx(geo.span.startMin);
-    d.vTop = geo.row.top;
+    d.vDx = a.toPx(geo.span.startMin) - d.originLeft;
+    d.vDy = geo.row.top - d.originTop;
     d.node.setAttribute("data-dragging", "");
     renderMove(d);
     publish("drag:start", moveFrameOf(d, geo));
@@ -535,7 +557,8 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     autoScroll();
     const a = axis();
     const geo = moveGeometry(d, a);
-    stepEaseMove(d, a.toPx(geo.span.startMin), geo.row.top);
+    d.vDx = easeTo(d.vDx, a.toPx(geo.span.startMin) - d.originLeft);
+    d.vDy = easeTo(d.vDy, geo.row.top - d.originTop);
     renderMove(d);
     publish("drag:frame", moveFrameOf(d, geo));
   }
@@ -544,10 +567,13 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     cleanup(d);
   }
 
-  /** snaps the bar back to where the gesture grabbed it — a cancel, a refusal, or a rejected commit */
+  /**
+   * Snaps the bar back to exactly where the gesture grabbed it — a click, a
+   * cancel, a refusal, or a rejected commit. Clearing the transform is exact
+   * by construction: it never depended on which frame `left`/`top` live in.
+   */
   function restoreMove(d: MoveDrag) {
-    d.node.style.left = `${d.originLeft}px`;
-    d.node.style.top = `${d.originTop}px`;
+    d.node.style.transform = "";
     d.node.removeAttribute("data-dragging");
   }
 
@@ -580,9 +606,9 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     landCommit(
       result,
       () => {
-        // land where the pointer named it; the next React render will confirm with real props
-        d.node.style.left = `${a.toPx(geo.span.startMin)}px`;
-        d.node.style.top = `${geo.row.top}px`;
+        // the host's next render will confirm with real left/top/lane props;
+        // clearing the transform here just stops double-applying the delta
+        d.node.style.transform = "";
         d.node.removeAttribute("data-dragging");
       },
       () => restoreMove(d),
@@ -735,14 +761,15 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
       downY: e.clientY,
       grabOffsetMin: pointerMin - event.startMin,
       duration: event.endMin - event.startMin,
-      width: a.durationToPx(event.endMin - event.startMin),
+      width: Math.max(2, a.durationToPx(event.endMin - event.startMin)),
+      height: node.getBoundingClientRect().height,
       rows,
       from,
       originLeft: a.toPx(event.startMin),
       originTop: row.top,
       moved: false,
-      vLeft: a.toPx(event.startMin),
-      vTop: row.top,
+      vDx: 0,
+      vDy: 0,
     };
     s.drag = d;
     s.press = isTouch()

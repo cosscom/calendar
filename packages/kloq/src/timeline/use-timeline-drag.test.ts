@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, renderHook } from "@testing-library/react";
 import {
   clampSpan,
   createDraft,
@@ -6,7 +8,11 @@ import {
   meetsMinDuration,
   moveTarget,
   rowOffsets,
+  useTimelineDrag,
+  type TimelineDragOpts,
 } from "./use-timeline-drag";
+import { asPlacementId, type CalEvent, type PlacedEvent } from "../lib/calendar-types";
+import { resolveWindow } from "../lib/timeline-window";
 import type { Lane } from "../lib/lane";
 
 const draft = (anchorMin: number, pointerMin: number) =>
@@ -161,5 +167,151 @@ describe("meetsMinDuration", () => {
 
   it("refuses a span short of the floor", () => {
     expect(meetsMinDuration({ startMin: 0, endMin: 10 }, 15)).toBe(false);
+  });
+});
+
+/**
+ * A real jsdom harness, not a pure-function test: the optimistic-commit
+ * revert is BEHAVIOUR (an async rejection unwinding a DOM write), not
+ * arithmetic, and this is exactly the class of bug pure `moveTarget`/
+ * `laneFromY` tests cannot see — they never touch the node the drag actually
+ * writes to.
+ *
+ * Deliberately placed on lane 1 (not lane 0) at a 20px sub-row offset (not
+ * sub-row 0): lane 0 / sub-row 0 is the one case where a canvas-frame vs.
+ * node-frame mix-up is invisible, because both frames agree there.
+ */
+describe("move — optimistic commit revert (jsdom harness)", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  function rect(partial: Partial<DOMRect>): DOMRect {
+    return { x: 0, y: 0, width: 0, height: 0, top: 0, right: 0, bottom: 0, left: 0, toJSON: () => ({}), ...partial };
+  }
+
+  function setup() {
+    const canvasEl = document.createElement("div");
+    const trackEl = document.createElement("div");
+    const draftEl = document.createElement("div");
+    const barEl = document.createElement("div");
+    document.body.append(canvasEl, trackEl, draftEl);
+    canvasEl.append(barEl);
+
+    // three 50px lanes stacked from y=0
+    canvasEl.getBoundingClientRect = () => rect({ top: 0, bottom: 150, left: 0, right: 800 });
+    trackEl.getBoundingClientRect = () => rect({ top: 0, bottom: 150, left: 0, right: 800 });
+    // as React would have rendered it: left is track-relative (lines up with
+    // the canvas frame by coincidence, since both start at x=0), top is
+    // relative to the bar's OWN lane's TimelineRow — a 20px sub-row offset,
+    // nothing to do with the canvas-cumulative lane tops [0, 50, 100]
+    barEl.getBoundingClientRect = () => rect({ top: 70, bottom: 98, left: 80, right: 160, height: 28, width: 80 });
+    barEl.style.left = "80px";
+    barEl.style.top = "20px";
+
+    const lanes: Lane[] = [
+      { id: "room-a", label: "A" },
+      { id: "room-b", label: "B" },
+      { id: "room-c", label: "C" },
+    ];
+
+    const timelineWindow = resolveWindow({
+      start: new Date(2026, 0, 1, 0, 0),
+      end: new Date(2026, 0, 1, 10, 0),
+      slotMinutes: 30,
+      pxPerSlot: 40,
+    });
+
+    const source = {
+      id: "e1",
+      title: "Standup",
+      color: "blue",
+      start: "2026-01-01T01:00:00Z",
+      end: "2026-01-01T02:00:00Z",
+    } as CalEvent;
+
+    const event: PlacedEvent = {
+      id: asPlacementId("e1"),
+      title: "Standup",
+      color: "blue",
+      allDay: false,
+      laneIndex: 1,
+      endLaneIndex: 1,
+      dayIndex: 1,
+      endDayIndex: 1,
+      startMin: 60,
+      endMin: 120,
+      segment: { i: 0, n: 1 },
+      source,
+    };
+
+    const commitMove = vi.fn().mockReturnValue(Promise.reject(new Error("refused")));
+
+    const opts: TimelineDragOpts = {
+      canvasRef: { current: canvasEl },
+      trackRef: { current: trackEl },
+      draftRef: { current: draftEl },
+      window: timelineWindow,
+      lanes,
+      rowHeight: 50,
+      snapMinutes: 15,
+      minDurationMinutes: 15,
+      commitCreate: () => "unused",
+      commitMove,
+      openEditor: () => {},
+    };
+
+    return { barEl, event, opts, commitMove };
+  }
+
+  it("snaps a lane-1, sub-row-20px bar back to its exact origin when commitMove rejects", async () => {
+    const { barEl, event, opts, commitMove } = setup();
+    const { result } = renderHook(() => useTimelineDrag(opts));
+
+    const downEvent = {
+      button: 0,
+      ctrlKey: false,
+      clientX: 100,
+      clientY: 84,
+      pointerId: 1,
+      pointerType: "mouse",
+      currentTarget: barEl,
+      target: barEl,
+      stopPropagation: () => {},
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any;
+
+    act(() => {
+      result.current.onEventPointerDown(downEvent, event);
+    });
+
+    // past the threshold, into a different lane (lane 0's band) and a later time
+    act(() => {
+      window.dispatchEvent(
+        Object.assign(new Event("pointermove"), { pointerId: 1, clientX: 220, clientY: 20 }),
+      );
+    });
+
+    // in flight: a translate delta carries the move; the node's own left/top
+    // (its lane-relative sub-row offset) are never touched
+    expect(barEl.style.transform).not.toBe("");
+    expect(barEl.style.left).toBe("80px");
+    expect(barEl.style.top).toBe("20px");
+
+    act(() => {
+      window.dispatchEvent(Object.assign(new Event("pointerup"), { pointerId: 1 }));
+    });
+
+    expect(commitMove).toHaveBeenCalledWith("e1", { laneId: "room-a", startMin: 150, endMin: 210 });
+
+    // landCommit's rejection handler lands on a microtask
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(barEl.style.transform).toBe("");
+    expect(barEl.style.left).toBe("80px");
+    expect(barEl.style.top).toBe("20px");
   });
 });
