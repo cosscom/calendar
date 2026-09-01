@@ -6,8 +6,9 @@
  * laws: `pointerdown` + `setPointerCapture`, one state object, one rAF loop,
  * transforms/geometry written straight to DOM nodes so React sees nothing
  * until drop, every frame published to `craft-bus`. It reuses the calendar's
- * primitives (craft-bus, long-press, edge-autoscroll, the timeline axis) but
- * never touches the calendar engine itself.
+ * primitives (craft-bus, long-press, edge-autoscroll, the timeline axis, the
+ * shared drag-engine constants and DOM leaf helpers) but never touches the
+ * calendar engine itself.
  *
  * Scope for this task: the create gesture only — drag across an empty row to
  * draft a booking. Move and resize land in later tasks and will extend the
@@ -27,19 +28,17 @@ import {
   type LongPressState,
 } from "../lib/long-press";
 import { autoScrollDelta } from "../lib/edge-autoscroll";
+import { prefersReducedMotion } from "../lib/springs";
 import {
   createHorizontalAxis,
   instantAtMinute,
   type TimelineWindow,
 } from "../lib/timeline-window";
+import type { KloqAxis } from "../lib/axis";
 import type { Lane } from "../lib/lane";
 import { useLatest } from "../lib/use-latest";
-
-// Same edge-scroll feel as the calendar engine (`EDGE_ZONE`/`EDGE_MAX_V` in
-// `../lib/drag-engine/constants`), restated here rather than imported: that
-// module is calendar-internal wiring, not one of the shared primitives.
-const EDGE_ZONE = 48;
-const EDGE_MAX_V = 16;
+import { EDGE_ZONE, EDGE_MAX_V, EASE, TOUCH_CREATE_MIN } from "../lib/drag-engine/constants";
+import { capturePointer } from "../lib/drag-engine/dom";
 
 export interface CreateDraftOptions {
   /** where the gesture started, in minutes from the window origin */
@@ -56,6 +55,9 @@ export interface CreateDraftOptions {
  * The create gesture's span. Both edges snap; dragging backwards inverts
  * cleanly rather than collapsing; a barely-moved pointer still yields a
  * minimum-length draft on the side the pointer is heading.
+ *
+ * Frozen: this is the pure contract the tests verify byte-for-byte. It does
+ * NOT clamp to the window — see `clampSpan` for that, applied by the caller.
  */
 export function createDraft({
   anchorMin,
@@ -73,6 +75,62 @@ export function createDraft({
     : { startMin: a, endMin: a + minDuration };
 }
 
+/**
+ * Holds a span inside `[lo, hi]`, one edge at a time — the same convention
+ * `createSettings`'s `clampMinutes` uses for the calendar's create gesture
+ * (`use-drag-engine.ts`'s `createTargets`, the `d.dayDelta === 0` branch).
+ * `createDraft`'s minimum-duration floor can push an edge past the window
+ * after snapping; this is what stops that draft being drawn off-canvas.
+ */
+export function clampSpan(
+  span: { startMin: number; endMin: number },
+  lo: number,
+  hi: number,
+): { startMin: number; endMin: number } {
+  return {
+    startMin: Math.max(lo, Math.min(span.startMin, hi)),
+    endMin: Math.max(lo, Math.min(span.endMin, hi)),
+  };
+}
+
+/** One row's vertical band, top-down. Lane heights vary, so this can't be a division. */
+export interface RowBand {
+  top: number;
+  height: number;
+}
+
+/**
+ * Cumulative (top, height) per lane. The one piece of geometry with no
+ * calendar analogue: day columns divide evenly, but `Lane.height` (see
+ * `../lib/lane.ts`) is declared per row and may be omitted (falls back to
+ * `rowHeight`).
+ */
+export function rowOffsets(lanes: readonly Lane[], rowHeight: number): RowBand[] {
+  let y = 0;
+  return lanes.map((lane) => {
+    const height = lane.height ?? rowHeight;
+    const top = y;
+    y += height;
+    return { top, height };
+  });
+}
+
+/**
+ * Which row a y-coordinate (relative to the same origin `rows` was built
+ * from) falls in. Clamped at both ends: a y above the first row or below the
+ * last still resolves to a row, the way `dayFromX` clamps a day index in the
+ * calendar engine. `rows.length === 0` returns 0 — an index into an empty
+ * array — because a caller with no lanes has nothing to index into anyway;
+ * it never dereferences without checking the lane exists.
+ */
+export function laneIndexAt(y: number, rows: readonly RowBand[]): number {
+  if (rows.length === 0) return 0;
+  for (let i = 0; i < rows.length; i++) {
+    if (y < rows[i].top + rows[i].height) return i;
+  }
+  return rows.length - 1;
+}
+
 /** What the create gesture hands back on commit. */
 export interface TimelineCreateInput {
   laneId: string;
@@ -83,18 +141,32 @@ export interface TimelineCreateInput {
 }
 
 export interface TimelineDragOpts {
-  /** the scrollable canvas the rows are painted into */
+  /** the scrollable canvas the rows are stacked into — its top is the y origin */
   canvasRef: React.RefObject<HTMLDivElement | null>;
+  /**
+   * the row track itself — the element `axis.toPx`'s 0 lines up with. NOT
+   * `canvasRef`: `timeline-grid.tsx` puts the sticky resource gutter inside
+   * the same element `canvasRef` points at, so `canvasRef`'s left edge is
+   * `GUTTER_WIDTH` px to the left of where bars are actually drawn. Every
+   * horizontal read and write in this engine is relative to `trackRef`;
+   * `canvasRef` is used for the vertical (row) axis only.
+   */
+  trackRef: React.RefObject<HTMLElement | null>;
   /** the horizontally-scrolling ancestor auto-scroll nudges; omit to disable auto-scroll */
   scrollRef?: React.RefObject<HTMLElement | null>;
   /**
    * the draft node the component owns and places in its own DOM — the
    * controller ruling for this task: the hook writes to it, the component
-   * mounts it.
+   * mounts it. It must share `trackRef`'s horizontal origin and
+   * `canvasRef`'s vertical origin (see `trackRef`'s doc).
    */
   draftRef: React.RefObject<HTMLElement | null>;
   window: TimelineWindow;
   lanes: readonly Lane[];
+  /** first lane in view, inclusive — matches `TimelineGridProps.from`. Defaults to 0. */
+  from?: number;
+  /** last lane in view, exclusive — matches `TimelineGridProps.to`. Defaults to `lanes.length`. */
+  to?: number;
   /** default row height for a lane that doesn't declare its own */
   rowHeight: number;
   snapMinutes: number;
@@ -111,62 +183,55 @@ interface CreateDrag {
   captureEl: HTMLElement;
   downX: number;
   downY: number;
+  /** absolute index into `opts.lanes` (already offset by `from`) */
   laneIndex: number;
+  /** the lane's vertical band, captured at pointerdown — row heights don't change mid-gesture */
+  rowTop: number;
+  rowHeight: number;
   anchorMin: number;
   moved: boolean;
+  /** eased (visual) left/width in px, lerped toward the snapped target every frame */
+  vLeft: number;
+  vWidth: number;
 }
 
 interface Shared {
   drag: CreateDrag | null;
   raf: number;
   pointer: { x: number; y: number };
+  pointerType: string;
   press: LongPressState | null;
+  reduced: boolean;
+  /** the floor a long-press-armed touch create holds to (`TOUCH_CREATE_MIN`); 0 otherwise */
+  holdSpan: number;
 }
-
-const capturePointer = (el: Element, pointerId: number) => {
-  try {
-    el.setPointerCapture(pointerId);
-  } catch {
-    /* uncapturable pointer */
-  }
-};
 
 function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts }) {
   const s: Shared = {
     drag: null,
     raf: 0,
     pointer: { x: 0, y: 0 },
+    pointerType: "mouse",
     press: null,
+    reduced: false,
+    holdSpan: 0,
   };
+
+  const isTouch = () => wantsLongPress(s.pointerType);
 
   // -- geometry --------------------------------------------------------------
 
-  const axis = () => createHorizontalAxis(optsRef.current.window);
+  const axis = (): KloqAxis => createHorizontalAxis(optsRef.current.window);
 
   const canvasRect = () => optsRef.current.canvasRef.current?.getBoundingClientRect() ?? null;
 
-  /** cumulative (top, height) per lane, top-down — lane heights vary, so this can't be a division */
-  function rowOffsets() {
-    const { lanes, rowHeight } = optsRef.current;
-    let y = 0;
-    return lanes.map((lane) => {
-      const height = lane.height ?? rowHeight;
-      const top = y;
-      y += height;
-      return { top, height };
-    });
-  }
+  // falls back to canvasRect only so a missing trackRef degrades rather than throws;
+  // the fallback still reproduces the old (wrong) frame, so callers should always wire trackRef
+  const trackRect = () => optsRef.current.trackRef.current?.getBoundingClientRect() ?? canvasRect();
 
-  function laneIndexAt(y: number, rows: { top: number; height: number }[]): number {
-    if (rows.length === 0) return 0;
-    for (let i = 0; i < rows.length; i++) {
-      if (y < rows[i].top + rows[i].height) return i;
-    }
-    return rows.length - 1;
-  }
-
-  function rowOf(laneIndex: number, rows: { top: number; height: number }[]) {
-    return rows[laneIndex] ?? { top: 0, height: optsRef.current.rowHeight };
+  function visibleLanes() {
+    const { lanes, from = 0, to } = optsRef.current;
+    return { from, lanes: lanes.slice(from, to ?? lanes.length) };
   }
 
   // -- publish / frame ---------------------------------------------------------
@@ -187,48 +252,59 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     if (dv !== 0) scroll.scrollLeft += dv;
   }
 
-  /** the snapped span the pointer names right now, clamped to the window */
-  function currentSpan(d: CreateDrag) {
-    const rect = canvasRect();
-    const a = axis();
+  /** the snapped, window-clamped span the pointer names right now */
+  function currentSpan(d: CreateDrag, a: KloqAxis) {
+    const rect = trackRect();
     const rawPointerMin = rect ? a.pxToMinutes(s.pointer.x - rect.left) : d.anchorMin;
-    return createDraft({
+    const floor = Math.max(optsRef.current.minDurationMinutes, s.holdSpan);
+    const raw = createDraft({
       anchorMin: d.anchorMin,
       pointerMin: a.clamp(rawPointerMin),
       snap: optsRef.current.snapMinutes,
-      minDuration: optsRef.current.minDurationMinutes,
+      minDuration: floor,
     });
+    return clampSpan(raw, a.startMin, a.endMin);
   }
 
-  function frameOf(d: CreateDrag, span: { startMin: number; endMin: number }): DragFrame {
+  /** the published frame reflects the eased (visual) position, same as the calendar's `createFrame` */
+  function frameOf(d: CreateDrag): DragFrame {
     const a = axis();
-    const row = rowOf(d.laneIndex, rowOffsets());
+    const startMin = a.pxToMinutes(d.vLeft);
+    const endMin = startMin + a.pxToDuration(d.vWidth);
     return {
       kind: "create",
       id: "draft",
       velocity: 0,
-      rect: {
-        x: a.toPx(span.startMin),
-        y: row.top,
-        width: a.durationToPx(span.endMin - span.startMin),
-        height: row.height,
-      },
-      startMin: span.startMin,
-      endMin: span.endMin,
+      rect: { x: d.vLeft, y: d.rowTop, width: d.vWidth, height: d.rowHeight },
+      startMin: Math.round(startMin),
+      endMin: Math.round(endMin),
       dayIndex: d.laneIndex,
       pointer: { ...s.pointer },
     };
   }
 
-  function renderDraft(d: CreateDrag, span: { startMin: number; endMin: number }) {
+  function renderDraft(d: CreateDrag) {
     const node = optsRef.current.draftRef.current;
     if (!node) return;
-    const a = axis();
-    const row = rowOf(d.laneIndex, rowOffsets());
-    node.style.left = `${a.toPx(span.startMin)}px`;
-    node.style.width = `${Math.max(2, a.durationToPx(span.endMin - span.startMin))}px`;
-    node.style.top = `${row.top}px`;
-    node.style.height = `${row.height}px`;
+    node.style.left = `${d.vLeft}px`;
+    node.style.width = `${d.vWidth}px`;
+    node.style.top = `${d.rowTop}px`;
+    node.style.height = `${d.rowHeight}px`;
+  }
+
+  /** eases `vLeft`/`vWidth` toward the snapped target, same 0.38 lerp + 0.5px settle as the calendar's create draft */
+  function stepEase(d: CreateDrag, a: KloqAxis, span: { startMin: number; endMin: number }) {
+    const targetLeft = a.toPx(span.startMin);
+    const targetWidth = Math.max(2, a.durationToPx(span.endMin - span.startMin));
+    if (s.reduced) {
+      d.vLeft = targetLeft;
+      d.vWidth = targetWidth;
+      return;
+    }
+    d.vLeft += (targetLeft - d.vLeft) * EASE;
+    d.vWidth += (targetWidth - d.vWidth) * EASE;
+    if (Math.abs(targetLeft - d.vLeft) < 0.5) d.vLeft = targetLeft;
+    if (Math.abs(targetWidth - d.vWidth) < 0.5) d.vWidth = targetWidth;
   }
 
   // -- rAF loop ----------------------------------------------------------------
@@ -237,12 +313,15 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     const d = s.drag;
     if (!d) return;
 
-    // the long-press clock rides the rAF loop, same as the calendar engine
+    // the long-press clock rides the rAF loop, same as the calendar engine —
+    // the arming instant and the frame that engages the drag are the same frame
     if (s.press) {
       const next = longPressTick(s.press, performance.now());
       if (next !== s.press) {
         s.press = next;
         if (next.phase === "armed") {
+          // what a long-press create makes when you lift without dragging further
+          s.holdSpan = TOUCH_CREATE_MIN;
           engage(d);
           if (!s.drag) return;
         }
@@ -251,9 +330,11 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
 
     if (d.moved) {
       autoScroll();
-      const span = currentSpan(d);
-      renderDraft(d, span);
-      publish("drag:frame", frameOf(d, span));
+      const a = axis();
+      const span = currentSpan(d, a);
+      stepEase(d, a, span);
+      renderDraft(d);
+      publish("drag:frame", frameOf(d));
     }
     s.raf = requestAnimationFrame(tick);
   }
@@ -272,18 +353,23 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
 
   function engage(d: CreateDrag) {
     d.moved = true;
+    const a = axis();
+    const span = currentSpan(d, a);
+    d.vLeft = a.toPx(span.startMin);
+    d.vWidth = Math.max(2, a.durationToPx(span.endMin - span.startMin));
     const node = optsRef.current.draftRef.current;
     if (node) {
-      renderDraft(d, currentSpan(d));
+      renderDraft(d);
       node.removeAttribute("hidden");
     }
-    publish("drag:start", frameOf(d, currentSpan(d)));
+    publish("drag:start", frameOf(d));
   }
 
   function cleanup(d: CreateDrag) {
     stopLoop();
     s.drag = null;
     s.press = null;
+    s.holdSpan = 0;
     try {
       d.captureEl.releasePointerCapture(d.pointerId);
     } catch {
@@ -298,23 +384,29 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
   }
 
   function finish(d: CreateDrag, commit: boolean) {
-    const span = currentSpan(d);
-    const frame = frameOf(d, span);
+    const a = axis();
+    const span = currentSpan(d, a);
+    const frame = frameOf(d);
     const node = optsRef.current.draftRef.current;
     const moved = d.moved;
     const wasClick = !moved;
     cleanup(d);
-    node?.setAttribute("hidden", "");
 
     if (!commit || !moved) {
+      node?.setAttribute("hidden", "");
       endPublish(frame, true);
       if (wasClick) optsRef.current.onCanvasClick?.({ clientX: s.pointer.x, clientY: s.pointer.y });
       return;
     }
 
     const lane = optsRef.current.lanes[d.laneIndex];
-    endPublish(frame, false);
-    if (!lane) return;
+    if (!lane) {
+      // nothing to commit onto — this is a cancel, not a silent success
+      node?.setAttribute("hidden", "");
+      endPublish(frame, true);
+      return;
+    }
+
     const w = optsRef.current.window;
     const id = optsRef.current.commitCreate({
       laneId: lane.id,
@@ -323,7 +415,14 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
       start: instantAtMinute(w, span.startMin),
       end: instantAtMinute(w, span.endMin),
     });
-    optsRef.current.openEditor(id);
+    endPublish(frame, false);
+    // let the real bar paint before the draft disappears, same as the calendar's finishCreate
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        node?.setAttribute("hidden", "");
+        optsRef.current.openEditor(id);
+      }),
+    );
   }
 
   // -- pointerdown -----------------------------------------------------------
@@ -331,26 +430,39 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
   const onCanvasPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 || e.ctrlKey || s.drag) return;
     if ((e.target as HTMLElement).closest("[data-cal-event]")) return;
-    const canvas = optsRef.current.canvasRef.current;
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
+    const canvasR = canvasRect();
+    if (!canvasR) return;
+    const trackR = trackRect();
     const el = e.currentTarget;
     // explicit capture on touch too — implicit capture doesn't survive a rebuilt canvas
     capturePointer(el, e.pointerId);
+    s.reduced = prefersReducedMotion();
+    s.pointerType = e.pointerType || "mouse";
+    s.holdSpan = 0;
     s.pointer = { x: e.clientX, y: e.clientY };
-    const laneIndex = laneIndexAt(e.clientY - rect.top, rowOffsets());
-    const anchorMin = axis().clamp(axis().pxToMinutes(e.clientX - rect.left));
+
+    const { from, lanes } = visibleLanes();
+    const rows = rowOffsets(lanes, optsRef.current.rowHeight);
+    const rel = laneIndexAt(e.clientY - canvasR.top, rows);
+    const row = rows[rel] ?? { top: 0, height: optsRef.current.rowHeight };
+    const a = axis();
+    const anchorMin = trackR ? a.clamp(a.pxToMinutes(e.clientX - trackR.left)) : a.startMin;
+
     const d: CreateDrag = {
       pointerId: e.pointerId,
       captureEl: el,
       downX: e.clientX,
       downY: e.clientY,
-      laneIndex,
+      laneIndex: from + rel,
+      rowTop: row.top,
+      rowHeight: row.height,
       anchorMin,
       moved: false,
+      vLeft: 0,
+      vWidth: 0,
     };
     s.drag = d;
-    s.press = wantsLongPress(e.pointerType)
+    s.press = isTouch()
       ? beginLongPress(e.clientX, e.clientY, performance.now(), {
           delayMs: LONG_PRESS_MS,
           movePx: DRAG_THRESHOLD_PX,
@@ -416,12 +528,36 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
       }
     }
 
+    // capture-phase stopPropagation keeps base-ui's long-press timer from starting on empty canvas
+    function onTouchStartCapture(e: TouchEvent) {
+      const t = e.target as HTMLElement | null;
+      if (!t?.closest) return;
+      if (t.closest("[data-cal-event]")) return;
+      const canvas = optsRef.current.canvasRef.current;
+      if (!canvas?.contains(t)) return;
+      e.stopPropagation();
+    }
+
+    // touch-action can't change for a touch in flight; a non-passive touchmove preventDefault
+    // can. Without this a long-press create races the browser's own horizontal pan.
+    function onTouchMove(e: TouchEvent) {
+      const d = s.drag;
+      if (!d || !isTouch()) return;
+      if (s.press?.phase === "pending") return;
+      if (d.moved && e.cancelable) e.preventDefault();
+    }
+
+    document.addEventListener("touchstart", onTouchStartCapture, { capture: true });
+    document.addEventListener("touchmove", onTouchMove, { passive: false });
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", onCancel);
+    // capture phase: the engine must see Escape before a focused element can swallow it
     window.addEventListener("keydown", onKey, { capture: true });
 
     return () => {
+      document.removeEventListener("touchstart", onTouchStartCapture, { capture: true });
+      document.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onCancel);
