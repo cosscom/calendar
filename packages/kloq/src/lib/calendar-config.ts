@@ -34,6 +34,7 @@ import {
   type TimeZoneColumn,
 } from "./timezone";
 import { MINUTES_PER_DAY } from "./date-math";
+import { createVerticalAxis, type KloqAxis } from "./axis";
 
 /** Config as a host passes it — every field optional. */
 export interface KloqConfig {
@@ -122,6 +123,11 @@ export interface KloqSettings {
   /** the display zone's short label at an instant — `"BST"`, `"JST"` */
   zoneLabel(at?: InstantLike): string;
 
+  /**
+   * The geometry seam. `minutesToPx` and its siblings below are delegates to
+   * this; a view that runs time along x supplies its own axis instead.
+   */
+  readonly axis: KloqAxis;
   /** absolute minutes-from-midnight → y on the canvas */
   minutesToPx(min: number): number;
   /** a DURATION in minutes → a height in px (no window offset) */
@@ -211,6 +217,8 @@ export function createSettings(config: KloqConfig = {}): KloqSettings {
   const displayZone = isLocalZone ? undefined : timeZone;
   const timeZones = normalizeZoneColumns(config.timeZones);
 
+  const axis = createVerticalAxis({ hourHeight, dayStartMin, dayEndMin });
+
   return {
     hourHeight,
     density,
@@ -230,11 +238,12 @@ export function createSettings(config: KloqConfig = {}): KloqSettings {
     hour12: config.hour12,
     timeFormat,
 
-    minutesToPx: (min) => (min - dayStartMin) * perMin,
-    durationToPx: (min) => min * perMin,
-    pxToMinutes: (px) => px / perMin + dayStartMin,
-    pxToDuration: (px) => px / perMin,
-    clampMinutes: (min) => Math.max(dayStartMin, Math.min(dayEndMin, min)),
+    axis,
+    minutesToPx: (min) => axis.toPx(min),
+    durationToPx: (min) => axis.durationToPx(min),
+    pxToMinutes: (px) => axis.pxToMinutes(px),
+    pxToDuration: (px) => axis.pxToDuration(px),
+    clampMinutes: (min) => axis.clamp(min),
     formatMinutes: (min) => formatMinutes(min, timeFormat),
     formatRange: (a, b) => formatRange(a, b, timeFormat),
 
