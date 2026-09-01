@@ -69,6 +69,21 @@ export const REGISTRY_ITEMS: RegistryItemDef[] = [
     ],
   },
   {
+    name: "timeline",
+    title: "Resource timeline",
+    description:
+      "Rooms, staff or machines as rows along a horizontal time axis — drag to book, drag across rows to reassign.",
+    type: "registry:block",
+    dependencies: [],
+    registryDependencies: [CORE_ITEM_URL],
+    files: [
+      {
+        path: "src/registry/timeline/timeline.tsx",
+        target: "components/kloq-blocks/timeline.tsx",
+      },
+    ],
+  },
+  {
     name: "utc-gutter",
     title: "UTC gutter",
     description:
