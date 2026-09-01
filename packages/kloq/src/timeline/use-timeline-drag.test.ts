@@ -7,7 +7,9 @@ import {
   laneFromY,
   meetsMinDuration,
   moveTarget,
+  resizeTarget,
   rowOffsets,
+  slotForGesture,
   useTimelineDrag,
   type TimelineDragOpts,
 } from "./use-timeline-drag";
@@ -115,6 +117,53 @@ describe("moveTarget", () => {
 
   it("refuses to run off the right edge", () => {
     expect(move(9999)).toEqual({ startMin: 540, endMin: 600 });
+  });
+});
+
+describe("resizeTarget", () => {
+  const opts = { snap: 15, minDuration: 15 } as const;
+
+  it("moves the end edge, holding the start", () => {
+    expect(
+      resizeTarget({ edge: "end", fixedMin: 60, pointerMin: 150, ...opts }),
+    ).toEqual({ startMin: 60, endMin: 150 });
+  });
+
+  it("moves the start edge, holding the end", () => {
+    expect(
+      resizeTarget({ edge: "start", fixedMin: 150, pointerMin: 60, ...opts }),
+    ).toEqual({ startMin: 60, endMin: 150 });
+  });
+
+  it("refuses to collapse past the minimum duration", () => {
+    expect(
+      resizeTarget({ edge: "end", fixedMin: 60, pointerMin: 60, ...opts }),
+    ).toEqual({ startMin: 60, endMin: 75 });
+    expect(
+      resizeTarget({ edge: "start", fixedMin: 60, pointerMin: 60, ...opts }),
+    ).toEqual({ startMin: 45, endMin: 60 });
+  });
+
+  it("refuses to invert through the fixed edge", () => {
+    expect(
+      resizeTarget({ edge: "end", fixedMin: 120, pointerMin: 0, ...opts }),
+    ).toEqual({ startMin: 120, endMin: 135 });
+  });
+});
+
+describe("slotForGesture", () => {
+  const w = resolveWindow({
+    start: new Date(2026, 8, 1, 8, 0),
+    end: new Date(2026, 8, 1, 18, 0),
+    slotMinutes: 30,
+    pxPerSlot: 40,
+  });
+
+  it("converts window minutes into the Date pair constraints expect", () => {
+    const slot = slotForGesture(w, 60, 120);
+    expect(slot.start).toEqual(new Date(2026, 8, 1, 9, 0));
+    expect(slot.end).toEqual(new Date(2026, 8, 1, 10, 0));
+    expect(slot.allDay).toBe(false);
   });
 });
 
@@ -258,6 +307,7 @@ describe("move — optimistic commit revert (jsdom harness)", () => {
       minDurationMinutes: 15,
       commitCreate: () => "unused",
       commitMove,
+      commitResize: () => undefined,
       openEditor: () => {},
     };
 
@@ -313,5 +363,155 @@ describe("move — optimistic commit revert (jsdom harness)", () => {
     expect(barEl.style.transform).toBe("");
     expect(barEl.style.left).toBe("80px");
     expect(barEl.style.top).toBe("20px");
+  });
+});
+
+/**
+ * Same shape as the move harness above, for the resize gesture: a rejected
+ * `commitResize` must snap the bar's width (and, for a start-edge grab, its
+ * translate) back to exactly where it started.
+ *
+ * Deliberately on lane 2 (not lane 0) with a 15px sub-row offset (not 0 or
+ * the move test's 20px) — the same rationale as the move harness: lane 0 /
+ * sub-row 0 is the one case where a canvas-frame vs. node-frame mix-up is
+ * invisible.
+ */
+describe("resize — optimistic commit revert (jsdom harness)", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  function rect(partial: Partial<DOMRect>): DOMRect {
+    return { x: 0, y: 0, width: 0, height: 0, top: 0, right: 0, bottom: 0, left: 0, toJSON: () => ({}), ...partial };
+  }
+
+  function setup() {
+    const canvasEl = document.createElement("div");
+    const trackEl = document.createElement("div");
+    const draftEl = document.createElement("div");
+    const barEl = document.createElement("div");
+    const edgeEl = document.createElement("span");
+    edgeEl.setAttribute("data-resize-edge", "end");
+    document.body.append(canvasEl, trackEl, draftEl);
+    canvasEl.append(barEl);
+    barEl.append(edgeEl);
+
+    // three 50px lanes stacked from y=0; the bar lives in lane 2 (top 100)
+    canvasEl.getBoundingClientRect = () => rect({ top: 0, bottom: 150, left: 0, right: 800 });
+    trackEl.getBoundingClientRect = () => rect({ top: 0, bottom: 150, left: 0, right: 800 });
+    // as React would have rendered it: left is track-relative, top is a
+    // 15px sub-row offset inside lane 2's own TimelineRow — nothing to do
+    // with the canvas-cumulative lane tops [0, 50, 100]
+    barEl.getBoundingClientRect = () => rect({ top: 115, bottom: 143, left: 80, right: 160, height: 28, width: 80 });
+    barEl.style.left = "80px";
+    barEl.style.top = "15px";
+    barEl.style.width = "80px";
+
+    const lanes: Lane[] = [
+      { id: "room-a", label: "A" },
+      { id: "room-b", label: "B" },
+      { id: "room-c", label: "C" },
+    ];
+
+    const timelineWindow = resolveWindow({
+      start: new Date(2026, 0, 1, 0, 0),
+      end: new Date(2026, 0, 1, 10, 0),
+      slotMinutes: 30,
+      pxPerSlot: 40,
+    });
+
+    const source = {
+      id: "e1",
+      title: "Standup",
+      color: "blue",
+      start: "2026-01-01T01:00:00Z",
+      end: "2026-01-01T02:00:00Z",
+    } as CalEvent;
+
+    const event: PlacedEvent = {
+      id: asPlacementId("e1"),
+      title: "Standup",
+      color: "blue",
+      allDay: false,
+      laneIndex: 2,
+      endLaneIndex: 2,
+      dayIndex: 2,
+      endDayIndex: 2,
+      startMin: 60,
+      endMin: 120,
+      segment: { i: 0, n: 1 },
+      source,
+    };
+
+    const commitResize = vi.fn().mockReturnValue(Promise.reject(new Error("refused")));
+
+    const opts: TimelineDragOpts = {
+      canvasRef: { current: canvasEl },
+      trackRef: { current: trackEl },
+      draftRef: { current: draftEl },
+      window: timelineWindow,
+      lanes,
+      rowHeight: 50,
+      snapMinutes: 15,
+      minDurationMinutes: 15,
+      commitCreate: () => "unused",
+      commitMove: () => undefined,
+      commitResize,
+      openEditor: () => {},
+    };
+
+    return { barEl, edgeEl, event, opts, commitResize };
+  }
+
+  it("snaps a lane-2, sub-row-15px bar back to its exact original width when commitResize rejects", async () => {
+    const { barEl, edgeEl, event, opts, commitResize } = setup();
+    const { result } = renderHook(() => useTimelineDrag(opts));
+
+    const downEvent = {
+      button: 0,
+      ctrlKey: false,
+      clientX: 160,
+      clientY: 115,
+      pointerId: 1,
+      pointerType: "mouse",
+      currentTarget: barEl,
+      target: edgeEl,
+      stopPropagation: () => {},
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any;
+
+    act(() => {
+      result.current.onEventPointerDown(downEvent, event);
+    });
+
+    // past the threshold, dragging the end edge out to minute 180
+    act(() => {
+      window.dispatchEvent(
+        Object.assign(new Event("pointermove"), { pointerId: 1, clientX: 240, clientY: 115 }),
+      );
+    });
+
+    // in flight: width grows via a direct style write, but the node's own
+    // left/top (its lane-relative sub-row offset) are never touched
+    expect(barEl.style.width).toBe("160px");
+    expect(barEl.style.left).toBe("80px");
+    expect(barEl.style.top).toBe("15px");
+
+    act(() => {
+      window.dispatchEvent(Object.assign(new Event("pointerup"), { pointerId: 1 }));
+    });
+
+    expect(commitResize).toHaveBeenCalledWith("e1", { startMin: 60, endMin: 180 });
+
+    // landCommit's rejection handler lands on a microtask
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(barEl.style.transform).toBe("");
+    expect(barEl.style.width).toBe("80px");
+    expect(barEl.style.left).toBe("80px");
+    expect(barEl.style.top).toBe("15px");
   });
 });
