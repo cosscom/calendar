@@ -52,10 +52,3 @@ export function maxSubRows(
   const height = lane.height ?? defaultHeight;
   return Math.max(1, Math.floor(height / Math.max(1, barHeight)));
 }
-
-/** How many bars the cap hid — the N in "+N more". */
-export function overflowCount(layout: Map<string, SubRowLayout>): number {
-  let n = 0;
-  for (const l of layout.values()) if (l.hidden) n += 1;
-  return n;
-}

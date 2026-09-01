@@ -1120,6 +1120,9 @@ function CalendarAppInner({
               registerNode={registerNode}
               workingHours={workingHours}
               rovingId={rovingId}
+              onDefaultCalendar={onDefaultCalendar}
+              authoredZone={authoredZone}
+              announce={announce}
             />
           ) : (
             <GutterDateProvider value={gutterDate}>

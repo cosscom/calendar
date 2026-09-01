@@ -302,6 +302,38 @@ describe("TimelineApp — double-click creates a booking (task 15B)", () => {
     fireEvent.doubleClick(barEl, { clientX: 240, clientY: 10 });
     expect(store.getSnapshot()).toHaveLength(1);
   });
+
+  /**
+   * The actual regression (task 15B round 1 review, I3): a real double-click's
+   * FIRST press already ran a pointerdown through the drag engine, which sets
+   * pointer capture on the canvas immediately — redirecting `e.target` of
+   * every subsequent event in the gesture, including this `dblclick`, to the
+   * canvas root rather than the row under the pointer. `fireEvent.doubleClick(rowEl, ...)`
+   * above dispatches ON the row, so `e.target` is already correct and never
+   * exercises the `elementFromPoint` fallback at all. This test reproduces
+   * the capture-redirected shape directly: target is the CANVAS, and
+   * `document.elementFromPoint` (stubbed, as it would be unaffected by real
+   * capture) is the only way back to the row.
+   */
+  it("still resolves the lane when the target is the canvas root (pointer-capture redirect)", () => {
+    const { container, store } = mount();
+    const canvasEl = container.querySelector('[data-slot="timeline-canvas"]') as HTMLElement;
+    const rowEl = container.querySelector('[data-slot="timeline-row"]') as HTMLElement;
+    rowEl.getBoundingClientRect = () => rect({ top: 0, bottom: 48, left: 160, right: 960 });
+
+    const originalEFP = document.elementFromPoint;
+    document.elementFromPoint = (() => rowEl) as typeof document.elementFromPoint;
+    try {
+      fireEvent.doubleClick(canvasEl, { clientX: 240, clientY: 10, target: canvasEl });
+    } finally {
+      document.elementFromPoint = originalEFP;
+    }
+
+    const events = store.getSnapshot();
+    expect(events).toHaveLength(1);
+    const ev = events[0] as unknown as { resourceId?: string };
+    expect(ev.resourceId).toBe("room-a");
+  });
 });
 
 describe("TimelineApp — context menu (task 15B)", () => {
@@ -375,6 +407,75 @@ describe("TimelineApp — context menu (task 15B)", () => {
     });
 
     expect(draftEl.hidden).toBe(true);
+  });
+
+  /**
+   * I1 (task 15B round 1 review): `projectTimeline` places all-day events on
+   * lanes too (`allDay` is carried through, never excluded), so an all-day
+   * room block is reachable on a timeline. `duplicate()` had no `allDay`
+   * branch — `parseInstant` on a date-only value returns local midnight, and
+   * `formatInstant` would then write a full timed instant, silently turning
+   * an all-day booking into a timed one.
+   */
+  it("duplicating an all-day booking stays all-day", () => {
+    const event = {
+      id: "allday1",
+      title: "Room block",
+      allDay: true,
+      start: "2026-09-01",
+      end: "2026-09-02",
+      resourceId: "room-a",
+    } as unknown as CalEvent;
+    const { store } = mount(vi.fn(), [event]);
+
+    const barEl = document.querySelector('[data-cal-event="allday1"]') as HTMLElement;
+    expect(barEl).toBeTruthy();
+    fireEvent.contextMenu(barEl, { clientX: 10, clientY: 10 });
+    fireEvent.click(screen.getByText("Duplicate"));
+
+    const events = store.getSnapshot();
+    expect(events).toHaveLength(2);
+    const copy = events.find((e) => e.id !== "allday1") as unknown as {
+      allDay?: boolean;
+      start: string;
+      end: string;
+    };
+    expect(copy.allDay).toBe(true);
+    expect(copy.start).toBe("2026-09-01");
+    expect(copy.end).toBe("2026-09-02");
+  });
+
+  /**
+   * I2 (task 15B round 1 review): the copy used to land unconditionally at
+   * `[event.end, event.end + duration)` with no window bound.
+   * `projectTimeline` hard-drops anything starting at or past the window's
+   * end, so duplicating a booking flush with the window's end used to create
+   * an event nobody could ever see (and then select it into a panel with no
+   * anchor). The lane equivalent of the calendar's "directly under, or on
+   * top if there's no room" is: land on top of the original when there's no
+   * room past it.
+   */
+  it("duplicating a booking flush with the window's end lands on top of it, not off-window", () => {
+    const event = {
+      id: "late1",
+      title: "Wrap-up",
+      start: "2026-09-01T17:30:00",
+      end: "2026-09-01T18:00:00",
+      resourceId: "room-a",
+    } as unknown as CalEvent;
+    const { store } = mount(vi.fn(), [event]);
+
+    const barEl = document.querySelector('[data-cal-event="late1"]') as HTMLElement;
+    expect(barEl).toBeTruthy();
+    fireEvent.contextMenu(barEl, { clientX: 10, clientY: 10 });
+    fireEvent.click(screen.getByText("Duplicate"));
+
+    const events = store.getSnapshot();
+    expect(events).toHaveLength(2);
+    const copy = events.find((e) => e.id !== "late1") as unknown as { start: string; end: string };
+    // NOT 18:00–18:30 (past the window's 18:00 end, invisible) — on top instead
+    expect(parseInstant(copy.start)).toBe(new Date(2026, 8, 1, 17, 30).getTime());
+    expect(parseInstant(copy.end)).toBe(new Date(2026, 8, 1, 18, 0).getTime());
   });
 });
 
@@ -454,5 +555,45 @@ describe("TimelineApp — sub-row cap and overflow control (task 15B follow-up)"
 
     fireEvent.click(hiddenItem);
     expect(onSelect).toHaveBeenCalledWith("room-a-ov-3");
+  });
+
+  /**
+   * The actual regression (task 15B round 1 review, I3): `fireEvent.click(trigger)`
+   * above dispatches a bare "click" with no preceding "pointerdown" at all, so
+   * it never exercises `use-timeline-drag.ts`'s `onCanvasPointerDown` — the
+   * `[data-cal-more]` exclusion added there never runs. This test dispatches
+   * the REAL pointerdown a mouse click produces (bubbling to the canvas,
+   * exactly as a click on the trigger does in a browser), then a move+up, and
+   * asserts no drag committed a spurious booking — proving the pointerdown
+   * that opens the popover is excluded from arming a create-drag at all.
+   */
+  it("a pointerdown on the overflow trigger does not arm a create-drag", () => {
+    const { store } = mount(vi.fn(), overlapping(4, "room-a"));
+    const trigger = document.querySelector('[data-cal-more]') as HTMLElement;
+    const before = store.getSnapshot().length;
+
+    act(() => {
+      trigger.dispatchEvent(
+        Object.assign(new Event("pointerdown", { bubbles: true }), {
+          button: 0,
+          ctrlKey: false,
+          clientX: 10,
+          clientY: 10,
+          pointerId: 99,
+        }),
+      );
+    });
+    act(() => {
+      window.dispatchEvent(
+        Object.assign(new Event("pointermove"), { pointerId: 99, clientX: 200, clientY: 60 }),
+      );
+    });
+    act(() => {
+      window.dispatchEvent(Object.assign(new Event("pointerup"), { pointerId: 99 }));
+    });
+
+    // if the exclusion were missing, this move+up would have committed a
+    // drag-create through the same engine the canvas otherwise uses
+    expect(store.getSnapshot()).toHaveLength(before);
   });
 });

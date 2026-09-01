@@ -47,22 +47,23 @@ import {
   ContextMenuRadioItem,
   ContextMenuSeparator,
 } from "../ui/context-menu";
-import { Kbd } from "../ui/kbd";
-import { EVENT_COLORS } from "./event-block";
+import { EVENT_COLORS } from "../lib/event-palette";
 import { useKloqStore } from "./store-context";
 import { useKloqSelection } from "./use-selection";
 import { prefersReducedMotion } from "../lib/springs";
-import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS, ms } from "../lib/springs";
+import { ms } from "../lib/springs";
+import {
+  COLOR_KEYS,
+  findNode,
+  Hint,
+  paintColor,
+  popIn,
+  POPUP_MOTION,
+} from "./context-menu-shared";
 import { clamp } from "../lib/date-math";
 
 /** Menu-created events match the double-click quick-create length. */
 const NEW_EVENT_MIN = 30;
-
-const COLOR_KEYS = Object.keys(EVENT_COLORS) as EventColor[];
-
-// Scales out of the click point; gated on motion-safe.
-const POPUP_MOTION =
-  "min-w-52 motion-safe:transition-[scale,opacity] motion-safe:duration-150 motion-safe:ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-safe:data-starting-style:scale-95 motion-safe:data-starting-style:opacity-0 motion-safe:data-ending-style:scale-95 motion-safe:data-ending-style:opacity-0";
 
 export type CalendarMenuTarget =
   | { kind: "event"; event: PlacedEvent }
@@ -160,58 +161,6 @@ export function useCalendarContextMenu({
 }
 
 
-const findNode = (host: HTMLElement | null, id: string) =>
-  host?.querySelector<HTMLElement>(`[data-cal-event="${CSS.escape(id)}"]`) ??
-  null;
-
-function popIn(host: HTMLElement | null, id: string) {
-  requestAnimationFrame(() =>
-    requestAnimationFrame(() => {
-      const node = findNode(host, id);
-      if (!node || prefersReducedMotion()) return;
-      node.animate(
-        [
-          { opacity: 0, transform: "scale(0.92)" },
-          { opacity: 1, transform: "none" },
-        ],
-        { duration: KEYBOARD_SPRING_MS, easing: KEYBOARD_SPRING },
-      );
-    }),
-  );
-}
-
-// Swap one palette's classes for another on a live block, returning the undo.
-function paintColor(
-  node: HTMLElement,
-  from: EventColor,
-  to: EventColor,
-): () => void {
-  if (from === to) return () => {};
-  const f = EVENT_COLORS[from];
-  const t = EVENT_COLORS[to];
-  const undos: (() => void)[] = [];
-  const swap = (el: HTMLElement, a: string, b: string) => {
-    const remove = a.split(" ").filter((c) => c && el.classList.contains(c));
-    if (!remove.length) return;
-    const add = b.split(" ").filter(Boolean);
-    el.classList.remove(...remove);
-    el.classList.add(...add);
-    undos.push(() => {
-      el.classList.remove(...add);
-      el.classList.add(...remove);
-    });
-  };
-  swap(node, f.tint, t.tint);
-  swap(node, f.text, t.text);
-  swap(node, f.ring, t.ring);
-  node.querySelectorAll<HTMLElement>("span").forEach((el) =>
-    swap(el, f.bar, t.bar),
-  );
-  return () => {
-    for (const undo of undos) undo();
-  };
-}
-
 function springScrollTo(scroller: HTMLElement, target: number) {
   const to = clamp(target, 0, scroller.scrollHeight - scroller.clientHeight);
   if (prefersReducedMotion()) {
@@ -258,15 +207,6 @@ interface CalendarMenuHostProps {
   close: () => void;
 }
 
-function Hint({ keys }: { keys: string[] }) {
-  return (
-    <span className="ms-auto flex shrink-0 items-center gap-1 ps-4">
-      {keys.map((k, i) => (
-        <Kbd key={i}>{k}</Kbd>
-      ))}
-    </span>
-  );
-}
 
 interface EventContextMenuProps extends CalendarMenuHostProps {
   event: PlacedEvent;

@@ -168,3 +168,21 @@ export function ticksOf(w: TimelineWindow, locale?: string): Tick[] {
   }
   return ticks;
 }
+
+/**
+ * The default-duration span a fresh booking gets, snapped to the window's
+ * slot unit and clamped inside it. Pure window/minute math — `durationMin`
+ * is the caller's own default-duration constant (the calendar's
+ * `DEFAULT_QUICK_ADD_MIN`, typically), passed in rather than imported, so
+ * this stays a `lib` module with no dependency on `calendar/`.
+ */
+export function defaultBookingSpan(
+  window: TimelineWindow,
+  rawStartMin: number,
+  durationMin: number,
+): { startMin: number; endMin: number } {
+  const total = minutesFromStart(window, window.end);
+  const snapped = Math.round(rawStartMin / window.slotMinutes) * window.slotMinutes;
+  const startMin = Math.max(0, Math.min(total - durationMin, snapped));
+  return { startMin, endMin: startMin + durationMin };
+}

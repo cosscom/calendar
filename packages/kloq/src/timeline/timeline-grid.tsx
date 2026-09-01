@@ -94,7 +94,7 @@ export function TimelineGrid({
   );
   const slice = lanes.slice(from, to);
 
-  const menu = useTimelineContextMenu({ hostRef: canvasRef, events, window });
+  const menu = useTimelineContextMenu({ hostRef: canvasRef, events, window, trackRef });
 
   return (
     <ContextMenu open={menu.open} onOpenChange={menu.onOpenChange}>
@@ -143,6 +143,7 @@ export function TimelineGrid({
         <TimelineEventContextMenu
           event={menu.target.event}
           selected={menu.target.event.id === selectedId}
+          window={window}
           host={canvasRef}
           onSelect={onSelect}
           close={menu.close}

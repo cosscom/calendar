@@ -36,7 +36,6 @@ import type { PlacedOccurrence } from "../lib/projection";
 import { useRecurrenceScope } from "../calendar/use-recurrence-scope";
 import {
   formatInstant,
-  parseInstant,
   type EventColor,
 } from "../lib/calendar-types";
 import { toICS } from "../lib/ics";
@@ -47,20 +46,28 @@ import {
   ContextMenuPopup,
   ContextMenuSeparator,
 } from "../ui/context-menu";
-import { Kbd } from "../ui/kbd";
-import { EVENT_COLORS } from "../calendar/event-block";
+import { EVENT_COLORS } from "../lib/event-palette";
 import { useKloqStore } from "../calendar/store-context";
 import { useKloqSelection } from "../calendar/use-selection";
 import { prefersReducedMotion } from "../lib/springs";
-import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS, ms } from "../lib/springs";
-import { createHorizontalAxis, minutesFromStart, instantAtMinute, type TimelineWindow } from "../lib/timeline-window";
+import { ms } from "../lib/springs";
+import {
+  COLOR_KEYS,
+  findNode,
+  Hint,
+  paintColor,
+  popIn,
+  POPUP_MOTION,
+} from "../calendar/context-menu-shared";
+import {
+  createHorizontalAxis,
+  defaultBookingSpan,
+  instantAtMinute,
+  minutesFromStart,
+  type TimelineWindow,
+} from "../lib/timeline-window";
 import type { TimelineCreateInput } from "./use-timeline-drag";
 import { DEFAULT_QUICK_ADD_MIN } from "../calendar/kloq-command";
-
-const COLOR_KEYS = Object.keys(EVENT_COLORS) as EventColor[];
-
-const POPUP_MOTION =
-  "min-w-52 motion-safe:transition-[scale,opacity] motion-safe:duration-150 motion-safe:ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-safe:data-starting-style:scale-95 motion-safe:data-starting-style:opacity-0 motion-safe:data-ending-style:scale-95 motion-safe:data-ending-style:opacity-0";
 
 export type TimelineMenuTarget =
   | { kind: "event"; event: PlacedOccurrence }
@@ -70,6 +77,15 @@ interface TimelineContextMenuOptions {
   hostRef: React.RefObject<HTMLElement | null>;
   events: PlacedOccurrence[];
   window: TimelineWindow;
+  /**
+   * the drag engine's SOLE horizontal origin (`TimelineDragOpts.trackRef`'s
+   * doc, `use-timeline-drag.ts`) — every row's own left edge lines up with
+   * it, so reading it off whichever row was clicked happened to agree, but
+   * "happened to agree" is exactly how this feature already produced two
+   * Criticals. Read from `trackRef` and fall back to the clicked row only
+   * if it's unset, matching the engine's own `trackRect()` degrade.
+   */
+  trackRef?: React.RefObject<HTMLElement | null>;
 }
 
 interface TimelineContextMenuState {
@@ -78,17 +94,6 @@ interface TimelineContextMenuState {
   close: () => void;
   target: TimelineMenuTarget | null;
   onContextMenuCapture: (e: React.MouseEvent) => void;
-}
-
-/** The default-duration span a fresh booking gets, snapped to the window's slot unit and clamped inside it. */
-export function defaultBookingSpan(
-  window: TimelineWindow,
-  rawStartMin: number,
-): { startMin: number; endMin: number } {
-  const total = minutesFromStart(window, window.end);
-  const snapped = Math.round(rawStartMin / window.slotMinutes) * window.slotMinutes;
-  const startMin = Math.max(0, Math.min(total - DEFAULT_QUICK_ADD_MIN, snapped));
-  return { startMin, endMin: startMin + DEFAULT_QUICK_ADD_MIN };
 }
 
 /**
@@ -103,6 +108,7 @@ export function useTimelineContextMenu({
   hostRef,
   events,
   window,
+  trackRef,
 }: TimelineContextMenuOptions): TimelineContextMenuState {
   const pending = useRef<TimelineMenuTarget | null>(null);
   const [target, setTarget] = useState<TimelineMenuTarget | null>(null);
@@ -129,7 +135,7 @@ export function useTimelineContextMenu({
     const laneId = row?.dataset.lane;
     if (!row || !laneId) return;
 
-    const rect = row.getBoundingClientRect();
+    const rect = trackRef?.current?.getBoundingClientRect() ?? row.getBoundingClientRect();
     const startMin = axis.clamp(axis.pxToMinutes(e.clientX - rect.left));
     pending.current = { kind: "slot", laneId, startMin };
   };
@@ -145,61 +151,6 @@ export function useTimelineContextMenu({
   return { open, onOpenChange, close, target, onContextMenuCapture };
 }
 
-const findNode = (host: HTMLElement | null, id: string) =>
-  host?.querySelector<HTMLElement>(`[data-cal-event="${CSS.escape(id)}"]`) ??
-  null;
-
-function popIn(host: HTMLElement | null, id: string) {
-  requestAnimationFrame(() =>
-    requestAnimationFrame(() => {
-      const node = findNode(host, id);
-      if (!node || prefersReducedMotion()) return;
-      node.animate(
-        [
-          { opacity: 0, transform: "scale(0.92)" },
-          { opacity: 1, transform: "none" },
-        ],
-        { duration: KEYBOARD_SPRING_MS, easing: KEYBOARD_SPRING },
-      );
-    }),
-  );
-}
-
-function paintColor(node: HTMLElement, from: EventColor, to: EventColor): () => void {
-  if (from === to) return () => {};
-  const f = EVENT_COLORS[from];
-  const t = EVENT_COLORS[to];
-  const undos: (() => void)[] = [];
-  const swap = (el: HTMLElement, a: string, b: string) => {
-    const remove = a.split(" ").filter((c) => c && el.classList.contains(c));
-    if (!remove.length) return;
-    const add = b.split(" ").filter(Boolean);
-    el.classList.remove(...remove);
-    el.classList.add(...add);
-    undos.push(() => {
-      el.classList.remove(...add);
-      el.classList.add(...remove);
-    });
-  };
-  swap(node, f.tint, t.tint);
-  swap(node, f.text, t.text);
-  swap(node, f.ring, t.ring);
-  node.querySelectorAll<HTMLElement>("span").forEach((el) => swap(el, f.bar, t.bar));
-  return () => {
-    for (const undo of undos) undo();
-  };
-}
-
-function Hint({ keys }: { keys: string[] }) {
-  return (
-    <span className="ms-auto flex shrink-0 items-center gap-1 ps-4">
-      {keys.map((k, i) => (
-        <Kbd key={i}>{k}</Kbd>
-      ))}
-    </span>
-  );
-}
-
 interface TimelineMenuHostProps {
   host: React.RefObject<HTMLElement | null>;
   onSelect?: (id: string | null, opts?: { isNew?: boolean }) => void;
@@ -209,11 +160,14 @@ interface TimelineMenuHostProps {
 interface TimelineEventContextMenuProps extends TimelineMenuHostProps {
   event: PlacedOccurrence;
   selected: boolean;
+  /** needed only by `duplicate()`'s window-bound clamp (I2) — nothing else here reads it. */
+  window: TimelineWindow;
 }
 
 export function TimelineEventContextMenu({
   event,
   selected,
+  window,
   host,
   onSelect,
   close,
@@ -266,7 +220,13 @@ export function TimelineEventContextMenu({
   // Lane-appropriate duplicate: the source already carries its real instants
   // and its own lane assignment, so the copy needs no day/column lookup at
   // all — just shift by its own duration, landing right after the original
-  // on the same lane.
+  // on the same lane. Mirrors `event-context-menu.tsx`'s own `duplicate()`
+  // branch-for-branch: an all-day booking is copied as-is (I1 — it has no
+  // `startMin`/`endMin` to shift, and `parseInstant` on a date-only value
+  // would silently turn it into a timed one), and a timed copy clamps into
+  // the WINDOW the same way the calendar clamps into the day (I2 — landing
+  // past the end would create an event `projectTimeline` drops entirely,
+  // selected via `onSelect` into a panel with no anchor).
   const duplicate = () => {
     if (bulk) {
       bulk.duplicate();
@@ -278,15 +238,23 @@ export function TimelineEventContextMenu({
     const detach = src.rrule
       ? { rrule: undefined, exdates: undefined, recurrenceId: undefined }
       : {};
-    const durationMs = parseInstant(event.end) - parseInstant(event.start);
-    const startMs = parseInstant(event.end);
-    store.add({
-      ...src,
-      id,
-      start: formatInstant(new Date(startMs)),
-      end: formatInstant(new Date(startMs + durationMs)),
-      ...detach,
-    });
+    if (src.allDay) {
+      store.add({ ...src, id, ...detach });
+    } else {
+      const durationMin = event.endMin - event.startMin;
+      const totalMin = minutesFromStart(window, window.end);
+      // directly after the original, or on top if the window has no room past it
+      const startMin =
+        event.endMin + durationMin <= totalMin ? event.endMin : event.startMin;
+      const start = instantAtMinute(window, startMin);
+      store.add({
+        ...src,
+        id,
+        start: formatInstant(start),
+        end: formatInstant(instantAtMinute(window, startMin + durationMin)),
+        ...detach,
+      });
+    }
     popIn(host.current, id);
     onSelect?.(id);
     close();
@@ -468,7 +436,7 @@ export function TimelineSlotContextMenu({
   close,
 }: TimelineSlotContextMenuProps) {
   const create = () => {
-    const { startMin, endMin } = defaultBookingSpan(window, slot.startMin);
+    const { startMin, endMin } = defaultBookingSpan(window, slot.startMin, DEFAULT_QUICK_ADD_MIN);
     const start = instantAtMinute(window, startMin);
     const end = instantAtMinute(window, endMin);
     const id = commitCreate({ laneId: slot.laneId, startMin, endMin, start, end });

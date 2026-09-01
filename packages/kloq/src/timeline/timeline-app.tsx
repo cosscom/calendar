@@ -24,13 +24,14 @@ import type { PlacedEvent } from "../lib/calendar-types";
 import { formatInstant } from "../lib/instant";
 import { allows, NO_CONSTRAINTS } from "../lib/constraints";
 import { projectTimeline } from "../lib/timeline-projection";
-import { createHorizontalAxis, instantAtMinute, type TimelineWindow } from "../lib/timeline-window";
+import { createHorizontalAxis, defaultBookingSpan, instantAtMinute, type TimelineWindow } from "../lib/timeline-window";
 import type { Lane, LaneAdapter } from "../lib/lane";
 import type { WorkingHours } from "../calendar/time-shade";
 import { TimelineGrid } from "./timeline-grid";
 import { formatBarRange } from "./timeline-block";
 import { DEFAULT_WORKING_HOURS } from "./timeline-shade";
-import { defaultBookingSpan } from "./timeline-context-menu";
+import { announceCreated } from "../lib/announce";
+import { DEFAULT_QUICK_ADD_MIN } from "../calendar/kloq-command";
 import { useSlots } from "../calendar/slots";
 import {
   slotForGesture,
@@ -77,6 +78,23 @@ export interface TimelineAppProps {
    * falls back to the selection, then the first visible bar.
    */
   rovingId?: string | null;
+  /**
+   * spread into every create path (drag-create, double-click, the "New
+   * booking here" menu item), same as every calendar create path
+   * (`use-placement-commits.ts`'s `commitCreate`, `use-quick-create.ts`) —
+   * without it a timeline booking has no source colour/attribution and
+   * can't be toggled with its calendar. Omit and creates carry neither,
+   * same as omitting it anywhere else in the shell.
+   */
+  onDefaultCalendar?: { calendarId?: string };
+  /** stamped onto every create path's instants, mirroring the calendar's own authored-zone claim. */
+  authoredZone?: { timeZone: string };
+  /**
+   * announces created bookings the same way every calendar create path
+   * does (`announceCreated`) — omit and creates on the timeline are silent
+   * to screen readers, unlike everywhere else in the shell.
+   */
+  announce?: (message: string) => void;
 }
 
 export function TimelineApp({
@@ -88,6 +106,9 @@ export function TimelineApp({
   workingHours = DEFAULT_WORKING_HOURS,
   registerNode,
   rovingId: rovingIdProp,
+  onDefaultCalendar,
+  authoredZone,
+  announce,
 }: TimelineAppProps) {
   const C = useSlots();
   const g = useKloqSettings();
@@ -127,13 +148,26 @@ export function TimelineApp({
       const draft: CalEvent = {
         id,
         title: "",
+        ...onDefaultCalendar,
+        ...authoredZone,
         start: formatInstant(input.start),
         end: formatInstant(input.end),
-      };
+      } as CalEvent;
       store.add({ ...draft, ...adapter.assign(draft, input.laneId) } as CalEvent);
+      // the one create path every gesture (drag, double-click, "New booking
+      // here") funnels through — announcing here, once, is what makes all
+      // three shell-consistent with `use-placement-commits.ts`'s own
+      // `commitCreate` instead of each needing its own announce call.
+      const lane = lanes.find((l) => l.id === input.laneId);
+      announce?.(
+        announceCreated(
+          { title: "" },
+          { day: lane?.label, time: formatBarRange(zoomed, g, input.startMin, input.endMin) },
+        ),
+      );
       return id;
     },
-    [g, store, adapter],
+    [g, store, adapter, onDefaultCalendar, authoredZone, lanes, announce, zoomed],
   );
 
   const commitMove = useCallback(
@@ -222,10 +256,15 @@ export function TimelineApp({
       const laneId = row?.dataset.lane;
       if (!row || !laneId) return;
 
+      // `trackRef` is the drag engine's SOLE horizontal origin
+      // (`TimelineDragOpts.trackRef`'s doc) — reading the row's own rect
+      // happened to agree today only because every row shares the track's
+      // left edge; falling back to it only when `trackRef` is unset matches
+      // the engine's own `trackRect()` degrade.
       const rowAxis = createHorizontalAxis(zoomed);
-      const rect = row.getBoundingClientRect();
+      const rect = trackRef.current?.getBoundingClientRect() ?? row.getBoundingClientRect();
       const rawMin = rowAxis.pxToMinutes(e.clientX - rect.left);
-      const { startMin, endMin } = defaultBookingSpan(zoomed, rawMin);
+      const { startMin, endMin } = defaultBookingSpan(zoomed, rawMin, DEFAULT_QUICK_ADD_MIN);
       const span = slotForGesture(zoomed, startMin, endMin);
       if (!allows(constraints ?? NO_CONSTRAINTS, { gesture: "create", target: span }))
         return;
