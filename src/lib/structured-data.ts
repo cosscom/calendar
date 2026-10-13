@@ -1,5 +1,4 @@
 import { abs } from "@/lib/site";
-import { PRICE } from "@/components/landing/tiers";
 import type { Competitor } from "@/lib/compare";
 
 /**
@@ -24,7 +23,7 @@ export const websiteSchema = {
   publisher: ORGANIZATION,
 };
 
-export const softwareSchema = (selling: boolean) => ({
+export const softwareSchema = () => ({
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   name: "kloq",
@@ -46,46 +45,7 @@ export const softwareSchema = (selling: boolean) => ({
     "Design mode inspector",
   ],
   author: ORGANIZATION,
-  offers: [
-    ...(selling ? [] : [{ "@type": "Offer", name: "Waitlist", availability: "https://schema.org/PreOrder", url: abs("/waitlist") }]),
-    ...(selling ? [
-    {
-      "@type": "Offer",
-      name: "npm",
-      price: 0,
-      priceCurrency: "USD",
-      description: "The compiled, typed build. Every feature, free forever.",
-      url: abs("/docs/installation"),
-    },
-    {
-      "@type": "Offer",
-      name: "Source",
-      price: PRICE.amount,
-      priceCurrency: "USD",
-      description:
-        "A one-time license: the whole calendar as files in your repo, delivered by the shadcn registry.",
-      url: abs("/pricing"),
-    },
-  ] : []),
-  ],
 });
-
-export const productSchema = {
-  "@context": "https://schema.org",
-  "@type": "Product",
-  name: "kloq Source",
-  url: abs("/pricing"),
-  description:
-    "The whole kloq calendar as files in your repo, through the shadcn registry. A one-time, per-team license — edit anything, and nothing updates unless you re-run the CLI.",
-  brand: ORGANIZATION,
-  offers: {
-    "@type": "Offer",
-    price: PRICE.amount,
-    priceCurrency: "USD",
-    availability: "https://schema.org/InStock",
-    url: abs("/pricing"),
-  },
-};
 
 export const faqSchema = (faq: readonly (readonly [string, string])[]) => ({
   "@context": "https://schema.org",

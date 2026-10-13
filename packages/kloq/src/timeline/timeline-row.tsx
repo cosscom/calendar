@@ -155,8 +155,8 @@ export const TimelineRow = memo(function TimelineRow({
             key={cluster.hidden[0].id}
             count={n}
             events={cluster.hidden}
-            label={`Show ${plural(n, "more event")} on ${lane.label}`}
-            heading={plural(n, "more event")}
+            label={`Show ${plural(n, "more booking")} on ${lane.label}`}
+            heading={plural(n, "more booking")}
             onSelect={onEventActivate}
             rowMeta={(e) =>
               e.allDay ? ALL_DAY_LABEL : formatBarRange(window, g, e.startMin, e.endMin)

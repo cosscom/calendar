@@ -3,6 +3,7 @@ import { join } from "node:path";
 import type * as PageTree from "fumadocs-core/page-tree";
 import { source } from "@/lib/source";
 import { abs } from "@/lib/site";
+import { registryConfigJson, registryIndexUrl } from "@/lib/registry-public";
 
 type Page = ReturnType<typeof source.getPages>[number];
 
@@ -58,7 +59,12 @@ const FRONTMATTER = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/;
  * then the body, then a link home so a quoted answer can cite the source.
  */
 export function pageMarkdown(page: Page): string {
-  const body = readSource(page).replace(FRONTMATTER, "").trim();
+  const body = readSource(page)
+    .replace(FRONTMATTER, "")
+    .replaceAll("<RegistryConfig />", `\`\`\`json title="components.json"\n${registryConfigJson()}\n\`\`\``)
+    .replaceAll("<code><RegistryIndexUrl /></code>", `\`${registryIndexUrl()}\``)
+    .replaceAll("<RegistryIndexUrl />", registryIndexUrl())
+    .trim();
   const head = [`# ${page.data.title}`];
   if (page.data.description) head.push("", `> ${page.data.description}`);
   head.push("", `Source: ${abs(page.url)}`);

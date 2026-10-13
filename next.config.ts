@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 import { createMDX } from "fumadocs-mdx/next";
 
 const nextConfig: NextConfig = {
+  // Set at build time when this app is served below another site's root.
+  basePath: process.env.NEXT_PUBLIC_KLOQ_BASE_PATH || undefined,
   // the demo consumes the library as TypeScript source (tsconfig paths) so edits hot-reload
   transpilePackages: ["kloq"],
   // every docs page also answers as raw markdown at `<url>.mdx` — the convention

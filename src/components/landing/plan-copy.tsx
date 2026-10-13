@@ -1,19 +1,18 @@
 import Link from "next/link";
 import { Button, type ButtonProps } from "@/components/ui/button";
-import { sourceCta } from "@/flags";
-import type { Cta } from "./tiers";
+import { CTA, type Cta } from "./tiers";
 
-type CopyKey = Exclude<keyof Cta, "tiers" | "href" | "installHref" | "heroHref">;
+type CopyKey = Exclude<keyof Cta, "href" | "installHref" | "heroHref">;
 
-/** One string of plan copy, resolved against the flag. */
+/** One shared piece of installation copy. */
 export async function PlanCopy({ of }: { of: CopyKey }) {
-  const cta = await sourceCta();
+  const cta = CTA;
   return <>{cta[of]}</>;
 }
 
-/** The install action: label and destination resolved together. "Install free from npm" → docs, or "Join waitlist" → /waitlist. */
+/** The install action and its destination. */
 export async function InstallCta(props: Omit<ButtonProps, "render" | "children">) {
-  const cta = await sourceCta();
+  const cta = CTA;
   return (
     <Button {...props} render={<Link href={cta.installHref} />}>
       {cta.installCta}
@@ -21,9 +20,9 @@ export async function InstallCta(props: Omit<ButtonProps, "render" | "children">
   );
 }
 
-/** The source action: "Get the source" → /pricing, or "Join waitlist" → /waitlist. */
+/** The source documentation action and its destination. */
 export async function SourceCta(props: Omit<ButtonProps, "render" | "children">) {
-  const cta = await sourceCta();
+  const cta = CTA;
   return (
     <Button {...props} render={<Link href={cta.href} />}>
       {cta.label}

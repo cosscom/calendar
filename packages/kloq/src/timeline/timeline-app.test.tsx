@@ -6,6 +6,7 @@ import { TimelineApp } from "./timeline-app";
 import { GUTTER_WIDTH } from "./timeline-grid";
 import { SettingsProvider } from "../calendar/settings-context";
 import { StoreProvider } from "../calendar/store-context";
+import { RecurrenceScopeProvider } from "../calendar/use-recurrence-scope";
 import { DEFAULT_COMPONENTS, SlotsProvider } from "../calendar/slots";
 import { InternalStore } from "../lib/calendar-store";
 import { createSettings } from "../lib/calendar-config";
@@ -40,27 +41,72 @@ function mount(
   onSelect = vi.fn(),
   events: CalEvent[] = [],
   overrides: Partial<React.ComponentProps<typeof TimelineApp>> = {},
+  withScope = false,
 ) {
   const store = new InternalStore(events, false);
   const g = createSettings({});
   const { registry, registerNode } = makeRegistry();
+  const timeline = (
+    <TimelineApp
+      lanes={LANES}
+      adapter={byResourceId()}
+      window={WINDOW}
+      selectedId={null}
+      onSelect={onSelect}
+      registerNode={registerNode}
+      {...overrides}
+    />
+  );
   const utils = render(
     <SettingsProvider value={g}>
       <StoreProvider value={store}>
-        <TimelineApp
-          lanes={LANES}
-          adapter={byResourceId()}
-          window={WINDOW}
-          selectedId={null}
-          onSelect={onSelect}
-          registerNode={registerNode}
-          {...overrides}
-        />
+        {withScope ? <RecurrenceScopeProvider>{timeline}</RecurrenceScopeProvider> : timeline}
       </StoreProvider>
     </SettingsProvider>,
   );
   return { store, onSelect, registry, ...utils };
 }
+
+describe("TimelineApp — recurring drag scope", () => {
+  afterEach(cleanup);
+
+  it("asks before changing a recurring bar, then detaches only the chosen occurrence", async () => {
+    const master = {
+      id: "repeat",
+      title: "Repeat",
+      rrule: "FREQ=DAILY;COUNT=3",
+      start: new Date(2026, 7, 31, 9).toISOString(),
+      end: new Date(2026, 7, 31, 9, 30).toISOString(),
+      resourceId: "room-a",
+    } as CalEvent;
+    const { container, store } = mount(vi.fn(), [master], {}, true);
+    const canvas = container.querySelector('[data-slot="timeline-canvas"]') as HTMLElement;
+    const row = container.querySelector('[data-slot="timeline-row"]') as HTMLElement;
+    const bar = container.querySelector('[data-cal-event^="repeat#"]') as HTMLElement;
+    expect(bar).toBeTruthy();
+    canvas.getBoundingClientRect = () => rect({ top: 0, bottom: 48, left: 0, right: 960, width: 960, height: 48 });
+    row.getBoundingClientRect = () => rect({ top: 0, bottom: 48, left: GUTTER_WIDTH, right: 960, width: 800, height: 48 });
+    bar.getBoundingClientRect = () => rect({ top: 0, bottom: 30, left: GUTTER_WIDTH + 80, right: GUTTER_WIDTH + 120, width: 40, height: 30 });
+
+    const downX = GUTTER_WIDTH + 100;
+    act(() => bar.dispatchEvent(Object.assign(new Event("pointerdown", { bubbles: true }), {
+      button: 0, ctrlKey: false, clientX: downX, clientY: 10, pointerId: 7, pointerType: "mouse",
+    })));
+    act(() => window.dispatchEvent(Object.assign(new Event("pointermove"), {
+      pointerId: 7, clientX: downX + 80, clientY: 10,
+    })));
+    act(() => window.dispatchEvent(Object.assign(new Event("pointerup"), { pointerId: 7 })));
+
+    expect(screen.getByText("Edit recurring event")).toBeTruthy();
+    expect(store.getSnapshot()).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Change this event" }));
+    await vi.waitFor(() => expect(store.getSnapshot()).toHaveLength(2));
+    expect(store.get("repeat")?.exdates?.map(parseInstant)).toContain(new Date(2026, 8, 1, 9).getTime());
+    const detached = store.getSnapshot().find((event) => event.id !== "repeat")!;
+    expect(detached.rrule).toBeUndefined();
+    expect(parseInstant(detached.start)).toBe(new Date(2026, 8, 1, 10).getTime());
+  });
+});
 
 describe("TimelineApp — create commits through the store", () => {
   afterEach(cleanup);

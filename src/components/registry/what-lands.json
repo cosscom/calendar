@@ -1,46 +1,41 @@
 {
-  "files": 181,
-  "lines": 37866,
+  "files": 198,
+  "lines": 41625,
   "dirs": [
     {
       "path": "calendar/",
-      "files": 61,
-      "lines": 16844
+      "files": 64,
+      "lines": 17850
     },
     {
       "path": "lib/",
-      "files": 68,
-      "lines": 11715
+      "files": 70,
+      "lines": 12379
     },
     {
       "path": "timeline/",
-      "files": 10,
-      "lines": 2829
+      "files": 12,
+      "lines": 3649
     },
     {
       "path": "ui/",
-      "files": 20,
-      "lines": 2335
+      "files": 29,
+      "lines": 3637
+    },
+    {
+      "path": "design-mode/",
+      "files": 15,
+      "lines": 1700
     },
     {
       "path": "styles/",
       "files": 3,
-      "lines": 1795
-    },
-    {
-      "path": "design-mode/",
-      "files": 14,
-      "lines": 1503
+      "lines": 1687
     },
     {
       "path": "index.ts",
       "files": 1,
-      "lines": 578
-    },
-    {
-      "path": "LICENSE.kloq.md",
-      "files": 1,
-      "lines": 146
+      "lines": 580
     },
     {
       "path": "test/",
@@ -51,6 +46,11 @@
       "path": "settings.ts",
       "files": 1,
       "lines": 34
+    },
+    {
+      "path": "LICENSE",
+      "files": 1,
+      "lines": 22
     }
   ]
 }

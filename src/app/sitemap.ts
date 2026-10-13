@@ -3,20 +3,15 @@ import { source } from "@/lib/source";
 import { COMPETITORS } from "@/lib/compare";
 import { TOOLS } from "@/lib/tools";
 import { abs } from "@/lib/site";
-import { waitlist } from "@/flags";
 
 /**
  * Every indexable URL. The docs half is derived from the loader, so a new
  * .mdx file is in the sitemap the moment it exists — no second list to forget.
  */
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const paused = await waitlist();
+export default function sitemap(): MetadataRoute.Sitemap {
   const marketing: MetadataRoute.Sitemap = [
     { url: abs("/"), changeFrequency: "weekly", priority: 1 },
     { url: abs("/demo"), changeFrequency: "weekly", priority: 0.9 },
-    paused
-      ? { url: abs("/waitlist"), changeFrequency: "monthly", priority: 0.9 }
-      : { url: abs("/pricing"), changeFrequency: "monthly", priority: 0.9 },
     { url: abs("/compare"), changeFrequency: "monthly", priority: 0.8 },
     { url: abs("/tools"), changeFrequency: "monthly", priority: 0.8 },
   ];

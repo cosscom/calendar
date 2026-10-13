@@ -1,3 +1,4 @@
+import { siteLabel } from "@/lib/site";
 import { notFound } from "next/navigation";
 import { CHECKED, COMPETITORS } from "@/lib/compare";
 import { ogImage, OG_SIZE, OG_CONTENT_TYPE } from "@/lib/og";
@@ -13,7 +14,7 @@ export default async function Image(props: PageProps<"/compare/[competitor]">) {
 
   return ogImage({
     title: `kloq vs ${data.name}`,
-    eyebrow: `kloq.dev/compare/${data.slug}`,
+    eyebrow: siteLabel(`/compare/${data.slug}`),
     event: {
       label: "The honest comparison",
       detail: `the rows we lose, left in · checked ${CHECKED}`,

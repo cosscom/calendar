@@ -4,8 +4,8 @@
  * stripping), inlines the file contents, and writes
  * `src/registry/generated.json`; the `/r/[name]` route serves that.
  *
- * The npm package `kloq` is the free, compiled build. The registry is the
- * source tier: the `kloq` item IS the calendar — the whole library source,
+ * The npm package `kloq` is the compiled build. The registry serves the
+ * source: the `kloq` item IS the calendar — the whole library source,
  * copied into the consumer's repo — and the add-on items build on it.
  *
  * Items with `sourceRoot` have their source file list computed by the build
@@ -35,14 +35,14 @@ export interface RegistryItemDef {
 }
 
 /** The registry dependency every add-on block declares on the core. */
-export const CORE_ITEM_URL = "https://kloq.dev/r/kloq.json";
+export const CORE_ITEM_URL = "https://www.kloq.dev/r/kloq.json";
 
 export const REGISTRY_ITEMS: RegistryItemDef[] = [
   {
     name: "kloq",
     title: "kloq",
     description:
-      "The calendar itself — the full library source (drag engine, views, themes, ⌘K, design mode) copied into your repo under the Kloq Source License.",
+      "The calendar itself — the full MIT-licensed source (drag engine, views, themes, ⌘K, design mode) copied into your repo.",
     type: "registry:component",
     dependencies: [
       "@base-ui/react",
@@ -54,8 +54,8 @@ export const REGISTRY_ITEMS: RegistryItemDef[] = [
     sourceRoot: "packages/kloq/src",
     files: [
       {
-        path: "KLOQ-SOURCE-LICENSE.md",
-        target: "components/kloq/LICENSE.kloq.md",
+        path: "LICENSE",
+        target: "components/kloq/LICENSE",
       },
     ],
   },

@@ -2,9 +2,9 @@
 
 A calendar obsessed with micro-perfection. Built on [coss ui](https://coss.com/ui).
 
-> Two ways in: `npm install kloq` (the free, compiled build) or the kloq
+> Two ways in: `npm install kloq` (the compiled build) or the kloq
 > shadcn registry (`npx shadcn add @kloq/kloq`), which lands the whole library
-> in your repo as commercially licensed source you can edit. [`packages/kloq`](packages/kloq) is that
+> in your repo as MIT-licensed source you can edit. [`packages/kloq`](packages/kloq) is that
 > source's home; this repo root is the docs site, live demo, and registry
 > server.
 
@@ -54,5 +54,5 @@ Shipped: npm packaging with controlled/uncontrolled events + persistence
 adapters and an optimistic-commit seam, swappable component slots (typed
 contracts, coss defaults), view config (`week` / `day` / n-day) with animated
 switching, themes, and a resource timeline (`view="timeline"`) — rooms,
-staff or machines as lanes, drag to book, drag across rows to reassign. Next:
-undo/redo, `⌘K` command menu, keyboard navigation.
+staff or machines as lanes, drag to book, drag across rows to reassign.
+The `⌘K` command menu and keyboard navigation are shipped too. Next: undo/redo.

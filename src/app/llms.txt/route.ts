@@ -1,6 +1,5 @@
 import { docsSections, rawUrl } from "@/lib/llms";
 import { abs } from "@/lib/site";
-import { waitlist } from "@/flags";
 
 export const dynamic = "force-static";
 
@@ -10,7 +9,6 @@ export const dynamic = "force-static";
  * shell it has to strip.
  */
 export async function GET() {
-  const paused = await waitlist();
   const lines = [
     "# kloq",
     "",
@@ -18,7 +16,7 @@ export async function GET() {
     "> physics, a design mode that annotates its own craft, a ⌘K command palette,",
     "> RRULE recurrence and ICS in both directions. Ships two ways — `npm install",
     "> kloq` for the compiled build, or the shadcn registry (`npx shadcn add",
-    "> @kloq/kloq`) which lands the whole library in your repo as licensed source you can edit.",
+    "> @kloq/kloq`) which lands the whole library in your repo as source you can edit.",
     "",
     "Every docs page below is also served as raw markdown at the same URL + `.mdx`.",
     `The whole manual as one file: ${abs("/llms-full.txt")}`,
@@ -27,9 +25,7 @@ export async function GET() {
     "",
     `- [Home](${abs("/")}): what kloq is, the interactions, and the two ways to install it.`,
     `- [Live demo](${abs("/demo")}): the full calendar backed by localStorage — drag things around.`,
-    paused
-      ? `- [Waitlist](${abs("/waitlist")}): kloq is coming soon — join the list and get one email when your copy is ready.`
-      : `- [Pricing](${abs("/pricing")}): free on npm; source is a one-time license through the registry.`,
+    `- [Installation](${abs("/docs/installation")}): install from npm or add the source through the registry.`,
   ];
 
   for (const section of docsSections()) {

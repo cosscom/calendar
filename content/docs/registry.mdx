@@ -1,49 +1,31 @@
 ---
 title: The registry
-description: "The source tier: the calendar and its add-on blocks, delivered by the shadcn CLI as licensed source."
+description: "The calendar and its add-on blocks, delivered as MIT-licensed source by the shadcn CLI."
 ---
 
-The npm package is the compiled build. The registry is the source
-tier: every item is delivered by the shadcn CLI as source files copied into
+The npm package is the compiled build. The registry delivers every item
+through the shadcn CLI as source files copied into
 your project — the calendar itself, and the add-on blocks built around it.
-You can edit the code from the moment it lands. It is licensed per team under
-the [Kloq Source License](/source-license) included in the installed files.
+You can edit the code from the moment it lands. The source is MIT licensed;
+the license is included in the installed calendar files.
 
 ## Point the CLI at kloq
 
-Source access comes with a registry token — [get the source](/pricing) for
-yours. Put it in `.env.local`, add the registry to `components.json` once,
-then install items by name with the `@kloq` namespace.
+Add the public registry to `components.json` once, then install items by name
+with the `@kloq` namespace.
 
-```bash title=".env.local"
-KLOQ_REGISTRY_TOKEN=kloq_…
-```
-
-```json title="components.json"
-{
-  "registries": {
-    "@kloq": {
-      "url": "https://kloq.dev/r/{name}.json",
-      "headers": { "Authorization": "Bearer ${KLOQ_REGISTRY_TOKEN}" }
-    }
-  }
-}
-```
+<RegistryConfig />
 
 ```bash title="terminal"
 npx shadcn@latest add @kloq/kloq       # the calendar
 npx shadcn@latest add @kloq/calendar   # blocks built on it
 ```
 
-Lost the token, or want to rotate it? [kloq.dev/registry/token](https://kloq.dev/registry/token)
-sends a sign-in link to the email your token was issued to; rotating mints a new token and
-invalidates every old one.
-
 ## The catalog
 
 | Item | Type | Notes |
 | --- | --- | --- |
-| `@kloq/kloq` | component | The calendar itself — the full library source (drag engine, views, themes, ⌘K, design mode) copied into your repo under the Kloq Source License. |
+| `@kloq/kloq` | component | The calendar itself — the full MIT-licensed source (drag engine, views, themes, ⌘K, design mode) copied into your repo. |
 | `@kloq/calendar` | block | A full-page kloq calendar with the stock toolbar — the quick start as a drop-in block. |
 | `@kloq/timeline` | block | A full-page resource timeline — rooms as lanes, `byResourceId()` as the adapter, drag to book, drag across rows to reassign. See [Resource timeline](/docs/timeline). |
 | `@kloq/utc-gutter` | component | A two-column time axis (UTC + local) for the TimeGutter slot — the slot contract in its simplest useful form. |
@@ -55,9 +37,8 @@ declare it as a registry dependency, so the CLI pulls the calendar in
 automatically the first time you install any block.
 
 <Callout>
-  The machine-readable index at `https://kloq.dev/r/registry.json` is public —
-  names, descriptions, and file paths, no contents. Item payloads need the
-  token; without one they answer 401 with a note on where to get it.
+  The machine-readable index at <code><RegistryIndexUrl /></code> lists
+  names, descriptions, and file paths. Every item payload is public too.
 </Callout>
 
 ## Why source, not a dependency

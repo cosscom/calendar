@@ -1,3 +1,4 @@
+import { siteLabel } from "@/lib/site";
 import { notFound } from "next/navigation";
 import { source } from "@/lib/source";
 import { sectionOf } from "@/components/docs/shell/section";
@@ -28,7 +29,7 @@ export async function GET(_req: Request, props: RouteContext<"/og/docs/[[...slug
   const section = sectionOf(source.getPageTree(), page.url);
   return ogImage({
     title: page.data.title,
-    eyebrow: `kloq.dev${page.url}`,
+    eyebrow: siteLabel(page.url),
     event: {
       label: section.label,
       detail: clip(page.data.description ?? "the kloq manual"),

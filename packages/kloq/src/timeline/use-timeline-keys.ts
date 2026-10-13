@@ -62,20 +62,32 @@ export interface TimelineKeysOpts {
 }
 
 /** Focus a bar once it has rendered; the surface when there is nothing to land on. */
+const pendingFocus = new WeakMap<HTMLElement, { outer: number; inner?: number }>();
+
 export function focusBar(canvas: HTMLElement | null, id: string | null): void {
-  requestAnimationFrame(() =>
-    requestAnimationFrame(() => {
+  if (!canvas) return;
+  const previous = pendingFocus.get(canvas);
+  if (previous) {
+    cancelAnimationFrame(previous.outer);
+    if (previous.inner !== undefined) cancelAnimationFrame(previous.inner);
+  }
+  const pending = { outer: 0, inner: undefined as number | undefined };
+  pendingFocus.set(canvas, pending);
+  pending.outer = requestAnimationFrame(() => {
+    pending.inner = requestAnimationFrame(() => {
+      if (pendingFocus.get(canvas) !== pending) return;
+      pendingFocus.delete(canvas);
       const node = id
-        ? canvas?.querySelector<HTMLElement>(`[data-cal-event="${CSS.escape(id)}"]`)
+        ? canvas.querySelector<HTMLElement>(`[data-cal-event="${CSS.escape(id)}"]`)
         : null;
       if (node) {
         node.focus({ preventScroll: true });
         node.scrollIntoView({ block: "nearest", inline: "nearest" });
         return;
       }
-      (canvas?.closest<HTMLElement>('[tabindex="-1"]') ?? canvas)?.focus({ preventScroll: true });
-    }),
-  );
+      (canvas.closest<HTMLElement>('[tabindex="-1"]') ?? canvas).focus({ preventScroll: true });
+    });
+  });
 }
 
 export function useTimelineKeys(opts: TimelineKeysOpts) {

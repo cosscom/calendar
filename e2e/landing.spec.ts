@@ -9,8 +9,7 @@ test.describe("landing page", () => {
     page.on("pageerror", (e) => errors.push(String(e)));
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("micro-perfection");
-    // the primary action follows the waitlist flag
-    await expect(page.locator("main").getByRole("link", { name: /^(Install it|Join waitlist)$/ }).first()).toBeVisible();
+    await expect(page.locator("main").getByRole("link", { name: "Install it" }).first()).toBeVisible();
     await expect(page.getByRole("link", { name: "Try the live demo" }).first()).toBeVisible();
     // the lazy calendar arrives and is interactive (the toolbar's Today button is the tell)
     await expect(page.locator("[data-kloq-root] [data-cal-event]").first()).toBeVisible({ timeout: 20_000 });
@@ -22,15 +21,13 @@ test.describe("landing page", () => {
     await page.goto("/");
     await expect(page.getByRole("list", { name: "Things to try" }).getByRole("listitem")).toHaveCount(4);
     const h2s = await page.locator("h2").allTextContents();
-    // section 06 reads differently while the waitlist flag is on
-    const install = /^(Free on npm\. License the source\.|Two ways in\. Both on the way\.)$/;
-    expect(h2s.map((t) => t.trim()).map((t) => (install.test(t) ? "install" : t))).toEqual([
+    expect(h2s.map((t) => t.trim())).toEqual([
       "Every drag has a spring.",
       "Write it in English.",
       "Everything has a key.",
       "Ten thousand events. Nine milliseconds a frame.",
       "Six views. Nineteen themes. One component.",
-      "install",
+      "Install the package. Or bring in the source.",
       "Put it on your calendar.",
     ]);
   });
@@ -95,7 +92,7 @@ test.describe("landing page", () => {
     await expect(page.locator("[data-design-overlay]")).toBeVisible();
   });
 
-  test("install: npm by default, the registry a tab away, a live calendar; copyable once the channels are open", async ({ page, context }) => {
+  test("install: npm by default, the public registry a tab away, a live calendar", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto("/#install");
     const section = page.locator("#install");
@@ -103,14 +100,9 @@ test.describe("landing page", () => {
     await expect(command).toHaveText(/npm install kloq$/);
     await expect(section.locator("[data-code-pane]")).toHaveCount(3);
     const copy = section.getByRole("button", { name: "Copy install command" });
-    if (await page.locator("header").getByRole("link", { name: "Join waitlist" }).count()) {
-      // waitlist: the panes are a preview, nothing to copy yet
-      await expect(copy).toHaveCount(0);
-    } else {
-      await copy.click();
-      await expect(section.getByRole("button", { name: "Copied" })).toBeVisible();
-      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("npm install kloq");
-    }
+    await copy.click();
+    await expect(section.getByRole("button", { name: "Copied" })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("npm install kloq");
     const tabs = section.getByRole("tab");
     await tabs.first().focus();
     await page.keyboard.press("ArrowRight");

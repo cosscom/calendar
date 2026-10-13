@@ -5,7 +5,7 @@ description: Two ways in — the npm package, or the source registry that lands 
 
 kloq ships two ways. **npm** gives you the compiled, typed build.
 The **source registry** copies the whole calendar — engine, views, themes,
-design mode — into your repo as licensed source you can edit,
+design mode — into your repo as MIT-licensed source you can edit,
 through one shadcn CLI command.
 Same component, same API; the difference is whether the code lives in
 `node_modules` or in your tree.
@@ -36,20 +36,10 @@ import "kloq/styles.css";
 
 The registry delivers the same calendar as source files under
 `components/kloq/`, so a custom slot is just another file and a spring tweak
-is a line you can edit. Use is governed by the
-[Kloq Source License](/source-license). Source access comes with a registry token — [get the source](/pricing) for yours
-(`KLOQ_REGISTRY_TOKEN` in `.env.local`); point the CLI at kloq once:
+is a line you can edit. The MIT License is included in the registry payload.
+Point the CLI at the public registry once:
 
-```json title="components.json"
-{
-  "registries": {
-    "@kloq": {
-      "url": "https://kloq.dev/r/{name}.json",
-      "headers": { "Authorization": "Bearer ${KLOQ_REGISTRY_TOKEN}" }
-    }
-  }
-}
-```
+<RegistryConfig />
 
 ```bash title="terminal"
 npx shadcn@latest add @kloq/kloq

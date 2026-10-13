@@ -20,12 +20,9 @@
   "dependencies": {
     "@base-ui/react": "^1.7.0",
     "@daypicker/react": "^10.0.1",
-    "@flags-sdk/vercel": "^1.4.7",
     "@types/mdx": "^2.0.14",
-    "@vercel/functions": "^3.9.5",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "flags": "^4.3.0",
     "fumadocs-core": "^16.15.4",
     "fumadocs-mdx": "^15.4.0",
     "fumadocs-ui": "^16.15.4",
@@ -34,9 +31,7 @@
     "next": "16.3.0",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "resend": "^6.25.0",
     "shiki": "^4.4.3",
-    "stripe": "^22.6.0",
     "tailwind-merge": "^3.6.0"
   },
   "devDependencies": {

@@ -9,6 +9,7 @@ import { useKloqSettings } from "../calendar/settings-context";
 import { useKloqStore } from "../calendar/store-context";
 import { useConstraints } from "../calendar/constraints-context";
 import { useKloqSelection } from "../calendar/use-selection";
+import { useRecurrenceScope } from "../calendar/use-recurrence-scope";
 import { useStoreEvents, type KloqBatchOp } from "../lib/calendar-store";
 import type { CommitResult } from "../lib/drag-engine/types";
 import type { CalEvent, CalEventPatch } from "../lib/event-types";
@@ -26,6 +27,7 @@ import {
 import { readEventsFromClipboard, rebaseEvents } from "../lib/clipboard";
 import { allows, NO_CONSTRAINTS } from "../lib/constraints";
 import { registerConflictScope } from "../lib/conflicts";
+import { applyPlan, editOccurrence } from "../lib/recurrence";
 import { projectTimeline } from "../lib/timeline-projection";
 import {
   createHorizontalAxis,
@@ -158,6 +160,7 @@ export function TimelineApp({
   const store = useKloqStore();
   const storeEvents = useStoreEvents(store);
   const selection = useKloqSelection();
+  const askScope = useRecurrenceScope();
   const { constraints } = useConstraints();
 
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -220,30 +223,61 @@ export function TimelineApp({
     [g, store, adapter, onDefaultCalendar, authoredZone, lanes, announce, zoomed],
   );
 
+  /** A timeline bar is a placement; recurring bars need the same scope choice as calendar bars. */
+  const commitPlacement = useCallback(
+    (id: string, patch: CalEventPatch): CommitResult => {
+      const placedEvent = all.find((event) => event.id === id);
+      if (!placedEvent) return Promise.resolve(false);
+      const master = store.get(placedEvent.source.id);
+      if (!master) return Promise.resolve(false);
+      const occurrence = placedEvent.occurrence;
+      if (!occurrence) {
+        store.update(master.id, patch);
+        return;
+      }
+
+      const apply = (scope: "this" | "following" | "all") => {
+        const plan = editOccurrence(master, occurrence, patch, scope, { makeId: g.makeId });
+        applyPlan(store, plan);
+        if (plan.selectId) onSelect?.(plan.selectId);
+      };
+      if (!askScope) {
+        apply("all");
+        return;
+      }
+      return askScope({ action: "edit", event: master, occurrence }).then((scope) => {
+        if (!scope) return false;
+        flushSync(() => apply(scope));
+        return true;
+      });
+    },
+    [all, store, g.makeId, onSelect, askScope],
+  );
+
   const commitMove = useCallback(
     (
       id: string,
       patch: { laneId: string; startMin: number; endMin: number },
     ): CommitResult => {
-      const ev = store.get(id);
-      if (!ev) return;
-      store.update(id, {
-        ...adapter.assign(ev, patch.laneId),
+      const ev = all.find((event) => event.id === id);
+      if (!ev) return Promise.resolve(false);
+      return commitPlacement(id, {
+        ...adapter.assign(ev.source, patch.laneId),
         start: formatInstant(instantAtMinute(zoomed, patch.startMin)),
         end: formatInstant(instantAtMinute(zoomed, patch.endMin)),
       });
     },
-    [store, adapter, zoomed],
+    [all, adapter, zoomed, commitPlacement],
   );
 
   const commitResize = useCallback(
     (id: string, patch: { startMin: number; endMin: number }): CommitResult => {
-      store.update(id, {
+      return commitPlacement(id, {
         start: formatInstant(instantAtMinute(zoomed, patch.startMin)),
         end: formatInstant(instantAtMinute(zoomed, patch.endMin)),
       });
     },
-    [store, zoomed],
+    [commitPlacement, zoomed],
   );
 
   const allDayPatch = useCallback(
@@ -260,10 +294,15 @@ export function TimelineApp({
       id: string,
       patch: { laneId: string; startDays: number; endDays: number },
     ): CommitResult => {
-      const ev = store.get(id);
-      if (ev) store.update(id, allDayPatch(ev, patch));
+      const ev = all.find((event) => event.id === id);
+      if (!ev) return Promise.resolve(false);
+      return commitPlacement(id, {
+        ...adapter.assign(ev.source, patch.laneId),
+        start: shiftDays(ev.start, patch.startDays),
+        end: shiftDays(ev.end, patch.endDays),
+      });
     },
-    [store, allDayPatch],
+    [all, adapter, commitPlacement],
   );
 
   // the draft previews the sub-row a new booking will take: the first one free across its span
@@ -340,8 +379,8 @@ export function TimelineApp({
   /** one bar's keyboard move, or null when it cannot make the step */
   const planMove = (event: PlacedOccurrence, step: MoveStep) => {
     const lane = lanes[event.laneIndex + (step.lanes ?? 0)];
-    const source = store.get(event.id);
-    if (event.readOnly || !lane || !source) return null;
+    const source = store.get(event.source.id);
+    if (event.readOnly || event.occurrence || !lane || !source) return null;
     const slots = step.slots ?? 0;
     if (event.allDay) {
       const raw = rawSpanOf(zoomed, event);
@@ -388,10 +427,10 @@ export function TimelineApp({
       );
       return false;
     }
-    if (ready.length === 1) store.update(ready[0].event.id, ready[0].patch);
+    if (ready.length === 1) store.update(ready[0].event.source.id, ready[0].patch);
     else
       store.batch(
-        ready.map((p): KloqBatchOp => ({ type: "update", id: p.event.id, patch: p.patch })),
+        ready.map((p): KloqBatchOp => ({ type: "update", id: p.event.source.id, patch: p.patch })),
       );
     announce?.(
       ready.length === 1
@@ -414,8 +453,8 @@ export function TimelineApp({
     };
     if (selected > 1) return refuse(`${count(selected, "event")} selected, resize one at a time`);
     const lane = lanes[event.laneIndex];
-    const source = store.get(event.id);
-    if (event.readOnly || !lane || !source) return refuse();
+    const source = store.get(event.source.id);
+    if (event.readOnly || event.occurrence || !lane || !source) return refuse();
     if (event.allDay) {
       const raw = rawSpanOf(zoomed, event);
       if (clampDayResize(raw, edge, slots, total) !== slots) return refuse();
@@ -426,7 +465,7 @@ export function TimelineApp({
         endMin: raw.endMin + endDays * DAY_MIN,
       };
       if (!allowed("lane-resize", event, target, raw)) return refuse();
-      void commitAllDay(event.id, { laneId: lane.id, startDays, endDays });
+      void commitAllDay(source.id, { laneId: lane.id, startDays, endDays });
       const days = Math.round((target.endMin - target.startMin) / DAY_MIN);
       announce?.(
         announceResized(event, { day: `${lane.label}, ${count(days, "day")}`, allDay: true }),
@@ -438,7 +477,7 @@ export function TimelineApp({
     const endMin = edge === "end" ? event.endMin + delta : event.endMin;
     if (startMin < 0 || endMin > total || endMin - startMin < zoomed.slotMinutes) return refuse();
     if (!allowed("lane-resize", event, { startMin, endMin }, event)) return refuse();
-    void commitResize(event.id, { startMin, endMin });
+    void commitResize(source.id, { startMin, endMin });
     announce?.(
       announceResized(event, {
         day: lane.label,

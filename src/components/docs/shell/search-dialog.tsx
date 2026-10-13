@@ -67,7 +67,7 @@ const ICON = { page: FileText, heading: Hash, text: TextIcon };
 
 export default function DocsSearchDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const router = useRouter();
-  const client = useMemo(() => fetchClient({ api: "/api/search" }), []);
+  const client = useMemo(() => fetchClient({ api: `${process.env.NEXT_PUBLIC_KLOQ_BASE_PATH ?? ""}/api/search` }), []);
   const { search, setSearch, query } = useDocsSearch({ client });
   const groups = useMemo(() => (Array.isArray(query.data) ? group(query.data) : search ? [] : [START]), [query.data, search]);
 

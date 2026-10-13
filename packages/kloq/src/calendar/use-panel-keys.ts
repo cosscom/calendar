@@ -76,6 +76,10 @@ export function usePanelKeys({
         !(wrap && wrap.contains(target))
       )
         return;
+      // The panel owns this Escape even when focus remains on a timeline bar.
+      // Mark it handled before closing so the calendar's document listener does
+      // not see the newly closed panel and clear the selection on the same key.
+      e.preventDefault();
       cancelRef.current();
     };
     document.addEventListener("keydown", onKey);

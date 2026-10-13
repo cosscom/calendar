@@ -8,7 +8,6 @@ import { Reveal } from "@/components/landing/reveal";
 import { SiteFooter, SiteHeader } from "@/components/landing/site-chrome";
 import { PageHero } from "@/components/site/page-hero";
 import { Mono, Section, SectionHead } from "@/components/site/section";
-import { sourceCta } from "@/flags";
 import { CHECKED, competitors } from "@/lib/compare";
 import { abs, canonical } from "@/lib/site";
 
@@ -24,8 +23,8 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
-export default async function Compare() {
-  const all = competitors((await sourceCta()).tiers);
+export default function Compare() {
+  const all = competitors();
   return (
     <div className="flex flex-1 flex-col">
       <SiteHeader />

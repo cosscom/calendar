@@ -2891,10 +2891,10 @@ Run: `npm run registry:build`
 Run: `npm run registry:check`
 Expected: both succeed; `src/registry/generated.json` now contains a `timeline` item, and the `kloq` item has picked up `packages/kloq/src/timeline/**` automatically via `sourceRoot`.
 
-- [ ] **Step 4: Verify the pricing page picked it up**
+- [ ] **Step 4: Verify the registry picked it up**
 
 Run: `npm run build`
-Expected: succeeds. The pricing page derives its block list and counts from the payload, so no edit is needed there — confirm `timeline` appears in the generated block list.
+Expected: succeeds. Confirm `timeline` appears in the public registry index.
 
 - [ ] **Step 5: Commit**
 
@@ -3067,9 +3067,8 @@ with:
     },
 ```
 
-This one earns `win: true` — the comparison is pricing, and the pricing claim is
-checkable against Schedule-X's own page already linked in that entry's
-`sources`.
+This one earns `win: true` because kloq includes the resource view in its npm
+package. Check Schedule-X's feature documentation before publishing the claim.
 
 - [ ] **Step 3: Add the react-big-calendar row**
 
@@ -3094,7 +3093,7 @@ the note as written:
 Run: `npm view @fullcalendar/resource version`
 Run: `npm view @schedule-x/resource-scheduler version`
 
-Check each project's pricing page — linked in that competitor's `sources` — and
+Check each project's feature documentation and
 update `CHECKED` at `src/lib/compare.ts:16` to today's date. If a competitor has
 shipped something that changes a claim, change the claim, not the date.
 

@@ -196,7 +196,7 @@ export function TimelineSlotContextMenu({
     <ContextMenuPopup className={POPUP_MOTION}>
       <ContextMenuItem onClick={create}>
         <CalendarPlus />
-        New event here
+        New booking here
         <Hint keys={["dbl-click"]} />
       </ContextMenuItem>
     </ContextMenuPopup>

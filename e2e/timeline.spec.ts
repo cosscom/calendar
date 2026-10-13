@@ -17,6 +17,9 @@ async function ready(page: Page) {
     .locator('[data-slot="timeline"]')
     .evaluate((el) => el.scrollIntoView({ block: "center" }));
   await page.waitForTimeout(100);
+  // The example centers its current time on mount. Begin gesture tests at the
+  // left edge so 9 AM is not covered by the sticky resource gutter.
+  await page.locator('[data-slot="timeline-scroll"]').evaluate((el) => (el.scrollLeft = 0));
 }
 
 /** x for a wall-clock minute-of-day, measured off the 9:00–11:00 Budget review bar. */
@@ -376,6 +379,7 @@ test.describe("keyboard", () => {
     await demo.focus();
     await page.keyboard.press("ArrowLeft");
     await page.keyboard.press("ArrowRight");
+    await expect(demo).toHaveAttribute("data-selected", "true");
     await page.keyboard.press("Delete");
     await expect(demo).toHaveCount(0);
   });

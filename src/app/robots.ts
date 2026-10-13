@@ -1,17 +1,13 @@
 import type { MetadataRoute } from "next";
-import { abs } from "@/lib/site";
+import { abs, withBasePath } from "@/lib/site";
 
-/**
- * The gated + transactional routes are already `robots: { index: false }` in
- * their metadata; disallowing them here keeps crawlers off the token endpoints
- * entirely rather than letting them fetch and then discover the noindex.
- */
+/** Keep API responses out of search indexes; the public registry remains reachable. */
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
-      allow: "/",
-      disallow: ["/api/", "/r/", "/registry/token", "/registry/welcome"],
+      allow: withBasePath("/"),
+      disallow: [withBasePath("/api/")],
     },
     sitemap: abs("/sitemap.xml"),
   };

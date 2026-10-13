@@ -229,7 +229,7 @@ test.describe("playground", () => {
     await page.getByRole("option", { name: "compact" }).click();
     await playground.getByRole("switch", { name: /showWeekNumbers/ }).click();
     await playground.getByRole("combobox", { name: "workingHours" }).click();
-    await page.getByRole("option").nth(1).click();
+    await page.getByRole("option", { name: "8–18" }).click();
     const text = await check();
     expect(text.split("\n").length).toBeGreaterThan(3);
 

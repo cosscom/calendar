@@ -22,7 +22,7 @@ import { GRID_FRAGMENT_SLOT, GridFragment } from "@/components/site/grid-fragmen
 import { Eyebrow, Pin } from "@/components/site/pin";
 import { Mono, Row, Section, SectionHead, Sheet } from "@/components/site/section";
 import { TEXT_LINK } from "@/components/site/text-link";
-import { sourceCta } from "@/flags";
+import { CTA } from "@/components/landing/tiers";
 import { abs, canonical } from "@/lib/site";
 import { softwareSchema, websiteSchema } from "@/lib/structured-data";
 import { cn } from "@/lib/utils";
@@ -73,7 +73,7 @@ function Stat({ value, unit, label, className }: { value: string; unit?: string;
 const TITLE = "kloq — a React calendar obsessed with micro-perfection";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const cta = await sourceCta();
+  const cta = CTA;
   const description = `Hand-tuned drag physics, a design mode that annotates its own craft, and a command palette that reaches everything. One React component, ${cta.siteDescription}.`;
   return {
     description,
@@ -84,13 +84,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const cta = await sourceCta();
-  const selling = cta.tiers;
-  const tabs = await installTabs({ tagged: selling, copyable: selling });
+  const cta = CTA;
+  const tabs = await installTabs();
   return (
     <div className="flex flex-1 flex-col">
       <JsonLd data={websiteSchema} />
-      <JsonLd data={softwareSchema(selling)} />
+      <JsonLd data={softwareSchema()} />
       <SiteHeader />
 
       <main className="flex flex-1 flex-col">
@@ -141,12 +140,8 @@ export default async function Home() {
                 </div>
                 <p className="font-mono text-xs text-muted-foreground">
                   {cta.heroLine}
-                  {selling && (
-                    <>
-                      {" "}
-                      <Link href={cta.href} className={TEXT_LINK}>{cta.link}</Link>
-                    </>
-                  )}
+                  {" "}
+                  <Link href={cta.href} className={TEXT_LINK}>{cta.link}</Link>
                 </p>
               </div>
             </Row>
@@ -348,7 +343,6 @@ export default async function Home() {
           <Reveal delay={120}>
             <div id="channels" className="mt-12 grid scroll-mt-24 gap-12 lg:grid-cols-[minmax(0,26rem)_1fr] lg:gap-16">
               <div className="min-w-0">
-                {!selling && <Mono className="mb-3 block">a preview — neither channel is open yet</Mono>}
                 <CodeTabs label="Install channel" tabs={tabs} />
               </div>
               <div className="flex min-w-0 flex-col">
@@ -360,21 +354,10 @@ export default async function Home() {
               </div>
             </div>
             <div className="mt-12 flex flex-wrap items-center gap-3">
-              {selling ? (
-                <>
-                  <Button render={<Link href="/docs/installation" />}>Read the install guide</Button>
-                  <Button variant="ghost" render={<Link href="/docs/registry" />}>
-                    About the registry
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <Button render={<Link href={cta.href} />}>{cta.label}</Button>
-                  <Button variant="ghost" render={<Link href="/docs" />}>
-                    Read the docs
-                  </Button>
-                </>
-              )}
+              <Button render={<Link href="/docs/installation" />}>Read the install guide</Button>
+              <Button variant="ghost" render={<Link href="/docs/registry" />}>
+                About the registry
+              </Button>
             </div>
           </Reveal>
         </Section>
@@ -401,11 +384,9 @@ export default async function Home() {
                 <Button size="lg" variant="outline" render={<Link href="/demo" />}>
                   Try the live demo
                 </Button>
-                {selling && (
-                  <Button size="lg" variant="ghost" render={<Link href={cta.href} />}>
-                    {cta.label}
-                  </Button>
-                )}
+                <Button size="lg" variant="ghost" render={<Link href={cta.href} />}>
+                  {cta.label}
+                </Button>
               </div>
             </div>
           </Reveal>

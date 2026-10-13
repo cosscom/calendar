@@ -11,7 +11,7 @@ swappable through typed component slots.
 
 ## Install
 
-Two ways in. **npm** is the free, compiled build:
+Two ways in. **npm** is the compiled build:
 
 ```bash
 npm install kloq
@@ -27,10 +27,14 @@ design mode) into your repo as source you can edit, through one shadcn CLI comma
 Same component, same API — imports change from `kloq/...` to
 `@/components/kloq/...`:
 
+Add this to `components.json`:
+
 ```json
-// components.json
-{ "registries": { "@kloq": "https://kloq.dev/r/{name}.json" } }
+{ "registries": { "@kloq": "https://www.kloq.dev/r/{name}.json" } }
 ```
+
+This is the current registry host. After the move to coss.com/calendar, copy the updated
+registry URL from the live installation guide.
 
 ```bash
 npx shadcn@latest add @kloq/kloq
@@ -949,6 +953,5 @@ when you're reading the calendar in Tokyo.
 
 ## License
 
-The files distributed in the official npm package are MIT licensed. Source
-files delivered through the paid kloq registry use the proprietary Kloq Source
-License included with that download.
+The npm package and source files delivered through the public kloq registry
+are MIT licensed. The registry installs a copy of the license with the source.

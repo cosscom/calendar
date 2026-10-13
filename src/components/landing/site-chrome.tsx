@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { KloqWordmark } from "@/components/kloq-wordmark";
 import { CONTAINER } from "@/components/site/section";
 import { FooterNav, HeaderMenu, HeaderNav, type NavItem } from "@/components/site/site-nav";
-import { sourceCta } from "@/flags";
+import { CTA } from "./tiers";
 import { cn } from "@/lib/utils";
 import { SchemeToggle } from "./scheme-toggle";
 import type { Cta } from "./tiers";
@@ -18,7 +18,7 @@ const navItems = (cta: Cta): NavItem[] => [
 ];
 
 export async function SiteHeader() {
-  const cta = await sourceCta();
+  const cta = CTA;
   const items = navItems(cta);
   return (
     <>
@@ -34,7 +34,6 @@ export async function SiteHeader() {
             <KloqWordmark className="h-5" />
           </Link>
           <nav aria-label="Primary" className="flex items-center gap-1.5">
-            {/* the primary action already goes to cta.href on the waitlist */}
             <HeaderNav items={items.filter((item) => item.href !== cta.installHref)} />
             <SchemeToggle />
             <Button size="sm" render={<Link href={cta.installHref} />}>
@@ -50,7 +49,7 @@ export async function SiteHeader() {
 }
 
 export async function SiteFooter() {
-  const cta = await sourceCta();
+  const cta = CTA;
   return (
     <footer className="border-t">
       <div className={cn(CONTAINER, "px-6 py-8")}>
@@ -69,13 +68,7 @@ export async function SiteFooter() {
         </div>
         <div className="mt-6 flex flex-col gap-2 border-t pt-4 font-mono text-2xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 kloq</p>
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span>npm · MIT</span>
-            <span aria-hidden>·</span>
-            <Link href="/source-license" className="-my-1.5 rounded-sm py-1.5 underline decoration-muted-foreground underline-offset-4 hover:text-foreground">
-              Source license
-            </Link>
-          </p>
+          <p>MIT licensed</p>
         </div>
       </div>
     </footer>

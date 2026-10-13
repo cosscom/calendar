@@ -18,6 +18,7 @@ import { PropsReference } from "./props-reference";
 import { Example } from "./example";
 import { ExampleGallery } from "./example-gallery";
 import { DocsHome } from "./home/docs-home";
+import { RegistryConfig, RegistryIndexUrl } from "./registry-urls";
 
 /** shiki's `<code>` inside a fenced block also passes through the `code` map; mark it so it isn't drawn as an inline chip */
 function Pre({ children, ...props }: ComponentProps<"pre">) {
@@ -59,6 +60,8 @@ export function getMDXComponents({ a = defaultMdxComponents.a, ...components }: 
     Example,
     ExampleGallery,
     DocsHome,
+    RegistryConfig,
+    RegistryIndexUrl,
     ...components,
   } satisfies MDXComponents;
 }

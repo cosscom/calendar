@@ -253,8 +253,8 @@ A `timeline` starter block is added to `REGISTRY_ITEMS`, modelled on the
 one file at `src/registry/timeline/timeline.tsx` targeted to
 `components/kloq-blocks/timeline.tsx`.
 
-The pricing page derives its block list, file count and line count from the
-generated payload, so it updates itself once the registry is rebuilt.
+The registry guide lists the available blocks. Rebuild the generated payload
+after adding the item.
 
 ## Testing
 

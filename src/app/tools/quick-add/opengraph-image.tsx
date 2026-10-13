@@ -1,3 +1,4 @@
+import { siteLabel } from "@/lib/site";
 import { ogImage, OG_SIZE, OG_CONTENT_TYPE } from "@/lib/og";
 import { toolBySlug } from "@/lib/tools";
 
@@ -10,7 +11,7 @@ export const contentType = OG_CONTENT_TYPE;
 export default function Image() {
   return ogImage({
     title: tool.name,
-    eyebrow: `kloq.dev/tools/${tool.slug}`,
+    eyebrow: siteLabel(`/tools/${tool.slug}`),
     event: { label: "Free tool", detail: tool.detail, color: tool.color },
   });
 }

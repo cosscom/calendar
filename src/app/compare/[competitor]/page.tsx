@@ -2,14 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ComparePage } from "@/components/compare/compare-page";
 import { JsonLd } from "@/components/seo/json-ld";
-import { sourceCta } from "@/flags";
 import { COMPETITORS, competitorBySlug } from "@/lib/compare";
 import { abs, canonical } from "@/lib/site";
 import { compareSchema } from "@/lib/structured-data";
 
 export default async function Page(props: PageProps<"/compare/[competitor]">) {
   const { competitor } = await props.params;
-  const data = competitorBySlug(competitor, (await sourceCta()).tiers);
+  const data = competitorBySlug(competitor);
   if (!data) notFound();
 
   return (
@@ -28,7 +27,7 @@ export async function generateMetadata(
   props: PageProps<"/compare/[competitor]">,
 ): Promise<Metadata> {
   const { competitor } = await props.params;
-  const data = competitorBySlug(competitor, (await sourceCta()).tiers);
+  const data = competitorBySlug(competitor);
   if (!data) notFound();
 
   const title = `kloq vs ${data.name} — an honest ${data.query}`;
