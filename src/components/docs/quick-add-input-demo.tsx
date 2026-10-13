@@ -7,6 +7,9 @@ import {
   QuickAddInput,
   type QuickAddPreview,
 } from "kloq";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Bar } from "./examples/parts";
 import { Dot, Live, LiveFrame, StatusBar, StatusText } from "./ui/live-frame";
 
 const PHRASES = [
@@ -33,21 +36,16 @@ export function QuickAddInputDemo() {
           <Dot />
           <span>nothing is saved</span>
         </StatusText>
-        <StatusText className="max-sm:hidden">↵ creates below</StatusText>
+        <StatusText className="hidden @lg:flex">↵ creates below</StatusText>
       </StatusBar>
-      <div className="flex flex-wrap items-center gap-1.5 border-b px-3.5 py-2 font-mono text-[11px] text-muted-foreground">
-        <span className="me-1">try</span>
+      <Bar className="gap-x-2">
+        <span>try</span>
         {PHRASES.map((phrase) => (
-          <button
-            key={phrase}
-            type="button"
-            onClick={() => setValue(phrase)}
-            className="rounded-full border px-2 py-0.5 transition-colors hover:bg-muted hover:text-foreground"
-          >
-            {phrase}
-          </button>
+          <Button key={phrase} variant="outline" size="xs" className="max-w-full" onClick={() => setValue(phrase)}>
+            <span className="min-w-0 truncate">{phrase}</span>
+          </Button>
         ))}
-      </div>
+      </Bar>
       <div className="bg-background">
         <QuickAddInput
           value={value}
@@ -63,22 +61,19 @@ export function QuickAddInputDemo() {
         />
       </div>
       {created.length > 0 ? (
-        <ol className="border-t bg-card px-5 py-2.5 text-xs text-muted-foreground">
+        <Bar edge="top" role="log" aria-label="Created" className="flex-col items-start gap-y-1">
           {created.map((p, i) => (
-            <li key={i} className="flex min-w-0 items-baseline gap-2 py-1">
-              <span className="shrink-0 font-medium text-foreground">{p.title}</span>
-              {p.when ? <span className="truncate">{p.when}</span> : null}
+            <p key={i} className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
+              <span className="text-foreground">{p.title}</span>
+              {p.when ? <span>{p.when}</span> : null}
               {p.chips.map((chip) => (
-                <span
-                  key={chip}
-                  className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px]"
-                >
+                <Badge key={chip} variant="secondary">
                   {chip}
-                </span>
+                </Badge>
               ))}
-            </li>
+            </p>
           ))}
-        </ol>
+        </Bar>
       ) : null}
     </LiveFrame>
   );

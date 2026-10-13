@@ -8,18 +8,22 @@ room's row; drag on empty canvas to book a new one, drag an existing bar onto
 a different room to move the meeting there, drag either edge to change how
 long it runs. The boardroom's row is taller than the others — it books solid
 often enough that it earns a fourth overlap slot before bookings collapse into
-"+N more".
+"+N more". With a bar focused, the arrow keys walk the row and change rows,
+<Kbd>⌥</Kbd> with an arrow moves the booking or reassigns it, and <Kbd>C</Kbd>
+creates one. <Kbd>⌥D</Kbd> opens design mode: hover a bar for its lane and the
+slot it snaps to.
 
 <Example name="room-booking" />
 
 ## How it works
 
 - `view="timeline"` with `lanes={ROOMS}` — four [`Lane`](/docs/resources)
-  objects, one per room. `laneAdapter={byResourceId()}` reads each booking's
+  objects, one per room. `laneAdapter={ROOM_ADAPTER}` — `byResourceId()` — reads each booking's
   plain `resourceId` field to place it; that's also the [default](/docs/resources#byresourceid-the-common-case-in-one-line),
   so this example passes it explicitly only to name it.
-- `timelineWindow={{ startOffsetMinutes: 7 * 60, spanMinutes: 12 * 60 }}` is
-  **derived** mode — no `start`/`end` — so the toolbar's ‹ › and "Today" move
+- `timelineWindow={OPENING_HOURS}` — `{ startOffsetMinutes: 7 * 60,
+  spanMinutes: 12 * 60 }`, a module constant so the object is the same on
+  every render — is **derived** mode — no `start`/`end` — so the toolbar's ‹ › and "Today" move
   the window the same way they'd move any other view's range
   ([Resource timeline](/docs/timeline#the-visible-span-timelinewindow)).
 - Dragging a bar from the Studio row onto the Boardroom row doesn't just move
@@ -28,7 +32,7 @@ often enough that it earns a fourth overlap slot before bookings collapse into
   change ([Resources & lanes](/docs/resources)).
 - The Boardroom's `height: 132` raises its overlap cap from 3 to 4 — the cap
   is height ÷ bar height, floored, so the exact numbers move with `density`
-  (this example's comfortable default: 30px bars, 96px rows). It's the one
+  (this example's comfortable default: 28px bars, 96px rows). It's the one
   lever for "this room double-books a lot," rather
   than a separate max-overlaps prop
   ([the overflow cap](/docs/timeline#row-height-and-the-overflow-cap)).

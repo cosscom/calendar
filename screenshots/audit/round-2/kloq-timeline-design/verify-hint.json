@@ -1,0 +1,671 @@
+{
+ "light-320": {
+  "errors": [],
+  "pages": {
+   "/demo": {
+    "calendars": 1,
+    "hints": [
+     {
+      "h": 37,
+      "w": 320,
+      "rootH": 640,
+      "share": 5.8,
+      "bg": "rgb(255, 255, 255)",
+      "visibility": "visible",
+      "atBottom": true,
+      "btn": "151x28 lab(15.204 0 -0.00000596046)",
+      "dismiss": false,
+      "timeline": false
+     }
+    ],
+    "docOverflow": 0
+   },
+   "/": {
+    "calendars": 3,
+    "hints": [],
+    "docOverflow": 38
+   },
+   "/docs": {
+    "calendars": 0,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/design-mode": {
+    "calendars": 0,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/timeline": {
+    "calendars": 1,
+    "hints": [
+     {
+      "h": 37,
+      "w": 278,
+      "rootH": 544,
+      "share": 6.8,
+      "bg": "rgb(255, 255, 255)",
+      "visibility": "visible",
+      "atBottom": true,
+      "btn": "151x28 lab(15.204 0 -0.00000596046)",
+      "dismiss": false,
+      "timeline": true
+     }
+    ],
+    "docOverflow": 0
+   },
+   "/docs/examples/room-booking": {
+    "calendars": 1,
+    "hints": [
+     {
+      "h": 37,
+      "w": 278,
+      "rootH": 544,
+      "share": 6.8,
+      "bg": "rgb(255, 255, 255)",
+      "visibility": "visible",
+      "atBottom": true,
+      "btn": "151x28 lab(15.204 0 -0.00000596046)",
+      "dismiss": false,
+      "timeline": true
+     }
+    ],
+    "docOverflow": 0
+   },
+   "/docs/examples/shift-roster": {
+    "calendars": 1,
+    "hints": [
+     {
+      "h": 37,
+      "w": 278,
+      "rootH": 544,
+      "share": 6.8,
+      "bg": "rgb(255, 255, 255)",
+      "visibility": "visible",
+      "atBottom": true,
+      "btn": "151x28 lab(15.204 0 -0.00000596046)",
+      "dismiss": false,
+      "timeline": true
+     }
+    ],
+    "docOverflow": 0
+   },
+   "/docs/examples/team-schedule": {
+    "calendars": 1,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/examples/booking-page": {
+    "calendars": 1,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/examples/app-shell": {
+    "calendars": 0,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/views": {
+    "calendars": 1,
+    "hints": [],
+    "docOverflow": 0
+   }
+  },
+  "withPanel": {
+   "sheet": true,
+   "hintVisibility": "hidden",
+   "overlap": 11840,
+   "hintTabbable": 0
+  }
+ },
+ "light-768": {
+  "errors": [],
+  "pages": {
+   "/demo": {
+    "calendars": 1,
+    "hints": [
+     {
+      "h": 33,
+      "w": 768,
+      "rootH": 1024,
+      "share": 3.2,
+      "bg": "rgb(255, 255, 255)",
+      "visibility": "visible",
+      "atBottom": true,
+      "btn": "138x24 lab(15.204 0 -0.00000596046)",
+      "dismiss": false,
+      "timeline": false
+     }
+    ],
+    "docOverflow": 0
+   },
+   "/": {
+    "calendars": 3,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs": {
+    "calendars": 1,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/design-mode": {
+    "calendars": 0,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/timeline": {
+    "calendars": 1,
+    "hints": [
+     {
+      "h": 33,
+      "w": 462,
+      "rootH": 544,
+      "share": 6.1,
+      "bg": "rgb(255, 255, 255)",
+      "visibility": "visible",
+      "atBottom": true,
+      "btn": "138x24 lab(15.204 0 -0.00000596046)",
+      "dismiss": false,
+      "timeline": true
+     }
+    ],
+    "docOverflow": 0
+   },
+   "/docs/examples/room-booking": {
+    "calendars": 1,
+    "hints": [
+     {
+      "h": 33,
+      "w": 462,
+      "rootH": 544,
+      "share": 6.1,
+      "bg": "rgb(255, 255, 255)",
+      "visibility": "visible",
+      "atBottom": true,
+      "btn": "138x24 lab(15.204 0 -0.00000596046)",
+      "dismiss": false,
+      "timeline": true
+     }
+    ],
+    "docOverflow": 0
+   },
+   "/docs/examples/shift-roster": {
+    "calendars": 1,
+    "hints": [
+     {
+      "h": 33,
+      "w": 462,
+      "rootH": 544,
+      "share": 6.1,
+      "bg": "rgb(255, 255, 255)",
+      "visibility": "visible",
+      "atBottom": true,
+      "btn": "138x24 lab(15.204 0 -0.00000596046)",
+      "dismiss": false,
+      "timeline": true
+     }
+    ],
+    "docOverflow": 0
+   },
+   "/docs/examples/team-schedule": {
+    "calendars": 1,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/examples/booking-page": {
+    "calendars": 0,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/examples/app-shell": {
+    "calendars": 1,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/views": {
+    "calendars": 1,
+    "hints": [],
+    "docOverflow": 0
+   }
+  },
+  "withPanel": {
+   "sheet": true,
+   "hintVisibility": "hidden",
+   "overlap": 14784,
+   "hintTabbable": 0
+  }
+ },
+ "light-375": {
+  "errors": [],
+  "pages": {
+   "/demo": {
+    "calendars": 1,
+    "hints": [
+     {
+      "h": 37,
+      "w": 375,
+      "rootH": 812,
+      "share": 4.6,
+      "bg": "rgb(255, 255, 255)",
+      "visibility": "visible",
+      "atBottom": true,
+      "btn": "151x28 lab(15.204 0 -0.00000596046)",
+      "dismiss": false,
+      "timeline": false
+     }
+    ],
+    "docOverflow": 0
+   },
+   "/": {
+    "calendars": 3,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs": {
+    "calendars": 1,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/design-mode": {
+    "calendars": 0,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/timeline": {
+    "calendars": 1,
+    "hints": [
+     {
+      "h": 37,
+      "w": 333,
+      "rootH": 544,
+      "share": 6.8,
+      "bg": "rgb(255, 255, 255)",
+      "visibility": "visible",
+      "atBottom": true,
+      "btn": "151x28 lab(15.204 0 -0.00000596046)",
+      "dismiss": false,
+      "timeline": true
+     }
+    ],
+    "docOverflow": 0
+   },
+   "/docs/examples/room-booking": {
+    "calendars": 1,
+    "hints": [
+     {
+      "h": 37,
+      "w": 333,
+      "rootH": 544,
+      "share": 6.8,
+      "bg": "rgb(255, 255, 255)",
+      "visibility": "visible",
+      "atBottom": true,
+      "btn": "151x28 lab(15.204 0 -0.00000596046)",
+      "dismiss": false,
+      "timeline": true
+     }
+    ],
+    "docOverflow": 0
+   },
+   "/docs/examples/shift-roster": {
+    "calendars": 1,
+    "hints": [
+     {
+      "h": 37,
+      "w": 333,
+      "rootH": 544,
+      "share": 6.8,
+      "bg": "rgb(255, 255, 255)",
+      "visibility": "visible",
+      "atBottom": true,
+      "btn": "151x28 lab(15.204 0 -0.00000596046)",
+      "dismiss": false,
+      "timeline": true
+     }
+    ],
+    "docOverflow": 0
+   },
+   "/docs/examples/team-schedule": {
+    "calendars": 1,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/examples/booking-page": {
+    "calendars": 0,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/examples/app-shell": {
+    "calendars": 1,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/views": {
+    "calendars": 1,
+    "hints": [],
+    "docOverflow": 0
+   }
+  },
+  "withPanel": {
+   "sheet": true,
+   "hintVisibility": "hidden",
+   "overlap": 13875,
+   "hintTabbable": 0
+  }
+ },
+ "light-1440": {
+  "errors": [],
+  "pages": {
+   "/demo": {
+    "calendars": 1,
+    "hints": [
+     {
+      "h": 33,
+      "w": 1440,
+      "rootH": 900,
+      "share": 3.7,
+      "bg": "rgb(255, 255, 255)",
+      "visibility": "visible",
+      "atBottom": true,
+      "btn": "138x24 lab(15.204 0 -0.00000596046)",
+      "dismiss": false,
+      "timeline": false
+     }
+    ],
+    "docOverflow": 0
+   },
+   "/": {
+    "calendars": 0,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs": {
+    "calendars": 0,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/design-mode": {
+    "calendars": 0,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/timeline": {
+    "calendars": 1,
+    "hints": [
+     {
+      "h": 33,
+      "w": 910,
+      "rootH": 544,
+      "share": 6.1,
+      "bg": "rgb(255, 255, 255)",
+      "visibility": "visible",
+      "atBottom": true,
+      "btn": "138x24 lab(15.204 0 -0.00000596046)",
+      "dismiss": false,
+      "timeline": true
+     }
+    ],
+    "docOverflow": 0
+   },
+   "/docs/examples/room-booking": {
+    "calendars": 1,
+    "hints": [
+     {
+      "h": 33,
+      "w": 910,
+      "rootH": 544,
+      "share": 6.1,
+      "bg": "rgb(255, 255, 255)",
+      "visibility": "visible",
+      "atBottom": true,
+      "btn": "138x24 lab(15.204 0 -0.00000596046)",
+      "dismiss": false,
+      "timeline": true
+     }
+    ],
+    "docOverflow": 0
+   },
+   "/docs/examples/shift-roster": {
+    "calendars": 1,
+    "hints": [
+     {
+      "h": 33,
+      "w": 910,
+      "rootH": 544,
+      "share": 6.1,
+      "bg": "rgb(255, 255, 255)",
+      "visibility": "visible",
+      "atBottom": true,
+      "btn": "138x24 lab(15.204 0 -0.00000596046)",
+      "dismiss": false,
+      "timeline": true
+     }
+    ],
+    "docOverflow": 0
+   },
+   "/docs/examples/team-schedule": {
+    "calendars": 0,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/examples/booking-page": {
+    "calendars": 1,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/examples/app-shell": {
+    "calendars": 0,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/views": {
+    "calendars": 1,
+    "hints": [],
+    "docOverflow": 0
+   }
+  },
+  "withPanel": {
+   "sheet": false,
+   "hintVisibility": "visible",
+   "overlap": 0,
+   "hintTabbable": 0
+  }
+ },
+ "dark-375": {
+  "errors": [],
+  "pages": {
+   "/demo": {
+    "calendars": 1,
+    "hints": [
+     {
+      "h": 37,
+      "w": 375,
+      "rootH": 812,
+      "share": 4.6,
+      "bg": "color(srgb 0.0874075 0.0874239 0.087419)",
+      "visibility": "visible",
+      "atBottom": true,
+      "btn": "151x28 lab(96.52 -0.0000298023 0.0000119209)",
+      "dismiss": false,
+      "timeline": false
+     }
+    ],
+    "docOverflow": 0
+   },
+   "/": {
+    "calendars": 0,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs": {
+    "calendars": 0,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/design-mode": {
+    "calendars": 0,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/timeline": {
+    "calendars": 1,
+    "hints": [
+     {
+      "h": 37,
+      "w": 333,
+      "rootH": 544,
+      "share": 6.8,
+      "bg": "color(srgb 0.0874075 0.0874239 0.087419)",
+      "visibility": "visible",
+      "atBottom": true,
+      "btn": "151x28 lab(96.52 -0.0000298023 0.0000119209)",
+      "dismiss": false,
+      "timeline": true
+     }
+    ],
+    "docOverflow": 0
+   },
+   "/docs/examples/room-booking": {
+    "calendars": 1,
+    "hints": [
+     {
+      "h": 37,
+      "w": 333,
+      "rootH": 544,
+      "share": 6.8,
+      "bg": "color(srgb 0.0874075 0.0874239 0.087419)",
+      "visibility": "visible",
+      "atBottom": true,
+      "btn": "151x28 lab(96.52 -0.0000298023 0.0000119209)",
+      "dismiss": false,
+      "timeline": true
+     }
+    ],
+    "docOverflow": 0
+   },
+   "/docs/examples/shift-roster": {
+    "calendars": 0,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/examples/team-schedule": {
+    "calendars": 1,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/examples/booking-page": {
+    "calendars": 0,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/examples/app-shell": {
+    "calendars": 1,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/views": {
+    "calendars": 1,
+    "hints": [],
+    "docOverflow": 0
+   }
+  },
+  "withPanel": {
+   "sheet": true,
+   "hintVisibility": "hidden",
+   "overlap": 13875,
+   "hintTabbable": 0
+  }
+ },
+ "dark-1440": {
+  "errors": [],
+  "pages": {
+   "/demo": {
+    "calendars": 1,
+    "hints": [
+     {
+      "h": 33,
+      "w": 1440,
+      "rootH": 900,
+      "share": 3.7,
+      "bg": "color(srgb 0.0874075 0.0874239 0.087419)",
+      "visibility": "visible",
+      "atBottom": true,
+      "btn": "138x24 lab(96.52 -0.0000298023 0.0000119209)",
+      "dismiss": false,
+      "timeline": false
+     }
+    ],
+    "docOverflow": 0
+   },
+   "/": {
+    "calendars": 0,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs": {
+    "calendars": 0,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/design-mode": {
+    "calendars": 0,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/timeline": {
+    "calendars": 0,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/examples/room-booking": {
+    "calendars": 1,
+    "hints": [
+     {
+      "h": 33,
+      "w": 910,
+      "rootH": 544,
+      "share": 6.1,
+      "bg": "color(srgb 0.0874075 0.0874239 0.087419)",
+      "visibility": "visible",
+      "atBottom": true,
+      "btn": "138x24 lab(96.52 -0.0000298023 0.0000119209)",
+      "dismiss": false,
+      "timeline": true
+     }
+    ],
+    "docOverflow": 0
+   },
+   "/docs/examples/shift-roster": {
+    "calendars": 0,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/examples/team-schedule": {
+    "calendars": 1,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/examples/booking-page": {
+    "calendars": 1,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/examples/app-shell": {
+    "calendars": 1,
+    "hints": [],
+    "docOverflow": 0
+   },
+   "/docs/views": {
+    "calendars": 1,
+    "hints": [],
+    "docOverflow": 0
+   }
+  },
+  "withPanel": {
+   "sheet": false,
+   "hintVisibility": "visible",
+   "overlap": 0,
+   "hintTabbable": 0
+  }
+ }
+}

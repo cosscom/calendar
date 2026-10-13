@@ -214,10 +214,7 @@ export function writeStoredDensity(state: DensityState): void {
   }
 }
 
-/**
- * Pre-paint restore of the `<html>` attribute only; the px-per-hour half is
- * React state and would be overwritten on hydration, so `useDensity` restores it.
- */
+/** Pre-paint restore of the `<html>` attribute only; the px-per-hour half is React state. */
 export function densityRestoreScript(prefix = "kloq"): string {
   return `try{var d=localStorage.getItem(${JSON.stringify(
     `${prefix}-density`,

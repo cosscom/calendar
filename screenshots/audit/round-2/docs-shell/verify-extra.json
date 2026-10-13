@@ -1,0 +1,359 @@
+{
+ "sequence:/docs/quick-start@375": {
+  "frames": [
+   {
+    "t": 47947,
+    "real": "0 day header(s), h518",
+    "placeholder": null,
+    "hydrated": false
+   },
+   {
+    "t": 50582,
+    "real": null,
+    "placeholder": "h518",
+    "hydrated": false
+   },
+   {
+    "t": 50590,
+    "real": null,
+    "placeholder": "h518",
+    "hydrated": true
+   },
+   {
+    "t": 51722,
+    "real": "1 day header(s), h518",
+    "placeholder": null,
+    "hydrated": true
+   }
+  ],
+  "errors": []
+ },
+ "sequence:/docs/quick-start@1440": {
+  "frames": [
+   {
+    "t": 1755,
+    "real": "0 day header(s), h518",
+    "placeholder": null,
+    "hydrated": false
+   },
+   {
+    "t": 6536,
+    "real": "0 day header(s), h518",
+    "placeholder": null,
+    "hydrated": true
+   },
+   {
+    "t": 7202,
+    "real": "7 day header(s), h518",
+    "placeholder": null,
+    "hydrated": true
+   }
+  ],
+  "errors": []
+ },
+ "sequence:/docs/views@375": {
+  "frames": [
+   {
+    "t": 1491,
+    "real": "0 day header(s), h927",
+    "placeholder": null,
+    "hydrated": false
+   },
+   {
+    "t": 3406,
+    "real": null,
+    "placeholder": "h518",
+    "hydrated": false
+   },
+   {
+    "t": 3413,
+    "real": null,
+    "placeholder": "h518",
+    "hydrated": true
+   },
+   {
+    "t": 3851,
+    "real": "1 day header(s), h927",
+    "placeholder": null,
+    "hydrated": true
+   }
+  ],
+  "errors": []
+ },
+ "sequence:/docs/playground@375": {
+  "frames": [
+   {
+    "t": 2512,
+    "real": null,
+    "placeholder": "h678",
+    "hydrated": false
+   },
+   {
+    "t": 2819,
+    "real": "0 day header(s), h1931",
+    "placeholder": null,
+    "hydrated": false
+   },
+   {
+    "t": 4426,
+    "real": null,
+    "placeholder": "h678",
+    "hydrated": false
+   },
+   {
+    "t": 4429,
+    "real": null,
+    "placeholder": "h678",
+    "hydrated": true
+   },
+   {
+    "t": 4754,
+    "real": "1 day header(s), h1931",
+    "placeholder": null,
+    "hydrated": true
+   }
+  ],
+  "errors": []
+ },
+ "sequence:/docs/playground@1440": {
+  "frames": [
+   {
+    "t": 877,
+    "real": null,
+    "placeholder": "h678",
+    "hydrated": false
+   },
+   {
+    "t": 1183,
+    "real": "0 day header(s), h815",
+    "placeholder": null,
+    "hydrated": false
+   },
+   {
+    "t": 1231,
+    "real": "0 day header(s), h815",
+    "placeholder": null,
+    "hydrated": true
+   },
+   {
+    "t": 29126,
+    "real": "7 day header(s), h815",
+    "placeholder": null,
+    "hydrated": true
+   }
+  ],
+  "errors": [
+   "pageerror: Error: Hydration failed because the server rendered HTML didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math"
+  ]
+ },
+ "sequence:/docs/constraints@375": {
+  "frames": [
+   {
+    "t": 1088,
+    "real": null,
+    "placeholder": "h518",
+    "hydrated": false
+   },
+   {
+    "t": 1387,
+    "real": "0 day header(s), h518",
+    "placeholder": null,
+    "hydrated": false
+   },
+   {
+    "t": 1848,
+    "real": null,
+    "placeholder": "h518",
+    "hydrated": false
+   },
+   {
+    "t": 1865,
+    "real": null,
+    "placeholder": "h518",
+    "hydrated": true
+   },
+   {
+    "t": 2046,
+    "real": "1 day header(s), h518",
+    "placeholder": null,
+    "hydrated": true
+   }
+  ],
+  "errors": []
+ },
+ "serverHtml": {
+  "dayHeadersInHtml": 0,
+  "demoAt": 82543,
+  "articleAt": 61358,
+  "insideHiddenSegment": true,
+  "templates": 1
+ },
+ "searchFocus": {
+  "Enter on the pill (first open)": {
+   "onOpen": "input[role=combobox] \"\" inDialog=true",
+   "tabs": [
+    "input[role=combobox] \"\" inDialog=true",
+    "input[role=combobox] \"\" inDialog=true",
+    "input[role=combobox] \"\" inDialog=true",
+    "input[role=combobox] \"\" inDialog=true"
+   ],
+   "afterEscape": "body"
+  },
+  "Enter on the pill (second open)": {
+   "onOpen": "input[role=combobox] \"\" inDialog=true",
+   "tabs": [
+    "span[focus-guard] \"\" inDialog=false",
+    "body",
+    "a \"Skip to content\" inDialog=false",
+    "a \"\" inDialog=false"
+   ],
+   "afterEscape": "body"
+  },
+  "Enter, then Escape straight away": {
+   "afterEscape": "body"
+  },
+  "⌘K from a focused sidebar link, Escape": {
+   "afterEscape": "body"
+  },
+  "375: Enter on the icon button, Escape": {
+   "afterEscape": "body"
+  }
+ },
+ "collapsedSidebar": {
+  "offScreenStops": 45,
+  "first": [
+   {
+    "text": "Overview",
+    "inSidebar": true,
+    "x": -257,
+    "onScreen": false
+   },
+   {
+    "text": "Installation",
+    "inSidebar": true,
+    "x": -257,
+    "onScreen": false
+   },
+   {
+    "text": "Quick start",
+    "inSidebar": true,
+    "x": -257,
+    "onScreen": false
+   }
+  ],
+  "firstVisible": {
+   "text": "Collapse Sidebar",
+   "inSidebar": false,
+   "x": 15,
+   "onScreen": true
+  },
+  "expandButton": {
+   "name": "Collapse Sidebar",
+   "expanded": null,
+   "pressed": null
+  }
+ },
+ "clipboard": {
+  "renderedLines": [
+   "<Kloq",
+   "  showWeekNumbers",
+   ">",
+   "  <Kloq.Toolbar />",
+   "</Kloq>"
+  ],
+  "preTextHasNewlines": false,
+  "playground": "<Kloq  showWeekNumbers>  <Kloq.Toolbar /></Kloq>",
+  "playgroundHasNewlines": false,
+  "serverBlockHasNewlines": true,
+  "serverBlock": "import { stepAnchor, todayAnchor, formatViewTitle, resolveView } from \"@/components/kloq\";\n\nconst next = stepAnchor(\"mon"
+ },
+ "proseLink-light": {
+  "text": "Kloq Source License",
+  "linkVsBodyText": 1.36,
+  "underlineVsBackground": 1.19,
+  "underline": "oklab(0 0 0 / 0.08)",
+  "weightSame": true
+ },
+ "proseLink-dark": {
+  "text": "Kloq Source License",
+  "linkVsBodyText": 1.22,
+  "underlineVsBackground": 1.16,
+  "underline": "oklab(0.999994 0.0000455678 0.0000200868 / 0.06)",
+  "weightSame": true
+ },
+ "sequence:/docs/quick-start@767": {
+  "frames": [
+   {
+    "t": 3554,
+    "real": "0 day header(s), h518",
+    "placeholder": null,
+    "hydrated": false
+   },
+   {
+    "t": 5373,
+    "real": null,
+    "placeholder": "h518",
+    "hydrated": false
+   },
+   {
+    "t": 5377,
+    "real": null,
+    "placeholder": "h518",
+    "hydrated": true
+   },
+   {
+    "t": 9692,
+    "real": "3 day header(s), h518",
+    "placeholder": null,
+    "hydrated": true
+   }
+  ],
+  "errors": []
+ },
+ "sequence:/docs/quick-start@800": {
+  "frames": [
+   {
+    "t": 2411,
+    "real": "0 day header(s), h518",
+    "placeholder": null,
+    "hydrated": false
+   },
+   {
+    "t": 4208,
+    "real": "0 day header(s), h518",
+    "placeholder": null,
+    "hydrated": true
+   },
+   {
+    "t": 5815,
+    "real": "1 day header(s), h518",
+    "placeholder": null,
+    "hydrated": true
+   }
+  ],
+  "errors": []
+ },
+ "sequence:/docs/quick-start@1024": {
+  "frames": [
+   {
+    "t": 6260,
+    "real": "0 day header(s), h518",
+    "placeholder": null,
+    "hydrated": false
+   },
+   {
+    "t": 61612,
+    "real": "0 day header(s), h518",
+    "placeholder": null,
+    "hydrated": true
+   },
+   {
+    "t": 62222,
+    "real": "3 day header(s), h518",
+    "placeholder": null,
+    "hydrated": true
+   }
+  ],
+  "errors": []
+ }
+}

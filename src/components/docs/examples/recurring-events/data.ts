@@ -28,7 +28,7 @@ export function buildSeries(now: Date = new Date()): CalEvent[] {
     },
     {
       id: "review",
-      title: "Fortnightly review",
+      title: "Sprint review",
       color: "violet",
       rrule: "FREQ=WEEKLY;INTERVAL=2;BYDAY=TH",
       start: at(3, 14),

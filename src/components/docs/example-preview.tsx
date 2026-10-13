@@ -26,15 +26,13 @@ const COMPONENTS = Object.fromEntries(
   Object.entries(LOADERS).map(([slug, load]) => [slug, lazy(load)]),
 ) as Record<string, ComponentType>;
 
-export function ExamplePreview({ name, minHeight = "28rem" }: { name: string; minHeight?: string }) {
+export function ExamplePreview({ name }: { name: string }) {
   const Component = COMPONENTS[name];
   if (!Component) return null;
   return (
     <Suspense
       fallback={
-        <div className="grid place-items-center bg-muted/30 font-mono text-xs text-muted-foreground" style={{ minHeight }}>
-          loading
-        </div>
+        <div className="grid min-h-136 place-items-center bg-muted/32 font-mono text-xs text-muted-foreground">loading</div>
       }
     >
       <Component />

@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { PanelGrid } from "@/components/compare/ruled";
 import { Button } from "@/components/ui/button";
-import { PlanCopy } from "@/components/landing/plan-copy";
+import { InstallCta } from "@/components/landing/plan-copy";
 import { Reveal } from "@/components/landing/reveal";
-import { Row, Section, SectionHead, Sheet } from "@/components/landing/section";
 import { SiteFooter, SiteHeader } from "@/components/landing/site-chrome";
-import { CHECKED, COMPETITORS } from "@/lib/compare";
+import { PageHero } from "@/components/site/page-hero";
+import { Mono, Section, SectionHead } from "@/components/site/section";
+import { sourceCta } from "@/flags";
+import { CHECKED, competitors } from "@/lib/compare";
 import { abs, canonical } from "@/lib/site";
 
 const TITLE = "kloq compared — FullCalendar, react-big-calendar and Schedule-X";
@@ -21,43 +24,37 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
-export default function Compare() {
+export default async function Compare() {
+  const all = competitors((await sourceCta()).tiers);
   return (
     <div className="flex flex-1 flex-col">
       <SiteHeader />
 
       <main className="flex flex-1 flex-col">
-        <section className="mt-8 sm:mt-12">
-          <Sheet>
-            <Row>
-              <p className="landing-rise flex flex-wrap items-center gap-x-2 py-3 font-mono text-xs text-muted-foreground">
-                <span>compare</span>
-                <span aria-hidden>·</span>
-                <span>three libraries</span>
-                <span aria-hidden>·</span>
-                <span className="text-foreground">checked {CHECKED}</span>
-              </p>
-            </Row>
-            <Row>
-              <h1 className="landing-rise py-5 font-heading text-[clamp(2rem,4.5vw,3.75rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-balance [animation-delay:80ms] sm:py-7">
-                We left the losses in.
-              </h1>
-            </Row>
-            <Row flush inner="grid divide-y xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] xl:divide-x xl:divide-y-0">
-              <p className="landing-rise max-w-3xl px-6 py-6 text-pretty text-lg text-muted-foreground [animation-delay:160ms]">
-                Every comparison page on the internet is written by one of the two products.
-                So here is ours, with the same rule applied to all three: every number is
-                read from npm or the other project&rsquo;s own pricing page, every page opens
-                with the cases where you should install theirs instead, and kloq is
-                version&nbsp;0.1.0 in public on each of them.
-              </p>
-              <p className="landing-rise px-6 py-6 text-pretty text-sm text-muted-foreground [animation-delay:200ms]">
-                If a number here has moved since {CHECKED}, the table is wrong. The sources
-                are linked at the foot of every page so you can catch us at it.
-              </p>
-            </Row>
-          </Sheet>
-        </section>
+        <PageHero
+          eyebrow={[
+            "compare",
+            "three libraries",
+            <span key="checked" className="text-foreground">
+              checked {CHECKED}
+            </span>,
+          ]}
+          title="We left the losses in."
+          lede={
+            <>
+              Every comparison page on the internet is written by one of the two products. So here is ours, with the same rule
+              applied to all three: every number is read from npm or the other project&rsquo;s own site or repository, every
+              page opens with the cases where you should install theirs instead, and kloq is version&nbsp;0.1.0 in public on
+              each of them.
+            </>
+          }
+          aside={
+            <p className="text-pretty text-sm text-muted-foreground">
+              If a number here has moved since {CHECKED}, the table is wrong. The sources are linked at the foot of every page so
+              you can catch us at it.
+            </p>
+          }
+        />
 
         <Section>
           <Reveal>
@@ -68,40 +65,32 @@ export default function Compare() {
               lede="Picked because these are the ones a developer shortlists against an open-source React calendar — not because they are the easiest to beat."
             />
           </Reveal>
-          <div className="mt-12 grid gap-px overflow-hidden rounded-xl border bg-border lg:grid-cols-3">
-            {COMPETITORS.map((c, i) => (
-              <Reveal key={c.slug} delay={i * 70}>
+          <Reveal delay={80} className="mt-12">
+            <PanelGrid className="lg:grid-cols-3">
+              {all.map((c) => (
                 <Link
+                  key={c.slug}
                   href={`/compare/${c.slug}`}
-                  className="group flex h-full flex-col gap-4 bg-card p-6 transition-colors hover:bg-accent/40"
+                  className="group flex h-full flex-col gap-4 bg-card p-6 outline-none transition-colors hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                 >
-                  <p className="font-mono text-xs text-muted-foreground">
+                  <Mono>
                     {c.pkg} <span className="tabular-nums">v{c.version}</span>
-                  </p>
-                  <h2 className="font-heading text-2xl font-semibold tracking-tight text-balance">
-                    kloq vs {c.name}
-                  </h2>
+                  </Mono>
+                  <h3 className="font-heading text-2xl font-semibold tracking-tight text-balance">kloq vs {c.name}</h3>
                   <p className="flex-1 text-pretty text-sm text-muted-foreground">{c.verdict}</p>
-                  <p className="flex items-center gap-4 font-mono text-[11px] text-muted-foreground tabular-nums">
-                    <span className="text-emerald-600 dark:text-emerald-400">
-                      {c.rows.filter((r) => r.win).length} we win
-                    </span>
-                    <span className="text-amber-600 dark:text-amber-500">
-                      {c.rows.filter((r) => r.loss).length} we lose
-                    </span>
+                  <p className="flex items-center gap-4 font-mono text-xs text-muted-foreground tabular-nums">
+                    <span className="text-success-foreground">{c.rows.filter((r) => r.win).length} we win</span>
+                    <span className="text-warning-foreground">{c.rows.filter((r) => r.loss).length} we lose</span>
                     <span>{(c.downloads / 1000).toFixed(0)}k/wk</span>
                   </p>
                   <span className="flex items-center gap-1.5 font-mono text-xs text-foreground">
                     Read it
-                    <ArrowRight
-                      className="size-3.5 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
-                      aria-hidden
-                    />
+                    <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
                   </span>
                 </Link>
-              </Reveal>
-            ))}
-          </div>
+              ))}
+            </PanelGrid>
+          </Reveal>
         </Section>
 
         <Section>
@@ -115,10 +104,10 @@ export default function Compare() {
           </Reveal>
           <Reveal delay={80}>
             <div className="mt-10 flex flex-wrap gap-3">
-              <Button render={<Link href="/demo" />}>Open the live demo</Button>
-              <Button variant="outline" render={<Link href="/docs/installation" />}>
-                <PlanCopy of="installCta" />
+              <Button size="lg" render={<Link href="/demo" />}>
+                Open the live demo
               </Button>
+              <InstallCta size="lg" variant="outline" />
             </div>
           </Reveal>
         </Section>

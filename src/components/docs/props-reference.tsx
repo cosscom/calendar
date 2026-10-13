@@ -8,7 +8,7 @@ export function PropsReference({ group }: { group?: PropGroup | PropGroup[] }) {
   return (
     <TypeTable
       type={Object.fromEntries(
-        rows.map((p) => [p.name, { type: p.type, description: p.description, default: p.default }]),
+        rows.map((p) => [p.name, { type: p.type, description: p.description, default: p.default, optional: true }]),
       )}
     />
   );

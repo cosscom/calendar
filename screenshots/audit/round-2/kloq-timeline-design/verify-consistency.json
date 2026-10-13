@@ -1,0 +1,444 @@
+{
+ "dark-1440": {
+  "errors": [],
+  "calendar": {
+   "rest": {
+    "radius": "8px",
+    "padL": "10px",
+    "padR": "8px",
+    "bg": "oklab(0.701994 0.0730754 -0.167745 / 0.16)",
+    "h": 62,
+    "title": "13px/500/16.25px",
+    "time": "11px/400",
+    "barW": "3px",
+    "cursor": "grab",
+    "transition": "background-color, box-shadow 0.15s",
+    "shadow": "none"
+   },
+   "gutter": "1 AM 11px/400/color(srgb 0.550193 0.550269 0.550246)/tnum:tabular-nums",
+   "dayHeader": null,
+   "viewButton": "Week",
+   "hover": {
+    "radius": "8px",
+    "padL": "10px",
+    "padR": "8px",
+    "bg": "oklab(0.701994 0.0730754 -0.167745 / 0.22)",
+    "h": 62,
+    "title": "13px/500/16.25px",
+    "time": "11px/400",
+    "barW": "3px",
+    "cursor": "grab",
+    "transition": "background-color, box-shadow 0.15s",
+    "shadow": "none"
+   },
+   "selected": {
+    "radius": "8px",
+    "padL": "10px",
+    "padR": "8px",
+    "bg": "oklab(0.701994 0.0730754 -0.167745 / 0.22)",
+    "h": 62,
+    "title": "13px/500/16.25px",
+    "time": "11px/400",
+    "barW": "3px",
+    "cursor": "grab",
+    "transition": "background-color, box-shadow 0.15s",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.701994 0.0730754 -0.167745 / 0.7) 0px 0px 0px 2px, oklab(0 0 0 / 0.05) 0px 10px 15px -3px,"
+   },
+   "focus": {
+    "radius": "8px",
+    "padL": "10px",
+    "padR": "8px",
+    "bg": "oklab(0.701994 0.0730754 -0.167745 / 0.22)",
+    "h": 62,
+    "title": "13px/500/16.25px",
+    "time": "11px/400",
+    "barW": "3px",
+    "cursor": "grab",
+    "transition": "background-color, box-shadow 0.15s",
+    "shadow": "none"
+   },
+   "menu": {
+    "items": [
+     "Edit",
+     "Duplicate ⌥ drag",
+     "Copy ⌘ C",
+     "Cut ⌘ X",
+     "",
+     "Copy as ICS",
+     "Delete ⌫"
+    ],
+    "popup": "10px color(srgb 0.105659 0.105675 0.105671) 16px minw:128px"
+   },
+   "now": "lab(55.4814 75.0732 48.8528)",
+   "cut": {
+    "active": "seed-standup#2026-10-13T09:00:00+01:00",
+    "live": [
+     "Event details open, press Tab to edit"
+    ]
+   },
+   "copyLive": [
+    "Event details open, press Tab to edit"
+   ]
+  },
+  "room-booking": {
+   "rest": {
+    "radius": "8px",
+    "padL": "10px",
+    "padR": "8px",
+    "bg": "oklab(0.764996 -0.16946 0.0511031 / 0.16)",
+    "h": 28,
+    "title": "14px/500/17.5px",
+    "time": "11px/400",
+    "barW": "3px",
+    "cursor": "grab",
+    "transition": "background-color, box-shadow 0.15s",
+    "shadow": "none"
+   },
+   "axisTick": "7 AM 11px/400/color(srgb 0.550193 0.550269 0.550246)/tnum:tabular-nums",
+   "dayTier": null,
+   "gutterLabel": "14px/500 + 12px/color(srgb 0.550193 0.550269 0.550246)",
+   "viewButton": "Timeline",
+   "hover": {
+    "radius": "8px",
+    "padL": "10px",
+    "padR": "8px",
+    "bg": "oklab(0.764996 -0.16946 0.0511031 / 0.22)",
+    "h": 28,
+    "title": "14px/500/17.5px",
+    "time": "11px/400",
+    "barW": "3px",
+    "cursor": "grab",
+    "transition": "background-color, box-shadow 0.15s",
+    "shadow": "none"
+   },
+   "selected": {
+    "radius": "8px",
+    "padL": "10px",
+    "padR": "8px",
+    "bg": "oklab(0.764996 -0.16946 0.0511031 / 0.22)",
+    "h": 28,
+    "title": "14px/500/17.5px",
+    "time": "11px/400",
+    "barW": "3px",
+    "cursor": "grab",
+    "transition": "background-color, box-shadow 0.15s",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.764996 -0.16946 0.0511031 / 0.7) 0px 0px 0px 2px, oklab(0 0 0 / 0.05) 0px 10px 15px -3px, "
+   },
+   "focus": {
+    "radius": "8px",
+    "padL": "10px",
+    "padR": "8px",
+    "bg": "oklab(0.764996 -0.16946 0.0511031 / 0.22)",
+    "h": 28,
+    "title": "14px/500/17.5px",
+    "time": "11px/400",
+    "barW": "3px",
+    "cursor": "grab",
+    "transition": "background-color, box-shadow 0.15s",
+    "shadow": "none"
+   },
+   "menu": {
+    "items": [
+     "Edit",
+     "Duplicate",
+     "Copy ⌘ C",
+     "Cut ⌘ X",
+     "",
+     "Copy as ICS",
+     "Delete ⌫"
+    ],
+    "popup": "10px color(srgb 0.105659 0.105675 0.105671) 16px minw:128px"
+   },
+   "viewMenu": [
+    "DayD",
+    "3 days3",
+    "WeekW",
+    "MonthM",
+    "YearY",
+    "ScheduleA",
+    "Timeline ✓"
+   ],
+   "now": null
+  },
+  "shift-roster": {
+   "rest": {
+    "radius": "8px",
+    "padL": "10px",
+    "padR": "8px",
+    "bg": "oklab(0.706992 -0.043759 -0.159072 / 0.16)",
+    "h": 24,
+    "title": "14px/500/17.5px",
+    "time": "11px/400",
+    "barW": "3px",
+    "cursor": "grab",
+    "transition": "background-color, box-shadow 0.15s",
+    "shadow": "none"
+   },
+   "axisTick": "12 AM 11px/400/color(srgb 0.550193 0.550269 0.550246)/tnum:tabular-nums",
+   "dayTier": "Mon 12 12px/500/lab(96.52 -0.0000298023 0.0000119209)",
+   "gutterLabel": "14px/500 + 12px/color(srgb 0.550193 0.550269 0.550246)",
+   "viewButton": null,
+   "hover": {
+    "radius": "8px",
+    "padL": "10px",
+    "padR": "8px",
+    "bg": "oklab(0.706992 -0.043759 -0.159072 / 0.22)",
+    "h": 24,
+    "title": "14px/500/17.5px",
+    "time": "11px/400",
+    "barW": "3px",
+    "cursor": "grab",
+    "transition": "background-color, box-shadow 0.15s",
+    "shadow": "none"
+   },
+   "selected": {
+    "radius": "8px",
+    "padL": "10px",
+    "padR": "8px",
+    "bg": "oklab(0.706992 -0.043759 -0.159072 / 0.22)",
+    "h": 24,
+    "title": "14px/500/17.5px",
+    "time": "11px/400",
+    "barW": "3px",
+    "cursor": "grab",
+    "transition": "background-color, box-shadow 0.15s",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.706992 -0.043759 -0.159072 / 0.7) 0px 0px 0px 2px, oklab(0 0 0 / 0.05) 0px 10px 15px -3px,"
+   },
+   "focus": {
+    "radius": "8px",
+    "padL": "10px",
+    "padR": "8px",
+    "bg": "oklab(0.706992 -0.043759 -0.159072 / 0.16)",
+    "h": 24,
+    "title": "14px/500/17.5px",
+    "time": "11px/400",
+    "barW": "3px",
+    "cursor": "grab",
+    "transition": "background-color, box-shadow 0.15s",
+    "shadow": "none"
+   },
+   "now": "lab(55.4814 75.0732 48.8528)"
+  }
+ },
+ "light-1440": {
+  "errors": [],
+  "calendar": {
+   "rest": {
+    "radius": "8px",
+    "padL": "10px",
+    "padR": "8px",
+    "bg": "oklab(0.605991 0.096526 -0.230582 / 0.12)",
+    "h": 62,
+    "title": "13px/500/16.25px",
+    "time": "11px/400",
+    "barW": "3px",
+    "cursor": "grab",
+    "transition": "background-color, box-shadow 0.15s",
+    "shadow": "none"
+   },
+   "gutter": "1 AM 11px/400/color(srgb 0.40631 0.406393 0.406368)/tnum:tabular-nums",
+   "dayHeader": null,
+   "viewButton": "Week",
+   "hover": {
+    "radius": "8px",
+    "padL": "10px",
+    "padR": "8px",
+    "bg": "oklab(0.605991 0.096526 -0.230582 / 0.18)",
+    "h": 62,
+    "title": "13px/500/16.25px",
+    "time": "11px/400",
+    "barW": "3px",
+    "cursor": "grab",
+    "transition": "background-color, box-shadow 0.15s",
+    "shadow": "none"
+   },
+   "selected": {
+    "radius": "8px",
+    "padL": "10px",
+    "padR": "8px",
+    "bg": "oklab(0.605991 0.096526 -0.230582 / 0.18)",
+    "h": 62,
+    "title": "13px/500/16.25px",
+    "time": "11px/400",
+    "barW": "3px",
+    "cursor": "grab",
+    "transition": "background-color, box-shadow 0.15s",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.605991 0.096526 -0.230582 / 0.7) 0px 0px 0px 2px, oklab(0 0 0 / 0.05) 0px 10px 15px -3px, "
+   },
+   "focus": {
+    "radius": "8px",
+    "padL": "10px",
+    "padR": "8px",
+    "bg": "oklab(0.605991 0.096526 -0.230582 / 0.18)",
+    "h": 62,
+    "title": "13px/500/16.25px",
+    "time": "11px/400",
+    "barW": "3px",
+    "cursor": "grab",
+    "transition": "background-color, box-shadow 0.15s",
+    "shadow": "none"
+   },
+   "menu": {
+    "items": [
+     "Edit",
+     "Duplicate ⌥ drag",
+     "Copy ⌘ C",
+     "Cut ⌘ X",
+     "",
+     "Copy as ICS",
+     "Delete ⌫"
+    ],
+    "popup": "10px rgb(255, 255, 255) 16px minw:128px"
+   },
+   "now": "lab(55.4814 75.0732 48.8528)",
+   "cut": {
+    "active": "seed-standup#2026-10-13T09:00:00+01:00",
+    "live": [
+     "Event details open, press Tab to edit"
+    ]
+   },
+   "copyLive": [
+    "Event details open, press Tab to edit"
+   ]
+  },
+  "room-booking": {
+   "rest": {
+    "radius": "8px",
+    "padL": "10px",
+    "padR": "8px",
+    "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.12)",
+    "h": 28,
+    "title": "14px/500/17.5px",
+    "time": "11px/400",
+    "barW": "3px",
+    "cursor": "grab",
+    "transition": "background-color, box-shadow 0.15s",
+    "shadow": "none"
+   },
+   "axisTick": "7 AM 11px/400/color(srgb 0.40631 0.406393 0.406368)/tnum:tabular-nums",
+   "dayTier": null,
+   "gutterLabel": "14px/500 + 12px/color(srgb 0.40631 0.406393 0.406368)",
+   "viewButton": "Timeline",
+   "hover": {
+    "radius": "8px",
+    "padL": "10px",
+    "padR": "8px",
+    "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.18)",
+    "h": 28,
+    "title": "14px/500/17.5px",
+    "time": "11px/400",
+    "barW": "3px",
+    "cursor": "grab",
+    "transition": "background-color, box-shadow 0.15s",
+    "shadow": "none"
+   },
+   "selected": {
+    "radius": "8px",
+    "padL": "10px",
+    "padR": "8px",
+    "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.18)",
+    "h": 28,
+    "title": "14px/500/17.5px",
+    "time": "11px/400",
+    "barW": "3px",
+    "cursor": "grab",
+    "transition": "background-color, box-shadow 0.15s",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.695996 -0.162107 0.0511875 / 0.7) 0px 0px 0px 2px, oklab(0 0 0 / 0.05) 0px 10px 15px -3px,"
+   },
+   "focus": {
+    "radius": "8px",
+    "padL": "10px",
+    "padR": "8px",
+    "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.18)",
+    "h": 28,
+    "title": "14px/500/17.5px",
+    "time": "11px/400",
+    "barW": "3px",
+    "cursor": "grab",
+    "transition": "background-color, box-shadow 0.15s",
+    "shadow": "none"
+   },
+   "menu": {
+    "items": [
+     "Edit",
+     "Duplicate",
+     "Copy ⌘ C",
+     "Cut ⌘ X",
+     "",
+     "Copy as ICS",
+     "Delete ⌫"
+    ],
+    "popup": "10px rgb(255, 255, 255) 16px minw:128px"
+   },
+   "viewMenu": [
+    "DayD",
+    "3 days3",
+    "WeekW",
+    "MonthM",
+    "YearY",
+    "ScheduleA",
+    "Timeline ✓"
+   ],
+   "now": null
+  },
+  "shift-roster": {
+   "rest": {
+    "radius": "8px",
+    "padL": "10px",
+    "padR": "8px",
+    "bg": "oklab(0.622989 -0.0378532 -0.210606 / 0.12)",
+    "h": 24,
+    "title": "14px/500/17.5px",
+    "time": "11px/400",
+    "barW": "3px",
+    "cursor": "grab",
+    "transition": "background-color, box-shadow 0.15s",
+    "shadow": "none"
+   },
+   "axisTick": "12 AM 11px/400/color(srgb 0.40631 0.406393 0.406368)/tnum:tabular-nums",
+   "dayTier": "Mon 12 12px/500/lab(15.204 0 -0.00000596046)",
+   "gutterLabel": "14px/500 + 12px/color(srgb 0.40631 0.406393 0.406368)",
+   "viewButton": null,
+   "hover": {
+    "radius": "8px",
+    "padL": "10px",
+    "padR": "8px",
+    "bg": "oklab(0.622989 -0.0378532 -0.210606 / 0.18)",
+    "h": 24,
+    "title": "14px/500/17.5px",
+    "time": "11px/400",
+    "barW": "3px",
+    "cursor": "grab",
+    "transition": "background-color, box-shadow 0.15s",
+    "shadow": "none"
+   },
+   "selected": {
+    "radius": "8px",
+    "padL": "10px",
+    "padR": "8px",
+    "bg": "oklab(0.622989 -0.0378532 -0.210606 / 0.18)",
+    "h": 24,
+    "title": "14px/500/17.5px",
+    "time": "11px/400",
+    "barW": "3px",
+    "cursor": "grab",
+    "transition": "background-color, box-shadow 0.15s",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.622989 -0.0378532 -0.210606 / 0.7) 0px 0px 0px 2px, oklab(0 0 0 / 0.05) 0px 10px 15px -3px"
+   },
+   "focus": {
+    "radius": "8px",
+    "padL": "10px",
+    "padR": "8px",
+    "bg": "oklab(0.622989 -0.0378532 -0.210606 / 0.12)",
+    "h": 24,
+    "title": "14px/500/17.5px",
+    "time": "11px/400",
+    "barW": "3px",
+    "cursor": "grab",
+    "transition": "background-color, box-shadow 0.15s",
+    "shadow": "none"
+   },
+   "now": "lab(55.4814 75.0732 48.8528)"
+  }
+ }
+}

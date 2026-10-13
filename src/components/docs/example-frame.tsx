@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { RotateCcw } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { RefreshCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "@/components/ui/tooltip";
 import { Chip } from "./ui/pin";
-import { Dot, Live, LiveFrame, StatusBar, StatusText } from "./ui/live-frame";
+import { Dot, Live, LiveFrame } from "./ui/live-frame";
 import { UnderlinePanel, UnderlineTab, UnderlineTabList, UnderlineTabs } from "./ui/tabs";
 
 export function ExampleFrame({
@@ -21,48 +23,79 @@ export function ExampleFrame({
 }) {
   const [tab, setTab] = useState("preview");
   const [epoch, setEpoch] = useState(0);
+
+  // the source panes take the preview's height, so switching tabs never moves the page under the frame
+  const previewRef = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState<number>();
+  useEffect(() => {
+    const el = previewRef.current;
+    if (!el) return;
+    const watch = new ResizeObserver(() => {
+      if (el.offsetHeight > 0) setHeight(el.offsetHeight);
+    });
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+
   return (
     <LiveFrame data-example={slug}>
       <UnderlineTabs value={tab} onValueChange={(v) => setTab(String(v))}>
-        <StatusBar>
-          <StatusText>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 border-b ps-4 pe-1">
+          <p className="flex min-w-0 items-center gap-2 py-2.5 font-mono text-xs text-muted-foreground">
             <Live />
             <Dot />
-            <span className="text-foreground">{title}</span>
-            {uses.length > 0 && (
-              <span className="flex flex-wrap gap-1 sm:ms-1">
-                {uses.slice(0, 4).map((u) => (
-                  <Chip key={u}>{u}</Chip>
+            <span className="truncate text-foreground">{title}</span>
+          </p>
+          <div className="-ms-2 flex min-w-0 basis-full items-center justify-between gap-1 @lg:ms-0 @lg:basis-auto">
+            <div className="min-w-0 overflow-x-auto px-0.5 pb-px">
+              <UnderlineTabList size="xs" aria-label="Preview or source">
+                <UnderlineTab value="preview">Preview</UnderlineTab>
+                {files.map((f) => (
+                  <UnderlineTab key={f.name} value={f.name}>
+                    {f.name}
+                  </UnderlineTab>
                 ))}
-              </span>
-            )}
-          </StatusText>
-          <div className="flex items-stretch gap-2">
-            <button
-              type="button"
-              onClick={() => setEpoch((e) => e + 1)}
-              className="my-1.5 inline-flex items-center gap-1.5 rounded-md px-2 font-mono text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <RotateCcw className="size-3" aria-hidden /> Reset
-            </button>
-            <UnderlineTabList aria-label="Preview or source">
-              <UnderlineTab value="preview">Preview</UnderlineTab>
-              {files.map((f) => (
-                <UnderlineTab key={f.name} value={f.name}>
-                  {f.name}
-                </UnderlineTab>
-              ))}
-            </UnderlineTabList>
+              </UnderlineTabList>
+            </div>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    className="shrink-0"
+                    aria-label="Restart preview"
+                    onClick={() => {
+                      setTab("preview");
+                      setEpoch((e) => e + 1);
+                    }}
+                  />
+                }
+              >
+                <RefreshCw />
+              </TooltipTrigger>
+              <TooltipPopup>Restart preview</TooltipPopup>
+            </Tooltip>
           </div>
-        </StatusBar>
+        </div>
         <UnderlinePanel value="preview" keepMounted className="bg-background">
-          <div key={epoch}>{preview}</div>
+          <div ref={previewRef}>
+            <div key={epoch}>{preview}</div>
+          </div>
         </UnderlinePanel>
         {files.map((f) => (
-          <UnderlinePanel key={f.name} value={f.name} keepMounted>
+          <UnderlinePanel key={f.name} value={f.name} keepMounted className="flex-none overflow-hidden" style={{ height }}>
             {f.code}
           </UnderlinePanel>
         ))}
+        {uses.length > 0 && (
+          <p className="flex flex-wrap items-center gap-1.5 border-t px-4 py-2.5 font-mono text-xs text-muted-foreground">
+            <span className="me-1">uses</span>
+            {uses.map((u) => (
+              <Chip key={u}>{u}</Chip>
+            ))}
+          </p>
+        )}
       </UnderlineTabs>
     </LiveFrame>
   );

@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 import { EVENT_COLORS, Kloq, type CalEvent } from "kloq";
+import { Bar, Dot } from "../parts";
 import { LANES, PEOPLE, STAFF_ADAPTER, hoursByPerson, rosterEvents, rosterWindow } from "./data";
+
+const WORKING_HOURS = { start: 6, end: 22 };
 
 export default function ShiftRosterExample() {
   const [events, setEvents] = useState<CalEvent[]>(() => rosterEvents());
@@ -10,39 +13,34 @@ export default function ShiftRosterExample() {
   const hours = hoursByPerson(events);
 
   return (
-    <div className="h-[36rem]">
-      <Kloq
-        view="timeline"
-        lanes={LANES}
-        laneAdapter={STAFF_ADAPTER}
-        timelineWindow={tlWindow}
-        density="compact"
-        workingHours={{ start: 6, end: 22 }}
-        events={events}
-        onEventsChange={setEvents}
-        persistence={false}
-        designMode={false}
-        storage={false}
-      >
-        <Kloq.Toolbar>
-          <span className="font-mono text-xs text-muted-foreground">Fernhill Café · this week, 5 staff</span>
-        </Kloq.Toolbar>
-
-        <ul className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-b px-4 py-2">
+    <div className="@container flex flex-col">
+      <Bar>
+        <span>Fernhill Café · this week</span>
+        <ul className="flex flex-wrap items-center gap-x-4 gap-y-1">
           {PEOPLE.map((p) => (
-            <li key={p.id} className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
-              <span
-                aria-hidden
-                className="size-2 rounded-full"
-                style={{ backgroundColor: EVENT_COLORS[p.color].solid }}
-              />
+            <li key={p.id} className="flex items-center gap-1.5">
+              <Dot className={EVENT_COLORS[p.color].bar} />
               <span className="text-foreground">{p.name}</span>
-              <span>{p.role}</span>
               <span className="tabular-nums">{hours[p.id]}h</span>
             </li>
           ))}
         </ul>
-      </Kloq>
+      </Bar>
+
+      <div className="h-136">
+        <Kloq
+          view="timeline"
+          lanes={LANES}
+          laneAdapter={STAFF_ADAPTER}
+          timelineWindow={tlWindow}
+          density="compact"
+          workingHours={WORKING_HOURS}
+          events={events}
+          onEventsChange={setEvents}
+          persistence={false}
+          storage={false}
+        />
+      </div>
     </div>
   );
 }

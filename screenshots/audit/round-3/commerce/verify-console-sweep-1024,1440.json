@@ -1,0 +1,9 @@
+[
+ {
+  "tag": "sweep on light 1440 no-preference",
+  "url": "http://localhost:3217/waitlist",
+  "vw": 1440,
+  "type": "error",
+  "text": "Can't perform a React state update on a component that hasn't mounted yet. This indicates that you have a side-effect in your render function that asynchronously tries to update the component. Move this work to useEffect instead."
+ }
+]

@@ -36,9 +36,11 @@ into a hatch: the snap holds it out.
   `readOnly` events, and whatever else the grid hands back — a drag-create, a
   moved draft — folds into the one green `draft`.
 - `components={{ EventPanel: () => null }}` swaps the built-in editor for
-  nothing; the confirm card on the left is the panel ([Slots](/docs/slots)).
+  nothing; the confirm card beside the grid is the panel ([Slots](/docs/slots)).
+  The card is a `Form` of `Field`s, so a missing name or a malformed address
+  is answered inline, under the input.
   `view={3}` with `responsive={false}` keeps three columns at every width,
-  and the custom bar uses `useKloq()` ([Toolbar & chrome](/docs/chrome)).
+  and the nav strip (`Nav` in `parts.tsx`) is built on `useKloq()` ([Toolbar & chrome](/docs/chrome)).
 
 ## Take it further
 

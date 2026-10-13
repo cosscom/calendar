@@ -1,0 +1,806 @@
+{
+  "area": "docs-shell",
+  "round": 1,
+  "scores": {
+    "primitives": 4,
+    "tokens": 7,
+    "consistency": 4.8,
+    "responsive_dark": 3,
+    "a11y": 4.8,
+    "perf": 4.5
+  },
+  "pass": false,
+  "findings": [
+    {
+      "id": "DOC-01",
+      "dimension": "primitives",
+      "severity": "high",
+      "title": "Docs hand-rolls <button> instead of the Button primitive — five controls, three separate copy buttons, each with a different size, colour and focus treatment",
+      "evidence": [
+        "src/components/docs/shell/top-bar.tsx:79 (SearchPill: raw <button>, h-7, mono, no focus-visible class)",
+        "src/components/docs/playground.tsx:164 (Reset: raw <button>, computed focus style \"outline: auto 1px\", no ring)",
+        "src/components/docs/quick-add-input-demo.tsx:41 (phrase chips: raw <button> rounded-full border)",
+        "src/components/docs/ui/copy-button.tsx:12 (size-6, ring-2 ring-ring, check stays foreground, 1500 ms)",
+        "src/components/docs/home/command-line.tsx:22 (size-7, no focus-visible class, check is text-red-500, 1600 ms)",
+        "src/components/landing/copy-button.tsx:9 (third copy: size-8, zinc palette, emerald check)",
+        "42-home-command-line-focus--light-1440.png (UA outline) vs 43-focus-copy-button--light-1440.png (ring)",
+        "42-home-command-line-copied--light-1440.png (red check) vs 34-code-titled-copied--light-1440.png (foreground check)",
+        "43-focus-search-pill--light-1440.png, 38-playground-reset-focus--light-1440.png"
+      ],
+      "instances": 6,
+      "fix": "One CopyButton built on <Button variant=\"ghost\" size=\"icon-xs\"> (shared by docs + landing), used by CodeBlock and CommandLine. SearchPill -> <Button variant=\"outline\" size=\"sm\"> with the mono/Kbd content as children; Reset -> <Button variant=\"ghost\" size=\"xs\" disabled={!dirty}>; phrase chips -> <Button variant=\"outline\" size=\"xs\" className=\"rounded-full\"> (or Badge render={<button/>}). That gives every one the same ring, coarse-pointer 44px hit area and disabled styling.",
+      "files": [
+        "src/components/docs/shell/top-bar.tsx",
+        "src/components/docs/playground.tsx",
+        "src/components/docs/quick-add-input-demo.tsx",
+        "src/components/docs/ui/copy-button.tsx",
+        "src/components/docs/home/command-line.tsx"
+      ],
+      "touches_shared": true
+    },
+    {
+      "id": "DOC-02",
+      "dimension": "primitives",
+      "severity": "medium",
+      "title": "docs/ui/tabs.tsx re-implements the Tabs primitive's underline variant straight on Base UI",
+      "evidence": [
+        "src/components/docs/ui/tabs.tsx:7-34 (UnderlineTabs/List/Tab/Panel: h-px bg-foreground indicator, font-mono text-xs, no hover fill)",
+        "src/components/ui/tabs.tsx:27-58 (TabsList variant=\"underline\": h-0.5 bg-primary indicator, hover:bg-accent, font-medium text-sm, h-9/sm:h-8)",
+        "39-example-tabs-preview--light-1440.png, 39-example-tabs-switched--light-1440.png"
+      ],
+      "instances": 2,
+      "fix": "Build UnderlineTabs as thin wrappers over Tabs/TabsList variant=\"underline\"/TabsTab/TabsPanel with className overrides for the mono look (or add a `size`/`mono` option to the primitive), and delete the direct @base-ui/react/tabs import from docs.",
+      "files": [
+        "src/components/docs/ui/tabs.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-03",
+      "dimension": "primitives",
+      "severity": "medium",
+      "title": "Callout is hand-rolled beside the Alert primitive, and every type except warn renders the same red dot — `error` and `success` cannot be told from a note",
+      "evidence": [
+        "src/components/docs/ui/callout.tsx:29-31 (dot is bg-amber-500 for warn, bg-red-500 for info/tip/idea/error/success)",
+        "src/components/ui/alert.tsx:5-24 (Alert variants default/info/success/warning/error on --info/--success/--warning/--destructive)",
+        "36-callout-info--light-1440.png, 36-callout-warn--light-1440.png, 36-callout-info--dark-1440.png"
+      ],
+      "instances": 27,
+      "fix": "Render Callout through <Alert variant> (info -> default/info, warn -> warning, error -> error, success -> success) and keep the mono label as AlertTitle; if the dot stays, colour it from the semantic tokens (bg-info / bg-warning / bg-destructive / bg-success) per type.",
+      "files": [
+        "src/components/docs/ui/callout.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-04",
+      "dimension": "primitives",
+      "severity": "medium",
+      "title": "A parallel component layer in docs/ui duplicates Card, Badge, Kbd and Table instead of composing the site primitives",
+      "evidence": [
+        "src/components/docs/ui/card.tsx:40 (rounded-xl border bg-card shadow-xs) vs src/components/ui/card.tsx:15 (rounded-2xl, shadow-xs/5, inner highlight ::before)",
+        "src/components/docs/ui/pin.tsx:31 (Chip: rounded-md bg-muted text-[11px]) vs src/components/ui/badge.tsx",
+        "src/components/docs/components.css:10-13 (.docs-kbd, .prose kbd re-declare the Kbd class list by hand) vs src/components/ui/kbd.tsx:11",
+        "src/components/docs/ui/table.tsx + src/components/docs/components.css:75-96 (.docs-table) vs src/components/ui/table.tsx",
+        "src/components/docs/ui/live-frame.tsx:6 (LiveFrame: another rounded-xl border bg-card shadow-sm frame)",
+        "42-home-map--light-1440.png, 37-type-table--light-1440.png"
+      ],
+      "instances": 5,
+      "fix": "Card -> <Card className=\"rounded-xl p-4\" render={<Link/>}>; Chip -> <Badge variant=\"secondary\" size=\"sm\" className=\"font-mono\">; drop `.docs-kbd` and map literal <kbd> through rehype (or keep only `.prose kbd { @apply … }` generated from one shared class string exported by kbd.tsx); map MDX table/thead/tr/th/td to Table/TableHeader/TableRow/TableHead/TableCell so density and borders come from one place.",
+      "files": [
+        "src/components/docs/ui/card.tsx",
+        "src/components/docs/ui/pin.tsx",
+        "src/components/docs/ui/table.tsx",
+        "src/components/docs/components.css",
+        "src/components/docs/mdx.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-05",
+      "dimension": "primitives",
+      "severity": "medium",
+      "title": "Search dialog and the mobile \"on this page\" bar are stock fumadocs UI, so they look unlike everything else in the shell",
+      "evidence": [
+        "src/components/docs/shell/docs-shell.tsx:53 (RootProvider search={{ hotKey }} — default SearchDialog)",
+        "src/components/docs/shell/page-shell.tsx:34 (toc.popover: fumadocs TOCPopover, unstyled)",
+        "33-search-results--light-1440.png (bordered inline-code chips, Title-Case \"Docs > Advanced\" breadcrumb, bordered ESC button instead of Kbd, shadow-2xl shadow-black/50, backdrop blur)",
+        "33-search-empty--light-1440.png (empty state is a bare input), 33-search-no-results--light-1440.png",
+        "32-toc-popover-open--light-375.png (active marker is a black bar; desktop TOC and sidebar use the red bar)",
+        "metrics.json states.*.searchDialogClasses / tocPopoverFdClasses (bg-fd-popover, text-fd-muted-foreground, hover:bg-fd-accent, focus-visible:ring-fd-ring …)"
+      ],
+      "instances": 2,
+      "fix": "Pass a custom `search.SearchDialog` built from fumadocs-core's `useDocsSearch` + the site's Command/Dialog primitives (src/components/ui/command.tsx, dialog.tsx) with docs inline-code and Kbd; replace TOCPopover with a small Collapsible that reuses DocsToc's item styles (same red active bar, mono \"on this page\" label).",
+      "files": [
+        "src/components/docs/shell/docs-shell.tsx",
+        "src/components/docs/shell/page-shell.tsx",
+        "src/components/docs/shell/toc.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-06",
+      "dimension": "tokens",
+      "severity": "medium",
+      "title": "The brand accent is the raw Tailwind palette (red-500, amber-500, white) — 21 uses in docs, no token behind it",
+      "evidence": [
+        "src/components/docs/shell/sidebar.tsx:30,62",
+        "src/components/docs/shell/toc.tsx:31",
+        "src/components/docs/shell/page-shell.tsx:54",
+        "src/components/docs/ui/pin.tsx:9,19,25",
+        "src/components/docs/ui/callout.tsx:31 (bg-amber-500 / bg-red-500)",
+        "src/components/docs/home/bits.tsx:7,18",
+        "src/components/docs/home/command-line.tsx:32",
+        "src/components/docs/home/docs-home.tsx:137,200",
+        "src/components/docs/components.css:17,20,23 (bg-red-500/8, border-red-500/60 for shiki highlights although --code-highlight exists: packages/kloq/src/styles/kloq.css:177,239)",
+        "src/components/docs/components.css:55,71 (bg-red-500 text-white, text-red-500)",
+        "30-shell-viewport--light-1440.png"
+      ],
+      "instances": 21,
+      "fix": "Add a brand token (e.g. --brand / --brand-foreground -> `bg-brand text-brand-foreground`) and replace every red-500/white pair; callout warn -> bg-warning; shiki highlight -> bg-code-highlight (or brand/8). The same literal is on the landing (src/components/landing/section.tsx:38,55, src/app/page.tsx:69-71,199,403), so the token belongs in the shared layer.",
+      "files": [
+        "src/components/docs/shell/sidebar.tsx",
+        "src/components/docs/shell/toc.tsx",
+        "src/components/docs/shell/page-shell.tsx",
+        "src/components/docs/ui/pin.tsx",
+        "src/components/docs/ui/callout.tsx",
+        "src/components/docs/home/bits.tsx",
+        "src/components/docs/home/command-line.tsx",
+        "src/components/docs/home/docs-home.tsx",
+        "src/components/docs/components.css"
+      ],
+      "touches_shared": true
+    },
+    {
+      "id": "DOC-07",
+      "dimension": "tokens",
+      "severity": "medium",
+      "title": "Off-scale arbitrary values: 23 distinct one-offs, and nine font sizes across the shell (10 / 11 / 12 / 13 / 13.5 / 13.6 / 14 / 15 / 16 px)",
+      "evidence": [
+        "src/components/docs/shell/sidebar.tsx:28 (text-[13.5px])",
+        "src/components/docs/shell/toc.tsx:31 (text-[13px])",
+        "src/components/docs/ui/code-block.tsx:62 (text-[13px] leading-[1.6]), :59 (max-h-[40rem])",
+        "src/components/docs/ui/type-table.tsx:42 (text-[13px])",
+        "src/components/docs/home/command-line.tsx:16 (text-[13px])",
+        "src/components/docs/ui/callout.tsx:35 + src/components/docs/ui/tabs.tsx:99 (text-[15px] leading-[1.65])",
+        "src/components/docs/ui/pin.tsx:9,35 + src/components/docs/home/bits.tsx:18 + src/components/docs/home/docs-home.tsx:200,241 + src/components/docs/quick-add-input-demo.tsx:38,74 + src/components/docs/components.css:55 (text-[10px] / text-[11px])",
+        "src/components/docs/components.css:7 (text-[0.85em]) vs src/components/docs/home/bits.tsx:33 (text-[0.8125em])",
+        "src/components/docs/shell/page-shell.tsx:58 (sm:text-[2.75rem] leading-[1.05] tracking-[-0.03em]), :23,52 (max-w-[76rem] / [60rem] / [44rem])",
+        "src/app/docs/docs.css:16 (tracking-[-0.02em])",
+        "src/components/docs/components.css:12 (rounded-[0.25rem])",
+        "src/components/docs/shell/sidebar.tsx:102,140 + src/components/docs/shell/container.tsx:36 (duration-250, w-[85%] max-w-[380px])",
+        "metrics.json states.light-1440.prose (computed sizes)"
+      ],
+      "instances": 36,
+      "fix": "Collapse to the scale: sidebar/TOC/code/type-table -> text-sm (14) or text-xs (12), callout/tab body -> text-sm or inherit 16, pins/chips -> text-xs, h1 -> text-5xl like the home, tracking -> tracking-tight/tighter, duration-250 -> duration-200, rounded-[0.25rem] -> rounded-sm. Declare the three measures once as @theme tokens (--container-prose: 44rem, --container-page: 60rem, --container-wide: 76rem) and use max-w-prose-*/max-w-page utilities.",
+      "files": [
+        "src/components/docs/shell/sidebar.tsx",
+        "src/components/docs/shell/toc.tsx",
+        "src/components/docs/shell/page-shell.tsx",
+        "src/components/docs/shell/container.tsx",
+        "src/components/docs/ui/code-block.tsx",
+        "src/components/docs/ui/type-table.tsx",
+        "src/components/docs/ui/callout.tsx",
+        "src/components/docs/ui/tabs.tsx",
+        "src/components/docs/ui/pin.tsx",
+        "src/components/docs/components.css",
+        "src/app/docs/docs.css"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-08",
+      "dimension": "tokens",
+      "severity": "medium",
+      "title": "Fumadocs colours leak past the token mapping: 11 --color-fd-* variables are unmapped, and neutral.css re-hardcodes three inside the dark sidebar",
+      "evidence": [
+        "src/app/globals.css:18-36 (maps 16 vars; --color-fd-overlay, -info, -warning, -error, -success, -idea, -diff-add(-symbol), -diff-remove(-symbol), -article are not mapped)",
+        "src/app/globals.css:2 -> node_modules/fumadocs-ui/css/neutral.css:3-7 (.dark #nd-sidebar { --color-fd-muted: hsl(0,0%,16%); --color-fd-secondary: hsl(0,0%,18%); --color-fd-muted-foreground: hsl(0,0%,72%) })",
+        "measured in dark: #nd-sidebar --color-fd-muted = #292929 / --color-fd-muted-foreground = #b8b8b8 while <body> resolves both to the kloq tokens",
+        "measured: search overlay background rgba(0,0,0,0.2) from --color-fd-overlay (#0003), dialog shadow `shadow-2xl shadow-black/50`",
+        "33-search-empty--dark-1440.png"
+      ],
+      "instances": 14,
+      "fix": "In the [data-kloq-root] block add --color-fd-overlay (e.g. color-mix of --foreground), --color-fd-info/-warning/-error/-success -> var(--info)/var(--warning)/var(--destructive)/var(--success), and the diff colours; add `.dark #nd-sidebar { --color-fd-muted: var(--muted); --color-fd-secondary: var(--muted); --color-fd-muted-foreground: var(--muted-foreground) }` after the import (or stop importing neutral.css and keep only preset.css).",
+      "files": [
+        "src/app/globals.css"
+      ],
+      "touches_shared": true
+    },
+    {
+      "id": "DOC-09",
+      "dimension": "consistency",
+      "severity": "medium",
+      "title": "API reference prints identifiers in body sans — 12 export tables with no code styling — while every other table in the docs uses code chips in the first column",
+      "evidence": [
+        "content/docs/api.mdx:14-160 (| Kloq | component | …, | createSettings / DEFAULT_CONFIG / DEFAULT_SETTINGS | …)",
+        "content/docs/installation.mdx (| `kloq` | …), content/docs/keyboard.mdx, content/docs/slots.mdx (backticked first columns)",
+        "37-api-table--light-1440.png vs 35-table-keyboard--light-1440.png",
+        "src/components/docs/kloq-props.ts descriptions name props in plain text (\"Pair with onViewChange.\") — 37-props-reference-viewport--light-1440.png"
+      ],
+      "instances": 12,
+      "fix": "Backtick every export name in api.mdx (`Kloq`, `createSettings` / `DEFAULT_CONFIG` …) and backtick prop names inside KLOQ_PROPS descriptions (TypeTable's inline() already turns them into chips).",
+      "files": [
+        "content/docs/api.mdx",
+        "src/components/docs/kloq-props.ts"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-10",
+      "dimension": "consistency",
+      "severity": "medium",
+      "title": "TypeTable marks every row optional (`name?`) because no page passes `required` — including KloqPreferences, which the prose says has no optional fields",
+      "evidence": [
+        "src/components/docs/ui/type-table.tsx:44 ({!item.required && <span>?</span>})",
+        "content/docs/settings.mdx (\"nothing is optional\" above a table of showWeekends? … dailyAgenda?; composite rows render as \"open / onOpenChange?\")",
+        "src/components/docs/props-reference.tsx:11 (never forwards required)",
+        "37-type-table--light-1440.png, 37-type-table--light-375.png"
+      ],
+      "instances": 11,
+      "fix": "Make the marker opt-in (`optional?: boolean`, or infer from a trailing `?` in the key) and set it per row; mark KloqPreferences rows required; don't append a marker to composite keys.",
+      "files": [
+        "src/components/docs/ui/type-table.tsx",
+        "src/components/docs/props-reference.tsx",
+        "content/docs/settings.mdx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-11",
+      "dimension": "consistency",
+      "severity": "medium",
+      "title": "The docs home rebuilds pieces that already exist in docs/ui — the red pin exists four times, the eyebrow three, inline code twice with different sizes",
+      "evidence": [
+        "Pin: src/components/docs/ui/pin.tsx:4, src/components/docs/home/bits.tsx:13, src/components/landing/section.tsx:55, src/components/docs/components.css:55 (.docs-step::before)",
+        "Eyebrow: src/components/docs/ui/pin.tsx:22 (children API), src/components/docs/home/bits.tsx:4 (label API), src/components/landing/section.tsx:38",
+        "Inline code: src/components/docs/home/bits.tsx:31 (text-[0.8125em], inline classes) vs src/components/docs/components.css:6 (.docs-inline-code, text-[0.85em])",
+        "Card + chip markup inlined: src/components/docs/home/docs-home.tsx:235,241 (same classes as ui/card.tsx:40 and pin.tsx:31)",
+        "Live dot inlined: src/components/docs/home/docs-home.tsx:136-139 vs src/components/docs/ui/live-frame.tsx:25 + ui/pin.tsx:18",
+        "Text link: src/components/docs/home/bits.tsx:39 vs src/app/docs/docs.css:39-44",
+        "42-home-map--light-1440.png, 01-home-full--light-1440.png"
+      ],
+      "instances": 6,
+      "fix": "Delete home/bits.tsx: import Pin/Eyebrow/Chip from docs/ui/pin, Code from docs/ui/inline-code, Live from docs/ui/live-frame, Card from docs/ui/card (then from the primitives per the finding above). Have .docs-step::before and landing/section.tsx use the same Pin.",
+      "files": [
+        "src/components/docs/home/bits.tsx",
+        "src/components/docs/home/docs-home.tsx",
+        "src/components/docs/ui/pin.tsx",
+        "src/components/docs/components.css"
+      ],
+      "touches_shared": true
+    },
+    {
+      "id": "DOC-12",
+      "dimension": "consistency",
+      "severity": "low",
+      "title": "Two measures inside one article: markdown tables stop at 44rem, TypeTable / Callout / code run to 60rem, so the right edge is ragged and callout lines run ~110 characters",
+      "evidence": [
+        "src/app/docs/docs.css:60-64",
+        "02-installation-full--light-1440.png",
+        "26-api-full--light-1440.png (props table 912px wide, export tables 704px)",
+        "36-callout-warn--light-1440.png"
+      ],
+      "instances": 3,
+      "fix": "Pick one rule: text-bearing blocks (tables, TypeTable, Callout) share the 44rem measure; only frames (code, demos) span the column. Add `.docs-typetable, .docs-callout` to the max-width selector.",
+      "files": [
+        "src/app/docs/docs.css"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-13",
+      "dimension": "consistency",
+      "severity": "low",
+      "title": "Page h1 is 44px (sm:text-[2.75rem]) on content pages and 48px (sm:text-5xl) on the docs home",
+      "evidence": [
+        "src/components/docs/shell/page-shell.tsx:58",
+        "src/components/docs/home/docs-home.tsx:116",
+        "metrics.json pages.home.light-1440.headings (h1:48px) vs pages.events.light-1440.headings (h1:44px)"
+      ],
+      "instances": 2,
+      "fix": "Use text-4xl sm:text-5xl in both (one shared class string or a DocsTitle component).",
+      "files": [
+        "src/components/docs/shell/page-shell.tsx",
+        "src/components/docs/home/docs-home.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-14",
+      "dimension": "consistency",
+      "severity": "low",
+      "title": "The JSON-LD <script> is the first child of .prose, so the `:first-child` margin resets never match — every page has 60px under the header rule instead of 40px",
+      "evidence": [
+        "src/app/docs/[[...slug]]/page.tsx:24-30 (JsonLd rendered inside DocsPageShell children -> DocsBody)",
+        "src/app/docs/docs.css:66-71",
+        "measured on /docs/events: .prose children = SCRIPT, P (margin-top 20px), H2; header-to-paragraph gap 60px",
+        "06-events-full--light-1440.png"
+      ],
+      "instances": 26,
+      "fix": "Render <JsonLd> outside <DocsBody> (a sibling before DocsPageShell, or a `head` slot), or change the reset to `& > :first-child:not(script), & > script:first-child + *`.",
+      "files": [
+        "src/app/docs/[[...slug]]/page.tsx",
+        "src/app/docs/docs.css"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-15",
+      "dimension": "consistency",
+      "severity": "low",
+      "title": "Demo status bars state a view the demo is not showing: \"live · week\" over a collapsed day view at 375, and the home strip says \"day\" while the server-rendered calendar is a week",
+      "evidence": [
+        "src/components/docs/doc-demo.tsx:7,28 (label from props.view ?? props.defaultView)",
+        "src/components/docs/home/docs-home.tsx:140-141",
+        "13-constraints-full--light-375.png",
+        "03-quick-start-full--light-375.png",
+        "44-ssr-no-js-home--light-375.png"
+      ],
+      "instances": 3,
+      "fix": "Read the live view from useKloq() inside a small child of <Kloq> (or drop the view from the status text).",
+      "files": [
+        "src/components/docs/doc-demo.tsx",
+        "src/components/docs/home/docs-home.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-16",
+      "dimension": "consistency",
+      "severity": "low",
+      "title": "Dead docs components: Tabs/Tab, Steps/Step and Cards/Card are registered for MDX and styled in CSS but no page under content/ uses them",
+      "evidence": [
+        "src/components/docs/mdx.tsx:46-53",
+        "src/components/docs/ui/steps.tsx",
+        "src/components/docs/ui/tabs.tsx:36-103",
+        "src/components/docs/components.css:40-72 (.docs-tab-panel, .docs-steps, .docs-step, .docs-cards)",
+        "grep `<Tabs|<Steps|<Cards|<Card ` over content/: 0 matches"
+      ],
+      "instances": 6,
+      "fix": "Remove them (and their CSS) until a page needs them, or rebuild on the primitives when one does — unused variants are where drift starts.",
+      "files": [
+        "src/components/docs/mdx.tsx",
+        "src/components/docs/ui/steps.tsx",
+        "src/components/docs/ui/tabs.tsx",
+        "src/components/docs/ui/card.tsx",
+        "src/components/docs/components.css"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-17",
+      "dimension": "consistency",
+      "severity": "low",
+      "title": "A 404 under /docs drops the docs shell (no sidebar, search or link back to the docs) and logs a React error",
+      "evidence": [
+        "41-docs-404--light-1440.png, 41-docs-404--light-375.png",
+        "src/app/docs/[[...slug]]/page.tsx:15 (notFound() -> src/app/not-found.tsx; there is no src/app/docs/not-found.tsx)",
+        "console: \"Encountered a script tag while rendering React component…\" on /docs/this-page-does-not-exist (metrics.json states.*.errors)"
+      ],
+      "instances": 1,
+      "fix": "Add src/app/docs/[[...slug]]/not-found.tsx (or docs/not-found.tsx) that renders inside DocsShell with a search prompt and a link to /docs.",
+      "files": [
+        "src/app/docs/[[...slug]]/page.tsx"
+      ],
+      "touches_shared": true
+    },
+    {
+      "id": "DOC-18",
+      "dimension": "consistency",
+      "severity": "low",
+      "title": "Hover and active states are uneven: footer prev/next hover underline is drawn in --border and is invisible; TOC active is colour-only where sidebar active is also medium weight; top-bar active is colour-only",
+      "evidence": [
+        "src/components/docs/shell/page-footer.tsx:40 (decoration-border group-hover:underline)",
+        "src/components/docs/shell/toc.tsx:31 vs src/components/docs/shell/sidebar.tsx:30",
+        "src/components/docs/shell/top-bar.tsx:52",
+        "40-footer-next-hover--light-1440.png vs 40-footer-prev-next--light-1440.png",
+        "32-toc-active--light-1440.png"
+      ],
+      "instances": 3,
+      "fix": "Footer: group-hover:decoration-foreground (the prose-link hover). TOC active: add font-medium. Top bar: give the current item aria-current styling beyond colour (e.g. data-pressed/bg-accent).",
+      "files": [
+        "src/components/docs/shell/page-footer.tsx",
+        "src/components/docs/shell/toc.tsx",
+        "src/components/docs/shell/top-bar.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-19",
+      "dimension": "consistency",
+      "severity": "low",
+      "title": "Playground select triggers and items render 14px mono beside 12px mono labels — the `text-xs` override loses to the primitive's `sm:text-sm`",
+      "evidence": [
+        "src/components/docs/playground.tsx:91,96",
+        "measured: trigger font-size 14px with class text-xs present",
+        "38-playground-rest--light-1440.png"
+      ],
+      "instances": 2,
+      "fix": "Use `sm:text-xs` (or `text-xs!`) on SelectTrigger/SelectItem, or add a size to the Select primitive that carries its own type size.",
+      "files": [
+        "src/components/docs/playground.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-20",
+      "dimension": "consistency",
+      "severity": "low",
+      "title": "The home page uses the red-index eyebrow for two numbering systems at once: its own sections (\"03 examples\") and the docs sections listed inside them (\"02 examples\")",
+      "evidence": [
+        "src/components/docs/home/docs-home.tsx:101,189,223",
+        "01-home-full--light-1440.png",
+        "42-home-map--light-1440.png"
+      ],
+      "instances": 1,
+      "fix": "Number only the docs sections (they match the sidebar); give the home's own sections an un-numbered eyebrow.",
+      "files": [
+        "src/components/docs/home/docs-home.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-21",
+      "dimension": "responsive_dark",
+      "severity": "high",
+      "title": "Live calendars with responsive={false} draw day headers that don't line up with the grid whenever the pane is under ~541px: Sat/Sun labels are clipped and \"Tue 13\" sits over Wednesday's column",
+      "evidence": [
+        "src/components/docs/playground.tsx:151 (responsive={false} at every width) — used on /docs/playground and /docs/views",
+        "src/components/docs/home/home-calendar.tsx:28 (responsive={false}; week view from 640px)",
+        "measured: header row scrollWidth 541 vs clientWidth 462 (home @768), 397 (playground @1024), 333 (playground @375); header cells 68-73px wide over 38-57px columns",
+        "01-home-full--light-768.png, 01-home-full--dark-768.png",
+        "04-playground-full--light-1024.png, 04-playground-full--light-768.png, 04-playground-full--light-375.png, 04-playground-full--dark-375.png",
+        "10-views-full--light-375.png"
+      ],
+      "instances": 3,
+      "fix": "Docs side: stop disabling the collapse where seven columns can't fit — HomeCalendar: week only from `lg`, 3-day between sm and lg; Playground: keep responsive on below `lg` (the knobs stack there anyway) or pass responsive={{ … }} thresholds sized to the pane. Library side (packages/kloq day-header row): make the header grid columns minmax(0,1fr) with truncation so it can never out-grow the canvas.",
+      "files": [
+        "src/components/docs/playground.tsx",
+        "src/components/docs/home/home-calendar.tsx"
+      ],
+      "touches_shared": true
+    },
+    {
+      "id": "DOC-22",
+      "dimension": "responsive_dark",
+      "severity": "high",
+      "title": "At 375, 19 of the 29 markdown tables are wider than the screen (up to 722px in a 335px column): the Notes column is cut off mid-word with no scroll affordance",
+      "evidence": [
+        "src/components/docs/components.css:75-77,94-96 (.docs-table overflow-x-auto; .docs-table code { white-space: nowrap })",
+        "metrics.json pages.*.light-375.scrollers — theming 722, ics 654, persistence 629, installation 485, api 344-477 (10 tables), slots 382, registry 352, time-zones 352, chrome 345, quick-add 338",
+        "26-api-full--light-375.png, 02-installation-full--light-375.png, 14-theming-full--light-375.png, 15-slots-full--light-375.png, 37-api-table--light-375.png"
+      ],
+      "instances": 19,
+      "fix": "Below `sm` stack each row (display:block cells with the header as a mono label, as TypeTable already does), or at minimum let code wrap (`overflow-wrap:anywhere` instead of nowrap), set `table-layout: fixed` with sensible column widths, and add an edge fade/scroll shadow so the cut is legible as scrollable.",
+      "files": [
+        "src/components/docs/components.css",
+        "src/components/docs/ui/table.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-23",
+      "dimension": "responsive_dark",
+      "severity": "medium",
+      "title": "Docs home hero at 375: the third CTA drops alone onto a second row and the live strip wraps into a ragged right-aligned orphan line",
+      "evidence": [
+        "src/components/docs/home/docs-home.tsx:123-133 (three size=lg buttons in flex-wrap)",
+        "src/components/docs/home/docs-home.tsx:135-145 (ml-auto item in a wrapping row)",
+        "42-home-hero-viewport--light-375.png",
+        "01-home-full--light-375.png, 01-home-full--dark-375.png"
+      ],
+      "instances": 2,
+      "fix": "Below `sm` make the CTAs a 2-up grid with Playground as a text link beneath (or size=\"default\" so three fit); drop `ml-auto` under `sm` so the strip wraps left-aligned, or hide the two geometry facts on phones.",
+      "files": [
+        "src/components/docs/home/docs-home.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-24",
+      "dimension": "responsive_dark",
+      "severity": "medium",
+      "title": "On untitled code blocks the floating copy button sits on top of the first line when it is long — always on touch devices, where the button is permanently visible",
+      "evidence": [
+        "src/components/docs/ui/code-block.tsx:39 (--padding-right: 3.5rem only pads the end of the scroll width), :51 (absolute end-2 top-2 … pointer-coarse:opacity-100)",
+        "34-code-plain-hover--light-375.png (icon over the closing brace) vs 34-code-plain-rest--light-375.png",
+        "52 untitled fences across content/docs (68 fences, 16 with a title)"
+      ],
+      "instances": 52,
+      "fix": "Give untitled blocks the same h-9 header strip (glyph + copy) as titled ones below `sm`/on coarse pointers, or reserve the space with a sticky right-hand gutter (`position: sticky; right: 0` inside the scroller with a bg-card fade) instead of absolute positioning over the text.",
+      "files": [
+        "src/components/docs/ui/code-block.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-25",
+      "dimension": "responsive_dark",
+      "severity": "medium",
+      "title": "Code theme contrast: comments are 3.58:1 in dark (github-dark #6A737D on the #1b1b1b card) and parameter tokens are 3.49:1 in light",
+      "evidence": [
+        "measured on /docs/theming: dark rgb(106,115,125) on figure bg = 3.58; light rgb(227,98,9) on white = 3.49 (metrics.json states.*.codeContrast)",
+        "src/components/docs/example.tsx:11 and src/components/docs/playground.tsx:109 (themes github-light / github-dark; MDX fences use the same defaults)",
+        "14-theming-full--dark-1440.png, 34-code-plain-rest--dark-1440.png"
+      ],
+      "instances": 2,
+      "fix": "Override the two offenders with shiki `colorReplacements` (rehype-code options, example.tsx THEMES, playground SNIPPET_OPTIONS): dark comment #6A737D -> the --muted-foreground value (4.65:1 on this surface), light parameter #E36209 -> a darker orange that clears 4.5:1. Re-measure with states.*.codeContrast.",
+      "files": [
+        "src/components/docs/components.css",
+        "src/components/docs/example.tsx",
+        "src/components/docs/playground.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-26",
+      "dimension": "a11y",
+      "severity": "high",
+      "title": "The mobile navigation drawer is not a modal: focus never enters it, Tab walks the page behind the overlay, Escape does not close it and the page behind still scrolls",
+      "evidence": [
+        "src/components/docs/shell/sidebar.tsx:137-155 (fumadocs SidebarDrawerOverlay + SidebarDrawerContent composed by hand)",
+        "measured at 375 (metrics.json states.light-375.drawer, drawerAfter50Tabs, drawerAfterEscape): <aside id=nd-sidebar-mobile> has no role or aria-modal; after opening, focus is still on the header trigger (focusInDrawer false); 50 Tabs later focus is on a code block's Copy button in the article behind the overlay; after Escape data-state is still \"open\"",
+        "one-off probe: with the drawer open a wheel gesture scrolled the document behind it to y=3699 (no scroll lock)",
+        "31-sidebar-drawer-open--light-375.png, 31-sidebar-drawer-open--dark-375.png"
+      ],
+      "instances": 1,
+      "fix": "Render the drawer through the site Sheet/Drawer primitive (src/components/ui/sheet.tsx — Base UI Dialog: focus trap, Escape, scroll lock, aria-modal, labelled title) driven by fumadocs' useSidebar().open/setOpen, with the page tree inside it.",
+      "files": [
+        "src/components/docs/shell/sidebar.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-27",
+      "dimension": "a11y",
+      "severity": "medium",
+      "title": "No docs link has a designed focus style: 44 sidebar links, TOC, prose links, heading anchors, footer and the search pill fall back to the UA outline tinted ring/50 — 1.54:1 on light, 1.89:1 on dark — while Buttons get ring-2",
+      "evidence": [
+        "metrics.json states.light-1440.focusByKind (sidebar-item 44x outline \"auto 1px oklab(0.708 … / 0.5)\"; buttons use box-shadow ring)",
+        "packages/kloq/src/styles/tokens.css:10 (`* { @apply border-border outline-ring/50 }`), packages/kloq/src/styles/kloq.css:167 (--ring neutral-400 = 2.58:1 on white even at full strength)",
+        "src/components/docs/shell/sidebar.tsx:27-30, src/components/docs/shell/toc.tsx:31, src/components/docs/shell/page-footer.tsx:37, src/components/docs/shell/top-bar.tsx:35,39,84, src/app/docs/docs.css:39-44",
+        "43-focus-sidebar-item--light-1440.png, 43-focus-toc-item--light-1440.png, 43-focus-prose-link--light-1440.png, 43-focus-footer-link--light-1440.png, 43-focus-search-pill--dark-1440.png"
+      ],
+      "instances": 60,
+      "fix": "One docs-wide rule: `#nd-docs-layout a:focus-visible, header a:focus-visible { @apply rounded-sm outline-2 outline-offset-2 outline-ring }` (sidebar rows: inset ring so it isn't clipped), and raise --ring to >= 3:1 against --background in the token layer.",
+      "files": [
+        "src/app/docs/docs.css",
+        "src/components/docs/shell/sidebar.tsx",
+        "src/components/docs/shell/toc.tsx",
+        "src/components/docs/shell/page-footer.tsx",
+        "src/components/docs/shell/top-bar.tsx"
+      ],
+      "touches_shared": true
+    },
+    {
+      "id": "DOC-28",
+      "dimension": "a11y",
+      "severity": "medium",
+      "title": "Links inside markdown tables are invisible as links: no underline, same colour as the cell text",
+      "evidence": [
+        "src/components/docs/ui/table.tsx:5 (.docs-table is not-prose, so docs.css:39-44 link styling doesn't reach it)",
+        "content/docs/api.mdx:40,69,72,105; content/docs/views.mdx:26; content/docs/registry.mdx:48",
+        "measured on /docs/api: text-decoration none, colour identical to the parent td",
+        "37-api-table--light-1440.png, 26-api-full--light-1440.png"
+      ],
+      "instances": 7,
+      "fix": "Add `.docs-table a { @apply text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground }` (same for `.docs-typetable p a`).",
+      "files": [
+        "src/components/docs/components.css"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-29",
+      "dimension": "a11y",
+      "severity": "low",
+      "title": "Every code block is a focusable region landmark named \"code\" (or \"<file> code\") whether or not it scrolls — up to 8 identical landmarks and extra tab stops per page",
+      "evidence": [
+        "src/components/docs/ui/code-block.tsx:55-59 (role=region aria-label tabIndex=0 unconditionally)",
+        "metrics.json pages.timeline.light-1440.codeBlocks = 8",
+        "34-code-region-focus--light-1440.png"
+      ],
+      "instances": 68,
+      "fix": "Only set tabIndex/role when scrollWidth > clientWidth or scrollHeight > clientHeight (ResizeObserver in the client part), and label untitled blocks by language (\"tsx code\").",
+      "files": [
+        "src/components/docs/ui/code-block.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-30",
+      "dimension": "a11y",
+      "severity": "low",
+      "title": "TypeTable is a grid of divs — the \"prop / type · description\" header and rows carry no table semantics",
+      "evidence": [
+        "src/components/docs/ui/type-table.tsx:35-41",
+        "37-type-table--light-1440.png"
+      ],
+      "instances": 11,
+      "fix": "Use <table>/<thead>/<tbody> (or role=table/row/columnheader/cell) with the name cell as <th scope=row>; keep the grid layout via display:grid on rows.",
+      "files": [
+        "src/components/docs/ui/type-table.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-31",
+      "dimension": "a11y",
+      "severity": "low",
+      "title": "No skip link and thin landmarks: ~50 tab stops (top bar + 44 sidebar links) before the article, the top-bar <nav> is unlabelled and the page tree sits in a bare <aside>",
+      "evidence": [
+        "src/components/docs/shell/top-bar.tsx:32,43",
+        "src/components/docs/shell/sidebar.tsx:96-98",
+        "metrics.json states.light-1440.firstStops / skipLink=false; measured landmarks: nav (no label) x1, aside#nd-sidebar (no label), header x3"
+      ],
+      "instances": 3,
+      "fix": "Add a visually-hidden-until-focused \"Skip to content\" link to #nd-page as the first child of DocsTopBar; aria-label=\"Primary\" on the top nav; wrap the tree in <nav aria-label=\"Docs\">.",
+      "files": [
+        "src/components/docs/shell/top-bar.tsx",
+        "src/components/docs/shell/sidebar.tsx",
+        "src/components/docs/shell/page-shell.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-32",
+      "dimension": "a11y",
+      "severity": "low",
+      "title": "The \"docs\" link beside the wordmark is a 29x16px target",
+      "evidence": [
+        "src/components/docs/shell/top-bar.tsx:39",
+        "metrics.json pages.*.smallTargets",
+        "30-topbar--light-375.png"
+      ],
+      "instances": 1,
+      "fix": "Give it py-1.5 px-1 -mx-1 (>= 24px tall) or render it through Button variant=\"ghost\" size=\"xs\".",
+      "files": [
+        "src/components/docs/shell/top-bar.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-33",
+      "dimension": "a11y",
+      "severity": "low",
+      "title": "Small mono text in red-500 on the light background is 3.81:1 — section indexes at 12px and \"you are here\" at 10px",
+      "evidence": [
+        "measured on /docs/theming light: eyebrow index colour against the page background = 3.81:1 (4.75:1 in dark)",
+        "src/components/docs/home/docs-home.tsx:200 (text-[10px] text-red-500)",
+        "src/components/docs/shell/page-shell.tsx:54, src/components/docs/shell/sidebar.tsx:62, src/components/docs/home/bits.tsx:7",
+        "42-home-map--light-1440.png"
+      ],
+      "instances": 4,
+      "fix": "When the brand token lands, give it a text-safe light value (red-600 is 4.8:1) for foreground use, and lift \"you are here\" to text-xs.",
+      "files": [
+        "src/components/docs/home/docs-home.tsx",
+        "src/components/docs/shell/page-shell.tsx",
+        "src/components/docs/shell/sidebar.tsx",
+        "src/components/docs/home/bits.tsx"
+      ],
+      "touches_shared": true
+    },
+    {
+      "id": "DOC-34",
+      "dimension": "perf",
+      "severity": "high",
+      "title": "Every docs page ships the whole calendar engine: the 20 pages with no calendar on them load the same 42 scripts (12.2 MB dev) as the playground, because one catch-all route statically imports every demo into its MDX map",
+      "evidence": [
+        "src/components/docs/mdx.tsx:15-22 (static imports of ConstraintsDemo, QuickAddInputDemo, DocDemo, Playground, Example, ExampleGallery, DocsHome)",
+        "src/app/docs/[[...slug]]/page.tsx:5,31",
+        "measured (dev, Turbopack, unminified): /docs/events, /docs/api, /docs/quick-start and /docs all = 42 JS files / 12,242 KB; /pricing = 15 files / 3,928 KB",
+        "the SSR HTML of /docs/events carries <script src> for packages_kloq_src_calendar (1,195 KB), _lib (393 KB), _ui (199 KB), _timeline (182 KB), _design-mode (179 KB), _calendar_event-panel (154 KB) and @base-ui select/slider/combobox/menu — with zero <Kloq> on the page (metrics.json pages.events.light-1440.kloqInstances = 0)",
+        "only 6 of 26 top-level pages mount a calendar: home, quick-start, playground, views, timeline, constraints"
+      ],
+      "instances": 20,
+      "fix": "Register the heavy entries lazily in getMDXComponents: `const Playground = dynamic(() => import(\"./playground\").then(m => m.Playground), { loading: () => <LiveFramePlaceholder height=… /> })`, likewise DocDemo, ConstraintsDemo, QuickAddInputDemo, ExamplePreview and HomeCalendar — each with a fixed-height placeholder so there is no shift. Production numbers need the perf agent's build to confirm (no build was run here).",
+      "files": [
+        "src/components/docs/mdx.tsx",
+        "src/components/docs/home/docs-home.tsx",
+        "src/components/docs/example.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-35",
+      "dimension": "perf",
+      "severity": "medium",
+      "title": "The playground highlights its 3-10 line snippet with shiki in the browser: the engine, the tsx grammar and two themes (351 KB dev) download on /docs/playground and /docs/views and re-run on every knob change",
+      "evidence": [
+        "src/components/docs/playground.tsx:6,109,184 (fumadocs DynamicCodeBlock)",
+        "measured: node_modules_@shikijs (143 KB) + langs/tsx (182 KB) + themes github-dark/light (13 KB each); 48 files / 13,532 KB vs 42 / 12,242 KB on other docs pages",
+        "38-playground-snippet-changed--light-1440.png"
+      ],
+      "instances": 2,
+      "fix": "The snippet grammar is closed (snippetFor emits `<Kloq`, attribute names, string/number/boolean/object values): emit spans directly from snippetFor with the same --shiki-light/--shiki-dark variables, or pre-highlight on the server and patch values. Every other block on the site is already highlighted at build/server time.",
+      "files": [
+        "src/components/docs/playground.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-36",
+      "dimension": "perf",
+      "severity": "medium",
+      "title": "/docs/constraints fails hydration on every load where browser and server locales differ: the unavailable-slot label is formatted with the runtime locale, React throws and regenerates the tree on the client",
+      "evidence": [
+        "pageerror on all three captures: \"Hydration failed because the server rendered text didn't match the client\" — `+ Unavailable, Monday, October 12, 12:30 PM – 1:30 PM` / `- Unavailable, Monday 12 October, 12:30 PM – 1:30 PM` (metrics.json pages.constraints.*.errors)",
+        "packages/kloq/src/lib/announce.ts:116 (describeUnavailable), packages/kloq/src/calendar/time-shade.tsx:128",
+        "src/components/docs/constraints-demo.tsx:65-73 (the only docs page that passes constraints)",
+        "13-constraints-full--light-1440.png, 13-constraints-full--light-375.png (Next \"2 Issues\" badge)"
+      ],
+      "instances": 1,
+      "fix": "Library: format the label with the calendar's resolved `locale` (default \"en-US\", like every other label) instead of the environment default, or render the sr-only list after mount. Until then the demo can pass locale=\"en-US\" explicitly.",
+      "files": [
+        "src/components/docs/constraints-demo.tsx"
+      ],
+      "touches_shared": true
+    },
+    {
+      "id": "DOC-37",
+      "dimension": "perf",
+      "severity": "medium",
+      "title": "On phones the docs home paints a squeezed 7-column week calendar from the server, then throws it away and mounts a day view after hydration (two full calendar mounts and a visible swap)",
+      "evidence": [
+        "src/components/docs/home/home-calendar.tsx:19-27 (useMediaQuery(\"max-sm\") is false on the server; key={phone ? \"day\" : \"week\"} forces a remount)",
+        "src/hooks/use-media-query.ts:60-62",
+        "measured at 375 with JS on: seven day-header cells from 276 ms, replaced by a single day at 816 ms (dev); with JS off the week stays (states.light-375.ssr.home.dayHeaders = 7)",
+        "44-ssr-no-js-home--light-375.png vs 42-home-hero-viewport--light-375.png"
+      ],
+      "instances": 1,
+      "fix": "Don't branch in JS: render one <Kloq> with the library's own responsive collapse (it already drops to a day below 640px without a remount), or render both variants behind `sm:hidden` / `max-sm:hidden` wrappers inside LazyMount so only the matching one mounts.",
+      "files": [
+        "src/components/docs/home/home-calendar.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-38",
+      "dimension": "perf",
+      "severity": "low",
+      "title": "CodeBlock is a client component in full, so every fence (68 across the top-level pages, up to 8 on one page) hydrates for the sake of one ref",
+      "evidence": [
+        "src/components/docs/ui/code-block.tsx:1,25-28",
+        "metrics.json pages.*.codeBlocks"
+      ],
+      "instances": 68,
+      "fix": "Make CodeBlock a server component; CopyButton (already client) can find its text with `closest(\"figure\")?.querySelector(\"pre\")?.textContent`.",
+      "files": [
+        "src/components/docs/ui/code-block.tsx",
+        "src/components/docs/ui/copy-button.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-39",
+      "dimension": "perf",
+      "severity": "low",
+      "title": "Collapsing the sidebar animates grid-template-columns on the page grid for 250ms — a full-page layout per frame, including any live calendar in the article",
+      "evidence": [
+        "src/components/docs/shell/container.tsx:36 (transition-[grid-template-columns] duration-250)",
+        "31-sidebar-collapsed--light-1440.png"
+      ],
+      "instances": 1,
+      "fix": "Snap the column and animate only the sidebar's translate (already transitioned in sidebar.tsx:102), or gate the grid transition behind motion-safe and cut it to 150ms.",
+      "files": [
+        "src/components/docs/shell/container.tsx"
+      ],
+      "touches_shared": false
+    }
+  ],
+  "shared_requests": [
+    "packages/kloq/src/styles/kloq.css (+ @theme): add a brand accent token (--brand / --brand-foreground, text-safe on light) — docs uses raw red-500 21 times, the landing uses the same literal (DOC-06, DOC-33).",
+    "packages/kloq/src/styles/tokens.css:10 and kloq.css:167: the base `outline-ring/50` is 1.54:1 on light and --ring itself is 2.58:1 on white; raise --ring to >= 3:1 and/or add a global `a:focus-visible` rule in src/app/globals.css (DOC-27).",
+    "packages/kloq day-header row: with responsive={false} the header grid sizes to min-content (541px) and overflows a narrower root, misaligning labels and columns — use minmax(0,1fr) columns with truncation (DOC-21).",
+    "packages/kloq/src/lib/announce.ts:116 / calendar/time-shade.tsx:128: describeUnavailable formats with the environment locale, so SSR and client disagree and hydration fails; use the calendar's resolved locale (DOC-36).",
+    "src/app/globals.css:18-36: map the remaining --color-fd-* variables (overlay, info, warning, error, success, idea, diff-*) and neutralise fumadocs neutral.css's `.dark #nd-sidebar` hard-coded hsl overrides (DOC-08).",
+    "src/components/ui: add one shared CopyButton built on Button (docs has two, landing a third: src/components/landing/copy-button.tsx) (DOC-01).",
+    "src/components/ui/tabs.tsx: allow a compact/mono underline style (hairline indicator, text-xs) so docs/ui/tabs.tsx can wrap it instead of re-implementing it (DOC-02).",
+    "src/components/ui/select.tsx: a size that carries its own type size — className=\"text-xs\" loses to `sm:text-sm` (DOC-19).",
+    "src/app/not-found.tsx / root layout: a 404 under /docs renders the global page without the docs shell and logs \"Encountered a script tag while rendering React component\" (DOC-17).",
+    "src/components/landing/section.tsx:38,55: the landing's Pin/Eyebrow are the third copy of docs/ui/pin.tsx — share one (DOC-11).",
+    "Note for whoever owns hooks: src/hooks/use-media-query.ts maps `md` to 800px while Tailwind's md is 768px — any JS/CSS breakpoint pair on md disagrees between 768 and 799."
+  ],
+  "screenshots": 398
+}

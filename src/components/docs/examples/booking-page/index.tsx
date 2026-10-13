@@ -1,18 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import {
-  Kloq,
-  createConstraints,
-  formatViewTitle,
-  localZone,
-  slotAllowed,
-  useIsClient,
-  useKloq,
-  type CalEvent,
-} from "kloq";
+import { Kloq, createConstraints, localZone, slotAllowed, useIsClient, type CalEvent } from "kloq";
 import { Button } from "@/components/ui/button";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Form } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Nav } from "../parts";
 import {
   DRAFT_ID,
   HOST,
@@ -24,16 +18,15 @@ import {
   whenLabel,
 } from "./data";
 
-// the visitor never sees an editor: the confirm card on the left is the panel
+// the confirm card beside the grid is the panel; the built-in editor never opens
 const SLOTS = { EventPanel: () => null };
 
 export default function BookingPageExample() {
   const [events, setEvents] = useState<CalEvent[]>([]);
-  const [busy] = useState(() => busyCalendar()); // what a fetch would set
+  const [busy] = useState(() => busyCalendar());
   const [booked, setBooked] = useState<CalEvent | null>(null);
   const draft = events.find((e) => e.id === DRAFT_ID);
 
-  // busy windows + host hours + confirmed bookings; rebuilt as bookings land
   const constraints = useMemo(() => hostConstraints(busy, events), [busy, events]);
 
   const onEventsChange = (next: CalEvent[]) => {
@@ -44,82 +37,92 @@ export default function BookingPageExample() {
 
   const propose = ({ start }: { start: Date }) => {
     const end = new Date(start.getTime() + HOST.minutes * 60_000);
-    // the same pure check the grid runs — a 30-min call must fit the clicked slot
+    // a 30-minute call has to fit, not just the slot that was clicked
     if (!slotAllowed(createConstraints(constraints), { start, end, allDay: false })) return;
     setBooked(null);
     setEvents((prev) => [...prev.filter((e) => e.readOnly), draftBooking(start, end)]);
   };
 
-  const confirm = (form: FormData) => {
+  const confirm = (guest: Record<string, string>) => {
     if (!draft) return;
-    const booking = confirmBooking(draft, {
-      name: String(form.get("name") || "Guest"),
-      email: String(form.get("email") || "guest@example.com"),
-    });
+    const booking = confirmBooking(draft, { name: guest.name, email: guest.email });
     setEvents((prev) => [...prev.filter((e) => e.id !== DRAFT_ID), booking]);
     setBooked(booking);
   };
 
   return (
-    <div className="grid h-[34rem] grid-rows-[auto_1fr] sm:grid-cols-[16rem_1fr] sm:grid-rows-1">
-      <aside className="flex flex-col gap-5 border-b p-4 sm:border-r sm:border-b-0">
-        <Host />
-        {booked ? (
-          <div className="flex flex-col gap-2 border-t pt-4">
-            <p className="font-mono text-xs text-muted-foreground">confirmed</p>
-            <p className="text-sm font-medium">{booked.title}</p>
-            <p className="font-mono text-xs text-muted-foreground tabular-nums">{whenLabel(booked)}</p>
-            <Button variant="outline" size="sm" className="mt-2 self-start" onClick={() => setBooked(null)}>
-              Book another
-            </Button>
-          </div>
-        ) : draft ? (
-          <form action={confirm} className="flex flex-col gap-3 border-t pt-4">
-            <p className="font-mono text-xs text-muted-foreground tabular-nums">{whenLabel(draft)}</p>
-            <Input name="name" placeholder="Your name" aria-label="Your name" size="sm" />
-            <Input name="email" type="email" placeholder="you@example.com" aria-label="Email" size="sm" />
-            <div className="flex items-center gap-2">
-              <Button type="submit" size="sm">Confirm</Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => setEvents((prev) => prev.filter((e) => e.readOnly))}
-              >
-                Cancel
+    <div className="@container flex flex-col">
+      <div className="flex flex-col @2xl:h-136 @2xl:flex-row">
+        <aside className="flex shrink-0 flex-col gap-5 border-b p-4 @2xl:w-64 @2xl:border-r @2xl:border-b-0">
+          <Host />
+          {booked ? (
+            <div className="flex flex-col gap-2 border-t pt-4">
+              <p className="font-mono text-xs text-muted-foreground">confirmed</p>
+              <p className="text-sm font-medium">{booked.title}</p>
+              <p className="font-mono text-xs text-muted-foreground tabular-nums">{whenLabel(booked)}</p>
+              <Button variant="outline" size="sm" className="mt-2 self-start" onClick={() => setBooked(null)}>
+                Book another
               </Button>
             </div>
-          </form>
-        ) : (
-          <p className="border-t pt-4 text-sm text-muted-foreground">
-            Click a free slot. The hatched time is busy — the grid refuses it. Drag the green block
-            to adjust.
-          </p>
-        )}
-      </aside>
+          ) : draft ? (
+            <Form className="flex flex-col gap-3 border-t pt-4" onFormSubmit={confirm}>
+              <p className="font-mono text-xs text-muted-foreground tabular-nums">{whenLabel(draft)}</p>
+              <Field name="name" className="items-stretch">
+                <FieldLabel>Name</FieldLabel>
+                <Input autoComplete="name" required size="sm" />
+                <FieldError />
+              </Field>
+              <Field name="email" className="items-stretch">
+                <FieldLabel>Email</FieldLabel>
+                <Input type="email" autoComplete="email" required size="sm" />
+                <FieldError />
+              </Field>
+              <div className="flex items-center gap-2">
+                <Button type="submit" size="sm">
+                  Confirm
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setEvents((prev) => prev.filter((e) => e.readOnly))}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </Form>
+          ) : (
+            <p className="border-t pt-4 text-sm text-muted-foreground">
+              Click a free slot. The hatched time is busy — the grid refuses it. Drag the green block
+              to adjust.
+            </p>
+          )}
+        </aside>
 
-      <Kloq
-        view={3}
-        responsive={false}
-        dayStartHour={9}
-        dayEndHour={18}
-        snapMinutes={30}
-        minEventMinutes={30}
-        workingHours={HOST.hours}
-        constraints={constraints}
-        events={events}
-        onEventsChange={onEventsChange}
-        onSlotClick={propose}
-        components={SLOTS}
-        persistence={false}
-        designMode={false}
-        storage={false}
-      >
-        <Kloq.Toolbar>
-          <Nav />
-          <span className="font-mono text-xs text-muted-foreground">{HOST.minutes}-min slots</span>
-        </Kloq.Toolbar>
-      </Kloq>
+        <div className="h-112 min-w-0 shrink-0 @2xl:h-auto @2xl:flex-1">
+          <Kloq
+            view={3}
+            responsive={false}
+            dayStartHour={9}
+            dayEndHour={18}
+            snapMinutes={30}
+            minEventMinutes={30}
+            workingHours={HOST.hours}
+            constraints={constraints}
+            events={events}
+            onEventsChange={onEventsChange}
+            onSlotClick={propose}
+            components={SLOTS}
+            persistence={false}
+            designMode={false}
+            storage={false}
+          >
+            <Kloq.Toolbar>
+              <Nav />
+              <span className="font-mono text-xs text-muted-foreground">{HOST.minutes}-min slots</span>
+            </Kloq.Toolbar>
+          </Kloq>
+        </div>
+      </div>
     </div>
   );
 }
@@ -134,23 +137,6 @@ function Host() {
         {HOST.title} · {HOST.minutes} min
       </p>
       <p className="mt-2 font-mono text-xs text-muted-foreground">{isClient ? localZone() : " "}</p>
-    </div>
-  );
-}
-
-function Nav() {
-  const k = useKloq();
-  const isClient = useIsClient();
-  return (
-    <div className="flex items-center gap-1">
-      <Button variant="ghost" size="icon-xs" aria-label="Earlier" onClick={() => k.step(-1)}>‹</Button>
-      <span className="min-w-36 text-center font-mono text-xs text-muted-foreground tabular-nums">
-        {isClient ? formatViewTitle(k.view) : " "}
-      </span>
-      <Button variant="ghost" size="icon-xs" aria-label="Later" onClick={() => k.step(1)}>›</Button>
-      {!k.atToday && (
-        <Button variant="ghost" size="xs" onClick={k.goToday}>Today</Button>
-      )}
     </div>
   );
 }

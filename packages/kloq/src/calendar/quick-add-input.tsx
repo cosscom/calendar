@@ -5,8 +5,8 @@
  * via a mirrored, aria-hidden div under a transparent-text `<input>`.
  */
 
-import { CalendarClock, CornerDownLeft } from "lucide-react";
-import { useEffect, useMemo, useRef } from "react";
+import { CalendarClock } from "lucide-react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type React from "react";
 import { cn } from "../lib/utils";
 import {
@@ -14,38 +14,30 @@ import {
   quickAddPreview,
   type QuickAddSegment,
 } from "../lib/quick-add-view";
-import type { QuickAddResult, QuickAddTokenKind } from "../lib/quick-add";
-import { Kbd } from "../ui/kbd";
+import { QUICK_ADD_KIND_ORDER, QUICK_ADD_KINDS } from "../lib/quick-add-kinds";
+import type { QuickAddResult } from "../lib/quick-add";
+import { Badge } from "../ui/badge";
+import { CommandFooter } from "../ui/command";
+import { KbdKeys } from "./kbd-keys";
 
-const KIND_STYLE: Record<QuickAddTokenKind, string> = {
-  date: "decoration-blue-500 dark:decoration-blue-400 bg-blue-500/10 dark:bg-blue-400/15",
-  time: "decoration-violet-500 dark:decoration-violet-400 bg-violet-500/10 dark:bg-violet-400/15",
-  duration:
-    "decoration-emerald-500 dark:decoration-emerald-400 bg-emerald-500/10 dark:bg-emerald-400/15",
-  location:
-    "decoration-amber-500 dark:decoration-amber-400 bg-amber-500/12 dark:bg-amber-400/15",
-  attendee: "decoration-rose-500 dark:decoration-rose-400 bg-rose-500/10 dark:bg-rose-400/15",
-};
+/** The ⌘K field row: the same box and type as `CommandInput`, ringed only outside the palette. */
+export const COMMAND_FIELD_ROW =
+  "mx-2.5 my-1.5 rounded-lg ring-ring transition-shadow not-in-data-[slot=command-dialog-popup]:has-[input:focus-visible]:ring-2";
+export const COMMAND_FIELD =
+  "h-9.5 px-[calc(--spacing(3)-1px)] font-sans text-base leading-9.5 tracking-normal sm:h-8.5 sm:text-sm sm:leading-8.5";
 
-// written out, not derived: Tailwind only ships classes it can see in source
-const KIND_SWATCH: Record<QuickAddTokenKind, string> = {
-  date: "bg-blue-500 dark:bg-blue-400",
-  time: "bg-violet-500 dark:bg-violet-400",
-  duration: "bg-emerald-500 dark:bg-emerald-400",
-  location: "bg-amber-500 dark:bg-amber-400",
-  attendee: "bg-rose-500 dark:bg-rose-400",
-};
+const SPEAK_AFTER_MS = 700;
 
-const KIND_LABEL: Record<QuickAddTokenKind, string> = {
-  date: "date",
-  time: "time",
-  duration: "duration",
-  location: "location",
-  attendee: "person",
-};
-
-// the mirror and the input must share these metrics exactly
-const TYPE = "px-3 py-2 text-base leading-6 font-sans tracking-normal";
+/** `text` once typing has paused, so a live region reads the result and not every keystroke. */
+export function useSpoken(text: string, enabled: boolean): string {
+  const [spoken, setSpoken] = useState("");
+  useEffect(() => {
+    if (!enabled) return;
+    const t = setTimeout(() => setSpoken(text), SPEAK_AFTER_MS);
+    return () => clearTimeout(t);
+  }, [text, enabled]);
+  return enabled ? spoken : "";
+}
 
 interface QuickAddInputProps {
   value: string;
@@ -59,6 +51,8 @@ interface QuickAddInputProps {
   /** Escape on an already-empty value. */
   onBack?: () => void;
   autoFocus?: boolean;
+  /** `false` keeps the preview out of the live region, for a demo that drives `value`. */
+  announce?: boolean;
 }
 
 export function QuickAddInput({
@@ -69,20 +63,31 @@ export function QuickAddInput({
   onCommit,
   onBack,
   autoFocus = true,
+  announce = true,
 }: QuickAddInputProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const mirrorRef = useRef<HTMLDivElement>(null);
+  const previewId = useId();
 
   const segments: QuickAddSegment[] = useMemo(
     () =>
       result.confidence === "none"
         ? [{ text: value, kind: null }]
-        : highlightSegments(value, result.tokens),
+        : highlightSegments(value, result.tokens, result.ignored),
     [value, result],
   );
 
   const preview = useMemo(() => quickAddPreview(result, now), [result, now]);
   const ready = value.trim().length > 0;
+  const ignored = result.ignored.map((t) => t.text).join(", ");
+  const spoken = useSpoken(
+    ready
+      ? [preview.title, preview.when, ...preview.chips, ignored && `ignored: ${ignored}`]
+          .filter(Boolean)
+          .join(", ")
+      : "",
+    announce,
+  );
 
   useEffect(() => {
     const input = inputRef.current;
@@ -102,7 +107,7 @@ export function QuickAddInput({
       return;
     }
     if (e.key === "Escape" && onBack) {
-      // stopPropagation: otherwise the surrounding dialog's Escape closes the whole menu
+      // otherwise the surrounding dialog's Escape closes the whole menu
       e.preventDefault();
       e.stopPropagation();
       if (value) onValueChange("");
@@ -112,89 +117,92 @@ export function QuickAddInput({
 
   return (
     <div className="flex flex-col">
-      <div className="relative px-2.5 py-1.5">
-        <div className="relative">
-          <div
-            aria-hidden
-            ref={mirrorRef}
-            className={cn(
-              "pointer-events-none absolute inset-0 select-none overflow-hidden whitespace-pre text-transparent",
-              TYPE,
-            )}
-          >
-            {segments.map((s, i) =>
-              s.kind ? (
-                <span
-                  key={i}
-                  className={cn(
-                    "rounded-[3px] underline decoration-2 underline-offset-4 motion-safe:transition-colors",
-                    KIND_STYLE[s.kind],
-                  )}
-                >
-                  {s.text}
-                </span>
-              ) : (
-                <span key={i}>{s.text}</span>
-              ),
-            )}
-          </div>
-          <input
-            ref={inputRef}
-            value={value}
-            onChange={(e) => onValueChange(e.target.value)}
-            onScroll={() => {
-              const mirror = mirrorRef.current;
-              if (mirror && inputRef.current)
-                mirror.scrollLeft = inputRef.current.scrollLeft;
-            }}
-            onKeyDown={onKeyDown}
-            placeholder="lunch with sam@acme.com tomorrow 1pm at Padella"
-            aria-label="Quick add an event"
-            aria-describedby="kloq-quick-add-preview"
-            autoComplete="off"
-            spellCheck={false}
-            className={cn(
-              "relative w-full bg-transparent text-foreground caret-foreground outline-none placeholder:text-muted-foreground",
-              TYPE,
-            )}
-          />
+      <div className={cn(COMMAND_FIELD_ROW, "relative")}>
+        <div
+          aria-hidden
+          ref={mirrorRef}
+          className={cn(
+            "pointer-events-none absolute inset-0 select-none overflow-hidden whitespace-pre text-transparent",
+            COMMAND_FIELD,
+          )}
+        >
+          {segments.map((s, i) =>
+            s.ignored ? (
+              // read, then overruled: struck through, in no kind's colour
+              <span
+                key={i}
+                data-ignored
+                className="rounded-xs bg-muted line-through decoration-muted-foreground decoration-2"
+              >
+                {s.text}
+              </span>
+            ) : s.kind ? (
+              <span
+                key={i}
+                className={cn(
+                  "rounded-xs underline decoration-2 underline-offset-4 motion-safe:transition-colors",
+                  QUICK_ADD_KINDS[s.kind].mark,
+                )}
+              >
+                {s.text}
+              </span>
+            ) : (
+              <span key={i}>{s.text}</span>
+            ),
+          )}
         </div>
+        <input
+          ref={inputRef}
+          value={value}
+          onChange={(e) => onValueChange(e.target.value)}
+          onScroll={() => {
+            const mirror = mirrorRef.current;
+            if (mirror && inputRef.current)
+              mirror.scrollLeft = inputRef.current.scrollLeft;
+          }}
+          onKeyDown={onKeyDown}
+          placeholder="lunch with sam@acme.com tomorrow 1pm at Padella"
+          aria-label="Quick add an event"
+          aria-describedby={previewId}
+          autoComplete="off"
+          spellCheck={false}
+          className={cn(
+            "relative w-full bg-transparent text-foreground caret-foreground outline-none placeholder:text-muted-foreground",
+            COMMAND_FIELD,
+          )}
+        />
       </div>
 
       <div
-        id="kloq-quick-add-preview"
-        aria-live="polite"
-        // a fixed height, not a minimum: the preview rewrites itself on every
-        // keystroke, and a growing box shifts everything below it
+        id={previewId}
+        // a fixed height: the preview rewrites itself per keystroke and must not shift what follows
         className="flex h-17 flex-col gap-1 overflow-hidden border-t px-5 py-3"
       >
         {ready ? (
           <>
             <div className="flex items-baseline gap-2">
-              {/* flex-1: the title's box stays put as the text rewrites, so the
-                  confidence note beside it never moves */}
               <span className="min-w-0 flex-1 truncate font-medium text-sm text-foreground">
                 {preview.title}
               </span>
-              {preview.confidence !== "full" ? (
-                <span className="shrink-0 text-[11px] text-muted-foreground">
+              {ignored ? (
+                <span className="min-w-0 shrink truncate text-2xs text-muted-foreground">
+                  ignored: <s>{ignored}</s>
+                </span>
+              ) : preview.confidence !== "full" ? (
+                <span className="shrink-0 text-2xs text-muted-foreground">
                   {preview.confidence === "none" ? "no date found" : "partial match"}
                 </span>
               ) : null}
             </div>
-            {/* one line that scrolls, never a second line that grows the box */}
             <div className="flex items-center gap-x-2 overflow-x-auto text-xs text-muted-foreground [scrollbar-width:none]">
               <span className="inline-flex shrink-0 items-center gap-1.5">
-                <CalendarClock className="size-3.5" />
+                <CalendarClock aria-hidden className="size-3.5" />
                 {preview.when ?? "—"}
               </span>
               {preview.chips.map((chip) => (
-                <span
-                  key={chip}
-                  className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground"
-                >
+                <Badge key={chip} variant="secondary" size="sm">
                   {chip}
-                </span>
+                </Badge>
               ))}
             </div>
           </>
@@ -205,25 +213,37 @@ export function QuickAddInput({
           </p>
         )}
       </div>
+      <span className="sr-only" aria-live="polite">
+        {spoken}
+      </span>
 
-      <div className="flex items-center justify-between gap-2 rounded-b-[calc(var(--radius-2xl)-1px)] border-t px-5 py-3 text-muted-foreground text-xs">
+      <CommandFooter>
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          {(Object.keys(KIND_LABEL) as QuickAddTokenKind[]).map((kind) => (
-            <span key={kind} className="inline-flex items-center gap-1.5">
-              <span
-                className={cn("h-0.5 w-3 rounded-full", KIND_SWATCH[kind])}
-              />
-              {KIND_LABEL[kind]}
+          {QUICK_ADD_KIND_ORDER.map((kind) => (
+            <span
+              key={kind}
+              className={cn(
+                "rounded-xs px-0.5 underline decoration-2 underline-offset-4",
+                QUICK_ADD_KINDS[kind].mark,
+              )}
+            >
+              {QUICK_ADD_KINDS[kind].label}
             </span>
           ))}
         </span>
-        <span className="flex shrink-0 items-center gap-1.5">
-          <Kbd>
-            <CornerDownLeft className="size-3" />
-          </Kbd>
-          create
+        <span className="flex shrink-0 items-center gap-3">
+          <span className="flex items-center gap-1.5">
+            <KbdKeys keys={["↵"]} />
+            create
+          </span>
+          {onBack ? (
+            <span className="flex items-center gap-1.5">
+              <KbdKeys keys={["esc"]} />
+              back
+            </span>
+          ) : null}
         </span>
-      </div>
+      </CommandFooter>
     </div>
   );
 }

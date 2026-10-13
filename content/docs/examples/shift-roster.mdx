@@ -4,8 +4,8 @@ description: Five people, one week, as timeline lanes — drag to schedule, drag
 ---
 
 Five people, one week, opening to close, each on their own row. A shift is a
-bar coloured by the person working it; days off are just wider bars covering
-the whole day, tinted with the same colour. The legend counts rostered hours
+bar coloured by the person working it; days off are wider bars covering the
+whole day, labelled "All day" and hatched because they are marked free. The legend counts rostered hours
 from the live events — resize Ben's Saturday and his number moves.
 
 <Example name="shift-roster" />
@@ -27,10 +27,10 @@ from the live events — resize Ben's Saturday and his number moves.
   and nothing limits that patch to the field `laneOf` reads
   ([a worked custom adapter](/docs/resources#a-row-is-whatever-you-say-it-is)).
 - Days off are ordinary events with `allDay: true` spanning midnight to
-  midnight (`dateOnlyAt` / `dateOnlyAfter`, unchanged from before) — the
-  timeline has no all-day lane to promote them into, so they simply render as
-  a bar the width of the day, same as any other timed booking.
-- `workingHours={{ start: 6, end: 22 }}` tints outside the café's hours on
+  midnight (`dateOnlyAt` / `dateOnlyAfter`) — the
+  timeline has no all-day lane to promote them into, so they render as a bar
+  the width of the day; `busy: false` is what draws the hatch.
+- `workingHours` (`{ start: 6, end: 22 }`) tints outside the café's hours on
   every day the window covers, and `density="compact"` shrinks the bars to
   fit five rows without scrolling.
 - `events` / `onEventsChange` make the roster React state

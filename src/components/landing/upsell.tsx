@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
+import { TEXT_LINK } from "@/components/site/text-link";
 import { sourceCta } from "@/flags";
 import { cn } from "@/lib/utils";
 
@@ -8,9 +10,9 @@ export async function Upsell({ children, className }: { children: ReactNode; cla
   const cta = await sourceCta();
   return (
     <p className={cn("flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-muted-foreground", className)}>
-      <span className="rounded-full border border-foreground/25 px-1.5 py-px text-[10px] leading-4 text-foreground">Source</span>
+      <Badge variant="outline">Source</Badge>
       <span>{children}</span>
-      <Link href={cta.href} className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
+      <Link href={cta.href} className={TEXT_LINK}>
         {cta.upsell}
       </Link>
     </p>

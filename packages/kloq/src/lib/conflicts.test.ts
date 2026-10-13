@@ -14,6 +14,9 @@ import {
   SELF_PARTICIPANT,
   sharedParticipants,
   type ConflictOptions,
+  conflictScopeOf,
+  registerConflictScope,
+  setConflictScope,
 } from "./conflicts";
 import { formatInstant, type Attendee, type CalEvent } from "./calendar-types";
 
@@ -418,5 +421,75 @@ describe("describeConflicts", () => {
     expect(describeConflicts([ev("a", 9, 10, { title: "  " })])).toBe(
       "Overlaps Untitled",
     );
+  });
+});
+
+describe("sameResource", () => {
+  const room = (e: CalEvent) => (e as unknown as { resourceId?: string }).resourceId;
+  const inRoom = (id: string, from: number, to: number, resourceId: string) =>
+    ({ ...ev(id, from, to), resourceId }) as unknown as CalEvent;
+  const sameResource = (a: CalEvent, b: CalEvent) => room(a) === room(b);
+
+  it("overlapping bookings on different resources do not conflict", () => {
+    const a = inRoom("a", 9, 11, "boardroom");
+    const b = inRoom("b", 10, 12, "studio");
+    const c = inRoom("c", 10, 12, "boardroom");
+    expect(ids(conflictsFor(a, [a, b, c], { ...shared, viewer: "me@x.io" }))).toEqual(["b", "c"]);
+    expect(ids(conflictsFor(a, [a, b, c], { ...shared, viewer: "me@x.io", sameResource }))).toEqual(["c"]);
+  });
+
+  it("a registered scope is never applied on its own: a check names its scope", () => {
+    const store = {};
+    const a = inRoom("a", 9, 11, "boardroom");
+    const b = inRoom("b", 10, 12, "studio");
+    expect(conflictScopeOf(store)).toBeUndefined();
+
+    setConflictScope(store, sameResource);
+    expect(conflictScopeOf(store)).toBe(sameResource);
+    // a check that does not ask for the store's scope is untouched by it
+    expect(isConflicting(a, b)).toBe(true);
+    expect(isConflicting(a, b, { sameResource: conflictScopeOf(store) })).toBe(false);
+
+    setConflictScope(store, null);
+    expect(conflictScopeOf(store)).toBeUndefined();
+  });
+
+  it("two stores keep their own scope: mounting one view never changes another's conflicts", () => {
+    const person = (e: CalEvent) => (e as unknown as { staffId?: string }).staffId;
+    const samePerson = (a: CalEvent, b: CalEvent) => person(a) === person(b);
+    const calendar = {};
+    const rooms = {};
+    const people = {};
+    const a = { ...inRoom("a", 9, 12, "sunroom"), staffId: "ada" } as unknown as CalEvent;
+    const b = { ...inRoom("b", 10, 11, "sunroom"), staffId: "ben" } as unknown as CalEvent;
+    const c = { ...inRoom("c", 10, 11, "boardroom"), staffId: "ada" } as unknown as CalEvent;
+    const seen = (store: object) =>
+      ids(conflictsFor(a, [a, b, c], { sameResource: conflictScopeOf(store) }));
+
+    expect(seen(calendar)).toEqual(["b", "c"]);
+
+    const offRooms = registerConflictScope(rooms, sameResource);
+    const offPeople = registerConflictScope(people, samePerson);
+    expect(seen(calendar)).toEqual(["b", "c"]);
+    expect(seen(rooms)).toEqual(["b"]);
+    expect(seen(people)).toEqual(["c"]);
+
+    offPeople();
+    expect(seen(rooms)).toEqual(["b"]);
+    expect(conflictScopeOf(people)).toBeUndefined();
+    offRooms();
+    expect(seen(rooms)).toEqual(["b", "c"]);
+  });
+
+  it("two views on one store unregister only themselves", () => {
+    const store = {};
+    const other: typeof sameResource = () => true;
+    const offFirst = registerConflictScope(store, sameResource);
+    const offSecond = registerConflictScope(store, other);
+    expect(conflictScopeOf(store)).toBe(other);
+    offSecond();
+    expect(conflictScopeOf(store)).toBe(sameResource);
+    offFirst();
+    expect(conflictScopeOf(store)).toBeUndefined();
   });
 });

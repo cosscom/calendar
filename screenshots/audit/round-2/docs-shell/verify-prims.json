@@ -1,0 +1,698 @@
+{
+ "callouts-light": [
+  {
+   "type": "warn",
+   "role": "note",
+   "slot": "alert",
+   "w": 704,
+   "border": "oklab(0.769006 0.0640422 0.176756 / 0.32)",
+   "bg": "oklab(0.769006 0.0640422 0.176756 / 0.04)",
+   "radius": "14px",
+   "icon": "lab(72.7183 31.8672 97.9407)",
+   "iconContrast": 2.07,
+   "title": "Warning",
+   "titleFont": "14px/500",
+   "bodyFont": "14px/20px",
+   "bodyContrast": 5.4,
+   "codeInBody": "12.25px"
+  }
+ ],
+ "table-light": {
+  "th": {
+   "height": "36px",
+   "paddingLeft": "0px",
+   "paddingRight": "16px",
+   "paddingTop": "8px",
+   "whiteSpace": "normal",
+   "lineHeight": "19.5px",
+   "fontSize": "12px",
+   "fontFamily": "\"Geist Mono\", \"Geist Mono Fallback\", ui-monospace, SFMono-Regular, Menlo, monospace",
+   "fontWeight": "400",
+   "color": "color(srgb 0.40631 0.406393 0.406368)"
+  },
+  "td": {
+   "paddingLeft": "0px",
+   "paddingTop": "10px",
+   "whiteSpace": "normal",
+   "lineHeight": "22.75px",
+   "fontSize": "14px",
+   "verticalAlign": "top",
+   "color": "lab(15.204 0 -0.00000596046)"
+  },
+  "td2": {
+   "color": "color(srgb 0.40631 0.406393 0.406368)",
+   "fontSize": "14px"
+  },
+  "tr": {
+   "borderBottomColor": "oklab(0 0 0 / 0.08)",
+   "borderBottomWidth": "1px"
+  },
+  "kbdSlots": {
+   "kbd": 25
+  },
+  "kbd": {
+   "fontFamily": "Inter, \"Inter Fallback\"",
+   "fontSize": "12px",
+   "height": "20px",
+   "backgroundColor": "oklab(0 0 0 / 0.04)",
+   "color": "color(srgb 0.40631 0.406393 0.406368)",
+   "borderRadius": "4px",
+   "boxShadow": "none",
+   "borderTopWidth": "0px"
+  },
+  "kbdInTopbar": {
+   "fontFamily": "Inter, \"Inter Fallback\"",
+   "fontSize": "12px",
+   "height": "20px",
+   "backgroundColor": "oklab(0 0 0 / 0.04)",
+   "color": "color(srgb 0.40631 0.406393 0.406368)",
+   "borderRadius": "4px",
+   "boxShadow": "none",
+   "borderTopWidth": "0px"
+  }
+ },
+ "table-hover-light": "rgba(0, 0, 0, 0)",
+ "topbar-light": [
+  {
+   "t": "Skip to content",
+   "slot": null,
+   "w": 127,
+   "h": 34,
+   "font": "14px/500",
+   "current": null,
+   "bg": "rgb(255, 255, 255)",
+   "color": "lab(15.204 0 -0.00000596046)",
+   "href": "#nd-page"
+  },
+  {
+   "t": "",
+   "slot": null,
+   "w": 59,
+   "h": 26,
+   "font": "16px/400",
+   "current": null,
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "lab(15.204 0 -0.00000596046)",
+   "href": "/"
+  },
+  {
+   "t": "docs",
+   "slot": "button",
+   "w": 45,
+   "h": 24,
+   "font": "12px/500",
+   "current": null,
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "color(srgb 0.40631 0.406393 0.406368)",
+   "href": "/docs"
+  },
+  {
+   "t": "Docs",
+   "slot": "button",
+   "w": 54,
+   "h": 28,
+   "font": "14px/500",
+   "current": "page",
+   "bg": "oklab(0 0 0 / 0.04)",
+   "color": "lab(15.204 0 -0.00000596046)",
+   "href": "/docs"
+  },
+  {
+   "t": "Examples",
+   "slot": "button",
+   "w": 85,
+   "h": 28,
+   "font": "14px/500",
+   "current": null,
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "color(srgb 0.40631 0.406393 0.406368)",
+   "href": "/docs/examples"
+  },
+  {
+   "t": "Playground",
+   "slot": "button",
+   "w": 96,
+   "h": 28,
+   "font": "14px/500",
+   "current": null,
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "color(srgb 0.40631 0.406393 0.406368)",
+   "href": "/docs/playground"
+  },
+  {
+   "t": "Demo",
+   "slot": "button",
+   "w": 59,
+   "h": 28,
+   "font": "14px/500",
+   "current": null,
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "color(srgb 0.40631 0.406393 0.406368)",
+   "href": "/demo"
+  },
+  {
+   "t": "Search⌘K",
+   "slot": "button",
+   "w": 95,
+   "h": 28,
+   "font": "14px/400",
+   "current": null,
+   "bg": "rgb(255, 255, 255)",
+   "color": "color(srgb 0.40631 0.406393 0.406368)",
+   "href": null
+  },
+  {
+   "t": "Switch to dark",
+   "slot": "button",
+   "w": 28,
+   "h": 28,
+   "font": "14px/500",
+   "current": null,
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "lab(15.204 0 -0.00000596046)",
+   "href": null
+  },
+  {
+   "t": "Install",
+   "slot": "button",
+   "w": 60,
+   "h": 28,
+   "font": "14px/500",
+   "current": null,
+   "bg": "lab(15.204 0 -0.00000596046)",
+   "color": "lab(98.26 0 0)",
+   "href": "/docs/installation"
+  },
+  {
+   "t": "Search",
+   "slot": "button",
+   "w": 0,
+   "h": 0,
+   "font": "14px/500",
+   "current": null,
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "lab(15.204 0 -0.00000596046)",
+   "href": null
+  },
+  {
+   "t": "Open Sidebar",
+   "slot": null,
+   "w": 0,
+   "h": 0,
+   "font": "14px/500",
+   "current": null,
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "lab(15.204 0 -0.00000596046)",
+   "href": null
+  }
+ ],
+ "shell-type-light": {
+  "sidebarItem": "14px/20px/400 Inter color(srgb 0.40631 0.406393 0.406368) c=5.57",
+  "sidebarActive": "14px/20px/500 Inter lab(15.204 0 -0.00000596046) c=15.13",
+  "sidebarSep": "12px/16px/400 \"Geist Mono\" color(srgb 0.40631 0.406393 0.406368) c=5.57",
+  "sidebarIndex": "12px/16px/400 \"Geist Mono\" lab(48.4493 77.4328 61.5452) c=4.77",
+  "tocItem": "14px/20px/400 Inter color(srgb 0.40631 0.406393 0.406368) c=5.57",
+  "tocActive": "14px/20px/500 Inter lab(15.204 0 -0.00000596046) c=15.13",
+  "tocLabel": "12px/16px/400 \"Geist Mono\" color(srgb 0.40631 0.406393 0.406368) c=5.57",
+  "eyebrowIndex": "12px/16px/400 \"Geist Mono\" lab(48.4493 77.4328 61.5452) c=4.77",
+  "h1": "48px/48px/600 Inter lab(15.204 0 -0.00000596046) c=15.13",
+  "lede": "18px/28px/400 Inter color(srgb 0.40631 0.406393 0.406368) c=5.57",
+  "h2": "24px/30px/600 Inter lab(15.204 0 -0.00000596046) c=15.13",
+  "h3": null,
+  "p": "16px/27.2px/400 Inter oklab(0.268999 -0.00000260025 0.00000627339 / 0.9) c=11.15",
+  "inlineCode": "14px/23.8px/400 \"Geist Mono\" lab(15.204 0 -0.00000596046) c=13.88",
+  "footerVersion": "12px/16px/400 \"Geist Mono\" color(srgb 0.40631 0.406393 0.406368) c=5.57"
+ },
+ "errors-light": [],
+ "callouts-dark": [
+  {
+   "type": "warn",
+   "role": "note",
+   "slot": "alert",
+   "w": 704,
+   "border": "oklab(0.769006 0.0640422 0.176756 / 0.32)",
+   "bg": "oklab(0.769006 0.0640422 0.176756 / 0.04)",
+   "radius": "14px",
+   "icon": "lab(72.7183 31.8672 97.9407)",
+   "iconContrast": 8.01,
+   "title": "Warning",
+   "titleFont": "14px/500",
+   "bodyFont": "14px/20px",
+   "bodyContrast": 5.09,
+   "codeInBody": "12.25px"
+  }
+ ],
+ "table-dark": {
+  "th": {
+   "height": "36px",
+   "paddingLeft": "0px",
+   "paddingRight": "16px",
+   "paddingTop": "8px",
+   "whiteSpace": "normal",
+   "lineHeight": "19.5px",
+   "fontSize": "12px",
+   "fontFamily": "\"Geist Mono\", \"Geist Mono Fallback\", ui-monospace, SFMono-Regular, Menlo, monospace",
+   "fontWeight": "400",
+   "color": "color(srgb 0.550193 0.550269 0.550246)"
+  },
+  "td": {
+   "paddingLeft": "0px",
+   "paddingTop": "10px",
+   "whiteSpace": "normal",
+   "lineHeight": "22.75px",
+   "fontSize": "14px",
+   "verticalAlign": "top",
+   "color": "lab(96.52 -0.0000298023 0.0000119209)"
+  },
+  "td2": {
+   "color": "color(srgb 0.550193 0.550269 0.550246)",
+   "fontSize": "14px"
+  },
+  "tr": {
+   "borderBottomColor": "oklab(0.999994 0.0000455678 0.0000200868 / 0.06)",
+   "borderBottomWidth": "1px"
+  },
+  "kbdSlots": {
+   "kbd": 25
+  },
+  "kbd": {
+   "fontFamily": "Inter, \"Inter Fallback\"",
+   "fontSize": "12px",
+   "height": "20px",
+   "backgroundColor": "oklab(0.999994 0.0000455678 0.0000200868 / 0.04)",
+   "color": "color(srgb 0.550193 0.550269 0.550246)",
+   "borderRadius": "4px",
+   "boxShadow": "none",
+   "borderTopWidth": "0px"
+  },
+  "kbdInTopbar": {
+   "fontFamily": "Inter, \"Inter Fallback\"",
+   "fontSize": "12px",
+   "height": "20px",
+   "backgroundColor": "oklab(0.999994 0.0000455678 0.0000200868 / 0.04)",
+   "color": "color(srgb 0.550193 0.550269 0.550246)",
+   "borderRadius": "4px",
+   "boxShadow": "none",
+   "borderTopWidth": "0px"
+  }
+ },
+ "table-hover-dark": "rgba(0, 0, 0, 0)",
+ "topbar-dark": [
+  {
+   "t": "Skip to content",
+   "slot": null,
+   "w": 127,
+   "h": 34,
+   "font": "14px/500",
+   "current": null,
+   "bg": "color(srgb 0.0874075 0.0874239 0.087419)",
+   "color": "lab(96.52 -0.0000298023 0.0000119209)",
+   "href": "#nd-page"
+  },
+  {
+   "t": "",
+   "slot": null,
+   "w": 59,
+   "h": 26,
+   "font": "16px/400",
+   "current": null,
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "lab(96.52 -0.0000298023 0.0000119209)",
+   "href": "/"
+  },
+  {
+   "t": "docs",
+   "slot": "button",
+   "w": 45,
+   "h": 24,
+   "font": "12px/500",
+   "current": null,
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "color(srgb 0.550193 0.550269 0.550246)",
+   "href": "/docs"
+  },
+  {
+   "t": "Docs",
+   "slot": "button",
+   "w": 54,
+   "h": 28,
+   "font": "14px/500",
+   "current": "page",
+   "bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.04)",
+   "color": "lab(96.52 -0.0000298023 0.0000119209)",
+   "href": "/docs"
+  },
+  {
+   "t": "Examples",
+   "slot": "button",
+   "w": 85,
+   "h": 28,
+   "font": "14px/500",
+   "current": null,
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "color(srgb 0.550193 0.550269 0.550246)",
+   "href": "/docs/examples"
+  },
+  {
+   "t": "Playground",
+   "slot": "button",
+   "w": 96,
+   "h": 28,
+   "font": "14px/500",
+   "current": null,
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "color(srgb 0.550193 0.550269 0.550246)",
+   "href": "/docs/playground"
+  },
+  {
+   "t": "Demo",
+   "slot": "button",
+   "w": 59,
+   "h": 28,
+   "font": "14px/500",
+   "current": null,
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "color(srgb 0.550193 0.550269 0.550246)",
+   "href": "/demo"
+  },
+  {
+   "t": "Search⌘K",
+   "slot": "button",
+   "w": 95,
+   "h": 28,
+   "font": "14px/400",
+   "current": null,
+   "bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.0256)",
+   "color": "color(srgb 0.550193 0.550269 0.550246)",
+   "href": null
+  },
+  {
+   "t": "Switch to light",
+   "slot": "button",
+   "w": 28,
+   "h": 28,
+   "font": "14px/500",
+   "current": null,
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "lab(96.52 -0.0000298023 0.0000119209)",
+   "href": null
+  },
+  {
+   "t": "Install",
+   "slot": "button",
+   "w": 60,
+   "h": 28,
+   "font": "14px/500",
+   "current": null,
+   "bg": "lab(96.52 -0.0000298023 0.0000119209)",
+   "color": "lab(15.204 0 -0.00000596046)",
+   "href": "/docs/installation"
+  },
+  {
+   "t": "Search",
+   "slot": "button",
+   "w": 0,
+   "h": 0,
+   "font": "14px/500",
+   "current": null,
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "lab(96.52 -0.0000298023 0.0000119209)",
+   "href": null
+  },
+  {
+   "t": "Open Sidebar",
+   "slot": null,
+   "w": 0,
+   "h": 0,
+   "font": "14px/500",
+   "current": null,
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "lab(96.52 -0.0000298023 0.0000119209)",
+   "href": null
+  }
+ ],
+ "shell-type-dark": {
+  "sidebarItem": "14px/20px/400 Inter color(srgb 0.550193 0.550269 0.550246) c=5.38",
+  "sidebarActive": "14px/20px/500 Inter lab(96.52 -0.0000298023 0.0000119209) c=16.60",
+  "sidebarSep": "12px/16px/400 \"Geist Mono\" color(srgb 0.550193 0.550269 0.550246) c=5.38",
+  "sidebarIndex": "12px/16px/400 \"Geist Mono\" lab(63.7053 60.745 31.3109) c=6.27",
+  "tocItem": "14px/20px/400 Inter color(srgb 0.550193 0.550269 0.550246) c=5.38",
+  "tocActive": "14px/20px/500 Inter lab(96.52 -0.0000298023 0.0000119209) c=16.60",
+  "tocLabel": "12px/16px/400 \"Geist Mono\" color(srgb 0.550193 0.550269 0.550246) c=5.38",
+  "eyebrowIndex": "12px/16px/400 \"Geist Mono\" lab(63.7053 60.745 31.3109) c=6.27",
+  "h1": "48px/48px/600 Inter lab(96.52 -0.0000298023 0.0000119209) c=16.60",
+  "lede": "18px/28px/400 Inter color(srgb 0.550193 0.550269 0.550246) c=5.38",
+  "h2": "24px/30px/600 Inter lab(96.52 -0.0000298023 0.0000119209) c=16.60",
+  "h3": null,
+  "p": "16px/27.2px/400 Inter oklab(0.969998 -0.00000959635 0.0000227094 / 0.9) c=13.60",
+  "inlineCode": "14px/23.8px/400 \"Geist Mono\" lab(96.52 -0.0000298023 0.0000119209) c=15.09",
+  "footerVersion": "12px/16px/400 \"Geist Mono\" color(srgb 0.550193 0.550269 0.550246) c=5.38"
+ },
+ "errors-dark": [],
+ "code-light-1440": [
+  {
+   "titled": false,
+   "btn": [
+    24,
+    24
+   ],
+   "slot": "button",
+   "name": "Copy code",
+   "opacity": "0",
+   "overlapsText": false,
+   "btnLeft": 1161,
+   "scrollerRight": 1161,
+   "scrollable": false,
+   "tabindex": "-1",
+   "figW": 912
+  },
+  {
+   "titled": false,
+   "btn": [
+    24,
+    24
+   ],
+   "slot": "button",
+   "name": "Copy code",
+   "opacity": "0",
+   "overlapsText": false,
+   "btnLeft": 1161,
+   "scrollerRight": 1161,
+   "scrollable": false,
+   "tabindex": "-1",
+   "figW": 912
+  },
+  {
+   "titled": false,
+   "btn": [
+    24,
+    24
+   ],
+   "slot": "button",
+   "name": "Copy code",
+   "opacity": "0",
+   "overlapsText": false,
+   "btnLeft": 1161,
+   "scrollerRight": 1161,
+   "scrollable": false,
+   "tabindex": "-1",
+   "figW": 912
+  },
+  {
+   "titled": false,
+   "btn": [
+    24,
+    24
+   ],
+   "slot": "button",
+   "name": "Copy code",
+   "opacity": "0",
+   "overlapsText": false,
+   "btnLeft": 1161,
+   "scrollerRight": 1161,
+   "scrollable": false,
+   "tabindex": "-1",
+   "figW": 912
+  },
+  {
+   "titled": true,
+   "btn": [
+    24,
+    24
+   ],
+   "slot": "button",
+   "name": "Copy app/layout.tsx",
+   "opacity": "1",
+   "overlapsText": false,
+   "btnLeft": 1159,
+   "scrollerRight": 1191,
+   "scrollable": false,
+   "tabindex": "-1",
+   "figW": 912
+  }
+ ],
+ "code-light-375": [
+  {
+   "titled": false,
+   "btn": [
+    28,
+    28
+   ],
+   "slot": "button",
+   "name": "Copy code",
+   "opacity": "1",
+   "overlapsText": true,
+   "btnLeft": 320,
+   "scrollerRight": 320,
+   "scrollable": true,
+   "tabindex": "0",
+   "figW": 335
+  },
+  {
+   "titled": false,
+   "btn": [
+    28,
+    28
+   ],
+   "slot": "button",
+   "name": "Copy code",
+   "opacity": "1",
+   "overlapsText": true,
+   "btnLeft": 320,
+   "scrollerRight": 320,
+   "scrollable": true,
+   "tabindex": "0",
+   "figW": 335
+  },
+  {
+   "titled": false,
+   "btn": [
+    28,
+    28
+   ],
+   "slot": "button",
+   "name": "Copy code",
+   "opacity": "1",
+   "overlapsText": false,
+   "btnLeft": 320,
+   "scrollerRight": 320,
+   "scrollable": true,
+   "tabindex": "0",
+   "figW": 335
+  },
+  {
+   "titled": false,
+   "btn": [
+    28,
+    28
+   ],
+   "slot": "button",
+   "name": "Copy code",
+   "opacity": "1",
+   "overlapsText": true,
+   "btnLeft": 320,
+   "scrollerRight": 320,
+   "scrollable": true,
+   "tabindex": "0",
+   "figW": 335
+  },
+  {
+   "titled": true,
+   "btn": [
+    28,
+    28
+   ],
+   "slot": "button",
+   "name": "Copy app/layout.tsx",
+   "opacity": "1",
+   "overlapsText": false,
+   "btnLeft": 318,
+   "scrollerRight": 354,
+   "scrollable": true,
+   "tabindex": "0",
+   "figW": 335
+  }
+ ],
+ "code-dark-375": [
+  {
+   "titled": false,
+   "btn": [
+    28,
+    28
+   ],
+   "slot": "button",
+   "name": "Copy code",
+   "opacity": "1",
+   "overlapsText": true,
+   "btnLeft": 320,
+   "scrollerRight": 320,
+   "scrollable": true,
+   "tabindex": "0",
+   "figW": 335
+  },
+  {
+   "titled": false,
+   "btn": [
+    28,
+    28
+   ],
+   "slot": "button",
+   "name": "Copy code",
+   "opacity": "1",
+   "overlapsText": true,
+   "btnLeft": 320,
+   "scrollerRight": 320,
+   "scrollable": true,
+   "tabindex": "0",
+   "figW": 335
+  },
+  {
+   "titled": false,
+   "btn": [
+    28,
+    28
+   ],
+   "slot": "button",
+   "name": "Copy code",
+   "opacity": "1",
+   "overlapsText": false,
+   "btnLeft": 320,
+   "scrollerRight": 320,
+   "scrollable": true,
+   "tabindex": "0",
+   "figW": 335
+  },
+  {
+   "titled": false,
+   "btn": [
+    28,
+    28
+   ],
+   "slot": "button",
+   "name": "Copy code",
+   "opacity": "1",
+   "overlapsText": true,
+   "btnLeft": 320,
+   "scrollerRight": 320,
+   "scrollable": true,
+   "tabindex": "0",
+   "figW": 335
+  },
+  {
+   "titled": true,
+   "btn": [
+    28,
+    28
+   ],
+   "slot": "button",
+   "name": "Copy app/layout.tsx",
+   "opacity": "1",
+   "overlapsText": false,
+   "btnLeft": 318,
+   "scrollerRight": 354,
+   "scrollable": true,
+   "tabindex": "0",
+   "figW": 335
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+probe reveal …
+probe reveal done
+probe findings …
+probe findings done
+shots: 580  pngs on disk: 585  seconds: 653
+overflow: none
+console errors: none
+clipped or overflowing in a state: none
+failures: none
+exit 0

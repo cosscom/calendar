@@ -1,21 +1,19 @@
-import { cloneElement, isValidElement, type ComponentProps, type ReactElement } from "react";
+import { cloneElement, isValidElement, type ComponentProps, type ComponentType, type ReactElement } from "react";
 import defaultMdxComponents from "fumadocs-ui/mdx";
 import type { MDXComponents } from "mdx/types";
 import { cn } from "@/lib/utils";
 import { Kbd } from "@/components/ui/kbd";
+import { TEXT_LINK } from "@/components/site/text-link";
 import { CodeBlock, type CodeBlockProps } from "./ui/code-block";
 import { Code } from "./ui/inline-code";
 import { Callout } from "./ui/callout";
-import { Card, Cards } from "./ui/card";
-import { Step, Steps } from "./ui/steps";
-import { Tab, Tabs } from "./ui/tabs";
 import { TypeTable } from "./ui/type-table";
-import { Table } from "./ui/table";
+import { tableComponents } from "./ui/table";
 import { Heading } from "./ui/heading";
-import { ConstraintsDemo } from "./constraints-demo";
-import { QuickAddInputDemo } from "./quick-add-input-demo";
+import { ConstraintsDemo, QuickAddInputDemo } from "./ui/demos";
 import { DocDemo } from "./doc-demo";
 import { Playground } from "./playground";
+import { snippetPalette } from "./ui/snippet-palette";
 import { PropsReference } from "./props-reference";
 import { Example } from "./example";
 import { ExampleGallery } from "./example-gallery";
@@ -30,31 +28,33 @@ function Pre({ children, ...props }: ComponentProps<"pre">) {
   return <CodeBlock {...(props as CodeBlockProps)}>{code}</CodeBlock>;
 }
 
-export function getMDXComponents(components?: MDXComponents) {
+async function PlaygroundEntry(props: Omit<ComponentProps<typeof Playground>, "palette">) {
+  return <Playground {...props} palette={await snippetPalette()} />;
+}
+
+export function getMDXComponents({ a = defaultMdxComponents.a, ...components }: MDXComponents = {}) {
+  const Anchor = a as ComponentType<ComponentProps<"a">>;
   return {
     ...defaultMdxComponents,
+    /* `not-prose` on the element keeps the typography plugin's link rule off it; the recipe is the site's */
+    a: (props: ComponentProps<"a">) => <Anchor {...props} className={cn("not-prose", TEXT_LINK, props.className)} />,
+    ...tableComponents,
     pre: Pre,
     code: Code,
-    kbd: (props: ComponentProps<"kbd">) => <Kbd {...props} className={cn("docs-kbd", props.className)} />,
     h1: (props: ComponentProps<"h1">) => <Heading as="h1" {...props} />,
     h2: (props: ComponentProps<"h2">) => <Heading as="h2" {...props} />,
     h3: (props: ComponentProps<"h3">) => <Heading as="h3" {...props} />,
     h4: (props: ComponentProps<"h4">) => <Heading as="h4" {...props} />,
     h5: (props: ComponentProps<"h5">) => <Heading as="h5" {...props} />,
     h6: (props: ComponentProps<"h6">) => <Heading as="h6" {...props} />,
-    table: Table,
+    /* `not-prose` on the element itself keeps the typography plugin's kbd rule off the primitive */
+    Kbd: (props: ComponentProps<typeof Kbd>) => <Kbd {...props} className={cn("not-prose", props.className)} />,
     Callout,
-    Cards,
-    Card,
     TypeTable,
-    Tabs,
-    Tab,
-    Steps,
-    Step,
     ConstraintsDemo,
     QuickAddInputDemo,
     DocDemo,
-    Playground,
+    Playground: PlaygroundEntry,
     PropsReference,
     Example,
     ExampleGallery,

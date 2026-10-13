@@ -2,7 +2,7 @@
 
 /** agenda-view — chronological event list grouped by day (grouping in `lib/agenda`). */
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useMemo, useRef, useState } from "react";
 import type React from "react";
 import { groupAgenda, type AgendaEntry } from "../lib/agenda";
 import {
@@ -15,6 +15,7 @@ import {
 import { cn } from "../lib/utils";
 import { useKloqSettings } from "./settings-context";
 import { formatDate } from "../lib/date-format";
+import { formatViewTitle } from "../lib/navigation";
 import { ContextMenu, ContextMenuTrigger } from "../ui/context-menu";
 import { EVENT_COLORS } from "../lib/event-palette";
 import {
@@ -24,6 +25,9 @@ import {
 } from "./event-context-menu";
 import { rovingTab } from "../lib/roving";
 import { eventTitle, fullDate, plural } from "../lib/event-text";
+import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
+import { FOCUS_RING_INSET } from "./cell-classes";
 
 /** Where a "New event here" from an agenda row lands. */
 const AGENDA_NEW_EVENT_MIN = 9 * 60;
@@ -91,6 +95,25 @@ export function AgendaView({
     setMenuOpen(next);
   };
 
+  // one day heading is in the tab order; ↑/↓ move it
+  const [leadDay, setLeadDay] = useState<number | null>(null);
+  const headingDay =
+    agenda.days.find((d) => d.dayIndex === leadDay)?.dayIndex ??
+    agenda.days.find((d) => d.isToday)?.dayIndex ??
+    agenda.days[0]?.dayIndex;
+  const onKeyDown = useCallback((e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+    if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+    const from = e.target as HTMLElement | null;
+    if (from?.dataset?.agendaOpen === undefined) return;
+    // `preventDefault()` also tells the document-level keyboard layer to yield
+    e.preventDefault();
+    const all = Array.from(
+      e.currentTarget.querySelectorAll<HTMLElement>("[data-agenda-open]"),
+    );
+    all[all.indexOf(from) + (e.key === "ArrowDown" ? 1 : -1)]?.focus();
+  }, []);
+
   return (
     <ContextMenu open={menuOpen} onOpenChange={onOpenChange}>
       <ContextMenuTrigger
@@ -99,15 +122,19 @@ export function AgendaView({
           <div
             ref={hostRef}
             className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+            onKeyDown={onKeyDown}
           />
         }
       >
         {agenda.days.length === 0 ? (
-          <p className="px-6 py-10 text-center text-sm text-muted-foreground">
-            Nothing scheduled in this range.
-          </p>
+          <div className="flex h-full flex-col items-center justify-center gap-1 px-6 py-10 text-center">
+            <p className="text-sm font-medium">Nothing scheduled</p>
+            <p className="text-sm text-muted-foreground">
+              {formatViewTitle(view, g.locale)} is clear.
+            </p>
+          </div>
         ) : (
-          <div role="list" aria-label="Schedule" className="mx-auto w-full max-w-3xl">
+          <div role="list" aria-label="Schedule" className="@container mx-auto w-full max-w-3xl">
             {agenda.days.map((day) => {
               const dateLabel = fullDate(day.date, g.locale);
               return (
@@ -118,31 +145,21 @@ export function AgendaView({
                   aria-label={`${dateLabel}, ${plural(day.entries.length, "event")}`}
                   className="border-b last:border-b-0"
                 >
-                  <h3 className="sticky top-0 z-10 flex items-baseline gap-2 border-b bg-background/90 px-4 py-1.5 backdrop-blur">
-                    <button
-                      type="button"
+                  <h2 className="sticky top-0 z-10 flex items-center gap-2 border-b bg-background px-4 py-1">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      data-agenda-open={day.dayIndex}
+                      tabIndex={day.dayIndex === headingDay ? 0 : -1}
+                      onFocus={() => setLeadDay(day.dayIndex)}
                       onClick={() => onOpenDay(day.date)}
-                      suppressHydrationWarning
                       aria-label={`Open ${dateLabel}`}
-                      className={cn(
-                        "cursor-pointer rounded-md px-1 text-sm font-medium outline-none transition-colors duration-150 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
-                        day.isToday ? "text-foreground" : "text-foreground/80",
-                      )}
+                      className="-mx-2.5"
                     >
                       {formatDate(day.date, g.locale, HEADING_DATE)}
-                    </button>
-                    {day.isToday ? (
-                      <span className="rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-medium text-primary-foreground">
-                        Today
-                      </span>
-                    ) : null}
-                    <span
-                      className="ms-auto text-[11px] text-muted-foreground"
-                      suppressHydrationWarning
-                    >
-                      {day.date.getFullYear()}
-                    </span>
-                  </h3>
+                    </Button>
+                    {day.isToday ? <Badge size="sm">Today</Badge> : null}
+                  </h2>
 
                   <ul className="flex flex-col py-1">
                     {day.entries.map((entry) => (
@@ -156,7 +173,7 @@ export function AgendaView({
                             entry.repeat ? undefined : registerNode
                           }
                           // continuation rows share the id; one tab stop per event
-                          tabIndex={entry.repeat ? undefined : rovingTab(rovingId, entry.event.id)}
+                          tabIndex={entry.repeat ? -1 : rovingTab(rovingId, entry.event.id)}
                           onSelect={onSelect}
                         />
                       </li>
@@ -167,7 +184,7 @@ export function AgendaView({
             })}
 
             {agenda.emptyDays > 0 ? (
-              <p className="px-4 py-3 text-center text-[11px] text-muted-foreground">
+              <p className="px-4 py-3 text-center text-2xs text-muted-foreground">
                 {agenda.emptyDays} empty {agenda.emptyDays === 1 ? "day" : "days"}{" "}
                 hidden
               </p>
@@ -227,7 +244,7 @@ function agendaTimeLabel(
   return formatRange(event.startMin, event.endMin, opts);
 }
 
-function AgendaRow({
+const AgendaRow = memo(function AgendaRow({
   entry,
   dateLabel,
   selected,
@@ -250,14 +267,13 @@ function AgendaRow({
       tabIndex={tabIndex}
       aria-label={rowLabel(event, dateLabel, time, entry.continuesAfter)}
       className={cn(
-        "flex w-full cursor-pointer items-center gap-3 px-4 py-1.5 text-left outline-none transition-[background-color,box-shadow] duration-150",
-        "hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-        selected && cn("bg-accent/60 ring-2 ring-inset", c.ring),
+        "flex w-full cursor-pointer items-center gap-3 px-4 py-1.5 text-left transition-[background-color,box-shadow] duration-150 hover:bg-accent",
+        FOCUS_RING_INSET,
+        selected && cn("bg-accent ring-2 ring-inset", c.ring),
       )}
     >
       <span
-        className="w-28 shrink-0 text-xs tabular-nums text-muted-foreground"
-        suppressHydrationWarning
+        className="w-36 shrink-0 whitespace-nowrap text-xs tabular-nums text-muted-foreground"
       >
         {time}
       </span>{" "}
@@ -269,13 +285,13 @@ function AgendaRow({
         {eventTitle(event)}
       </span>{" "}
       {event.location ? (
-        <span className="hidden shrink-0 truncate text-xs text-muted-foreground sm:block">
+        <span className="hidden shrink-0 truncate text-xs text-muted-foreground @xl:block">
           {event.location}
         </span>
       ) : null}
     </button>
   );
-}
+});
 
 function rowLabel(
   event: PlacedEvent,

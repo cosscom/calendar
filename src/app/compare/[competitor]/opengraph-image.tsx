@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { COMPETITORS, competitorBySlug } from "@/lib/compare";
+import { CHECKED, COMPETITORS } from "@/lib/compare";
 import { ogImage, OG_SIZE, OG_CONTENT_TYPE } from "@/lib/og";
 
 export const alt = "kloq compared";
@@ -8,7 +8,7 @@ export const contentType = OG_CONTENT_TYPE;
 
 export default async function Image(props: PageProps<"/compare/[competitor]">) {
   const { competitor } = await props.params;
-  const data = competitorBySlug(competitor);
+  const data = COMPETITORS.find((c) => c.slug === competitor);
   if (!data) notFound();
 
   return ogImage({
@@ -16,8 +16,7 @@ export default async function Image(props: PageProps<"/compare/[competitor]">) {
     eyebrow: `kloq.dev/compare/${data.slug}`,
     event: {
       label: "The honest comparison",
-      // the losses are the point of the page, so they go on the card
-      detail: `${data.rows.filter((r) => r.win).length} rows we win · ${data.rows.filter((r) => r.loss).length} we lose`,
+      detail: `the rows we lose, left in · checked ${CHECKED}`,
       color: "sky",
     },
   });

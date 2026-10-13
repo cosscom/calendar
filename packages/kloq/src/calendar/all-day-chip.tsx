@@ -9,6 +9,8 @@ import {
 import { cn } from "../lib/utils";
 import { EVENT_COLORS, EVENT_TEXT_CSS } from "../lib/event-palette";
 import { eventTitle } from "../lib/event-text";
+import { FOCUS_RING } from "./cell-classes";
+import { samePlacement } from "./event-block";
 
 export interface AllDayChipProps {
   event: PlacedEvent;
@@ -70,10 +72,11 @@ export const AllDayChip = memo(function AllDayChip({
         }
       }}
       className={cn(
-        "group absolute flex h-[22px] cursor-grab items-center overflow-hidden rounded-md pl-2.5 pr-2 outline-none transition-[background-color,box-shadow] duration-150",
+        "group absolute flex h-5.5 cursor-grab items-center overflow-hidden rounded-md pl-2.5 pr-2 transition-[background-color,box-shadow] duration-150",
         // the list wrapper is `pointer-events-none`
         "pointer-events-auto",
-        "focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
+        "focus-visible:z-20",
+        FOCUS_RING,
         c.tint,
         c.ink,
         selected && cn("z-20 shadow-(--shadow-md) ring-2", c.ring),
@@ -119,4 +122,15 @@ export const AllDayChip = memo(function AllDayChip({
       </div>
     </div>
   );
-});
+}, (a, b) =>
+  samePlacement(a.event, b.event) &&
+  a.dayCount === b.dayCount &&
+  a.dayNamesShort === b.dayNamesShort &&
+  a.row === b.row &&
+  a.rowHeight === b.rowHeight &&
+  a.selected === b.selected &&
+  a.tabIndex === b.tabIndex &&
+  a.registerNode === b.registerNode &&
+  a.onPointerDown === b.onPointerDown &&
+  a.onActivate === b.onActivate,
+);

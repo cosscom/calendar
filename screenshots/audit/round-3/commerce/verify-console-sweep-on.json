@@ -1,0 +1,72 @@
+[
+ {
+  "tag": "sweep on light 320 no-preference",
+  "url": "http://localhost:3217/compare/nope",
+  "vw": 320,
+  "type": "error",
+  "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "tag": "sweep on light 375 no-preference",
+  "url": "http://localhost:3217/compare/nope",
+  "vw": 375,
+  "type": "error",
+  "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "tag": "sweep on light 768 no-preference",
+  "url": "http://localhost:3217/compare/nope",
+  "vw": 768,
+  "type": "error",
+  "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "tag": "sweep on light 1024 no-preference",
+  "url": "http://localhost:3217/compare/nope",
+  "vw": 1024,
+  "type": "error",
+  "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "tag": "sweep on light 1440 no-preference",
+  "url": "http://localhost:3217/waitlist",
+  "vw": 1440,
+  "type": "error",
+  "text": "Can't perform a React state update on a component that hasn't mounted yet. This indicates that you have a side-effect in your render function that asynchronously tries to update the component. Move this work to useEffect instead."
+ },
+ {
+  "tag": "sweep on light 1440 no-preference",
+  "url": "http://localhost:3217/waitlist",
+  "vw": 1440,
+  "type": "pageerror",
+  "text": "Hydration failed because the server rendered HTML didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML tag nesting.\n\nIt can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n\nhttps://react.dev/link/hydration-mismatch\n\n  ...\n    <RenderFromTemplateContext>\n      <ScrollAndMaybeFocusHandler cacheNode={{rsc:Promise, ...}}>\n        <InnerScrollHandlerNew focusAndScrollRef={{scrollRef:null, ...}} cacheNode={{rsc:Promise, ...}}>\n          <ErrorBoundary errorComponent={undefined} errorStyles={undefined} errorScripts={undefined}>\n            <LoadingBoundary name=\"waitlist/\" loading={null}>\n              <HTTPAccessFallbackBoundary notFound={undefined} forbidden={undefined} unauthorized={undefined}>\n                <RedirectBoundary>\n                  <RedirectErrorBoundary router={{...}}>\n                    <InnerLayoutRouter url=\"/waitlist\" tree={[...]} params={{}} cacheNode={{rsc:Promise, ...}} ...>\n                      <SegmentViewNode type=\"page\" pagePath=\"waitlist/p...\">\n                        <SegmentTrieNode>\n                        <Waitlist>\n                          <div\n+                           className=\"flex flex-1 flex-col\"\n-                           className={null}\n-                           hidden=\"\"\n                          >\n                            <SiteHeader>\n+                             <header className=\"sticky top-0 z-50 border-b bg-background/80 backdrop-blur\">\n-                             <Suspense>\n                              ...\n                            ...\n                      ...\n                    ...\n          ...\n    ...\n\nError: Hydration failed because the server rendered HTML didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML tag nesting.\n\nIt can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n\nhttps://react.dev/link/hydration-mismatch\n\n  ...\n    <RenderFromTemplateContext>\n      <ScrollAndMaybeFocusHandler cacheNode={{rsc:Promise, ...}}>\n        <InnerScrollHandlerNew focusAndScrollRef={{scrollRef:null, ...}} cacheNode={{rsc:Promise, ...}}>\n          <ErrorBoundary errorComponent={undefined}"
+ },
+ {
+  "tag": "sweep on light 1440 no-preference",
+  "url": "http://localhost:3217/compare/react-big-calendar",
+  "vw": 1440,
+  "type": "error",
+  "text": "Can't perform a React state update on a component that hasn't mounted yet. This indicates that you have a side-effect in your render function that asynchronously tries to update the component. Move this work to useEffect instead."
+ },
+ {
+  "tag": "sweep on light 1440 no-preference",
+  "url": "http://localhost:3217/compare/nope",
+  "vw": 1440,
+  "type": "error",
+  "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "tag": "sweep on light 1440 no-preference",
+  "url": "http://localhost:3217/compare/nope",
+  "vw": 1440,
+  "type": "pageerror",
+  "text": "No link element found for chunk /_next/static/chunks/%5Broot-of-the-server%5D__1hvf5y1._.css\nError: No link element found for chunk /_next/static/chunks/%5Broot-of-the-server%5D__1hvf5y1._.css\n    at http://localhost:3217/_next/static/chunks/turbopack-_08bm286._.js:2416:28\n    at new Promise (<anonymous>)\n    at Object.reloadChunk (http://localhost:3217/_next/static/chunks/turbopack-_08bm286._.js:2405:20)\n    at applyChunkListUpdate (http://localhost:3217/_next/static/chunks/turbopack-_08bm286._.js:1939:46)\n    at applyUpdate (http://localhost:3217/_next/static/chunks/turbopack-_08bm286._.js:1913:13)\n    at handleApply (http://localhost:3217/_next/static/chunks/turbopack-_08bm286._.js:1976:17)\n    at triggerUpdate (http://localhost:3217/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1mojsay._.js:456:9)\n    at applyAggregatedUpdates (http://localhost:3217/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1mojsay._.js:98:9)\n    at http://localhost:3217/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1mojsay._.js:32:21\n    at processTurbopackMessage (http://localhost:3217/_next/static/chunks/node_modules_next_dist_client_0_90u2t._.js:16344:13)\n    at processMessage (http://localhost:3217/_next/static/chunks/node_modules_next_dist_client_0_90u2t._.js:15959:17)\n    at WebSocket.handleMessage (http://localhost:3217/_next/static/chunks/node_modules_next_dist_client_0_90u2t._.js:16292:52)"
+ },
+ {
+  "tag": "sweep on light 1440 no-preference",
+  "url": "http://localhost:3217/compare/nope",
+  "vw": 1440,
+  "type": "error",
+  "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ }
+]

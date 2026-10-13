@@ -1,0 +1,7615 @@
+{
+ "booking-page|light|320": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 280,
+   "h": 841
+  },
+  "doc": {
+   "sw": 320,
+   "cw": 320
+  },
+  "controls": 8,
+  "clippedControls": [
+   {
+    "el": "button[tabs-tab]",
+    "name": "parts.tsx",
+    "cutX": 60,
+    "cutY": 0,
+    "pastFrame": 15,
+    "inCal": false
+   }
+  ],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "toolbar",
+    "h": 73,
+    "w": 278,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "TodayOct 202630-min slots"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 60
+    }
+   ],
+   "scroller": {
+    "cw": 226,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 0,
+   "minW": null
+  },
+  "grids": [
+   307
+  ],
+  "kloqBoxes": [
+   "278x448"
+  ],
+  "views": [],
+  "dayCols": 3,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "team-schedule|light|320": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 280,
+   "h": 1001
+  },
+  "doc": {
+   "sw": 320,
+   "cw": 320
+  },
+  "controls": 19,
+  "clippedControls": [
+   {
+    "el": "button[tabs-tab]",
+    "name": "parts.tsx",
+    "cutX": 60,
+    "cutY": 0,
+    "pastFrame": 15,
+    "inCal": false
+   }
+  ],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [
+   {
+    "text": "sam@lumen.dev",
+    "shown": 46,
+    "needs": 96,
+    "inEvent": false,
+    "inCal": false,
+    "inKloq": false,
+    "inTab": false
+   }
+  ],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 61,
+    "w": 278,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "4/5 calendars shownyou · sam@lumen.dev"
+   },
+   {
+    "kind": "toolbar",
+    "h": 20,
+    "w": 246,
+    "cut": [
+     "sam@lumen.dev 46/96"
+    ],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "sam@lumen.devDefaultGoogle Calendar"
+   },
+   {
+    "kind": "toolbar",
+    "h": 20,
+    "w": 246,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "Lumen LabsMicrosoft 365"
+   },
+   {
+    "kind": "toolbar",
+    "h": 85,
+    "w": 278,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayReset"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 60
+    }
+   ],
+   "scroller": {
+    "cw": 226,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 3,
+   "minW": 209
+  },
+  "grids": [
+   391
+  ],
+  "kloqBoxes": [
+   "278x544"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "room-booking|light|320": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 280,
+   "h": 687
+  },
+  "doc": {
+   "sw": 320,
+   "cw": 320
+  },
+  "controls": 16,
+  "clippedControls": [
+   {
+    "el": "div",
+    "name": "1:1: Priya, 2 PM – 2:30 PM",
+    "cutX": 434,
+    "cutY": 0,
+    "pastFrame": 433,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Budget review, 9 AM – 11 AM",
+    "cutX": 154,
+    "cutY": 0,
+    "pastFrame": 153,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Interview: Sam Okafor, 10 AM – 10:45 AM",
+    "cutX": 134,
+    "cutY": 0,
+    "pastFrame": 133,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "All-hands prep, 3 PM – 4 PM",
+    "cutX": 554,
+    "cutY": 0,
+    "pastFrame": 553,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Standup, 9 AM – 9:15 AM",
+    "cutX": 14,
+    "cutY": 0,
+    "pastFrame": 13,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Product demo, 1 PM – 2 PM",
+    "cutX": 394,
+    "cutY": 0,
+    "pastFrame": 393,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Focus block, 8 AM – 12 PM",
+    "cutX": 234,
+    "cutY": 0,
+    "pastFrame": 233,
+    "inCal": true
+   }
+  ],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [
+   {
+    "text": "2nd floor · 8 seats",
+    "shown": 87,
+    "needs": 103,
+    "inEvent": false,
+    "inCal": true,
+    "inKloq": true,
+    "inTab": false
+   },
+   {
+    "text": "3rd floor · 14 seats",
+    "shown": 87,
+    "needs": 105,
+    "inEvent": false,
+    "inCal": true,
+    "inKloq": true,
+    "inTab": false
+   },
+   {
+    "text": "Ground floor · 6 seats",
+    "shown": 87,
+    "needs": 123,
+    "inEvent": false,
+    "inCal": true,
+    "inKloq": true,
+    "inTab": false
+   },
+   {
+    "text": "3rd floor · 2 seats",
+    "shown": 87,
+    "needs": 100,
+    "inEvent": false,
+    "inCal": true,
+    "inKloq": true,
+    "inTab": false
+   }
+  ],
+  "truncatedEvents": 10,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "toolbar",
+    "h": 73,
+    "w": 278,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Oct 13",
+     "w": 58,
+     "sw": 56,
+     "cw": 56
+    },
+    "text": "Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13Timeline4 rooms · 7 AM"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    }
+   ],
+   "scroller": {
+    "cw": 210,
+    "sw": 210,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 7,
+   "minW": 20
+  },
+  "grids": [],
+  "kloqBoxes": [
+   "278x544"
+  ],
+  "views": [
+   "Timeline"
+  ],
+  "dayCols": null,
+  "hint": [
+   37
+  ],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "shift-roster|light|320": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 280,
+   "h": 828
+  },
+  "doc": {
+   "sw": 320,
+   "cw": 320
+  },
+  "controls": 41,
+  "clippedControls": [
+   {
+    "el": "button[tabs-tab]",
+    "name": "parts.tsx",
+    "cutX": 60,
+    "cutY": 0,
+    "pastFrame": 15,
+    "inCal": false
+   },
+   {
+    "el": "div",
+    "name": "Ada · Open, 6 AM – 2 PM, Monday",
+    "cutX": 282,
+    "cutY": 0,
+    "pastFrame": 281,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ada · Open, 6 AM – 2 PM, Tuesday",
+    "cutX": 1050,
+    "cutY": 0,
+    "pastFrame": 1049,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ada · Open, 6 AM – 2 PM, Wednesday",
+    "cutX": 1818,
+    "cutY": 0,
+    "pastFrame": 1817,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ada · Open, 6 AM – 2 PM, Thursday",
+    "cutX": 2586,
+    "cutY": 0,
+    "pastFrame": 2585,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ada · Open, 6 AM – 2 PM, Friday",
+    "cutX": 3354,
+    "cutY": 0,
+    "pastFrame": 3353,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ada off, All day, Saturday",
+    "cutX": 4442,
+    "cutY": 0,
+    "pastFrame": 4441,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ada off, All day, Sunday",
+    "cutX": 5210,
+    "cutY": 0,
+    "pastFrame": 5209,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ben · Close, 2 PM – 10 PM, Monday",
+    "cutX": 538,
+    "cutY": 0,
+    "pastFrame": 537,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ben · Close, 2 PM – 10 PM, Tuesday",
+    "cutX": 1306,
+    "cutY": 0,
+    "pastFrame": 1305,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ben · Close, 2 PM – 10 PM, Wednesday",
+    "cutX": 2074,
+    "cutY": 0,
+    "pastFrame": 2073,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ben · Open, 8 AM – 4 PM, Saturday",
+    "cutX": 4186,
+    "cutY": 0,
+    "pastFrame": 4185,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ben · Open, 8 AM – 4 PM, Sunday",
+    "cutX": 4954,
+    "cutY": 0,
+    "pastFrame": 4953,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ben off, All day, Thursday",
+    "cutX": 2906,
+    "cutY": 0,
+    "pastFrame": 2905,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ben off, All day, Friday",
+    "cutX": 3674,
+    "cutY": 0,
+    "pastFrame": 3673,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Chloé · Open, 7 AM – 3 PM, Tuesday",
+    "cutX": 1082,
+    "cutY": 0,
+    "pastFrame": 1081,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Chloé · Open, 7 AM – 3 PM, Wednesday",
+    "cutX": 1850,
+    "cutY": 0,
+    "pastFrame": 1849,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Chloé · Open, 7 AM – 3 PM, Thursday",
+    "cutX": 2618,
+    "cutY": 0,
+    "pastFrame": 2617,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Chloé · Open, 7 AM – 3 PM, Friday",
+    "cutX": 3386,
+    "cutY": 0,
+    "pastFrame": 3385,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Chloé · Open, 7 AM – 3 PM, Saturday",
+    "cutX": 4154,
+    "cutY": 0,
+    "pastFrame": 4153,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Chloé off, All day, Monday",
+    "cutX": 602,
+    "cutY": 0,
+    "pastFrame": 601,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Chloé off, All day, Sunday",
+    "cutX": 5210,
+    "cutY": 0,
+    "pastFrame": 5209,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Dev · Mid, 12 PM – 8 PM, Monday",
+    "cutX": 474,
+    "cutY": 0,
+    "pastFrame": 473,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Dev · Close, 2 PM – 10 PM, Thursday",
+    "cutX": 2842,
+    "cutY": 0,
+    "pastFrame": 2841,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Dev · Close, 2 PM – 10 PM, Friday",
+    "cutX": 3610,
+    "cutY": 0,
+    "pastFrame": 3609,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Dev · Close, 2 PM – 10 PM, Saturday",
+    "cutX": 4378,
+    "cutY": 0,
+    "pastFrame": 4377,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Dev · Close, 2 PM – 10 PM, Sunday",
+    "cutX": 5146,
+    "cutY": 0,
+    "pastFrame": 5145,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Dev off, All day, Tuesday",
+    "cutX": 1370,
+    "cutY": 0,
+    "pastFrame": 1369,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Dev off, All day, Wednesday",
+    "cutX": 2138,
+    "cutY": 0,
+    "pastFrame": 2137,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Eli · Mid, 10 AM – 6 PM, Monday",
+    "cutX": 410,
+    "cutY": 0,
+    "pastFrame": 409,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Eli · Mid, 10 AM – 6 PM, Tuesday",
+    "cutX": 1178,
+    "cutY": 0,
+    "pastFrame": 1177,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Eli · Mid, 10 AM – 6 PM, Wednesday",
+    "cutX": 1946,
+    "cutY": 0,
+    "pastFrame": 1945,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Eli · Mid, 10 AM – 6 PM, Saturday",
+    "cutX": 4250,
+    "cutY": 0,
+    "pastFrame": 4249,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Eli · Mid, 10 AM – 6 PM, Sunday",
+    "cutX": 5018,
+    "cutY": 0,
+    "pastFrame": 5017,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Eli off, All day, Thursday",
+    "cutX": 2906,
+    "cutY": 0,
+    "pastFrame": 2905,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Eli off, All day, Friday",
+    "cutX": 3674,
+    "cutY": 0,
+    "pastFrame": 3673,
+    "inCal": true
+   }
+  ],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [
+   {
+    "text": "Ben Halvorsen",
+    "shown": 87,
+    "needs": 97,
+    "inEvent": false,
+    "inCal": true,
+    "inKloq": true,
+    "inTab": false
+   }
+  ],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 141,
+    "w": 278,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "Fernhill Café · this weekAda Okoye40hBen Halvorsen40hChloé Martin40hDe"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 60
+    }
+   ],
+   "scroller": {
+    "cw": 226,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 35,
+   "minW": 256
+  },
+  "grids": [],
+  "kloqBoxes": [
+   "278x544"
+  ],
+  "views": [],
+  "dayCols": null,
+  "hint": [
+   37
+  ],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "conference-agenda|light|320": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 280,
+   "h": 687
+  },
+  "doc": {
+   "sw": 320,
+   "cw": 320
+  },
+  "controls": 28,
+  "clippedControls": [
+   {
+    "el": "button[tabs-tab]",
+    "name": "parts.tsx",
+    "cutX": 60,
+    "cutY": 0,
+    "pastFrame": 15,
+    "inCal": false
+   }
+  ],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [],
+  "truncatedEvents": 16,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 83,
+    "w": 278,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "KinetiConfBerlin · 2 daysProgrammeTimetable"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 60
+    }
+   ],
+   "scroller": {
+    "cw": 226,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 19,
+   "minW": 278
+  },
+  "grids": [],
+  "kloqBoxes": [
+   "278x544"
+  ],
+  "views": [],
+  "dayCols": null,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "app-shell|light|320": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 280,
+   "h": 715
+  },
+  "doc": {
+   "sw": 320,
+   "cw": 320
+  },
+  "controls": 18,
+  "clippedControls": [
+   {
+    "el": "button[tabs-tab]",
+    "name": "parts.tsx",
+    "cutX": 60,
+    "cutY": 0,
+    "pastFrame": 15,
+    "inCal": false
+   }
+  ],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "toolbar",
+    "h": 131,
+    "w": 278,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "TodayTue, Oct 13Day3 daysWeekMonthShareSK"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 60
+    }
+   ],
+   "scroller": {
+    "cw": 226,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 4,
+   "minW": 209
+  },
+  "grids": [
+   345
+  ],
+  "kloqBoxes": [
+   "278x544"
+  ],
+  "views": [],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "server-sync|light|320": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 280,
+   "h": 734
+  },
+  "doc": {
+   "sw": 320,
+   "cw": 320
+  },
+  "controls": 15,
+  "clippedControls": [
+   {
+    "el": "button[tabs-tab]",
+    "name": "parts.tsx",
+    "cutX": 60,
+    "cutY": 0,
+    "pastFrame": 15,
+    "inCal": false
+   }
+  ],
+  "pastEdge": [],
+  "small": [
+   {
+    "el": "span[switch]",
+    "name": "",
+    "w": 38,
+    "h": 22,
+    "inKloq": false
+   }
+  ],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 79,
+    "w": 278,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "Latency600 msReject writesidle"
+   },
+   {
+    "kind": "toolbar",
+    "h": 85,
+    "w": 278,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayReset"
+   },
+   {
+    "kind": "bar",
+    "h": 96,
+    "w": 278,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "no commits yet — drag an event, then flip the switch and drag again"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 60
+    }
+   ],
+   "scroller": {
+    "cw": 226,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 2,
+   "minW": 209
+  },
+  "grids": [
+   263
+  ],
+  "kloqBoxes": [
+   "278x416"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "range-fetching|light|320": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 280,
+   "h": 699
+  },
+  "doc": {
+   "sw": 320,
+   "cw": 320
+  },
+  "controls": 15,
+  "clippedControls": [
+   {
+    "el": "button[tabs-tab]",
+    "name": "parts.tsx",
+    "cutX": 60,
+    "cutY": 0,
+    "pastFrame": 15,
+    "inCal": false
+   }
+  ],
+  "pastEdge": [],
+  "small": [
+   {
+    "el": "div",
+    "name": "Planning, Tue, all day",
+    "w": 209,
+    "h": 22,
+    "inKloq": true
+   }
+  ],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "toolbar",
+    "h": 85,
+    "w": 278,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayReset"
+   },
+   {
+    "kind": "bar",
+    "h": 112,
+    "w": 278,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "fetched Oct 6 – Oct 20 · 50 of 300 events loaded · 2 requests#2Oct 6 –"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 60
+    }
+   ],
+   "scroller": {
+    "cw": 226,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 4,
+   "minW": 209
+  },
+  "grids": [
+   263
+  ],
+  "kloqBoxes": [
+   "278x416"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "url-state|light|320": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 280,
+   "h": 644
+  },
+  "doc": {
+   "sw": 320,
+   "cw": 320
+  },
+  "controls": 13,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "toolbar",
+    "h": 85,
+    "w": 278,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayReset"
+   },
+   {
+    "kind": "bar",
+    "h": 85,
+    "w": 278,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "/docs/examples/url-state?view=day&date=2026-10-13Copy link"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    }
+   ],
+   "scroller": {
+    "cw": 224,
+    "sw": 224,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 2,
+   "minW": 209
+  },
+  "grids": [
+   263
+  ],
+  "kloqBoxes": [
+   "278x416"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "custom-persistence|light|320": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 280,
+   "h": 846
+  },
+  "doc": {
+   "sw": 320,
+   "cw": 320
+  },
+  "controls": 16,
+  "clippedControls": [
+   {
+    "el": "button[tabs-tab]",
+    "name": "parts.tsx",
+    "cutX": 60,
+    "cutY": 0,
+    "pastFrame": 15,
+    "inCal": false
+   }
+  ],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 131,
+    "w": 278,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "acmeglobexsessionStorage · kloq-example:acme:eventsClear this tenant"
+   },
+   {
+    "kind": "toolbar",
+    "h": 85,
+    "w": 278,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayReset"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 60
+    }
+   ],
+   "scroller": {
+    "cw": 226,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 2,
+   "minW": 209
+  },
+  "grids": [
+   391
+  ],
+  "kloqBoxes": [
+   "278x544"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "ics-import-export|light|320": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 280,
+   "h": 783
+  },
+  "doc": {
+   "sw": 320,
+   "cw": 320
+  },
+  "controls": 14,
+  "clippedControls": [
+   {
+    "el": "button[tabs-tab]",
+    "name": "parts.tsx",
+    "cutX": 60,
+    "cutY": 0,
+    "pastFrame": 15,
+    "inCal": false
+   }
+  ],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 145,
+    "w": 278,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "Import sample feedOpen your own .icsExport visible dayor drop a file o"
+   },
+   {
+    "kind": "toolbar",
+    "h": 85,
+    "w": 278,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayReset"
+   },
+   {
+    "kind": "bar",
+    "h": 96,
+    "w": 278,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "nothing imported yet — the result and the ICS text land here"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 60
+    }
+   ],
+   "scroller": {
+    "cw": 226,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 0,
+   "minW": null
+  },
+  "grids": [
+   246
+  ],
+  "kloqBoxes": [
+   "278x544"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "custom-event-block|light|320": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 280,
+   "h": 743
+  },
+  "doc": {
+   "sw": 320,
+   "cw": 320
+  },
+  "controls": 16,
+  "clippedControls": [
+   {
+    "el": "button[tabs-tab]",
+    "name": "parts.tsx",
+    "cutX": 60,
+    "cutY": 0,
+    "pastFrame": 15,
+    "inCal": false
+   }
+  ],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "toolbar",
+    "h": 93,
+    "w": 278,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13Daypassedrunningf"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 60
+    }
+   ],
+   "scroller": {
+    "cw": 226,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 6,
+   "minW": 102
+  },
+  "grids": [
+   383
+  ],
+  "kloqBoxes": [
+   "278x544"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span",
+   "spin:svg",
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "multi-timezone|light|320": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 280,
+   "h": 820
+  },
+  "doc": {
+   "sw": 320,
+   "cw": 320
+  },
+  "controls": 19,
+  "clippedControls": [
+   {
+    "el": "button[tabs-tab]",
+    "name": "parts.tsx",
+    "cutX": 60,
+    "cutY": 0,
+    "pastFrame": 15,
+    "inCal": false
+   }
+  ],
+  "pastEdge": [],
+  "small": [
+   {
+    "el": "span[checkbox]",
+    "name": "",
+    "w": 18,
+    "h": 18,
+    "inKloq": false
+   },
+   {
+    "el": "span[checkbox]",
+    "name": "",
+    "w": 18,
+    "h": 18,
+    "inKloq": false
+   },
+   {
+    "el": "span[checkbox]",
+    "name": "",
+    "w": 18,
+    "h": 18,
+    "inKloq": false
+   }
+  ],
+  "truncated": [],
+  "truncatedEvents": 2,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 105,
+    "w": 278,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "Display zoneLondongutterLondonNew YorkTokyo"
+   },
+   {
+    "kind": "toolbar",
+    "h": 73,
+    "w": 278,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayEurope/London "
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 60
+    }
+   ],
+   "scroller": {
+    "cw": 226,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 4,
+   "minW": 117
+  },
+  "grids": [
+   403
+  ],
+  "kloqBoxes": [
+   "278x544"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "linked-calendars|light|320": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 280,
+   "h": 1064
+  },
+  "doc": {
+   "sw": 320,
+   "cw": 320
+  },
+  "controls": 67,
+  "clippedControls": [
+   {
+    "el": "button[tabs-tab]",
+    "name": "parts.tsx",
+    "cutX": 60,
+    "cutY": 0,
+    "pastFrame": 15,
+    "inCal": false
+   }
+  ],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 61,
+    "w": 278,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "shared dateTue, Oct 13, 202613 events"
+   },
+   {
+    "kind": "toolbar",
+    "h": 49,
+    "w": 278,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "TodayOct 2026"
+   },
+   {
+    "kind": "toolbar",
+    "h": 49,
+    "w": 278,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "TodayTue, Oct 13"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 60
+    }
+   ],
+   "scroller": {
+    "cw": 226,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 4,
+   "minW": 209
+  },
+  "grids": [
+   299
+  ],
+  "kloqBoxes": [
+   "278x415",
+   "278x416"
+  ],
+  "views": [],
+  "dayCols": 8,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "recurring-events|light|320": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 280,
+   "h": 687
+  },
+  "doc": {
+   "sw": 320,
+   "cw": 320
+  },
+  "controls": 16,
+  "clippedControls": [
+   {
+    "el": "button[tabs-tab]",
+    "name": "parts.tsx",
+    "cutX": 60,
+    "cutY": 0,
+    "pastFrame": 15,
+    "inCal": false
+   }
+  ],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [
+   {
+    "text": "Sprint review",
+    "shown": 69,
+    "needs": 101,
+    "inEvent": false,
+    "inCal": false,
+    "inKloq": true,
+    "inTab": false
+   }
+  ],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 91,
+    "w": 278,
+    "cut": [
+     "Sprint review 69/101"
+    ],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "StandupSprint reviewPaydayEvery weekday"
+   },
+   {
+    "kind": "bar",
+    "h": 93,
+    "w": 278,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "Every weekdayFREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FRnext · Tue, Oct 13 · 9 AM"
+   },
+   {
+    "kind": "toolbar",
+    "h": 85,
+    "w": 278,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayReset"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 60
+    }
+   ],
+   "scroller": {
+    "cw": 226,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 1,
+   "minW": 209
+  },
+  "grids": [
+   207
+  ],
+  "kloqBoxes": [
+   "278x544"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "commands-and-keys|light|320": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 280,
+   "h": 832
+  },
+  "doc": {
+   "sw": 320,
+   "cw": 320
+  },
+  "controls": 15,
+  "clippedControls": [
+   {
+    "el": "button[tabs-tab]",
+    "name": "parts.tsx",
+    "cutX": 60,
+    "cutY": 0,
+    "pastFrame": 15,
+    "inCal": false
+   }
+  ],
+  "pastEdge": [],
+  "small": [
+   {
+    "el": "span[checkbox]",
+    "name": "",
+    "w": 18,
+    "h": 18,
+    "inKloq": false
+   }
+  ],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 117,
+    "w": 278,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "press ⌘K · try “focus”G today H L range ? sheetclick inside the calend"
+   },
+   {
+    "kind": "toolbar",
+    "h": 85,
+    "w": 278,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayReset"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 60
+    }
+   ],
+   "scroller": {
+    "cw": 226,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 2,
+   "minW": 209
+  },
+  "grids": [
+   391
+  ],
+  "kloqBoxes": [
+   "278x544"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "quick-add-planner|light|320": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 280,
+   "h": 771
+  },
+  "doc": {
+   "sw": 320,
+   "cw": 320
+  },
+  "controls": 18,
+  "clippedControls": [
+   {
+    "el": "button[tabs-tab]",
+    "name": "parts.tsx",
+    "cutX": 60,
+    "cutY": 0,
+    "pastFrame": 15,
+    "inCal": false
+   }
+  ],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [
+   {
+    "text": "Natural-language event entry",
+    "shown": 192,
+    "needs": 202,
+    "inEvent": false,
+    "inCal": false,
+    "inKloq": false,
+    "inTab": false
+   },
+   {
+    "text": "Lunch with Sam friday 1pm at Dishoom",
+    "shown": 230,
+    "needs": 262,
+    "inEvent": false,
+    "inCal": false,
+    "inKloq": true,
+    "inTab": false
+   },
+   {
+    "text": "Sync tuesday 2-3pm with jo@acme.com",
+    "shown": 230,
+    "needs": 274,
+    "inEvent": false,
+    "inCal": false,
+    "inKloq": true,
+    "inTab": false
+   }
+  ],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 157,
+    "w": 278,
+    "cut": [
+     "Lunch with Sam friday 1p 230/262",
+     "Sync tuesday 2-3pm with  230/274"
+    ],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "Deep work tomorrow from 9 to 11Lunch with Sam friday 1pm at DishoomSyn"
+   },
+   {
+    "kind": "toolbar",
+    "h": 85,
+    "w": 278,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayReset"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 60
+    }
+   ],
+   "scroller": {
+    "cw": 226,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 2,
+   "minW": 209
+  },
+  "grids": [
+   177
+  ],
+  "kloqBoxes": [
+   "278x544"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "constraints-demo|light|320": {
+  "frame": {
+   "x": 20,
+   "w": 280,
+   "h": 518
+  },
+  "doc": {
+   "sw": 320,
+   "cw": 320
+  },
+  "controls": 7,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "toolbar",
+    "h": 85,
+    "w": 278,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayReset"
+   }
+  ],
+  "header": {
+   "tabs": [],
+   "scroller": null,
+   "restart": null,
+   "headerH": 0
+  },
+  "blocks": {
+   "n": 1,
+   "minW": 209
+  },
+  "grids": [
+   327
+  ],
+  "kloqBoxes": [
+   "278x480"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "quick-add-input-demo|light|320": {
+  "frame": {
+   "x": 20,
+   "w": 280,
+   "h": 389
+  },
+  "doc": {
+   "sw": 320,
+   "cw": 320
+  },
+  "controls": 5,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [
+   {
+    "text": "review 1-2pm with sam@acme.com",
+    "shown": 230,
+    "needs": 237,
+    "inEvent": false,
+    "inCal": false,
+    "inKloq": false,
+    "inTab": false
+   }
+  ],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 157,
+    "w": 278,
+    "cut": [
+     "review 1-2pm with sam@ac 230/237"
+    ],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "trystandup tomorrow 9:30amreview 1-2pm with sam@acme.comdinner @ Padel"
+   }
+  ],
+  "header": {
+   "tabs": [],
+   "scroller": null,
+   "restart": null,
+   "headerH": 0
+  },
+  "blocks": {
+   "n": 0,
+   "minW": null
+  },
+  "grids": [],
+  "kloqBoxes": [],
+  "views": [],
+  "dayCols": null,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "booking-page|light|360": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 320,
+   "h": 841
+  },
+  "doc": {
+   "sw": 360,
+   "cw": 360
+  },
+  "controls": 8,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "toolbar",
+    "h": 73,
+    "w": 318,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "TodayOct 202630-min slots"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 20
+    }
+   ],
+   "scroller": {
+    "cw": 266,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 0,
+   "minW": null
+  },
+  "grids": [
+   307
+  ],
+  "kloqBoxes": [
+   "318x448"
+  ],
+  "views": [],
+  "dayCols": 3,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "team-schedule|light|360": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 320,
+   "h": 1001
+  },
+  "doc": {
+   "sw": 360,
+   "cw": 360
+  },
+  "controls": 19,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [
+   {
+    "text": "sam@lumen.dev",
+    "shown": 86,
+    "needs": 96,
+    "inEvent": false,
+    "inCal": false,
+    "inKloq": false,
+    "inTab": false
+   }
+  ],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 61,
+    "w": 318,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "4/5 calendars shownyou · sam@lumen.dev"
+   },
+   {
+    "kind": "toolbar",
+    "h": 20,
+    "w": 286,
+    "cut": [
+     "sam@lumen.dev 86/96"
+    ],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "sam@lumen.devDefaultGoogle Calendar"
+   },
+   {
+    "kind": "toolbar",
+    "h": 20,
+    "w": 286,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "Lumen LabsMicrosoft 365"
+   },
+   {
+    "kind": "toolbar",
+    "h": 49,
+    "w": 318,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayReset"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 20
+    }
+   ],
+   "scroller": {
+    "cw": 266,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 3,
+   "minW": 249
+  },
+  "grids": [
+   427
+  ],
+  "kloqBoxes": [
+   "318x544"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "room-booking|light|360": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 320,
+   "h": 687
+  },
+  "doc": {
+   "sw": 360,
+   "cw": 360
+  },
+  "controls": 16,
+  "clippedControls": [
+   {
+    "el": "div",
+    "name": "1:1: Priya, 2 PM – 2:30 PM",
+    "cutX": 394,
+    "cutY": 0,
+    "pastFrame": 393,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Budget review, 9 AM – 11 AM",
+    "cutX": 114,
+    "cutY": 0,
+    "pastFrame": 113,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Interview: Sam Okafor, 10 AM – 10:45 AM",
+    "cutX": 94,
+    "cutY": 0,
+    "pastFrame": 93,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "All-hands prep, 3 PM – 4 PM",
+    "cutX": 514,
+    "cutY": 0,
+    "pastFrame": 513,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Product demo, 1 PM – 2 PM",
+    "cutX": 354,
+    "cutY": 0,
+    "pastFrame": 353,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Focus block, 8 AM – 12 PM",
+    "cutX": 194,
+    "cutY": 0,
+    "pastFrame": 193,
+    "inCal": true
+   }
+  ],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [
+   {
+    "text": "2nd floor · 8 seats",
+    "shown": 87,
+    "needs": 103,
+    "inEvent": false,
+    "inCal": true,
+    "inKloq": true,
+    "inTab": false
+   },
+   {
+    "text": "3rd floor · 14 seats",
+    "shown": 87,
+    "needs": 105,
+    "inEvent": false,
+    "inCal": true,
+    "inKloq": true,
+    "inTab": false
+   },
+   {
+    "text": "Ground floor · 6 seats",
+    "shown": 87,
+    "needs": 123,
+    "inEvent": false,
+    "inCal": true,
+    "inKloq": true,
+    "inTab": false
+   },
+   {
+    "text": "3rd floor · 2 seats",
+    "shown": 87,
+    "needs": 100,
+    "inEvent": false,
+    "inCal": true,
+    "inKloq": true,
+    "inTab": false
+   }
+  ],
+  "truncatedEvents": 10,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "toolbar",
+    "h": 73,
+    "w": 318,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13Timeline4 rooms ·"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    }
+   ],
+   "scroller": {
+    "cw": 210,
+    "sw": 210,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 7,
+   "minW": 20
+  },
+  "grids": [],
+  "kloqBoxes": [
+   "318x544"
+  ],
+  "views": [
+   "Timeline"
+  ],
+  "dayCols": null,
+  "hint": [
+   37
+  ],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "shift-roster|light|360": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 320,
+   "h": 788
+  },
+  "doc": {
+   "sw": 360,
+   "cw": 360
+  },
+  "controls": 41,
+  "clippedControls": [
+   {
+    "el": "div",
+    "name": "Ada · Open, 6 AM – 2 PM, Monday",
+    "cutX": 242,
+    "cutY": 0,
+    "pastFrame": 241,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ada · Open, 6 AM – 2 PM, Tuesday",
+    "cutX": 1010,
+    "cutY": 0,
+    "pastFrame": 1009,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ada · Open, 6 AM – 2 PM, Wednesday",
+    "cutX": 1778,
+    "cutY": 0,
+    "pastFrame": 1777,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ada · Open, 6 AM – 2 PM, Thursday",
+    "cutX": 2546,
+    "cutY": 0,
+    "pastFrame": 2545,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ada · Open, 6 AM – 2 PM, Friday",
+    "cutX": 3314,
+    "cutY": 0,
+    "pastFrame": 3313,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ada off, All day, Saturday",
+    "cutX": 4402,
+    "cutY": 0,
+    "pastFrame": 4401,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ada off, All day, Sunday",
+    "cutX": 5170,
+    "cutY": 0,
+    "pastFrame": 5169,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ben · Close, 2 PM – 10 PM, Monday",
+    "cutX": 498,
+    "cutY": 0,
+    "pastFrame": 497,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ben · Close, 2 PM – 10 PM, Tuesday",
+    "cutX": 1266,
+    "cutY": 0,
+    "pastFrame": 1265,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ben · Close, 2 PM – 10 PM, Wednesday",
+    "cutX": 2034,
+    "cutY": 0,
+    "pastFrame": 2033,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ben · Open, 8 AM – 4 PM, Saturday",
+    "cutX": 4146,
+    "cutY": 0,
+    "pastFrame": 4145,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ben · Open, 8 AM – 4 PM, Sunday",
+    "cutX": 4914,
+    "cutY": 0,
+    "pastFrame": 4913,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ben off, All day, Thursday",
+    "cutX": 2866,
+    "cutY": 0,
+    "pastFrame": 2865,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ben off, All day, Friday",
+    "cutX": 3634,
+    "cutY": 0,
+    "pastFrame": 3633,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Chloé · Open, 7 AM – 3 PM, Tuesday",
+    "cutX": 1042,
+    "cutY": 0,
+    "pastFrame": 1041,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Chloé · Open, 7 AM – 3 PM, Wednesday",
+    "cutX": 1810,
+    "cutY": 0,
+    "pastFrame": 1809,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Chloé · Open, 7 AM – 3 PM, Thursday",
+    "cutX": 2578,
+    "cutY": 0,
+    "pastFrame": 2577,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Chloé · Open, 7 AM – 3 PM, Friday",
+    "cutX": 3346,
+    "cutY": 0,
+    "pastFrame": 3345,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Chloé · Open, 7 AM – 3 PM, Saturday",
+    "cutX": 4114,
+    "cutY": 0,
+    "pastFrame": 4113,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Chloé off, All day, Monday",
+    "cutX": 562,
+    "cutY": 0,
+    "pastFrame": 561,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Chloé off, All day, Sunday",
+    "cutX": 5170,
+    "cutY": 0,
+    "pastFrame": 5169,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Dev · Mid, 12 PM – 8 PM, Monday",
+    "cutX": 434,
+    "cutY": 0,
+    "pastFrame": 433,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Dev · Close, 2 PM – 10 PM, Thursday",
+    "cutX": 2802,
+    "cutY": 0,
+    "pastFrame": 2801,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Dev · Close, 2 PM – 10 PM, Friday",
+    "cutX": 3570,
+    "cutY": 0,
+    "pastFrame": 3569,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Dev · Close, 2 PM – 10 PM, Saturday",
+    "cutX": 4338,
+    "cutY": 0,
+    "pastFrame": 4337,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Dev · Close, 2 PM – 10 PM, Sunday",
+    "cutX": 5106,
+    "cutY": 0,
+    "pastFrame": 5105,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Dev off, All day, Tuesday",
+    "cutX": 1330,
+    "cutY": 0,
+    "pastFrame": 1329,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Dev off, All day, Wednesday",
+    "cutX": 2098,
+    "cutY": 0,
+    "pastFrame": 2097,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Eli · Mid, 10 AM – 6 PM, Monday",
+    "cutX": 370,
+    "cutY": 0,
+    "pastFrame": 369,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Eli · Mid, 10 AM – 6 PM, Tuesday",
+    "cutX": 1138,
+    "cutY": 0,
+    "pastFrame": 1137,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Eli · Mid, 10 AM – 6 PM, Wednesday",
+    "cutX": 1906,
+    "cutY": 0,
+    "pastFrame": 1905,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Eli · Mid, 10 AM – 6 PM, Saturday",
+    "cutX": 4210,
+    "cutY": 0,
+    "pastFrame": 4209,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Eli · Mid, 10 AM – 6 PM, Sunday",
+    "cutX": 4978,
+    "cutY": 0,
+    "pastFrame": 4977,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Eli off, All day, Thursday",
+    "cutX": 2866,
+    "cutY": 0,
+    "pastFrame": 2865,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Eli off, All day, Friday",
+    "cutX": 3634,
+    "cutY": 0,
+    "pastFrame": 3633,
+    "inCal": true
+   }
+  ],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [
+   {
+    "text": "Ben Halvorsen",
+    "shown": 87,
+    "needs": 97,
+    "inEvent": false,
+    "inCal": true,
+    "inKloq": true,
+    "inTab": false
+   }
+  ],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 101,
+    "w": 318,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "Fernhill Café · this weekAda Okoye40hBen Halvorsen40hChloé Martin40hDe"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 20
+    }
+   ],
+   "scroller": {
+    "cw": 266,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 35,
+   "minW": 256
+  },
+  "grids": [],
+  "kloqBoxes": [
+   "318x544"
+  ],
+  "views": [],
+  "dayCols": null,
+  "hint": [
+   37
+  ],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "conference-agenda|light|360": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 320,
+   "h": 687
+  },
+  "doc": {
+   "sw": 360,
+   "cw": 360
+  },
+  "controls": 28,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [],
+  "truncatedEvents": 12,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 83,
+    "w": 318,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "KinetiConfBerlin · 2 daysProgrammeTimetable"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 20
+    }
+   ],
+   "scroller": {
+    "cw": 266,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 19,
+   "minW": 318
+  },
+  "grids": [],
+  "kloqBoxes": [
+   "318x544"
+  ],
+  "views": [],
+  "dayCols": null,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "app-shell|light|360": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 320,
+   "h": 687
+  },
+  "doc": {
+   "sw": 360,
+   "cw": 360
+  },
+  "controls": 18,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "toolbar",
+    "h": 131,
+    "w": 318,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "TodayTue, Oct 13Day3 daysWeekMonthShareSK"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 20
+    }
+   ],
+   "scroller": {
+    "cw": 266,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 4,
+   "minW": 249
+  },
+  "grids": [
+   345
+  ],
+  "kloqBoxes": [
+   "318x544"
+  ],
+  "views": [],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "server-sync|light|360": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 320,
+   "h": 734
+  },
+  "doc": {
+   "sw": 360,
+   "cw": 360
+  },
+  "controls": 15,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [
+   {
+    "el": "span[switch]",
+    "name": "",
+    "w": 38,
+    "h": 22,
+    "inKloq": false
+   }
+  ],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 79,
+    "w": 318,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "Latency600 msReject writesidle"
+   },
+   {
+    "kind": "toolbar",
+    "h": 49,
+    "w": 318,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayReset"
+   },
+   {
+    "kind": "bar",
+    "h": 96,
+    "w": 318,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "no commits yet — drag an event, then flip the switch and drag again"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 20
+    }
+   ],
+   "scroller": {
+    "cw": 266,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 2,
+   "minW": 249
+  },
+  "grids": [
+   299
+  ],
+  "kloqBoxes": [
+   "318x416"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "range-fetching|light|360": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 320,
+   "h": 671
+  },
+  "doc": {
+   "sw": 360,
+   "cw": 360
+  },
+  "controls": 15,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [
+   {
+    "el": "div",
+    "name": "Planning, Tue, all day",
+    "w": 249,
+    "h": 22,
+    "inKloq": true
+   }
+  ],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "toolbar",
+    "h": 49,
+    "w": 318,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayReset"
+   },
+   {
+    "kind": "bar",
+    "h": 112,
+    "w": 318,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "fetched Oct 6 – Oct 20 · 50 of 300 events loaded · 2 requests#2Oct 6 –"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 20
+    }
+   ],
+   "scroller": {
+    "cw": 266,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 4,
+   "minW": 249
+  },
+  "grids": [
+   299
+  ],
+  "kloqBoxes": [
+   "318x416"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": [
+   "Can't perform a React state update on a component that hasn't mounted yet. This indicates that you have a side-effect in your render function that asynchronously tries to update the component. Move this work to useEffect instead.",
+   "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` wh"
+  ]
+ },
+ "url-state|light|360": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 320,
+   "h": 628
+  },
+  "doc": {
+   "sw": 360,
+   "cw": 360
+  },
+  "controls": 13,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "toolbar",
+    "h": 49,
+    "w": 318,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayReset"
+   },
+   {
+    "kind": "bar",
+    "h": 69,
+    "w": 318,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "/docs/examples/url-state?view=day&date=2026-10-13Copy link"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    }
+   ],
+   "scroller": {
+    "cw": 224,
+    "sw": 224,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 2,
+   "minW": 249
+  },
+  "grids": [
+   299
+  ],
+  "kloqBoxes": [
+   "318x416"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "custom-persistence|light|360": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 320,
+   "h": 818
+  },
+  "doc": {
+   "sw": 360,
+   "cw": 360
+  },
+  "controls": 16,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 131,
+    "w": 318,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "acmeglobexsessionStorage · kloq-example:acme:eventsClear this tenant"
+   },
+   {
+    "kind": "toolbar",
+    "h": 49,
+    "w": 318,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayReset"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 20
+    }
+   ],
+   "scroller": {
+    "cw": 266,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 2,
+   "minW": 249
+  },
+  "grids": [
+   427
+  ],
+  "kloqBoxes": [
+   "318x544"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "ics-import-export|light|360": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 320,
+   "h": 783
+  },
+  "doc": {
+   "sw": 360,
+   "cw": 360
+  },
+  "controls": 14,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 145,
+    "w": 318,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "Import sample feedOpen your own .icsExport visible dayor drop a file o"
+   },
+   {
+    "kind": "toolbar",
+    "h": 49,
+    "w": 318,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayReset"
+   },
+   {
+    "kind": "bar",
+    "h": 96,
+    "w": 318,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "nothing imported yet — the result and the ICS text land here"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 20
+    }
+   ],
+   "scroller": {
+    "cw": 266,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 0,
+   "minW": null
+  },
+  "grids": [
+   282
+  ],
+  "kloqBoxes": [
+   "318x544"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "custom-event-block|light|360": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 320,
+   "h": 687
+  },
+  "doc": {
+   "sw": 360,
+   "cw": 360
+  },
+  "controls": 16,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "toolbar",
+    "h": 73,
+    "w": 318,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13Daypassedrunningf"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 20
+    }
+   ],
+   "scroller": {
+    "cw": 266,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 6,
+   "minW": 122
+  },
+  "grids": [
+   403
+  ],
+  "kloqBoxes": [
+   "318x544"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span",
+   "spin:svg",
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "multi-timezone|light|360": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 320,
+   "h": 792
+  },
+  "doc": {
+   "sw": 360,
+   "cw": 360
+  },
+  "controls": 19,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [
+   {
+    "el": "span[checkbox]",
+    "name": "",
+    "w": 18,
+    "h": 18,
+    "inKloq": false
+   },
+   {
+    "el": "span[checkbox]",
+    "name": "",
+    "w": 18,
+    "h": 18,
+    "inKloq": false
+   },
+   {
+    "el": "span[checkbox]",
+    "name": "",
+    "w": 18,
+    "h": 18,
+    "inKloq": false
+   }
+  ],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 105,
+    "w": 318,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "Display zoneLondongutterLondonNew YorkTokyo"
+   },
+   {
+    "kind": "toolbar",
+    "h": 73,
+    "w": 318,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayEurope/London "
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 20
+    }
+   ],
+   "scroller": {
+    "cw": 266,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 4,
+   "minW": 157
+  },
+  "grids": [
+   403
+  ],
+  "kloqBoxes": [
+   "318x544"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "linked-calendars|light|360": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 320,
+   "h": 1036
+  },
+  "doc": {
+   "sw": 360,
+   "cw": 360
+  },
+  "controls": 67,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 61,
+    "w": 318,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "shared dateTue, Oct 13, 202613 events"
+   },
+   {
+    "kind": "toolbar",
+    "h": 49,
+    "w": 318,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "TodayOct 2026"
+   },
+   {
+    "kind": "toolbar",
+    "h": 49,
+    "w": 318,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "TodayTue, Oct 13"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 20
+    }
+   ],
+   "scroller": {
+    "cw": 266,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 4,
+   "minW": 249
+  },
+  "grids": [
+   299
+  ],
+  "kloqBoxes": [
+   "318x415",
+   "318x416"
+  ],
+  "views": [],
+  "dayCols": 8,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "recurring-events|light|360": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 320,
+   "h": 687
+  },
+  "doc": {
+   "sw": 360,
+   "cw": 360
+  },
+  "controls": 16,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [
+   {
+    "text": "Sprint review",
+    "shown": 83,
+    "needs": 101,
+    "inEvent": false,
+    "inCal": false,
+    "inKloq": true,
+    "inTab": false
+   }
+  ],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 91,
+    "w": 318,
+    "cut": [
+     "Sprint review 83/101"
+    ],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "StandupSprint reviewPaydayEvery weekday"
+   },
+   {
+    "kind": "bar",
+    "h": 93,
+    "w": 318,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "Every weekdayFREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FRnext · Tue, Oct 13 · 9 AM"
+   },
+   {
+    "kind": "toolbar",
+    "h": 49,
+    "w": 318,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayReset"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 20
+    }
+   ],
+   "scroller": {
+    "cw": 266,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 1,
+   "minW": 249
+  },
+  "grids": [
+   243
+  ],
+  "kloqBoxes": [
+   "318x544"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "commands-and-keys|light|360": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 320,
+   "h": 832
+  },
+  "doc": {
+   "sw": 360,
+   "cw": 360
+  },
+  "controls": 15,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [
+   {
+    "el": "span[checkbox]",
+    "name": "",
+    "w": 18,
+    "h": 18,
+    "inKloq": false
+   }
+  ],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 117,
+    "w": 318,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "press ⌘K · try “focus”G today H L range ? sheetclick inside the calend"
+   },
+   {
+    "kind": "toolbar",
+    "h": 49,
+    "w": 318,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayReset"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 20
+    }
+   ],
+   "scroller": {
+    "cw": 266,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 2,
+   "minW": 249
+  },
+  "grids": [
+   427
+  ],
+  "kloqBoxes": [
+   "318x544"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "quick-add-planner|light|360": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 320,
+   "h": 743
+  },
+  "doc": {
+   "sw": 360,
+   "cw": 360
+  },
+  "controls": 18,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [
+   {
+    "text": "Sync tuesday 2-3pm with jo@acme.com",
+    "shown": 270,
+    "needs": 274,
+    "inEvent": false,
+    "inCal": false,
+    "inKloq": true,
+    "inTab": false
+   }
+  ],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 157,
+    "w": 318,
+    "cut": [
+     "Sync tuesday 2-3pm with  270/274"
+    ],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "Deep work tomorrow from 9 to 11Lunch with Sam friday 1pm at DishoomSyn"
+   },
+   {
+    "kind": "toolbar",
+    "h": 49,
+    "w": 318,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayReset"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 20
+    }
+   ],
+   "scroller": {
+    "cw": 266,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 2,
+   "minW": 249
+  },
+  "grids": [
+   213
+  ],
+  "kloqBoxes": [
+   "318x544"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "constraints-demo|light|360": {
+  "frame": {
+   "x": 20,
+   "w": 320,
+   "h": 518
+  },
+  "doc": {
+   "sw": 360,
+   "cw": 360
+  },
+  "controls": 7,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "toolbar",
+    "h": 49,
+    "w": 318,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayReset"
+   }
+  ],
+  "header": {
+   "tabs": [],
+   "scroller": null,
+   "restart": null,
+   "headerH": 0
+  },
+  "blocks": {
+   "n": 1,
+   "minW": 249
+  },
+  "grids": [
+   363
+  ],
+  "kloqBoxes": [
+   "318x480"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "quick-add-input-demo|light|360": {
+  "frame": {
+   "x": 20,
+   "w": 320,
+   "h": 389
+  },
+  "doc": {
+   "sw": 360,
+   "cw": 360
+  },
+  "controls": 5,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 157,
+    "w": 318,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "trystandup tomorrow 9:30amreview 1-2pm with sam@acme.comdinner @ Padel"
+   }
+  ],
+  "header": {
+   "tabs": [],
+   "scroller": null,
+   "restart": null,
+   "headerH": 0
+  },
+  "blocks": {
+   "n": 0,
+   "minW": null
+  },
+  "grids": [],
+  "kloqBoxes": [],
+  "views": [],
+  "dayCols": null,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "booking-page|light|375": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 335,
+   "h": 841
+  },
+  "doc": {
+   "sw": 375,
+   "cw": 375
+  },
+  "controls": 8,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "toolbar",
+    "h": 49,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "TodayOct 202630-min slots"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 5
+    }
+   ],
+   "scroller": {
+    "cw": 281,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 0,
+   "minW": null
+  },
+  "grids": [
+   331
+  ],
+  "kloqBoxes": [
+   "333x448"
+  ],
+  "views": [],
+  "dayCols": 3,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "team-schedule|light|375": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 335,
+   "h": 984
+  },
+  "doc": {
+   "sw": 375,
+   "cw": 375
+  },
+  "controls": 19,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 44,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "4/5 calendars shownyou · sam@lumen.dev"
+   },
+   {
+    "kind": "toolbar",
+    "h": 20,
+    "w": 301,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "sam@lumen.devDefaultGoogle Calendar"
+   },
+   {
+    "kind": "toolbar",
+    "h": 20,
+    "w": 301,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "Lumen LabsMicrosoft 365"
+   },
+   {
+    "kind": "toolbar",
+    "h": 49,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayReset"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 5
+    }
+   ],
+   "scroller": {
+    "cw": 281,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 3,
+   "minW": 264
+  },
+  "grids": [
+   427
+  ],
+  "kloqBoxes": [
+   "333x544"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "room-booking|light|375": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 335,
+   "h": 687
+  },
+  "doc": {
+   "sw": 375,
+   "cw": 375
+  },
+  "controls": 16,
+  "clippedControls": [
+   {
+    "el": "div",
+    "name": "1:1: Priya, 2 PM – 2:30 PM",
+    "cutX": 379,
+    "cutY": 0,
+    "pastFrame": 378,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Budget review, 9 AM – 11 AM",
+    "cutX": 99,
+    "cutY": 0,
+    "pastFrame": 98,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Interview: Sam Okafor, 10 AM – 10:45 AM",
+    "cutX": 79,
+    "cutY": 0,
+    "pastFrame": 78,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "All-hands prep, 3 PM – 4 PM",
+    "cutX": 499,
+    "cutY": 0,
+    "pastFrame": 498,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Product demo, 1 PM – 2 PM",
+    "cutX": 339,
+    "cutY": 0,
+    "pastFrame": 338,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Focus block, 8 AM – 12 PM",
+    "cutX": 179,
+    "cutY": 0,
+    "pastFrame": 178,
+    "inCal": true
+   }
+  ],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [
+   {
+    "text": "2nd floor · 8 seats",
+    "shown": 87,
+    "needs": 103,
+    "inEvent": false,
+    "inCal": true,
+    "inKloq": true,
+    "inTab": false
+   },
+   {
+    "text": "3rd floor · 14 seats",
+    "shown": 87,
+    "needs": 105,
+    "inEvent": false,
+    "inCal": true,
+    "inKloq": true,
+    "inTab": false
+   },
+   {
+    "text": "Ground floor · 6 seats",
+    "shown": 87,
+    "needs": 123,
+    "inEvent": false,
+    "inCal": true,
+    "inKloq": true,
+    "inTab": false
+   },
+   {
+    "text": "3rd floor · 2 seats",
+    "shown": 87,
+    "needs": 100,
+    "inEvent": false,
+    "inCal": true,
+    "inKloq": true,
+    "inTab": false
+   }
+  ],
+  "truncatedEvents": 10,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "toolbar",
+    "h": 73,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13Timeline4 rooms ·"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    }
+   ],
+   "scroller": {
+    "cw": 210,
+    "sw": 210,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 7,
+   "minW": 20
+  },
+  "grids": [],
+  "kloqBoxes": [
+   "333x544"
+  ],
+  "views": [
+   "Timeline"
+  ],
+  "dayCols": null,
+  "hint": [
+   37
+  ],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "shift-roster|light|375": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 335,
+   "h": 788
+  },
+  "doc": {
+   "sw": 375,
+   "cw": 375
+  },
+  "controls": 41,
+  "clippedControls": [
+   {
+    "el": "div",
+    "name": "Ada · Open, 6 AM – 2 PM, Monday",
+    "cutX": 227,
+    "cutY": 0,
+    "pastFrame": 226,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ada · Open, 6 AM – 2 PM, Tuesday",
+    "cutX": 995,
+    "cutY": 0,
+    "pastFrame": 994,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ada · Open, 6 AM – 2 PM, Wednesday",
+    "cutX": 1763,
+    "cutY": 0,
+    "pastFrame": 1762,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ada · Open, 6 AM – 2 PM, Thursday",
+    "cutX": 2531,
+    "cutY": 0,
+    "pastFrame": 2530,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ada · Open, 6 AM – 2 PM, Friday",
+    "cutX": 3299,
+    "cutY": 0,
+    "pastFrame": 3298,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ada off, All day, Saturday",
+    "cutX": 4387,
+    "cutY": 0,
+    "pastFrame": 4386,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ada off, All day, Sunday",
+    "cutX": 5155,
+    "cutY": 0,
+    "pastFrame": 5154,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ben · Close, 2 PM – 10 PM, Monday",
+    "cutX": 483,
+    "cutY": 0,
+    "pastFrame": 482,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ben · Close, 2 PM – 10 PM, Tuesday",
+    "cutX": 1251,
+    "cutY": 0,
+    "pastFrame": 1250,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ben · Close, 2 PM – 10 PM, Wednesday",
+    "cutX": 2019,
+    "cutY": 0,
+    "pastFrame": 2018,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ben · Open, 8 AM – 4 PM, Saturday",
+    "cutX": 4131,
+    "cutY": 0,
+    "pastFrame": 4130,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ben · Open, 8 AM – 4 PM, Sunday",
+    "cutX": 4899,
+    "cutY": 0,
+    "pastFrame": 4898,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ben off, All day, Thursday",
+    "cutX": 2851,
+    "cutY": 0,
+    "pastFrame": 2850,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Ben off, All day, Friday",
+    "cutX": 3619,
+    "cutY": 0,
+    "pastFrame": 3618,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Chloé · Open, 7 AM – 3 PM, Tuesday",
+    "cutX": 1027,
+    "cutY": 0,
+    "pastFrame": 1026,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Chloé · Open, 7 AM – 3 PM, Wednesday",
+    "cutX": 1795,
+    "cutY": 0,
+    "pastFrame": 1794,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Chloé · Open, 7 AM – 3 PM, Thursday",
+    "cutX": 2563,
+    "cutY": 0,
+    "pastFrame": 2562,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Chloé · Open, 7 AM – 3 PM, Friday",
+    "cutX": 3331,
+    "cutY": 0,
+    "pastFrame": 3330,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Chloé · Open, 7 AM – 3 PM, Saturday",
+    "cutX": 4099,
+    "cutY": 0,
+    "pastFrame": 4098,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Chloé off, All day, Monday",
+    "cutX": 547,
+    "cutY": 0,
+    "pastFrame": 546,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Chloé off, All day, Sunday",
+    "cutX": 5155,
+    "cutY": 0,
+    "pastFrame": 5154,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Dev · Mid, 12 PM – 8 PM, Monday",
+    "cutX": 419,
+    "cutY": 0,
+    "pastFrame": 418,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Dev · Close, 2 PM – 10 PM, Thursday",
+    "cutX": 2787,
+    "cutY": 0,
+    "pastFrame": 2786,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Dev · Close, 2 PM – 10 PM, Friday",
+    "cutX": 3555,
+    "cutY": 0,
+    "pastFrame": 3554,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Dev · Close, 2 PM – 10 PM, Saturday",
+    "cutX": 4323,
+    "cutY": 0,
+    "pastFrame": 4322,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Dev · Close, 2 PM – 10 PM, Sunday",
+    "cutX": 5091,
+    "cutY": 0,
+    "pastFrame": 5090,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Dev off, All day, Tuesday",
+    "cutX": 1315,
+    "cutY": 0,
+    "pastFrame": 1314,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Dev off, All day, Wednesday",
+    "cutX": 2083,
+    "cutY": 0,
+    "pastFrame": 2082,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Eli · Mid, 10 AM – 6 PM, Monday",
+    "cutX": 355,
+    "cutY": 0,
+    "pastFrame": 354,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Eli · Mid, 10 AM – 6 PM, Tuesday",
+    "cutX": 1123,
+    "cutY": 0,
+    "pastFrame": 1122,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Eli · Mid, 10 AM – 6 PM, Wednesday",
+    "cutX": 1891,
+    "cutY": 0,
+    "pastFrame": 1890,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Eli · Mid, 10 AM – 6 PM, Saturday",
+    "cutX": 4195,
+    "cutY": 0,
+    "pastFrame": 4194,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Eli · Mid, 10 AM – 6 PM, Sunday",
+    "cutX": 4963,
+    "cutY": 0,
+    "pastFrame": 4962,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Eli off, All day, Thursday",
+    "cutX": 2851,
+    "cutY": 0,
+    "pastFrame": 2850,
+    "inCal": true
+   },
+   {
+    "el": "div",
+    "name": "Eli off, All day, Friday",
+    "cutX": 3619,
+    "cutY": 0,
+    "pastFrame": 3618,
+    "inCal": true
+   }
+  ],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [
+   {
+    "text": "Ben Halvorsen",
+    "shown": 87,
+    "needs": 97,
+    "inEvent": false,
+    "inCal": true,
+    "inKloq": true,
+    "inTab": false
+   }
+  ],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 101,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "Fernhill Café · this weekAda Okoye40hBen Halvorsen40hChloé Martin40hDe"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 5
+    }
+   ],
+   "scroller": {
+    "cw": 281,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 35,
+   "minW": 256
+  },
+  "grids": [],
+  "kloqBoxes": [
+   "333x544"
+  ],
+  "views": [],
+  "dayCols": null,
+  "hint": [
+   37
+  ],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "conference-agenda|light|375": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 335,
+   "h": 687
+  },
+  "doc": {
+   "sw": 375,
+   "cw": 375
+  },
+  "controls": 28,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [],
+  "truncatedEvents": 12,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 83,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "KinetiConfBerlin · 2 daysProgrammeTimetable"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 5
+    }
+   ],
+   "scroller": {
+    "cw": 281,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 19,
+   "minW": 333
+  },
+  "grids": [],
+  "kloqBoxes": [
+   "333x544"
+  ],
+  "views": [],
+  "dayCols": null,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "app-shell|light|375": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 335,
+   "h": 687
+  },
+  "doc": {
+   "sw": 375,
+   "cw": 375
+  },
+  "controls": 18,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "toolbar",
+    "h": 131,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "TodayTue, Oct 13Day3 daysWeekMonthShareSK"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 5
+    }
+   ],
+   "scroller": {
+    "cw": 281,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 4,
+   "minW": 264
+  },
+  "grids": [
+   345
+  ],
+  "kloqBoxes": [
+   "333x544"
+  ],
+  "views": [],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "server-sync|light|375": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 335,
+   "h": 734
+  },
+  "doc": {
+   "sw": 375,
+   "cw": 375
+  },
+  "controls": 15,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [
+   {
+    "el": "span[switch]",
+    "name": "",
+    "w": 38,
+    "h": 22,
+    "inKloq": false
+   }
+  ],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 79,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "Latency600 msReject writesidle"
+   },
+   {
+    "kind": "toolbar",
+    "h": 49,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayReset"
+   },
+   {
+    "kind": "bar",
+    "h": 96,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "no commits yet — drag an event, then flip the switch and drag again"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 5
+    }
+   ],
+   "scroller": {
+    "cw": 281,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 2,
+   "minW": 264
+  },
+  "grids": [
+   299
+  ],
+  "kloqBoxes": [
+   "333x416"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "range-fetching|light|375": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 335,
+   "h": 671
+  },
+  "doc": {
+   "sw": 375,
+   "cw": 375
+  },
+  "controls": 15,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [
+   {
+    "el": "div",
+    "name": "Planning, Tue, all day",
+    "w": 264,
+    "h": 22,
+    "inKloq": true
+   }
+  ],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "toolbar",
+    "h": 49,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayReset"
+   },
+   {
+    "kind": "bar",
+    "h": 112,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "fetched Oct 6 – Oct 20 · 50 of 300 events loaded · 2 requests#2Oct 6 –"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 5
+    }
+   ],
+   "scroller": {
+    "cw": 281,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 4,
+   "minW": 264
+  },
+  "grids": [
+   299
+  ],
+  "kloqBoxes": [
+   "333x416"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "url-state|light|375": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 335,
+   "h": 612
+  },
+  "doc": {
+   "sw": 375,
+   "cw": 375
+  },
+  "controls": 13,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "toolbar",
+    "h": 49,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayReset"
+   },
+   {
+    "kind": "bar",
+    "h": 53,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "/docs/examples/url-state?view=day&date=2026-10-13Copy link"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    }
+   ],
+   "scroller": {
+    "cw": 224,
+    "sw": 224,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 2,
+   "minW": 264
+  },
+  "grids": [
+   299
+  ],
+  "kloqBoxes": [
+   "333x416"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "custom-persistence|light|375": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 335,
+   "h": 802
+  },
+  "doc": {
+   "sw": 375,
+   "cw": 375
+  },
+  "controls": 16,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 115,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "acmeglobexsessionStorage · kloq-example:acme:eventsClear this tenant"
+   },
+   {
+    "kind": "toolbar",
+    "h": 49,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayReset"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 5
+    }
+   ],
+   "scroller": {
+    "cw": 281,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 2,
+   "minW": 264
+  },
+  "grids": [
+   427
+  ],
+  "kloqBoxes": [
+   "333x544"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "ics-import-export|light|375": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 335,
+   "h": 783
+  },
+  "doc": {
+   "sw": 375,
+   "cw": 375
+  },
+  "controls": 14,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 109,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "Import sample feedOpen your own .icsExport visible dayor drop a file o"
+   },
+   {
+    "kind": "toolbar",
+    "h": 49,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayReset"
+   },
+   {
+    "kind": "bar",
+    "h": 96,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "nothing imported yet — the result and the ICS text land here"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 5
+    }
+   ],
+   "scroller": {
+    "cw": 281,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 0,
+   "minW": null
+  },
+  "grids": [
+   318
+  ],
+  "kloqBoxes": [
+   "333x544"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "custom-event-block|light|375": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 335,
+   "h": 687
+  },
+  "doc": {
+   "sw": 375,
+   "cw": 375
+  },
+  "controls": 16,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "toolbar",
+    "h": 73,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13Daypassedrunningf"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 5
+    }
+   ],
+   "scroller": {
+    "cw": 281,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 6,
+   "minW": 130
+  },
+  "grids": [
+   403
+  ],
+  "kloqBoxes": [
+   "333x544"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span",
+   "spin:svg",
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "multi-timezone|light|375": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 335,
+   "h": 766
+  },
+  "doc": {
+   "sw": 375,
+   "cw": 375
+  },
+  "controls": 19,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [
+   {
+    "el": "span[checkbox]",
+    "name": "",
+    "w": 18,
+    "h": 18,
+    "inKloq": false
+   },
+   {
+    "el": "span[checkbox]",
+    "name": "",
+    "w": 18,
+    "h": 18,
+    "inKloq": false
+   },
+   {
+    "el": "span[checkbox]",
+    "name": "",
+    "w": 18,
+    "h": 18,
+    "inKloq": false
+   }
+  ],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 79,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "Display zoneLondongutterLondonNew YorkTokyo"
+   },
+   {
+    "kind": "toolbar",
+    "h": 73,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayEurope/London "
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 5
+    }
+   ],
+   "scroller": {
+    "cw": 281,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 4,
+   "minW": 172
+  },
+  "grids": [
+   403
+  ],
+  "kloqBoxes": [
+   "333x544"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "linked-calendars|light|375": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 335,
+   "h": 1019
+  },
+  "doc": {
+   "sw": 375,
+   "cw": 375
+  },
+  "controls": 67,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 44,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "shared dateTue, Oct 13, 202613 events"
+   },
+   {
+    "kind": "toolbar",
+    "h": 49,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "TodayOct 2026"
+   },
+   {
+    "kind": "toolbar",
+    "h": 49,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "TodayTue, Oct 13"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 5
+    }
+   ],
+   "scroller": {
+    "cw": 281,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 4,
+   "minW": 264
+  },
+  "grids": [
+   299
+  ],
+  "kloqBoxes": [
+   "333x415",
+   "333x416"
+  ],
+  "views": [],
+  "dayCols": 8,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "recurring-events|light|375": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 335,
+   "h": 687
+  },
+  "doc": {
+   "sw": 375,
+   "cw": 375
+  },
+  "controls": 16,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [
+   {
+    "text": "Sprint review",
+    "shown": 88,
+    "needs": 101,
+    "inEvent": false,
+    "inCal": false,
+    "inKloq": true,
+    "inTab": false
+   }
+  ],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 91,
+    "w": 333,
+    "cut": [
+     "Sprint review 88/101"
+    ],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "StandupSprint reviewPaydayEvery weekday"
+   },
+   {
+    "kind": "bar",
+    "h": 77,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "Every weekdayFREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FRnext · Tue, Oct 13 · 9 AM"
+   },
+   {
+    "kind": "toolbar",
+    "h": 49,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayReset"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 5
+    }
+   ],
+   "scroller": {
+    "cw": 281,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 1,
+   "minW": 264
+  },
+  "grids": [
+   259
+  ],
+  "kloqBoxes": [
+   "333x544"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "commands-and-keys|light|375": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 335,
+   "h": 832
+  },
+  "doc": {
+   "sw": 375,
+   "cw": 375
+  },
+  "controls": 15,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [
+   {
+    "el": "span[checkbox]",
+    "name": "",
+    "w": 18,
+    "h": 18,
+    "inKloq": false
+   }
+  ],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 117,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "press ⌘K · try “focus”G today H L range ? sheetclick inside the calend"
+   },
+   {
+    "kind": "toolbar",
+    "h": 49,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayReset"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 5
+    }
+   ],
+   "scroller": {
+    "cw": 281,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 2,
+   "minW": 264
+  },
+  "grids": [
+   427
+  ],
+  "kloqBoxes": [
+   "333x544"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "quick-add-planner|light|375": {
+  "mounted": true,
+  "frame": {
+   "x": 20,
+   "w": 335,
+   "h": 715
+  },
+  "doc": {
+   "sw": 375,
+   "cw": 375
+  },
+  "controls": 18,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 157,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "Deep work tomorrow from 9 to 11Lunch with Sam friday 1pm at DishoomSyn"
+   },
+   {
+    "kind": "toolbar",
+    "h": 49,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayReset"
+   }
+  ],
+  "header": {
+   "tabs": [
+    {
+     "t": "Preview",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "index.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "data.ts",
+     "w": 62,
+     "h": 24,
+     "hiddenBy": 0
+    },
+    {
+     "t": "parts.tsx",
+     "w": 77,
+     "h": 24,
+     "hiddenBy": 5
+    }
+   ],
+   "scroller": {
+    "cw": 281,
+    "sw": 288,
+    "overflowX": "auto",
+    "mask": "none",
+    "scrollbar": "auto",
+    "h": 33,
+    "tabIndex": -1
+   },
+   "restart": {
+    "w": 28,
+    "h": 28,
+    "pastFrame": -13,
+    "title": null
+   },
+   "headerH": 70
+  },
+  "blocks": {
+   "n": 2,
+   "minW": 264
+  },
+  "grids": [
+   213
+  ],
+  "kloqBoxes": [
+   "333x544"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "constraints-demo|light|375": {
+  "frame": {
+   "x": 20,
+   "w": 335,
+   "h": 518
+  },
+  "doc": {
+   "sw": 375,
+   "cw": 375
+  },
+  "controls": 7,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "toolbar",
+    "h": 49,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": {
+     "text": "Tue, Oct 13",
+     "w": 90,
+     "sw": 88,
+     "cw": 88
+    },
+    "text": "Tue, Oct 13Tuesday, October 13, 2026Tue, Oct 13Oct 13DayReset"
+   }
+  ],
+  "header": {
+   "tabs": [],
+   "scroller": null,
+   "restart": null,
+   "headerH": 0
+  },
+  "blocks": {
+   "n": 1,
+   "minW": 264
+  },
+  "grids": [
+   363
+  ],
+  "kloqBoxes": [
+   "333x480"
+  ],
+  "views": [
+   "Day"
+  ],
+  "dayCols": 1,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ },
+ "quick-add-input-demo|light|375": {
+  "frame": {
+   "x": 20,
+   "w": 335,
+   "h": 374
+  },
+  "doc": {
+   "sw": 375,
+   "cw": 375
+  },
+  "controls": 5,
+  "clippedControls": [],
+  "pastEdge": [],
+  "small": [],
+  "truncated": [],
+  "truncatedEvents": 0,
+  "vanished": [],
+  "lowContrast": [],
+  "rows": [
+   {
+    "kind": "bar",
+    "h": 157,
+    "w": 333,
+    "cut": [],
+    "under": [],
+    "collide": [],
+    "outside": [],
+    "title": null,
+    "text": "trystandup tomorrow 9:30amreview 1-2pm with sam@acme.comdinner @ Padel"
+   }
+  ],
+  "header": {
+   "tabs": [],
+   "scroller": null,
+   "restart": null,
+   "headerH": 0
+  },
+  "blocks": {
+   "n": 0,
+   "minW": null
+  },
+  "grids": [],
+  "kloqBoxes": [],
+  "views": [],
+  "dayCols": null,
+  "hint": [],
+  "cls": 0,
+  "shifts": [],
+  "reduced": false,
+  "anims": [
+   "pulse:span"
+  ],
+  "errors": []
+ }
+}

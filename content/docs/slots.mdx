@@ -27,10 +27,10 @@ horizontally.
 
 | Slot | Type | Notes |
 | --- | --- | --- |
-| `TimelineBlock` | `TimelineBlockProps` | One bar — the timeline's `EventBlock`. Same engine contract, mirrored exactly. |
+| `TimelineBlock` | `TimelineBlockProps` | One bar — the timeline's `EventBlock`. Same engine contract, mirrored exactly. `multi` is true while the bar is part of a selection of several. |
 | `ResourceGutter` | `ResourceGutterProps` | The sticky row label beside a `TimelineRow` — name, sublabel, no engine hooks. |
 | `TimelineHeader` | `TimelineHeaderProps` | The two-tier tick strip above the rows — no engine hooks. |
-| `TimelineRow` | `TimelineRowProps` | One lane's strip of canvas: its bars, tick grid, working-hours tint and overflow control. |
+| `TimelineRow` | `TimelineRowProps` | One lane's strip of canvas: its bars, working-hours tint and overflow control. The grid draws the ticks behind it. |
 
 ```tsx
 import { Kloq, DEFAULT_COMPONENTS, type TimeGutterProps } from "@/components/kloq";
@@ -71,7 +71,11 @@ clicked lane through them and silently dies without them. `ResourceGutter` and `
 carry no engine hooks at all — pure presentation, safe to replace outright,
 with one sizing rule: render `ResourceGutter` at the `width` it is handed.
 The header spacer, now-line and drag frame are positioned by that width, not
-by measuring the DOM, so a wider gutter shears them off the rows.
+by measuring the DOM, so a wider gutter shears them off the rows. Two more
+things a custom pair has to keep: the gutter stays `sticky left-0 z-50
+shrink-0`, or it scrolls away with the canvas and bars slide over it; and
+`ResourceGutter` and `TimelineRow` each draw their own bottom border. The
+tick lines are the grid's, behind the rows.
 
 <Callout type="warn">
   Skip the contract and the physics break — the weld, the snap magnetism, the

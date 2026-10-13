@@ -196,6 +196,7 @@ export {
 export { DEFAULT_QUICK_ADD_MIN } from "./calendar/kloq-command";
 // the ⌘K fields themselves, for hosts that want the surface outside the menu
 export { QuickAddInput } from "./calendar/quick-add-input";
+export { QUICK_ADD_KINDS, QUICK_ADD_KIND_ORDER } from "./lib/quick-add-kinds";
 export { MoveToInput } from "./calendar/move-to-input";
 
 // event search + "when" formatters
@@ -246,6 +247,7 @@ export {
   setScheme,
   toggleScheme,
   resolveScheme,
+  themeTransition,
   watchSystemScheme,
   THEME_RESTORE_SCRIPT,
   themeRestoreScript,

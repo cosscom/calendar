@@ -1,27 +1,38 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo, useSyncExternalStore } from "react";
+
+function createClock(tickMs?: number) {
+  let ms: number | null = null;
+  return {
+    get: () => (ms ??= Date.now()),
+    subscribe(notify: () => void) {
+      if (!tickMs) return () => {};
+      const read = () => {
+        if (document.hidden) return;
+        ms = Date.now();
+        notify();
+      };
+      const id = setInterval(read, tickMs);
+      document.addEventListener("visibilitychange", read);
+      return () => {
+        clearInterval(id);
+        document.removeEventListener("visibilitychange", read);
+      };
+    },
+  };
+}
+
+const noClock = () => null;
 
 /**
- * The current time, but only after mount.
+ * The current time, `null` on the server and during hydration: the prerender does not know what
+ * time it is where the reader is.
  *
- * Every tool here takes `now` as a parameter (kloq's date functions all do,
- * deliberately), which means calling `new Date()` during render would bake the
- * *build* time into the prerendered HTML and then disagree with the client on
- * hydration. `null` until mounted is the honest answer: the server genuinely
- * does not know what time it is where the reader is.
- *
- * @param tickMs - re-read the clock on an interval, for anything showing "now".
+ * @param tickMs - re-read the clock on an interval while the tab is visible.
  */
 export function useNow(tickMs?: number): Date | null {
-  const [now, setNow] = useState<Date | null>(null);
-
-  useEffect(() => {
-    setNow(new Date());
-    if (!tickMs) return;
-    const id = setInterval(() => setNow(new Date()), tickMs);
-    return () => clearInterval(id);
-  }, [tickMs]);
-
-  return now;
+  const clock = useMemo(() => createClock(tickMs), [tickMs]);
+  const ms = useSyncExternalStore(clock.subscribe, clock.get, noClock);
+  return useMemo(() => (ms === null ? null : new Date(ms)), [ms]);
 }

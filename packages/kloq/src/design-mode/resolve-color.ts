@@ -2,7 +2,7 @@ import { contrastRatio, formatHex, parseColor, type RGB, type RGBA } from "../li
 
 let ctx: CanvasRenderingContext2D | null | undefined;
 
-/** Any CSS colour the browser can paint (lab(), color-mix(), …) → RGBA, via a 1px readback. */
+/** Any CSS color the browser can paint (lab(), color-mix(), …) → RGBA, via a 1px readback. */
 export function resolveColor(css: string): RGBA | null {
   const direct = parseColor(css);
   if (direct) return direct;
@@ -25,7 +25,7 @@ export function resolveColor(css: string): RGBA | null {
   // premultiplied readback: un-premultiply so translucent layers composite correctly
   const alpha = a / 255;
   if (alpha === 0) return { r: 0, g: 0, b: 0, a: 0 };
-  // the colour lib works in 0–1
+  // the color lib works in 0–1
   const ch = (v: number) => Math.min(1, v / 255 / alpha);
   return { r: ch(r), g: ch(g), b: ch(b), a: alpha };
 }
@@ -51,10 +51,10 @@ export function contrastLabel(fg: RGB | null, bg: RGB | null): string {
   return `${r.toFixed(2)}:1 ${grade}`;
 }
 
-/** The page background behind the calendar, opaque. */
-export function pageBackground(): RGB {
-  const root = document.querySelector<HTMLElement>("[data-kloq-root]") ?? document.body;
-  const bg = resolveColor(getComputedStyle(root).backgroundColor);
+/** The background behind the calendar, opaque. `root` is the calendar's own element when known. */
+export function pageBackground(root?: HTMLElement | null): RGB {
+  const el = root ?? document.querySelector<HTMLElement>("[data-kloq-root]") ?? document.body;
+  const bg = resolveColor(getComputedStyle(el).backgroundColor);
   if (bg && (bg.a ?? 1) > 0.99) return bg;
   const body = resolveColor(getComputedStyle(document.body).backgroundColor);
   const base = body && (body.a ?? 1) > 0.99 ? body : { r: 255, g: 255, b: 255 };

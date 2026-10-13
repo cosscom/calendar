@@ -1,0 +1,803 @@
+{
+  "area": "docs-examples",
+  "round": 1,
+  "scores": {
+    "primitives": 4.5,
+    "tokens": 7.5,
+    "consistency": 4.3,
+    "responsive_dark": 0,
+    "a11y": 7.3,
+    "perf": 5.5
+  },
+  "pass": false,
+  "findings": [
+    {
+      "id": "EX-01",
+      "dimension": "primitives",
+      "severity": "high",
+      "title": "Native <input type=checkbox class=accent-red-500> where the Checkbox primitive exists: a 13px red UA checkbox with the UA focus outline, next to a sibling example (multi-timezone) that uses the 16px token Checkbox",
+      "evidence": [
+        "src/components/docs/examples/commands-and-keys/index.tsx:178",
+        "src/components/docs/examples/multi-timezone/index.tsx:52",
+        "17-commands-and-keys-global-checked-focus--light-1440.png",
+        "17-commands-and-keys-default--dark-375.png",
+        "14-multi-timezone-default--light-1440.png"
+      ],
+      "instances": 1,
+      "fix": "Replace with <Label className=\"gap-1.5 font-mono text-xs font-normal\"><Checkbox checked={global} onCheckedChange={setGlobal} />⌘K from anywhere</Label> (or the Switch + Label pair server-sync already uses).",
+      "files": [
+        "src/components/docs/examples/commands-and-keys/index.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "EX-02",
+      "dimension": "primitives",
+      "severity": "medium",
+      "title": "Segmented control hand-rolled three times in two looks while ui/toggle-group.tsx is used nowhere under src/components: an inverted bg-foreground pill from raw <button aria-pressed> (conference, custom-persistence — copy-pasted) and a ghost-Button group with h-6 rounded-[5px] overrides and a bg-accent active state (app-shell)",
+      "evidence": [
+        "src/components/docs/examples/conference-agenda/index.tsx:53-68",
+        "src/components/docs/examples/custom-persistence/index.tsx:24-39",
+        "src/components/docs/examples/app-shell/index.tsx:45-64",
+        "06-conference-agenda-default--light-1440.png",
+        "11-custom-persistence-default--light-1440.png",
+        "07-app-shell-default--light-1440.png"
+      ],
+      "instances": 3,
+      "fix": "Use <ToggleGroup size=\"sm\" value onValueChange> + <ToggleGroupItem> in all three (one look, focus ring and coarse-pointer target from the primitive).",
+      "files": [
+        "src/components/docs/examples/conference-agenda/index.tsx",
+        "src/components/docs/examples/custom-persistence/index.tsx",
+        "src/components/docs/examples/app-shell/index.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "EX-03",
+      "dimension": "primitives",
+      "severity": "medium",
+      "title": "Raw <button> elements styled ad hoc instead of Button: the frame's Reset, the text toggles (bindings / close / show·hide ICS), the series cards, and the 'try a phrase' chips — the chips are built twice with different radius, size and hover (rounded-md text-xs no hover fill vs rounded-full text-[11px] hover:bg-muted)",
+      "evidence": [
+        "src/components/docs/example-frame.tsx:41-47",
+        "src/components/docs/examples/commands-and-keys/index.tsx:136",
+        "src/components/docs/examples/commands-and-keys/index.tsx:181",
+        "src/components/docs/examples/ics-import-export/index.tsx:100-106",
+        "src/components/docs/examples/recurring-events/index.tsx:37-55",
+        "src/components/docs/examples/quick-add-planner/index.tsx:111-121",
+        "src/components/docs/quick-add-input-demo.tsx:41-48",
+        "17-commands-and-keys-bindings-open--light-1440.png",
+        "18-quick-add-planner-default--light-1440.png",
+        "20-quick-add-input-demo-default--light-1440.png",
+        "12-ics-import-export-ics-shown--light-1440.png"
+      ],
+      "instances": 7,
+      "fix": "Button variant=\"ghost\" size=\"xs\" for Reset / bindings / close / show ICS; one shared phrase chip (Button variant=\"outline\" size=\"xs\" className=\"font-mono\") used by both the planner and the QuickAddInput demo; series cards as ToggleGroupItem or Button variant=\"ghost\" with data-pressed.",
+      "files": [
+        "src/components/docs/example-frame.tsx",
+        "src/components/docs/examples/commands-and-keys/index.tsx",
+        "src/components/docs/examples/ics-import-export/index.tsx",
+        "src/components/docs/examples/recurring-events/index.tsx",
+        "src/components/docs/examples/quick-add-planner/index.tsx",
+        "src/components/docs/quick-add-input-demo.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "EX-04",
+      "dimension": "primitives",
+      "severity": "medium",
+      "title": "Conference details sheet is a hand-rolled <aside className=\"absolute … z-10\"> with a window-level Escape listener: no dialog role, focus is not moved into it or returned on close, no focus trap — ui/sheet.tsx exists",
+      "evidence": [
+        "src/components/docs/examples/conference-agenda/index.tsx:94-141",
+        "06-conference-agenda-session-sheet--light-1440.png",
+        "06-conference-agenda-session-sheet--dark-375.png"
+      ],
+      "instances": 1,
+      "fix": "Render SessionSheet with Sheet/SheetPopup (side=\"right\", container = the Kloq root so it stays inside the frame) with SheetTitle/SheetClose; drop the manual keydown effect.",
+      "files": [
+        "src/components/docs/examples/conference-agenda/index.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "EX-05",
+      "dimension": "primitives",
+      "severity": "low",
+      "title": "Bare <label> wrappers and unlabelled fields instead of Label/Field: multi-timezone wraps Select and Checkbox in raw labels, booking-page inputs have placeholder + aria-label only; server-sync already uses Label",
+      "evidence": [
+        "src/components/docs/examples/multi-timezone/index.tsx:26",
+        "src/components/docs/examples/multi-timezone/index.tsx:51",
+        "src/components/docs/examples/booking-page/index.tsx:79-80",
+        "src/components/docs/examples/server-sync/index.tsx:63"
+      ],
+      "instances": 4,
+      "fix": "Use Label (or Field + FieldLabel) everywhere a control is labelled; give the booking form visible FieldLabels.",
+      "files": [
+        "src/components/docs/examples/multi-timezone/index.tsx",
+        "src/components/docs/examples/booking-page/index.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "EX-36",
+      "dimension": "primitives",
+      "severity": "low",
+      "title": "Gallery cards re-type the docs Card recipe by hand (rounded-xl border bg-card shadow-xs hover:border-foreground/30, same title / description type) instead of extending docs/ui/card.tsx with a media slot — two copies to keep in step",
+      "evidence": [
+        "src/components/docs/example-gallery.tsx:23-48",
+        "src/components/docs/ui/card.tsx:39-43",
+        "01-gallery-card-hover--light-1440.png",
+        "01-gallery-card-focus--light-1440.png"
+      ],
+      "instances": 1,
+      "fix": "Give docs Card a `media` slot (and its focus ring) and render the gallery through it.",
+      "files": [
+        "src/components/docs/example-gallery.tsx",
+        "src/components/docs/ui/card.tsx"
+      ],
+      "touches_shared": true
+    },
+    {
+      "id": "EX-06",
+      "dimension": "tokens",
+      "severity": "medium",
+      "title": "red-500 palette literal used 16× across 8 examples, as brand accent and as status at once: the success tick is red (✓ 5 added, ✓ event added), 'rejected → reverted' uses text-red-500 instead of text-destructive, in-flight dots are red, the planner underlines parsed tokens in red (reads as a spelling error)",
+      "evidence": [
+        "src/components/docs/examples/team-schedule/index.tsx:17",
+        "src/components/docs/examples/quick-add-planner/index.tsx:68",
+        "src/components/docs/examples/quick-add-planner/index.tsx:88",
+        "src/components/docs/examples/quick-add-planner/index.tsx:125",
+        "src/components/docs/examples/range-fetching/index.tsx:77",
+        "src/components/docs/examples/server-sync/index.tsx:71",
+        "src/components/docs/examples/server-sync/index.tsx:97",
+        "src/components/docs/examples/recurring-events/index.tsx:44",
+        "src/components/docs/examples/recurring-events/index.tsx:62",
+        "src/components/docs/examples/commands-and-keys/index.tsx:129",
+        "src/components/docs/examples/commands-and-keys/index.tsx:172",
+        "src/components/docs/examples/commands-and-keys/index.tsx:178",
+        "src/components/docs/examples/ics-import-export/index.tsx:82",
+        "src/components/docs/examples/ics-import-export/index.tsx:112",
+        "src/components/docs/examples/app-shell/index.tsx:83",
+        "08-server-sync-rejected--dark-1440.png",
+        "12-ics-import-export-imported--light-1440.png",
+        "18-quick-add-planner-typed--light-1440.png"
+      ],
+      "instances": 16,
+      "fix": "text-destructive for the rejection, text-success for the ticks, bg-info/text-info (or text-foreground) for in-flight; route the remaining accent uses through one brand token once it exists (see shared_requests).",
+      "files": [
+        "src/components/docs/examples/team-schedule/index.tsx",
+        "src/components/docs/examples/quick-add-planner/index.tsx",
+        "src/components/docs/examples/range-fetching/index.tsx",
+        "src/components/docs/examples/server-sync/index.tsx",
+        "src/components/docs/examples/recurring-events/index.tsx",
+        "src/components/docs/examples/commands-and-keys/index.tsx",
+        "src/components/docs/examples/ics-import-export/index.tsx",
+        "src/components/docs/examples/app-shell/index.tsx"
+      ],
+      "touches_shared": true
+    },
+    {
+      "id": "EX-07",
+      "dimension": "tokens",
+      "severity": "medium",
+      "title": "Arbitrary values where a scale step exists: text-[10px] ×4, text-[11px] ×5, rounded-[5px], rounded-[3px], tracking-[-0.02em], plus an inline <style> keyframe with a one-off 4s ease-in-out duration",
+      "evidence": [
+        "src/components/docs/examples/conference-agenda/index.tsx:129",
+        "src/components/docs/examples/app-shell/index.tsx:57",
+        "src/components/docs/examples/app-shell/index.tsx:70",
+        "src/components/docs/examples/custom-event-block/index.tsx:26",
+        "src/components/docs/examples/custom-event-block/index.tsx:105",
+        "src/components/docs/examples/custom-event-block/index.tsx:111",
+        "src/components/docs/examples/custom-event-block/index.tsx:127",
+        "src/components/docs/examples/recurring-events/index.tsx:51-52",
+        "src/components/docs/examples/ics-import-export/index.tsx:126",
+        "src/components/docs/examples/quick-add-planner/index.tsx:68",
+        "src/components/docs/quick-add-input-demo.tsx:38",
+        "src/components/docs/quick-add-input-demo.tsx:74",
+        "src/components/docs/example-gallery.tsx:17"
+      ],
+      "instances": 14,
+      "fix": "text-xs for every label (or add one text-2xs step to the theme and use it everywhere), rounded-sm, tracking-tight; move the deploy-progress keyframe to a Tailwind animate-* utility gated by motion-safe.",
+      "files": [
+        "src/components/docs/examples/conference-agenda/index.tsx",
+        "src/components/docs/examples/app-shell/index.tsx",
+        "src/components/docs/examples/custom-event-block/index.tsx",
+        "src/components/docs/examples/recurring-events/index.tsx",
+        "src/components/docs/examples/ics-import-export/index.tsx",
+        "src/components/docs/examples/quick-add-planner/index.tsx",
+        "src/components/docs/quick-add-input-demo.tsx",
+        "src/components/docs/example-gallery.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "EX-08",
+      "dimension": "tokens",
+      "severity": "low",
+      "title": "Seven different arbitrary frame heights — h-[24|26|28|30|34|36|38rem] — spread over the 17 examples with no shared constant",
+      "evidence": [
+        "src/components/docs/examples/booking-page/index.tsx:64",
+        "src/components/docs/examples/team-schedule/index.tsx:14",
+        "src/components/docs/examples/room-booking/index.tsx:11",
+        "src/components/docs/examples/server-sync/index.tsx:78",
+        "src/components/docs/examples/custom-event-block/index.tsx:168",
+        "src/components/docs/examples/multi-timezone/index.tsx:24",
+        "src/components/docs/examples/linked-calendars/index.tsx:58",
+        "src/components/docs/examples/linked-calendars/index.tsx:63"
+      ],
+      "instances": 18,
+      "fix": "Two or three named sizes on the spacing scale (h-104 / h-136 / h-152) or a height the frame passes down.",
+      "files": [
+        "src/components/docs/examples/*/index.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "EX-09",
+      "dimension": "tokens",
+      "severity": "low",
+      "title": "Kbd className=\"text-red-500\" for remapped keys has no effect: the unlayered `.prose kbd` rule in components.css wins even inside the not-prose frame, so G / H / L render the same grey as every other key (computed colour identical for all 16 kbd)",
+      "evidence": [
+        "src/components/docs/examples/commands-and-keys/index.tsx:129",
+        "src/components/docs/components.css:10-12",
+        "17-commands-and-keys-bindings-open--light-1440.png"
+      ],
+      "instances": 3,
+      "fix": "Scope the docs rule to `.prose kbd:not([data-slot=kbd])` (shared), then mark remapped keys with a token (text-foreground + ring) rather than red.",
+      "files": [
+        "src/components/docs/examples/commands-and-keys/index.tsx",
+        "src/components/docs/components.css"
+      ],
+      "touches_shared": true
+    },
+    {
+      "id": "EX-10",
+      "dimension": "consistency",
+      "severity": "medium",
+      "title": "The frame status bar wraps to two rows in 8 of 17 examples at 1440 (all 17 at 375): Reset + tabs drop from right-aligned on row one to left-aligned on row two, and the bar is 36px in nine frames and 68px in eight",
+      "evidence": [
+        "src/components/docs/example-frame.tsx:27-58",
+        "src/components/docs/ui/live-frame.tsx:14",
+        "02-booking-page-default--light-1440.png",
+        "03-team-schedule-default--light-1440.png",
+        "13-custom-event-block-default--light-1440.png",
+        "18-quick-add-planner-default--light-1440.png"
+      ],
+      "instances": 8,
+      "fix": "Take the `uses` chips out of the status row (own row under the bar, or cap at two + “+n”) and keep the tab list pinned right with ms-auto so every frame has the same header.",
+      "files": [
+        "src/components/docs/example-frame.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "EX-11",
+      "dimension": "consistency",
+      "severity": "medium",
+      "title": "Two buttons labelled 'Reset' with the same icon in 9 of 17 frames: the frame's (remounts the preview) and the stock Kloq.Toolbar's (restores the events), one row apart",
+      "evidence": [
+        "src/components/docs/example-frame.tsx:41-47",
+        "03-team-schedule-default--light-1440.png",
+        "08-server-sync-default--light-1440.png",
+        "11-custom-persistence-default--light-375.png"
+      ],
+      "instances": 9,
+      "fix": "Rename the frame action (icon-only Button with a 'Restart preview' tooltip) or hide the toolbar reset in docs frames.",
+      "files": [
+        "src/components/docs/example-frame.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "EX-12",
+      "dimension": "consistency",
+      "severity": "medium",
+      "title": "The prev / next / today strip is built four ways: unicode ‹ › glyphs inside icon buttons (booking-page, conference) vs lucide chevrons (app-shell, linked-calendars) vs KloqNav (room-booking, custom-event-block, multi-timezone); Today is hidden at today in one and disabled in two; the title is mono-xs centred, mono-xs left, or font-heading",
+      "evidence": [
+        "src/components/docs/examples/booking-page/index.tsx:141-156",
+        "src/components/docs/examples/conference-agenda/index.tsx:45-51",
+        "src/components/docs/examples/app-shell/index.tsx:30-43",
+        "src/components/docs/examples/linked-calendars/index.tsx:10-28",
+        "02-booking-page-default--light-1440.png",
+        "06-conference-agenda-timetable--light-1440.png",
+        "07-app-shell-default--light-1440.png",
+        "15-linked-calendars-default--light-1440.png"
+      ],
+      "instances": 4,
+      "fix": "Use <Kloq.Nav /> where the stock strip fits; otherwise one local pattern — lucide chevrons in Button ghost icon-xs, Today always present and disabled at today.",
+      "files": [
+        "src/components/docs/examples/booking-page/index.tsx",
+        "src/components/docs/examples/conference-agenda/index.tsx",
+        "src/components/docs/examples/app-shell/index.tsx",
+        "src/components/docs/examples/linked-calendars/index.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "EX-13",
+      "dimension": "consistency",
+      "severity": "medium",
+      "title": "Example control bars share no rhythm or type: vertical padding is py-1.5 / py-2 / py-2.5 / py-3 across ten bars; actions are size=sm sans sentence-case in ICS and booking but size=xs mono lowercase in url-state and custom-persistence; checkbox labels are text-sm sans in multi-timezone and mono-xs elsewhere; legend dots are size-2 or size-1.5; the pulsing status dot is re-implemented twice instead of using LiveDot",
+      "evidence": [
+        "src/components/docs/examples/team-schedule/index.tsx:15",
+        "src/components/docs/examples/server-sync/index.tsx:49",
+        "src/components/docs/examples/custom-persistence/index.tsx:22",
+        "src/components/docs/examples/custom-persistence/index.tsx:41",
+        "src/components/docs/examples/url-state/index.tsx:94-98",
+        "src/components/docs/examples/ics-import-export/index.tsx:82-97",
+        "src/components/docs/examples/multi-timezone/index.tsx:25",
+        "src/components/docs/examples/multi-timezone/index.tsx:51",
+        "src/components/docs/examples/linked-calendars/index.tsx:48",
+        "src/components/docs/examples/recurring-events/index.tsx:60",
+        "src/components/docs/examples/commands-and-keys/index.tsx:163",
+        "src/components/docs/examples/server-sync/index.tsx:68-73",
+        "src/components/docs/examples/range-fetching/index.tsx:74-79",
+        "src/components/docs/examples/shift-roster/index.tsx:36",
+        "src/components/docs/examples/custom-event-block/index.tsx:157",
+        "12-ics-import-export-default--light-1440.png",
+        "11-custom-persistence-default--light-1440.png",
+        "14-multi-timezone-default--light-1440.png",
+        "08-server-sync-default--light-1440.png"
+      ],
+      "instances": 15,
+      "fix": "One ExampleBar wrapper (px-4 py-2.5, font-mono text-xs text-muted-foreground, gap-x-4 gap-y-2) and one action size (Button size=\"xs\" variant=\"outline\", sentence case); reuse LiveDot for status.",
+      "files": [
+        "src/components/docs/examples/*/index.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "EX-14",
+      "dimension": "consistency",
+      "severity": "medium",
+      "title": "Gallery thumbnails are an arbitrary top-left crop (h-44 of a 26–38rem example at zoom .8): 8 of 17 show a toolbar and an empty all-day row with no event in sight, so the cards do not tell the examples apart",
+      "evidence": [
+        "src/components/docs/example-gallery.tsx:27-33",
+        "01-gallery-full-mounted--light-1440.png",
+        "01-gallery-full-mounted--dark-1440.png"
+      ],
+      "instances": 8,
+      "fix": "Give each registry entry a preview recipe (scroll offset / view / hidden toolbar) or ship static, theme-aware thumbnails.",
+      "files": [
+        "src/components/docs/example-gallery.tsx",
+        "src/components/docs/examples/registry.ts"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "EX-15",
+      "dimension": "consistency",
+      "severity": "low",
+      "title": "Copy drift: the gallery says 'Sixteen ways' above 17 cards; the ICS result line reads '1 warnings'",
+      "evidence": [
+        "content/docs/examples/index.mdx:3",
+        "src/components/docs/examples/ics-import-export/index.tsx:115-116",
+        "01-gallery-top--light-1440.png",
+        "12-ics-import-export-imported--light-1440.png"
+      ],
+      "instances": 2,
+      "fix": "Derive the count from EXAMPLES.length (or drop the number); pluralise the counters.",
+      "files": [
+        "content/docs/examples/index.mdx",
+        "src/components/docs/examples/ics-import-export/index.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "EX-16",
+      "dimension": "consistency",
+      "severity": "low",
+      "title": "The same scaffold is written three ways: a fixed-height root (11 examples), a flex column with an inner h-[26rem] (4), no root height (linked-calendars); `responsive` is set four ways (false ×6, { mediumBreakpoint: 0 }, { breakpoint: 480 }, default)",
+      "evidence": [
+        "src/components/docs/examples/server-sync/index.tsx:48",
+        "src/components/docs/examples/server-sync/index.tsx:78",
+        "src/components/docs/examples/room-booking/index.tsx:11",
+        "src/components/docs/examples/linked-calendars/index.tsx:47",
+        "src/components/docs/examples/team-schedule/index.tsx:29",
+        "src/components/docs/examples/app-shell/index.tsx:112"
+      ],
+      "instances": 17,
+      "fix": "One scaffold: root `flex flex-col`, calendar in `min-h-0 flex-1`, height from the frame.",
+      "files": [
+        "src/components/docs/examples/*/index.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "EX-17",
+      "dimension": "consistency",
+      "severity": "low",
+      "title": "The constraints demo's status bar says 'week' while the calendar below is in Day view at 375 and 768",
+      "evidence": [
+        "src/components/docs/constraints-demo.tsx:65-72",
+        "src/components/docs/doc-demo.tsx:7",
+        "19-constraints-demo-default--dark-768.png",
+        "19-constraints-demo-default--light-375.png"
+      ],
+      "instances": 1,
+      "fix": "Read the live view from useKloq() for the label, or drop the label.",
+      "files": [
+        "src/components/docs/doc-demo.tsx"
+      ],
+      "touches_shared": true
+    },
+    {
+      "id": "EX-18",
+      "dimension": "responsive_dark",
+      "severity": "high",
+      "title": "Viewport breakpoints (sm: / lg:) used inside a frame that is only 464px wide at a 768 viewport: booking-page keeps its 16rem aside and leaves 208px for a three-day grid (next arrow clipped 9px); team-schedule lays two accounts side by side and clips the second by 41px ('MICROSO…'); app-shell keeps its 11rem sidebar; recurring-events goes three-up at 155px so every RRULE and 'next' line is truncated",
+      "evidence": [
+        "src/components/docs/examples/booking-page/index.tsx:64",
+        "src/components/docs/examples/team-schedule/index.tsx:23",
+        "src/components/docs/examples/app-shell/index.tsx:80-81",
+        "src/components/docs/examples/recurring-events/index.tsx:32",
+        "src/components/docs/examples/commands-and-keys/index.tsx:167",
+        "src/components/docs/example-frame.tsx:33",
+        "02-booking-page-default--light-768.png",
+        "03-team-schedule-default--light-768.png",
+        "07-app-shell-default--light-768.png",
+        "16-recurring-events-default--light-768.png"
+      ],
+      "instances": 6,
+      "fix": "Make the preview panel a container (`@container` on LiveFrame / UnderlinePanel) and switch these to container variants (@lg: / @2xl:), so layout follows the frame's width (335 / 464 / 912), not the viewport's.",
+      "files": [
+        "src/components/docs/example-frame.tsx",
+        "src/components/docs/examples/booking-page/index.tsx",
+        "src/components/docs/examples/team-schedule/index.tsx",
+        "src/components/docs/examples/app-shell/index.tsx",
+        "src/components/docs/examples/recurring-events/index.tsx",
+        "src/components/docs/examples/commands-and-keys/index.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "EX-19",
+      "dimension": "responsive_dark",
+      "severity": "high",
+      "title": "Custom header rows do not wrap and are cut by the frame's overflow-hidden: conference-agenda at 375 clips the view switch mid-word ('Time…') in Timetable; app-shell clips the avatar at 375 (10px over) and the Share button at 768 (49px over, avatar gone)",
+      "evidence": [
+        "src/components/docs/examples/conference-agenda/index.tsx:43",
+        "src/components/docs/examples/app-shell/index.tsx:44",
+        "06-conference-agenda-timetable--light-375.png",
+        "06-conference-agenda-timetable--dark-375.png",
+        "07-app-shell-default--light-375.png",
+        "07-app-shell-default--light-768.png",
+        "07-app-shell-month--dark-768.png"
+      ],
+      "instances": 3,
+      "fix": "flex-wrap + min-w-0 on the inner groups; in app-shell collapse Share to an icon button and drop the avatar below a container width.",
+      "files": [
+        "src/components/docs/examples/conference-agenda/index.tsx",
+        "src/components/docs/examples/app-shell/index.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "EX-20",
+      "dimension": "responsive_dark",
+      "severity": "high",
+      "title": "`responsive={false}` forces a 7-day week into a 335 / 464px frame: day-header cells keep a 72px width while body columns are 38px (375) / 57px (768), so headers no longer sit over their columns and the row is clipped after Thu / Sat; event titles shrink to 'S..', 'P..' or a bare stripe",
+      "evidence": [
+        "src/components/docs/examples/server-sync/index.tsx:85",
+        "src/components/docs/examples/range-fetching/index.tsx:66",
+        "src/components/docs/examples/url-state/index.tsx:88",
+        "src/components/docs/examples/custom-persistence/index.tsx:54",
+        "09-range-fetching-three-requests--light-375.png",
+        "11-custom-persistence-default--light-375.png",
+        "10-url-state-copied--dark-375.png",
+        "08-server-sync-rejected--light-768.png",
+        "10-url-state-after-next--light-768.png"
+      ],
+      "instances": 4,
+      "fix": "Drop responsive={false} in the four week examples (or responsive={{ mediumBreakpoint: 0 }} as team-schedule does) so they fall to Day / 3-day when narrow; the header / body width mismatch itself is a week-grid bug (shared_requests).",
+      "files": [
+        "src/components/docs/examples/server-sync/index.tsx",
+        "src/components/docs/examples/range-fetching/index.tsx",
+        "src/components/docs/examples/url-state/index.tsx",
+        "src/components/docs/examples/custom-persistence/index.tsx"
+      ],
+      "touches_shared": true
+    },
+    {
+      "id": "EX-21",
+      "dimension": "responsive_dark",
+      "severity": "high",
+      "title": "Conference Timetable: the selected session block is painted over the details sheet (sheet is z-10, a selected event block is z-20), running across the sheet's date line at every width in both schemes",
+      "evidence": [
+        "src/components/docs/examples/conference-agenda/index.tsx:111",
+        "packages/kloq/src/calendar/event-block.tsx:130",
+        "06-conference-agenda-timetable-session-sheet--light-1440.png",
+        "06-conference-agenda-timetable-session-sheet--dark-1440.png",
+        "06-conference-agenda-timetable-session-sheet--light-768.png",
+        "06-conference-agenda-timetable-session-sheet--light-375.png"
+      ],
+      "instances": 1,
+      "fix": "Portal the sheet (Sheet primitive, EX-04) or raise it above the grid's stacking (z-30 + isolate on the Kloq root).",
+      "files": [
+        "src/components/docs/examples/conference-agenda/index.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "EX-22",
+      "dimension": "responsive_dark",
+      "severity": "high",
+      "title": "Custom event rendering: in the compact variant the time is shrink-0 and takes the whole row, so overlapping deploys show an icon and a clipped time ('8:30 AM – 9:10 A') with no title at all — in the default state at 1440 and at 375",
+      "evidence": [
+        "src/components/docs/examples/custom-event-block/index.tsx:98-108",
+        "13-custom-event-block-default--light-1440.png",
+        "13-custom-event-block-default--dark-1440.png",
+        "13-custom-event-block-default--light-375.png"
+      ],
+      "instances": 2,
+      "fix": "Let the title keep a minimum (min-w-[4ch] shrink-0 → truncate after) and drop / truncate the time first; hide the time under a block width threshold.",
+      "files": [
+        "src/components/docs/examples/custom-event-block/index.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "EX-23",
+      "dimension": "responsive_dark",
+      "severity": "medium",
+      "title": "booking-page at 375 with a slot picked: host card + form take ~310px of the fixed 34rem, the toolbar wraps to two rows, and about 95px of grid (1.5 hours) is left to adjust the draft in",
+      "evidence": [
+        "src/components/docs/examples/booking-page/index.tsx:64-65",
+        "02-booking-page-form-filled--light-375.png",
+        "02-booking-page-form-filled--dark-375.png",
+        "02-booking-page-slot-picked--light-375.png"
+      ],
+      "instances": 1,
+      "fix": "Below the container breakpoint let the aside size to content and give the calendar its own min height (min-h-80) instead of sharing a fixed 34rem.",
+      "files": [
+        "src/components/docs/examples/booking-page/index.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "EX-24",
+      "dimension": "responsive_dark",
+      "severity": "medium",
+      "title": "Narrow frames truncate or wrap exactly the text each example exists to show: url-state's readout loses the query string at 375 ('/docs/examples/url-state?v…'); commands-and-keys cuts its one instruction ('click inside the calendar first — keys a…'); multi-timezone wraps 'New York' onto two lines inside a non-wrapping row",
+      "evidence": [
+        "src/components/docs/examples/url-state/index.tsx:95-97",
+        "src/components/docs/examples/commands-and-keys/index.tsx:170",
+        "src/components/docs/examples/multi-timezone/index.tsx:48",
+        "10-url-state-default--light-375.png",
+        "17-commands-and-keys-default--light-375.png",
+        "14-multi-timezone-default--light-375.png"
+      ],
+      "instances": 3,
+      "fix": "url-state: show only the query (`?view=…&date=…`) and let it wrap; commands: drop truncate; multi-timezone: flex-wrap + whitespace-nowrap on each label.",
+      "files": [
+        "src/components/docs/examples/url-state/index.tsx",
+        "src/components/docs/examples/commands-and-keys/index.tsx",
+        "src/components/docs/examples/multi-timezone/index.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "EX-25",
+      "dimension": "responsive_dark",
+      "severity": "medium",
+      "title": "quick-add-planner: the highlight mirror is overflow-hidden and never follows the input's scrollLeft, so once the sentence is wider than the box (any long sentence at 375 / 768) the underlines sit under the wrong words or disappear",
+      "evidence": [
+        "src/components/docs/examples/quick-add-planner/index.tsx:60-90",
+        "18-quick-add-planner-long-input--light-768.png",
+        "18-quick-add-planner-long-input--light-375.png",
+        "18-quick-add-planner-typed--light-1440.png"
+      ],
+      "instances": 1,
+      "fix": "Sync the mirror's scrollLeft from the input's onScroll / onInput, or render the library's QuickAddInput here as the QuickAddInput demo does.",
+      "files": [
+        "src/components/docs/examples/quick-add-planner/index.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "EX-26",
+      "dimension": "a11y",
+      "severity": "medium",
+      "title": "Hand-rolled controls miss the primitives' focus ring and touch sizing: bindings / close / the native checkbox / show ICS / series cards / phrase chips / both segmented controls fall back to the UA outline (computed `outline: auto 1px`), and targets are 58×16 (bindings), 13×13 (checkbox), 22px (chips), 24px (segments); the frame's Reset is 70×20 on a phone where Button xs is 28 with a 44px coarse-pointer hit area",
+      "evidence": [
+        "src/components/docs/examples/commands-and-keys/index.tsx:136",
+        "src/components/docs/examples/commands-and-keys/index.tsx:178",
+        "src/components/docs/examples/commands-and-keys/index.tsx:181",
+        "src/components/docs/examples/ics-import-export/index.tsx:100",
+        "src/components/docs/examples/recurring-events/index.tsx:37",
+        "src/components/docs/examples/quick-add-planner/index.tsx:111",
+        "src/components/docs/quick-add-input-demo.tsx:41",
+        "src/components/docs/examples/conference-agenda/index.tsx:55",
+        "src/components/docs/examples/custom-persistence/index.tsx:26",
+        "src/components/docs/example-frame.tsx:41",
+        "17-commands-and-keys-bindings-open--light-375.png",
+        "11-custom-persistence-default--light-375.png",
+        "_metrics.json"
+      ],
+      "instances": 10,
+      "fix": "Falls out of EX-01 / EX-02 / EX-03: the primitives carry focus-visible:ring-2 ring-ring and pointer-coarse min-h-11 targets.",
+      "files": [
+        "src/components/docs/examples/commands-and-keys/index.tsx",
+        "src/components/docs/examples/ics-import-export/index.tsx",
+        "src/components/docs/examples/recurring-events/index.tsx",
+        "src/components/docs/examples/quick-add-planner/index.tsx",
+        "src/components/docs/quick-add-input-demo.tsx",
+        "src/components/docs/examples/conference-agenda/index.tsx",
+        "src/components/docs/examples/custom-persistence/index.tsx",
+        "src/components/docs/example-frame.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "EX-27",
+      "dimension": "a11y",
+      "severity": "medium",
+      "title": "custom-event-block's progress bar animates forever through an inline style (`animation: deploy-progress 4s … infinite alternate`) with no reduced-motion guard — the spinner three lines above it is motion-safe, and no global rule stops inline animations",
+      "evidence": [
+        "src/components/docs/examples/custom-event-block/index.tsx:26",
+        "src/components/docs/examples/custom-event-block/index.tsx:119-130",
+        "src/components/docs/examples/custom-event-block/index.tsx:101"
+      ],
+      "instances": 1,
+      "fix": "Define the keyframe as a Tailwind animation and apply it with motion-safe:; show a static 60% bar otherwise.",
+      "files": [
+        "src/components/docs/examples/custom-event-block/index.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "EX-28",
+      "dimension": "a11y",
+      "severity": "low",
+      "title": "app-shell renders an <h1> inside the example (a second h1 on the docs page) and its sidebar items are <a href=\"#\"> with preventDefault",
+      "evidence": [
+        "src/components/docs/examples/app-shell/index.tsx:31",
+        "src/components/docs/examples/app-shell/index.tsx:88-100"
+      ],
+      "instances": 2,
+      "fix": "Use a <p> / <h3> with the same classes for the title; render the nav items as buttons (or aria-disabled links).",
+      "files": [
+        "src/components/docs/examples/app-shell/index.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "EX-29",
+      "dimension": "a11y",
+      "severity": "low",
+      "title": "Status changes are announced in three examples (ICS result, planner 'added', command status are aria-live) and silent in two: server-sync's syncing / idle + commit log, range-fetching's request log",
+      "evidence": [
+        "src/components/docs/examples/server-sync/index.tsx:67-75",
+        "src/components/docs/examples/server-sync/index.tsx:91-100",
+        "src/components/docs/examples/range-fetching/index.tsx:72-90",
+        "src/components/docs/examples/ics-import-export/index.tsx:110"
+      ],
+      "instances": 2,
+      "fix": "role=\"status\" aria-live=\"polite\" on the syncing indicator and the newest log line.",
+      "files": [
+        "src/components/docs/examples/server-sync/index.tsx",
+        "src/components/docs/examples/range-fetching/index.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "EX-30",
+      "dimension": "a11y",
+      "severity": "low",
+      "title": "booking-page's confirm form has no visible labels and no required / validation state — an empty submit books 'Guest <guest@example.com>'",
+      "evidence": [
+        "src/components/docs/examples/booking-page/index.tsx:53-61",
+        "src/components/docs/examples/booking-page/index.tsx:77-92",
+        "02-booking-page-slot-picked--light-1440.png"
+      ],
+      "instances": 1,
+      "fix": "Field + FieldLabel + required on both inputs; let FieldError show the native validity message.",
+      "files": [
+        "src/components/docs/examples/booking-page/index.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "EX-31",
+      "dimension": "perf",
+      "severity": "high",
+      "title": "Gallery thumbnails run the examples' page-level side effects: once the url-state card mounts, /docs/examples is rewritten to /docs/examples?view=week&date=2026-10-12 by its history.replaceState (11 of 12 gallery passes across two sweeps), so the gallery's own URL, shared links and history entry are altered by an inert, aria-hidden preview",
+      "evidence": [
+        "src/components/docs/examples/url-state/index.tsx:49-57",
+        "src/components/docs/example-gallery.tsx:29-33",
+        "_metrics.json (gallery[].urlBefore / urlAfter / urlMutated)"
+      ],
+      "instances": 1,
+      "fix": "Pass a `preview` flag (context from ExampleGallery) that examples with outside effects honour — url-state keeps its state in memory when set — or render static thumbnails (EX-14).",
+      "files": [
+        "src/components/docs/example-gallery.tsx",
+        "src/components/docs/example-preview.tsx",
+        "src/components/docs/examples/url-state/index.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "EX-32",
+      "dimension": "perf",
+      "severity": "medium",
+      "title": "/docs/constraints fails hydration in all six passes: the demo's screen-reader list of unavailable periods is formatted with the runtime's default locale ('Unavailable, Monday 12 October' on the server, 'Monday, October 12' in the browser), React regenerates the tree on the client and then logs 'Encountered a script tag while rendering React component'",
+      "evidence": [
+        "src/components/docs/constraints-demo.tsx:64-73",
+        "packages/kloq/src/calendar/time-shade.tsx:131-135",
+        "packages/kloq/src/lib/announce.ts:114",
+        "_metrics.json (constraints-demo errors ×6)",
+        "19-constraints-demo-default--light-1440.png"
+      ],
+      "instances": 1,
+      "fix": "In the demo: pass locale=\"en-US\" (conference-agenda already pins a locale). In the library: build that list after mount, or format it with a fixed locale when none is given.",
+      "files": [
+        "src/components/docs/constraints-demo.tsx",
+        "packages/kloq/src/calendar/time-shade.tsx"
+      ],
+      "touches_shared": true
+    },
+    {
+      "id": "EX-33",
+      "dimension": "perf",
+      "severity": "medium",
+      "title": "Each gallery thumbnail is a full live <Kloq> with its own chunk, store and timers: 10 of 17 are mounted at once at 1440 (8–9 at 768, 5 at 375) to show a 176px crop; LazyMount keeps them alive 800px past the viewport",
+      "evidence": [
+        "src/components/docs/example-gallery.tsx:28-32",
+        "src/components/docs/ui/lazy-mount.tsx:9-10",
+        "_metrics.json (gallery[].mountedPeak)",
+        "01-gallery-full-mounted--light-1440.png"
+      ],
+      "instances": 17,
+      "fix": "Static thumbnails, or tighten `far` to ~200px and mount at most the row in view.",
+      "files": [
+        "src/components/docs/example-gallery.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "EX-34",
+      "dimension": "perf",
+      "severity": "low",
+      "title": "The preview's height is not reserved: the Suspense fallback is a fixed 28rem while examples are 26–38rem plus their bars (frames measure 496–954px), and switching to a source tab changes the frame height again (583 → 680 on booking-page)",
+      "evidence": [
+        "src/components/docs/example-preview.tsx:29-37",
+        "src/components/docs/example-frame.tsx:59-66",
+        "02-booking-page-default--light-1440.png",
+        "02-booking-page-source-tab--light-1440.png"
+      ],
+      "instances": 17,
+      "fix": "Carry each example's height in the registry and use it for the fallback and as the panels' min-height.",
+      "files": [
+        "src/components/docs/example-preview.tsx",
+        "src/components/docs/example-frame.tsx",
+        "src/components/docs/examples/registry.ts"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "EX-35",
+      "dimension": "perf",
+      "severity": "low",
+      "title": "server-sync marks pending blocks with a document-wide querySelectorAll on every commit — unscoped, so it also hits any other calendar on the page holding the same seed ids (the gallery mounts three seed-week examples together)",
+      "evidence": [
+        "src/components/docs/examples/server-sync/index.tsx:25-30"
+      ],
+      "instances": 1,
+      "fix": "Scope the query to this instance's root ref.",
+      "files": [
+        "src/components/docs/examples/server-sync/index.tsx"
+      ],
+      "touches_shared": false
+    }
+  ],
+  "shared_requests": [
+    "kloq.css / globals.css: add a brand-accent token (e.g. --brand → text-brand / bg-brand / border-brand). The docs accent is the red-500 palette literal in 26 files under src/components; the examples alone use it 16× (EX-06).",
+    "src/components/docs/components.css:10-12: scope `.prose kbd` to `:not([data-slot=kbd])` (or wrap in :where()) — it currently overrides className on every <Kbd> inside a not-prose frame (EX-09).",
+    "packages/kloq week grid: with responsive={false} in a narrow container, day-header cells keep a 72px width while body columns shrink to 38–57px, so header and body fall out of alignment (EX-20). Either let header cells shrink with the columns or make both scroll together.",
+    "packages/kloq/src/calendar/time-shade.tsx:131: the SR-only unavailable list calls toLocaleDateString(g.locale) with an undefined locale during SSR — a hydration mismatch whenever server and browser default locales differ (EX-32).",
+    "src/components/docs/ui/live-frame.tsx: make LiveFrame (or the preview panel) a container (`@container`) so examples can use container variants instead of viewport breakpoints (EX-18).",
+    "src/components/docs/doc-demo.tsx:7: the status label is derived from the view / defaultView prop, not the resolved view (EX-17).",
+    "packages/kloq event-block.tsx:130: selected blocks are z-20 inside the root's stacking context; an EventPanel slot rendered inside the root has to out-z them (EX-21) — worth a documented z-scale or an isolated layer for slot content."
+  ],
+  "screenshots": 418
+}

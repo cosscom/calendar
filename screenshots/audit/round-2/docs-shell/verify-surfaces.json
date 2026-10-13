@@ -1,0 +1,1248 @@
+{
+ "search-light-1440": {
+  "trigger": {
+   "name": "Search⌘K",
+   "w": 95,
+   "h": 28,
+   "haspopup": null
+  },
+  "openMs": 391,
+  "empty": {
+   "role": "dialog",
+   "modal": null,
+   "name": "Search the docs",
+   "rect": [
+    432,
+    90,
+    576,
+    300
+   ],
+   "fits": true,
+   "focus": "input",
+   "input": {
+    "role": "combobox",
+    "label": null,
+    "placeholder": "Search the docs",
+    "expanded": "true",
+    "controls": true,
+    "activedesc": "base-ui-_r_2_-0",
+    "fontSize": "14px"
+   },
+   "groups": [
+    "Start here"
+   ],
+   "items": 5,
+   "itemRoles": [
+    "option"
+   ],
+   "first": [
+    "Quick start",
+    "Installation",
+    "Playground",
+    "Examples"
+   ],
+   "highlighted": "Quick start",
+   "itemH": [
+    32,
+    32,
+    32
+   ],
+   "empty": "",
+   "codeInResults": [],
+   "kbd": [
+    "kbd",
+    "kbd",
+    "kbd"
+   ],
+   "footer": "↑↓navigate↵open"
+  },
+  "afterArrows": "Playground",
+  "tabEscapes": 8,
+  "results": {
+   "role": "dialog",
+   "modal": null,
+   "name": "Search the docs",
+   "rect": [
+    432,
+    90,
+    576,
+    420
+   ],
+   "fits": true,
+   "focus": "input",
+   "input": {
+    "role": "combobox",
+    "label": null,
+    "placeholder": "Search the docs",
+    "expanded": "true",
+    "controls": true,
+    "activedesc": "base-ui-_r_2_-0",
+    "fontSize": "14px"
+   },
+   "groups": [
+    "Interaction",
+    "Getting started",
+    "Customization",
+    "Advanced",
+    "Examples",
+    "Registry"
+   ],
+   "items": 38,
+   "itemRoles": [
+    "option"
+   ],
+   "first": [
+    "Design mode",
+    "Theme",
+    "Named themes, the resolved core tokens as hex, and",
+    "⌥D: a calendar-aware inspector, live spring tuning"
+   ],
+   "highlighted": "Design mode",
+   "itemH": [
+    32,
+    32,
+    52
+   ],
+   "empty": "",
+   "codeInResults": [
+    {
+     "t": "⌥D",
+     "bg": "rgba(0, 0, 0, 0)",
+     "font": "\"Geist Mono\", \"Geist Mono Fall",
+     "cls": ""
+    },
+    {
+     "t": "setTheme",
+     "bg": "rgba(0, 0, 0, 0)",
+     "font": "\"Geist Mono\", \"Geist Mono Fall",
+     "cls": ""
+    }
+   ],
+   "kbd": [
+    "kbd",
+    "kbd",
+    "kbd"
+   ],
+   "footer": "↑↓navigate↵open"
+  },
+  "resultMarks": {
+   "color": "lab(15.204 0 -0.00000596046)",
+   "deco": "lab(55.4814 75.0732 48.8528)",
+   "bg": "rgba(0, 0, 0, 0)"
+  },
+  "none": {
+   "role": "dialog",
+   "modal": null,
+   "name": "Search the docs",
+   "rect": [
+    432,
+    90,
+    576,
+    180
+   ],
+   "fits": true,
+   "focus": "input",
+   "input": {
+    "role": "combobox",
+    "label": null,
+    "placeholder": "Search the docs",
+    "expanded": "true",
+    "controls": true,
+    "activedesc": null,
+    "fontSize": "14px"
+   },
+   "groups": [],
+   "items": 0,
+   "itemRoles": [],
+   "first": [],
+   "highlighted": null,
+   "itemH": [],
+   "empty": "No results.",
+   "codeInResults": [],
+   "kbd": [
+    "kbd",
+    "kbd",
+    "kbd"
+   ],
+   "footer": "↑↓navigate↵open"
+  },
+  "enter": {
+   "highlighted": "Installation",
+   "url": "/docs/theming",
+   "open": false
+  },
+  "escape": {
+   "open": false,
+   "focusOnTrigger": false,
+   "focused": "BODY"
+  },
+  "hotkeyOpens": true,
+  "hotkeyToggles": true,
+  "errors": []
+ },
+ "search-dark-1440": {
+  "trigger": {
+   "name": "Search⌘K",
+   "w": 95,
+   "h": 28,
+   "haspopup": null
+  },
+  "openMs": 380,
+  "empty": {
+   "role": "dialog",
+   "modal": null,
+   "name": "Search the docs",
+   "rect": [
+    432,
+    90,
+    576,
+    300
+   ],
+   "fits": true,
+   "focus": "input",
+   "input": {
+    "role": "combobox",
+    "label": null,
+    "placeholder": "Search the docs",
+    "expanded": "true",
+    "controls": true,
+    "activedesc": "base-ui-_r_2_-0",
+    "fontSize": "14px"
+   },
+   "groups": [
+    "Start here"
+   ],
+   "items": 5,
+   "itemRoles": [
+    "option"
+   ],
+   "first": [
+    "Quick start",
+    "Installation",
+    "Playground",
+    "Examples"
+   ],
+   "highlighted": "Quick start",
+   "itemH": [
+    32,
+    32,
+    32
+   ],
+   "empty": "",
+   "codeInResults": [],
+   "kbd": [
+    "kbd",
+    "kbd",
+    "kbd"
+   ],
+   "footer": "↑↓navigate↵open"
+  },
+  "afterArrows": "Playground",
+  "tabEscapes": 4,
+  "results": {
+   "role": "dialog",
+   "modal": null,
+   "name": "Search the docs",
+   "rect": [
+    432,
+    90,
+    576,
+    420
+   ],
+   "fits": true,
+   "focus": "input",
+   "input": {
+    "role": "combobox",
+    "label": null,
+    "placeholder": "Search the docs",
+    "expanded": "true",
+    "controls": true,
+    "activedesc": "base-ui-_r_2_-0",
+    "fontSize": "14px"
+   },
+   "groups": [
+    "Interaction",
+    "Getting started",
+    "Customization",
+    "Advanced",
+    "Examples",
+    "Registry"
+   ],
+   "items": 38,
+   "itemRoles": [
+    "option"
+   ],
+   "first": [
+    "Design mode",
+    "Theme",
+    "Named themes, the resolved core tokens as hex, and",
+    "⌥D: a calendar-aware inspector, live spring tuning"
+   ],
+   "highlighted": "Design mode",
+   "itemH": [
+    32,
+    32,
+    52
+   ],
+   "empty": "",
+   "codeInResults": [
+    {
+     "t": "⌥D",
+     "bg": "rgba(0, 0, 0, 0)",
+     "font": "\"Geist Mono\", \"Geist Mono Fall",
+     "cls": ""
+    },
+    {
+     "t": "setTheme",
+     "bg": "rgba(0, 0, 0, 0)",
+     "font": "\"Geist Mono\", \"Geist Mono Fall",
+     "cls": ""
+    }
+   ],
+   "kbd": [
+    "kbd",
+    "kbd",
+    "kbd"
+   ],
+   "footer": "↑↓navigate↵open"
+  },
+  "resultMarks": {
+   "color": "lab(96.52 -0.0000298023 0.0000119209)",
+   "deco": "lab(55.4814 75.0732 48.8528)",
+   "bg": "rgba(0, 0, 0, 0)"
+  },
+  "none": {
+   "role": "dialog",
+   "modal": null,
+   "name": "Search the docs",
+   "rect": [
+    432,
+    90,
+    576,
+    180
+   ],
+   "fits": true,
+   "focus": "input",
+   "input": {
+    "role": "combobox",
+    "label": null,
+    "placeholder": "Search the docs",
+    "expanded": "true",
+    "controls": true,
+    "activedesc": null,
+    "fontSize": "14px"
+   },
+   "groups": [],
+   "items": 0,
+   "itemRoles": [],
+   "first": [],
+   "highlighted": null,
+   "itemH": [],
+   "empty": "No results.",
+   "codeInResults": [],
+   "kbd": [
+    "kbd",
+    "kbd",
+    "kbd"
+   ],
+   "footer": "↑↓navigate↵open"
+  },
+  "enter": {
+   "highlighted": "Installation",
+   "url": "/docs/installation",
+   "open": false
+  },
+  "escape": {
+   "open": false,
+   "focusOnTrigger": false,
+   "focused": "BODY"
+  },
+  "hotkeyOpens": true,
+  "hotkeyToggles": true,
+  "errors": []
+ },
+ "search-light-375": {
+  "trigger": {
+   "name": "Search",
+   "w": 32,
+   "h": 32,
+   "haspopup": null
+  },
+  "openMs": 799,
+  "empty": {
+   "role": "dialog",
+   "modal": null,
+   "name": "Search the docs",
+   "rect": [
+    16,
+    32,
+    343,
+    324
+   ],
+   "fits": true,
+   "focus": "input",
+   "input": {
+    "role": "combobox",
+    "label": null,
+    "placeholder": "Search the docs",
+    "expanded": "true",
+    "controls": true,
+    "activedesc": "base-ui-_r_2_-0",
+    "fontSize": "16px"
+   },
+   "groups": [
+    "Start here"
+   ],
+   "items": 5,
+   "itemRoles": [
+    "option"
+   ],
+   "first": [
+    "Quick start",
+    "Installation",
+    "Playground",
+    "Examples"
+   ],
+   "highlighted": "Quick start",
+   "itemH": [
+    36,
+    36,
+    36
+   ],
+   "empty": "",
+   "codeInResults": [],
+   "kbd": [
+    "kbd",
+    "kbd",
+    "kbd"
+   ],
+   "footer": "↑↓navigate↵open"
+  },
+  "afterArrows": "Playground",
+  "tabEscapes": 6,
+  "results": {
+   "role": "dialog",
+   "modal": null,
+   "name": "Search the docs",
+   "rect": [
+    16,
+    32,
+    343,
+    420
+   ],
+   "fits": true,
+   "focus": "input",
+   "input": {
+    "role": "combobox",
+    "label": null,
+    "placeholder": "Search the docs",
+    "expanded": "true",
+    "controls": true,
+    "activedesc": "base-ui-_r_2_-0",
+    "fontSize": "16px"
+   },
+   "groups": [
+    "Interaction",
+    "Getting started",
+    "Customization",
+    "Advanced",
+    "Examples",
+    "Registry"
+   ],
+   "items": 38,
+   "itemRoles": [
+    "option"
+   ],
+   "first": [
+    "Design mode",
+    "Theme",
+    "Named themes, the resolved core tokens as hex, and",
+    "⌥D: a calendar-aware inspector, live spring tuning"
+   ],
+   "highlighted": "Design mode",
+   "itemH": [
+    36,
+    36,
+    60
+   ],
+   "empty": "",
+   "codeInResults": [
+    {
+     "t": "⌥D",
+     "bg": "rgba(0, 0, 0, 0)",
+     "font": "\"Geist Mono\", \"Geist Mono Fall",
+     "cls": ""
+    },
+    {
+     "t": "setTheme",
+     "bg": "rgba(0, 0, 0, 0)",
+     "font": "\"Geist Mono\", \"Geist Mono Fall",
+     "cls": ""
+    }
+   ],
+   "kbd": [
+    "kbd",
+    "kbd",
+    "kbd"
+   ],
+   "footer": "↑↓navigate↵open"
+  },
+  "resultMarks": {
+   "color": "lab(15.204 0 -0.00000596046)",
+   "deco": "lab(55.4814 75.0732 48.8528)",
+   "bg": "rgba(0, 0, 0, 0)"
+  },
+  "none": {
+   "role": "dialog",
+   "modal": null,
+   "name": "Search the docs",
+   "rect": [
+    16,
+    32,
+    343,
+    188
+   ],
+   "fits": true,
+   "focus": "input",
+   "input": {
+    "role": "combobox",
+    "label": null,
+    "placeholder": "Search the docs",
+    "expanded": "true",
+    "controls": true,
+    "activedesc": null,
+    "fontSize": "16px"
+   },
+   "groups": [],
+   "items": 0,
+   "itemRoles": [],
+   "first": [],
+   "highlighted": null,
+   "itemH": [],
+   "empty": "No results.",
+   "codeInResults": [],
+   "kbd": [
+    "kbd",
+    "kbd",
+    "kbd"
+   ],
+   "footer": "↑↓navigate↵open"
+  },
+  "enter": {
+   "highlighted": "Installation",
+   "url": "/docs/installation",
+   "open": false
+  },
+  "escape": {
+   "open": false,
+   "focusOnTrigger": false,
+   "focused": "BODY"
+  },
+  "hotkeyOpens": true,
+  "hotkeyToggles": true,
+  "errors": []
+ },
+ "search-dark-375": {
+  "trigger": {
+   "name": "Search",
+   "w": 32,
+   "h": 32,
+   "haspopup": null
+  },
+  "openMs": 1883,
+  "empty": {
+   "role": "dialog",
+   "modal": null,
+   "name": "Search the docs",
+   "rect": [
+    16,
+    32,
+    343,
+    324
+   ],
+   "fits": true,
+   "focus": "input",
+   "input": {
+    "role": "combobox",
+    "label": null,
+    "placeholder": "Search the docs",
+    "expanded": "true",
+    "controls": true,
+    "activedesc": "base-ui-_r_2_-0",
+    "fontSize": "16px"
+   },
+   "groups": [
+    "Start here"
+   ],
+   "items": 5,
+   "itemRoles": [
+    "option"
+   ],
+   "first": [
+    "Quick start",
+    "Installation",
+    "Playground",
+    "Examples"
+   ],
+   "highlighted": "Quick start",
+   "itemH": [
+    36,
+    36,
+    36
+   ],
+   "empty": "",
+   "codeInResults": [],
+   "kbd": [
+    "kbd",
+    "kbd",
+    "kbd"
+   ],
+   "footer": "↑↓navigate↵open"
+  },
+  "afterArrows": "Playground",
+  "tabEscapes": 7,
+  "results": {
+   "role": "dialog",
+   "modal": null,
+   "name": "Search the docs",
+   "rect": [
+    16,
+    32,
+    343,
+    420
+   ],
+   "fits": true,
+   "focus": "input",
+   "input": {
+    "role": "combobox",
+    "label": null,
+    "placeholder": "Search the docs",
+    "expanded": "true",
+    "controls": true,
+    "activedesc": "base-ui-_r_2_-0",
+    "fontSize": "16px"
+   },
+   "groups": [
+    "Interaction",
+    "Getting started",
+    "Customization",
+    "Advanced",
+    "Examples",
+    "Registry"
+   ],
+   "items": 38,
+   "itemRoles": [
+    "option"
+   ],
+   "first": [
+    "Design mode",
+    "Theme",
+    "Named themes, the resolved core tokens as hex, and",
+    "⌥D: a calendar-aware inspector, live spring tuning"
+   ],
+   "highlighted": "Design mode",
+   "itemH": [
+    36,
+    36,
+    60
+   ],
+   "empty": "",
+   "codeInResults": [
+    {
+     "t": "⌥D",
+     "bg": "rgba(0, 0, 0, 0)",
+     "font": "\"Geist Mono\", \"Geist Mono Fall",
+     "cls": ""
+    },
+    {
+     "t": "setTheme",
+     "bg": "rgba(0, 0, 0, 0)",
+     "font": "\"Geist Mono\", \"Geist Mono Fall",
+     "cls": ""
+    }
+   ],
+   "kbd": [
+    "kbd",
+    "kbd",
+    "kbd"
+   ],
+   "footer": "↑↓navigate↵open"
+  },
+  "resultMarks": {
+   "color": "lab(96.52 -0.0000298023 0.0000119209)",
+   "deco": "lab(55.4814 75.0732 48.8528)",
+   "bg": "rgba(0, 0, 0, 0)"
+  },
+  "none": {
+   "role": "dialog",
+   "modal": null,
+   "name": "Search the docs",
+   "rect": [
+    16,
+    32,
+    343,
+    188
+   ],
+   "fits": true,
+   "focus": "input",
+   "input": {
+    "role": "combobox",
+    "label": null,
+    "placeholder": "Search the docs",
+    "expanded": "true",
+    "controls": true,
+    "activedesc": null,
+    "fontSize": "16px"
+   },
+   "groups": [],
+   "items": 0,
+   "itemRoles": [],
+   "first": [],
+   "highlighted": null,
+   "itemH": [],
+   "empty": "No results.",
+   "codeInResults": [],
+   "kbd": [
+    "kbd",
+    "kbd",
+    "kbd"
+   ],
+   "footer": "↑↓navigate↵open"
+  },
+  "enter": {
+   "highlighted": "Installation",
+   "url": "/docs/installation",
+   "open": false
+  },
+  "escape": {
+   "open": false,
+   "focusOnTrigger": false,
+   "focused": "BODY"
+  },
+  "hotkeyOpens": true,
+  "hotkeyToggles": true,
+  "errors": []
+ },
+ "search-light-768": {
+  "trigger": {
+   "name": "Search⌘K",
+   "w": 95,
+   "h": 28,
+   "haspopup": null
+  },
+  "openMs": 809,
+  "empty": {
+   "role": "dialog",
+   "modal": null,
+   "name": "Search the docs",
+   "rect": [
+    96,
+    102,
+    576,
+    300
+   ],
+   "fits": true,
+   "focus": "input",
+   "input": {
+    "role": "combobox",
+    "label": null,
+    "placeholder": "Search the docs",
+    "expanded": "true",
+    "controls": true,
+    "activedesc": "base-ui-_r_2_-0",
+    "fontSize": "14px"
+   },
+   "groups": [
+    "Start here"
+   ],
+   "items": 5,
+   "itemRoles": [
+    "option"
+   ],
+   "first": [
+    "Quick start",
+    "Installation",
+    "Playground",
+    "Examples"
+   ],
+   "highlighted": "Quick start",
+   "itemH": [
+    32,
+    32,
+    32
+   ],
+   "empty": "",
+   "codeInResults": [],
+   "kbd": [
+    "kbd",
+    "kbd",
+    "kbd"
+   ],
+   "footer": "↑↓navigate↵open"
+  },
+  "afterArrows": "Playground",
+  "tabEscapes": 8,
+  "results": {
+   "role": "dialog",
+   "modal": null,
+   "name": "Search the docs",
+   "rect": [
+    96,
+    102,
+    576,
+    420
+   ],
+   "fits": true,
+   "focus": "input",
+   "input": {
+    "role": "combobox",
+    "label": null,
+    "placeholder": "Search the docs",
+    "expanded": "true",
+    "controls": true,
+    "activedesc": "base-ui-_r_2_-0",
+    "fontSize": "14px"
+   },
+   "groups": [
+    "Interaction",
+    "Getting started",
+    "Customization",
+    "Advanced",
+    "Examples",
+    "Registry"
+   ],
+   "items": 38,
+   "itemRoles": [
+    "option"
+   ],
+   "first": [
+    "Design mode",
+    "Theme",
+    "Named themes, the resolved core tokens as hex, and",
+    "⌥D: a calendar-aware inspector, live spring tuning"
+   ],
+   "highlighted": "Design mode",
+   "itemH": [
+    32,
+    32,
+    52
+   ],
+   "empty": "",
+   "codeInResults": [
+    {
+     "t": "⌥D",
+     "bg": "rgba(0, 0, 0, 0)",
+     "font": "\"Geist Mono\", \"Geist Mono Fall",
+     "cls": ""
+    },
+    {
+     "t": "setTheme",
+     "bg": "rgba(0, 0, 0, 0)",
+     "font": "\"Geist Mono\", \"Geist Mono Fall",
+     "cls": ""
+    }
+   ],
+   "kbd": [
+    "kbd",
+    "kbd",
+    "kbd"
+   ],
+   "footer": "↑↓navigate↵open"
+  },
+  "resultMarks": {
+   "color": "lab(15.204 0 -0.00000596046)",
+   "deco": "lab(55.4814 75.0732 48.8528)",
+   "bg": "rgba(0, 0, 0, 0)"
+  },
+  "none": {
+   "role": "dialog",
+   "modal": null,
+   "name": "Search the docs",
+   "rect": [
+    96,
+    102,
+    576,
+    180
+   ],
+   "fits": true,
+   "focus": "input",
+   "input": {
+    "role": "combobox",
+    "label": null,
+    "placeholder": "Search the docs",
+    "expanded": "true",
+    "controls": true,
+    "activedesc": null,
+    "fontSize": "14px"
+   },
+   "groups": [],
+   "items": 0,
+   "itemRoles": [],
+   "first": [],
+   "highlighted": null,
+   "itemH": [],
+   "empty": "No results.",
+   "codeInResults": [],
+   "kbd": [
+    "kbd",
+    "kbd",
+    "kbd"
+   ],
+   "footer": "↑↓navigate↵open"
+  },
+  "enter": {
+   "highlighted": "Installation",
+   "url": "/docs/installation",
+   "open": false
+  },
+  "escape": {
+   "open": false,
+   "focusOnTrigger": false,
+   "focused": "BODY"
+  },
+  "hotkeyOpens": true,
+  "hotkeyToggles": true,
+  "errors": []
+ },
+ "tocbar-light-375": {
+  "present": true,
+  "rest": {
+   "top": 56,
+   "h": 40,
+   "w": 375,
+   "left": 0,
+   "trigger": {
+    "name": "on this pageHow a theme works",
+    "expanded": "false",
+    "h": 40,
+    "controls": null
+   },
+   "nav": "On this page",
+   "position": "sticky"
+  },
+  "scrolled": {
+   "top": 56,
+   "current": "The three families",
+   "bg": "oklab(0.999994 0.0000455677 0.0000200868 / 0.8)",
+   "blur": "blur(8px)"
+  },
+  "focusRing": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0",
+  "open": {
+   "expanded": "true",
+   "links": 6,
+   "active": [
+    "How a theme works"
+   ],
+   "activeAriaCurrent": null,
+   "panelBottom": 281,
+   "vh": 812,
+   "linkH": [
+    28,
+    28,
+    28
+   ],
+   "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0",
+   "activeBar": "lab(55.4814 75.0732 48.8528)"
+  },
+  "firstLinkFocus": {
+   "el": "How a theme works",
+   "ring": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0"
+  },
+  "escapeCloses": false,
+  "outsideClickCloses": false,
+  "navigate": {
+   "hash": "#scoping-a-theme-to-one-calendar",
+   "headingTop": 112,
+   "barBottom": 96,
+   "closed": true,
+   "focus": "BODY"
+  },
+  "errors": []
+ },
+ "tocbar-dark-375": {
+  "present": true,
+  "rest": {
+   "top": 56,
+   "h": 40,
+   "w": 375,
+   "left": 0,
+   "trigger": {
+    "name": "on this pageHow a theme works",
+    "expanded": "false",
+    "h": 40,
+    "controls": null
+   },
+   "nav": "On this page",
+   "position": "sticky"
+  },
+  "scrolled": {
+   "top": 56,
+   "current": "The three families",
+   "bg": "oklab(0.201489 0.00000213087 0.00000447035 / 0.8)",
+   "blur": "blur(8px)"
+  },
+  "focusRing": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0",
+  "open": {
+   "expanded": "true",
+   "links": 6,
+   "active": [
+    "How a theme works"
+   ],
+   "activeAriaCurrent": null,
+   "panelBottom": 281,
+   "vh": 812,
+   "linkH": [
+    28,
+    28,
+    28
+   ],
+   "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0",
+   "activeBar": "lab(55.4814 75.0732 48.8528)"
+  },
+  "firstLinkFocus": {
+   "el": "How a theme works",
+   "ring": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0"
+  },
+  "escapeCloses": false,
+  "outsideClickCloses": false,
+  "navigate": {
+   "hash": "#scoping-a-theme-to-one-calendar",
+   "headingTop": 112,
+   "barBottom": 96,
+   "closed": true,
+   "focus": "BODY"
+  },
+  "errors": []
+ },
+ "tocbar-light-1024": {
+  "present": true,
+  "rest": {
+   "top": 56,
+   "h": 40,
+   "w": 768,
+   "left": 256,
+   "trigger": {
+    "name": "on this pageHow a theme works",
+    "expanded": "false",
+    "h": 40,
+    "controls": null
+   },
+   "nav": "On this page",
+   "position": "sticky"
+  },
+  "scrolled": {
+   "top": 56,
+   "current": "Light, dark, and system",
+   "bg": "oklab(0.999994 0.0000455677 0.0000200868 / 0.8)",
+   "blur": "blur(8px)"
+  },
+  "focusRing": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0",
+  "open": {
+   "expanded": "true",
+   "links": 6,
+   "active": [
+    "How a theme works"
+   ],
+   "activeAriaCurrent": null,
+   "panelBottom": 281,
+   "vh": 768,
+   "linkH": [
+    28,
+    28,
+    28
+   ],
+   "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0",
+   "activeBar": "lab(55.4814 75.0732 48.8528)"
+  },
+  "firstLinkFocus": {
+   "el": "How a theme works",
+   "ring": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0"
+  },
+  "escapeCloses": false,
+  "outsideClickCloses": false,
+  "navigate": {
+   "hash": "#scoping-a-theme-to-one-calendar",
+   "headingTop": 112,
+   "barBottom": 96,
+   "closed": true,
+   "focus": "BODY"
+  },
+  "errors": []
+ },
+ "tocbar-light-768": {
+  "present": true,
+  "rest": {
+   "top": 56,
+   "h": 40,
+   "w": 512,
+   "left": 256,
+   "trigger": {
+    "name": "on this pageHow a theme works",
+    "expanded": "false",
+    "h": 40,
+    "controls": null
+   },
+   "nav": "On this page",
+   "position": "sticky"
+  },
+  "scrolled": {
+   "top": 56,
+   "current": "Light, dark, and system",
+   "bg": "oklab(0.999994 0.0000455677 0.0000200868 / 0.8)",
+   "blur": "blur(8px)"
+  },
+  "focusRing": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0",
+  "open": {
+   "expanded": "true",
+   "links": 6,
+   "active": [
+    "How a theme works"
+   ],
+   "activeAriaCurrent": null,
+   "panelBottom": 281,
+   "vh": 1024,
+   "linkH": [
+    28,
+    28,
+    28
+   ],
+   "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0",
+   "activeBar": "lab(55.4814 75.0732 48.8528)"
+  },
+  "firstLinkFocus": {
+   "el": "How a theme works",
+   "ring": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0"
+  },
+  "escapeCloses": false,
+  "outsideClickCloses": false,
+  "navigate": {
+   "hash": "#scoping-a-theme-to-one-calendar",
+   "headingTop": 112,
+   "barBottom": 96,
+   "closed": true,
+   "focus": "BODY"
+  },
+  "errors": []
+ },
+ "404-light-1440": {
+  "title": "Page not found — kloq React calendar",
+  "h1": "404 — page not found4:4",
+  "sidebar": true,
+  "topbar": true,
+  "main": 1,
+  "mainId": "nd-page",
+  "overflow": 0,
+  "actions": [
+   "Docs home→/docs",
+   "Quick start→/docs/quick-start"
+  ],
+  "activeSidebar": null,
+  "mainRect": [
+   256,
+   1184,
+   844
+  ],
+  "robots": "noindex",
+  "status": 404,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "pageerror: TypeError: Failed to execute 'measure' on 'Performance': '​Page' cannot have a negative time stamp."
+  ]
+ },
+ "404-dark-1440": {
+  "title": "Page not found — kloq React calendar",
+  "h1": "404 — page not found4:4",
+  "sidebar": true,
+  "topbar": true,
+  "main": 1,
+  "mainId": "nd-page",
+  "overflow": 0,
+  "actions": [
+   "Docs home→/docs",
+   "Quick start→/docs/quick-start"
+  ],
+  "activeSidebar": null,
+  "mainRect": [
+   256,
+   1184,
+   844
+  ],
+  "robots": "noindex",
+  "status": 404,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+ },
+ "404-light-375": {
+  "title": "Page not found — kloq React calendar",
+  "h1": "404 — page not found4:4",
+  "sidebar": false,
+  "topbar": true,
+  "main": 1,
+  "mainId": "nd-page",
+  "overflow": 0,
+  "actions": [
+   "Docs home→/docs",
+   "Quick start→/docs/quick-start"
+  ],
+  "activeSidebar": null,
+  "mainRect": [
+   0,
+   375,
+   756
+  ],
+  "robots": "noindex",
+  "status": 404,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+ },
+ "404-dark-375": {
+  "title": "Page not found — kloq React calendar",
+  "h1": "404 — page not found4:4",
+  "sidebar": false,
+  "topbar": true,
+  "main": 1,
+  "mainId": "nd-page",
+  "overflow": 0,
+  "actions": [
+   "Docs home→/docs",
+   "Quick start→/docs/quick-start"
+  ],
+  "activeSidebar": null,
+  "mainRect": [
+   0,
+   375,
+   756
+  ],
+  "robots": "noindex",
+  "status": 404,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+ },
+ "404-light-768": {
+  "title": "Page not found — kloq React calendar",
+  "h1": "404 — page not found4:4",
+  "sidebar": true,
+  "topbar": true,
+  "main": 1,
+  "mainId": "nd-page",
+  "overflow": 0,
+  "actions": [
+   "Docs home→/docs",
+   "Quick start→/docs/quick-start"
+  ],
+  "activeSidebar": null,
+  "mainRect": [
+   256,
+   512,
+   968
+  ],
+  "robots": "noindex",
+  "status": 404,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+ }
+}

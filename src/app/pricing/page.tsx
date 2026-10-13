@@ -2,15 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { waitlist } from "@/flags";
-import registry from "@/registry/generated.json";
+import { RuledBody, RuledCell, RuledColumn, RuledHeader, RuledRow, RuledRowHead, RuledTable } from "@/components/compare/ruled";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/landing/reveal";
-import { Row, Section, SectionHead, Sheet } from "@/components/landing/section";
 import { SiteFooter, SiteHeader } from "@/components/landing/site-chrome";
 import { TierCards } from "@/components/landing/tier-cards";
-import { CHECKOUT_HREF, PRICE } from "@/components/landing/tiers";
+import { CHECKOUT_HREF, INSTALL_HREF, PRICE, SOURCE_FACTS } from "@/components/landing/tiers";
+import { Faq } from "@/components/pricing/faq";
 import { Invite } from "@/components/pricing/invite";
+import WHAT_LANDS from "@/components/registry/what-lands.json";
 import { JsonLd } from "@/components/seo/json-ld";
+import { PageHero } from "@/components/site/page-hero";
+import { Mono, Row, Section, SectionHead } from "@/components/site/section";
+import { TEXT_LINK } from "@/components/site/text-link";
 import { abs, canonical } from "@/lib/site";
 import { faqSchema, productSchema } from "@/lib/structured-data";
 
@@ -26,30 +30,21 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
-/* What the registry actually ships — counted from the payload /r/kloq.json serves, so it can't drift. */
-const item = registry.items.find((i) => i.name === "kloq")!;
-const countLines = (s: string) => s.split("\n").length;
-const FILES = item.files.length;
-const LINES = item.files.reduce((n, f) => n + countLines(f.content ?? ""), 0);
-const DIRS = Object.entries(
-  item.files.reduce<Record<string, { files: number; lines: number }>>((acc, f) => {
-    const rest = f.path.replace(/^components\/kloq\//, "");
-    const dir = rest.includes("/") ? rest.split("/")[0] + "/" : rest;
-    acc[dir] ??= { files: 0, lines: 0 };
-    acc[dir].files += 1;
-    acc[dir].lines += countLines(f.content ?? "");
-    return acc;
-  }, {}),
-).sort((a, b) => b[1].lines - a[1].lines);
-const DEPS = item.dependencies ?? [];
-const BLOCKS = registry.items.filter((i) => i.name !== "kloq").map((i) => i.name);
+const { files: FILES, lines: LINES, dirs: DIRS } = WHAT_LANDS;
+const { dependencies: DEPS, blocks: BLOCKS } = SOURCE_FACTS;
+const count = (n: number) => n.toLocaleString("en-US");
 
 const WHAT: Record<string, string> = {
   "calendar/": "views, event panel, drag engine, ⌘K, chrome",
   "lib/": "quick add, rrule, ics, springs, projection, keymap",
-  "design-mode/": "the ⌥D inspector",
+  "timeline/": "the resource timeline: rows, bars, drag across resources",
   "ui/": "coss primitives",
   "styles/": "tokens, springs, nineteen themes",
+  "design-mode/": "the ⌥D inspector",
+  "index.ts": "the public API",
+  "LICENSE.kloq.md": "the Kloq Source License",
+  "test/": "DOM setup and fixtures for tests",
+  "settings.ts": "the kloq/settings entry",
 };
 
 const FAQ: [string, string][] = [
@@ -88,43 +83,33 @@ export default async function Pricing() {
       <SiteHeader />
 
       <main className="flex flex-1 flex-col">
-        <section className="mt-8 sm:mt-12">
-          <Sheet>
-            <Row>
-              <p className="landing-rise flex flex-wrap items-center gap-x-2 py-3 font-mono text-xs text-muted-foreground">
-                <span>pricing</span>
-                <span aria-hidden>·</span>
-                <span>free on npm</span>
-                <span aria-hidden>·</span>
-                <span className="text-foreground">Source is {PRICE.cadence}</span>
+        <PageHero
+          eyebrow={[
+            "pricing",
+            "free on npm",
+            <span key="source" className="text-foreground">
+              Source is {PRICE.cadence}
+            </span>,
+          ]}
+          title="Your invite is on the calendar."
+          lede={`npm is free, forever, with every feature. Source is a ${PRICE.cadence} license: the whole calendar as files in your repo, through the shadcn registry. Accept the invite and it lands in about a minute.`}
+          aside={
+            <>
+              <p className="font-heading text-4xl font-semibold tracking-tight tabular-nums">
+                {PRICE.currency}
+                {PRICE.amount}
+                <span className="ml-2 text-base font-normal text-muted-foreground">
+                  {PRICE.cadence} · {PRICE.scope}
+                </span>
               </p>
-            </Row>
-            <Row>
-              <h1 className="landing-rise py-5 font-heading text-[clamp(2rem,4.5vw,3.75rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-balance [animation-delay:80ms] sm:py-7">
-                Your invite is on the calendar.
-              </h1>
-            </Row>
-            <Row flush inner="grid divide-y xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:divide-x xl:divide-y-0">
-              <p className="landing-rise max-w-3xl px-6 py-6 text-pretty text-lg text-muted-foreground [animation-delay:160ms]">
-                npm is free, forever, with every feature. Source is a {PRICE.cadence} license: the whole calendar as
-                files in your repo, through the shadcn registry. Accept the invite and it lands in about a minute.
-              </p>
-              <div className="landing-rise flex flex-col justify-center px-6 py-6 [animation-delay:200ms]">
-                <p className="font-heading text-4xl font-semibold tracking-tight tabular-nums">
-                  {PRICE.currency}
-                  {PRICE.amount}
-                  <span className="ml-2 text-base font-normal text-muted-foreground">
-                    {PRICE.cadence} · {PRICE.scope}
-                  </span>
-                </p>
-                <p className="mt-1 font-mono text-xs text-muted-foreground">or $0 on npm, with everything but the files</p>
-              </div>
-            </Row>
-            <Row flush className="landing-rise [animation-delay:280ms]">
-              <Invite />
-            </Row>
-          </Sheet>
-        </section>
+              <Mono className="mt-1 block">or $0 on npm, with everything but the files</Mono>
+            </>
+          }
+        >
+          <Row flush className="landing-rise [animation-delay:280ms]">
+            <Invite />
+          </Row>
+        </PageHero>
 
         <Section>
           <Reveal>
@@ -133,38 +118,39 @@ export default async function Pricing() {
               label="what lands"
               title={
                 <>
-                  {FILES} files. {LINES.toLocaleString("en-US")} lines. In your tree.
+                  {FILES} files. {count(LINES)} lines. In your tree.
                 </>
               }
-              lede="Counted from the payload the registry serves, not a brochure. One command copies all of it under components/kloq/ and installs the five dependencies it needs."
+              lede={`Counted from the payload the registry serves, not a brochure. One command copies all of it under components/kloq/ and installs the ${DEPS.length} dependencies it needs.`}
             />
           </Reveal>
-          <Reveal delay={80}>
-            <div className="mt-12 overflow-hidden rounded-xl border bg-card">
-              <table className="w-full text-sm">
-                <thead className="font-mono text-xs text-muted-foreground">
-                  <tr className="border-b">
-                    <th className="px-5 py-3 text-left font-normal">components/kloq/</th>
-                    <th className="px-5 py-3 text-left font-normal max-sm:hidden">what</th>
-                    <th className="px-5 py-3 text-right font-normal tabular-nums">files</th>
-                    <th className="px-5 py-3 text-right font-normal tabular-nums">lines</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {DIRS.map(([dir, n]) => (
-                    <tr key={dir} className="border-b last:border-b-0">
-                      <td className="px-5 py-3 font-mono text-[13px]">{dir}</td>
-                      <td className="px-5 py-3 text-muted-foreground max-sm:hidden">{WHAT[dir] ?? ""}</td>
-                      <td className="px-5 py-3 text-right tabular-nums">{n.files}</td>
-                      <td className="px-5 py-3 text-right tabular-nums">{n.lines.toLocaleString("en-US")}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="mt-3 font-mono text-xs text-muted-foreground">
+          <Reveal delay={80} className="mt-12">
+            <RuledTable caption="What the registry copies into components/kloq/">
+              <RuledHeader>
+                <RuledRow>
+                  <RuledColumn>components/kloq/</RuledColumn>
+                  <RuledColumn className="max-sm:hidden">what</RuledColumn>
+                  <RuledColumn className="text-right max-sm:ps-0">files</RuledColumn>
+                  <RuledColumn className="text-right">lines</RuledColumn>
+                </RuledRow>
+              </RuledHeader>
+              <RuledBody>
+                {DIRS.map((dir) => (
+                  <RuledRow key={dir.path}>
+                    <RuledRowHead className="font-mono">
+                      {dir.path}
+                      <span className="mt-1 block font-sans text-xs text-muted-foreground sm:hidden">{WHAT[dir.path]}</span>
+                    </RuledRowHead>
+                    <RuledCell className="text-muted-foreground max-sm:hidden">{WHAT[dir.path]}</RuledCell>
+                    <RuledCell className="text-right tabular-nums max-sm:ps-0">{dir.files}</RuledCell>
+                    <RuledCell className="text-right tabular-nums">{count(dir.lines)}</RuledCell>
+                  </RuledRow>
+                ))}
+              </RuledBody>
+            </RuledTable>
+            <Mono className="mt-3 block">
               dependencies: {DEPS.join(" · ")} — blocks: {BLOCKS.join(" · ")}
-            </p>
+            </Mono>
           </Reveal>
         </Section>
 
@@ -178,7 +164,7 @@ export default async function Pricing() {
             />
           </Reveal>
           <Reveal delay={80} className="mt-12">
-            <TierCards freeHref="/docs/installation" sourceHref={CHECKOUT_HREF} />
+            <TierCards freeHref={INSTALL_HREF} sourceHref={CHECKOUT_HREF} />
           </Reveal>
         </Section>
 
@@ -187,14 +173,7 @@ export default async function Pricing() {
             <SectionHead index="03" label="questions" title="The short answers." />
           </Reveal>
           <Reveal delay={80}>
-            <dl className="mt-12 grid gap-x-12 border-t md:grid-cols-2">
-              {FAQ.map(([q, a]) => (
-                <div key={q} className="border-b py-5">
-                  <dt className="font-medium">{q}</dt>
-                  <dd className="mt-1.5 text-pretty text-sm leading-6 text-muted-foreground">{a}</dd>
-                </div>
-              ))}
-            </dl>
+            <Faq items={FAQ} className="mt-12" />
           </Reveal>
         </Section>
 
@@ -208,16 +187,16 @@ export default async function Pricing() {
               </p>
               <p className="mt-3 max-w-md text-pretty text-sm text-muted-foreground">
                 Source purchases are governed by the{" "}
-                <Link className="underline underline-offset-4 hover:text-foreground" href="/source-license">
+                <Link className={TEXT_LINK} href="/source-license">
                   Kloq Source License
                 </Link>
                 .
               </p>
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-                <Button size="lg" render={<Link href={CHECKOUT_HREF} />}>
+                <Button size="lg" render={<a href={CHECKOUT_HREF} />}>
                   Get the source
                 </Button>
-                <Button size="lg" variant="outline" render={<Link href="/docs/installation" />}>
+                <Button size="lg" variant="outline" render={<Link href={INSTALL_HREF} />}>
                   npm install kloq
                 </Button>
               </div>

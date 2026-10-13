@@ -12,13 +12,7 @@ import {
 } from "../lib/timeline-window";
 import type { KloqAxis } from "../lib/axis";
 
-/**
- * Minutes from the window's own origin to "now", ticking every 30s; null
- * until the first client tick. `window.start`/`end` are real instants (not
- * display-zone-shifted), so this reads real wall-clock time, same as the
- * window's own bounds — the display zone only matters when formatting a
- * label off the result.
- */
+/** Minutes from the window origin to now, ticking every 30s; null until the first client tick. */
 function useNowInWindow(window: TimelineWindow): number | null {
   const [min, setMin] = useState<number | null>(null);
   useEffect(() => {
@@ -40,7 +34,7 @@ export interface TimelineNowProps {
   gutterWidth: number;
 }
 
-/** A single vertical line + dot spanning every row, shown only when "now" falls inside the window. */
+/** A vertical line + dot spanning every row, shown only while now falls inside the window. */
 export function TimelineNow({ window, axis, gutterWidth }: TimelineNowProps) {
   const g = useKloqSettings();
   const min = useNowInWindow(window);
@@ -53,18 +47,18 @@ export function TimelineNow({ window, axis, gutterWidth }: TimelineNowProps) {
 
   return (
     <div
-      aria-hidden={false}
-      className="pointer-events-none absolute inset-y-0 z-20"
+      className="pointer-events-none absolute inset-y-0 z-20 w-px"
       style={{ left: gutterWidth + axis.toPx(min) }}
+      data-slot="timeline-now"
     >
       <span className="sr-only" suppressHydrationWarning>
         Current time, {g.formatMinutes(Math.round(nowOfDay))}
       </span>
       <span
         aria-hidden
-        className="absolute -top-[3px] -ml-[3px] size-1.5 rounded-full bg-red-500"
+        className="absolute top-0 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-(--kloq-now)"
       />
-      <span aria-hidden className="absolute inset-y-0 w-px bg-red-500" />
+      <span aria-hidden className="absolute inset-0 bg-(--kloq-now)" />
     </div>
   );
 }

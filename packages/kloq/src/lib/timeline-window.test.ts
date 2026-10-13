@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { createHorizontalAxis, resolveWindow, ticksOf, zoomWindow } from "./timeline-window";
+import {
+  axisLabels,
+  createHorizontalAxis,
+  majorRules,
+  resolveWindow,
+  ticksOf,
+  zoomWindow,
+} from "./timeline-window";
 import { ZOOM_DEFAULT } from "./density";
 
 /** One working day, half-hour slots, 40px each — the room-booking shape. */
@@ -144,5 +151,65 @@ describe("zoomWindow", () => {
 
   it("coerces a junk rung to the default rather than throwing", () => {
     expect(zoomWindow(dayWindow(), NaN).pxPerSlot).toBe(dayWindow().pxPerSlot);
+  });
+});
+
+describe("axisLabels", () => {
+  it("labels a working day hourly and adds no day tier", () => {
+    const labels = axisLabels(dayWindow());
+    expect(labels.days).toEqual([]);
+    expect(labels.dated).toBe(false);
+    expect(labels.ticks.map((t) => t.minuteOfDay)).toEqual([
+      480, 540, 600, 660, 720, 780, 840, 900, 960, 1020,
+    ]);
+  });
+
+  it("gives a week of hour slots one span per day and ticks wide enough to read", () => {
+    const week = resolveWindow({
+      start: new Date(2026, 8, 7),
+      end: new Date(2026, 8, 14),
+      slotMinutes: 60,
+      pxPerSlot: 32,
+    });
+    const labels = axisLabels(week);
+    expect(labels.days).toHaveLength(7);
+    expect(labels.days[0]).toMatchObject({ startMin: 0, endMin: 1440 });
+    expect(labels.days[6]).toMatchObject({ startMin: 6 * 1440, endMin: 7 * 1440 });
+    // 32px an hour is too tight for hourly labels: every second hour
+    expect(labels.ticks.slice(0, 3).map((t) => t.minuteOfDay)).toEqual([0, 120, 240]);
+    expect(labels.ticks).toHaveLength(7 * 12);
+  });
+
+  it("starts a mid-day window's first day span at the window, not at midnight", () => {
+    const twoDays = resolveWindow({
+      start: new Date(2026, 8, 1, 18, 0),
+      end: new Date(2026, 8, 2, 6, 0),
+      slotMinutes: 60,
+      pxPerSlot: 60,
+    });
+    const { days } = axisLabels(twoDays);
+    expect(days.map((d) => [d.startMin, d.endMin])).toEqual([
+      [0, 360],
+      [360, 720],
+    ]);
+  });
+
+  it("names dates when the slot is a day", () => {
+    const labels = axisLabels(rosterWindow());
+    expect(labels.dated).toBe(true);
+    expect(labels.ticks).toHaveLength(14);
+  });
+});
+
+describe("majorRules", () => {
+  it("marks the hours on a half-hour window and midnights on an hourly one", () => {
+    expect(majorRules(dayWindow())).toEqual([0, 60, 120, 180, 240, 300, 360, 420, 480, 540]);
+    const week = resolveWindow({
+      start: new Date(2026, 8, 7),
+      end: new Date(2026, 8, 9),
+      slotMinutes: 60,
+      pxPerSlot: 32,
+    });
+    expect(majorRules(week)).toEqual([0, 1440]);
   });
 });

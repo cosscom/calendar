@@ -17,14 +17,21 @@ import {
   todayAnchor,
   type StepDirection,
 } from "../lib/navigation";
-import { announceView, describeRange } from "../lib/announce";
+import { announceFolded, announceView, describeRange } from "../lib/announce";
 import { capabilitiesOf } from "./view-registry";
 import { useLatest } from "../lib/use-latest";
+import { formatDate } from "../lib/date-format";
 import type { Projection } from "../lib/projection";
 import type { ResponsiveSetting } from "../lib/responsive";
 import { useKloqSettings } from "./settings-context";
 import { useResponsiveView } from "./use-responsive";
+import { useIsClient } from "../lib/use-is-client";
 import { captureSnapshot, playRangeSlide, playViewMorph, type Snapshot } from "./view-morph";
+
+const MONTH_DAY: Intl.DateTimeFormatOptions = { month: "long", day: "numeric" };
+
+/** What the structure is resolved around while the real date is unknown. Never printed. */
+const NEUTRAL_DATE = new Date(2024, 0, 1);
 
 export function viewLabel(view: KloqView): string {
   if (typeof view === "number") return `${view} day view`;
@@ -90,11 +97,19 @@ export function useViewNavigation({
   const effectiveView = responsiveView.effective;
 
   const dateControlled = dateProp !== undefined;
+  // "today", the runtime's locale and its time zone are client facts. Without a host-supplied
+  // date and locale the server and the hydration pass render a date-neutral frame instead.
+  const isClient = useIsClient();
+  const ready =
+    isClient || ((dateProp ?? defaultDate) !== undefined && g.locale !== undefined);
+  const [dateState, setDateState] = useState<Date | null>(() => defaultDate ?? null);
   // the uncontrolled anchor starts on the display zone's today, not the browser's
-  const [dateState, setDateState] = useState<Date>(
-    () => defaultDate ?? g.displayNow(),
+  const clientToday = useMemo(
+    () => (isClient ? g.displayNow() : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isClient],
   );
-  const anchorDate = dateControlled ? dateProp : dateState;
+  const anchorDate = dateControlled ? dateProp : (dateState ?? clientToday ?? NEUTRAL_DATE);
 
   const applyView = useCallback(
     (next: KloqView) => {
@@ -113,14 +128,17 @@ export function useViewNavigation({
 
   const dateKey = anchorDate.toDateString();
   const view = useMemo(
-    () =>
-      resolveView(effectiveView, weekStartsOn, anchorDate, {
+    () => {
+      const resolved = resolveView(effectiveView, weekStartsOn, anchorDate, {
         locale: g.locale,
         // decides which column is "today"
         timeZone: g.displayZone,
-      }),
+      });
+      // the server's "today" is not the visitor's
+      return isClient ? resolved : { ...resolved, todayIndex: -1 };
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [effectiveView, weekStartsOn, dateKey, g.locale, g.displayZone],
+    [effectiveView, weekStartsOn, dateKey, g.locale, g.displayZone, isClient],
   );
 
   const switchView = useCallback(
@@ -199,9 +217,7 @@ export function useViewNavigation({
     () =>
       capabilitiesOf(view.kind).projects === "range"
         ? formatViewTitle(view, g.locale)
-        : describeRange(view.days, (d: Date) =>
-            d.toLocaleDateString(g.locale, { month: "long", day: "numeric" }),
-          ),
+        : describeRange(view.days, (d: Date) => formatDate(d, g.locale, MONTH_DAY)),
     [view, g.locale],
   );
   const rangeCb = useRef(onRangeChange);
@@ -215,26 +231,33 @@ export function useViewNavigation({
   const padAfter =
     typeof rangePadding === "number" ? rangePadding : rangePadding.after;
   useEffect(() => {
+    if (!ready) return;
     rangeCb.current?.(
       addDays(range.start, -padBefore),
       addDays(range.end, padAfter),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rangeKey, padBefore, padAfter]);
+  }, [rangeKey, padBefore, padAfter, ready]);
 
   // one "where am I" announcement watching the result, not the six call sites; silent on mount
   const lastWhere = useRef<string | null>(null);
+  const lastIntent = useRef(viewSetting);
   useEffect(() => {
+    if (!ready) return;
     const key = `${effectiveView}:${rangeKey}`;
+    // asked for a view the box cannot fit: say so, since nothing else on screen does
+    const folded = lastIntent.current !== viewSetting && responsiveView.collapsed;
+    lastIntent.current = viewSetting;
     if (lastWhere.current === null) {
       lastWhere.current = key;
       return;
     }
-    if (lastWhere.current === key) return;
+    if (lastWhere.current === key && !folded) return;
     lastWhere.current = key;
-    latest.current.announce(announceView(viewLabel(effectiveView), rangeLabel));
+    const where = announceView(viewLabel(effectiveView), rangeLabel);
+    latest.current.announce(folded ? announceFolded(viewLabel(viewSetting), where) : where);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [effectiveView, rangeKey]);
+  }, [effectiveView, rangeKey, viewSetting, ready]);
 
   return {
     viewSetting,
@@ -242,6 +265,8 @@ export function useViewNavigation({
     responsiveView,
     anchorDate,
     view,
+    /** false on the server and the hydration pass when the host gave no date + locale to render from */
+    ready,
     isTimeGrid: isTimeGridView(view.kind),
     lastStep,
     switchView,

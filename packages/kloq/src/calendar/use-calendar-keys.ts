@@ -30,6 +30,7 @@ import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS, ms, prefersReducedMotion } from ".
 import { MINUTES_PER_DAY } from "../lib/date-math";
 import { useLatest } from "../lib/use-latest";
 import { resetZoom, zoomBy } from "../lib/density";
+import { compareForDay } from "../lib/month-grid";
 
 const COLOR_ORDER = Object.keys(EVENT_COLORS) as EventColor[];
 
@@ -87,6 +88,118 @@ function isTyping(e: KeyboardEvent): boolean {
   return isTypingEvent(e);
 }
 
+type ArrowKey = "ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight";
+/** A "+N more" trigger: a month day index, or the all-day lane. */
+type MoreTarget = number | "lane";
+type WalkView = Pick<ViewDescriptor, "kind" | "dayCount" | "todayIndex">;
+export type WalkStep = { event: PlacedEvent } | { more: MoreTarget } | null;
+
+const byStart = (a: PlacedEvent, b: PlacedEvent) =>
+  a.dayIndex - b.dayIndex || a.startMin - b.startMin;
+const byLane = (a: PlacedEvent, b: PlacedEvent) =>
+  a.dayIndex - b.dayIndex || b.endDayIndex - a.endDayIndex || (a.id < b.id ? -1 : 1);
+const byDay = (a: PlacedEvent, b: PlacedEvent) => a.dayIndex - b.dayIndex || compareForDay(a, b);
+
+const isList = (view: WalkView) => view.kind === "month" || view.kind === "agenda";
+
+/** Where a plain arrow starts when nothing is selected: today's first event, else the first drawn. */
+export function firstEvent(
+  events: readonly PlacedEvent[],
+  view: WalkView,
+  drawn: (e: PlacedEvent) => boolean = () => true,
+): PlacedEvent | null {
+  if (isList(view)) {
+    const ordered = [...events].sort(byDay).filter(drawn);
+    return ordered.find((e) => e.dayIndex === view.todayIndex) ?? ordered[0] ?? null;
+  }
+  const timed = events.filter((e) => !e.allDay).sort(byStart);
+  return (
+    timed.find((e) => e.dayIndex === view.todayIndex) ??
+    timed[0] ??
+    events.filter((e) => e.allDay && drawn(e)).sort(byLane)[0] ??
+    null
+  );
+}
+
+/**
+ * One arrow press from `cur`, in the order the view draws events. Every event is reachable:
+ * a time grid walks columns and climbs into the all-day lane, month and agenda walk day lists
+ * and carry on into the next day. An event hidden behind "+N more" is never selected — the walk
+ * stops on that trigger first, and a second press steps over what it hides.
+ */
+export function walkEvents(
+  events: readonly PlacedEvent[],
+  view: WalkView,
+  cur: PlacedEvent,
+  key: ArrowKey,
+  drawn: (e: PlacedEvent) => boolean = () => true,
+  onMore: MoreTarget | null = null,
+): WalkStep {
+  const dir = key === "ArrowDown" || key === "ArrowRight" ? 1 : -1;
+  const vertical = key === "ArrowUp" || key === "ArrowDown";
+
+  if (isList(view)) {
+    const ordered = [...events].sort(byDay);
+    const i = ordered.findIndex((e) => e.id === cur.id);
+    if (!vertical) {
+      for (let day = cur.dayIndex + dir; day >= 0 && day < view.dayCount; day += dir) {
+        const first = ordered.find((e) => e.dayIndex === day && drawn(e));
+        if (first) return { event: first };
+      }
+      return null;
+    }
+    const next = ordered[i + dir];
+    if (!next) return null;
+    if (drawn(next)) return { event: next };
+    if (onMore !== next.dayIndex) return { more: next.dayIndex };
+    for (let j = i + dir; ordered[j]; j += dir) if (drawn(ordered[j])) return { event: ordered[j] };
+    return null;
+  }
+
+  const timed = events.filter((e) => !e.allDay).sort(byStart);
+  const lane = events.filter((e) => e.allDay).sort(byLane);
+
+  if (cur.allDay) {
+    if (vertical) {
+      if (dir < 0) return null;
+      for (let day = cur.dayIndex; day <= cur.endDayIndex; day++) {
+        const first = timed.find((e) => e.dayIndex === day);
+        if (first) return { event: first };
+      }
+      return null;
+    }
+    const i = lane.findIndex((e) => e.id === cur.id);
+    const next = lane[i + dir];
+    if (!next) return null;
+    if (drawn(next)) return { event: next };
+    if (onMore !== "lane") return { more: "lane" };
+    for (let j = i + dir; lane[j]; j += dir) if (drawn(lane[j])) return { event: lane[j] };
+    return null;
+  }
+
+  if (vertical) {
+    const col = timed.filter((e) => e.dayIndex === cur.dayIndex);
+    const next = col[col.findIndex((e) => e.id === cur.id) + dir];
+    if (next) return { event: next };
+    if (dir > 0) return null;
+    // off the top of a column: into the all-day lane above it
+    const over = lane.filter((e) => e.dayIndex <= cur.dayIndex && cur.dayIndex <= e.endDayIndex);
+    const chip = over.filter(drawn).at(-1);
+    if (chip) return { event: chip };
+    return over.length ? { more: "lane" } : null;
+  }
+  for (let day = cur.dayIndex + dir; day >= 0 && day < view.dayCount; day += dir) {
+    const col = timed.filter((e) => e.dayIndex === day);
+    if (!col.length) continue;
+    return {
+      event: col.reduce((best, e) =>
+        Math.abs(e.startMin - cur.startMin) < Math.abs(best.startMin - cur.startMin) ? e : best,
+      ),
+    };
+  }
+  return null;
+}
+
 export function useCalendarKeys(opts: CalendarKeysOpts) {
   const g = useKloqSettings();
   const o = useLatest({ ...opts, g });
@@ -137,32 +250,26 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
         ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
 
-    // ↑/↓ chronological within the column, ←/→ nearest start across columns
-    const walk = (cur: PlacedEvent, key: string): PlacedEvent | null => {
-      const timed = o.current.projected
-        .filter((e) => !e.allDay)
-        .sort((a, b) => a.dayIndex - b.dayIndex || a.startMin - b.startMin);
-      if (key === "ArrowUp" || key === "ArrowDown") {
-        const col = timed.filter((e) => e.dayIndex === cur.dayIndex);
-        const i = col.findIndex((e) => e.id === cur.id);
-        return col[key === "ArrowDown" ? i + 1 : i - 1] ?? null;
-      }
-      const dir = key === "ArrowRight" ? 1 : -1;
-      for (
-        let day = cur.dayIndex + dir;
-        day >= 0 && day < o.current.view.dayCount;
-        day += dir
-      ) {
-        const col = timed.filter((e) => e.dayIndex === day);
-        if (!col.length) continue;
-        return col.reduce((best, e) =>
-          Math.abs(e.startMin - cur.startMin) <
-          Math.abs(best.startMin - cur.startMin)
-            ? e
-            : best,
-        );
-      }
-      return null;
+    // an event the view drew: hidden ones sit behind a "+N more" and have no node
+    const drawn = (ev: PlacedEvent) =>
+      o.current.registry.size === 0 || nodeFor(o.current.registry, ev.id) !== undefined;
+
+    /** The overflow trigger that has focus: a month day index, the all-day lane, or none. */
+    const focusedMore = (): MoreTarget | null => {
+      const el = document.activeElement as HTMLElement | null;
+      if (!el?.matches?.("[data-cal-more]")) return null;
+      const day = el.closest<HTMLElement>("[data-month-day]")?.dataset.monthDay;
+      return day === undefined ? "lane" : Number(day);
+    };
+
+    const focusMore = (target: MoreTarget) => {
+      o.current.rootRef.current
+        ?.querySelector<HTMLElement>(
+          target === "lane"
+            ? "[data-cal-lane] [data-cal-more]"
+            : `[data-month-day="${target}"] [data-cal-more]`,
+        )
+        ?.focus();
     };
 
     const onKey = (e: KeyboardEvent) => {
@@ -248,7 +355,9 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
         const layered = (e.target as Element | null)?.closest?.(
           '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-popup]',
         );
-        if (e.key === "Enter" && !layered) {
+        // Enter on a focused "+N more" opens that popover, not the selected event
+        const onControl = (e.target as Element | null)?.closest?.("[data-cal-more]");
+        if (e.key === "Enter" && !layered && !onControl) {
           e.preventDefault();
           o.current.openPanel(selected.id);
           return;
@@ -414,23 +523,22 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
           else o.current.stepRange(dir);
           return;
         }
-        const timed = projected
-          .filter((ev) => !ev.allDay)
-          .sort((a, b) => a.dayIndex - b.dayIndex || a.startMin - b.startMin);
-        const first =
-          timed.find((ev) => ev.dayIndex === view.todayIndex) ?? timed[0];
+        const first = firstEvent(projected, view, drawn);
         if (first) {
           o.current.select(first.id);
           reveal(first.id);
         }
         return;
       }
-      const next = walk(selected, e.key);
-      if (next) {
-        if (e.shiftKey && sel) sel.extendTo(next.id);
-        else o.current.select(next.id);
-        reveal(next.id);
+      const step = walkEvents(projected, view, selected, e.key as ArrowKey, drawn, focusedMore());
+      if (!step) return;
+      if ("more" in step) {
+        focusMore(step.more);
+        return;
       }
+      if (e.shiftKey && sel) sel.extendTo(step.event.id);
+      else o.current.select(step.event.id);
+      reveal(step.event.id);
     };
 
     // document listener, not root: with nothing focused the event targets <body> and never reaches root

@@ -561,7 +561,7 @@ describe("TimelineApp — sub-row cap and overflow control (task 15B follow-up)"
 
     const trigger = document.querySelector('[data-cal-more]') as HTMLElement;
     expect(trigger).toBeTruthy();
-    expect(trigger.getAttribute("aria-label")).toBe("Show 1 more booking");
+    expect(trigger.getAttribute("aria-label")).toBe("Show 1 more booking on Room A");
 
     fireEvent.click(trigger);
     const hiddenItem = screen.getByText("Booking 4");

@@ -1,0 +1,5252 @@
+{
+  "round": 3,
+  "base": "http://localhost:3217",
+  "fixedNow": "2026-10-12T10:30:00+01:00",
+  "pages": {
+    "index--light-375": {
+      "url": "/tools",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "index--light-320": {
+      "url": "/tools",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "index--light-768": {
+      "url": "/tools",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "overflow": false,
+        "offenders": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "quickadd--light-320": {
+      "url": "/tools/quick-add",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input<input>": {
+            "count": 1,
+            "minH": 38,
+            "maxH": 38,
+            "minW": 220,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 5,
+            "minH": 28,
+            "maxH": 28,
+            "minW": 147,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          }
+        },
+        "tabStops": 6,
+        "unnamed": [],
+        "under24": 0,
+        "under44": 6,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": [],
+        "all-tokens": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "quickadd--light-768": {
+      "url": "/tools/quick-add",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input<input>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 668,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 5,
+            "minH": 24,
+            "maxH": 24,
+            "minW": 128,
+            "fonts": [
+              "12px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          }
+        },
+        "tabStops": 6,
+        "unnamed": [],
+        "under24": 0,
+        "under44": 6,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": [],
+        "all-tokens": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "quickadd--light-375": {
+      "url": "/tools/quick-add",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input<input>": {
+            "count": 1,
+            "minH": 38,
+            "maxH": 38,
+            "minW": 275,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 5,
+            "minH": 28,
+            "maxH": 28,
+            "minW": 147,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          }
+        },
+        "tabStops": 6,
+        "unnamed": [],
+        "under24": 0,
+        "under44": 6,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": [],
+        "all-tokens": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "builder--light-768": {
+      "url": "/tools/rrule-builder",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "span<segmented-control-item>": {
+            "count": 7,
+            "minH": 26,
+            "maxH": 26,
+            "minW": 165,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "button[button]<number-field-decrement>": {
+            "count": 1,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 38,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "9px 0px 0px 9px"
+            ]
+          },
+          "input[text]<number-field-input>": {
+            "count": 1,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 50,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<number-field-increment>": {
+            "count": 1,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 38,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "0px 9px 9px 0px"
+            ]
+          },
+          "button[button]<toggle>": {
+            "count": 7,
+            "minH": 32,
+            "maxH": 32,
+            "minW": 95,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "10px 0px 0px 10px",
+              "0px",
+              "0px 10px 10px 0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 7,
+            "minH": 24,
+            "maxH": 24,
+            "minW": 24,
+            "fonts": [
+              "14px",
+              "12px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "a<hand-rolled>": {
+            "count": 1,
+            "minH": 15,
+            "maxH": 15,
+            "minW": 96,
+            "fonts": [
+              "12px"
+            ],
+            "radii": [
+              "4px"
+            ]
+          }
+        },
+        "tabStops": 12,
+        "unnamed": [],
+        "under24": 1,
+        "under44": 25,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "builder--light-320": {
+      "url": "/tools/rrule-builder",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "span<segmented-control-item>": {
+            "count": 7,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 71,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "button[button]<number-field-decrement>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 40,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "9px 0px 0px 9px"
+            ]
+          },
+          "input[text]<number-field-input>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 46,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<number-field-increment>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 40,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px 9px 9px 0px"
+            ]
+          },
+          "button[button]<toggle>": {
+            "count": 7,
+            "minH": 36,
+            "maxH": 36,
+            "minW": 31,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "10px 0px 0px 10px",
+              "0px",
+              "0px 10px 10px 0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 7,
+            "minH": 28,
+            "maxH": 28,
+            "minW": 28,
+            "fonts": [
+              "16px",
+              "14px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "a<hand-rolled>": {
+            "count": 1,
+            "minH": 15,
+            "maxH": 15,
+            "minW": 96,
+            "fonts": [
+              "12px"
+            ],
+            "radii": [
+              "4px"
+            ]
+          }
+        },
+        "tabStops": 12,
+        "unnamed": [],
+        "under24": 1,
+        "under44": 25,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "builder--light-375": {
+      "url": "/tools/rrule-builder",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "span<segmented-control-item>": {
+            "count": 7,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 67,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "button[button]<number-field-decrement>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 40,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "9px 0px 0px 9px"
+            ]
+          },
+          "input[text]<number-field-input>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 46,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<number-field-increment>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 40,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px 9px 9px 0px"
+            ]
+          },
+          "button[button]<toggle>": {
+            "count": 7,
+            "minH": 36,
+            "maxH": 36,
+            "minW": 39,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "10px 0px 0px 10px",
+              "0px",
+              "0px 10px 10px 0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 7,
+            "minH": 28,
+            "maxH": 28,
+            "minW": 28,
+            "fonts": [
+              "16px",
+              "14px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "a<hand-rolled>": {
+            "count": 1,
+            "minH": 15,
+            "maxH": 15,
+            "minW": 96,
+            "fonts": [
+              "12px"
+            ],
+            "radii": [
+              "4px"
+            ]
+          }
+        },
+        "tabStops": 12,
+        "unnamed": [],
+        "under24": 1,
+        "under44": 25,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "explainer--light-768": {
+      "url": "/tools/rrule",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input<input>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 668,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 7,
+            "minH": 24,
+            "maxH": 24,
+            "minW": 24,
+            "fonts": [
+              "12px",
+              "14px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          }
+        },
+        "tabStops": 8,
+        "unnamed": [],
+        "under24": 0,
+        "under44": 8,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": [],
+        "malformed": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "explainer--light-320": {
+      "url": "/tools/rrule",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input<input>": {
+            "count": 1,
+            "minH": 38,
+            "maxH": 38,
+            "minW": 220,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 7,
+            "minH": 28,
+            "maxH": 28,
+            "minW": 28,
+            "fonts": [
+              "14px",
+              "16px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          }
+        },
+        "tabStops": 8,
+        "unnamed": [],
+        "under24": 0,
+        "under44": 8,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": [],
+        "malformed": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "explainer--light-375": {
+      "url": "/tools/rrule",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input<input>": {
+            "count": 1,
+            "minH": 38,
+            "maxH": 38,
+            "minW": 275,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 7,
+            "minH": 28,
+            "maxH": 28,
+            "minW": 28,
+            "fonts": [
+              "14px",
+              "16px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          }
+        },
+        "tabStops": 8,
+        "unnamed": [],
+        "under24": 0,
+        "under44": 8,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": [],
+        "malformed": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "spring--light-375": {
+      "url": "/tools/spring-easing",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input[range]<slider-thumb>": {
+            "count": 4,
+            "minH": 20,
+            "maxH": 20,
+            "minW": 20,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 6,
+            "minH": 28,
+            "maxH": 32,
+            "minW": 28,
+            "fonts": [
+              "14px",
+              "16px"
+            ],
+            "radii": [
+              "8px",
+              "10px"
+            ]
+          }
+        },
+        "tabStops": 10,
+        "unnamed": [],
+        "under24": 4,
+        "under44": 10,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "spring--light-320": {
+      "url": "/tools/spring-easing",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input[range]<slider-thumb>": {
+            "count": 4,
+            "minH": 20,
+            "maxH": 20,
+            "minW": 20,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 6,
+            "minH": 28,
+            "maxH": 32,
+            "minW": 28,
+            "fonts": [
+              "14px",
+              "16px"
+            ],
+            "radii": [
+              "8px",
+              "10px"
+            ]
+          }
+        },
+        "tabStops": 10,
+        "unnamed": [],
+        "under24": 4,
+        "under44": 10,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "spring--light-768": {
+      "url": "/tools/spring-easing",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input[range]<slider-thumb>": {
+            "count": 4,
+            "minH": 16,
+            "maxH": 16,
+            "minW": 16,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 6,
+            "minH": 24,
+            "maxH": 28,
+            "minW": 24,
+            "fonts": [
+              "12px",
+              "14px"
+            ],
+            "radii": [
+              "8px",
+              "10px"
+            ]
+          }
+        },
+        "tabStops": 10,
+        "unnamed": [],
+        "under24": 4,
+        "under44": 10,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "tz--light-375": {
+      "url": "/tools/timezones",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "gridcell<hand-rolled>": {
+            "count": 96,
+            "minH": 32,
+            "maxH": 32,
+            "minW": 11,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 3,
+            "minH": 28,
+            "maxH": 28,
+            "minW": 28,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "input<combobox-input>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 275,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          }
+        },
+        "tabStops": 5,
+        "unnamed": [],
+        "under24": 96,
+        "under44": 100,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": [],
+        "cell-hover": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "tz--light-768": {
+      "url": "/tools/timezones",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "gridcell<hand-rolled>": {
+            "count": 96,
+            "minH": 32,
+            "maxH": 32,
+            "minW": 19,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 3,
+            "minH": 24,
+            "maxH": 24,
+            "minW": 24,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "input<combobox-input>": {
+            "count": 1,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 286,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          }
+        },
+        "tabStops": 5,
+        "unnamed": [],
+        "under24": 96,
+        "under44": 100,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": [],
+        "cell-hover": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "tz--light-320": {
+      "url": "/tools/timezones",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "gridcell<hand-rolled>": {
+            "count": 96,
+            "minH": 32,
+            "maxH": 32,
+            "minW": 8,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 3,
+            "minH": 28,
+            "maxH": 28,
+            "minW": 28,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "input<combobox-input>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 220,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          }
+        },
+        "tabStops": 5,
+        "unnamed": [],
+        "under24": 96,
+        "under44": 100,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": [],
+        "cell-hover": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "shell--light-768": {
+      "url": "/tools/rrule",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "overflow": false,
+        "offenders": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "shell--light-320": {
+      "url": "/tools/rrule",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "shell--light-375": {
+      "url": "/tools/rrule",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "index--light-1440": {
+      "url": "/tools",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "index--light-1024": {
+      "url": "/tools",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "overflow": false,
+        "offenders": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "index--dark-320": {
+      "url": "/tools",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "quickadd--light-1024": {
+      "url": "/tools/quick-add",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input<input>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 924,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 5,
+            "minH": 24,
+            "maxH": 24,
+            "minW": 128,
+            "fonts": [
+              "12px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          }
+        },
+        "tabStops": 6,
+        "unnamed": [],
+        "under24": 0,
+        "under44": 6,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "quickadd--dark-320": {
+      "url": "/tools/quick-add",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input<input>": {
+            "count": 1,
+            "minH": 38,
+            "maxH": 38,
+            "minW": 220,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 5,
+            "minH": 28,
+            "maxH": 28,
+            "minW": 147,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          }
+        },
+        "tabStops": 6,
+        "unnamed": [],
+        "under24": 0,
+        "under44": 6,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": [],
+        "all-tokens": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "quickadd--light-1440": {
+      "url": "/tools/quick-add",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input<input>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 1180,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 5,
+            "minH": 24,
+            "maxH": 24,
+            "minW": 128,
+            "fonts": [
+              "12px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          }
+        },
+        "tabStops": 6,
+        "unnamed": [],
+        "under24": 0,
+        "under44": 6,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": [],
+        "all-tokens": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "builder--light-1024": {
+      "url": "/tools/rrule-builder",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "span<segmented-control-item>": {
+            "count": 7,
+            "minH": 26,
+            "maxH": 26,
+            "minW": 81,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "button[button]<number-field-decrement>": {
+            "count": 1,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 38,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "9px 0px 0px 9px"
+            ]
+          },
+          "input[text]<number-field-input>": {
+            "count": 1,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 50,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<number-field-increment>": {
+            "count": 1,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 38,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "0px 9px 9px 0px"
+            ]
+          },
+          "button[button]<toggle>": {
+            "count": 7,
+            "minH": 32,
+            "maxH": 32,
+            "minW": 48,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "10px 0px 0px 10px",
+              "0px",
+              "0px 10px 10px 0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 7,
+            "minH": 24,
+            "maxH": 24,
+            "minW": 24,
+            "fonts": [
+              "14px",
+              "12px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "a<hand-rolled>": {
+            "count": 1,
+            "minH": 15,
+            "maxH": 15,
+            "minW": 96,
+            "fonts": [
+              "12px"
+            ],
+            "radii": [
+              "4px"
+            ]
+          }
+        },
+        "tabStops": 12,
+        "unnamed": [],
+        "under24": 1,
+        "under44": 25,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "builder--dark-320": {
+      "url": "/tools/rrule-builder",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "span<segmented-control-item>": {
+            "count": 7,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 71,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "button[button]<number-field-decrement>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 40,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "9px 0px 0px 9px"
+            ]
+          },
+          "input[text]<number-field-input>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 46,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<number-field-increment>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 40,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px 9px 9px 0px"
+            ]
+          },
+          "button[button]<toggle>": {
+            "count": 7,
+            "minH": 36,
+            "maxH": 36,
+            "minW": 31,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "10px 0px 0px 10px",
+              "0px",
+              "0px 10px 10px 0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 7,
+            "minH": 28,
+            "maxH": 28,
+            "minW": 28,
+            "fonts": [
+              "16px",
+              "14px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "a<hand-rolled>": {
+            "count": 1,
+            "minH": 15,
+            "maxH": 15,
+            "minW": 96,
+            "fonts": [
+              "12px"
+            ],
+            "radii": [
+              "4px"
+            ]
+          }
+        },
+        "tabStops": 12,
+        "unnamed": [],
+        "under24": 1,
+        "under44": 25,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "builder--light-1440": {
+      "url": "/tools/rrule-builder",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "span<segmented-control-item>": {
+            "count": 7,
+            "minH": 26,
+            "maxH": 26,
+            "minW": 81,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "button[button]<number-field-decrement>": {
+            "count": 1,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 38,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "9px 0px 0px 9px"
+            ]
+          },
+          "input[text]<number-field-input>": {
+            "count": 1,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 50,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<number-field-increment>": {
+            "count": 1,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 38,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "0px 9px 9px 0px"
+            ]
+          },
+          "button[button]<toggle>": {
+            "count": 7,
+            "minH": 32,
+            "maxH": 32,
+            "minW": 48,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "10px 0px 0px 10px",
+              "0px",
+              "0px 10px 10px 0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 7,
+            "minH": 24,
+            "maxH": 24,
+            "minW": 24,
+            "fonts": [
+              "14px",
+              "12px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "a<hand-rolled>": {
+            "count": 1,
+            "minH": 15,
+            "maxH": 15,
+            "minW": 96,
+            "fonts": [
+              "12px"
+            ],
+            "radii": [
+              "4px"
+            ]
+          }
+        },
+        "tabStops": 12,
+        "unnamed": [],
+        "under24": 1,
+        "under44": 25,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "explainer--light-1024": {
+      "url": "/tools/rrule",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input<input>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 924,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 7,
+            "minH": 24,
+            "maxH": 24,
+            "minW": 24,
+            "fonts": [
+              "12px",
+              "14px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          }
+        },
+        "tabStops": 8,
+        "unnamed": [],
+        "under24": 0,
+        "under44": 8,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "spring--light-1024": {
+      "url": "/tools/spring-easing",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input[range]<slider-thumb>": {
+            "count": 4,
+            "minH": 16,
+            "maxH": 16,
+            "minW": 16,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 6,
+            "minH": 24,
+            "maxH": 28,
+            "minW": 24,
+            "fonts": [
+              "12px",
+              "14px"
+            ],
+            "radii": [
+              "8px",
+              "10px"
+            ]
+          }
+        },
+        "tabStops": 10,
+        "unnamed": [],
+        "under24": 4,
+        "under44": 10,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "explainer--light-1440": {
+      "url": "/tools/rrule",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input<input>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 1180,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 7,
+            "minH": 24,
+            "maxH": 24,
+            "minW": 24,
+            "fonts": [
+              "12px",
+              "14px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          }
+        },
+        "tabStops": 8,
+        "unnamed": [],
+        "under24": 0,
+        "under44": 8,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": [],
+        "malformed": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "explainer--dark-320": {
+      "url": "/tools/rrule",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input<input>": {
+            "count": 1,
+            "minH": 38,
+            "maxH": 38,
+            "minW": 220,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 7,
+            "minH": 28,
+            "maxH": 28,
+            "minW": 28,
+            "fonts": [
+              "14px",
+              "16px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          }
+        },
+        "tabStops": 8,
+        "unnamed": [],
+        "under24": 0,
+        "under44": 8,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": [],
+        "malformed": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "tz--light-1024": {
+      "url": "/tools/timezones",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "gridcell<hand-rolled>": {
+            "count": 96,
+            "minH": 32,
+            "maxH": 32,
+            "minW": 30,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 3,
+            "minH": 24,
+            "maxH": 24,
+            "minW": 24,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "input<combobox-input>": {
+            "count": 1,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 286,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          }
+        },
+        "tabStops": 5,
+        "unnamed": [],
+        "under24": 0,
+        "under44": 100,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "shell--light-1024": {
+      "url": "/tools/rrule",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "overflow": false,
+        "offenders": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "index--dark-375": {
+      "url": "/tools",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "spring--dark-320": {
+      "url": "/tools/spring-easing",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input[range]<slider-thumb>": {
+            "count": 4,
+            "minH": 20,
+            "maxH": 20,
+            "minW": 20,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 6,
+            "minH": 28,
+            "maxH": 32,
+            "minW": 28,
+            "fonts": [
+              "14px",
+              "16px"
+            ],
+            "radii": [
+              "8px",
+              "10px"
+            ]
+          }
+        },
+        "tabStops": 10,
+        "unnamed": [],
+        "under24": 4,
+        "under44": 10,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "spring--light-1440": {
+      "url": "/tools/spring-easing",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input[range]<slider-thumb>": {
+            "count": 4,
+            "minH": 16,
+            "maxH": 16,
+            "minW": 16,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 6,
+            "minH": 24,
+            "maxH": 28,
+            "minW": 24,
+            "fonts": [
+              "12px",
+              "14px"
+            ],
+            "radii": [
+              "8px",
+              "10px"
+            ]
+          }
+        },
+        "tabStops": 10,
+        "unnamed": [],
+        "under24": 4,
+        "under44": 10,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "quickadd--dark-375": {
+      "url": "/tools/quick-add",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input<input>": {
+            "count": 1,
+            "minH": 38,
+            "maxH": 38,
+            "minW": 275,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 5,
+            "minH": 28,
+            "maxH": 28,
+            "minW": 147,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          }
+        },
+        "tabStops": 6,
+        "unnamed": [],
+        "under24": 0,
+        "under44": 6,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": [],
+        "all-tokens": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "builder--dark-375": {
+      "url": "/tools/rrule-builder",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "span<segmented-control-item>": {
+            "count": 7,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 67,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "button[button]<number-field-decrement>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 40,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "9px 0px 0px 9px"
+            ]
+          },
+          "input[text]<number-field-input>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 46,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<number-field-increment>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 40,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px 9px 9px 0px"
+            ]
+          },
+          "button[button]<toggle>": {
+            "count": 7,
+            "minH": 36,
+            "maxH": 36,
+            "minW": 39,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "10px 0px 0px 10px",
+              "0px",
+              "0px 10px 10px 0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 7,
+            "minH": 28,
+            "maxH": 28,
+            "minW": 28,
+            "fonts": [
+              "16px",
+              "14px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "a<hand-rolled>": {
+            "count": 1,
+            "minH": 15,
+            "maxH": 15,
+            "minW": 96,
+            "fonts": [
+              "12px"
+            ],
+            "radii": [
+              "4px"
+            ]
+          }
+        },
+        "tabStops": 12,
+        "unnamed": [],
+        "under24": 1,
+        "under44": 25,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "tz--dark-320": {
+      "url": "/tools/timezones",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "gridcell<hand-rolled>": {
+            "count": 96,
+            "minH": 32,
+            "maxH": 32,
+            "minW": 8,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 3,
+            "minH": 28,
+            "maxH": 28,
+            "minW": 28,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "input<combobox-input>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 220,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          }
+        },
+        "tabStops": 5,
+        "unnamed": [],
+        "under24": 96,
+        "under44": 100,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": [],
+        "cell-hover": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "tz--light-1440": {
+      "url": "/tools/timezones",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "gridcell<hand-rolled>": {
+            "count": 96,
+            "minH": 32,
+            "maxH": 32,
+            "minW": 40,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 3,
+            "minH": 24,
+            "maxH": 24,
+            "minW": 24,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "input<combobox-input>": {
+            "count": 1,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 286,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          }
+        },
+        "tabStops": 5,
+        "unnamed": [],
+        "under24": 0,
+        "under44": 100,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": [],
+        "cell-hover": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "explainer--dark-375": {
+      "url": "/tools/rrule",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input<input>": {
+            "count": 1,
+            "minH": 38,
+            "maxH": 38,
+            "minW": 275,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 7,
+            "minH": 28,
+            "maxH": 28,
+            "minW": 28,
+            "fonts": [
+              "14px",
+              "16px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          }
+        },
+        "tabStops": 8,
+        "unnamed": [],
+        "under24": 0,
+        "under44": 8,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": [],
+        "malformed": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "spring--dark-375": {
+      "url": "/tools/spring-easing",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input[range]<slider-thumb>": {
+            "count": 4,
+            "minH": 20,
+            "maxH": 20,
+            "minW": 20,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 6,
+            "minH": 28,
+            "maxH": 32,
+            "minW": 28,
+            "fonts": [
+              "14px",
+              "16px"
+            ],
+            "radii": [
+              "8px",
+              "10px"
+            ]
+          }
+        },
+        "tabStops": 10,
+        "unnamed": [],
+        "under24": 4,
+        "under44": 10,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "shell--light-1440": {
+      "url": "/tools/rrule",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "shell--dark-320": {
+      "url": "/tools/rrule",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "index--dark-768": {
+      "url": "/tools",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "overflow": false,
+        "offenders": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "index--dark-1024": {
+      "url": "/tools",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "overflow": false,
+        "offenders": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "quickadd--dark-1024": {
+      "url": "/tools/quick-add",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input<input>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 924,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 5,
+            "minH": 24,
+            "maxH": 24,
+            "minW": 128,
+            "fonts": [
+              "12px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          }
+        },
+        "tabStops": 6,
+        "unnamed": [],
+        "under24": 0,
+        "under44": 6,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "quickadd--dark-768": {
+      "url": "/tools/quick-add",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input<input>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 668,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 5,
+            "minH": 24,
+            "maxH": 24,
+            "minW": 128,
+            "fonts": [
+              "12px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          }
+        },
+        "tabStops": 6,
+        "unnamed": [],
+        "under24": 0,
+        "under44": 6,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": [],
+        "all-tokens": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "tz--dark-375": {
+      "url": "/tools/timezones",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "gridcell<hand-rolled>": {
+            "count": 96,
+            "minH": 32,
+            "maxH": 32,
+            "minW": 11,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 3,
+            "minH": 28,
+            "maxH": 28,
+            "minW": 28,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "input<combobox-input>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 275,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          }
+        },
+        "tabStops": 5,
+        "unnamed": [],
+        "under24": 96,
+        "under44": 100,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": [],
+        "cell-hover": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "builder--dark-1024": {
+      "url": "/tools/rrule-builder",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "span<segmented-control-item>": {
+            "count": 7,
+            "minH": 26,
+            "maxH": 26,
+            "minW": 81,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "button[button]<number-field-decrement>": {
+            "count": 1,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 38,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "9px 0px 0px 9px"
+            ]
+          },
+          "input[text]<number-field-input>": {
+            "count": 1,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 50,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<number-field-increment>": {
+            "count": 1,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 38,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "0px 9px 9px 0px"
+            ]
+          },
+          "button[button]<toggle>": {
+            "count": 7,
+            "minH": 32,
+            "maxH": 32,
+            "minW": 48,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "10px 0px 0px 10px",
+              "0px",
+              "0px 10px 10px 0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 7,
+            "minH": 24,
+            "maxH": 24,
+            "minW": 24,
+            "fonts": [
+              "14px",
+              "12px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "a<hand-rolled>": {
+            "count": 1,
+            "minH": 15,
+            "maxH": 15,
+            "minW": 96,
+            "fonts": [
+              "12px"
+            ],
+            "radii": [
+              "4px"
+            ]
+          }
+        },
+        "tabStops": 12,
+        "unnamed": [],
+        "under24": 1,
+        "under44": 25,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "builder--dark-768": {
+      "url": "/tools/rrule-builder",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "span<segmented-control-item>": {
+            "count": 7,
+            "minH": 26,
+            "maxH": 26,
+            "minW": 165,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "button[button]<number-field-decrement>": {
+            "count": 1,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 38,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "9px 0px 0px 9px"
+            ]
+          },
+          "input[text]<number-field-input>": {
+            "count": 1,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 50,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<number-field-increment>": {
+            "count": 1,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 38,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "0px 9px 9px 0px"
+            ]
+          },
+          "button[button]<toggle>": {
+            "count": 7,
+            "minH": 32,
+            "maxH": 32,
+            "minW": 95,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "10px 0px 0px 10px",
+              "0px",
+              "0px 10px 10px 0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 7,
+            "minH": 24,
+            "maxH": 24,
+            "minW": 24,
+            "fonts": [
+              "14px",
+              "12px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "a<hand-rolled>": {
+            "count": 1,
+            "minH": 15,
+            "maxH": 15,
+            "minW": 96,
+            "fonts": [
+              "12px"
+            ],
+            "radii": [
+              "4px"
+            ]
+          }
+        },
+        "tabStops": 12,
+        "unnamed": [],
+        "under24": 1,
+        "under44": 25,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "explainer--dark-1024": {
+      "url": "/tools/rrule",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input<input>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 924,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 7,
+            "minH": 24,
+            "maxH": 24,
+            "minW": 24,
+            "fonts": [
+              "12px",
+              "14px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          }
+        },
+        "tabStops": 8,
+        "unnamed": [],
+        "under24": 0,
+        "under44": 8,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "spring--dark-1024": {
+      "url": "/tools/spring-easing",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input[range]<slider-thumb>": {
+            "count": 4,
+            "minH": 16,
+            "maxH": 16,
+            "minW": 16,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 6,
+            "minH": 24,
+            "maxH": 28,
+            "minW": 24,
+            "fonts": [
+              "12px",
+              "14px"
+            ],
+            "radii": [
+              "8px",
+              "10px"
+            ]
+          }
+        },
+        "tabStops": 10,
+        "unnamed": [],
+        "under24": 4,
+        "under44": 10,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "shell--dark-375": {
+      "url": "/tools/rrule",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "tz--dark-1024": {
+      "url": "/tools/timezones",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "gridcell<hand-rolled>": {
+            "count": 96,
+            "minH": 32,
+            "maxH": 32,
+            "minW": 30,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 3,
+            "minH": 24,
+            "maxH": 24,
+            "minW": 24,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "input<combobox-input>": {
+            "count": 1,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 286,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          }
+        },
+        "tabStops": 5,
+        "unnamed": [],
+        "under24": 0,
+        "under44": 100,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "shell--dark-1024": {
+      "url": "/tools/rrule",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "overflow": false,
+        "offenders": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "index--dark-1440": {
+      "url": "/tools",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "explainer--dark-768": {
+      "url": "/tools/rrule",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input<input>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 668,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 7,
+            "minH": 24,
+            "maxH": 24,
+            "minW": 24,
+            "fonts": [
+              "12px",
+              "14px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          }
+        },
+        "tabStops": 8,
+        "unnamed": [],
+        "under24": 0,
+        "under44": 8,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": [],
+        "malformed": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "index--light-375-reduced": {
+      "url": "/tools",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "quickadd--light-375-reduced": {
+      "url": "/tools/quick-add",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input<input>": {
+            "count": 1,
+            "minH": 38,
+            "maxH": 38,
+            "minW": 275,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 5,
+            "minH": 28,
+            "maxH": 28,
+            "minW": 147,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          }
+        },
+        "tabStops": 6,
+        "unnamed": [],
+        "under24": 0,
+        "under44": 6,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "quickadd--dark-1440": {
+      "url": "/tools/quick-add",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input<input>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 1180,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 5,
+            "minH": 24,
+            "maxH": 24,
+            "minW": 128,
+            "fonts": [
+              "12px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          }
+        },
+        "tabStops": 6,
+        "unnamed": [],
+        "under24": 0,
+        "under44": 6,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": [],
+        "all-tokens": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "spring--dark-768": {
+      "url": "/tools/spring-easing",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input[range]<slider-thumb>": {
+            "count": 4,
+            "minH": 16,
+            "maxH": 16,
+            "minW": 16,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 6,
+            "minH": 24,
+            "maxH": 28,
+            "minW": 24,
+            "fonts": [
+              "12px",
+              "14px"
+            ],
+            "radii": [
+              "8px",
+              "10px"
+            ]
+          }
+        },
+        "tabStops": 10,
+        "unnamed": [],
+        "under24": 4,
+        "under44": 10,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "builder--light-375-reduced": {
+      "url": "/tools/rrule-builder",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "span<segmented-control-item>": {
+            "count": 7,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 67,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "button[button]<number-field-decrement>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 40,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "9px 0px 0px 9px"
+            ]
+          },
+          "input[text]<number-field-input>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 46,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<number-field-increment>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 40,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px 9px 9px 0px"
+            ]
+          },
+          "button[button]<toggle>": {
+            "count": 7,
+            "minH": 36,
+            "maxH": 36,
+            "minW": 39,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "10px 0px 0px 10px",
+              "0px",
+              "0px 10px 10px 0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 7,
+            "minH": 28,
+            "maxH": 28,
+            "minW": 28,
+            "fonts": [
+              "16px",
+              "14px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "a<hand-rolled>": {
+            "count": 1,
+            "minH": 15,
+            "maxH": 15,
+            "minW": 96,
+            "fonts": [
+              "12px"
+            ],
+            "radii": [
+              "4px"
+            ]
+          }
+        },
+        "tabStops": 12,
+        "unnamed": [],
+        "under24": 1,
+        "under44": 25,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "builder--dark-1440": {
+      "url": "/tools/rrule-builder",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "span<segmented-control-item>": {
+            "count": 7,
+            "minH": 26,
+            "maxH": 26,
+            "minW": 81,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "button[button]<number-field-decrement>": {
+            "count": 1,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 38,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "9px 0px 0px 9px"
+            ]
+          },
+          "input[text]<number-field-input>": {
+            "count": 1,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 50,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<number-field-increment>": {
+            "count": 1,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 38,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "0px 9px 9px 0px"
+            ]
+          },
+          "button[button]<toggle>": {
+            "count": 7,
+            "minH": 32,
+            "maxH": 32,
+            "minW": 48,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "10px 0px 0px 10px",
+              "0px",
+              "0px 10px 10px 0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 7,
+            "minH": 24,
+            "maxH": 24,
+            "minW": 24,
+            "fonts": [
+              "14px",
+              "12px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "a<hand-rolled>": {
+            "count": 1,
+            "minH": 15,
+            "maxH": 15,
+            "minW": 96,
+            "fonts": [
+              "12px"
+            ],
+            "radii": [
+              "4px"
+            ]
+          }
+        },
+        "tabStops": 12,
+        "unnamed": [],
+        "under24": 1,
+        "under44": 25,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "explainer--light-375-reduced": {
+      "url": "/tools/rrule",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input<input>": {
+            "count": 1,
+            "minH": 38,
+            "maxH": 38,
+            "minW": 275,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 7,
+            "minH": 28,
+            "maxH": 28,
+            "minW": 28,
+            "fonts": [
+              "14px",
+              "16px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          }
+        },
+        "tabStops": 8,
+        "unnamed": [],
+        "under24": 0,
+        "under44": 8,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "spring--light-375-reduced": {
+      "url": "/tools/spring-easing",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input[range]<slider-thumb>": {
+            "count": 4,
+            "minH": 20,
+            "maxH": 20,
+            "minW": 20,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 6,
+            "minH": 28,
+            "maxH": 32,
+            "minW": 28,
+            "fonts": [
+              "14px",
+              "16px"
+            ],
+            "radii": [
+              "8px",
+              "10px"
+            ]
+          }
+        },
+        "tabStops": 10,
+        "unnamed": [],
+        "under24": 4,
+        "under44": 10,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "explainer--dark-1440": {
+      "url": "/tools/rrule",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input<input>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 1180,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 7,
+            "minH": 24,
+            "maxH": 24,
+            "minW": 24,
+            "fonts": [
+              "12px",
+              "14px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          }
+        },
+        "tabStops": 8,
+        "unnamed": [],
+        "under24": 0,
+        "under44": 8,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": [],
+        "malformed": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "tz--light-375-reduced": {
+      "url": "/tools/timezones",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "gridcell<hand-rolled>": {
+            "count": 96,
+            "minH": 32,
+            "maxH": 32,
+            "minW": 11,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 3,
+            "minH": 28,
+            "maxH": 28,
+            "minW": 28,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "input<combobox-input>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 275,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          }
+        },
+        "tabStops": 5,
+        "unnamed": [],
+        "under24": 96,
+        "under44": 100,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "tz--dark-768": {
+      "url": "/tools/timezones",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "gridcell<hand-rolled>": {
+            "count": 96,
+            "minH": 32,
+            "maxH": 32,
+            "minW": 19,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 3,
+            "minH": 24,
+            "maxH": 24,
+            "minW": 24,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "input<combobox-input>": {
+            "count": 1,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 286,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          }
+        },
+        "tabStops": 5,
+        "unnamed": [],
+        "under24": 96,
+        "under44": 100,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": [],
+        "cell-hover": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "shell--light-375-reduced": {
+      "url": "/tools/rrule",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "index--light-1440-reduced": {
+      "url": "/tools",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "spring--dark-1440": {
+      "url": "/tools/spring-easing",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input[range]<slider-thumb>": {
+            "count": 4,
+            "minH": 16,
+            "maxH": 16,
+            "minW": 16,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 6,
+            "minH": 24,
+            "maxH": 28,
+            "minW": 24,
+            "fonts": [
+              "12px",
+              "14px"
+            ],
+            "radii": [
+              "8px",
+              "10px"
+            ]
+          }
+        },
+        "tabStops": 10,
+        "unnamed": [],
+        "under24": 4,
+        "under44": 10,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "shell--dark-768": {
+      "url": "/tools/rrule",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "overflow": false,
+        "offenders": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "quickadd--light-1440-reduced": {
+      "url": "/tools/quick-add",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input<input>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 1180,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 5,
+            "minH": 24,
+            "maxH": 24,
+            "minW": 128,
+            "fonts": [
+              "12px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          }
+        },
+        "tabStops": 6,
+        "unnamed": [],
+        "under24": 0,
+        "under44": 6,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "builder--light-1440-reduced": {
+      "url": "/tools/rrule-builder",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "span<segmented-control-item>": {
+            "count": 7,
+            "minH": 26,
+            "maxH": 26,
+            "minW": 81,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "button[button]<number-field-decrement>": {
+            "count": 1,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 38,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "9px 0px 0px 9px"
+            ]
+          },
+          "input[text]<number-field-input>": {
+            "count": 1,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 50,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<number-field-increment>": {
+            "count": 1,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 38,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "0px 9px 9px 0px"
+            ]
+          },
+          "button[button]<toggle>": {
+            "count": 7,
+            "minH": 32,
+            "maxH": 32,
+            "minW": 48,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "10px 0px 0px 10px",
+              "0px",
+              "0px 10px 10px 0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 7,
+            "minH": 24,
+            "maxH": 24,
+            "minW": 24,
+            "fonts": [
+              "14px",
+              "12px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "a<hand-rolled>": {
+            "count": 1,
+            "minH": 15,
+            "maxH": 15,
+            "minW": 96,
+            "fonts": [
+              "12px"
+            ],
+            "radii": [
+              "4px"
+            ]
+          }
+        },
+        "tabStops": 12,
+        "unnamed": [],
+        "under24": 1,
+        "under44": 25,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "tz--dark-1440": {
+      "url": "/tools/timezones",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "gridcell<hand-rolled>": {
+            "count": 96,
+            "minH": 32,
+            "maxH": 32,
+            "minW": 40,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 3,
+            "minH": 24,
+            "maxH": 24,
+            "minW": 24,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "input<combobox-input>": {
+            "count": 1,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 286,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          }
+        },
+        "tabStops": 5,
+        "unnamed": [],
+        "under24": 0,
+        "under44": 100,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": [],
+        "cell-hover": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "explainer--light-1440-reduced": {
+      "url": "/tools/rrule",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input<input>": {
+            "count": 1,
+            "minH": 34,
+            "maxH": 34,
+            "minW": 1180,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 7,
+            "minH": 24,
+            "maxH": 24,
+            "minW": 24,
+            "fonts": [
+              "12px",
+              "14px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          }
+        },
+        "tabStops": 8,
+        "unnamed": [],
+        "under24": 0,
+        "under44": 8,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "spring--light-1440-reduced": {
+      "url": "/tools/spring-easing",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "input[range]<slider-thumb>": {
+            "count": 4,
+            "minH": 16,
+            "maxH": 16,
+            "minW": 16,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 6,
+            "minH": 24,
+            "maxH": 28,
+            "minW": 24,
+            "fonts": [
+              "12px",
+              "14px"
+            ],
+            "radii": [
+              "8px",
+              "10px"
+            ]
+          }
+        },
+        "tabStops": 10,
+        "unnamed": [],
+        "under24": 4,
+        "under44": 10,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "tz--light-1440-reduced": {
+      "url": "/tools/timezones",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      },
+      "inventory": {
+        "groups": {
+          "gridcell<hand-rolled>": {
+            "count": 96,
+            "minH": 32,
+            "maxH": 32,
+            "minW": 40,
+            "fonts": [
+              "16px"
+            ],
+            "radii": [
+              "0px"
+            ]
+          },
+          "button[button]<button>": {
+            "count": 3,
+            "minH": 24,
+            "maxH": 24,
+            "minW": 24,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "8px"
+            ]
+          },
+          "input<combobox-input>": {
+            "count": 1,
+            "minH": 30,
+            "maxH": 30,
+            "minW": 286,
+            "fonts": [
+              "14px"
+            ],
+            "radii": [
+              "10px"
+            ]
+          }
+        },
+        "tabStops": 5,
+        "unnamed": [],
+        "under24": 0,
+        "under44": 100,
+        "invisible": []
+      },
+      "lowContrast": {
+        "default": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "shell--light-1440-reduced": {
+      "url": "/tools/rrule",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      }
+    },
+    "shell--dark-1440": {
+      "url": "/tools/rrule",
+      "console": [],
+      "pageErrors": [],
+      "overflow": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      },
+      "overflowAfter": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow": false,
+        "offenders": []
+      }
+    }
+  },
+  "probes": {
+    "hydration": {
+      "index": [],
+      "quickadd": [],
+      "builder": [],
+      "explainer": [],
+      "spring": [],
+      "tz": []
+    },
+    "runtime": {
+      "index": {
+        "intervalsMs": [],
+        "rafIn2sIdle": 0,
+        "runningAnimations": [
+          "landing-reveal",
+          "landing-reveal"
+        ],
+        "mainNodes": 90,
+        "toolNodes": 54,
+        "interaction": {
+          "slowEvents": 0,
+          "maxMs": 0,
+          "longtasks": 0
+        }
+      },
+      "quickadd": {
+        "intervalsMs": [],
+        "rafIn2sIdle": 0,
+        "runningAnimations": [
+          "landing-reveal",
+          "landing-reveal",
+          "landing-reveal"
+        ],
+        "mainNodes": 128,
+        "toolNodes": 69,
+        "interaction": {
+          "slowEvents": 19,
+          "maxMs": 16,
+          "longtasks": 0
+        }
+      },
+      "builder": {
+        "intervalsMs": [],
+        "rafIn2sIdle": 0,
+        "runningAnimations": [
+          "landing-reveal",
+          "landing-reveal",
+          "landing-reveal"
+        ],
+        "mainNodes": 192,
+        "toolNodes": 133,
+        "intervalAfterBackspace": "",
+        "intervalAfterTyping2": "2",
+        "interaction": {
+          "slowEvents": 66,
+          "maxMs": 56,
+          "longtasks": 0
+        }
+      },
+      "explainer": {
+        "intervalsMs": [],
+        "rafIn2sIdle": 0,
+        "runningAnimations": [
+          "landing-reveal",
+          "landing-reveal",
+          "landing-reveal"
+        ],
+        "mainNodes": 127,
+        "toolNodes": 68,
+        "interaction": {
+          "slowEvents": 115,
+          "maxMs": 24,
+          "longtasks": 0
+        }
+      },
+      "spring": {
+        "intervalsMs": [],
+        "rafIn2sIdle": 0,
+        "runningAnimations": [
+          "landing-reveal",
+          "landing-reveal",
+          "landing-reveal"
+        ],
+        "mainNodes": 152,
+        "toolNodes": 93,
+        "sliderNames": [
+          {
+            "name": "Stiffness",
+            "valueText": null
+          },
+          {
+            "name": "Damping",
+            "valueText": null
+          },
+          {
+            "name": "Samples",
+            "valueText": null
+          },
+          {
+            "name": "Duration (ms)",
+            "valueText": null
+          }
+        ],
+        "interaction": {
+          "slowEvents": 62,
+          "maxMs": 24,
+          "longtasks": 0
+        }
+      },
+      "tz": {
+        "intervalsMs": [
+          30000,
+          30000
+        ],
+        "rafIn2sIdle": 0,
+        "runningAnimations": [
+          "landing-reveal",
+          "landing-reveal",
+          "landing-reveal"
+        ],
+        "mainNodes": 406,
+        "toolNodes": 347,
+        "liveRegions": 1,
+        "zoneListCost": {
+          "zones": 418,
+          "ms": 17.9
+        },
+        "cells": {
+          "cells": 96,
+          "tabStops": 1,
+          "buttons": 3
+        },
+        "interaction": {
+          "slowEvents": 12,
+          "maxMs": 48,
+          "longtasks": 0
+        }
+      }
+    },
+    "reducedMotion": {
+      "springAnimationsOnMount": 0,
+      "springAnimationsOnReplay": 1
+    },
+    "clipped": {
+      "quickadd-320": {
+        "default": [],
+        "hidden": [],
+        "page": false
+      },
+      "builder-320": {
+        "default": [],
+        "endsCount": [],
+        "hidden": [],
+        "page": false
+      },
+      "explainer-320": {
+        "default": [],
+        "hidden": [],
+        "page": false
+      },
+      "spring-320": {
+        "default": [],
+        "preScroll": {
+          "scrollWidth": 220,
+          "clientWidth": 220,
+          "tabIndex": -1
+        },
+        "hidden": [],
+        "page": false
+      },
+      "tz-320": {
+        "default": [],
+        "mapScroll": {
+          "scrollWidth": 222,
+          "clientWidth": 222
+        },
+        "nowInView": true,
+        "hidden": [],
+        "page": false
+      },
+      "quickadd-375": {
+        "default": [],
+        "hidden": [],
+        "page": false
+      },
+      "builder-375": {
+        "default": [],
+        "endsCount": [],
+        "hidden": [],
+        "page": false
+      },
+      "explainer-375": {
+        "default": [],
+        "hidden": [],
+        "page": false
+      },
+      "spring-375": {
+        "default": [],
+        "preScroll": {
+          "scrollWidth": 275,
+          "clientWidth": 275,
+          "tabIndex": -1
+        },
+        "hidden": [],
+        "page": false
+      },
+      "tz-375": {
+        "default": [],
+        "mapScroll": {
+          "scrollWidth": 277,
+          "clientWidth": 277
+        },
+        "nowInView": true,
+        "hidden": [],
+        "page": false
+      },
+      "quickadd-768": {
+        "default": [],
+        "hidden": [],
+        "page": false
+      },
+      "builder-768": {
+        "default": [],
+        "endsCount": [],
+        "hidden": [],
+        "page": false
+      },
+      "explainer-768": {
+        "default": [],
+        "hidden": [],
+        "page": false
+      },
+      "spring-768": {
+        "default": [],
+        "preScroll": {
+          "scrollWidth": 668,
+          "clientWidth": 668,
+          "tabIndex": -1
+        },
+        "hidden": [],
+        "page": false
+      },
+      "tz-768": {
+        "default": [],
+        "mapScroll": {
+          "scrollWidth": 670,
+          "clientWidth": 670
+        },
+        "nowInView": true,
+        "hidden": [],
+        "page": false
+      }
+    },
+    "reveal": {
+      "index-no-preference-375": {
+        "reveals": 4,
+        "stuck": []
+      },
+      "quickadd-no-preference-375": {
+        "reveals": 3,
+        "stuck": []
+      },
+      "builder-no-preference-375": {
+        "reveals": 3,
+        "stuck": []
+      },
+      "explainer-no-preference-375": {
+        "reveals": 3,
+        "stuck": []
+      },
+      "spring-no-preference-375": {
+        "reveals": 3,
+        "stuck": []
+      },
+      "tz-no-preference-375": {
+        "reveals": 3,
+        "stuck": []
+      },
+      "index-no-preference-1440": {
+        "reveals": 4,
+        "stuck": []
+      },
+      "quickadd-no-preference-1440": {
+        "reveals": 3,
+        "stuck": []
+      },
+      "builder-no-preference-1440": {
+        "reveals": 3,
+        "stuck": []
+      },
+      "explainer-no-preference-1440": {
+        "reveals": 3,
+        "stuck": []
+      },
+      "spring-no-preference-1440": {
+        "reveals": 3,
+        "stuck": []
+      },
+      "tz-no-preference-1440": {
+        "reveals": 3,
+        "stuck": []
+      },
+      "index-reduce-375": {
+        "reveals": 4,
+        "stuck": []
+      },
+      "quickadd-reduce-375": {
+        "reveals": 3,
+        "stuck": []
+      },
+      "builder-reduce-375": {
+        "reveals": 3,
+        "stuck": []
+      },
+      "explainer-reduce-375": {
+        "reveals": 3,
+        "stuck": []
+      },
+      "spring-reduce-375": {
+        "reveals": 3,
+        "stuck": []
+      },
+      "tz-reduce-375": {
+        "reveals": 3,
+        "stuck": []
+      },
+      "index-reduce-1440": {
+        "reveals": 4,
+        "stuck": []
+      },
+      "quickadd-reduce-1440": {
+        "reveals": 3,
+        "stuck": []
+      },
+      "builder-reduce-1440": {
+        "reveals": 3,
+        "stuck": []
+      },
+      "explainer-reduce-1440": {
+        "reveals": 3,
+        "stuck": []
+      },
+      "spring-reduce-1440": {
+        "reveals": 3,
+        "stuck": []
+      },
+      "tz-reduce-1440": {
+        "reveals": 3,
+        "stuck": []
+      }
+    },
+    "findings": {
+      "TOOL-21": {
+        "America/Los_Angeles": {
+          "rows": [
+            "Los Angeles",
+            "Honolulu",
+            "Denver",
+            "Chicago"
+          ],
+          "overlap": "3hours whe"
+        },
+        "Pacific/Honolulu": {
+          "rows": [
+            "Honolulu",
+            "Sydney",
+            "Auckland",
+            "Los Angeles"
+          ],
+          "overlap": "2hours whe"
+        },
+        "Asia/Tokyo": {
+          "rows": [
+            "Tokyo",
+            "Bangkok",
+            "Singapore",
+            "Sydney"
+          ],
+          "overlap": "4hours whe"
+        },
+        "Asia/Kolkata": {
+          "rows": [
+            "Calcutta",
+            "Dubai",
+            "Karachi",
+            "Dhaka"
+          ],
+          "overlap": "6hours whe"
+        },
+        "Australia/Sydney": {
+          "rows": [
+            "Sydney",
+            "Singapore",
+            "Tokyo",
+            "Auckland"
+          ],
+          "overlap": "3hours whe"
+        },
+        "Europe/Berlin": {
+          "rows": [
+            "Berlin",
+            "London",
+            "Athens",
+            "Dubai"
+          ],
+          "overlap": "5hours whe"
+        },
+        "America/New_York": {
+          "rows": [
+            "New York",
+            "Denver",
+            "Chicago",
+            "Sao Paulo"
+          ],
+          "overlap": "5hours whe"
+        },
+        "UTC": {
+          "rows": [
+            "UTC",
+            "Sao Paulo",
+            "London",
+            "Berlin"
+          ],
+          "overlap": "3hours whe"
+        },
+        "Europe/London": {
+          "rows": [
+            "London",
+            "Berlin",
+            "Athens",
+            "Dubai"
+          ],
+          "overlap": "5hours whe"
+        },
+        "Asia/Kathmandu": {
+          "rows": [
+            "Katmandu",
+            "Karachi",
+            "Kolkata",
+            "Dhaka"
+          ],
+          "overlap": "7hours whe"
+        },
+        "Pacific/Auckland": {
+          "rows": [
+            "Auckland",
+            "Sydney",
+            "Honolulu"
+          ],
+          "overlap": "5hours whe"
+        }
+      },
+      "TOOL-37": {
+        "decimalTyped": {
+          "field": "2.5",
+          "rule": "FREQ=WEEKLY;INTERVAL=3;BYDAY=MO,WE,FR"
+        },
+        "decimalBlurred": {
+          "field": "3",
+          "rule": "FREQ=WEEKLY;INTERVAL=3;BYDAY=MO,WE,FR"
+        },
+        "emptiedBlurred": {
+          "field": "1",
+          "rule": "FREQ=WEEKLY;BYDAY=MO,WE,FR"
+        },
+        "overMax": {
+          "field": "99",
+          "rule": "FREQ=WEEKLY;INTERVAL=99;BYDAY=MO,WE,FR"
+        },
+        "dayDecimal": {
+          "field": "3",
+          "rule": "FREQ=MONTHLY;INTERVAL=99;BYMONTHDAY=3"
+        },
+        "countDecimal": {
+          "field": "3",
+          "rule": "FREQ=MONTHLY;INTERVAL=99;BYMONTHDAY=3;COUNT=3"
+        },
+        "countEmptied": {
+          "field": "1",
+          "rule": "FREQ=MONTHLY;INTERVAL=99;BYMONTHDAY=3;COUNT=1"
+        }
+      },
+      "TOOL-40": {
+        "builderCount1": "the next occurrence, from today",
+        "untilPast": "The end date has already passed, so there is nothing left to list.",
+        "explainerCount1": "the next occurrence, from today",
+        "pickerTakenZone": [
+          "Berlinon the map [disabled=true]"
+        ]
+      },
+      "TOOL-41": {
+        "builder": {
+          "shown": "FREQ=MONTHLY;BYMONTHDAY=3",
+          "copied": "FREQ=MONTHLY;BYMONTHDAY=3"
+        },
+        "spring": {
+          "shown": "linear(0, 0.1056, 0.2527, 0.4052, 0.5442",
+          "same": true
+        }
+      },
+      "TOOL-39": {
+        "builderStatus": "Every month on day 3",
+        "valid": {
+          "invalid": null,
+          "describedBy": "",
+          "status": [
+            "Every day",
+            ""
+          ]
+        },
+        "noFreq": {
+          "invalid": "true",
+          "describedBy": "That does not parse as an RRULE. Every rule needs a FREQ: DAILY, WEEKLY, MONTHLY or YEARLY.",
+          "status": [
+            "That does not parse as an RRULE. Every rule needs a FREQ: DAILY, WEEKLY, MONTHLY or YEARLY."
+          ]
+        },
+        "badFreq": {
+          "invalid": "true",
+          "describedBy": "That does not parse as an RRULE. One of its parts has a value RFC 5545 does not allow.",
+          "status": [
+            "That does not parse as an RRULE. One of its parts has a value RFC 5545 does not allow."
+          ]
+        },
+        "badInterval": {
+          "invalid": "true",
+          "describedBy": "That does not parse as an RRULE. One of its parts has a value RFC 5545 does not allow.",
+          "status": [
+            "That does not parse as an RRULE. One of its parts has a value RFC 5545 does not allow."
+          ]
+        },
+        "badDay": {
+          "invalid": "true",
+          "describedBy": "That does not parse as an RRULE. One of its parts has a value RFC 5545 does not allow.",
+          "status": [
+            "That does not parse as an RRULE. One of its parts has a value RFC 5545 does not allow."
+          ]
+        },
+        "empty": {
+          "invalid": null,
+          "describedBy": "",
+          "status": [
+            "Paste a rule above."
+          ]
+        }
+      },
+      "TOOL-38": {
+        "url": {
+          "scrollWidth": 375,
+          "clientWidth": 375
+        },
+        "email": {
+          "scrollWidth": 375,
+          "clientWidth": 375
+        },
+        "word": {
+          "scrollWidth": 375,
+          "clientWidth": 375
+        }
+      },
+      "TOOL-42": {
+        "spring": [
+          "Drag settle",
+          "Resize",
+          "Keyboard",
+          "Loose"
+        ],
+        "explainer": [
+          "Every weekday",
+          "Last Friday of the month",
+          "Fortnightly",
+          "The 1st, twelve times",
+          "Every Christmas",
+          "Every third day, until"
+        ],
+        "ordinals": [
+          "First",
+          "Second",
+          "Third",
+          "Fourth",
+          "Fifth",
+          "Last"
+        ]
+      },
+      "TOOL-43": {
+        "dateFont": "Inter",
+        "picker": {
+          "wrapper": 288,
+          "input": 288
+        },
+        "legendIn": 0
+      },
+      "TOOL-44": {
+        "320": {
+          "weekly": [],
+          "weekdayLabels": "M T W T F S S",
+          "monthly": [],
+          "page": false
+        },
+        "375": {
+          "weekly": [],
+          "weekdayLabels": "Mo Tu We Th Fr Sa Su",
+          "monthly": [],
+          "page": false
+        }
+      },
+      "TOOL-45": {
+        "atRest": {
+          "heading": "right now",
+          "rowTimes": [
+            "10:00",
+            "11:00",
+            "12:00",
+            "13:00"
+          ],
+          "ruler": [
+            "10"
+          ]
+        },
+        "down4": {
+          "heading": "at 04:00 your time",
+          "rowTimes": [
+            "04:00",
+            "05:00",
+            "06:00",
+            "07:00"
+          ],
+          "ruler": [
+            "04",
+            "10"
+          ]
+        },
+        "dragged14": {
+          "heading": "at 14:00 your time",
+          "rowTimes": [
+            "14:00",
+            "15:00",
+            "16:00",
+            "17:00"
+          ],
+          "ruler": [
+            "10",
+            "14"
+          ]
+        },
+        "afterLift": {
+          "heading": "at 14:00 your time",
+          "rowTimes": [
+            "14:00",
+            "15:00",
+            "16:00",
+            "17:00"
+          ],
+          "ruler": [
+            "10",
+            "14"
+          ]
+        },
+        "touchAction": "pan-y"
+      },
+      "TOOL-49": {
+        "light": {
+          "ratio": 1.37,
+          "workTopRule": "2px",
+          "fringeTopRule": "0px"
+        },
+        "dark": {
+          "ratio": 1.85,
+          "workTopRule": "2px",
+          "fringeTopRule": "0px"
+        }
+      },
+      "TOOL-46": {
+        "640": [],
+        "660": [],
+        "700": [],
+        "768": []
+      },
+      "TOOL-48": {
+        "nowCell": "London 10:00, working hours, now, everyone at work",
+        "overlapCell": "London 09:00, working hours, everyone at work",
+        "plainCell": "London 00:00, asleep",
+        "live": [
+          "status: 5hours when every zone on the map is at work"
+        ]
+      },
+      "TOOL-47": {
+        "before": "Remove Berlin",
+        "afterFirst": "Remove Athens",
+        "afterLast": "Add a time zone"
+      }
+    }
+  },
+  "shots": 580,
+  "failures": [],
+  "seconds": 653,
+  "pngs": 585
+}

@@ -52,7 +52,7 @@ PATCH request, the prev for conflict headers or your own undo bookkeeping.
 `remove` carries the whole removed event, not just an id, for the same reason.
 A `batch` is several mutations that happened together — a multi-event paste, a
 bulk delete, a recolour of a selection — delivered as *one* change so it is one
-API call, one persistence write, and one undo step. `changes` is in application
+API call, at most one persistence write, and one undo step. `changes` is in application
 order and never itself contains a batch.
 
 ## How it composes

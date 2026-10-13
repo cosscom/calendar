@@ -20,8 +20,12 @@ import {
   writeEventsToClipboard,
   type CalEvent,
 } from "kloq";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Kbd } from "@/components/ui/kbd";
+import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { Bar, Dot } from "../parts";
 import { EVENTS, KEYMAP } from "./data";
 
 const FOCUS_MIN = 90;
@@ -116,29 +120,24 @@ function DomainCommands({
   return null;
 }
 
-function Bindings({ onClose }: { onClose: () => void }) {
+function Bindings() {
   const { byAction } = resolveKeymap(KEYMAP);
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b bg-muted/30 px-4 py-2 font-mono text-xs text-muted-foreground">
+    <Bar edge="top" className="gap-y-1.5">
       {KEY_ACTIONS.map((a) => {
         const key = byAction[a.id];
         return (
-          <span key={a.id} className="inline-flex items-center gap-1.5">
+          <span key={a.id} className={cn("inline-flex items-center gap-1.5", a.id in KEYMAP && "text-foreground")}>
             {a.label}
-            {key ? (
-              <Kbd className={cn(a.id in KEYMAP && "text-red-500")}>{displayKey(key)}</Kbd>
-            ) : (
-              <span className="opacity-60">unbound</span>
-            )}
+            {key ? <Kbd>{displayKey(key)}</Kbd> : <span>unbound</span>}
           </span>
         );
       })}
-      <button type="button" onClick={onClose} className="ml-auto transition-colors hover:text-foreground">
-        close
-      </button>
-    </div>
+    </Bar>
   );
 }
+
+const WORKING_HOURS = { start: 9, end: 17 };
 
 export default function CommandsAndKeysExample() {
   const [shade, setShade] = useState(true);
@@ -148,43 +147,52 @@ export default function CommandsAndKeysExample() {
   const toggleShade = useCallback(() => setShade((s) => !s), []);
 
   return (
-    <div className="h-[34rem]">
-      <Kloq
-        defaultEvents={EVENTS}
-        keymap={KEYMAP}
-        onCustomizeKeybinds={() => setBindings(true)}
-        globalShortcuts={global}
-        workingHours={shade ? { start: 9, end: 17 } : false}
-        persistence={false}
-        designMode={false}
-        storage={false}
-      >
-        <Kloq.Toolbar />
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b px-4 py-2 font-mono text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1.5">
-            press <Kbd>⌘K</Kbd> · try <span className="text-foreground">“focus”</span>
-          </span>
-          <span className="hidden items-center gap-1 sm:inline-flex">
-            <Kbd>G</Kbd> today <Kbd>H</Kbd> <Kbd>L</Kbd> range <Kbd>?</Kbd> sheet
-          </span>
-          <span className="truncate" aria-live="polite">
-            {status ? (
-              <><span className="text-red-500">●</span> {status}</>
-            ) : (
-              "click inside the calendar first — keys are scoped to it"
-            )}
-          </span>
-          <label className="ml-auto inline-flex cursor-pointer items-center gap-1.5">
-            <input type="checkbox" checked={global} onChange={(e) => setGlobal(e.target.checked)} className="accent-red-500" />
+    <div className="@container flex flex-col">
+      <Bar>
+        <span className="inline-flex items-center gap-1.5">
+          press <Kbd>⌘K</Kbd> · try <span className="text-foreground">“focus”</span>
+        </span>
+        <span className="hidden items-center gap-1 @lg:inline-flex">
+          <Kbd>G</Kbd> today <Kbd>H</Kbd> <Kbd>L</Kbd> range <Kbd>?</Kbd> sheet
+        </span>
+        <span role="status" className="inline-flex items-center gap-2">
+          {status ? (
+            <>
+              <Dot className="bg-brand" />
+              {status}
+            </>
+          ) : (
+            "click inside the calendar first — keys are scoped to it"
+          )}
+        </span>
+        <div className="ms-auto flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Label size="sm">
+            <Checkbox checked={global} onCheckedChange={setGlobal} />
             ⌘K from anywhere
-          </label>
-          <button type="button" onClick={() => setBindings((b) => !b)} className="transition-colors hover:text-foreground">
-            bindings
-          </button>
+          </Label>
+          <Button variant="outline" size="xs" aria-expanded={bindings} onClick={() => setBindings((b) => !b)}>
+            Bindings
+          </Button>
         </div>
-        {bindings ? <Bindings onClose={() => setBindings(false)} /> : null}
-        <DomainCommands shade={shade} onToggleShade={toggleShade} onStatus={setStatus} />
-      </Kloq>
+      </Bar>
+
+      <div className="h-136">
+        <Kloq
+          defaultEvents={EVENTS}
+          keymap={KEYMAP}
+          onCustomizeKeybinds={() => setBindings(true)}
+          globalShortcuts={global}
+          workingHours={shade ? WORKING_HOURS : false}
+          persistence={false}
+          designMode={false}
+          storage={false}
+        >
+          <Kloq.Toolbar />
+          <DomainCommands shade={shade} onToggleShade={toggleShade} onStatus={setStatus} />
+        </Kloq>
+      </div>
+
+      {bindings ? <Bindings /> : null}
     </div>
   );
 }

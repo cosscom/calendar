@@ -37,7 +37,7 @@ function Cell({ item, dir }: { item: NonNullable<FooterProps["items"]>["next"] &
       className={cn("group flex flex-col gap-1.5 py-6", dir === "next" ? "items-end ps-5 text-end" : "pe-5")}
     >
       <span className="font-mono text-xs text-muted-foreground">{dir === "prev" ? "← previous" : "next →"}</span>
-      <span className="text-sm font-medium text-foreground decoration-border underline-offset-4 group-hover:underline">
+      <span className="text-sm font-medium text-foreground underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-foreground">
         {item.name}
       </span>
     </Link>

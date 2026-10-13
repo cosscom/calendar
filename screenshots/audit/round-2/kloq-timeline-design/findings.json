@@ -1,0 +1,715 @@
+{
+ "area": "kloq-timeline-design",
+ "round": 2,
+ "scores": {
+  "primitives": 10,
+  "tokens": 9.5,
+  "consistency": 6.5,
+  "responsive_dark": 7.3,
+  "a11y": 8.5,
+  "perf": 9.3
+ },
+ "pass": false,
+ "findings": [
+  {
+   "id": "TLD-32",
+   "dimension": "responsive_dark",
+   "severity": "high",
+   "title": "R2- Design panel is clamped to the visible slice of its calendar: opened from the landing hero it is 2px tall at 1024x768, 14px at 1280x720, 54px at 1366x768 (LAND-21 not fixed)",
+   "evidence": [
+    "packages/kloq/src/design-mode/design-mode-overlay.tsx:23-31 (frame = the part of the calendar root inside the viewport, no minimum, no scroll-into-view)",
+    "packages/kloq/src/design-mode/panel.tsx:80 (panel box = frame minus top-14 / bottom-12) and :89 (max-h-full)",
+    "verify-hero2.json opened.panel: light-1024x768 288x2 (frame 1024x99), dark-1024x768 288x2, light-1280x720 288x14, light-1366x768 288x54, dark-1366x768 288x54, light-1536x864 288x150, light-1440x900 288x186, light-768x1024 288x258",
+    "verify-55-hero-dm-open--light-1024x768.png (toggle shows the red 'on' dot; the panel is a hairline under it)",
+    "verify-55-hero-dm-open--light-1366x768.png (only the 'Design' title strip)",
+    "verify-55-hero-dm-open--light-1280x720.png, verify-55-hero-dm-open--dark-1024x768.png, verify-50-hero-dm-open--light-1024.png",
+    "verify-hero.json light-1024 / dark-1024: the follow-up click on the panel timed out because nothing is clickable",
+    "verify-hero2.json calendarInView: once the calendar is scrolled under the site header the panel is 288x258 and clear of header, toggle and toolbar in all four corners at every size"
+   ],
+   "instances": 5,
+   "fix": "On enable, scroll the calendar root into view when less than (panel min-height + 104px) of it is visible, or stop clamping the panel to the calendar's visible slice: clamp to the viewport (below any sticky header) with a min-height of the header + Inspect section (~260px) and keep it inside the root only horizontally. Re-probe the hero at 1024x768, 1280x720, 1366x768.",
+   "files": [
+    "packages/kloq/src/design-mode/design-mode-overlay.tsx",
+    "packages/kloq/src/design-mode/panel.tsx"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "TLD-12",
+   "dimension": "consistency",
+   "severity": "medium",
+   "title": "All-day bars: any click rewrites 'All day' to '12 AM – 12 AM', and the pointer can drag an all-day booking by slot steps ('2 AM – 2 AM')",
+   "evidence": [
+    "packages/kloq/src/timeline/use-timeline-drag.ts:798-806 (restoreMove writes formatBarTime into [data-slot=event-time] after every pointerdown/up, moved or not) and :762, :909, :955 (same write while dragging / resizing); no allDay branch anywhere in the pointer path",
+    "packages/kloq/src/timeline/timeline-block.tsx:72-74 (React prints 'All day'; the memoised bar never re-writes the text the engine replaced)",
+    "verify-bars.json allDay (light-1440, dark-1440, light-375): before 'All day' -> afterClick '12 AM – 12 AM' -> afterEscape '12 AM – 12 AM'; pointerDrag after: time '2 AM – 2 AM', x 441 -> 505 while aria-label still says 'All day'",
+    "verify-60-roster-allday-after-click--dark-1440.png, verify-60-roster-allday-after-click--light-375.png",
+    "verify-61-roster-allday-after-pointer-drag--light-1440.png ('Chloé off 2 AM – 2 AM')",
+    "verify-bars.json allDay.keyboardMove: the same bar ignores ⌥→ with no announcement (see TLD-24)"
+   ],
+   "instances": 10,
+   "fix": "Make the drag engine all-day aware: skip the time-label write for all-day bars (or write 'All day'), and either snap an all-day move/resize to whole days or refuse it with announceRefused, the same answer the keyboard gives. data-free hatch and the multi-select ring are in place.",
+   "files": [
+    "packages/kloq/src/timeline/use-timeline-drag.ts",
+    "packages/kloq/src/timeline/timeline-block.tsx"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "TLD-33",
+   "dimension": "consistency",
+   "severity": "medium",
+   "title": "R2- Short bookings are unreadable: title and time are both truncated side by side ('1 2.', 'I… 1…', an empty 15-minute bar) with no cramped rule and no tooltip",
+   "evidence": [
+    "packages/kloq/src/timeline/timeline-block.tsx:127-136 (title and time share one flex row, both 'truncate', neither yields) vs packages/kloq/src/calendar/calendar-app.tsx:689-691 + kloq.css [data-cramped] rules (the calendar drops to the title alone)",
+    "verify-bars.json narrow (same at 1440 and 375, light and dark): rb-1on1 40px wide -> title 7px of 58, time 11px of 82; rb-interview 60px -> 23/148 and 15/93; rb-standup 20px -> 0/56 and 0/81; rb-allhands, rb-demo, rb-budget also cut; 6 of 7 bars truncated, none has a title attribute",
+    "verify-62-room-bars-crop--light-1440.png, verify-62-room-bars-crop--dark-1440.png, verify-11-room-conflict-rb-interview--light-1440.png"
+   ],
+   "instances": 6,
+   "fix": "Under a width threshold (~96px) render the title only and give it the whole bar; under ~32px render the colour bar only. Add title={label} (or the shared tooltip) so the full name and time are reachable on hover.",
+   "files": [
+    "packages/kloq/src/timeline/timeline-block.tsx"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "TLD-11",
+   "dimension": "consistency",
+   "severity": "medium",
+   "title": "Lane-scoped conflicts are a page-global registry: one mounted timeline changes the overlap warning of every other calendar and timeline on the page",
+   "evidence": [
+    "packages/kloq/src/lib/conflicts.ts:58 (module-level Map), :76-80 (sharesResource loops over EVERY registered scope; the store is never consulted), :72 (conflictScopeOf(store) is exported and unused)",
+    "packages/kloq/src/calendar/use-conflicts.ts:49 (conflictsFor is called without the store, so it cannot be scoped)",
+    "packages/kloq/src/timeline/timeline-app.tsx:157-163 (register on mount, delete by store on unmount: two timelines on one store clear each other)",
+    "verify-scope.json (npx tsx screenshots/audit/_scripts/verify-kloq-timeline-design-scope.mts): calendar B's conflicts ['b-review'] -> [] while an unrelated timeline on another store is mounted -> ['b-review'] after it unmounts; a rooms timeline stops flagging a double-booked room while a people timeline is also mounted",
+    "Single instance works: verify-select.json room (6 combos) rb-focus -> no overlap line, rb-interview -> 'Overlaps Budget review'; verify-11-room-conflict-rb-interview--light-1440.png; selection + editor beside the bar anywhere in the week window (verify-select.json roster, gap 10px at 1440)"
+   ],
+   "instances": 1,
+   "fix": "Key the lookup: pass the store (or the scope itself through the selection/constraints context) into useConflicts -> conflictsFor(self, nearby, { sameResource: conflictScopeOf(store) }) and delete the `for (const scope of scopes.values())` fallback. Demonstrated at module level only; no page in the repo mounts two instances with a timeline.",
+   "files": [
+    "packages/kloq/src/lib/conflicts.ts",
+    "packages/kloq/src/calendar/use-conflicts.ts",
+    "packages/kloq/src/timeline/timeline-app.tsx"
+   ],
+   "touches_shared": true
+  },
+  {
+   "id": "TLD-24",
+   "dimension": "a11y",
+   "severity": "medium",
+   "title": "Keyboard works for the common path but not for everything the pointer can do: all-day bars ignore ⌥-arrows silently, a multi-selection moves only its lead, ⌘X drops focus to <body>, clipboard actions are not announced",
+   "evidence": [
+    "packages/kloq/src/timeline/use-timeline-keys.ts:145 (all-day / read-only: bare return, no announceRefused) while the pointer moves the same bar (TLD-12)",
+    "verify-bars.json allDay.keyboardMove: ⌥→ on 'Ada off, All day' -> label unchanged, live region empty (10 of 35 roster bars)",
+    "verify-extras.json bulkAltMove: two bars selected, ⌥→ moves only 'All-hands prep'; announcement names only it (packages/kloq/src/timeline/use-timeline-keys.ts:166-174, timeline-app.tsx:310)",
+    "verify-keys.json cut (light-1440 and dark-375): after ⌘X document.activeElement is BODY; live region still holds the previous message. verify-extras.json paste: the copy lands on the source's own lane and time (exact overlap), live region unchanged after ⌘C and ⌘V",
+    "packages/kloq/src/timeline/use-timeline-keys.ts:101-106 (commands act on the selected bar even when focus is on another one: verify-keys.json shift-roster.allDayMove — focus on 'Ada off', ⌥→ moved the selected 'Eli · Mid')",
+    "verify-keys.json focusNoSelect/shiftRight: ⇧→ from a Tab-focused bar selects only the neighbour, not the bar it started from",
+    "What does work (light-1440 and dark-375): every bar reachable by arrows (7/7, 35/35), ring visible on every stop, ⌥ arrows move a slot / change lane, ⌥⇧ and ⌥⇧⌘ resize, 1–5 recolour, c creates on the lane, Enter/Escape/Delete/⌘A/⌘D, each announced (verify-keys.json moveResize, recolor, create, delete, selectAll; verify-21-room-booking-arrow-focus--light-1440.png, verify-23-room-booking-after-alt-moves--light-1440.png)"
+   ],
+   "instances": 6,
+   "fix": "Announce refusals for all-day / read-only bars (or move all-day bars by whole days); move every selected bar on ⌥-arrow or announce that only one moved; after cut focus the next bar as remove() does and announce copy / cut / paste; paste at the focused bar's lane; when focus is on a bar, act on that bar.",
+   "files": [
+    "packages/kloq/src/timeline/use-timeline-keys.ts",
+    "packages/kloq/src/timeline/timeline-app.tsx",
+    "packages/kloq/src/calendar/calendar-app.tsx",
+    "packages/kloq/src/calendar/use-selection.ts"
+   ],
+   "touches_shared": true
+  },
+  {
+   "id": "TLD-08",
+   "dimension": "tokens",
+   "severity": "low",
+   "title": "Inspect badge still carries raw values in CSS",
+   "evidence": [
+    "packages/kloq/src/styles/kloq.css .dm-inspect-badge (font-size: 0.6875rem instead of var(--text-2xs); color: var(--color-white); padding: 2px 6px)",
+    "packages/kloq/src/styles/kloq.css .dm-snap-lines and .dm-inspect-outline (z-index: 1 literals)",
+    "verify-extras.json badge {font 11px, color rgb(255,255,255)}"
+   ],
+   "instances": 3,
+   "fix": "font-size: var(--text-2xs); name the two overlay layers; keep white-on-brand via the documented token.",
+   "files": [
+    "packages/kloq/src/styles/kloq.css"
+   ],
+   "touches_shared": true
+  },
+  {
+   "id": "TLD-09",
+   "dimension": "tokens",
+   "severity": "low",
+   "title": "Bar text is text-sm / text-2xs instead of the event font-size tokens: 14px where the calendar is 13px, and it ignores density",
+   "evidence": [
+    "packages/kloq/src/timeline/timeline-block.tsx:128,130 vs packages/kloq/src/calendar/event-block.tsx:202,206 (text-(length:--kloq-event-font-size))",
+    "verify-consistency.json: calendar title 13px/500, timeline 14px/500 (room-booking and the density='compact' roster, where the calendar would be 12px/10px)",
+    "packages/kloq/src/timeline/timeline-block.tsx:114 (FOCUS_RING string copied instead of imported from calendar/cell-classes.ts)"
+   ],
+   "instances": 2,
+   "fix": "Use text-(length:--kloq-event-font-size) / text-(length:--kloq-event-time-font-size) and import FOCUS_RING.",
+   "files": [
+    "packages/kloq/src/timeline/timeline-block.tsx"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "TLD-21",
+   "dimension": "responsive_dark",
+   "severity": "low",
+   "title": "Narrow gutter is workable at 375 but tight at 320, and truncated lane text has no fallback",
+   "evidence": [
+    "verify-layout.json: gutter 112px in all 12 narrow combos; visible track 221px at 375, 166px at 320 (gutter = 40% of the box); at 768 the docs column makes the box 462px so the 112px gutter applies there too",
+    "gutterLabelsTruncated: all four room sublabels at 320 / 375 / 768 ('2nd floor · 8 …'), 'Ben Halvor…' on the roster",
+    "verify-01-room-booking-start--dark-320.png, verify-02-shift-roster-mid--light-375.png"
+   ],
+   "instances": 2,
+   "fix": "Hide the sublabel under the narrow breakpoint (or wrap the label to two lines) and set title on truncated labels; consider 96px at <=360.",
+   "files": [
+    "packages/kloq/src/timeline/resource-gutter.tsx",
+    "packages/kloq/src/timeline/timeline-app.tsx"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "TLD-34",
+   "dimension": "responsive_dark",
+   "severity": "low",
+   "title": "R2- Inspector outline and badge are not clipped to the calendar: they paint over the sticky site header and the timeline's sticky gutter",
+   "evidence": [
+    "packages/kloq/src/styles/kloq.css .dm-inspect-outline (position: fixed inside a z-50 overlay; the frame does not clip)",
+    "verify-hero2.json outlineAtHeaderEdge: outline overlaps the site header by 1,584–2,760px² at every size; the top-corner panel sits on the header's bottom border (overHeader 288 = 288x1)",
+    "verify-58-hero-dm-outline-at-site-header--light-1366x768.png",
+    "verify-dm-timeline.json inspectSlotAtGutterEdge.overGutterPx 20 (room booking) / 16 (roster); verify-72-shift-roster-dm-inspect-slot-at-gutter--light-1440.png (dashed slot and its badge over 'Ben Halvorsen')"
+   ],
+   "instances": 3,
+   "fix": "Clip the outline to the frame (overflow: clip on the frame with the outline positioned inside it) and to the timeline's track rect; start the frame below a sticky host header (elementFromPoint at the root's top edge, or a host-provided offset).",
+   "files": [
+    "packages/kloq/src/design-mode/inspect.tsx",
+    "packages/kloq/src/design-mode/design-mode-overlay.tsx",
+    "packages/kloq/src/styles/kloq.css"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "TLD-35",
+   "dimension": "responsive_dark",
+   "severity": "low",
+   "title": "R2- The hint bar is permanent: no dismiss, no retirement after first use, 37px on phones, keycaps for a key touch devices do not have",
+   "evidence": [
+    "packages/kloq/src/design-mode/design-mode-hint.tsx:11-24 (always rendered; no close control, no storage)",
+    "packages/kloq/src/calendar/calendar-app.tsx:288 (designMode defaults to true, so every default <Kloq> gives up the height in production too)",
+    "verify-hint.json: 33px at >=640 (3.2–6.1% of the calendar), 37px below (4.6–6.8%); opaque bg in both schemes; visibility hidden under the event sheet; dismiss:false everywhere; present on /demo, /docs/timeline and the two timeline examples, absent on / and the other examples",
+    "verify-layout.json room-booking at 320 / 375: scrollH 453 vs clientH 434 — the bar is what pushes the four rooms into a 19px nested vertical scroll",
+    "verify-40-demo-hint-closed--dark-375.png, verify-01-room-booking-start--dark-320.png"
+   ],
+   "instances": 4,
+   "fix": "Owner call (the docs say it is on by default on purpose). If it stays: add a dismiss control that persists through storageKey, drop the bar after design mode has been opened once, hide the keycaps on coarse pointers, and skip it when the calendar is shorter than ~400px.",
+   "files": [
+    "packages/kloq/src/design-mode/design-mode-hint.tsx"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "TLD-37",
+   "dimension": "consistency",
+   "severity": "low",
+   "title": "R2- A week timeline opens at the window start (Monday 12 AM); today and the now line are off-screen and nothing scrolls them in",
+   "evidence": [
+    "packages/kloq/src/timeline/timeline-app.tsx (scrollRef is never positioned on mount; the calendar's time grid scrolls to the current time)",
+    "verify-layout.json shift-roster start: scrollLeft 0, now line at x=1215 with the scroller ending at 1191",
+    "verify-01-shift-roster-start--light-1440.png (a third of the first screen is shaded night hours)"
+   ],
+   "instances": 1,
+   "fix": "On mount (and on Today) scroll so now — or the first booking of today — sits about a third in from the gutter when the window contains now.",
+   "files": [
+    "packages/kloq/src/timeline/timeline-app.tsx"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "TLD-38",
+   "dimension": "consistency",
+   "severity": "low",
+   "title": "R2- Copy and format drift between the timeline, the inspector and the calendar",
+   "evidence": [
+    "packages/kloq/src/design-mode/inspect.tsx:82-90 (timeOf prints '9:00 AM – 11:00 AM'; bars and the motion readout print '9 AM – 11 AM') — verify-dm-timeline.json inspectBar.section",
+    "verify-keys.json create.live 'New event created, Studio, 7 AM – 7:30 AM' on a surface whose menus say 'New booking here'; moveResize live 'Product demo resized to Studio, 1 PM – 2:30 PM'",
+    "verify-keys.json create: with now outside the window the create key books at the window start (7 AM), not near the focused 9 AM bar"
+   ],
+   "instances": 3,
+   "fix": "Format inspector times through g.formatRange; give announceCreated / announceResized a lane-aware wording; create at the focused bar's time when now is outside the window.",
+   "files": [
+    "packages/kloq/src/design-mode/inspect.tsx",
+    "packages/kloq/src/timeline/timeline-app.tsx",
+    "packages/kloq/src/lib/announce.ts"
+   ],
+   "touches_shared": true
+  },
+  {
+   "id": "TLD-27",
+   "dimension": "a11y",
+   "severity": "low",
+   "title": "'+N more' is 18px tall on fine pointers with no extended hit area",
+   "evidence": [
+    "packages/kloq/src/calendar/event-overflow.tsx:63 (h-4.5; the ::before hit area is switched off, the 24px height only applies on coarse pointers)",
+    "verify-bars.json more {w:51, h:18, hit24:false}; verify-63-room-more-chip--light-1440.png"
+   ],
+   "instances": 1,
+   "fix": "Give the shared trigger the ::after 24px hit area the other primitives carry.",
+   "files": [
+    "packages/kloq/src/calendar/event-overflow.tsx"
+   ],
+   "touches_shared": true
+  },
+  {
+   "id": "TLD-36",
+   "dimension": "a11y",
+   "severity": "low",
+   "title": "R2- Design panel: Escape does not close it, and closing with the X button leaves focus on <body>",
+   "evidence": [
+    "packages/kloq/src/design-mode/panel.tsx:128 (onClose only; no focus return) and design-mode-provider.tsx (no Escape handling)",
+    "verify-panel.json (all 10 combos): escapeCloses false; afterClose.active 'BODY'"
+   ],
+   "instances": 2,
+   "fix": "Return focus to the control that opened it (the hint or the host's toggle) on close; close on Escape while focus is inside the panel.",
+   "files": [
+    "packages/kloq/src/design-mode/panel.tsx",
+    "packages/kloq/src/design-mode/design-mode-overlay.tsx"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "TLD-28",
+   "dimension": "perf",
+   "severity": "low",
+   "title": "Bars are memoised by identity, so every store write still re-renders every bar",
+   "evidence": [
+    "packages/kloq/src/timeline/timeline-block.tsx:55 (memo with the default comparator) vs packages/kloq/src/calendar/event-block.tsx:64-72,241 (samePlacement / sameBlock)",
+    "verify-perf.json shift-roster (dev-mode fiber walk): dragDrop, altMove and recolor each render TimelineBlock 35/35 and TimelineRow 5/5; clickSelect and arrows render 2 bars; hover, drag frames and horizontal scroll render nothing; escape renders no bar",
+    "packages/kloq/src/calendar/calendar-app.tsx:693-696 (resolveWindow is still memoised on the timelineWindow object; the projection and the zoomed window downstream are keyed on primitives, so an inline window no longer re-projects)"
+   ],
+   "instances": 1,
+   "fix": "memo(TimelineBlock, (a, b) => samePlacement(a.event, b.event) && the geometry/flag props are equal).",
+   "files": [
+    "packages/kloq/src/timeline/timeline-block.tsx"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "TLD-29",
+   "dimension": "perf",
+   "severity": "low",
+   "title": "No row windowing; off-hours bands are still one node per band per lane",
+   "evidence": [
+    "verify-perf.json dom: shift-roster 588 nodes (was 1,403), 7 major-rule nodes, slot rules one gradient; room-booking 138 nodes, 12 rules — the fixer's numbers reproduce",
+    "shift-roster offhourBands 70 (5 lanes x 14) and headerNodes 186 (84 tick labels)",
+    "packages/kloq/src/timeline/timeline-row.tsx:92-113 (bands computed and drawn per row), packages/kloq/src/timeline/timeline-app.tsx:239-240,376-377 (from 0, to lanes.length); content/docs/timeline.mdx 'No virtualization'"
+   ],
+   "instances": 2,
+   "fix": "Draw the bands once on the canvas layer next to .tl-slot-lines; window rows with the existing from/to once lane counts warrant it.",
+   "files": [
+    "packages/kloq/src/timeline/timeline-row.tsx",
+    "packages/kloq/src/timeline/timeline-grid.tsx",
+    "packages/kloq/src/timeline/timeline-app.tsx"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "TLD-31",
+   "dimension": "perf",
+   "severity": "low",
+   "title": "Non-passive touchmove sits on document for the whole mount",
+   "evidence": [
+    "packages/kloq/src/timeline/use-timeline-drag.ts:1303-1318 (document.addEventListener('touchmove', …, { passive: false }) in attach())",
+    "Fixer's reasoning holds in part: the listener must exist before the touch starts or the browser commits to its own pan. It does not have to be on document — every gesture starts on the canvas, so the same listener on the canvas element keeps the guarantee and stops making page-wide touch scrolling wait on the main thread. Same pattern in calendar/use-drag-engine.ts:2226."
+   ],
+   "instances": 1,
+   "fix": "Attach the non-passive touchmove (and the capture touchstart) to the canvas element.",
+   "files": [
+    "packages/kloq/src/timeline/use-timeline-drag.ts"
+   ],
+   "touches_shared": false
+  }
+ ],
+ "verification": [
+  {
+   "id": "TLD-01",
+   "claimed": "fixed",
+   "verdict": "fixed",
+   "evidence": [
+    "verify-layout.json headerFollows mid+end true, headerTop 0, ticks wrapped 0 / collide 0 / clipped 0 in 16 combos x 2 examples",
+    "verify-02-room-booking-mid--light-375.png",
+    "verify-04-room-booking-mid-bottom--dark-375.png"
+   ],
+   "note": "Header is sticky inside the one scroller and moves with the grid at 320 / 375 / 768 / 1440, light and dark, motion allowed and reduced."
+  },
+  {
+   "id": "TLD-02",
+   "claimed": "fixed",
+   "verdict": "fixed",
+   "evidence": [
+    "verify-layout.json: gutterLeftOffset 0 and names on top at start / mid / end, laneW = scrollW, separatorSpans true; create at the far end: dblclick +1, drag +1 (draft 'bar height' 28 / 24px), slot menu +1 in every combo, both examples",
+    "verify-05-shift-roster-end-dblclick-create--light-375.png",
+    "verify-06-room-booking-end-drag-draft--light-1440.png",
+    "verify-07-room-booking-end-slot-menu--dark-768.png"
+   ],
+   "note": "Reproduced in all 32 example runs."
+  },
+  {
+   "id": "TLD-03",
+   "claimed": "fixed",
+   "verdict": "fixed",
+   "evidence": [
+    "verify-layout.json paintOver [] at start / mid / end / mid-bottom in every combo (bars, now line and +N chip hit-tested under the gutter and under the header)",
+    "verify-02-shift-roster-mid--dark-1440.png"
+   ],
+   "note": ""
+  },
+  {
+   "id": "TLD-04",
+   "claimed": "fixed",
+   "verdict": "fixed",
+   "evidence": [
+    "verify-panel.json switches / tokens (dark: track = --input, thumb = --background; light likewise)",
+    "verify-31-dm-section-overlays--dark-1440.png",
+    "verify-32-dm-panel-all-open--dark-1440.png",
+    "kloq.css: no .dm-switch / .dm-range selectors"
+   ],
+   "note": "The OFF thumb in dark is the primitive's own low-contrast recipe (shared request)."
+  },
+  {
+   "id": "TLD-05",
+   "claimed": "fixed",
+   "verdict": "fixed",
+   "evidence": [
+    "verify-focus.json: every tab stop in the panel is a ui/* slot (button, switch, segmented-control-item, slider-thumb, toggle)",
+    "grep: no raw <button>/<input>/<select> in design-mode/**",
+    "verify-31-dm-section-theme--dark-1440.png",
+    "verify-31-dm-section-motion--light-1440.png"
+   ],
+   "note": ""
+  },
+  {
+   "id": "TLD-06",
+   "claimed": "fixed",
+   "verdict": "fixed",
+   "evidence": [
+    "packages/kloq/src/timeline/timeline-row.tsx:140-159 (shared EventOverflow)",
+    "verify-bars.json morePopover rows are ui/button with the time as meta",
+    "verify-64-room-more-popover--light-1440.png"
+   ],
+   "note": ""
+  },
+  {
+   "id": "TLD-07",
+   "claimed": "fixed",
+   "verdict": "fixed",
+   "evidence": [
+    "round-2/foundation/census.json design-mode raw_color 0 / palette_class 0",
+    "kloq.css .dm-* rules read var(--brand)",
+    "src/components/landing/design-mode-button.tsx:20 bg-brand"
+   ],
+   "note": ""
+  },
+  {
+   "id": "TLD-08",
+   "claimed": "fixed",
+   "verdict": "partial",
+   "evidence": [
+    "kloq.css .dm-inspect-badge font-size: 0.6875rem",
+    "census design-mode arb_* 0"
+   ],
+   "note": "TSX is clean; the badge's raw font size named in round 1 is still there. Low."
+  },
+  {
+   "id": "TLD-09",
+   "claimed": "fixed",
+   "verdict": "partial",
+   "evidence": [
+    "verify-consistency.json title 14px vs calendar 13px; now line lab(55.48 75.07 48.85) = --kloq-now in both"
+   ],
+   "note": "Now-line token, header heights and border weights are done; the bar swapped arbitrary sizes for text-sm instead of the density tokens round 1 asked for. Low."
+  },
+  {
+   "id": "TLD-10",
+   "claimed": "fixed",
+   "verdict": "fixed",
+   "evidence": [
+    "verify-layout.json roster: days ['Mon 12' … 'Sun 18'] n=7, ticks every 2h ('12 AM', '2 AM', …) n=84, room ticks '7 AM' … '6 PM'; collide 0 / wrapped 0 / clipped 0 at 320 / 375 / 768 / 1440",
+    "verify-consistency.json axisTick 11px/400 muted tabular = calendar gutter 11px/400 muted tabular",
+    "verify-01-shift-roster-start--light-1440.png"
+   ],
+   "note": ""
+  },
+  {
+   "id": "TLD-11",
+   "claimed": "fixed",
+   "verdict": "partial",
+   "evidence": [
+    "verify-select.json (6 combos): any bar in the week selects and opens the editor (gap 10px beside the bar at 1440, sheet at 375 / 768); lane-scoped overlap line correct",
+    "verify-scope.json: the scope is page-global"
+   ],
+   "note": "Selection and the single-instance conflict check are fixed. The registry is consulted for every store, so a second instance on the page inherits it. Medium."
+  },
+  {
+   "id": "TLD-12",
+   "claimed": "fixed",
+   "verdict": "partial",
+   "evidence": [
+    "verify-bars.json allDay",
+    "verify-select.json roster: data-free bars carry the hatch (backgroundImage repeating-linear-gradient)",
+    "verify-keys.json shiftRight2 multi 2"
+   ],
+   "note": "Hatch and multi-select ring are in. 'All day' survives only until the bar is clicked. Medium."
+  },
+  {
+   "id": "TLD-13",
+   "claimed": "fixed",
+   "verdict": "fixed",
+   "evidence": [
+    "verify-consistency.json room-booking viewButton 'Timeline', viewMenu [… 'Timeline ✓']",
+    "verify-84-room-view-menu--light-1440.png"
+   ],
+   "note": ""
+  },
+  {
+   "id": "TLD-14",
+   "claimed": "fixed",
+   "verdict": "fixed",
+   "evidence": [
+    "verify-bars.json more.gapFromStack 4px, overBar false",
+    "verify-63-room-more-chip--light-1440.png"
+   ],
+   "note": ""
+  },
+  {
+   "id": "TLD-15",
+   "claimed": "partial",
+   "verdict": "fixed",
+   "evidence": [
+    "verify-dm-timeline.json light-1440: slot readout 'Sunroom · 7 AM … snaps to 7 AM (30 min) · 80px / hour', bar readout has a lane row, snap lines axis x with misalignPx 0 at scrollLeft 0 and 137 and clipped to the track, motion 'time' row equals the bar's own label during a drag",
+    "verify-71-room-booking-dm-inspect-slot--light-1440.png",
+    "verify-75-room-booking-dm-snap-lines-scrolled--light-1440.png",
+    "verify-76-shift-roster-dm-motion-during-drag--light-1440.png"
+   ],
+   "note": "The docs-examples fixer removed designMode={false} from both timeline examples at 00:07 during this audit, so it could be verified in a browser after all. Snap lines and the motion readout were exercised at light-1440 only; inspect at 1440 light/dark and 375 light."
+  },
+  {
+   "id": "TLD-16",
+   "claimed": "fixed",
+   "verdict": "fixed",
+   "evidence": [
+    "verify-panel.json trunc [] / spill none in every section at 320–1440",
+    "verify-31-dm-section-motion--light-1440.png",
+    "verify-31-dm-section-theme--dark-1440.png ('· 4%')"
+   ],
+   "note": ""
+  },
+  {
+   "id": "TLD-17",
+   "claimed": "fixed",
+   "verdict": "fixed",
+   "evidence": [
+    "packages/kloq/src/timeline/timeline-context-menu.tsx:159-165 (EventMenuItems)",
+    "verify-consistency.json menus: same items and popup style; 'Duplicate' has no '⌥ drag' hint because the timeline has no ⌥-drag duplicate",
+    "verify-83-room-context-menu--light-1440.png vs verify-81-calendar-context-menu--light-1440.png"
+   ],
+   "note": ""
+  },
+  {
+   "id": "TLD-18",
+   "claimed": "fixed",
+   "verdict": "fixed",
+   "evidence": [
+    "verify-layout.json create.drag.draft h 28 (room) / 24 (roster) with the label inside",
+    "verify-06-room-booking-end-drag-draft--light-1440.png"
+   ],
+   "note": ""
+  },
+  {
+   "id": "TLD-19",
+   "claimed": "partial",
+   "verdict": "fixed",
+   "evidence": [
+    "kloq.css: no .dm-pin* / [data-dm-anchor]",
+    "content/docs/design-mode.mdx section table: Inspect, Motion, Overlays, Theme, Network (no Tour row)"
+   ],
+   "note": "The docs half has landed since the fix report."
+  },
+  {
+   "id": "TLD-20",
+   "claimed": "fixed",
+   "verdict": "fixed",
+   "evidence": [
+    "verify-storage.json: /demo writes kloq-design-panel and restores corner + sections after reload, no kloq:design-panel:v1; on the storage={false} example the key is neither read nor written",
+    "verify-scope.json storage"
+   ],
+   "note": "Holds per page, not per instance: lib/storage.ts keeps one module-level prefix/enabled pair, so a second <Kloq storage={false}> switches persistence off for the first and a prefix cannot isolate two instances (shared request)."
+  },
+  {
+   "id": "TLD-21",
+   "claimed": "fixed",
+   "verdict": "partial",
+   "evidence": [
+    "verify-layout.json gutterW 112 / track 221 at 375, 166 at 320"
+   ],
+   "note": "Fixed at 375. Low residue at 320 and for truncated lane text."
+  },
+  {
+   "id": "TLD-22",
+   "claimed": "fixed",
+   "verdict": "fixed",
+   "evidence": [
+    "verify-layout.json now.dotTopVsHeaderBottom 0",
+    "verify-72-shift-roster-dm-inspect-slot-at-gutter--light-1440.png (dot whole, under the header edge)"
+   ],
+   "note": ""
+  },
+  {
+   "id": "TLD-23",
+   "claimed": "fixed",
+   "verdict": "fixed",
+   "evidence": [
+    "verify-panel.json default open ['Inspect:true', rest false], 288x295 at 1440, collapsed strip below 640; overToolbar / overHint 0; corners inRoot",
+    "verify-30-dm-panel-default--dark-375.png"
+   ],
+   "note": "True on /demo where the calendar fills the viewport. From the landing hero the same clamp makes the panel vanish (TLD-32)."
+  },
+  {
+   "id": "TLD-24",
+   "claimed": "fixed",
+   "verdict": "partial",
+   "evidence": [
+    "verify-keys.json",
+    "verify-extras.json",
+    "verify-bars.json allDay.keyboardMove"
+   ],
+   "note": "No longer a blocker: reachability, focus visibility and announcements for move / resize / create / delete / recolour / selection all hold. The listed gaps plus silent all-day refusal, focus loss on cut and unannounced clipboard keep it at medium."
+  },
+  {
+   "id": "TLD-25",
+   "claimed": "fixed",
+   "verdict": "fixed",
+   "evidence": [
+    "verify-keys.json aria: group 'Timeline' > group '<lane>' > button '<title>, <time>[, <weekday>]'; region 'Timeline view, October 13' around it; axis aria-hidden"
+   ],
+   "note": "Valid and consistent with the week view (lists of buttons). There is still no composite role, so screen readers in browse mode will not hand arrow keys to the page without the user switching modes — same as the calendar."
+  },
+  {
+   "id": "TLD-26",
+   "claimed": "fixed",
+   "verdict": "fixed",
+   "evidence": [
+    "verify-panel.json role 'region', name 'Design mode'",
+    "verify-focus.json: 34 / 33 stops, every one with a ring or 2px outline; icon buttons 24px (28px on phones), segments 26–30px, toggles 24–28px",
+    "verify-panel.json corners (4 positions, all inside the calendar)",
+    "verify-35-dm-focus-02-switch--dark-1440.png"
+   ],
+   "note": "New low TLD-36 for Escape / focus return."
+  },
+  {
+   "id": "TLD-27",
+   "claimed": "fixed",
+   "verdict": "partial",
+   "evidence": [
+    "verify-bars.json more h 18, hit24 false"
+   ],
+   "note": "11px -> 18px; still under 24px with no hit-area extension. Low; the trigger is the shared calendar component."
+  },
+  {
+   "id": "TLD-28",
+   "claimed": "fixed",
+   "verdict": "partial",
+   "evidence": [
+    "verify-perf.json"
+   ],
+   "note": "Shell-only renders no longer touch the bars; any data change still renders all of them. Low."
+  },
+  {
+   "id": "TLD-29",
+   "claimed": "partial",
+   "verdict": "partial",
+   "evidence": [
+    "verify-perf.json dom"
+   ],
+   "note": "Node counts reproduce (588 / 138). Windowing absent, bands per lane. Low."
+  },
+  {
+   "id": "TLD-30",
+   "claimed": "fixed",
+   "verdict": "fixed",
+   "evidence": [
+    "packages/kloq/src/design-mode/overlays.tsx:79-91 (ResizeObserver + MutationObserver on the calendar root: childList and two data attributes)"
+   ],
+   "note": "Source only."
+  },
+  {
+   "id": "TLD-31",
+   "claimed": "wontfix",
+   "verdict": "not-fixed",
+   "evidence": [
+    "packages/kloq/src/timeline/use-timeline-drag.ts:1303-1318"
+   ],
+   "note": "The 'must exist before the touch' argument is right; the document scope is not required by it. Low stays."
+  }
+ ],
+ "routed": {
+  "OVL-30 / hint over content": {
+   "verdict": "fixed",
+   "evidence": [
+    "verify-hint.json: opaque background token, in the layout, visibility hidden under the event sheet at 320 / 375 / 768"
+   ],
+   "note": "Cost of the trade is TLD-35."
+  },
+  "LAND-21": {
+   "verdict": "not-fixed",
+   "evidence": [
+    "verify-hero2.json",
+    "verify-55-hero-dm-open--light-1024x768.png"
+   ],
+   "note": "Inside the calendar and clear of nav / toggle / toolbar once the calendar is in view; invisible or a stub at 768px-tall and 720px-tall viewports (TLD-32). Outline over the site header: TLD-34."
+  },
+  "PERF-12": {
+   "verdict": "fixed",
+   "evidence": [
+    "verify-perf.json demo: select / escape / nextWeek render neither DesignModeHint nor DesignModeOverlay"
+   ],
+   "note": "With the panel open on the roster a store write re-renders Overlay, Panel and all sections once; not scored."
+  },
+  "US spelling": {
+   "verdict": "fixed",
+   "evidence": [
+    "grep over design-mode/** and timeline/**: user-facing copy is US ('Color scheme', 'canceled', 'recolor')"
+   ],
+   "note": "The craft-bus field `cancelled` and two comments in lib/conflicts.ts ('honouring', 'honours') remain; neither is copy."
+  },
+  "SSR / hydration": {
+   "verdict": "fixed",
+   "evidence": [
+    "verify-layout.json errors [] in 16 combos x 2 examples"
+   ],
+   "note": "Errors seen later ('evening is not defined', 'missing ) after argument list', 'state update on a component that hasn't mounted yet') came only from loads that overlapped other agents' edits and did not repeat."
+  }
+ },
+ "shared_requests": [
+  "overlays — event panel: the pressed 'All day' toggle has color = background (lab(15.2 0 0) on lab(15.2 0 0) in light, white on white in dark), so an editable all-day booking shows an unlabelled pill. verify-extras.json allDayToggle, verify-86-roster-allday-toggle-in-event-panel--light-1440.png, verify-60-roster-allday-after-click--dark-1440.png. Remove the pressed-state colour override in the panel.",
+  "overlays — anchored event panel on a bar wider than the visible track (roster all-day bars): the panel lands left of the calendar over the sticky gutter and the docs sidebar (verify-60-roster-allday-after-click--dark-1440.png); in sheet mode it covers the selected bar in the lower lanes (verify-select.json roster at 375: overlapsBarPx 6312 / 3888). Anchor to the bar's visible part and keep the selected bar clear of the sheet.",
+  "views — packages/kloq/src/calendar/calendar-app.tsx (speakingSelection) / use-calendar-keys.ts:319-330: copy, cut and paste are not announced, and cut does not move focus (remove() does both). Seen on the timeline: activeElement BODY after ⌘X (verify-keys.json cut).",
+  "views — packages/kloq/src/calendar/event-overflow.tsx:63: '+N more' is 18px tall with the hit area disabled on fine pointers (TLD-27).",
+  "library — packages/kloq/src/lib/storage.ts: prefix and enabled are module-level; a second <Kloq storage={false}> disables persistence for every instance and for setTheme/setScheme callers on the page, and a `storage` prefix cannot isolate two instances (verify-scope.json storage).",
+  "library — packages/kloq/src/calendar/use-conflicts.ts:49: pass the store's scope into conflictsFor so lib/conflicts.ts can drop its all-stores fallback (TLD-11).",
+  "docs-shell — content/docs/timeline.mdx 'Known limits': the keyboard paragraph still says arrows, ⌥-move/resize, select-all, Escape/Enter, 1–5 and create do not work and that selection is limited to the anchor date. All of that works now; the real limits are all-day bars, bulk ⌥-move and paste placement.",
+  "docs-examples — the two timeline examples dropped designMode={false} mid-audit and are now the only examples with the hint bar; with it the room-booking example scrolls vertically by 19px inside itself at 320 / 375. The shift roster's window starts at Monday 12 AM (see TLD-37).",
+  "kloq.css — nothing lost or duplicated around the timeline / .dm-* blocks (selector diff against HEAD: only .dm-pin*, [data-dm-anchor], .dm-switch*, .dm-range*, the old <=639px block, the `.dark …` twins and .kloq-theme-fading are gone, each dead or replaced). The overlays' `[data-event-panel][data-sheet]` rules (kloq.css:1414-1429) sit in the middle of the Design-mode section between html[data-dm-hit] and .dm-inspect-outline; move them out.",
+  "foundation / ui — inside one panel the primitives use two focus recipes: Button, Switch and Toggle draw a ring; SegmentedControlItem and the Slider thumb fall back to the global 2px outline (verify-focus.json). The Switch's OFF thumb in dark is --background on an 8%-white track (verify-31-dm-section-overlays--dark-1440.png).",
+  "landing — document horizontal overflow of 38px on / at 320 in one run (verify-hint.json light-320 '/'); no component of this area is on that page at rest. Re-check."
+ ],
+ "not_verified": [
+  "Two instances on one real page: no route mounts a timeline next to another <Kloq>, so the conflict-scope and storage findings are demonstrated at module level (verify-scope.json), not in a browser.",
+  "Touch: long-press create, pan and the non-passive touchmove were judged from source; no touch gestures were driven.",
+  "Design mode on a timeline: snap lines and the motion readout at light-1440 only (two 375 / dark runs were lost to dev-server stalls of up to 126s while other agents compiled).",
+  "Calendar-side comparison for ⌘X focus: the /demo run had the event panel open, so only the timeline result is demonstrated.",
+  "An inline timelineWindow object re-projecting: source reading only (the examples hoist theirs).",
+  "TLD-30 (observer scope): source only."
+ ],
+ "screenshots": 404
+}

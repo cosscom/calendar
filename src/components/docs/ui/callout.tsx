@@ -1,39 +1,44 @@
 import type { ComponentProps, ReactNode } from "react";
+import { CircleAlert, CircleCheck, Info, Lightbulb, TriangleAlert, type LucideIcon } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
 
 export type CalloutType = "info" | "warn" | "warning" | "error" | "success" | "idea" | "tip";
 
-const LABEL: Record<CalloutType, string> = {
-  info: "note",
-  tip: "tip",
-  idea: "idea",
-  warn: "warning",
-  warning: "warning",
-  error: "error",
-  success: "done",
+type Kind = { variant: ComponentProps<typeof Alert>["variant"]; label: string; icon: LucideIcon };
+
+const NOTE: Kind = { variant: "default", label: "Note", icon: Info };
+const TIP: Kind = { variant: "info", label: "Tip", icon: Lightbulb };
+const WARNING: Kind = { variant: "warning", label: "Warning", icon: TriangleAlert };
+
+const KINDS: Record<CalloutType, Kind> = {
+  info: NOTE,
+  tip: TIP,
+  idea: TIP,
+  warn: WARNING,
+  warning: WARNING,
+  error: { variant: "error", label: "Error", icon: CircleAlert },
+  success: { variant: "success", label: "Done", icon: CircleCheck },
 };
 
 export function Callout({
   type = "info",
   title,
-  icon: _icon,
   className,
   children,
-  ...props
-}: Omit<ComponentProps<"aside">, "title"> & { type?: CalloutType; title?: ReactNode; icon?: ReactNode }) {
-  const warn = type === "warn" || type === "warning";
+  ...rest
+}: Omit<ComponentProps<"div">, "title"> & { type?: CalloutType; title?: ReactNode; icon?: ReactNode }) {
+  const props = { ...rest };
+  delete props.icon;
+  const kind = KINDS[type] ?? NOTE;
+  const Icon = kind.icon;
   return (
-    <aside
-      data-callout={type}
-      {...props}
-      className={cn("docs-callout my-6 flex gap-3 rounded-xl border bg-card px-4 py-3.5 shadow-xs", className)}
-    >
-      <span aria-hidden className={cn("mt-1 size-2 shrink-0 rounded-full", warn ? "bg-amber-500" : "bg-red-500")} />
-      <div className="min-w-0 flex-1">
-        <div className="font-mono text-xs leading-4 text-muted-foreground">{LABEL[type] ?? "note"}</div>
-        {title && <div className="mt-1.5 font-medium leading-snug">{title}</div>}
-        <div className="docs-prose-body mt-1.5 text-[15px] leading-[1.65]">{children}</div>
-      </div>
-    </aside>
+    <Alert role="note" data-callout={type} variant={kind.variant} {...props} className={cn("docs-callout my-6", className)}>
+      <Icon aria-hidden />
+      <AlertTitle>{title ?? kind.label}</AlertTitle>
+      <AlertDescription>
+        <div className="docs-prose-body">{children}</div>
+      </AlertDescription>
+    </Alert>
   );
 }

@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 import { Button } from "../ui/button";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { cn } from "../lib/utils";
+import { dateFormatter } from "../lib/date-format";
 
 interface MonthYearPickerProps {
   /** current anchor — decides which cell reads as selected */
@@ -20,10 +21,10 @@ interface MonthYearPickerProps {
   className?: string;
 }
 
-const MONTH_FORMAT = { month: "short" } as const;
+const MONTH_FORMAT: Intl.DateTimeFormatOptions = { month: "short" };
 
 function monthNames(locale?: string): string[] {
-  const fmt = new Intl.DateTimeFormat(locale, MONTH_FORMAT);
+  const fmt = dateFormatter(locale, MONTH_FORMAT);
   return Array.from({ length: 12 }, (_, m) =>
     fmt.format(new Date(2026, m, 1)),
   );
@@ -56,17 +57,16 @@ export function MonthYearPicker({
   return (
     <Popover open={open} onOpenChange={openChange}>
       <PopoverTrigger
-        className={cn(
-          "cursor-pointer rounded-md px-1.5 py-0.5 text-sm text-muted-foreground outline-none transition-colors duration-150",
-          "hover:bg-accent hover:text-foreground",
-          "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
-          "data-popup-open:bg-accent data-popup-open:text-foreground",
-          className,
-        )}
+        render={
+          <Button
+            variant="ghost"
+            size="xs"
+            className={cn("max-w-full data-popup-open:bg-accent", className)}
+          />
+        }
         aria-label={`${label} — jump to a month`}
-        suppressHydrationWarning
       >
-        {label}
+        <span className="truncate">{label}</span>
       </PopoverTrigger>
 
       <PopoverPopup className="w-60" side="bottom" align="start">
@@ -101,21 +101,16 @@ export function MonthYearPicker({
             const isThisMonth =
               year === today.getFullYear() && m === today.getMonth();
             return (
-              <button
+              <Button
                 key={name}
-                type="button"
+                variant={selected ? "default" : isThisMonth ? "secondary" : "ghost"}
+                size="xs"
                 aria-pressed={selected}
                 aria-current={isThisMonth ? "date" : undefined}
                 onClick={() => pick(m)}
-                className={cn(
-                  "cursor-pointer rounded-md px-2 py-1.5 text-xs outline-none transition-colors duration-150",
-                  "hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
-                  selected && "bg-primary text-primary-foreground hover:bg-primary",
-                  !selected && isThisMonth && "font-medium text-primary",
-                )}
               >
                 {name}
-              </button>
+              </Button>
             );
           })}
         </div>

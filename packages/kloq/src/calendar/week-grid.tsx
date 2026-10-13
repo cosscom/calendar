@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import type React from "react";
 import type { EventLayout } from "./event-block";
 import { useSlots } from "./slots";
@@ -54,6 +54,8 @@ interface WeekGridProps {
   scrollRef?: React.RefObject<HTMLDivElement | null>;
   /** The one event carrying `tabIndex={0}` — see `lib/roving.ts`. */
   rovingId?: string | null;
+  /** columns under ~64px: blocks show a title only */
+  cramped?: boolean;
 }
 
 /** Per-column accessible name: "Tuesday 5 August, 3 events". */
@@ -65,6 +67,32 @@ function columnLabel(date: Date | undefined, n: number, locale?: string): string
 
 const CONTENTS: React.CSSProperties = { display: "contents" };
 const SOLO_LAYOUT: EventLayout = { col: 0, cols: 1 };
+
+/** The grid before the calendar knows its date: the hour axis and its rules, no day columns. */
+export function WeekGridFrame() {
+  const C = useSlots();
+  const g = useKloqSettings();
+  // hour labels are printed only when they cannot differ between server and browser:
+  // foreign-zone hours depend on the day, and `hour12` without a locale formats in the runtime's
+  const deterministic =
+    g.timeZones.length === 0 && (g.locale !== undefined || g.hour12 === undefined);
+  return (
+    <div className="flex min-w-0 flex-1">
+      {deterministic ? (
+        <C.TimeGutter
+          minutesToPx={g.minutesToPx}
+          startHour={g.dayStartHour + 1}
+          endHour={g.dayEndHour}
+          height={g.canvasHeight}
+          formatHour={(hour) => g.formatMinutes(hour * 60)}
+        />
+      ) : (
+        <div className="w-(--kloq-gutter-width) shrink-0" />
+      )}
+      <div className="cal-hour-lines min-w-0 flex-1" style={{ height: g.canvasHeight }} />
+    </div>
+  );
+}
 
 export function WeekGrid({
   events,
@@ -86,6 +114,7 @@ export function WeekGrid({
   onSwitchView,
   scrollRef,
   rovingId,
+  cramped = false,
 }: WeekGridProps) {
   const C = useSlots();
   const g = useKloqSettings();
@@ -130,37 +159,45 @@ export function WeekGrid({
     [selection, marquee, onCanvasPointerDown],
   );
 
-  // where a paste lands; a ref write, never a render input
+  // where a paste lands; a ref write, never a render input — measured once per frame, not per move
+  const hoverPoint = useRef({ x: 0, y: 0 });
+  const hoverFrame = useRef(0);
   const onPointerMove = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
-      // only while nothing is pressed: mid-drag this would force a layout per pointermove
       if (e.buttons !== 0) return;
       const hover = selection?.hover;
-      const canvas = canvasRef.current;
-      if (!hover || !canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      const col = Math.max(
-        0,
-        Math.min(
-          dayCount - 1,
-          Math.floor(((e.clientX - rect.left) / rect.width) * dayCount),
-        ),
-      );
-      const startMin = Math.max(
-        g.dayStartMin,
-        Math.min(
-          g.dayEndMin - g.snapMinutes,
-          snapMinutes(g.pxToMinutes(e.clientY - rect.top), g.snapMinutes),
-        ),
-      );
-      hover.current = { col, startMin };
+      if (!hover) return;
+      hoverPoint.current = { x: e.clientX, y: e.clientY };
+      if (hoverFrame.current) return;
+      hoverFrame.current = requestAnimationFrame(() => {
+        hoverFrame.current = 0;
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        const { x, y } = hoverPoint.current;
+        const col = Math.max(
+          0,
+          Math.min(dayCount - 1, Math.floor(((x - rect.left) / rect.width) * dayCount)),
+        );
+        const startMin = Math.max(
+          g.dayStartMin,
+          Math.min(
+            g.dayEndMin - g.snapMinutes,
+            snapMinutes(g.pxToMinutes(y - rect.top), g.snapMinutes),
+          ),
+        );
+        hover.current = { col, startMin };
+      });
     },
     [selection, canvasRef, dayCount, g],
   );
 
   const onPointerLeave = useCallback(() => {
+    cancelAnimationFrame(hoverFrame.current);
+    hoverFrame.current = 0;
     if (selection) selection.hover.current = null;
   }, [selection]);
+  useEffect(() => () => cancelAnimationFrame(hoverFrame.current), []);
 
   // modifier-clicks select and must not arm a drag; refs keep the handlers stable
   const latest = useLatest({ selection, onEventPointerDown, onSelect });
@@ -211,6 +248,7 @@ export function WeekGrid({
           <div
             ref={canvasRef}
             data-cal-canvas
+            data-cramped={cramped || undefined}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerLeave={onPointerLeave}
@@ -243,7 +281,6 @@ export function WeekGrid({
             <div
               key={day}
               role="list"
-              suppressHydrationWarning
               aria-label={columnLabel(columns[day], column.length, g.locale)}
               className="pointer-events-none absolute inset-0"
             >

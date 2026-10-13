@@ -5,26 +5,11 @@
  * target under the pointer, plus an event menu and an empty-surface menu.
  */
 
-import {
-  CalendarArrowDown,
-  CalendarDays,
-  CalendarPlus,
-  CalendarRange,
-  Clipboard,
-  ClipboardPaste,
-  Columns3,
-  CopyPlus,
-  LocateFixed,
-  Pencil,
-  Scissors,
-  Trash2,
-} from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { CalendarPlus, ClipboardPaste, LocateFixed } from "lucide-react";
+import { useRef, useState } from "react";
 import type React from "react";
 import { newEventCalendarId } from "../lib/calendar-sources";
-import { applyPlan, deleteOccurrence } from "../lib/recurrence";
 import type { PlacedOccurrence } from "../lib/projection";
-import { useRecurrenceScope } from "./use-recurrence-scope";
 import {
   dateOnlyAfter,
   dateOnlyAt,
@@ -32,13 +17,10 @@ import {
   instantPlus,
   snapMinutes,
   wallMinutesBetween,
-  type EventColor,
   type KloqView,
   type PlacedEvent,
 } from "../lib/calendar-types";
-import { toICS } from "../lib/ics";
 import { useKloqSettings } from "./settings-context";
-import { cn } from "../lib/utils";
 import {
   ContextMenuGroupLabel,
   ContextMenuItem,
@@ -47,18 +29,15 @@ import {
   ContextMenuRadioItem,
   ContextMenuSeparator,
 } from "../ui/context-menu";
-import { EVENT_COLORS } from "../lib/event-palette";
 import { useKloqStore } from "./store-context";
 import { useKloqSelection } from "./use-selection";
 import { prefersReducedMotion } from "../lib/springs";
-import { ms } from "../lib/springs";
 import {
-  COLOR_KEYS,
-  findNode,
+  EventMenuItems,
   Hint,
-  paintColor,
   popIn,
   POPUP_MOTION,
+  VIEW_META,
 } from "./context-menu-shared";
 import { clamp } from "../lib/date-math";
 
@@ -224,71 +203,18 @@ export function EventContextMenu({
 }: EventContextMenuProps) {
   const store = useKloqStore();
   const g = useKloqSettings();
-  const selection = useKloqSelection();
-  const askScope = useRecurrenceScope();
-  const restore = useRef<(() => void) | null>(null);
-  const [active, setActive] = useState<EventColor>(event.color);
-  // Reset during render, not in an effect: never paint a frame of the previous preview.
-  const [forId, setForId] = useState(event.id);
-  if (forId !== event.id) {
-    setForId(event.id);
-    setActive(event.color);
-  }
-
-  // Bulk only when the right-clicked block is part of the selection.
-  const bulk =
-    selection && selection.count > 1 && selection.has(event.id)
-      ? selection
-      : null;
-  const n = bulk?.count ?? 0;
-
-  const clearPreview = () => {
-    restore.current?.();
-    restore.current = null;
-  };
-  useEffect(
-    () => () => {
-      restore.current?.();
-      restore.current = null;
-    },
-    [],
-  );
-
-  const preview = (color: EventColor) => {
-    setActive(color);
-    clearPreview();
-    const node = findNode(host.current, event.id);
-    if (node) restore.current = paintColor(node, event.color, color);
-  };
-
-  const readOnly = !bulk && event.readOnly === true;
-
-  const commitColor = (color: EventColor) => {
-    if (readOnly) return close();
-    // keep the painted classes: the re-render owns className from here
-    restore.current = null;
-    if (bulk) bulk.recolor(color);
-    else if (color !== event.color)
-      store.update(event.source.id, { color });
-    close();
-  };
 
   const duplicate = () => {
-    if (bulk) {
-      bulk.duplicate();
-      close();
-      return;
-    }
     const id = g.makeId();
     const src = event.source;
-    // Duplicating one occurrence copies that occurrence, not the series.
+    // duplicating one occurrence copies that occurrence, not the series
     const detach = src.rrule
       ? { rrule: undefined, exdates: undefined, recurrenceId: undefined }
       : {};
     if (src.allDay) {
       store.add({ ...src, id, ...detach });
     } else if (event.segment.n > 1) {
-      // A cross-midnight block is one day's slice; copy the occurrence's own instants.
+      // a cross-midnight block is one day's slice; copy the occurrence's own instants
       const own = event as Partial<PlacedOccurrence>;
       store.add({
         ...src,
@@ -302,9 +228,7 @@ export function EventContextMenu({
       const duration = wallMinutesBetween(src.start, src.end);
       // directly under the original, or on top if the day has no room below
       const startMin =
-        event.endMin + duration <= g.dayEndMin
-          ? event.endMin
-          : event.startMin;
+        event.endMin + duration <= g.dayEndMin ? event.endMin : event.startMin;
       const start = instantAt({ days }, event.dayIndex, startMin);
       store.add({
         ...src,
@@ -318,190 +242,20 @@ export function EventContextMenu({
     onSelect?.(id);
   };
 
-  const copyICS = () => {
-    const ics = toICS(event);
-    void navigator.clipboard?.writeText(ics).catch(() => {});
-  };
-
-  // Clipboard targets: the selection if we're in it, else the right-clicked block.
-  const targets = bulk ? undefined : [event.id];
-
-  const copy = () => {
-    selection?.copy(targets);
-    close();
-  };
-
-  const cut = () => {
-    selection?.cut(targets);
-    close();
-  };
-
-  const remove = () => {
-    if (readOnly) return close();
-    if (bulk) {
-      bulk.remove();
-      close();
-      return;
-    }
-    const node = findNode(host.current, event.id);
-    const drop = () => {
-      if (selected) onSelect?.(null);
-      store.remove(event.source.id);
-    };
-
-    // A recurring instance asks the scope question first; the dialog outlives this menu.
-    const occurrence = (event as Partial<PlacedOccurrence>).occurrence;
-    if (occurrence && askScope) {
-      const master = event.source;
-      close();
-      void askScope({ action: "delete", event: master, occurrence }).then(
-        (scope) => {
-          if (!scope) return;
-          if (selected) onSelect?.(null);
-          applyPlan(store, deleteOccurrence(master, occurrence, scope));
-        },
-      );
-      return;
-    }
-
-    if (!node || prefersReducedMotion()) {
-      drop();
-      return;
-    }
-    // removal must land whether the fade finishes or is cancelled
-    const animation = node.animate(
-      [
-        { opacity: 1, transform: "none" },
-        { opacity: 0, transform: "scale(0.96)" },
-      ],
-      { duration: ms(130), easing: "ease-in", fill: "forwards" },
-    );
-    let dropped = false;
-    const commitDrop = () => {
-      if (dropped) return;
-      dropped = true;
-      drop();
-    };
-    animation.finished.then(commitDrop, commitDrop);
-  };
-
   return (
     <ContextMenuPopup className={POPUP_MOTION}>
-      {bulk ? (
-        /* Not ContextMenuGroupLabel: base-ui's label throws outside a Group. */
-        <div className="px-2 py-1.5 text-xs text-muted-foreground">
-          {n} events selected
-        </div>
-      ) : (
-        <ContextMenuItem
-          onClick={() => onSelect?.(event.id)}
-          disabled={!onSelect}
-        >
-          <Pencil />
-          Edit
-        </ContextMenuItem>
-      )}
-      <ContextMenuItem onClick={duplicate}>
-        <CopyPlus />
-        {bulk ? `Duplicate ${n} events` : "Duplicate"}
-        <Hint keys={bulk ? ["⌘", "D"] : ["⌥", "drag"]} />
-      </ContextMenuItem>
-
-      <ContextMenuSeparator />
-
-      <ContextMenuItem onClick={copy} disabled={!selection}>
-        <Clipboard />
-        {bulk ? `Copy ${n} events` : "Copy"}
-        <Hint keys={["⌘", "C"]} />
-      </ContextMenuItem>
-      <ContextMenuItem onClick={cut} disabled={!selection || readOnly}>
-        <Scissors />
-        {bulk ? `Cut ${n} events` : "Cut"}
-        <Hint keys={["⌘", "X"]} />
-      </ContextMenuItem>
-
-      <ContextMenuSeparator />
-
-      {/* One menuitem: interactive descendants inside a menuitem are invalid ARIA. */}
-      <ContextMenuItem
-        className="gap-3"
-        aria-label={`Event color — ${active}`}
-        disabled={readOnly}
-        onClick={() => commitColor(active)}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-            clearPreview();
-            setActive(event.color);
-            return;
-          }
-          if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-          e.preventDefault();
-          e.stopPropagation(); // don't let the menu treat it as submenu nav
-          const i = COLOR_KEYS.indexOf(active);
-          const next =
-            COLOR_KEYS[
-              (i + (e.key === "ArrowRight" ? 1 : COLOR_KEYS.length - 1)) %
-                COLOR_KEYS.length
-            ];
-          preview(next);
-        }}
-        onMouseLeave={() => {
-          clearPreview();
-          setActive(event.color);
-        }}
-      >
-        <span aria-hidden className="flex items-center gap-1.5">
-          {COLOR_KEYS.map((key) => (
-            <button
-              key={key}
-              type="button"
-              data-color-swatch={key}
-              tabIndex={-1}
-              onMouseEnter={() => preview(key)}
-              onFocus={() => preview(key)}
-              onClick={(e) => {
-                e.stopPropagation(); // the item's own click would double-commit
-                commitColor(key);
-              }}
-              className={cn(
-                "size-3.5 rounded-full transition-[transform,box-shadow] duration-150 hover:scale-110",
-                // ring tracks the preview, not the stored colour
-                active === key &&
-                  "ring-2 ring-ring/40 ring-offset-2 ring-offset-popover",
-              )}
-              style={{ backgroundColor: EVENT_COLORS[key].solid }}
-            />
-          ))}
-        </span>
-        {selected ? <Hint keys={["1", "–", "5"]} /> : null}
-      </ContextMenuItem>
-
-      <ContextMenuSeparator />
-
-      <ContextMenuItem onClick={copyICS}>
-        <CalendarArrowDown />
-        Copy as ICS
-      </ContextMenuItem>
-
-      <ContextMenuSeparator />
-
-      <ContextMenuItem variant="destructive" onClick={remove} disabled={readOnly}>
-        <Trash2 />
-        {bulk ? `Delete ${n} events` : "Delete"}
-        <Hint keys={["⌫"]} />
-      </ContextMenuItem>
+      <EventMenuItems
+        event={event}
+        selected={selected}
+        host={host}
+        onSelect={onSelect}
+        close={close}
+        onDuplicate={duplicate}
+        duplicateHint={["⌥", "drag"]}
+      />
     </ContextMenuPopup>
   );
 }
-
-const VIEW_OPTIONS: { key: KloqView; label: string; icon: typeof Columns3 }[] =
-  [
-    { key: "day", label: "Day", icon: CalendarDays },
-    { key: 3, label: "3 days", icon: Columns3 },
-    { key: "week", label: "Week", icon: CalendarRange },
-    { key: "month", label: "Month", icon: CalendarDays },
-    { key: "agenda", label: "Schedule", icon: CalendarRange },
-  ];
 
 interface GridContextMenuProps extends CalendarMenuHostProps {
   slot: Extract<CalendarMenuTarget, { kind: "slot" }>;
@@ -601,13 +355,13 @@ export function GridContextMenu({
           <ContextMenuRadioGroup
             value={String(viewSetting)}
             onValueChange={(value) => {
-              const next = VIEW_OPTIONS.find((o) => String(o.key) === value);
+              const next = VIEW_META.find((o) => String(o.key) === value);
               if (next) onSwitchView(next.key);
               close();
             }}
           >
             <ContextMenuGroupLabel>View</ContextMenuGroupLabel>
-            {VIEW_OPTIONS.map((opt) => (
+            {VIEW_META.map((opt) => (
               <ContextMenuRadioItem key={String(opt.key)} value={String(opt.key)}>
                 <span className="flex items-center gap-2">
                   <opt.icon className="size-4 opacity-80" />

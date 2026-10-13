@@ -1236,7 +1236,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
 
   const onLanePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 || e.ctrlKey || s.drag) return;
-    if ((e.target as HTMLElement).closest("[data-cal-event]")) return;
+    if ((e.target as HTMLElement).closest("[data-cal-event], [data-cal-more]")) return;
     const { rect, colWidth } = laneGeom();
     const el = e.currentTarget;
     capturePointer(el, e.pointerId);

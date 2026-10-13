@@ -1,0 +1,58 @@
+[
+ {
+  "tag": "sweep off dark 320 no-preference",
+  "url": "http://localhost:3217/compare/nope",
+  "vw": 320,
+  "type": "error",
+  "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "tag": "sweep off dark 375 no-preference",
+  "url": "http://localhost:3217/compare/nope",
+  "vw": 375,
+  "type": "error",
+  "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "tag": "sweep off dark 768 no-preference",
+  "url": "http://localhost:3217/compare/nope",
+  "vw": 768,
+  "type": "error",
+  "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "tag": "sweep off dark 1024 no-preference",
+  "url": "http://localhost:3217/compare/nope",
+  "vw": 1024,
+  "type": "error",
+  "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "tag": "sweep off dark 1024 no-preference",
+  "url": "http://localhost:3217/registry/token",
+  "vw": 1024,
+  "type": "error",
+  "text": "Can't perform a React state update on a component that hasn't mounted yet. This indicates that you have a side-effect in your render function that asynchronously tries to update the component. Move this work to useEffect instead."
+ },
+ {
+  "tag": "sweep off dark 1024 no-preference",
+  "url": "http://localhost:3217/registry/token?expired=1",
+  "vw": 1024,
+  "type": "error",
+  "text": "Can't perform a React state update on a component that hasn't mounted yet. This indicates that you have a side-effect in your render function that asynchronously tries to update the component. Move this work to useEffect instead."
+ },
+ {
+  "tag": "sweep off dark 1440 no-preference",
+  "url": "http://localhost:3217/pricing",
+  "vw": 1440,
+  "type": "error",
+  "text": "Can't perform a React state update on a component that hasn't mounted yet. This indicates that you have a side-effect in your render function that asynchronously tries to update the component. Move this work to useEffect instead."
+ },
+ {
+  "tag": "sweep off dark 1440 no-preference",
+  "url": "http://localhost:3217/compare/nope",
+  "vw": 1440,
+  "type": "error",
+  "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ }
+]

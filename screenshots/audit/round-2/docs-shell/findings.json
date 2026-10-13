@@ -1,0 +1,801 @@
+{
+  "area": "docs-shell",
+  "round": 2,
+  "scores": {
+    "primitives": 9.5,
+    "tokens": 10,
+    "consistency": 8,
+    "responsive_dark": 6.5,
+    "a11y": 6.5,
+    "perf": 7.8
+  },
+  "pass": false,
+  "findings": [
+    {
+      "id": "DOC-40",
+      "dimension": "responsive_dark",
+      "severity": "high",
+      "title": "R2- The DOC-21 fix collapses the playground to one day wherever its pane is under 560px — on /docs/views that is every desktop width: the knob says week (or 3-day), the calendar draws Day",
+      "evidence": [
+        "src/components/docs/playground.tsx:142-143 (RESPONSIVE = { breakpoint: 560, mediumBreakpoint: 0 }), :180 (pane = column minus a 20rem/22rem knob panel)",
+        "content/docs/views.mdx:14 (<Playground knobs={[defaultView, weekStartsOn, showWeekNumbers]} /> inside a 60rem article)",
+        "verify-misc.json views-playground@1440 and @1920: paneW 558, knob \"week\" -> 1 day header, switcher \"Day\"; knob \"3-day\" -> 1 day header, switcher \"Day\"; @1280 and @1024: paneW 398, same",
+        "verify-headers.json playground@1100 (box 473) and @1024 (box 397): 1 day; views@1440/1280/1100/1024: 1 day",
+        "verify-13-views-playground-week--light-1440.png, verify-13-views-playground-3day--light-1440.png, verify-03-headers-playground--light-1024.png"
+      ],
+      "instances": 2,
+      "fix": "Size the collapse to the pane instead of a constant: the views pane is 558px, 2px short. Either let the calendar pane take the full row and move the knobs under it below ~1400px of column (so a week always has >= 560px), or lower the breakpoint to what seven minmax(0,1fr) columns really need now that the library header no longer overflows (the home shows a week at 594px). Keep the n-day tier on so \"3-day\" is distinguishable from \"day\". Add an e2e assertion: at 1440 the default playground on /docs/views draws 7 day headers.",
+      "files": [
+        "src/components/docs/playground.tsx",
+        "content/docs/views.mdx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-41",
+      "dimension": "consistency",
+      "severity": "medium",
+      "title": "R2- The playground's hand-written snippet renders lines without newline characters, so its copy button puts the whole snippet on one line (\"<Kloq  showWeekNumbers>  <Kloq.Toolbar /></Kloq>\"); the palette is scraped from shiki's HTML by regex with a silent fallback and nothing pins the two highlighters together",
+      "evidence": [
+        "src/components/docs/playground.tsx:54-73 (one <span class=line> per line, no \"\\n\" between them)",
+        "src/components/docs/ui/code-copy.tsx:16 (copies pre.textContent)",
+        "verify-extra.json clipboard: renderedLines 5, preTextHasNewlines false, playground \"<Kloq  showWeekNumbers>  <Kloq.Toolbar /></Kloq>\"; a server block on the same page copies with newlines",
+        "src/components/docs/ui/snippet-palette.ts:13 (regex over shiki's inline style string), :17 (missing kind -> [\"inherit\",\"inherit\"])",
+        "Colours themselves are right: screenshots/audit/_scripts/verify-docs-shell-snippet.mts — 90 knob states, 0 tokens differ from shiki; verify-snippet.json — 72 live states in light and dark, 0 differ",
+        "verify-04-playground-snippet-all--light-1440.png, verify-04-playground-snippet-all--dark-1440.png"
+      ],
+      "instances": 2,
+      "fix": "Emit a \"\\n\" text node after every line but the last (as shiki does) or have the snippet pass its own text to CopyButton (lines.map(l => l.map(t => t[0]).join(\"\")).join(\"\\n\")). Make snippetPalette throw in development when a probe token is not found, and add a unit test that runs snippetLines against shiki for every knob option (the verify script is that test).",
+      "files": [
+        "src/components/docs/playground.tsx",
+        "src/components/docs/ui/snippet-palette.ts"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-42",
+      "dimension": "a11y",
+      "severity": "medium",
+      "title": "R2- New search dialog loses focus: closing it (Escape, any way it was opened) leaves focus on <body> instead of the trigger, and Tab walks onto a focus guard, <body> and then the top bar behind the dialog",
+      "evidence": [
+        "src/components/docs/shell/search-dialog.tsx:75-78 (CommandDialog opened from context state, no trigger and no finalFocus)",
+        "src/components/ui/command.tsx:122 (CommandInput autoFocus)",
+        "verify-extra.json searchFocus: afterEscape \"body\" for Enter on the pill (first and second open), ⌘K from a focused sidebar link, and the 375px icon button; second open tabs: focus-guard -> body -> a \"Skip to content\" (inDialog=false) -> wordmark link",
+        "verify-surfaces.json search-*: escape.focusOnTrigger false at 1440, 768 and 375 in both schemes; tabEscapes 4-8 of 8",
+        "For contrast the drawer on ui/sheet restores focus: verify-drawer.json afterEscape.focusOnTrigger true"
+      ],
+      "instances": 5,
+      "fix": "Remember document.activeElement when the search opens and pass it as the popup's finalFocus (or restore it in onOpenChange(false)); keep Tab inside the popup (the input is its only stop). If the cause is autoFocus running before Base UI records the previously focused element, fix it in ui/command so every command dialog benefits.",
+      "files": [
+        "src/components/docs/shell/search-dialog.tsx"
+      ],
+      "touches_shared": true
+    },
+    {
+      "id": "DOC-43",
+      "dimension": "a11y",
+      "severity": "medium",
+      "title": "R2- Collapsing the sidebar leaves its 44 links and the collapse button in the tab order while the panel is translated off screen: 45 invisible tab stops, and the button that brings it back is still called \"Collapse Sidebar\"",
+      "evidence": [
+        "src/components/docs/shell/sidebar.tsx:115-129 (aside is translated by -(--fd-sidebar-width) when collapsed; no inert / visibility)",
+        "src/components/docs/shell/sidebar.tsx:147-151 (SidebarCollapseTrigger in the floating panel, default label, no aria-expanded)",
+        "verify-extra.json collapsedSidebar: offScreenStops 45 (x = -257), firstVisible \"Collapse Sidebar\", expandButton { name: \"Collapse Sidebar\", expanded: null, pressed: null }",
+        "verify-15-sidebar-collapsed--light-1440.png, verify-15-sidebar-collapsed-focus--light-1440.png (focus is on a link that is not on screen)"
+      ],
+      "instances": 45,
+      "fix": "Set inert on the aside while collapsed && !hovered (or reveal it on :focus-within the way hover does), and give the floating button aria-label=\"Expand sidebar\" with aria-expanded={false}.",
+      "files": [
+        "src/components/docs/shell/sidebar.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-44",
+      "dimension": "a11y",
+      "severity": "medium",
+      "title": "R2- Prose links cannot be told from body text: same colour and weight as the paragraph (1.36:1 light, 1.22:1 dark) and an underline drawn in --border (1.19:1 light, 1.16:1 dark)",
+      "evidence": [
+        "src/app/docs/docs.css:39-44 (text-foreground underline decoration-border)",
+        "src/components/docs/components.css:76-78 (.docs-table a, same recipe)",
+        "src/components/docs/home/docs-home.tsx:18 (LINK, same recipe)",
+        "verify-extra.json proseLink-light { linkVsBodyText 1.36, underlineVsBackground 1.19 }, proseLink-dark { 1.22, 1.16 }",
+        "verify-17-prose-link-rest--light-1440.png, verify-17-prose-link-rest--dark-1440.png (2x crops: \"Kloq Source License\")"
+      ],
+      "instances": 3,
+      "fix": "Draw the underline in a text-safe colour at rest (decoration-muted-foreground, >= 3:1) and keep decoration-foreground for hover; one shared .text-link utility for docs.css, .docs-table a and the home.",
+      "files": [
+        "src/app/docs/docs.css",
+        "src/components/docs/components.css",
+        "src/components/docs/home/docs-home.tsx"
+      ],
+      "touches_shared": true
+    },
+    {
+      "id": "DOC-37",
+      "dimension": "perf",
+      "severity": "medium",
+      "title": "The docs home calendar is now client-only with nothing in its slot: a 416px empty bordered box under a \"live · drag anything\" strip until the calendar chunk has been fetched (it is not preloaded) and mounted — and for good with JS off; the landing hero covers the same gap with a static frame",
+      "evidence": [
+        "src/components/docs/home/calendar-slot.tsx:7-13 (dynamic(..., { ssr: false }) with no loading component)",
+        "src/components/landing/hero-calendar-lazy.tsx:6-9 (ssr: false + loading: () => <HeroFrame />), src/components/landing/hero-frame.tsx:5",
+        "verify-softnav.json nojs:/docs@375 and @1440: { h: 416, dayHeaders: 0, hasCalendar: false, text: \"\" }; js:/docs@1440: empty at 2452ms, 7 headers at 5964ms; js:/docs@375: empty at 856ms, 1 header at 20120ms (dev server under load)",
+        "verify-perf-b.json /docs: 42 scripts, six kloq chunks requested, 0 of them preloaded in the HTML (demo pages preload all six)",
+        "verify-perf-run1.log: /docs CLS 0.0000 at 390 and 1440; LCP element is the hero text (p at 390, h1 at 1440), not the calendar",
+        "verify-12-nojs-docs--light-1440.png, verify-12-nojs-docs--light-375.png"
+      ],
+      "instances": 1,
+      "fix": "Pass loading: () => <CalendarFrame chrome=… phone={WEDNESDAY} wide={WEEK} className=\"h-104\" /> (the landing's static frame) so the slot paints a matching grid at once and without JS; preload the calendar chunk from the server component (or import() it on idle from the slot) so it does not wait for hydration.",
+      "files": [
+        "src/components/docs/home/calendar-slot.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-45",
+      "dimension": "perf",
+      "severity": "medium",
+      "title": "R2- Below 768px every live demo is shown, replaced by its blank loading placeholder, then shown again: the Suspense boundary falls back just before hydration (frame -> placeholder -> frame), and the page height jumps with it — 927 -> 518 -> 927px on /docs/views, 1931 -> 678 -> 1931px on /docs/playground",
+      "evidence": [
+        "src/components/docs/ui/demos.tsx:11-14, 25-55 (lazy component inside a Suspense boundary that the server streams resolved)",
+        "src/components/docs/shell/sidebar.tsx:88-91 (Drawer reads useSidebar().mode; fumadocs flips it to \"drawer\" from a media query on the client, under 768px only)",
+        "verify-extra.json sequence:/docs/quick-start@375 and @767: real -> placeholder h518 -> real; @800, @1024, @1440: no fallback; sequence:/docs/views@375: h927 -> h518 -> h927; sequence:/docs/playground@375: h1931 -> h678 -> h1931; sequence:/docs/constraints@375: same",
+        "verify-softnav.json js:/docs/quick-start@375, js:/docs/views@375, js:/docs/playground@375 (first run: 7 server-rendered day headers -> frame absent -> 1 day header)",
+        "verify-extra.json serverHtml.insideHiddenSegment true (the demo is streamed into <div hidden id=\"S:0\">, so with JS off only the placeholder is ever shown)"
+      ],
+      "instances": 4,
+      "fix": "Stop the update that reaches the unhydrated boundary: keep the drawer's media-query state out of the tree that wraps the page (mount <Drawer> from a sibling that owns the mode, or read it with useSyncExternalStore and a matching server snapshot), or wrap that update in startTransition. Then decide what phones should get from the server: the landing's static frame (as loading with ssr: false) avoids both the flash and the week-then-day swap the fixer lists as a leftover.",
+      "files": [
+        "src/components/docs/ui/demos.tsx",
+        "src/components/docs/shell/sidebar.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-46",
+      "dimension": "responsive_dark",
+      "severity": "medium",
+      "title": "R2- Three-column signature tables give the type column ~140px inside the 44rem measure, so code chips break mid-signature across two or three lines at every width from 900px up (9 of 11 rows on /docs/theming) while 208px of the article column stays empty beside the table",
+      "evidence": [
+        "src/app/docs/docs.css:60-63 (tables capped at 44rem)",
+        "src/components/docs/components.css:73-75 (only first-column code is kept unbroken)",
+        "verify-tables.json theming@1440 and @1024: colW [225, 143, 336], wrappedChips 9 of 33; @640: 8",
+        "verify-02-table-theming-0--light-1440.png (\"(pref: KloqScheme) => void\" on three lines, \"kloq-scheme\" split inside the chip)",
+        "verify-02-table-theming-0--light-375.png (the stacked form reads better than the desktop table)"
+      ],
+      "instances": 9,
+      "fix": "Let tables that carry a signature column span the article column like code does (a `wide` flag on the table wrapper, or lift the 44rem cap when the table has a code-only second column), or stack such rows below ~52rem of container instead of 36rem; add box-decoration-break: clone to .docs-inline-code so a chip that does wrap keeps its padding and radius on each line.",
+      "files": [
+        "src/components/docs/components.css",
+        "src/app/docs/docs.css",
+        "content/docs/theming.mdx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-47",
+      "dimension": "perf",
+      "severity": "low",
+      "title": "R2- The demo loading placeholders are not the height of what replaces them (playground 678 vs 815px at 1440 and 1931px at 375; /docs/views 518 vs 655px; QuickAddInput 230 vs 242px), so content below moves when the frame streams in on a hard load and on every client-side navigation",
+      "evidence": [
+        "src/components/docs/ui/demos.tsx:16-23, 33-39 (Pending height = the calendar height prop only; the knob column, snippet and status rows are not counted)",
+        "verify-softnav.json /docs/playground@1440: h 678 -> 815, next sibling 1125 -> 1262; @390: 678 -> 1914; /docs/views@1440: 518 -> 655; /docs/quick-add-input@1440: 230 -> 242",
+        "verify-misc.json cls:/docs/playground@1440x1300 0.0049 (p y1125 -> 1262), @1920x1200 0.0016; 0 at 1440x900 and 390x844 because the moved content is below the fold"
+      ],
+      "instances": 3,
+      "fix": "Give Pending the real frame's skeleton: status bar + calendar height + a knob column that is beside it from lg and under it below (min-h per breakpoint) + the snippet row; or render the frame chrome (StatusBar, knob panel, snippet) outside the lazy boundary and lazy-load only the <Kloq> pane.",
+      "files": [
+        "src/components/docs/ui/demos.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-04",
+      "dimension": "primitives",
+      "severity": "low",
+      "title": "One hand-copied Kbd remains: `.prose kbd:not([data-slot=kbd])` re-declares the primitive's class list for literal <kbd> tags (none left in the 26 top-level pages; 12 in content/docs/examples)",
+      "evidence": [
+        "src/components/docs/components.css:8-11",
+        "src/components/ui/kbd.tsx",
+        "verify-prims.json table-light.kbdSlots { kbd: 25 } on /docs/keyboard (no raw <kbd> rendered)"
+      ],
+      "instances": 1,
+      "fix": "Replace the 12 literal <kbd> in content/docs/examples with <Kbd> (with the examples owner) and delete the rule.",
+      "files": [
+        "src/components/docs/components.css"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-48",
+      "dimension": "primitives",
+      "severity": "low",
+      "title": "R2- Prose tables wear ui/table but components.css overrides nearly all of it from an unlayered stylesheet (cell height, both paddings, vertical alignment, type size, leading, white-space, row hover, header weight); the drawer does the same to SheetHeader and SheetTitle, the card to CardPanel and CardTitle",
+      "evidence": [
+        "src/components/docs/components.css:55-69 (.docs-table tr:hover, :is(th,td), thead th, td, tbody)",
+        "src/components/ui/table.tsx:96, 112, 128 (hover fill, h-10 px-2.5 whitespace-nowrap leading-none, p-2.5 align-middle)",
+        "src/components/docs/shell/sidebar.tsx:93-94 (SheetHeader flex-row border-b py-2.5 ps-5 pe-13 max-sm:pb-2.5; SheetTitle text-base)",
+        "src/components/docs/ui/card.tsx:47-48 (CardPanel p-4, CardTitle text-base leading-snug tracking-tight)",
+        "verify-prims.json table-light: th height 36px / padding 0 16px / white-space normal; table-hover-light: transparent"
+      ],
+      "instances": 3,
+      "fix": "Add what docs needs to the primitives instead of overriding them: a `variant=\"prose\"` (wrapping, top-aligned, flush, no row hover) on ui/table, a compact header size on ui/sheet, a `size=\"sm\"` on ui/card — then the docs layer keeps only the stacking container query.",
+      "files": [
+        "src/components/docs/components.css",
+        "src/components/docs/shell/sidebar.tsx",
+        "src/components/docs/ui/card.tsx"
+      ],
+      "touches_shared": true
+    },
+    {
+      "id": "DOC-09",
+      "dimension": "consistency",
+      "severity": "low",
+      "title": "Prop descriptions in the catalog still name props and literals in body text beside the ones that became chips (\"Ignored when view is set.\", \"false is ephemeral\", \"pass [] to start empty\", `view=\"timeline\"`, \"{ hint: false } hides the pill\", showDeclinedEvents, .dark)",
+      "evidence": [
+        "src/components/docs/kloq-props.ts:29, 39-42, 66, 70, 82-83, 87, 90-91, 95-96",
+        "37-props-reference-viewport--light-1440.png (\"Ignored when view is set.\" under a row whose other identifiers are chips)",
+        "verify-03-headers-playground--light-1024.png (same text in the knob help)"
+      ],
+      "instances": 14,
+      "fix": "Backtick the remaining identifiers and literals in KLOQ_PROPS descriptions; inline() already turns them into chips in both the table and the playground.",
+      "files": [
+        "src/components/docs/kloq-props.ts"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-10",
+      "dimension": "consistency",
+      "severity": "low",
+      "title": "Optional markers are still uneven: SettingsDialogProps lists nine optional props with no `?` under a KloqPreferences table that correctly has none, and useKloq() spells optional fields as `boolean | undefined` where every other table uses `name?`",
+      "evidence": [
+        "content/docs/settings.mdx:83-94 (open, onOpenChange, accounts, sources, conferencing, languages, onAddAccount, onDisconnectAccount, onSetAccountConferencing, defaultSection)",
+        "packages/kloq/src/calendar/settings-dialog.tsx:134-158 (all optional except value / onChange)",
+        "content/docs/chrome.mdx:72-75, 86 (collapsed, narrow, timeline, fits, keymap)",
+        "packages/kloq/src/calendar/chrome.tsx:21-27, 49"
+      ],
+      "instances": 14,
+      "fix": "Set `optional: true` on those rows (split composite keys where one half is required) and write the useKloq() types without `| undefined`.",
+      "files": [
+        "content/docs/settings.mdx",
+        "content/docs/chrome.mdx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-11",
+      "dimension": "consistency",
+      "severity": "low",
+      "title": "home/bits.tsx is gone, but small copies remain: the \"Wednesday of this week\" helper exists three times, the text-link recipe three times, the 560px responsive constant twice",
+      "evidence": [
+        "src/components/docs/home/home-calendar.tsx:11-16 (busyWeekday) vs src/components/landing/busy-weekday.ts:2 vs src/components/docs/constraints-demo.tsx:15-20 (wednesday)",
+        "src/components/docs/home/docs-home.tsx:18 (LINK) vs src/app/docs/docs.css:39-44 vs src/components/docs/components.css:76-78",
+        "src/components/docs/playground.tsx:143 vs src/components/docs/home/home-calendar.tsx:8 (RESPONSIVE)"
+      ],
+      "instances": 3,
+      "fix": "Import busyWeekday from landing/busy-weekday (or move it to a shared lib), one .text-link utility, one exported RESPONSIVE constant.",
+      "files": [
+        "src/components/docs/home/home-calendar.tsx",
+        "src/components/docs/constraints-demo.tsx",
+        "src/components/docs/home/docs-home.tsx",
+        "src/components/docs/playground.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-53",
+      "dimension": "consistency",
+      "severity": "low",
+      "title": "R2- Label drift: the playground frame shows two identical \"Reset\" buttons that do different things (the calendar's sample-event reset and the knob reset); the home's step 2 link reads \"Light and dark →\" but goes to the top of /docs/installation, the same URL as step 1's \"Installation →\"; the drawer is titled \"Docs\", closed with \"Close navigation\" and opened with \"Open Sidebar\"",
+      "evidence": [
+        "src/components/docs/playground.tsx:193-195 and the stock <Kloq.Toolbar /> at :183",
+        "verify-13-views-playground-week--light-1440.png (both Resets on one row)",
+        "verify-final.json playgroundSelect.resets (two buttons, text \"Reset\", no title or aria-label)",
+        "src/components/docs/home/docs-home.tsx:48-49 (href \"/docs/installation\", cta \"Light and dark\"); content/docs/installation.mdx:83 (## Light and dark)",
+        "verify-drawer.json light-375: trigger.name \"Open Sidebar\", dialog.name \"Docs\", closeBtn.name \"Close navigation\""
+      ],
+      "instances": 3,
+      "fix": "Label the knob reset \"Reset props\" (or drop Kloq.Reset from the playground toolbar); link step 2 to /docs/installation#light-and-dark; pass aria-label=\"Open navigation\" to the sidebar trigger.",
+      "files": [
+        "src/components/docs/playground.tsx",
+        "src/components/docs/home/docs-home.tsx",
+        "src/components/docs/shell/top-bar.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-49",
+      "dimension": "a11y",
+      "severity": "low",
+      "title": "R2- The current page is not exposed in the page tree: the active sidebar link (desktop and drawer) and the active \"on this page\" item carry only data-active, no aria-current — the top bar does set it",
+      "evidence": [
+        "src/components/docs/shell/sidebar.tsx:32-34 (Item)",
+        "src/components/docs/shell/toc.tsx:22-29",
+        "verify-misc.json sidebar { active: \"Theming\", ariaCurrent: null, tocAriaCurrent: null }",
+        "verify-drawer.json light-375 dialog.activeLink.ariaCurrent null",
+        "verify-prims.json topbar-light: \"Docs\" current \"page\""
+      ],
+      "instances": 3,
+      "fix": "In Item / FolderLink compare the href with usePathname() and set aria-current=\"page\"; set aria-current=\"location\" on the active TOC item.",
+      "files": [
+        "src/components/docs/shell/sidebar.tsx",
+        "src/components/docs/shell/toc.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-50",
+      "dimension": "a11y",
+      "severity": "low",
+      "title": "R2- The new mobile \"on this page\" bar opens a panel over the article that neither Escape nor a press outside dismisses, and choosing an item drops focus to <body>",
+      "evidence": [
+        "src/components/docs/shell/toc.tsx:68-86 (ui/collapsible with a shadowed overlay panel; onNavigate closes it, unmounting the focused link)",
+        "verify-surfaces.json tocbar-light-375 / -dark-375 / -light-768 / -light-1024: escapeCloses false, outsideClickCloses false, navigate.focus \"BODY\"",
+        "verify-06-tocbar-open--dark-375.png, verify-06-tocbar-open--light-1024.png"
+      ],
+      "instances": 4,
+      "fix": "Close on Escape and on pointerdown outside the bar; after a pick move focus to the target heading (tabIndex=-1) or back to the trigger.",
+      "files": [
+        "src/components/docs/shell/toc.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "DOC-51",
+      "dimension": "responsive_dark",
+      "severity": "low",
+      "title": "R2- In a phone-width box the calendar toolbar wraps \"Reset\" onto a row of its own (36px of chrome for one ghost button) on the docs home and the playground",
+      "evidence": [
+        "src/components/docs/home/home-calendar.tsx:32-35 (<Kloq.Nav /> + <Kloq.Reset />)",
+        "verify-misc.json home-light-375 / home-dark-375 / home-light-320: toolbarButtons … \"Reset@47\" against \"@11\" for the rest",
+        "verify-14-home-top--light-375.png, verify-14-home-top--dark-375.png, 04-playground-full--light-375.png"
+      ],
+      "instances": 2,
+      "fix": "Leave Kloq.Reset out of the home toolbar below sm (the strip above already says nothing is saved), or ask the library for an icon-only Reset when the toolbar is narrow.",
+      "files": [
+        "src/components/docs/home/home-calendar.tsx"
+      ],
+      "touches_shared": true
+    },
+    {
+      "id": "DOC-52",
+      "dimension": "responsive_dark",
+      "severity": "low",
+      "title": "R2- TOC items break inside words: on /docs/api the desktop TOC shows \"@/components/kloq/lib/the|mes\" and \"@/components/kloq/setting|s\"",
+      "evidence": [
+        "src/components/docs/shell/toc.tsx:15 (wrap-anywhere on every item)",
+        "37-props-reference-viewport--light-1440.png (TOC, last three items)"
+      ],
+      "instances": 2,
+      "fix": "Use overflow-wrap: break-word (wrap-break-word) so only unbreakable strings split, and they then split at the slash.",
+      "files": [
+        "src/components/docs/shell/toc.tsx"
+      ],
+      "touches_shared": false
+    }
+  ],
+  "verification": [
+    {
+      "id": "DOC-01",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "grep: no raw <button>/<input>/<select> under src/app/docs, src/components/docs/{shell,home,ui} or the top-level docs components",
+        "verify-prims.json topbar-*: every control data-slot=button; code-light-1440: copy buttons data-slot=button 24x24 (28x28 on touch)",
+        "src/components/docs/ui/code-copy.tsx:12 (site CopyButton)"
+      ],
+      "note": "One CopyButton; search pill, Reset and the \"docs\" link are ui/button."
+    },
+    {
+      "id": "DOC-02",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "src/components/docs/ui/tabs.tsx:4-19"
+      ],
+      "note": "Thin wrappers over ui/tabs; no Base UI import. Only the examples frame uses them (not re-tested here)."
+    },
+    {
+      "id": "DOC-03",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "src/components/docs/ui/callout.tsx:10-22, 35",
+        "verify-prims.json callouts-light / -dark (slot alert, role note)",
+        "verify-08-callout-note--dark-1440.png, verify-08-callout-timeline-0--light-1440.png"
+      ],
+      "note": "Five distinct kinds on ui/alert. Only note and warning are used by the 26 pages. The primitive's warning icon is 2.07:1 on light (shared request)."
+    },
+    {
+      "id": "DOC-04",
+      "claimed": "partial",
+      "verdict": "partial",
+      "evidence": [
+        "src/components/docs/components.css:8-11",
+        "verify-prims.json kbdSlots { kbd: 25 }"
+      ],
+      "note": "Card, Chip, tables and Kbd are on the primitives. Remaining: the literal-<kbd> CSS copy (low), and the table/sheet/card overrides scored as DOC-48."
+    },
+    {
+      "id": "DOC-05",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "src/components/docs/shell/search-dialog.tsx",
+        "src/components/docs/shell/toc.tsx:61-88",
+        "verify-surfaces.json",
+        "verify-05-search-*.png, verify-06-tocbar-*.png"
+      ],
+      "note": "Both are on site primitives and look like the rest of the shell. Their focus handling is scored as DOC-42 and DOC-50."
+    },
+    {
+      "id": "DOC-06",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "grep: no palette class in the area; two hex literals only inside attribute selectors that match shiki's inline values (components.css:31, 34)",
+        "round-2/foundation/census.json src/components/docs: palette_class 0, raw_color 0"
+      ],
+      "note": ""
+    },
+    {
+      "id": "DOC-07",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "grep: remaining bracket values are grid templates and fumadocs variables",
+        "verify-prims.json shell-type-light: 12 / 14 / 16 / 18 / 24 / 48px only"
+      ],
+      "note": ""
+    },
+    {
+      "id": "DOC-08",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-prims.json shell-type-dark: sidebarItem and tocItem resolve to the same colour (5.38:1)",
+        "verify-05-search-empty--dark-1440.png"
+      ],
+      "note": "Foundation's mapping; the two stock fumadocs surfaces are replaced."
+    },
+    {
+      "id": "DOC-09",
+      "claimed": "fixed",
+      "verdict": "partial",
+      "evidence": [
+        "37-api-table--light-1440.png (export names are chips)",
+        "src/components/docs/kloq-props.ts:29, 39-42, 66, 70, 82-83, 87, 90-91, 95-96"
+      ],
+      "note": "api.mdx is done; about 14 identifiers and literals in the props catalog descriptions are still body text. Re-rated low."
+    },
+    {
+      "id": "DOC-10",
+      "claimed": "fixed",
+      "verdict": "partial",
+      "evidence": [
+        "src/components/docs/ui/type-table.tsx:49 (opt-in marker)",
+        "content/docs/settings.mdx:59-72 (KloqPreferences: none, correct)",
+        "content/docs/settings.mdx:83-94, content/docs/chrome.mdx:72-75"
+      ],
+      "note": "The marker is opt-in and KloqPreferences is right; SettingsDialogProps and useKloq() are not marked consistently. Re-rated low."
+    },
+    {
+      "id": "DOC-11",
+      "claimed": "fixed",
+      "verdict": "partial",
+      "evidence": [
+        "git status: home/bits.tsx and home/command-line.tsx deleted",
+        "src/components/docs/home/docs-home.tsx:6-16",
+        "duplicates listed under DOC-11"
+      ],
+      "note": "The home uses the shared pieces. Three small duplicates remain. Re-rated low."
+    },
+    {
+      "id": "DOC-12",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-tables.json api@1440 boxW 704 for markdown tables and the TypeTable",
+        "verify-prims.json callouts-light w 704"
+      ],
+      "note": "Side effect scored as DOC-46."
+    },
+    {
+      "id": "DOC-13",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-sweep.json: h1 48px on all 26 pages at 1440 in both schemes"
+      ],
+      "note": ""
+    },
+    {
+      "id": "DOC-14",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "src/app/docs/[[...slug]]/page.tsx:24-33",
+        "verify-sweep.json: first prose child margin-top 0px on every page"
+      ],
+      "note": ""
+    },
+    {
+      "id": "DOC-15",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-final.json docDemo375 { status: \"live·day·nothing is saved…\", days: 1 }",
+        "verify-16-doc-demo-quick-start--light-375.png"
+      ],
+      "note": ""
+    },
+    {
+      "id": "DOC-16",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "src/components/docs/mdx.tsx:32-57",
+        "git status: ui/steps.tsx deleted"
+      ],
+      "note": ""
+    },
+    {
+      "id": "DOC-17",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-surfaces.json 404-*: status 404, sidebar and top bar present, robots noindex, overflow 0",
+        "verify-07-docs-404--light-1440.png, --dark-375.png"
+      ],
+      "note": "The only console entries are the 404 document itself and a Next dev performance.measure error."
+    },
+    {
+      "id": "DOC-18",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "src/components/docs/shell/page-footer.tsx:40",
+        "verify-prims.json shell-type-*: tocActive weight 500; topbar-*: \"Docs\" aria-current page with a fill"
+      ],
+      "note": ""
+    },
+    {
+      "id": "DOC-19",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-final.json playgroundSelect { trigger: \"12px 24px\", label: \"12px\" }"
+      ],
+      "note": ""
+    },
+    {
+      "id": "DOC-20",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "src/components/docs/home/docs-home.tsx:107-114, 195",
+        "verify-20-home-full--light-768.png"
+      ],
+      "note": ""
+    },
+    {
+      "id": "DOC-21",
+      "claimed": "partial",
+      "verdict": "regressed",
+      "evidence": [
+        "verify-headers.json: header-to-column offset 0px and 0 clipped labels at 15 widths on home, playground, views, quick-start and constraints",
+        "verify-misc.json views-playground@1440 / @1920 / @1280 / @1024",
+        "verify-13-views-playground-week--light-1440.png"
+      ],
+      "note": "The misalignment is gone (the library header is minmax(0,1fr) now and no top-level page passes responsive={false}). The docs-side workaround made the week unreachable in the playground on /docs/views at every desktop width and on /docs/playground at 1024-1185px. Scored as DOC-40 (high)."
+    },
+    {
+      "id": "DOC-22",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-tables.json: 24 pages x 9 widths (1440-320), 0 scrolling tables, 0 cells past the container",
+        "verify-tables.json aria:api@375, aria:theming@320, aria:settings@375: table / rowgroup / row / columnheader / rowheader / cell kept while stacked",
+        "verify-02-table-api-0--light-375.png, verify-02-table-theming-0--light-375.png, verify-02-table-installation-0--light-320.png"
+      ],
+      "note": "The stacked form reads well without per-value labels because the three cells differ in kind (chip, chip or muted word, prose). Tables also stack at 768 (464px column). The desktop type-column wrap is DOC-46."
+    },
+    {
+      "id": "DOC-23",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-misc.json home-light-375: CTAs 162+162 on one row, Playground 335 below; strip is one line",
+        "verify-14-home-top--light-375.png"
+      ],
+      "note": ""
+    },
+    {
+      "id": "DOC-24",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-prims.json code-light-375: button left edge 320 = scroller right edge 320 on every untitled block",
+        "verify-09-code-untitled--light-375.png"
+      ],
+      "note": ""
+    },
+    {
+      "id": "DOC-25",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-sweep.json: no text below 4.5:1 inside any code block on 26 pages, both schemes, five widths"
+      ],
+      "note": "The only text under 4.5:1 anywhere is the library's own ↵ key hint in the QuickAddInput demo (4.39:1, dark)."
+    },
+    {
+      "id": "DOC-26",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-drawer.json light-375, dark-375, light-767: role dialog, name \"Docs\", focus inside on open, 0 escapes in 70 Tabs, page inert, wheel leaves scrollY at 600, Escape closes and focus returns to the trigger, backdrop press closes, following a link closes",
+        "verify-drawer.json light-768: no trigger, sidebar inline",
+        "verify-01-drawer-open--light-375.png, verify-01-drawer-row-focus--dark-375.png"
+      ],
+      "note": "Base UI marks the rest of the page inert instead of setting aria-modal."
+    },
+    {
+      "id": "DOC-27",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-focus.json: 75 stops in each scheme, none without an indicator; ring or outline 4.74:1 light, 3.63-3.82:1 dark",
+        "verify-final.json proseLinkFocus: solid 2px outline",
+        "verify-10-focus-sidebar--light-1440.png, verify-10-focus-toc--dark-1440.png, verify-10-focus-heading-anchor--light-1440.png, verify-10-focus-prose-link--light-1440.png"
+      ],
+      "note": ""
+    },
+    {
+      "id": "DOC-28",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-final.json tableLink { deco: underline, colour foreground on a muted cell }"
+      ],
+      "note": "Underlined now, but in the same faint --border colour as prose links (DOC-44)."
+    },
+    {
+      "id": "DOC-29",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-sweep.json: 141 block renders at 1440, 6 tab stops, all 6 scroll; verify-prims.json code-light-1440 tabindex -1"
+      ],
+      "note": "At 375, 62 of 72 blocks scroll and are tab stops, as intended."
+    },
+    {
+      "id": "DOC-30",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "src/components/docs/ui/type-table.tsx:36-52",
+        "verify-tables.json aria:settings@375 (rowheader per prop)"
+      ],
+      "note": ""
+    },
+    {
+      "id": "DOC-31",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-focus.json skip-light / skip-dark: first stop, visible, target exists, next stop inside the article",
+        "verify-sweep.json landmarks: nav Primary, Docs pages, On this page; one main",
+        "verify-10-focus-skip-link--light-1440.png"
+      ],
+      "note": ""
+    },
+    {
+      "id": "DOC-32",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-prims.json topbar-light: \"docs\" 45x24"
+      ],
+      "note": ""
+    },
+    {
+      "id": "DOC-33",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-prims.json shell-type-light: eyebrowIndex and sidebarIndex 4.77:1; dark 6.27:1"
+      ],
+      "note": ""
+    },
+    {
+      "id": "DOC-34",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-perf-run1.log: /docs/api, /docs/events, /docs/installation 28 scripts / 7,450 KB (dev), 0 kloq chunks requested, 0 in the HTML as script or preload; /docs/theming 27",
+        "verify-perf-b.json: /docs/quick-start, /docs/views, /docs/playground 42 scripts / ~12,000 KB with six kloq chunks, all preloaded; /docs 42 with none preloaded; /docs/quick-add-input 34",
+        "verify-headers.json: calendars mount on home, playground, views, quick-start, constraints",
+        "src/components/docs/ui/demos.tsx:11-14 against node_modules/next/dist/docs/01-app/02-guides/lazy-loading.md and dist/shared/lib/lazy-dynamic/loadable.js"
+      ],
+      "note": "next/dynamic is called from a client module without options, so Next adds no boundary of its own and the fixer's outer <Suspense> supplies the fallback — correct for 16.3. Dev numbers only. The placeholder and fallback behaviour are DOC-45 and DOC-47."
+    },
+    {
+      "id": "DOC-35",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-perf-b.json /docs/playground: no shiki chunk",
+        "screenshots/audit/_scripts/verify-docs-shell-snippet.mts: 90 states, 0 tokens differ from shiki",
+        "verify-snippet.json: 72 live states (36 per scheme), 0 differ"
+      ],
+      "note": "No highlighter ships and the colours match shiki for every knob option. The replacement renderer broke copy and is brittle in one place — DOC-41."
+    },
+    {
+      "id": "DOC-36",
+      "claimed": "deferred",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-final.json constraints-en-GB, -de-DE, -en-US: no console or page errors",
+        "verify-sweep.json constraints:*:errors empty"
+      ],
+      "note": "Fixed on the library side."
+    },
+    {
+      "id": "DOC-37",
+      "claimed": "fixed",
+      "verdict": "partial",
+      "evidence": [
+        "verify-softnav.json nojs:/docs@375, @1440; js:/docs@375, @1440",
+        "verify-12-nojs-docs--light-1440.png"
+      ],
+      "note": "No week-then-day swap and no remount on the home any more, CLS 0. What replaced it is an empty slot with no placeholder and a late, un-preloaded chunk. Still medium."
+    },
+    {
+      "id": "DOC-38",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "src/components/docs/ui/code-block.tsx (no \"use client\"), src/components/docs/ui/code-copy.tsx"
+      ],
+      "note": ""
+    },
+    {
+      "id": "DOC-39",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "src/components/docs/shell/container.tsx:36-39 (no transition)",
+        "src/components/docs/shell/sidebar.tsx:121"
+      ],
+      "note": ""
+    }
+  ],
+  "verification_summary": {
+    "previous": 39,
+    "fixed": 33,
+    "partial": 5,
+    "not-fixed": 0,
+    "regressed": 1
+  },
+  "shared_requests": [
+    "Owner decision, not scored: the docs top bar's \"Install\" button is hard-coded to /docs/installation (src/components/docs/shell/top-bar.tsx:70) while the site header follows the waitlist flag (src/components/landing/site-chrome.tsx:39). Reading the flag would make every docs page dynamic; with the flag on, the docs header is the one place that still says Install.",
+    "src/components/ui/command.tsx:122 (CommandInput autoFocus) / CommandDialogPopup: a command dialog opened from state returns focus to <body> on close and lets Tab reach a focus guard and the page (DOC-42). Fix in the primitive if the cause is there, and check the calendar's own ⌘K for the same thing.",
+    "src/components/ui/table.tsx: a prose variant (wrapping, top-aligned, flush cells, no row hover) so docs stops overriding nine properties from components.css (DOC-48); likewise a compact SheetHeader and a small Card.",
+    "src/components/ui/alert.tsx:19: the warning icon ([&>svg]:text-warning) is 2.07:1 on the light warning surface (verify-prims.json callouts-light.iconContrast); use the text-safe warning-foreground.",
+    "Site-wide text-link recipe (`underline decoration-border`): src/app/page.tsx:29, src/components/landing/upsell.tsx:14, src/components/landing/site-chrome.tsx:75 use the same 1.2:1 underline as docs (DOC-44). One shared utility with a visible rest state.",
+    "docs-examples owner: the Example frame's tabs (Preview / index.tsx / data.ts) are 20px tall on /docs/timeline (verify-sweep.json timeline:light:1440 small) — under the 24px target; and 12 literal <kbd> in content/docs/examples keep the CSS copy of Kbd alive (DOC-04).",
+    "kloq library: QuickAddInput's ↵ hint is 4.39:1 in dark (verify-sweep.json quick-add-input:dark:*); the stock toolbar wraps Reset onto its own row in a ~333px box (DOC-51).",
+    "kloq-views owner: the library changed under this audit. At 21:11 the server HTML of /docs/quick-start carried 7 day headers; from 21:35 it carries none (verify-extra.json serverHtml.dayHeadersInHtml 0), so demo frames now arrive as an empty grid until hydration. One \"Hydration failed\" page error appeared on /docs/playground at 1440 in the last run (verify-extra.json sequence:/docs/playground@1440) after 260 clean page measurements. Re-check both when the library settles.",
+    "src/components/landing/calendar-frame.tsx: the docs home needs this static frame as its loading state (DOC-37) — keep it importable from outside landing/."
+  ],
+  "not_verified": [
+    "Production bundle sizes and real LCP: no build may be run, and the shared dev server sat at load average 30-50 (hydration took 5-60s, two loads timed out). Script counts and CLS are dev measurements; the LCP numbers in verify-perf-run1.log are not usable beyond which element is LCP.",
+    "Screen-reader output for stacked tables: only Chromium's accessibility tree was read (roles and header cells survive); no VoiceOver / NVDA pass.",
+    "Safari and Firefox; real touch devices (Playwright touch emulation only).",
+    "e2e/docs.spec.ts was read, not run (running Playwright's test runner would start a second server).",
+    "The examples frame's use of the underline tabs (DOC-02) and anything under /docs/examples — another area.",
+    "Whether demo frames server-render a week: it changed during the audit (see shared_requests)."
+  ],
+  "screenshots": 211
+}

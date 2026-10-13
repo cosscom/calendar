@@ -60,12 +60,12 @@ describe("isNarrowSafe", () => {
     expect(isNarrowSafe("day")).toBe(true);
     expect(isNarrowSafe("agenda")).toBe(true);
     expect(isNarrowSafe("month")).toBe(true);
+    expect(isNarrowSafe("year")).toBe(true);
     expect(isNarrowSafe(1)).toBe(true);
   });
 
   it("is not a multi-column view", () => {
     expect(isNarrowSafe("week")).toBe(false);
-    expect(isNarrowSafe("year")).toBe(false);
     expect(isNarrowSafe(3)).toBe(false);
     expect(isNarrowSafe(undefined)).toBe(false);
   });
@@ -104,11 +104,11 @@ describe("effectiveView", () => {
     }
   });
 
-  it("keeps a month narrow and folds a year into one", () => {
+  it("keeps a month and a year narrow", () => {
     expect(effectiveView(360, "month", on).collapsed).toBe(false);
     const year = effectiveView(360, "year", on);
-    expect(year.effective).toBe("month");
-    expect(year.collapsed).toBe(true);
+    expect(year.effective).toBe("year");
+    expect(year.collapsed).toBe(false);
   });
 
   it("squeezes a week to three days at medium widths", () => {

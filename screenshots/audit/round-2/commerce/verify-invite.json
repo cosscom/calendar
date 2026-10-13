@@ -1,0 +1,223 @@
+{
+ "375": {
+  "vw": 375,
+  "box": {
+   "w": 375,
+   "h": 416,
+   "top": 571
+  },
+  "cardH": 513,
+  "nowLine": null,
+  "frame": false,
+  "kloq": true,
+  "events": 1,
+  "event": {
+   "l": 66,
+   "t": 239,
+   "w": 306,
+   "h": 28,
+   "text": "kloq Source — your copy lands 4:04 PM – 4:34 PM"
+  },
+  "eventWithinBox": true,
+  "eventOnTop": false,
+  "buttons": [
+   "Previous day",
+   "Next day",
+   "Wed, Oct 14",
+   "Day"
+  ],
+  "text": "Wed, Oct 14 Day Wed 14 All day 3 PM 4 PM 5 PM 6 PM kloq Source — your copy lands 4:04 PM – 4:34 PM Current time, 3:20 PM",
+  "scrollers": [],
+  "h1": "Your invite is on the calendar.",
+  "cls": 0,
+  "shifts": [],
+  "timeline": [
+   "507ms frame   btn: h:416 noev kids:48",
+   "1149ms   event btn:Wed, Oct 14|Day h:416 ev@66,239 306x28 kids:many"
+  ],
+  "path": "/pricing"
+ },
+ "1024": {
+  "vw": 1024,
+  "box": {
+   "w": 608,
+   "h": 517,
+   "top": 507
+  },
+  "cardH": 517,
+  "nowLine": null,
+  "frame": false,
+  "kloq": true,
+  "events": 1,
+  "event": {
+   "l": 66,
+   "t": 278,
+   "w": 538,
+   "h": 38,
+   "text": "kloq Source — your copy lands 4:04 PM – 4:34 PM"
+  },
+  "eventWithinBox": true,
+  "eventOnTop": true,
+  "buttons": [
+   "Previous day",
+   "Next day",
+   "Wed, Oct 14",
+   "Day"
+  ],
+  "text": "Wed, Oct 14 Day Wed 14 All day 3 PM 4 PM 5 PM 6 PM kloq Source — your copy lands 4:04 PM – 4:34 PM Current time, 3:20 PM",
+  "scrollers": [],
+  "h1": "Your invite is on the calendar.",
+  "cls": 0,
+  "shifts": [],
+  "timeline": [
+   "282ms frame   btn: h:517 noev kids:48",
+   "888ms   event btn:Wed, Oct 14|Day h:517 ev@66,278 538x38 kids:many"
+  ],
+  "path": "/pricing"
+ },
+ "1055": {
+  "vw": 1055,
+  "box": {
+   "w": 639,
+   "h": 517,
+   "top": 507
+  },
+  "cardH": 517,
+  "nowLine": null,
+  "frame": false,
+  "kloq": true,
+  "events": 1,
+  "event": {
+   "l": 66,
+   "t": 278,
+   "w": 569,
+   "h": 38,
+   "text": "kloq Source — your copy lands 4:04 PM – 4:34 PM"
+  },
+  "eventWithinBox": true,
+  "eventOnTop": true,
+  "buttons": [
+   "Previous day",
+   "Next day",
+   "Wed, Oct 14",
+   "Day"
+  ],
+  "text": "Wed, Oct 14 Day Wed 14 All day 3 PM 4 PM 5 PM 6 PM kloq Source — your copy lands 4:04 PM – 4:34 PM Current time, 3:20 PM",
+  "scrollers": [],
+  "h1": "Your invite is on the calendar.",
+  "cls": 0,
+  "shifts": [],
+  "timeline": [
+   "447ms frame   btn: h:517 noev kids:48",
+   "1042ms   event btn:Wed, Oct 14|Day h:517 ev@66,278 569x38 kids:many"
+  ],
+  "path": "/pricing"
+ },
+ "1280": {
+  "vw": 1280,
+  "box": {
+   "w": 864,
+   "h": 517,
+   "top": 398
+  },
+  "cardH": 517,
+  "nowLine": null,
+  "frame": false,
+  "kloq": true,
+  "events": 1,
+  "event": {
+   "l": 332,
+   "t": 278,
+   "w": 261,
+   "h": 38,
+   "text": "kloq Source — your copy lands 4:04 PM – 4:34 PM"
+  },
+  "eventWithinBox": true,
+  "eventOnTop": true,
+  "buttons": [
+   "Previous 3 days",
+   "Next 3 days",
+   "Today",
+   "October 2026",
+   "3 days"
+  ],
+  "text": "Today October 2026 3 days Tue 13 Wed 14 Thu 15 All day 3 PM 4 PM 5 PM 6 PM kloq Source — your copy lands 4:04 PM – 4:34 PM Current time, 3:20 PM",
+  "scrollers": [],
+  "h1": "Your invite is on the calendar.",
+  "cls": 0,
+  "shifts": [],
+  "timeline": [
+   "427ms frame   btn: h:517 noev kids:48",
+   "1038ms   event btn:Today|October 2026|3 days h:517 ev@332,278 261x38 kids:many"
+  ],
+  "path": "/pricing"
+ },
+ "realClock1280": {
+  "vw": 1280,
+  "box": {
+   "w": 864,
+   "h": 517,
+   "top": 398
+  },
+  "cardH": 517,
+  "nowLine": null,
+  "frame": false,
+  "kloq": true,
+  "events": 1,
+  "event": {
+   "l": 332,
+   "t": 278,
+   "w": 261,
+   "h": 38,
+   "text": "kloq Source — your copy lands 4:04 PM – 4:34 PM"
+  },
+  "eventWithinBox": true,
+  "eventOnTop": true,
+  "buttons": [
+   "Previous 3 days",
+   "Next 3 days",
+   "Today",
+   "October 2026",
+   "3 days"
+  ],
+  "text": "Today October 2026 3 days Sun 11 Mon 12 Tue 13 All day 3 PM 4 PM 5 PM 6 PM kloq Source — your copy lands 4:04 PM – 4:34 PM",
+  "scrollers": [],
+  "h1": "Your invite is on the calendar.",
+  "cls": 0,
+  "shifts": []
+ },
+ "late2350": {
+  "vw": 1280,
+  "box": {
+   "w": 864,
+   "h": 517,
+   "top": 398
+  },
+  "cardH": 517,
+  "nowLine": null,
+  "frame": false,
+  "kloq": true,
+  "events": 1,
+  "event": {
+   "l": 332,
+   "t": 278,
+   "w": 261,
+   "h": 38,
+   "text": "kloq Source — your copy lands 4:04 PM – 4:34 PM"
+  },
+  "eventWithinBox": true,
+  "eventOnTop": true,
+  "buttons": [
+   "Previous 3 days",
+   "Next 3 days",
+   "Today",
+   "October 2026",
+   "3 days"
+  ],
+  "text": "Today October 2026 3 days Tue 13 Wed 14 Thu 15 All day 3 PM 4 PM 5 PM 6 PM kloq Source — your copy lands 4:04 PM – 4:34 PM",
+  "scrollers": [],
+  "h1": "Your invite is on the calendar.",
+  "cls": 0,
+  "shifts": []
+ }
+}

@@ -1,0 +1,427 @@
+{
+ "light-1440": {
+  "errors": [],
+  "shift-roster": {
+   "hookAlive": 102,
+   "dom": {
+    "nodes": 588,
+    "bars": 35,
+    "nodesPerBar": 8,
+    "lanes": 5,
+    "majorRules": 7,
+    "headerNodes": 186,
+    "offhourBands": 70,
+    "slotLinesBg": "repeating-linear-gradient(to right, oklab(0 0 0 / 0.032) 0px",
+    "rootNodes": 598
+   },
+   "idle2s": {
+    "commits": 2,
+    "renders": {},
+    "totalComponentsRendered": 26,
+    "err": null
+   },
+   "hoverSweep": {
+    "commits": 2,
+    "renders": {},
+    "totalComponentsRendered": 26,
+    "err": null
+   },
+   "dragNoDrop": {
+    "commits": 10,
+    "renders": {},
+    "totalComponentsRendered": 102,
+    "err": null
+   },
+   "dragDrop": {
+    "commits": 4,
+    "renders": {
+     "TimelineBlock": 35,
+     "TimelineRow": 5,
+     "CalendarApp": 1,
+     "CalendarAppInner": 1,
+     "DesignModeProvider": 1,
+     "TimelineApp": 1,
+     "TimelineGrid": 1,
+     "TimelineNow": 1
+    },
+    "totalComponentsRendered": 115,
+    "err": null
+   },
+   "clickSelect": {
+    "commits": 10,
+    "renders": {
+     "TimelineRow": 5,
+     "TimelineBlock": 2,
+     "CalendarAppInner": 1,
+     "DesignModeProvider": 1,
+     "TimelineApp": 1,
+     "TimelineGrid": 1,
+     "TimelineNow": 1
+    },
+    "totalComponentsRendered": 207,
+    "err": null
+   },
+   "escape": {
+    "commits": 5,
+    "renders": {
+     "CalendarAppInner": 1,
+     "DesignModeProvider": 1,
+     "TimelineApp": 1,
+     "TimelineGrid": 1,
+     "TimelineNow": 1
+    },
+    "totalComponentsRendered": 65,
+    "err": null
+   },
+   "arrowRight": {
+    "commits": 4,
+    "renders": {
+     "TimelineRow": 5,
+     "TimelineBlock": 2,
+     "CalendarAppInner": 1,
+     "DesignModeProvider": 1,
+     "TimelineApp": 1,
+     "TimelineGrid": 1,
+     "TimelineNow": 1
+    },
+    "totalComponentsRendered": 48,
+    "err": null
+   },
+   "arrowLeft": {
+    "commits": 9,
+    "renders": {
+     "TimelineRow": 5,
+     "TimelineBlock": 2,
+     "CalendarAppInner": 1,
+     "DesignModeProvider": 1,
+     "TimelineApp": 1,
+     "TimelineGrid": 1,
+     "TimelineNow": 1
+    },
+    "totalComponentsRendered": 116,
+    "err": null
+   },
+   "altMove": {
+    "commits": 7,
+    "renders": {
+     "TimelineBlock": 35,
+     "TimelineRow": 5,
+     "CalendarApp": 1,
+     "CalendarAppInner": 1,
+     "DesignModeProvider": 1,
+     "TimelineApp": 1,
+     "TimelineGrid": 1,
+     "TimelineNow": 1
+    },
+    "totalComponentsRendered": 160,
+    "err": null
+   },
+   "recolor": {
+    "commits": 6,
+    "renders": {
+     "TimelineBlock": 35,
+     "TimelineRow": 5,
+     "CalendarApp": 1,
+     "CalendarAppInner": 1,
+     "DesignModeProvider": 1,
+     "TimelineApp": 1,
+     "TimelineGrid": 1,
+     "TimelineNow": 1
+    },
+    "totalComponentsRendered": 146,
+    "err": null
+   },
+   "hscroll": {
+    "commits": 0,
+    "renders": {},
+    "totalComponentsRendered": 0,
+    "err": null
+   },
+   "openDesignMode": {
+    "commits": 8,
+    "renders": {
+     "Section": 6,
+     "InspectSection": 2,
+     "ThemeSection": 2,
+     "DesignModeProvider": 1,
+     "DesignModeOverlay": 1,
+     "Overlay": 1,
+     "InspectLayer": 1,
+     "Panel": 1,
+     "MotionSection": 1,
+     "OverlaysSection": 1,
+     "NetworkSection": 1,
+     "DesignModeHint": 1
+    },
+    "totalComponentsRendered": 141,
+    "err": null
+   },
+   "dmHoverSweep": {
+    "commits": 20,
+    "renders": {
+     "InspectSection": 12,
+     "Section": 12
+    },
+    "totalComponentsRendered": 255,
+    "err": null
+   },
+   "dmAltMove": {
+    "commits": 13,
+    "renders": {
+     "TimelineBlock": 35,
+     "TimelineRow": 5,
+     "Section": 5,
+     "InspectSection": 2,
+     "CalendarApp": 1,
+     "CalendarAppInner": 1,
+     "DesignModeProvider": 1,
+     "TimelineApp": 1,
+     "TimelineGrid": 1,
+     "TimelineNow": 1,
+     "Overlay": 1,
+     "InspectLayer": 1,
+     "Panel": 1,
+     "MotionSection": 1,
+     "OverlaysSection": 1,
+     "ThemeSection": 1,
+     "NetworkSection": 1
+    },
+    "totalComponentsRendered": 233,
+    "err": null
+   }
+  },
+  "room-booking": {
+   "hookAlive": 75,
+   "dom": {
+    "nodes": 138,
+    "bars": 7,
+    "nodesPerBar": 8,
+    "lanes": 4,
+    "majorRules": 12,
+    "headerNodes": 27,
+    "offhourBands": 8,
+    "slotLinesBg": "repeating-linear-gradient(to right, oklab(0 0 0 / 0.032) 0px",
+    "rootNodes": 169
+   },
+   "idle2s": {
+    "commits": 17,
+    "renders": {},
+    "totalComponentsRendered": 165,
+    "err": null
+   },
+   "hoverSweep": {
+    "commits": 5,
+    "renders": {},
+    "totalComponentsRendered": 47,
+    "err": null
+   },
+   "dragNoDrop": {
+    "commits": 10,
+    "renders": {},
+    "totalComponentsRendered": 92,
+    "err": null
+   },
+   "dragDrop": {
+    "commits": 10,
+    "renders": {
+     "TimelineBlock": 7,
+     "TimelineRow": 4,
+     "CalendarApp": 1,
+     "CalendarAppInner": 1,
+     "DesignModeProvider": 1,
+     "TimelineApp": 1,
+     "TimelineGrid": 1,
+     "TimelineNow": 1
+    },
+    "totalComponentsRendered": 152,
+    "err": null
+   },
+   "clickSelect": {
+    "commits": 17,
+    "renders": {},
+    "totalComponentsRendered": 167,
+    "err": null
+   },
+   "escape": {
+    "commits": 4,
+    "renders": {},
+    "totalComponentsRendered": 31,
+    "err": null
+   },
+   "arrowRight": {
+    "commits": 2,
+    "renders": {},
+    "totalComponentsRendered": 28,
+    "err": null
+   },
+   "arrowLeft": {
+    "commits": 1,
+    "renders": {},
+    "totalComponentsRendered": 14,
+    "err": null
+   },
+   "altMove": {
+    "commits": 7,
+    "renders": {
+     "TimelineBlock": 7,
+     "TimelineRow": 4,
+     "CalendarApp": 1,
+     "CalendarAppInner": 1,
+     "DesignModeProvider": 1,
+     "TimelineApp": 1,
+     "TimelineGrid": 1,
+     "TimelineNow": 1
+    },
+    "totalComponentsRendered": 124,
+    "err": null
+   },
+   "recolor": {
+    "commits": 6,
+    "renders": {},
+    "totalComponentsRendered": 36,
+    "err": null
+   },
+   "hscroll": {
+    "commits": 5,
+    "renders": {},
+    "totalComponentsRendered": 70,
+    "err": null
+   },
+   "openDesignMode": {
+    "commits": 5,
+    "renders": {
+     "Section": 6,
+     "InspectSection": 2,
+     "ThemeSection": 2,
+     "DesignModeProvider": 1,
+     "DesignModeOverlay": 1,
+     "Overlay": 1,
+     "InspectLayer": 1,
+     "Panel": 1,
+     "MotionSection": 1,
+     "OverlaysSection": 1,
+     "NetworkSection": 1,
+     "DesignModeHint": 1
+    },
+    "totalComponentsRendered": 76,
+    "err": null
+   },
+   "dmHoverSweep": {
+    "commits": 16,
+    "renders": {
+     "InspectSection": 12,
+     "Section": 12
+    },
+    "totalComponentsRendered": 181,
+    "err": null
+   },
+   "dmAltMove": {
+    "commits": 4,
+    "renders": {},
+    "totalComponentsRendered": 33,
+    "err": null
+   }
+  },
+  "demo": {
+   "idle2s": {
+    "commits": 17,
+    "renders": {},
+    "totalComponentsRendered": 188,
+    "err": null
+   },
+   "select": {
+    "commits": 12,
+    "renders": {
+     "EventBlock": 2,
+     "CalendarAppInner": 1,
+     "DesignModeProvider": 1,
+     "EventOverflow": 1,
+     "WeekGrid": 1,
+     "TimeGutter": 1
+    },
+    "totalComponentsRendered": 488,
+    "err": null
+   },
+   "escape": {
+    "commits": 10,
+    "renders": {
+     "CalendarAppInner": 1,
+     "DesignModeProvider": 1,
+     "EventOverflow": 1,
+     "WeekGrid": 1,
+     "TimeGutter": 1
+    },
+    "totalComponentsRendered": 80,
+    "err": null
+   },
+   "altArrowMove": {
+    "commits": 2,
+    "renders": {},
+    "totalComponentsRendered": 3,
+    "err": null
+   },
+   "nextWeek": {
+    "commits": 7,
+    "renders": {
+     "EventBlock": 10,
+     "CalendarAppInner": 1,
+     "DesignModeProvider": 1,
+     "EventOverflow": 1,
+     "WeekGrid": 1,
+     "TimeGutter": 1
+    },
+    "totalComponentsRendered": 175,
+    "err": null
+   },
+   "openDesignMode": {
+    "commits": 13,
+    "renders": {
+     "Section": 7,
+     "InspectSection": 2,
+     "ThemeSection": 2,
+     "DesignModeProvider": 1,
+     "DesignModeOverlay": 1,
+     "Overlay": 1,
+     "InspectLayer": 1,
+     "Panel": 1,
+     "MotionSection": 1,
+     "OverlaysSection": 1,
+     "NetworkSection": 1,
+     "DesignModeHint": 1
+    },
+    "totalComponentsRendered": 184,
+    "err": null
+   },
+   "dmIdle2s": {
+    "commits": 7,
+    "renders": {},
+    "totalComponentsRendered": 98,
+    "err": null
+   },
+   "dmNextWeek": {
+    "commits": 4,
+    "renders": {
+     "EventBlock": 12,
+     "CalendarAppInner": 1,
+     "DesignModeProvider": 1,
+     "EventOverflow": 1,
+     "WeekGrid": 1,
+     "TimeGutter": 1,
+     "InspectSection": 1,
+     "Section": 1
+    },
+    "totalComponentsRendered": 133,
+    "err": null
+   },
+   "dmHover": {
+    "commits": 22,
+    "renders": {
+     "InspectSection": 12,
+     "Section": 12
+    },
+    "totalComponentsRendered": 305,
+    "err": null
+   }
+  }
+ }
+}

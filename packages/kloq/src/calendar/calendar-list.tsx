@@ -9,7 +9,6 @@ import * as React from "react";
 import {
   Building2,
   Calendar as CalendarIcon,
-  Check,
   Globe,
   Lock,
   Mail,
@@ -35,6 +34,11 @@ import {
   type CalendarSource,
   type ConferencingProvider,
 } from "../lib/calendar-sources";
+import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
+import { Checkbox } from "../ui/checkbox";
+import { SegmentedControl, SegmentedControlItem } from "../ui/segmented-control";
+import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 
 const PROVIDER_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -257,9 +261,9 @@ function AccountHeader({
           <Tooltip>
             <TooltipTrigger
               render={
-                <span className="shrink-0 rounded-full border px-1.5 py-px text-[10px] text-muted-foreground">
+                <Badge variant="outline" size="sm">
                   Default
-                </span>
+                </Badge>
               }
             />
             <TooltipPopup>
@@ -270,27 +274,32 @@ function AccountHeader({
         )}
 
         {actions && !account.isDefault && (
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="xs"
             onClick={() => onMakeDefault(account.id)}
-            className="shrink-0 cursor-pointer rounded-full px-1.5 py-px text-[10px] text-muted-foreground opacity-0 transition-opacity outline-none hover:bg-accent hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring group-hover/account:opacity-100"
+            className={cn(REVEAL, "group-hover/account:opacity-100 group-focus-within/account:opacity-100")}
           >
             Set default
-          </button>
+          </Button>
         )}
 
         {actions && (
           <Tooltip>
             <TooltipTrigger
               render={
-                <button
-                  type="button"
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
                   aria-label={`Disconnect ${account.label}`}
                   onClick={() => onDisconnect(account.id)}
-                  className="shrink-0 cursor-pointer rounded-md p-1 text-muted-foreground opacity-0 transition-[opacity,color] outline-none hover:text-destructive focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring group-hover/account:opacity-100"
+                  className={cn(
+                    REVEAL,
+                    "hover:text-destructive-foreground group-hover/account:opacity-100 group-focus-within/account:opacity-100",
+                  )}
                 >
-                  <Unplug className="size-3.5" />
-                </button>
+                  <Unplug />
+                </Button>
               }
             />
             <TooltipPopup>Disconnect — removes its calendars</TooltipPopup>
@@ -298,27 +307,39 @@ function AccountHeader({
         )}
 
         {!actions && (
-          <span className="shrink-0 text-[10px] text-muted-foreground uppercase">
+          <span className="shrink-0 text-3xs text-muted-foreground uppercase">
             {providerLabel(account)}
           </span>
         )}
       </div>
 
       {actions ? (
-        <div className="flex flex-wrap items-center gap-1.5 pl-7">
-          <span className="text-[11px] text-muted-foreground">
-            {providerLabel(account)} ·
-          </span>
-          <SegmentedChoice
-            label={`Default conferencing for ${account.label}`}
-            options={conferencing}
+        <div className="flex flex-wrap items-center justify-between gap-1.5 pl-7">
+          <span className="text-2xs text-muted-foreground">{providerLabel(account)}</span>
+          <Select
+            items={conferencing.map((c) => ({ value: c.id, label: c.label }))}
             value={account.defaultConferencing ?? conferencing[0]?.id}
-            onChange={(id) => onSetConferencing(account.id, id)}
-          />
+            onValueChange={(id) => id && onSetConferencing(account.id, id as string)}
+          >
+            <SelectTrigger
+              size="xs"
+              className="w-auto min-w-28"
+              aria-label={`Default conferencing for ${account.label}`}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectPopup size="xs">
+              {conferencing.map((c) => (
+                <SelectItem key={c.id} value={c.id}>
+                  {c.label}
+                </SelectItem>
+              ))}
+            </SelectPopup>
+          </Select>
         </div>
       ) : (
         conference && (
-          <span className="pl-7 text-[11px] text-muted-foreground">
+          <span className="pl-7 text-2xs text-muted-foreground">
             {conference}
           </span>
         )
@@ -327,10 +348,7 @@ function AccountHeader({
   );
 }
 
-/**
- * A segmented control of pressed toggles. Not `radiogroup`: that role promises
- * arrow-key roving focus.
- */
+/** One-of-many choice on the `SegmentedControl` primitive, fed from `{ id, label }` options. */
 export function SegmentedChoice<T extends { id: string; label: string }>({
   label,
   options,
@@ -345,33 +363,19 @@ export function SegmentedChoice<T extends { id: string; label: string }>({
   className?: string;
 }): React.ReactElement {
   return (
-    <div
-      role="group"
+    <SegmentedControl
+      size="xs"
       aria-label={label}
-      className={cn(
-        "inline-flex flex-wrap items-center rounded-md border p-0.5",
-        className,
-      )}
+      value={value}
+      onValueChange={(id) => onChange(id as string)}
+      className={className}
     >
-      {options.map((o) => {
-        const active = o.id === value;
-        return (
-          <button
-            key={o.id}
-            type="button"
-            aria-pressed={active}
-            onClick={() => onChange(o.id)}
-            className={cn(
-              "cursor-pointer rounded-[5px] px-1.5 py-0.5 text-[11px] text-muted-foreground transition-colors outline-none",
-              "hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
-              active && "bg-accent text-foreground",
-            )}
-          >
-            {o.label}
-          </button>
-        );
-      })}
-    </div>
+      {options.map((o) => (
+        <SegmentedControlItem key={o.id} value={o.id}>
+          {o.label}
+        </SegmentedControlItem>
+      ))}
+    </SegmentedControl>
   );
 }
 
@@ -389,32 +393,19 @@ function CalendarRow({
 
   return (
     <li className="group/cal flex items-center gap-1">
-      {/* the whole row is the checkbox */}
-      <button
-        type="button"
-        role="checkbox"
-        aria-checked={visible}
-        onClick={() => onToggle(calendar)}
-        className={cn(
-          "flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md px-1 py-1 text-left outline-none transition-colors",
-          "hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring",
-        )}
-      >
-        <span
-          aria-hidden
-          className={cn(
-            "flex size-3.5 shrink-0 items-center justify-center rounded-[4px] border transition-colors",
-            visible ? "border-transparent" : "bg-transparent",
-          )}
-          style={{
-            backgroundColor: visible ? swatch.solid : undefined,
-            borderColor: visible ? undefined : swatch.solid,
-          }}
-        >
-          {visible && (
-            <Check className="size-2.5 text-white" strokeWidth={3.5} />
-          )}
-        </span>
+      <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md px-1 py-1 transition-colors hover:bg-accent">
+        <Checkbox
+          checked={visible}
+          onCheckedChange={() => onToggle(calendar)}
+          // the calendar's own colour fills the box
+          style={
+            {
+              "--primary": swatch.solid,
+              "--primary-foreground": "var(--color-white)",
+              borderColor: visible ? undefined : swatch.solid,
+            } as React.CSSProperties
+          }
+        />
 
         <span
           className={cn(
@@ -439,15 +430,15 @@ function CalendarRow({
             </TooltipPopup>
           </Tooltip>
         )}
-      </button>
+      </label>
 
       {calendar.isDefault ? (
         <Tooltip>
           <TooltipTrigger
             render={
-              <span className="shrink-0 rounded-full border px-1.5 py-px text-[10px] text-muted-foreground">
+              <Badge variant="outline" size="sm">
                 Default
-              </span>
+              </Badge>
             }
           />
           <TooltipPopup>New events land here</TooltipPopup>
@@ -455,16 +446,20 @@ function CalendarRow({
       ) : (
         onMakeDefault &&
         !calendar.readOnly && (
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="xs"
             onClick={() => onMakeDefault(calendar)}
-            // always in the a11y tree; only visible on hover/focus
-            className="shrink-0 cursor-pointer rounded-full px-1.5 py-px text-[10px] text-muted-foreground opacity-0 transition-opacity outline-none hover:bg-accent hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring group-hover/cal:opacity-100"
+            className={cn(REVEAL, "group-hover/cal:opacity-100 group-focus-within/cal:opacity-100")}
           >
             Set default
-          </button>
+          </Button>
         )
       )}
     </li>
   );
 }
+
+// always in the a11y tree; only visible on hover/focus
+const REVEAL =
+  "shrink-0 text-muted-foreground opacity-0 transition-opacity focus-visible:opacity-100 pointer-coarse:opacity-100";

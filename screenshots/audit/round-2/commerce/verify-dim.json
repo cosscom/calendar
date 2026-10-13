@@ -1,0 +1,207 @@
+{
+ "light-1440 /compare grid0": [
+  "1.00 (h252) kloq vs FullCalendar",
+  "1.00 (h252) kloq vs react-big-calendar",
+  "1.00 (h252) kloq vs Schedule-X"
+ ],
+ "light-1440 /compare/fullcalendar grid0": [
+  "1.00 (h144) You need resource grouping o",
+  "1.00 (h144) You are not on React 19",
+  "0.84 (h144) You need the calendar in mor",
+  "0.71 (h144) Boring is the requirement"
+ ],
+ "light-1440 /compare/fullcalendar grid1": [
+  "1.00 (h164) The calendar is the product,",
+  "1.00 (h164) You want to own the code",
+  "0.84 (h144) You would rather not renew a",
+  "0.71 (h144) You want a design surface, n"
+ ],
+ "light-1440 /compare/react-big-calendar grid0": [
+  "1.00 (h144) Your users drag events aroun",
+  "1.00 (h144) Budget is zero and must stay",
+  "0.72 (h124) You are already on moment, l",
+  "0.61 (h124) You need React 16, 17 or 18"
+ ],
+ "light-1440 /compare/react-big-calendar grid1": [
+  "1.00 (h164) The gestures have started to",
+  "1.00 (h164) You want recurrence and ICS ",
+  "0.84 (h144) Your bundle already carries ",
+  "0.71 (h144) You want to own it outright"
+ ],
+ "light-1440 /compare/schedule-x grid0": [
+  "1.00 (h144) You want a more established ",
+  "1.00 (h144) You want a Temporal-based da",
+  "0.72 (h124) You are not on React",
+  "0.61 (h124) You want a project that has "
+ ],
+ "light-1440 /compare/schedule-x grid1": [
+  "1.00 (h124) You do not want the interact",
+  "1.00 (h124) You license once, not per pr",
+  "0.72 (h124) You want the code, not a pri",
+  "0.61 (h124) You are already a React and "
+ ],
+ "light-1024 /compare grid0": [
+  "1.00 (h284) kloq vs FullCalendar",
+  "1.00 (h284) kloq vs react-big-calendar",
+  "1.00 (h284) kloq vs Schedule-X"
+ ],
+ "light-1024 /compare/fullcalendar grid0": [
+  "1.00 (h164) You need resource grouping o",
+  "1.00 (h164) You are not on React 19",
+  "0.84 (h144) You need the calendar in mor",
+  "0.71 (h144) Boring is the requirement"
+ ],
+ "light-1024 /compare/fullcalendar grid1": [
+  "1.00 (h184) The calendar is the product,",
+  "1.00 (h184) You want to own the code",
+  "0.95 (h164) You would rather not renew a",
+  "0.81 (h164) You want a design surface, n"
+ ],
+ "light-1024 /compare/react-big-calendar grid0": [
+  "1.00 (h164) Your users drag events aroun",
+  "1.00 (h164) Budget is zero and must stay",
+  "0.72 (h124) You are already on moment, l",
+  "0.61 (h124) You need React 16, 17 or 18"
+ ],
+ "light-1024 /compare/react-big-calendar grid1": [
+  "1.00 (h172) The gestures have started to",
+  "1.00 (h172) You want recurrence and ICS ",
+  "0.84 (h144) Your bundle already carries ",
+  "0.71 (h144) You want to own it outright"
+ ],
+ "light-1024 /compare/schedule-x grid0": [
+  "1.00 (h144) You want a more established ",
+  "1.00 (h144) You want a Temporal-based da",
+  "0.72 (h124) You are not on React",
+  "0.61 (h124) You want a project that has "
+ ],
+ "light-1024 /compare/schedule-x grid1": [
+  "1.00 (h144) You do not want the interact",
+  "1.00 (h144) You license once, not per pr",
+  "0.84 (h144) You want the code, not a pri",
+  "0.71 (h144) You are already a React and "
+ ],
+ "light-768 /compare grid0": [
+  "1.00 (h212) kloq vs FullCalendar",
+  "1.00 (h232) kloq vs react-big-calendar",
+  "1.00 (h232) kloq vs Schedule-X"
+ ],
+ "light-768 /compare/fullcalendar grid0": [
+  "1.00 (h232) You need resource grouping o",
+  "1.00 (h232) You are not on React 19",
+  "1.00 (h172) You need the calendar in mor",
+  "0.85 (h172) Boring is the requirement"
+ ],
+ "light-768 /compare/fullcalendar grid1": [
+  "1.00 (h252) The calendar is the product,",
+  "1.00 (h252) You want to own the code",
+  "1.00 (h212) You would rather not renew a",
+  "1.00 (h212) You want a design surface, n"
+ ],
+ "light-768 /compare/react-big-calendar grid0": [
+  "1.00 (h212) Your users drag events aroun",
+  "1.00 (h212) Budget is zero and must stay",
+  "1.00 (h172) You are already on moment, l",
+  "0.85 (h172) You need React 16, 17 or 18"
+ ],
+ "light-768 /compare/react-big-calendar grid1": [
+  "1.00 (h232) The gestures have started to",
+  "1.00 (h232) You want recurrence and ICS ",
+  "0.95 (h164) Your bundle already carries ",
+  "0.81 (h164) You want to own it outright"
+ ],
+ "light-768 /compare/schedule-x grid0": [
+  "1.00 (h212) You want a more established ",
+  "1.00 (h212) You want a Temporal-based da",
+  "1.00 (h172) You are not on React",
+  "0.85 (h172) You want a project that has "
+ ],
+ "light-768 /compare/schedule-x grid1": [
+  "1.00 (h192) You do not want the interact",
+  "1.00 (h192) You license once, not per pr",
+  "1.00 (h192) You want the code, not a pri",
+  "0.95 (h192) You are already a React and "
+ ],
+ "light-375 /compare grid0": [
+  "1.00 (h252) kloq vs FullCalendar",
+  "1.00 (h284) kloq vs react-big-calendar",
+  "1.00 (h252) kloq vs Schedule-X"
+ ],
+ "light-375 /compare/fullcalendar grid0": [
+  "1.00 (h252) You need resource grouping o",
+  "1.00 (h144) You are not on React 19",
+  "1.00 (h172) You need the calendar in mor",
+  "0.91 (h184) Boring is the requirement"
+ ],
+ "light-375 /compare/fullcalendar grid1": [
+  "1.00 (h272) The calendar is the product,",
+  "1.00 (h184) You want to own the code",
+  "1.00 (h192) You would rather not renew a",
+  "1.00 (h212) You want a design surface, n"
+ ],
+ "light-375 /compare/react-big-calendar grid0": [
+  "1.00 (h212) Your users drag events aroun",
+  "1.00 (h192) Budget is zero and must stay",
+  "1.00 (h172) You are already on moment, l",
+  "0.61 (h124) You need React 16, 17 or 18"
+ ],
+ "light-375 /compare/react-big-calendar grid1": [
+  "1.00 (h252) The gestures have started to",
+  "1.00 (h212) You want recurrence and ICS ",
+  "1.00 (h192) Your bundle already carries ",
+  "0.91 (h184) You want to own it outright"
+ ],
+ "light-375 /compare/schedule-x grid0": [
+  "1.00 (h212) You want a more established ",
+  "1.00 (h212) You want a Temporal-based da",
+  "1.00 (h144) You are not on React",
+  "0.85 (h172) You want a project that has "
+ ],
+ "light-375 /compare/schedule-x grid1": [
+  "1.00 (h192) You do not want the interact",
+  "1.00 (h164) You license once, not per pr",
+  "1.00 (h192) You want the code, not a pri",
+  "0.95 (h192) You are already a React and "
+ ],
+ "dark-1440 /compare grid0": [
+  "1.00 (h252) kloq vs FullCalendar",
+  "1.00 (h252) kloq vs react-big-calendar",
+  "1.00 (h252) kloq vs Schedule-X"
+ ],
+ "dark-1440 /compare/fullcalendar grid0": [
+  "1.00 (h144) You need resource grouping o",
+  "1.00 (h144) You are not on React 19",
+  "0.84 (h144) You need the calendar in mor",
+  "0.71 (h144) Boring is the requirement"
+ ],
+ "dark-1440 /compare/fullcalendar grid1": [
+  "1.00 (h164) The calendar is the product,",
+  "1.00 (h164) You want to own the code",
+  "0.84 (h144) You would rather not renew a",
+  "0.71 (h144) You want a design surface, n"
+ ],
+ "dark-1440 /compare/react-big-calendar grid0": [
+  "1.00 (h144) Your users drag events aroun",
+  "1.00 (h144) Budget is zero and must stay",
+  "0.72 (h124) You are already on moment, l",
+  "0.61 (h124) You need React 16, 17 or 18"
+ ],
+ "dark-1440 /compare/react-big-calendar grid1": [
+  "1.00 (h164) The gestures have started to",
+  "1.00 (h164) You want recurrence and ICS ",
+  "0.84 (h144) Your bundle already carries ",
+  "0.71 (h144) You want to own it outright"
+ ],
+ "dark-1440 /compare/schedule-x grid0": [
+  "1.00 (h144) You want a more established ",
+  "1.00 (h144) You want a Temporal-based da",
+  "0.72 (h124) You are not on React",
+  "0.61 (h124) You want a project that has "
+ ],
+ "dark-1440 /compare/schedule-x grid1": [
+  "1.00 (h124) You do not want the interact",
+  "1.00 (h124) You license once, not per pr",
+  "0.72 (h124) You want the code, not a pri",
+  "0.61 (h124) You are already a React and "
+ ]
+}

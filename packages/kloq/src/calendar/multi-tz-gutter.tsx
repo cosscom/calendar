@@ -5,7 +5,6 @@
  * Offsets come from `Intl` via `lib/timezone`; each row is resolved from a real instant.
  */
 
-import { cn } from "../lib/utils";
 import { useIsClient } from "../lib/use-is-client";
 import { useKloqSettings } from "./settings-context";
 import {
@@ -42,6 +41,10 @@ export function hasFractionalOffset(
 }
 
 export const formatZoneTime = hourLabel;
+
+/** The zone caption above a gutter column. */
+export const ZONE_CAPTION =
+  "text-3xs font-medium uppercase tracking-wide text-muted-foreground";
 
 /** Width of the single-zone gutter, in px — Tailwind's `w-16`. */
 export const GUTTER_WIDTH = 64;
@@ -124,13 +127,12 @@ export function MultiTimeZoneGutter({
           {columns.map((c) => (
             <span
               key={c.timeZone}
-              suppressHydrationWarning
-              className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground/50"
+              className={ZONE_CAPTION}
             >
               {c.label ?? zoneAbbrOf(noonish, c.timeZone)}
             </span>
           ))}
-          <span className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground/50">
+          <span className={ZONE_CAPTION}>
             {mainLabel}
           </span>
         </div>
@@ -141,7 +143,7 @@ export function MultiTimeZoneGutter({
         return (
           <span
             key={hour}
-            className="absolute inset-x-0 flex -translate-y-1/2 items-baseline justify-between px-2 text-[11px] tabular-nums"
+            className="absolute inset-x-0 flex -translate-y-1/2 items-baseline justify-between px-2 text-2xs tabular-nums"
             style={{ top: minutesToPx(hour * 60) }}
           >
             {columns.map((c) => {
@@ -150,16 +152,13 @@ export function MultiTimeZoneGutter({
               return (
                 <span
                   key={c.timeZone}
-                  className={cn(
-                    "text-muted-foreground/45",
-                    zh === 0 && "font-medium text-muted-foreground/70",
-                  )}
+                  className={zh === 0 ? "font-medium text-foreground" : "text-muted-foreground"}
                 >
                   {hourLabel(zh, zm, use12)}
                 </span>
               );
             })}
-            <span className="pr-0.5 text-muted-foreground/70">
+            <span className="pr-0.5 text-foreground">
               {formatHour ? formatHour(hour) : hourLabel(hour, 0, use12)}
             </span>
           </span>

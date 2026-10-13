@@ -17,7 +17,7 @@ export function DesignModeButton() {
       <span className="max-sm:hidden">design mode</span>
       <span
         aria-hidden
-        className={cn("size-1.5 rounded-full", enabled ? "bg-red-500" : "bg-muted-foreground/30")}
+        className={cn("size-1.5 rounded-full", enabled ? "bg-brand" : "bg-muted-foreground/30")}
       />
     </Button>
   );

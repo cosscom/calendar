@@ -1,5 +1,5 @@
 /**
- * Conflict detection: which events double-book somebody, in real epoch time, honouring free/busy.
+ * Conflict detection: which events double-book somebody, in real epoch time, honoring free/busy.
  * Scheduling, not layout — `lib/overlap.ts` is the layout question.
  */
 
@@ -49,6 +49,42 @@ export interface ConflictOptions {
   includeAllDay?: boolean;
   /** ignore attendees who declined; default `true` */
   ignoreDeclined?: boolean;
+  /** resource views: two events only collide when this says they share a resource (a room, a person) */
+  sameResource?: ConflictScope;
+}
+
+export type ConflictScope = (a: CalEvent, b: CalEvent) => boolean;
+
+const scopes = new WeakMap<object, ConflictScope[]>();
+
+/**
+ * A mounted resource view registers how its store's events share resources.
+ * Per store: nothing registered for one calendar is ever consulted for another.
+ * Returns the function that takes this registration back out.
+ */
+export function registerConflictScope(store: object, scope: ConflictScope): () => void {
+  const list = scopes.get(store) ?? [];
+  scopes.set(store, [...list, scope]);
+  return () => {
+    const next = (scopes.get(store) ?? []).filter((s) => s !== scope);
+    if (next.length) scopes.set(store, next);
+    else scopes.delete(store);
+  };
+}
+
+/** Replace every registration for this store with one scope; `null` clears them. */
+export function setConflictScope(store: object, scope: ConflictScope | null): void {
+  if (scope) scopes.set(store, [scope]);
+  else scopes.delete(store);
+}
+
+/** The scope the most recently mounted resource view registered for this store. */
+export function conflictScopeOf(store: object): ConflictScope | undefined {
+  return scopes.get(store)?.at(-1);
+}
+
+function sharesResource(a: CalEvent, b: CalEvent, opts: ConflictOptions): boolean {
+  return opts.sameResource ? opts.sameResource(a, b) : true;
 }
 
 /** Organiser plus attendees, lowercased; `SELF_PARTICIPANT` (and the viewer) when the event names nobody. */
@@ -118,6 +154,7 @@ export function conflictBetween(
   const ia = eventInterval(a);
   const ib = eventInterval(b);
   if (!ia || !ib || !intervalsOverlap(ia, ib)) return null;
+  if (!sharesResource(a, b, opts)) return null;
   const shared = opts.requireSharedAttendee ? sharedParticipants(a, b, opts) : [];
   if (opts.requireSharedAttendee && shared.length === 0) return null;
   return {

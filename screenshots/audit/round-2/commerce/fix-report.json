@@ -1,0 +1,451 @@
+{
+  "area": "commerce",
+  "round": 2,
+  "findings": {
+    "COM-01": {
+      "status": "fixed",
+      "how": "Table is table-fixed with set column widths from md (no min-width, never scrolls); below md each row restacks as label + note, then kloq | them side by side with the verdict top-right. Explicit ARIA table roles keep the semantics under display:grid.",
+      "files": [
+        "src/components/compare/compare-page.tsx",
+        "src/components/compare/ruled.tsx"
+      ],
+      "evidence": [
+        "52-compare-fullcalendar-table--light-375.png",
+        "62-compare-react-big-calendar-table--dark-375.png",
+        "52-compare-fullcalendar-table--light-768.png",
+        "52-compare-fullcalendar-table--light-1440.png",
+        "metrics.json tables[].scrolls false at all four widths; tableColumns 239/180/187/112 at 768"
+      ]
+    },
+    "COM-02": {
+      "status": "fixed",
+      "how": "The calendar measures its own box: under 640px it mounts in day view anchored on today, otherwise three days around today, and the same 640 is passed to Kloq as its collapse breakpoint so the two cannot disagree.",
+      "files": [
+        "src/components/pricing/invite-calendar.tsx",
+        "src/components/pricing/invite.tsx"
+      ],
+      "evidence": [
+        "21-pricing-hero--light-1024.png",
+        "21-pricing-hero--dark-1024.png",
+        "31-pricing-invite-event-panel--light-1024.png",
+        "metrics.json pricing inviteCalendar.eventsFullyVisible 1 at all eight scheme/width combos (1024: toolbar 'Wed, Oct 14 Day')"
+      ]
+    },
+    "COM-03": {
+      "status": "fixed",
+      "how": "All heroes use the shared PageHero, whose lede cell is full width; the rule reaches the frame at every width.",
+      "files": [
+        "src/app/pricing/page.tsx",
+        "src/app/compare/page.tsx",
+        "src/components/compare/compare-page.tsx"
+      ],
+      "evidence": [
+        "21-pricing-hero--light-1024.png",
+        "40-compare-index-full--light-1024.png",
+        "51-compare-fullcalendar-hero--light-1024.png",
+        "metrics.json heroRules at 1024: width 1024 in a 1024 row"
+      ]
+    },
+    "COM-04": {
+      "status": "fixed",
+      "how": "RSVP rows are single-line Buttons; the meta is '$299 · one-time' (scope stays in the hero aside) and the label truncates before it wraps.",
+      "files": [
+        "src/components/pricing/invite.tsx"
+      ],
+      "evidence": [
+        "22-pricing-invite-pending--light-375.png",
+        "22-pricing-invite-pending--light-1440.png",
+        "21-pricing-hero--light-1024.png",
+        "metrics.json rsvpButtons: 36px (40px at 375) each, wraps false"
+      ]
+    },
+    "COM-05": {
+      "status": "fixed",
+      "how": "The embed's toolbar renders KloqNav only; no Reset to wrap, one row at 375 and 1024.",
+      "files": [
+        "src/components/pricing/invite-calendar.tsx"
+      ],
+      "evidence": [
+        "21-pricing-hero--light-375.png",
+        "21-pricing-hero--light-1024.png"
+      ]
+    },
+    "COM-06": {
+      "status": "fixed",
+      "how": "Below sm the description renders under the path inside the row header instead of the column disappearing.",
+      "files": [
+        "src/app/pricing/page.tsx"
+      ],
+      "evidence": [
+        "32-pricing-what-lands--light-375.png"
+      ]
+    },
+    "COM-07": {
+      "status": "fixed",
+      "how": "The arrow stays below md, rotated to point down, with an sr-only 'becomes'.",
+      "files": [
+        "src/components/compare/compare-page.tsx"
+      ],
+      "evidence": [
+        "56-compare-fullcalendar-migration--light-375.png"
+      ]
+    },
+    "COM-08": {
+      "status": "fixed",
+      "how": "Compare pages render <InstallCta>, which resolves label and href together from the flag; e2e/waitlist.spec.ts now asserts the pairing.",
+      "files": [
+        "src/app/compare/page.tsx",
+        "src/components/compare/compare-page.tsx",
+        "e2e/waitlist.spec.ts"
+      ],
+      "evidence": [
+        "43-compare-index-cta--light-1440.png",
+        "57-compare-fullcalendar-sources-cta--light-1440.png",
+        "81-compare-fullcalendar-sources-cta-selling--light-1440.png",
+        "curl /compare → href=\"/waitlist\">Join waitlist"
+      ]
+    },
+    "COM-09": {
+      "status": "fixed",
+      "how": "Every page in the area, registry pages included, renders its header through site/PageHero (size sm on compare detail); the four hand-copied heroes are gone.",
+      "files": [
+        "src/app/pricing/page.tsx",
+        "src/app/waitlist/page.tsx",
+        "src/app/compare/page.tsx",
+        "src/components/compare/compare-page.tsx",
+        "src/components/registry/views.tsx"
+      ],
+      "evidence": [
+        "01-waitlist-full--light-1440.png",
+        "20-pricing-full--light-1440.png",
+        "50-compare-fullcalendar-full--light-1440.png",
+        "85-registry-token-ask-full--light-1440.png",
+        "94-registry-preview-welcome-paid--light-1440.png"
+      ]
+    },
+    "COM-10": {
+      "status": "fixed",
+      "how": "Per the brief's rule: size lg in hero and closing rows (pricing outro, compare closing rows, waitlist submit, invite outcome), default elsewhere (registry forms).",
+      "files": [
+        "src/app/pricing/page.tsx",
+        "src/app/compare/page.tsx",
+        "src/components/compare/compare-page.tsx",
+        "src/components/pricing/invite.tsx"
+      ],
+      "evidence": [
+        "37-pricing-outro--light-1440.png",
+        "43-compare-index-cta--light-1440.png",
+        "57-compare-fullcalendar-sources-cta--light-1440.png"
+      ]
+    },
+    "COM-11": {
+      "status": "fixed",
+      "how": "token-setup.tsx is a thin call to site/CodePanes with site/highlight; the zinc pane copy and its copy button are deleted.",
+      "files": [
+        "src/components/registry/token-setup.tsx"
+      ],
+      "evidence": [
+        "94-registry-preview-token-valid--light-1440.png",
+        "94-registry-preview-token-valid--dark-375.png (rendered through a temporary dev-only harness, since removed — the real page needs a Stripe customer)"
+      ]
+    },
+    "COM-12": {
+      "status": "fixed",
+      "how": "The calendar column stretches to the card and the hour height is derived from the measured box, so five hours fill it exactly.",
+      "files": [
+        "src/components/pricing/invite.tsx",
+        "src/components/pricing/invite-calendar.tsx"
+      ],
+      "evidence": [
+        "22-pricing-invite-pending--light-1440.png",
+        "22-pricing-invite-pending--dark-1440.png",
+        "metrics.json inviteCalendar.blankBelowCalendar 0 (was 166)"
+      ]
+    },
+    "COM-13": {
+      "status": "fixed",
+      "how": "Blocks and dependency count come from SOURCE_FACTS in tiers.ts (manifest-derived); file and line counts from the generated what-lands.json; every table row has a description.",
+      "files": [
+        "src/app/pricing/page.tsx",
+        "src/components/registry/what-lands.json"
+      ],
+      "evidence": [
+        "32-pricing-what-lands--light-1440.png",
+        "33-pricing-tiers--light-1440.png",
+        "36-pricing-faq--light-1440.png",
+        "metrics.json specEquivalent.whatLandsMatchesRegistryIndex true"
+      ]
+    },
+    "COM-14": {
+      "status": "fixed",
+      "how": "One Faq component for both pages; one invite-event module (ME, useNow, inviteEvent) for Invite and Landed; cards share ui/card's shadow. The waitlist bullets are a plain list now.",
+      "files": [
+        "src/components/pricing/faq.tsx",
+        "src/components/pricing/invite-event.ts",
+        "src/components/registry/landed.tsx",
+        "src/app/waitlist/page.tsx"
+      ],
+      "evidence": [
+        "15-waitlist-faq--light-1440.png",
+        "36-pricing-faq--light-1440.png"
+      ]
+    },
+    "COM-15": {
+      "status": "fixed",
+      "how": "The three answers and 'change answer' are ui/button (lg default/outline, xs link); ring, type size and pressed state come from the primitive.",
+      "files": [
+        "src/components/pricing/invite.tsx"
+      ],
+      "evidence": [
+        "25-pricing-invite-focus-yes--dark-1440.png",
+        "26-pricing-invite-focus-maybe--dark-1440.png",
+        "28-pricing-invite-accepted-focus-change--light-375.png",
+        "metrics.json rsvpButtons[].slot 'button', font 14px; rsvpFocus outline none + ring box-shadow"
+      ]
+    },
+    "COM-16": {
+      "status": "fixed",
+      "how": "Both tables are built on ui/table through one wrapper set (compare/ruled.tsx): same padding, caption, scoped headers, row headers as th.",
+      "files": [
+        "src/components/compare/ruled.tsx",
+        "src/app/pricing/page.tsx",
+        "src/components/compare/compare-page.tsx"
+      ],
+      "evidence": [
+        "32-pricing-what-lands--light-1440.png",
+        "52-compare-fullcalendar-table--light-1440.png",
+        "metrics.json tables[].primitive true"
+      ]
+    },
+    "COM-17": {
+      "status": "fixed",
+      "how": "Both forms are ui/form + ui/field: inline FieldError messages, aria-invalid and aria-describedby on the control, a server-rejected address shown on the email field; token form has a visible label and autocomplete.",
+      "files": [
+        "src/components/waitlist/form.tsx",
+        "src/components/registry/token-request.tsx"
+      ],
+      "evidence": [
+        "07-waitlist-form-invalid-empty--light-1440.png",
+        "08-waitlist-form-invalid-email--dark-375.png",
+        "10-waitlist-form-error--light-1440.png",
+        "87-registry-token-ask-invalid--light-1440.png",
+        "metrics.json validation.inlineErrors, emailState.ariaInvalid 1, errorState.emailAriaInvalid 'true' + describedby"
+      ]
+    },
+    "COM-18": {
+      "status": "fixed",
+      "how": "Notices are ui/alert: success for joined/sent, warning for the expired link, error for a failed submit.",
+      "files": [
+        "src/components/waitlist/form.tsx",
+        "src/components/registry/token-request.tsx"
+      ],
+      "evidence": [
+        "13-waitlist-form-success--light-1440.png",
+        "14-waitlist-form-success-redirect--light-1440.png",
+        "11-waitlist-form-error-ratelimit--light-1440.png",
+        "90-registry-token-sent-full--light-1440.png",
+        "91-registry-token-expired-full--light-1440.png"
+      ]
+    },
+    "COM-19": {
+      "status": "fixed",
+      "how": "Panels, grids and the Landed frame are ui/card (via Panel / PanelGrid), matching the landing tier cards.",
+      "files": [
+        "src/components/compare/ruled.tsx",
+        "src/app/compare/page.tsx",
+        "src/components/compare/compare-page.tsx",
+        "src/components/registry/views.tsx"
+      ],
+      "evidence": [
+        "41-compare-index-card-hover--dark-1440.png",
+        "55-compare-fullcalendar-choose--light-1440.png"
+      ]
+    },
+    "COM-20": {
+      "status": "fixed",
+      "how": "Registry pages get their h1 from PageHero.",
+      "files": [
+        "src/components/registry/views.tsx"
+      ],
+      "evidence": [
+        "85-registry-token-ask-full--light-1440.png",
+        "metrics.json: no page with h1Count 0"
+      ]
+    },
+    "COM-21": {
+      "status": "fixed",
+      "how": "Focus moves to the result on every swap: success alert, failure alert, the rejected email field, the RSVP outcome, and back to the choices on 'change answer'.",
+      "files": [
+        "src/components/waitlist/form.tsx",
+        "src/components/pricing/invite.tsx"
+      ],
+      "evidence": [
+        "metrics.json waitlist.success.focus 'alert', failureFocus.slot 'alert', errorState.focusMoved 'email'; pricing.rsvpFocusAfterAnswer 'status'",
+        "27-pricing-invite-accepted--light-1440.png"
+      ]
+    },
+    "COM-22": {
+      "status": "fixed",
+      "how": "Link-cards carry an inset focus ring; raw links pick up the global 2px ring.",
+      "files": [
+        "src/app/compare/page.tsx",
+        "src/components/compare/compare-page.tsx"
+      ],
+      "evidence": [
+        "42-compare-index-card-focus--light-1440.png",
+        "59-compare-fullcalendar-source-link-focus--light-1440.png",
+        "metrics.json sourceLinkFocus outline 'solid 2px'"
+      ]
+    },
+    "COM-23": {
+      "status": "fixed",
+      "how": "The table no longer scrolls, so there is no scroller to label; both tables have a caption, a named first column and scoped headers.",
+      "files": [
+        "src/components/compare/ruled.tsx",
+        "src/components/compare/compare-page.tsx",
+        "src/app/pricing/page.tsx"
+      ],
+      "evidence": [
+        "metrics.json tables[]: caption true, emptyHeaders 0, scrolls false"
+      ]
+    },
+    "COM-24": {
+      "status": "fixed",
+      "how": "'change answer' is a Button (24px, 28px on touch); the breadcrumb link has a 24px box.",
+      "files": [
+        "src/components/pricing/invite.tsx",
+        "src/components/compare/compare-page.tsx"
+      ],
+      "evidence": [
+        "28-pricing-invite-accepted-focus-change--light-375.png",
+        "metrics.json changeAnswer h 24/28; smallTargets empty on every page"
+      ]
+    },
+    "COM-25": {
+      "status": "fixed",
+      "how": "Card titles are h3.",
+      "files": [
+        "src/app/compare/page.tsx"
+      ],
+      "evidence": [
+        "40-compare-index-full--light-1440.png"
+      ]
+    },
+    "COM-26": {
+      "status": "fixed",
+      "how": "Verdicts and scores use text-success-foreground / text-warning-foreground at text-xs; the check icon and invite stripe use the success token.",
+      "files": [
+        "src/components/compare/compare-page.tsx",
+        "src/app/compare/page.tsx",
+        "src/components/pricing/invite.tsx"
+      ],
+      "evidence": [
+        "52-compare-fullcalendar-table--light-1440.png",
+        "42-compare-index-card-focus--light-1440.png",
+        "metrics.json lowContrast empty on every page"
+      ]
+    },
+    "COM-27": {
+      "status": "fixed",
+      "how": "No arbitrary font sizes remain; mono micro-labels are text-xs through site Mono.",
+      "files": [
+        "src/components/compare/compare-page.tsx",
+        "src/app/compare/page.tsx",
+        "src/app/pricing/page.tsx",
+        "src/components/pricing/invite.tsx",
+        "src/components/registry/token-setup.tsx"
+      ],
+      "evidence": [
+        "census round-2: text[] 0 for the commerce bucket",
+        "51-compare-fullcalendar-hero--light-1440.png"
+      ]
+    },
+    "COM-28": {
+      "status": "fixed",
+      "how": "The migration arrow is text-brand-foreground; the tier dot (landing's file) is already bg-brand.",
+      "files": [
+        "src/components/compare/compare-page.tsx"
+      ],
+      "evidence": [
+        "56-compare-fullcalendar-migration--light-1440.png"
+      ]
+    },
+    "COM-29": {
+      "status": "fixed",
+      "how": "Scale utilities throughout (h-104, min-h-96, md:grid-cols-2, w-104).",
+      "files": [
+        "src/components/pricing/invite.tsx",
+        "src/components/registry/landed.tsx",
+        "src/components/compare/compare-page.tsx"
+      ],
+      "evidence": [
+        "census round-2: zero arbitrary-value hits for the commerce bucket"
+      ]
+    },
+    "COM-30": {
+      "status": "fixed",
+      "how": "Phase A made Reveal CSS-only; with JavaScript off every section on these pages is visible.",
+      "files": [
+        "src/components/landing/reveal.tsx (site-shared)"
+      ],
+      "evidence": [
+        "95-nojs-compare-fullcalendar-full--light-1440.png",
+        "96-nojs-waitlist-full--light-1440.png",
+        "97-nojs-pricing-full--light-1440.png",
+        "metrics.json nojs hiddenReveals 0 / 0 / 0"
+      ]
+    },
+    "COM-31": {
+      "status": "fixed",
+      "how": "The calendar is a next/dynamic chunk with a server-rendered frame that already shows the invite; the card imports only types from kloq. Landed uses the same chunk. Neither page imports generated.json any more.",
+      "files": [
+        "src/components/pricing/invite.tsx",
+        "src/components/pricing/invite-calendar.tsx",
+        "src/components/pricing/invite-frame.tsx",
+        "src/components/registry/landed.tsx",
+        "src/app/pricing/page.tsx",
+        "src/app/registry/welcome/page.tsx"
+      ],
+      "evidence": [
+        "97-nojs-pricing-full--light-1440.png",
+        "94-registry-preview-welcome-paid--light-1440.png"
+      ]
+    },
+    "COM-32": {
+      "status": "deferred",
+      "how": "Not in my files: pages stay request-rendered while the header and footer await the flag. Needs flag precompute in flags.ts / site-chrome.tsx.",
+      "files": [],
+      "evidence": []
+    },
+    "COM-33": {
+      "status": "partial",
+      "how": "The pricing outro and the invite outcome link to checkout with a plain <a>. The tier card's Source button is landing/tier-cards.tsx and still goes through next/link.",
+      "files": [
+        "src/app/pricing/page.tsx",
+        "src/components/pricing/invite.tsx"
+      ],
+      "evidence": [
+        "metrics.json specEquivalent.checkoutLinks",
+        "38-pricing-outro-hover--light-1440.png"
+      ]
+    }
+  },
+  "also_fixed": [
+    "/registry/welcome overflowed horizontally at 375 (the code panes blew out an auto grid track) — never captured in round 1; fixed with grid-cols-1 + min-w-0 (94-registry-preview-welcome-paid--light-375.png).",
+    "e2e/pricing.spec.ts 'every link resolves' used to request /api/checkout, which mints a Stripe session whenever the flag is off; it now asserts the link exists and skips it.",
+    "e2e/waitlist.spec.ts proxy test reused one IP and six fixed addresses, so the limiter (5 per IP per 10 min, 2 per address per hour) failed every third run in an hour; it now uses a fresh IP and addresses per run. Two tests added: inline validation + focus on the form, and install CTA label/href pairing on the compare pages."
+  ],
+  "notes": [
+    "94-registry-preview-* shots came from a temporary dev-only route that rendered TokenReady / WelcomeReady / WelcomePending with a fake token. The route is deleted; the sweep cannot reproduce them without a Stripe customer.",
+    "src/components/registry/what-lands.json is generated from src/registry/generated.json by screenshots/audit/_scripts/commerce-what-lands.mjs. Re-run it after `npm run registry:build`.",
+    "Census round-2, commerce bucket: one hit, the waitlist honeypot <input hidden> (not a control; no primitive applies).",
+    "React logged \"Can't perform a React state update on a component that hasn't mounted yet\" three times across the sweeps, always at 375 or 768 wide (compare index, compare detail, the registry preview), and one hydration mismatch on /compare/fullcalendar at dark-375 in an earlier pass. Neither reproduced in 48 targeted reloads; other fixers were editing shared chrome at the time."
+  ],
+  "verification": {
+    "typecheck": "npm run typecheck clean (site + kloq)",
+    "unit": "npm test: 65 files, 3597 tests passed",
+    "eslint": "0 errors, 0 warnings on every file touched",
+    "e2e": "waitlist.spec.ts: all 4 tests have passed on the final code (19:3x full run 5 passed / 3 skipped across both specs; 20:3x 4 passed / 3 skipped). pricing.spec.ts: 1 passed, 3 skipped — the dev flag is on, so /pricing redirects; its assertions are repeated with the flag off in the sweep (metrics.json specEquivalent: all true at 8 scheme/width combos). Runs after ~20:45 fail on page.goto 30s timeouts while the dev server is taking 5-24s per page under other agents' load.",
+    "census": "commerce bucket: 1 hit (waitlist honeypot input), down from the round-1 baseline"
+  }
+}

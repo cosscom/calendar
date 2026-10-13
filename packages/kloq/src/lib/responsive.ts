@@ -14,7 +14,7 @@ export const NARROW_BREAKPOINT = 640;
 export const MEDIUM_BREAKPOINT = 900;
 export const MEDIUM_DAYS = 3;
 
-const NARROW_SAFE_VIEWS: readonly KloqView[] = ["day", "agenda", "month"];
+const NARROW_SAFE_VIEWS: readonly KloqView[] = ["day", "agenda", "month", "year"];
 
 interface ResponsiveConfig {
   breakpoint?: number;
@@ -62,7 +62,10 @@ export function resolveResponsive(
     ? Math.max(MIN_N_DAY_VIEW, Math.floor(setting.mediumDays as number))
     : MEDIUM_DAYS;
   const collapseTo =
-    setting.collapseTo !== undefined && isNarrowSafe(setting.collapseTo) && setting.collapseTo !== "month"
+    setting.collapseTo !== undefined &&
+    isNarrowSafe(setting.collapseTo) &&
+    setting.collapseTo !== "month" &&
+    setting.collapseTo !== "year"
       ? setting.collapseTo
       : "day";
   return {
@@ -74,7 +77,7 @@ export function resolveResponsive(
   };
 }
 
-/** Day, agenda and (compact) month read well narrow; a numeric `1` is the day view spelled differently. */
+/** Day, agenda, (compact) month and a two-column year read well narrow; a numeric `1` is the day view spelled differently. */
 export function isNarrowSafe(view: KloqView | undefined): boolean {
   if (view === undefined) return false;
   if (typeof view === "number") return view < MIN_N_DAY_VIEW;
@@ -115,7 +118,7 @@ export function effectiveView(
   if (!Number.isFinite(width) || width <= 0) return same;
   if (width < cfg.breakpoint) {
     if (isNarrowSafe(intent)) return same;
-    return { intent, effective: intent === "year" ? "month" : cfg.collapseTo, collapsed: true };
+    return { intent, effective: cfg.collapseTo, collapsed: true };
   }
   if (cfg.mediumBreakpoint > 0 && width < cfg.mediumBreakpoint) {
     const wide =

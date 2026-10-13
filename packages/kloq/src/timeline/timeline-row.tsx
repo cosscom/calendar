@@ -2,7 +2,7 @@
 
 /** timeline-row — one lane's strip of canvas, with its bars stacked into sub-rows. */
 
-import { useMemo, useState } from "react";
+import { memo, useMemo } from "react";
 import type React from "react";
 import type { KloqAxis } from "../lib/axis";
 import type { PlacedEvent } from "../lib/calendar-types";
@@ -11,26 +11,24 @@ import { layoutLane, maxSubRows } from "../lib/timeline-layout";
 import type { PlacedOccurrence } from "../lib/projection";
 import { useSlots } from "../calendar/slots";
 import { useKloqSettings } from "../calendar/settings-context";
-import type { WorkingHours } from "../calendar/time-shade";
-import { ticksOf, type TimelineWindow } from "../lib/timeline-window";
-import { DEFAULT_WORKING_HOURS, offHoursBands } from "./timeline-shade";
+import { EventOverflow } from "../calendar/event-overflow";
+import { samePlacement } from "../calendar/event-block";
+import type { TimelineWindow } from "../lib/timeline-window";
 import { rovingTab } from "../lib/roving";
-import { cn } from "../lib/utils";
-import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
-import { EVENT_COLORS } from "../lib/event-palette";
-import { eventTitle, plural } from "../lib/event-text";
+import { plural } from "../lib/event-text";
+import { ALL_DAY_LABEL, formatBarRange } from "./timeline-block";
 
 export interface TimelineRowProps {
   lane: Lane;
   events: PlacedOccurrence[];
   axis: KloqAxis;
-  /** the window `events`' `startMin`/`endMin` are measured from — needed to draw ticks, shading, and to format bar times */
+  /** the window `events`' `startMin`/`endMin` are measured from */
   window: TimelineWindow;
   rowHeight: number;
   barHeight: number;
   selectedId: string | null;
-  /** false = no working-hours tint, mirroring `WeekGrid`'s `workingHours` prop */
-  workingHours?: WorkingHours | false;
+  /** every selected bar, when several can be; omit and `selectedId` alone decides */
+  selectedIds?: ReadonlySet<string>;
   registerNode: (id: string, node: HTMLElement | null) => void;
   onEventPointerDown?: (
     e: React.PointerEvent<HTMLElement>,
@@ -39,16 +37,62 @@ export interface TimelineRowProps {
   onEventActivate?: (event: PlacedEvent) => void;
   /** the one event carrying `tabIndex={0}` — see `lib/roving.ts` */
   rovingId?: string | null;
-  /**
-   * the drag engine's horizontal origin (`TimelineDragOpts.trackRef`) — every
-   * row's own left edge lines up with every other's (a fixed-width gutter
-   * precedes each one), so any one row can stand in for "the track". Passed
-   * only on the first rendered row.
-   */
+  /** the drag engine's horizontal origin; passed only on the first rendered row */
   trackRef?: React.RefObject<HTMLDivElement | null>;
 }
 
-export function TimelineRow({
+/** Runs of overlapping bars that contain at least one hidden one. */
+function hiddenClusters(
+  events: readonly PlacedOccurrence[],
+  isHidden: (id: string) => boolean,
+): { endMin: number; hidden: PlacedOccurrence[] }[] {
+  const sorted = [...events].sort((a, b) => a.startMin - b.startMin);
+  const out: { endMin: number; hidden: PlacedOccurrence[] }[] = [];
+  let cur: { endMin: number; hidden: PlacedOccurrence[] } | null = null;
+  for (const e of sorted) {
+    if (!cur || e.startMin >= cur.endMin) {
+      if (cur?.hidden.length) out.push(cur);
+      cur = { endMin: e.endMin, hidden: [] };
+    } else cur.endMin = Math.max(cur.endMin, e.endMin);
+    if (isHidden(e.id)) cur.hidden.push(e);
+  }
+  if (cur?.hidden.length) out.push(cur);
+  return out;
+}
+
+const CHIP_WIDTH = 64;
+
+const isSelected = (p: TimelineRowProps, id: string) =>
+  p.selectedIds ? p.selectedIds.has(id) : id === p.selectedId;
+
+/** A store write hands every row a fresh bucket; only the row whose bars changed renders. */
+function sameRow(a: TimelineRowProps, b: TimelineRowProps): boolean {
+  if (
+    a.lane !== b.lane ||
+    a.axis !== b.axis ||
+    a.window !== b.window ||
+    a.rowHeight !== b.rowHeight ||
+    a.barHeight !== b.barHeight ||
+    a.registerNode !== b.registerNode ||
+    a.onEventPointerDown !== b.onEventPointerDown ||
+    a.onEventActivate !== b.onEventActivate ||
+    a.trackRef !== b.trackRef ||
+    a.events.length !== b.events.length
+  )
+    return false;
+  const multi = (p: TimelineRowProps) => (p.selectedIds?.size ?? 0) > 1;
+  if (multi(a) !== multi(b)) return false;
+  return a.events.every((e, i) => {
+    const o = b.events[i];
+    return (
+      samePlacement(e, o) &&
+      isSelected(a, e.id) === isSelected(b, o.id) &&
+      rovingTab(a.rovingId, e.id) === rovingTab(b.rovingId, o.id)
+    );
+  });
+}
+
+export const TimelineRow = memo(function TimelineRow({
   lane,
   events,
   axis,
@@ -56,7 +100,7 @@ export function TimelineRow({
   rowHeight,
   barHeight,
   selectedId,
-  workingHours = DEFAULT_WORKING_HOURS,
+  selectedIds,
   registerNode,
   onEventPointerDown,
   onEventActivate,
@@ -68,51 +112,24 @@ export function TimelineRow({
   const height = lane.height ?? rowHeight;
   const cap = maxSubRows(lane, rowHeight, barHeight);
   const layout = useMemo(() => layoutLane(events, cap), [events, cap]);
-  const hiddenEvents = useMemo(
-    () => events.filter((e) => layout.get(e.id)?.hidden),
+  const clusters = useMemo(
+    () => hiddenClusters(events, (id) => layout.get(id)?.hidden === true),
     [events, layout],
   );
-
-  const ticks = useMemo(() => ticksOf(window, g.locale), [window, g.locale]);
-  const bands = useMemo(
-    () => (workingHours ? offHoursBands(window, workingHours) : []),
-    [window, workingHours],
-  );
+  const many = (selectedIds?.size ?? 0) > 1;
 
   return (
     <div
       ref={trackRef}
-      className="relative border-b border-border"
+      className="relative shrink-0 border-b border-border"
       style={{ width: axis.extentPx, height }}
       data-slot="timeline-row"
       data-lane={lane.id}
     >
-      {/* working-hours tint, drawn beneath the tick grid and every bar */}
-      {bands.map((b) => (
-        <div
-          key={`${b.startMin}:${b.endMin}`}
-          aria-hidden
-          className="cal-offhours pointer-events-none absolute inset-y-0 z-0"
-          style={{ left: axis.toPx(b.startMin), width: axis.toPx(b.endMin) - axis.toPx(b.startMin) }}
-        />
-      ))}
-
-      {/* tick grid — same major/minor weight distinction as the header */}
-      {ticks.map((tick) => (
-        <div
-          key={tick.min}
-          aria-hidden
-          className={cn(
-            "pointer-events-none absolute inset-y-0 z-0 border-l",
-            tick.major ? "border-border" : "border-border/40",
-          )}
-          style={{ left: axis.toPx(tick.min) }}
-        />
-      ))}
-
       {events.map((event) => {
         const slot = layout.get(event.id);
         if (!slot || slot.hidden) return null;
+        const inSelection = selectedIds ? selectedIds.has(event.id) : event.id === selectedId;
         return (
           <C.TimelineBlock
             key={event.id}
@@ -122,7 +139,8 @@ export function TimelineRow({
             width={Math.max(2, axis.durationToPx(event.endMin - event.startMin))}
             top={slot.row * barHeight}
             height={barHeight - 2}
-            selected={event.id === selectedId}
+            selected={inSelection}
+            multi={many && inSelection}
             tabIndex={rovingTab(rovingId, event.id)}
             registerNode={registerNode}
             onPointerDown={onEventPointerDown}
@@ -130,61 +148,31 @@ export function TimelineRow({
           />
         );
       })}
-      {hiddenEvents.length > 0 ? (
-        <TimelineMoreButton hidden={hiddenEvents} onSelect={onEventActivate} />
-      ) : null}
+      {clusters.map((cluster) => {
+        const n = cluster.hidden.length;
+        return (
+          <EventOverflow
+            key={cluster.hidden[0].id}
+            count={n}
+            events={cluster.hidden}
+            label={`Show ${plural(n, "more event")} on ${lane.label}`}
+            heading={plural(n, "more event")}
+            onSelect={onEventActivate}
+            rowMeta={(e) =>
+              e.allDay ? ALL_DAY_LABEL : formatBarRange(window, g, e.startMin, e.endMin)
+            }
+            side="top"
+            align="start"
+            className="absolute bottom-1 bg-background after:absolute after:inset-x-0 after:-inset-y-0.75"
+            style={{
+              left: Math.max(
+                2,
+                Math.min(axis.extentPx - CHIP_WIDTH, axis.toPx(cluster.endMin) + 4),
+              ),
+            }}
+          />
+        );
+      })}
     </div>
   );
-}
-
-/**
- * The lane's overflow control — same treatment as `all-day-lane.tsx`'s own
- * `LaneMoreButton` (itself "the same treatment as the month view's"): a real
- * `data-cal-more` trigger with an accessible name, not a bare count, that
- * opens a popover listing what the cap hid.
- */
-function TimelineMoreButton({
-  hidden,
-  onSelect,
-}: {
-  hidden: PlacedOccurrence[];
-  onSelect?: (event: PlacedEvent) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const n = hidden.length;
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
-        data-cal-more
-        className="absolute right-1 bottom-1 z-20 cursor-pointer rounded-[4px] px-1 text-[11px] leading-none text-muted-foreground outline-none transition-colors duration-150 hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
-        aria-label={`Show ${plural(n, "more booking")}`}
-      >
-        +{n} more
-      </PopoverTrigger>
-      <PopoverPopup className="w-56" side="top" align="end">
-        <div className="flex flex-col gap-1">
-          <div className="px-1 pb-1 text-xs font-medium text-muted-foreground">
-            {plural(n, "more booking")}
-          </div>
-          {hidden.map((event) => {
-            const c = EVENT_COLORS[event.color];
-            return (
-              <button
-                key={event.id}
-                type="button"
-                onClick={() => {
-                  setOpen(false);
-                  onSelect?.(event);
-                }}
-                className="flex cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-xs outline-none transition-colors duration-150 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", c.bar)} />
-                <span className="truncate font-medium">{eventTitle(event)}</span>
-              </button>
-            );
-          })}
-        </div>
-      </PopoverPopup>
-    </Popover>
-  );
-}
+}, sameRow);

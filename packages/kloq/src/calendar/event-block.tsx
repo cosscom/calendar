@@ -21,6 +21,7 @@ import {
   EVENT_TIME_CSS,
 } from "../lib/event-palette";
 import { eventTitle } from "../lib/event-text";
+import { FOCUS_RING } from "./cell-classes";
 
 export { EVENT_COLORS };
 
@@ -48,6 +49,40 @@ export interface EventBlockProps {
   onActivate?: (event: PlacedEvent) => void;
 }
 
+
+const sameShallow = (a: unknown, b: unknown): boolean => {
+  if (Object.is(a, b)) return true;
+  if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
+  if (Array.isArray(a) || Array.isArray(b)) return false;
+  const ra = a as Record<string, unknown>;
+  const rb = b as Record<string, unknown>;
+  const keys = Object.keys(ra);
+  return keys.length === Object.keys(rb).length && keys.every((k) => Object.is(ra[k], rb[k]));
+};
+
+/** Field-equal placements: a re-projection hands every block a new object for the same event. */
+export function samePlacement(a: PlacedEvent, b: PlacedEvent): boolean {
+  if (a === b) return true;
+  const ra = a as unknown as Record<string, unknown>;
+  const rb = b as unknown as Record<string, unknown>;
+  const keys = Object.keys(ra);
+  return keys.length === Object.keys(rb).length && keys.every((k) => sameShallow(ra[k], rb[k]));
+}
+
+function sameBlock(a: EventBlockProps, b: EventBlockProps): boolean {
+  return (
+    samePlacement(a.event, b.event) &&
+    sameShallow(a.layout, b.layout) &&
+    sameShallow(a.selection, b.selection) &&
+    a.dayCount === b.dayCount &&
+    a.dayNamesShort === b.dayNamesShort &&
+    a.selected === b.selected &&
+    a.tabIndex === b.tabIndex &&
+    a.registerNode === b.registerNode &&
+    a.onPointerDown === b.onPointerDown &&
+    a.onActivate === b.onActivate
+  );
+}
 
 export const EventBlock = memo(function EventBlock({ event, dayCount, dayNamesShort, layout, selected, selection, tabIndex, registerNode, onPointerDown, onActivate }: EventBlockProps) {
   const g = useKloqSettings();
@@ -118,12 +153,13 @@ export const EventBlock = memo(function EventBlock({ event, dayCount, dayNamesSh
       aria-label={label}
       tabIndex={tabIndex ?? (selected ? 0 : -1)}
       className={cn(
-        "group absolute z-10 flex cursor-grab touch-none select-none flex-col rounded-md pl-2.5 pr-2 outline-none transition-[background-color,box-shadow] duration-150",
+        "group absolute z-10 flex cursor-grab touch-none select-none flex-col rounded-md pl-2.5 pr-2 transition-[background-color,box-shadow] duration-150",
         before && "rounded-t-none",
         after && "rounded-b-none",
         // the per-column list is `pointer-events-none`
         "pointer-events-auto",
-        "focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
+        "focus-visible:z-20",
+        FOCUS_RING,
         compact ? "justify-center py-0" : "gap-0.5 py-1.5",
         c.tint,
         c.ink,
@@ -163,11 +199,11 @@ export const EventBlock = memo(function EventBlock({ event, dayCount, dayNamesSh
           </span>
         ) : (
           <>
-            <span className="truncate text-[13px] font-medium leading-tight">
+            <span className="truncate text-(length:--kloq-event-font-size) font-medium leading-tight">
               {title}
             </span>{" "}
             <span
-              className="truncate text-[11px] leading-tight"
+              className="truncate text-(length:--kloq-event-time-font-size) leading-tight"
               style={{ color: EVENT_TIME_CSS }}
               data-slot="event-time"
             >
@@ -202,4 +238,4 @@ export const EventBlock = memo(function EventBlock({ event, dayCount, dayNamesSh
       )}
     </div>
   );
-});
+}, sameBlock);

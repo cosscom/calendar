@@ -2,8 +2,9 @@
 @reference "../globals.css";
 @import "../../components/docs/components.css";
 
-/* Prose: 16/1.7 body, a hairline above every h2 (the ruled sheet), quiet underlined links.
-   Like fumadocs' own typography, nothing here reaches into `.not-prose` subtrees. */
+/* Prose: 16/1.7 body, a hairline above every h2 (the ruled sheet). Links carry the site's
+   TEXT_LINK recipe from the MDX `a` component. Like fumadocs' own typography, nothing here
+   reaches into `.not-prose` subtrees. */
 #nd-page .prose {
   font-size: 1rem;
   line-height: 1.7;
@@ -13,7 +14,7 @@
       @apply my-5 text-pretty;
     }
     &:is(h2) {
-      @apply mt-14 mb-4 border-t pt-6 font-heading text-2xl leading-tight font-semibold tracking-[-0.02em];
+      @apply mt-14 mb-4 border-t pt-6 font-heading text-2xl leading-tight font-semibold tracking-tight;
     }
     &:is(h3) {
       @apply mt-10 mb-3 font-heading text-lg leading-snug font-semibold tracking-tight;
@@ -27,7 +28,7 @@
       text-decoration: none;
     }
     &:is(h2, h3, h4) > a[data-card]::after {
-      content: "#";
+      content: "#" / "";
       @apply ms-2 font-mono text-sm font-normal text-muted-foreground opacity-0 transition-opacity;
     }
     &:is(h2, h3, h4):hover > a[data-card]::after {
@@ -35,12 +36,6 @@
     }
     &:is(h2, h3, h4) > button {
       display: none;
-    }
-    &:is(a:not([data-card])) {
-      @apply font-normal text-foreground underline decoration-border underline-offset-4 transition-colors;
-    }
-    &:is(a:not([data-card])):hover {
-      @apply decoration-foreground opacity-100;
     }
     &:is(ul, ol) {
       @apply my-5 ps-5;
@@ -56,9 +51,8 @@
     }
   }
 
-  /* running text keeps a 44rem measure; frames (code, demos, examples, playground) span the column */
-  & > :is(p, ul, ol, blockquote, dl, table),
-  & > div:has(> table),
+  /* text keeps a 44rem measure; frames (code, demos, examples, playground) span the column */
+  & > :is(p, ul, ol, blockquote, dl, .docs-table, .docs-callout),
   & > :is(h1, h2, h3, h4) > a[data-card] {
     max-width: 44rem;
   }

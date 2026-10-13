@@ -5,7 +5,7 @@
  * where it came from. Verified numbers (version, publish date, weekly downloads,
  * declared dependencies, peer React range) were read from the npm registry on
  * the date in `CHECKED`; licence and price facts come from each project's own
- * pricing page, linked in `sources`.
+ * pages, linked in `sources`.
  *
  * A comparison page that overstates its case gets found out in one `npm view`.
  * The pages are also the only place kloq admits, in public, where it loses —
@@ -52,19 +52,41 @@ export interface Competitor {
   chooseKloq: { title: string; body: string }[];
   /** what moving over actually involves */
   migration: { from: string; to: string; note: string }[];
-  sources: { label: string; href: string }[];
+  sources: Source[];
 }
 
-/** Shared kloq facts, so three pages can't tell three different stories. */
-export const KLOQ = {
-  license: "MIT on npm",
-  price: "$0 on npm · $299 one-time, per team, for the source",
-  react: "React 19",
-  deps: 5,
-  version: "0.1.0",
-} as const;
+type SourceKind = "npm" | "pricing" | "docs" | "repo";
+type Source = { label: string; href: string; kind: SourceKind };
 
-const FULLCALENDAR: Competitor = {
+const SOURCE_NOUN: Record<Exclude<SourceKind, "npm">, string> = {
+  pricing: "pricing page",
+  docs: "documentation",
+  repo: "GitHub repository",
+};
+
+/** Where a page's numbers were read, said from the sources it lists. */
+export function sourcedFrom({ name, sources }: Pick<Competitor, "name" | "sources">): string {
+  const kinds = new Set(sources.map((s) => s.kind));
+  const own = (["pricing", "docs", "repo"] as const).filter((k) => kinds.has(k)).map((k) => SOURCE_NOUN[k]);
+  const theirs = own.length ? `${name}'s ${own.join(" and ")}` : "";
+  return [kinds.has("npm") ? "npm" : "", theirs].filter(Boolean).join(" and ");
+}
+
+/**
+ * While the waitlist is open nothing on the site states a price or calls kloq free or paid.
+ * `waitlist` is the wording an entry takes then; `null` drops the entry.
+ */
+type Waitlist<T> = T & { waitlist?: Partial<T> | null };
+
+interface CompetitorDef extends Omit<Competitor, "rows" | "chooseThem" | "chooseKloq" | "migration"> {
+  rows: Waitlist<CompareRow>[];
+  chooseThem: Waitlist<Competitor["chooseThem"][number]>[];
+  chooseKloq: Waitlist<Competitor["chooseKloq"][number]>[];
+  migration: Waitlist<Competitor["migration"][number]>[];
+  waitlist?: Pick<Partial<Competitor>, "verdict" | "lede">;
+}
+
+const FULLCALENDAR: CompetitorDef = {
   slug: "fullcalendar",
   name: "FullCalendar",
   pkg: "@fullcalendar/react",
@@ -87,6 +109,7 @@ const FULLCALENDAR: Competitor = {
       label: "What costs money",
       kloq: "Only the source drop — every feature is free on npm",
       them: "Premium plugins: timeline view, vertical resource view, print optimisation",
+      waitlist: { label: "What needs a licence key", kloq: "Nothing — every feature is in the npm build" },
     },
     {
       label: "Price for the paid tier",
@@ -94,17 +117,20 @@ const FULLCALENDAR: Competitor = {
       them: "From $480 per year, 1–10 developers",
       win: true,
       note: "FullCalendar Premium is a renewing subscription; lapsing keeps the last version you paid for.",
+      waitlist: null,
     },
     {
       label: "Drag to create, move, resize",
       kloq: "Free",
       them: "Free",
       note: "Neither charges for the basic gestures.",
+      waitlist: { kloq: "Built in", them: "Built in", note: "Both ship the basic gestures in the core." },
     },
     {
       label: "Resource / timeline views",
       kloq: "Built in, free",
       them: "Premium plugins",
+      waitlist: { kloq: "Built in" },
       note: "kloq schedules rooms, staff or machines on a horizontal timeline with the same drag primitives as the calendar: create, move a bar across rows to reassign its resource, resize, a context menu, zoom and a now indicator. FullCalendar's plugins are older and go further: theirs groups resources into a tree, and kloq has no grouping and is untested past a few hundred rows. Above that, or if you need a resource hierarchy, theirs is the one that works.",
     },
     {
@@ -124,6 +150,7 @@ const FULLCALENDAR: Competitor = {
       kloq: "Yes — the source tier lands the whole library in your repo",
       them: "Premium includes source access; the MIT core is editable by forking",
       win: true,
+      waitlist: { kloq: "Yes — the registry lands the whole library in your repo" },
     },
     {
       label: "Styling",
@@ -163,10 +190,16 @@ const FULLCALENDAR: Competitor = {
     {
       title: "You want to own the code",
       body: "The source tier is a one-time purchase that lands the whole library under components/kloq/ through the shadcn registry. Changing a spring is a line, not a fork and a maintenance burden.",
+      waitlist: {
+        body: "The registry lands the whole library under components/kloq/ through the shadcn CLI. Changing a spring is a line, not a fork and a maintenance burden.",
+      },
     },
     {
       title: "You would rather not renew a licence forever",
       body: "$299 once against $480 a year. Over three years that is the difference between one invoice and three, and nothing stops working if you never pay again.",
+      waitlist: {
+        body: "FullCalendar Premium is a renewing subscription. kloq's source lands as files in your repo, and nothing in them stops working later.",
+      },
     },
     {
       title: "You want a design surface, not just a widget",
@@ -196,13 +229,13 @@ const FULLCALENDAR: Competitor = {
     },
   ],
   sources: [
-    { label: "FullCalendar pricing", href: "https://fullcalendar.io/pricing" },
-    { label: "FullCalendar premium plugins", href: "https://fullcalendar.io/docs/premium" },
-    { label: "@fullcalendar/react on npm", href: "https://www.npmjs.com/package/@fullcalendar/react" },
+    { label: "FullCalendar pricing", href: "https://fullcalendar.io/pricing", kind: "pricing" },
+    { label: "FullCalendar premium plugins", href: "https://fullcalendar.io/docs/premium", kind: "docs" },
+    { label: "@fullcalendar/react on npm", href: "https://www.npmjs.com/package/@fullcalendar/react", kind: "npm" },
   ],
 };
 
-const REACT_BIG_CALENDAR: Competitor = {
+const REACT_BIG_CALENDAR: CompetitorDef = {
   slug: "react-big-calendar",
   name: "react-big-calendar",
   pkg: "react-big-calendar",
@@ -220,6 +253,7 @@ const REACT_BIG_CALENDAR: Competitor = {
       kloq: "MIT on npm",
       them: "MIT",
       note: "Neither has a paid feature gate.",
+      waitlist: { note: "Neither gates a feature." },
     },
     {
       label: "Price",
@@ -227,6 +261,7 @@ const REACT_BIG_CALENDAR: Competitor = {
       them: "Free",
       loss: true,
       note: "Nothing about react-big-calendar costs money, ever.",
+      waitlist: null,
     },
     {
       label: "Declared runtime dependencies",
@@ -251,6 +286,7 @@ const REACT_BIG_CALENDAR: Competitor = {
       kloq: "Built in, free",
       them: "Not built",
       win: true,
+      waitlist: { kloq: "Built in" },
       note: "react-big-calendar can split its day and week views into per-resource columns, but time still runs top to bottom. Nothing lays resources down the side with time running horizontally, which is what kloq's timeline does.",
     },
     {
@@ -291,6 +327,10 @@ const REACT_BIG_CALENDAR: Competitor = {
     {
       title: "Budget is zero and must stay zero",
       body: "react-big-calendar is MIT with no paid tier at all. kloq's npm build is free too, but the source drop — the part that makes it worth owning — is not.",
+      waitlist: {
+        title: "You need it today",
+        body: "react-big-calendar is on npm now, with nothing to wait for. kloq is opening in small batches behind a waitlist.",
+      },
     },
     {
       title: "You are already on moment, luxon or globalize",
@@ -317,6 +357,9 @@ const REACT_BIG_CALENDAR: Competitor = {
     {
       title: "You want to own it outright",
       body: "You can fork react-big-calendar, and then you own a fork. kloq's source tier is designed to be owned: it lands as ordinary files in your repo and nothing updates under you.",
+      waitlist: {
+        body: "You can fork react-big-calendar, and then you own a fork. kloq's source is designed to be owned: it lands as ordinary files in your repo and nothing updates under you.",
+      },
     },
   ],
   migration: [
@@ -342,12 +385,12 @@ const REACT_BIG_CALENDAR: Competitor = {
     },
   ],
   sources: [
-    { label: "react-big-calendar on GitHub", href: "https://github.com/jquense/react-big-calendar" },
-    { label: "react-big-calendar on npm", href: "https://www.npmjs.com/package/react-big-calendar" },
+    { label: "react-big-calendar on GitHub", href: "https://github.com/jquense/react-big-calendar", kind: "repo" },
+    { label: "react-big-calendar on npm", href: "https://www.npmjs.com/package/react-big-calendar", kind: "npm" },
   ],
 };
 
-const SCHEDULE_X: Competitor = {
+const SCHEDULE_X: CompetitorDef = {
   slug: "schedule-x",
   name: "Schedule-X",
   pkg: "@schedule-x/calendar",
@@ -356,6 +399,10 @@ const SCHEDULE_X: Competitor = {
     "Schedule-X charges for dragging. kloq gives every interaction away on npm and charges once for the files.",
   lede:
     "Schedule-X is a good-looking, modern calendar with a genuinely open MIT core — and a premium tier that a lot of teams only discover after they have built on it. The comparison is really about where each project draws the line between free and paid.",
+  waitlist: {
+    verdict: "Schedule-X keeps dragging in a premium plugin. In kloq every interaction is part of the component.",
+    lede: "Schedule-X is a good-looking, modern calendar with a genuinely open MIT core — and a premium tier that a lot of teams only discover after they have built on it. The comparison is really about what each project keeps out of its core.",
+  },
   version: "4.7.0",
   published: "2026-08-27",
   downloads: 174_285,
@@ -370,24 +417,28 @@ const SCHEDULE_X: Competitor = {
       kloq: "Free on npm",
       them: "Premium plugin",
       win: true,
+      waitlist: { kloq: "In the npm build" },
     },
     {
       label: "Resize",
       kloq: "Free on npm",
       them: "Premium plugin",
       win: true,
+      waitlist: { kloq: "In the npm build" },
     },
     {
       label: "Drag to create",
       kloq: "Free on npm",
       them: "Premium plugin",
       win: true,
+      waitlist: { kloq: "In the npm build" },
     },
     {
       label: "Event modal / panel",
       kloq: "Free on npm",
       them: "Premium plugin",
       win: true,
+      waitlist: { kloq: "In the npm build" },
     },
     {
       label: "Price for the paid tier",
@@ -395,6 +446,7 @@ const SCHEDULE_X: Competitor = {
       them: "€479 per year, or €999 lifetime, plus VAT — per project",
       win: true,
       note: "Schedule-X licenses per project; a dev agency needs one per client project.",
+      waitlist: null,
     },
     {
       label: "Resource scheduler",
@@ -402,6 +454,10 @@ const SCHEDULE_X: Competitor = {
       them: "Premium plugin",
       win: true,
       note: "Both schedule resources on a horizontal axis. kloq's is included at both tiers; Schedule-X's resource view is behind the premium licence.",
+      waitlist: {
+        kloq: "Built in",
+        note: "Both schedule resources on a horizontal axis. kloq's ships in the component; Schedule-X's resource view is behind the premium licence.",
+      },
     },
     {
       label: "Runtime",
@@ -426,6 +482,9 @@ const SCHEDULE_X: Competitor = {
     {
       title: "You want a more established resource scheduler",
       body: "kloq's resource timeline is new in 0.1.0, with no production miles on it yet. Schedule-X's predates it — though theirs sits behind the premium licence and kloq's is free at both tiers.",
+      waitlist: {
+        body: "kloq's resource timeline is new in 0.1.0, with no production miles on it yet. Schedule-X's predates it — though theirs sits behind the premium licence and kloq's is part of the component.",
+      },
     },
     {
       title: "You want a Temporal-based date model",
@@ -444,10 +503,18 @@ const SCHEDULE_X: Competitor = {
     {
       title: "You do not want the interactions behind a paywall",
       body: "Drag, resize, drag-to-create and the event panel are premium plugins in Schedule-X. In kloq they are the free npm build, in full, including the design mode.",
+      waitlist: {
+        title: "You do not want the interactions in a separate plugin",
+        body: "Drag, resize, drag-to-create and the event panel are premium plugins in Schedule-X. In kloq they are the npm build, in full, including the design mode.",
+      },
     },
     {
       title: "You license once, not per project",
       body: "Schedule-X's licence is per project — an agency with ten clients needs ten. kloq's source licence is one purchase for the team, whatever you build with it.",
+      waitlist: {
+        title: "You license per team, not per project",
+        body: "Schedule-X's licence is per project — an agency with ten clients needs ten. kloq's source licence covers the team, whatever you build with it.",
+      },
     },
     {
       title: "You want the code, not a private registry token",
@@ -468,6 +535,7 @@ const SCHEDULE_X: Competitor = {
       from: "createDragAndDropPlugin() (premium)",
       to: "— nothing —",
       note: "There is no plugin to install or pay for.",
+      waitlist: { note: "There is no plugin to install." },
     },
     {
       from: "callbacks.onEventUpdate",
@@ -481,11 +549,35 @@ const SCHEDULE_X: Competitor = {
     },
   ],
   sources: [
-    { label: "Schedule-X premium pricing", href: "https://schedule-x.dev/premium" },
-    { label: "@schedule-x/calendar on npm", href: "https://www.npmjs.com/package/@schedule-x/calendar" },
+    { label: "Schedule-X premium pricing", href: "https://schedule-x.dev/premium", kind: "pricing" },
+    { label: "@schedule-x/calendar on npm", href: "https://www.npmjs.com/package/@schedule-x/calendar", kind: "npm" },
   ],
 };
 
-export const COMPETITORS: Competitor[] = [FULLCALENDAR, REACT_BIG_CALENDAR, SCHEDULE_X];
+const DEFS = [FULLCALENDAR, REACT_BIG_CALENDAR, SCHEDULE_X];
 
-export const competitorBySlug = (slug: string) => COMPETITORS.find((c) => c.slug === slug);
+function entries<T>(items: Waitlist<T>[], selling: boolean): T[] {
+  return items.flatMap(({ waitlist, ...entry }) => {
+    if (selling || waitlist === undefined) return [entry as T];
+    return waitlist === null ? [] : [{ ...entry, ...waitlist } as T];
+  });
+}
+
+function resolve({ waitlist, ...def }: CompetitorDef, selling: boolean): Competitor {
+  return {
+    ...def,
+    ...(selling ? null : waitlist),
+    rows: entries(def.rows, selling),
+    chooseThem: entries(def.chooseThem, selling),
+    chooseKloq: entries(def.chooseKloq, selling),
+    migration: entries(def.migration, selling),
+  };
+}
+
+/** The comparisons in the vocabulary the site is using: `selling` is `sourceCta().tiers`. */
+export const competitors = (selling: boolean): Competitor[] => DEFS.map((def) => resolve(def, selling));
+
+export const competitorBySlug = (slug: string, selling: boolean) => competitors(selling).find((c) => c.slug === slug);
+
+/** Flag-independent: slugs and names for the sitemap and static params. */
+export const COMPETITORS: Competitor[] = competitors(true);

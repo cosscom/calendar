@@ -1,33 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { parseQuickAdd, type QuickAddTokenKind } from "kloq";
-import { useNow } from "./use-now";
+import { parseQuickAdd, QUICK_ADD_KIND_ORDER, QUICK_ADD_KINDS, type QuickAddTokenKind } from "kloq";
+import { Button } from "@/components/ui/button";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-
-/**
- * Natural language → an event, with the phrases it used underlined in place.
- *
- * The underlining is the point, and it is only possible because
- * `parseQuickAdd` reports the exact source offsets of every span it consumed.
- * A parser that returns only a result cannot show its working.
- */
-
-const KIND_CLASS: Record<QuickAddTokenKind, string> = {
-  date: "decoration-sky-500 text-sky-700 dark:text-sky-300",
-  time: "decoration-violet-500 text-violet-700 dark:text-violet-300",
-  duration: "decoration-amber-500 text-amber-700 dark:text-amber-400",
-  attendee: "decoration-emerald-500 text-emerald-700 dark:text-emerald-400",
-  location: "decoration-red-500 text-red-600 dark:text-red-400",
-};
-
-const KIND_DOT: Record<QuickAddTokenKind, string> = {
-  date: "bg-sky-500",
-  time: "bg-violet-500",
-  duration: "bg-amber-500",
-  attendee: "bg-emerald-500",
-  location: "bg-red-500",
-};
+import { Pane, ToolCard } from "./tool-parts";
+import { useNow } from "./use-now";
 
 const EXAMPLES = [
   "lunch with sam@acme.com tomorrow 1pm for 90 minutes",
@@ -47,19 +27,26 @@ const WHEN = new Intl.DateTimeFormat("en-GB", {
 
 const CONFIDENCE: Record<"none" | "partial" | "full", { label: string; className: string }> = {
   none: { label: "nothing recognised", className: "text-muted-foreground" },
-  partial: { label: "partial — a day or a time, not both", className: "text-amber-600 dark:text-amber-400" },
-  full: { label: "full — a day and a time", className: "text-emerald-600 dark:text-emerald-400" },
+  partial: { label: "partial — a day or a time, not both", className: "text-warning-foreground" },
+  full: { label: "full — a day and a time", className: "text-success-foreground" },
 };
 
-export function QuickAddParser() {
-  const [text, setText] = useState("lunch with sam@acme.com tomorrow 1pm for 90 minutes");
+const BLANK = <span className="text-muted-foreground">—</span>;
 
-  // `now` is a parameter of the parser — and it only exists on the client, so
-  // the prerendered HTML can't claim a date that was true at build time
+function Fact({ term, className, children }: { term: string; className?: string; children: React.ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="font-mono text-2xs text-muted-foreground">{term}</dt>
+      <dd className={cn("mt-0.5 text-sm wrap-anywhere", className)}>{children}</dd>
+    </div>
+  );
+}
+
+export function QuickAddParser() {
+  const [text, setText] = useState(EXAMPLES[0]);
   const now = useNow();
   const result = useMemo(() => parseQuickAdd(text, now ?? new Date(0)), [text, now]);
 
-  /** Split the raw input on token boundaries so every consumed span can be marked. */
   const segments = useMemo(() => {
     const out: { text: string; kind: QuickAddTokenKind | null }[] = [];
     let cursor = 0;
@@ -72,40 +59,34 @@ export function QuickAddParser() {
     return out;
   }, [text, result.tokens]);
 
-  const kinds = [...new Set(result.tokens.map((t) => t.kind))];
+  const kinds = QUICK_ADD_KIND_ORDER.filter((kind) => result.tokens.some((t) => t.kind === kind));
+  const confidence = CONFIDENCE[result.confidence];
 
   return (
-    <div className="flex flex-col gap-px overflow-hidden rounded-xl border bg-border">
-      <div className="bg-card p-6">
-        <label htmlFor="quick-add" className="font-mono text-xs text-muted-foreground">
-          type a sentence
-        </label>
-        <input
-          id="quick-add"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          spellCheck={false}
-          autoComplete="off"
-          placeholder="coffee with alex tomorrow at 10 for 45 minutes"
-          className="mt-3 w-full rounded-lg border bg-background px-4 py-3 text-base outline-none focus-visible:border-input focus-visible:ring-[3px] focus-visible:ring-ring/24"
-        />
-        <div className="mt-3 flex flex-wrap gap-2">
+    <ToolCard>
+      <Pane>
+        <Field className="items-stretch">
+          <FieldLabel>Type a sentence</FieldLabel>
+          <Input
+            size="lg"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            spellCheck={false}
+            autoComplete="off"
+            placeholder="coffee with alex tomorrow at 10 for 45 minutes"
+          />
+        </Field>
+        <div role="group" aria-label="Examples" className="mt-3 flex flex-wrap gap-2">
           {EXAMPLES.map((e) => (
-            <button
-              key={e}
-              type="button"
-              onClick={() => setText(e)}
-              className="max-w-full truncate rounded-md border px-2.5 py-1 font-mono text-[11px] text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/24"
-            >
-              {e}
-            </button>
+            <Button key={e} size="xs" variant="outline" className="max-w-full" onClick={() => setText(e)}>
+              <span className="min-w-0 truncate">{e}</span>
+            </Button>
           ))}
         </div>
-      </div>
+      </Pane>
 
-      <div className="bg-card p-6">
-        <span className="font-mono text-xs text-muted-foreground">what it understood</span>
-        <p className="mt-3 break-words font-mono text-lg leading-loose">
+      <Pane label="what it understood">
+        <p className="font-mono text-lg leading-loose wrap-anywhere">
           {segments.length === 0 ? (
             <span className="text-muted-foreground">…</span>
           ) : (
@@ -113,12 +94,10 @@ export function QuickAddParser() {
               seg.kind ? (
                 <span
                   key={i}
-                  className={cn(
-                    "underline decoration-2 underline-offset-[6px]",
-                    KIND_CLASS[seg.kind],
-                  )}
+                  className={cn("rounded-xs underline decoration-2 underline-offset-4", QUICK_ADD_KINDS[seg.kind].mark)}
                 >
                   {seg.text}
+                  <span className="sr-only"> ({QUICK_ADD_KINDS[seg.kind].label})</span>
                 </span>
               ) : (
                 <span key={i}>{seg.text}</span>
@@ -127,74 +106,45 @@ export function QuickAddParser() {
           )}
         </p>
         {kinds.length > 0 && (
-          <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[11px] text-muted-foreground">
+          <p aria-hidden className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-2xs text-muted-foreground">
             {kinds.map((kind) => (
               <span key={kind} className="flex items-center gap-1.5">
-                <span className={cn("size-2 rounded-full", KIND_DOT[kind])} aria-hidden />
-                {kind}
+                <span className={cn("h-0.5 w-3 rounded-full", QUICK_ADD_KINDS[kind].swatch)} />
+                {QUICK_ADD_KINDS[kind].label}
               </span>
             ))}
           </p>
         )}
-      </div>
+      </Pane>
 
-      <div className="bg-card p-6">
-        <span className="font-mono text-xs text-muted-foreground">the event it would create</span>
-        <dl className="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2">
-          <div>
-            <dt className="font-mono text-[11px] text-muted-foreground">title</dt>
-            <dd className="mt-0.5 text-sm">{result.title || <span className="text-muted-foreground">—</span>}</dd>
-          </div>
-          <div>
-            <dt className="font-mono text-[11px] text-muted-foreground">when</dt>
-            <dd className="mt-0.5 text-sm tabular-nums">
-              {!now ? (
-                <span className="text-muted-foreground">…</span>
-              ) : result.start ? (
-                result.allDay ? (
-                  `${WHEN.format(result.start).split(",")[0]}, all day`
-                ) : (
-                  WHEN.format(result.start)
-                )
+      <Pane label="the event it would create">
+        <dl className="grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
+          <Fact term="title">{result.title || BLANK}</Fact>
+          <Fact term="when" className="tabular-nums">
+            {!now ? (
+              <span className="text-muted-foreground">…</span>
+            ) : result.start ? (
+              result.allDay ? (
+                `${WHEN.format(result.start).split(",")[0]}, all day`
               ) : (
-                <span className="text-muted-foreground">—</span>
-              )}
-            </dd>
-          </div>
-          <div>
-            <dt className="font-mono text-[11px] text-muted-foreground">duration</dt>
-            <dd className="mt-0.5 text-sm tabular-nums">
-              {result.durationMin != null ? (
-                `${result.durationMin} min`
-              ) : (
-                <span className="text-muted-foreground">—</span>
-              )}
-            </dd>
-          </div>
-          <div>
-            <dt className="font-mono text-[11px] text-muted-foreground">attendees</dt>
-            <dd className="mt-0.5 text-sm">
-              {result.attendees.length ? (
-                result.attendees.join(", ")
-              ) : (
-                <span className="text-muted-foreground">—</span>
-              )}
-            </dd>
-          </div>
-          <div>
-            <dt className="font-mono text-[11px] text-muted-foreground">location</dt>
-            <dd className="mt-0.5 text-sm">
-              {result.location ?? <span className="text-muted-foreground">—</span>}
-            </dd>
-          </div>
-          <div>
-            <dt className="font-mono text-[11px] text-muted-foreground">confidence</dt>
-            <dd className={cn("mt-0.5 text-sm", CONFIDENCE[result.confidence].className)}>
-              {CONFIDENCE[result.confidence].label}
-            </dd>
-          </div>
+                WHEN.format(result.start)
+              )
+            ) : (
+              BLANK
+            )}
+          </Fact>
+          <Fact term="duration" className="tabular-nums">
+            {result.durationMin != null ? `${result.durationMin} min` : BLANK}
+          </Fact>
+          <Fact term="attendees">{result.attendees.length ? result.attendees.join(", ") : BLANK}</Fact>
+          <Fact term="location">{result.location ?? BLANK}</Fact>
+          <Fact term="confidence" className={confidence.className}>
+            <span role="status">
+              {result.confidence === "full" && result.allDay ? "full — a whole day" : confidence.label}
+            </span>
+          </Fact>
         </dl>
-      </div>
-    </div>
+      </Pane>
+    </ToolCard>
   );
 }

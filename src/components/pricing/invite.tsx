@@ -1,49 +1,25 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { CalendarClock, Check, MapPin, Users } from "lucide-react";
-import { Kloq, KloqToolbar, attendeeStatus, setAttendeeStatus, type CalEvent } from "kloq";
 import { Button } from "@/components/ui/button";
 import { CHECKOUT_HREF, PRICE } from "@/components/landing/tiers";
-import { localInstant } from "@/lib/local-instant";
-import { cn } from "@/lib/utils";
-import { useMediaQuery } from "@/hooks/use-media-query";
+import { Mono } from "@/components/site/section";
+import { TEXT_LINK } from "@/components/site/text-link";
+import { focusResult } from "@/components/waitlist/focus-result";
+import { INVITE_PLACE, INVITE_TIME, INVITE_TITLE, inviteEvent, useNow, type Rsvp } from "./invite-event";
+import { InviteFrame } from "./invite-frame";
 
-export const ME = "you@yourteam.dev";
-const HOST = "hello@kloq.dev";
-const ID = "kloq-source";
+const InviteCalendar = dynamic(() => import("./invite-calendar").then((m) => m.InviteCalendar), {
+  ssr: false,
+  loading: () => <InviteFrame />,
+});
 
-let clientNow: Date | null = null;
-const noop = () => () => {};
-const useNow = () => useSyncExternalStore(noop, () => (clientNow ??= new Date()), () => null);
+type Answer = Exclude<Rsvp, "pending">;
 
-/** Around here it's always 4:04. */
-function invite(now: Date): CalEvent {
-  const start = new Date(now);
-  start.setHours(16, 4, 0, 0);
-  const end = new Date(start);
-  end.setMinutes(34);
-  return {
-    id: ID,
-    title: "kloq Source — your copy lands",
-    color: "emerald",
-    start: localInstant(start),
-    end: localInstant(end),
-    location: "components/kloq/",
-    meetingUrl: new URL(CHECKOUT_HREF, window.location.origin).href,
-    description:
-      "The whole calendar as files in your repo: engine, views, themes, ⌘K, design mode. One shadcn command, about a minute.",
-    attendees: [
-      { email: HOST, name: "kloq", status: "accepted" },
-      { email: ME, name: "You" },
-    ],
-  };
-}
-
-type Rsvp = "pending" | "accepted" | "tentative" | "declined";
-
-const OUTCOME: Record<Exclude<Rsvp, "pending">, { title: string; body: string; cta: string; href: string }> = {
+const OUTCOME: Record<Answer, { title: string; body: string; cta: string; href: string }> = {
   accepted: {
     title: "You're in.",
     body: "Checkout takes a minute; the CLI takes another. Then components/kloq/ is yours to edit.",
@@ -64,71 +40,66 @@ const OUTCOME: Record<Exclude<Rsvp, "pending">, { title: string; body: string; c
   },
 };
 
+const CHOICES: { answer: Answer; label: string; meta: string }[] = [
+  { answer: "accepted", label: "Yes — license the source", meta: `${PRICE.currency}${PRICE.amount}` },
+  { answer: "tentative", label: "Maybe — try the demo", meta: "free" },
+  { answer: "declined", label: "No — stay on npm", meta: "free, forever" },
+];
+
 export function Invite() {
   const now = useNow();
-  const [events, setEvents] = useState<CalEvent[] | null>(null);
-  const seeded = useMemo(() => (now ? [invite(now)] : null), [now]);
-  const list = events ?? seeded;
-  const event = list?.find((e) => e.id === ID) ?? null;
-  const me = event?.attendees?.find((a) => a.email === ME);
-  const rsvp: Rsvp = me ? attendeeStatus(me) : "pending";
+  const [rsvp, setRsvp] = useState<Rsvp>("pending");
 
-  const answer = (status: Exclude<Rsvp, "pending">) => {
-    if (!event) return;
-    const next = setAttendeeStatus(event.attendees ?? [], ME, status);
-    if (next) setEvents([{ ...event, attendees: next }]);
+  const invite = useMemo(
+    () =>
+      now
+        ? inviteEvent(now, {
+            rsvp: rsvp === "pending" ? undefined : rsvp,
+            description:
+              "The whole calendar as files in your repo: engine, views, themes, ⌘K, design mode. One shadcn command, about a minute. RSVP on the invitation card.",
+          })
+        : null,
+    [now, rsvp],
+  );
+
+  const choices = useRef<HTMLDivElement>(null);
+  const outcome = useRef<HTMLDivElement>(null);
+  const answeredHere = useRef(false);
+  useEffect(() => {
+    if (!answeredHere.current) return;
+    answeredHere.current = false;
+    focusResult((rsvp === "pending" ? choices : outcome).current);
+  }, [rsvp]);
+
+  const answer = (status: Rsvp) => {
+    answeredHere.current = true;
+    setRsvp(status);
   };
 
-  // desktop: three days with today in the middle; phone: today's day view, so the invite is on screen
-  const phone = useMediaQuery("max-sm");
-  const anchor = useMemo(() => {
-    if (!now) return undefined;
-    const d = new Date(now);
-    if (!phone) d.setDate(d.getDate() - 1);
-    return d;
-  }, [now, phone]);
-
   return (
-    <div className="grid divide-y lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:divide-x lg:divide-y-0">
-      {/* the invite, on a real calendar — open it, RSVP in the panel, the card follows */}
-      <div className="h-[26rem] bg-card [&_[data-craft=edge-scroll]]:overscroll-auto">
-        {now && list && (
-          <Kloq
-            key={phone ? "day" : "3"}
-            events={list}
-            onEventsChange={setEvents}
-            currentUserEmail={ME}
-            defaultView={phone ? "day" : 3}
-            defaultDate={anchor}
-            dayStartHour={14}
-            dayEndHour={19}
-            persistence={false}
-            designMode={false}
-          >
-            <KloqToolbar />
-          </Kloq>
-        )}
+    <div data-slot="invite" className="flex flex-col divide-y lg:flex-row lg:divide-x lg:divide-y-0">
+      <div data-slot="invite-calendar" className="relative h-104 min-w-0 shrink-0 bg-card lg:h-auto lg:min-h-104 lg:flex-1 [&_[data-craft=edge-scroll]]:overscroll-auto">
+        {now && invite ? <InviteCalendar now={now} invite={invite} /> : <InviteFrame />}
       </div>
 
-      {/* the invite card — kloq's event-panel anatomy, with the RSVP doing the buying */}
-      <div className="flex flex-col p-6 sm:p-8">
-        <p className="font-mono text-xs text-muted-foreground">invitation</p>
+      <div className="flex flex-col p-6 sm:p-8 lg:w-104 lg:shrink-0">
+        <Mono>invitation</Mono>
         <h2 className="mt-2 flex items-start gap-2.5 font-heading text-2xl font-semibold tracking-tight">
-          <span aria-hidden className="mt-2 h-5 w-1 shrink-0 rounded-full bg-emerald-500" />
-          kloq Source — your copy lands
+          <span aria-hidden className="mt-2 h-5 w-1 shrink-0 rounded-full bg-success" />
+          {INVITE_TITLE}
         </h2>
         <dl className="mt-5 flex flex-col gap-2.5 text-sm">
-          <div className="flex items-center gap-2.5">
-            <CalendarClock aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+          <div className="flex items-start gap-2.5">
+            <CalendarClock aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
             <dt className="sr-only">When</dt>
             <dd>
-              Today · 4:04 PM – 4:34 PM <span className="text-muted-foreground">· it takes about a minute</span>
+              Today · {INVITE_TIME} <span className="text-muted-foreground">· it takes about a minute</span>
             </dd>
           </div>
           <div className="flex items-center gap-2.5">
             <MapPin aria-hidden className="size-4 shrink-0 text-muted-foreground" />
             <dt className="sr-only">Where</dt>
-            <dd className="font-mono text-[13px]">components/kloq/</dd>
+            <dd className="font-mono">{INVITE_PLACE}</dd>
           </div>
           <div className="flex items-start gap-2.5">
             <Users aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
@@ -147,44 +118,37 @@ export function Invite() {
         <div className="mt-6 border-t pt-5">
           {rsvp === "pending" ? (
             <>
-              <p className="text-sm font-medium">Going?</p>
-              <div className="mt-3 grid gap-2" role="group" aria-label="Your RSVP">
-                <button
-                  type="button"
-                  onClick={() => answer("accepted")}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-primary bg-primary px-4 py-3 text-left text-primary-foreground shadow-xs transition hover:bg-primary/90"
-                >
-                  <span className="font-medium">Yes — license the source</span>
-                  <span className="font-mono text-xs tabular-nums opacity-80">
-                    {PRICE.currency}
-                    {PRICE.amount} · {PRICE.cadence} · {PRICE.scope}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => answer("tentative")}
-                  className="flex items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3 text-left transition hover:bg-accent/50"
-                >
-                  <span className="font-medium">Maybe — try the demo first</span>
-                  <span className="font-mono text-xs text-muted-foreground">free</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => answer("declined")}
-                  className="flex items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3 text-left transition hover:bg-accent/50"
-                >
-                  <span className="font-medium">No — stay on npm</span>
-                  <span className="font-mono text-xs text-muted-foreground">free, forever</span>
-                </button>
-              </div>
-              <p className="mt-3 font-mono text-xs text-muted-foreground">
-                or click the event and answer in the panel — same store
+              <p id="invite-rsvp" className="text-sm font-medium">
+                Going?
               </p>
+              <div
+                ref={choices}
+                tabIndex={-1}
+                role="group"
+                aria-labelledby="invite-rsvp"
+                className="mt-3 grid scroll-mt-20 grid-cols-1 gap-2 rounded-lg"
+              >
+                {CHOICES.map((choice, i) => (
+                  <Button
+                    key={choice.answer}
+                    size="lg"
+                    variant={i === 0 ? "default" : "outline"}
+                    className="w-full min-w-0 justify-between"
+                    onClick={() => answer(choice.answer)}
+                  >
+                    <span className="min-w-0 truncate">{choice.label}</span>
+                    <span className={i === 0 ? "font-mono text-xs tabular-nums" : "font-mono text-xs text-muted-foreground"}>
+                      {choice.meta}
+                    </span>
+                  </Button>
+                ))}
+              </div>
+              <Mono className="mt-3 block">your answer shows on the event in the calendar</Mono>
             </>
           ) : (
-            <div role="status" className="landing-rise">
+            <div ref={outcome} tabIndex={-1} role="status" className="scroll-mt-20 rounded-lg">
               <p className="flex items-center gap-2 text-lg font-semibold">
-                {rsvp === "accepted" && <Check className="size-5 text-emerald-500" />}
+                {rsvp === "accepted" && <Check aria-hidden className="size-5 text-success" />}
                 {OUTCOME[rsvp].title}
               </p>
               <p className="mt-1.5 text-pretty text-sm text-muted-foreground">{OUTCOME[rsvp].body}</p>
@@ -192,25 +156,18 @@ export function Invite() {
                 <Button
                   size="lg"
                   variant={rsvp === "accepted" ? "default" : "outline"}
-                  render={<Link href={OUTCOME[rsvp].href} />}
+                  render={rsvp === "accepted" ? <a href={OUTCOME[rsvp].href} /> : <Link href={OUTCOME[rsvp].href} />}
                 >
                   {OUTCOME[rsvp].cta}
                 </Button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!event) return;
-                    setEvents([{ ...event, attendees: (event.attendees ?? []).map((a) => (a.email === ME ? { email: a.email, name: a.name } : a)) }]);
-                  }}
-                  className={cn("font-mono text-xs text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground")}
-                >
+                <Button size="xs" variant="link" className="font-mono" onClick={() => answer("pending")}>
                   change answer
-                </button>
+                </Button>
               </div>
               {rsvp === "accepted" && (
-                <p className="mt-3 text-xs leading-5 text-muted-foreground">
+                <p className="mt-3 text-xs text-muted-foreground">
                   By continuing, you agree to the{" "}
-                  <Link className="underline underline-offset-4 hover:text-foreground" href="/source-license">
+                  <Link className={TEXT_LINK} href="/source-license">
                     Kloq Source License
                   </Link>
                   .

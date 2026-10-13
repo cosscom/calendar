@@ -1,0 +1,29 @@
+{
+ "375x812": {
+  "scrollBefore": 648,
+  "scrollAfter": 648,
+  "headerBottom": 57,
+  "alertTop": 26,
+  "alertBottom": 114,
+  "hiddenUnderHeader": 31,
+  "scrollMarginTop": "0px"
+ },
+ "375x667": {
+  "scrollBefore": 721,
+  "scrollAfter": 674,
+  "headerBottom": 57,
+  "alertTop": 0,
+  "alertBottom": 88,
+  "hiddenUnderHeader": 57,
+  "scrollMarginTop": "0px"
+ },
+ "1440x900": {
+  "scrollBefore": 0,
+  "scrollAfter": 0,
+  "headerBottom": 57,
+  "alertTop": 347,
+  "alertBottom": 435,
+  "hiddenUnderHeader": 0,
+  "scrollMarginTop": "0px"
+ }
+}

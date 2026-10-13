@@ -12,27 +12,31 @@ the calendar it sits inside. Step the range and the heading changes.
 
 ## How it works
 
-The shell is a CSS grid with a real height: `grid h-[36rem]
-sm:grid-cols-[11rem_minmax(0,1fr)]`. The right cell is `min-h-0 min-w-0` so
-the grid track, not its content, decides its size, and `<Kloq>` — which is
-`h-full` and never reaches for the window — fills it. That is the whole of
+The shell is a flex row with a real height: `flex h-136`. The sidebar is a
+fixed `w-44` that only appears once the frame is wide enough (`hidden
+@2xl:flex` — a container query, so it follows the box, not the window), and
+the calendar's cell is `min-w-0 flex-1`, so the row, not its content, decides
+its size. `<Kloq>` — which is `h-full` and never reaches for the window —
+fills it. That is the whole of
 "[the container is the contract](/docs/quick-start#the-container-is-the-contract)":
 give the component a box with a height and it renders into it.
 
 `<Kloq>` renders no app bar of its own. `Header` is passed as `children`, so
 it lands above the surface inside the calendar's provider, and it calls
-`useKloq()` for everything it shows: `view` for the heading via
-`formatViewTitle`, `step` / `goToday` / `atToday` for the range controls,
-`viewSetting` and `switchView` for the switcher. `KloqToolbar` is only the
+`useKloq()` for everything it shows: `Nav` (in `parts.tsx`) reads `view`
+for the title via `formatViewTitle` and `step` / `goToday` / `atToday` for
+the range controls; the segmented control reads `viewSetting` and calls
+`switchView`. `Kloq.Toolbar` is only the
 bordered row. See [toolbar & chrome](/docs/chrome).
 
-The cell is about 520px wide here. The stock
-[responsive collapse](/docs/views#the-responsive-collapse) would force a
-single day below 640px, but three 150px columns read fine, so
-`responsive={{ breakpoint: 480 }}` lowers that tier for this box — the
-medium tier still turns a seven-column week into three days. The switcher
-disables what does not fit with `k.fits(view)`, the same call the built-in
-switcher makes.
+The calendar measures its own cell, not the window. At full width the cell
+is about 730px: the stock
+[responsive collapse](/docs/views#the-responsive-collapse) leaves three days
+alone there and turns a seven-column week into three. Narrow the frame until
+the sidebar drops away and the cell falls under 640px, where the collapse
+shows a single day. The switcher disables what does not fit with
+`k.fits(view)`, the same call the built-in switcher makes. For an app column
+that is narrower by design, `responsive={{ breakpoint }}` moves that tier.
 
 Nothing in the sidebar knows about the calendar. It is plain markup outside
 `<Kloq>`, which is where product chrome that does not need calendar state

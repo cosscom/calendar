@@ -55,17 +55,17 @@ how a source calendar's color tints everything nobody colored by hand;
 
 <TypeTable
   type={{
-    description: { type: "string", description: "Free text, shown in the event panel." },
-    location: { type: "string", description: "A room, an address, \"Zoom\"." },
-    meetingUrl: { type: "string", description: "Video-call link; rendered as a Join affordance." },
-    attendees: { type: "Attendee[]", description: "Invitees in insertion order; `email` is the dedupe key. Helpers: `addAttendee`, `removeAttendee`, `summarize`, `initialsFor`." },
-    organizer: { type: "string", description: "RFC 5545 `ORGANIZER` as a bare address — its own field, never inferred from the attendee list." },
-    reminders: { type: "Reminder[]", description: "Alerts as offsets from the start. kloq stores them; delivery is the host's job." },
-    busy: { type: "boolean", description: "Free/busy. Absent means busy — `isBusy` encodes that default." },
-    readOnly: { type: "boolean", description: "The event can't be edited, moved, resized or deleted from the UI." },
-    calendarId: { type: "string", description: "The source calendar the event belongs to." },
-    rrule: { type: "string", description: "RFC 5545 `RRULE` value without the prefix — see the recurrence page." },
-    timeZone: { type: "string", description: "The zone the event was authored in — see the time-zones page." },
+    description: { optional: true, type: "string", description: "Free text, shown in the event panel." },
+    location: { optional: true, type: "string", description: "A room, an address, \"Zoom\"." },
+    meetingUrl: { optional: true, type: "string", description: "Video-call link; rendered as a Join affordance." },
+    attendees: { optional: true, type: "Attendee[]", description: "Invitees in insertion order; `email` is the dedupe key. Helpers: `addAttendee`, `removeAttendee`, `summarize`, `initialsFor`." },
+    organizer: { optional: true, type: "string", description: "RFC 5545 `ORGANIZER` as a bare address — its own field, never inferred from the attendee list." },
+    reminders: { optional: true, type: "Reminder[]", description: "Alerts as offsets from the start. kloq stores them; delivery is the host's job." },
+    busy: { optional: true, type: "boolean", description: "Free/busy. Absent means busy — `isBusy` encodes that default." },
+    readOnly: { optional: true, type: "boolean", description: "The event can't be edited, moved, resized or deleted from the UI." },
+    calendarId: { optional: true, type: "string", description: "The source calendar the event belongs to." },
+    rrule: { optional: true, type: "string", description: "RFC 5545 `RRULE` value without the prefix — see the recurrence page." },
+    timeZone: { optional: true, type: "string", description: "The zone the event was authored in — see the time-zones page." },
   }}
 />
 

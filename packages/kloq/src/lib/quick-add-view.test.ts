@@ -47,6 +47,45 @@ describe("highlightSegments", () => {
     expect(highlightSegments("", [])).toEqual([]);
   });
 
+  it("marks an ignored token and leaves applied ones unmarked", () => {
+    const input = "Design sync tomorrow 3-4pm for 90 minutes";
+    const r = parseQuickAdd(input, NOW);
+    const segs = highlightSegments(input, r.tokens, r.ignored);
+    expect(segs.map((s) => s.text).join("")).toBe(input);
+    expect(segs.filter((s) => s.kind)).toEqual([
+      { text: "tomorrow", kind: "date" },
+      { text: "3-4pm", kind: "time" },
+      { text: "for 90 minutes", kind: "duration", ignored: true },
+    ]);
+    expect(segs.filter((s) => s.kind && !s.ignored).every((s) => !("ignored" in s))).toBe(true);
+  });
+
+  it("leaves an ignored phrase plain when only the tokens are passed", () => {
+    const input = "call mom 2pm-1pm";
+    const r = parseQuickAdd(input, NOW);
+    expect(highlightSegments(input, r.tokens)).toEqual([
+      { text: "call mom ", kind: null },
+      { text: "2pm", kind: "time" },
+      { text: "-1pm", kind: null },
+    ]);
+    expect(highlightSegments(input, r.tokens, [])).toEqual(highlightSegments(input, r.tokens));
+    expect(highlightSegments(input, r.tokens, r.ignored)).toEqual([
+      { text: "call mom ", kind: null },
+      { text: "2pm", kind: "time" },
+      { text: "-1pm", kind: "time", ignored: true },
+    ]);
+  });
+
+  it("orders ignored tokens into the input wherever they sit", () => {
+    const input = "90 min sync 3-4pm";
+    const r = parseQuickAdd(input, NOW);
+    expect(highlightSegments(input, r.tokens, r.ignored).map((s) => [s.text, s.ignored ?? false])).toEqual([
+      ["90 min", true],
+      [" sync ", false],
+      ["3-4pm", false],
+    ]);
+  });
+
   it("skips tokens that would overlap or run out of bounds", () => {
     const input = "abcdef";
     const segs = highlightSegments(input, [
@@ -69,6 +108,25 @@ describe("quickAddPreview", () => {
     expect(p.when).toBe("Sat, Aug 8 · 1 PM – 1:30 PM · 30m");
     expect(p.chips).toEqual(["Padella", "sam@x.com"]);
     expect(p.confidence).toBe("full");
+  });
+
+  it("highlights only what is applied when a range and a length disagree", () => {
+    const input = "Design sync tomorrow 3-4pm in the Blue Room for 90 minutes";
+    const r = parseQuickAdd(input, NOW);
+    expect(
+      highlightSegments(input, r.tokens).filter((s) => s.kind).map((s) => [s.kind, s.text]),
+    ).toEqual([
+      ["date", "tomorrow"],
+      ["time", "3-4pm"],
+      ["location", "in the Blue Room"],
+    ]);
+    expect(
+      highlightSegments(input, r.tokens, r.ignored).filter((s) => s.ignored).map((s) => [s.kind, s.text]),
+    ).toEqual([["duration", "for 90 minutes"]]);
+    const p = quickAddPreview(r, NOW);
+    expect(p.title).toBe("Design sync");
+    expect(p.when).toBe("Sat, Aug 8 · 3 PM – 4 PM · 1h");
+    expect(p.chips).toEqual(["the Blue Room"]);
   });
 
   it("honours the caller's default duration", () => {

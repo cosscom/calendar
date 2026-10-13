@@ -5,13 +5,42 @@
  * The rule string is the state: every control commits through `onChange`.
  */
 
-import { Check, ChevronDown, ChevronLeft, Repeat } from "lucide-react";
+import { ArrowLeft, ChevronDown, Repeat, SlidersHorizontal } from "lucide-react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
+import { createPortal } from "react-dom";
+import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
-import { useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
-import { useRovingRadioGroup } from "./use-roving-radiogroup";
 import { Input } from "../ui/input";
-import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
+import { Label } from "../ui/label";
+import {
+  Menu,
+  MenuItem,
+  MenuPopup,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuTrigger,
+} from "../ui/menu";
+import { Popover, PopoverPopup } from "../ui/popover";
+import { Radio, RadioGroup } from "../ui/radio-group";
+import { SegmentedControl, SegmentedControlItem } from "../ui/segmented-control";
+import {
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
 import { Separator } from "../ui/separator";
+import { ToggleGroup, ToggleGroupItem } from "../ui/toggle-group";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { cn } from "../lib/utils";
 import {
   describeRRule,
@@ -33,6 +62,7 @@ import {
 } from "../lib/rrule";
 import { pad2 } from "../lib/date-math";
 import { useEscapeCapture } from "../lib/use-escape-capture";
+import { GHOST_TRIGGER, ROW_H, RowValue } from "./panel-rows";
 
 type MonthlyMode = "day" | "nth" | "last";
 
@@ -158,105 +188,36 @@ export const dateFromInputValue = (value: string): Date | null => {
   return Number.isNaN(date.getTime()) ? null : date;
 };
 
-const GHOST_ROW = cn(
-  "flex w-full items-center gap-2 rounded-lg border border-transparent bg-transparent",
-  "px-2 py-1 text-left text-xs transition-[background-color,border-color] duration-150",
-  "hover:border-input hover:bg-background dark:hover:bg-transparent dark:hover:bg-input/32",
-  "focus-visible:border-input focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/24",
-);
-
-const SEGMENT = cn(
-  "flex-1 cursor-pointer rounded-[calc(var(--radius-md)-2px)] px-2 py-1 text-center text-[11px] leading-4",
-  "text-muted-foreground transition-colors hover:text-foreground",
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-  "aria-checked:bg-background aria-checked:text-foreground aria-checked:shadow-(--shadow-xs)",
-);
-
-const PILL = cn(
-  "size-7 rounded-full text-[11px] transition-colors",
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-popover",
-);
-const PILL_ON = "bg-primary text-primary-foreground";
-const PILL_OFF = "bg-muted text-muted-foreground hover:bg-accent hover:text-foreground";
-
 const ORDINAL_WORDS = ["first", "second", "third", "fourth", "fifth"] as const;
 
-const MONTHS_SHORT = [
-  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-] as const;
+const MONTH_ITEMS = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+].map((label, i) => ({ value: String(i + 1), label }));
 
 const WEEKDAY_INITIALS = ["S", "M", "T", "W", "T", "F", "S"] as const;
 const WEEKDAY_NAMES = [
   "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
 ] as const;
 
-function Row({
-  label,
-  align = "center",
-  children,
-}: {
-  label?: string;
-  align?: "center" | "start";
-  children: ReactNode;
-}) {
+const END_OPTIONS = [
+  { key: "never", label: "Never" },
+  { key: "until", label: "On date" },
+  { key: "count", label: "After" },
+] as const;
+
+function Row({ label, children }: { label?: string; children: ReactNode }) {
   return (
-    <div className={cn("flex gap-2", align === "center" ? "items-center" : "items-start")}>
+    <div className="flex items-start gap-2">
       <span
         className={cn(
-          "w-12 shrink-0 text-[11px] leading-4 text-muted-foreground",
-          align === "start" && "pt-1.5",
+          ROW_H,
+          "flex w-12 shrink-0 items-center text-2xs text-muted-foreground",
         )}
       >
         {label}
       </span>
       <div className="flex min-w-0 flex-1 items-center gap-1.5">{children}</div>
-    </div>
-  );
-}
-
-function Segmented({
-  label,
-  options,
-  value,
-  onSelect,
-  className,
-}: {
-  label: string;
-  options: readonly { key: string; label: string; title?: string }[];
-  value: string;
-  onSelect: (key: string) => void;
-  className?: string;
-}) {
-  const itemProps = useRovingRadioGroup({
-    values: options.map((o) => o.key),
-    checked: value,
-    onCheck: onSelect,
-    orientation: "horizontal",
-  });
-  return (
-    <div
-      role="radiogroup"
-      aria-label={label}
-      className={cn(
-        "flex min-w-0 flex-1 items-center gap-0.5 rounded-md bg-muted p-0.5",
-        className,
-      )}
-    >
-      {options.map((o) => (
-        <button
-          key={o.key}
-          type="button"
-          role="radio"
-          aria-checked={value === o.key}
-          title={o.title}
-          onClick={() => onSelect(o.key)}
-          {...itemProps(o.key)}
-          className={SEGMENT}
-        >
-          {o.label}
-        </button>
-      ))}
     </div>
   );
 }
@@ -274,6 +235,10 @@ export interface RRuleBuilderProps {
   describeOptions?: PresetOptions;
   /** Lets the panel focus the trigger after revealing the row. */
   triggerRef?: RefObject<HTMLButtonElement | null>;
+  /** The surface the custom editor opens beside, so it does not cover its host; default the trigger. */
+  hostRef?: RefObject<HTMLElement | null>;
+  /** Where the custom editor renders in place when the host is a bottom sheet with no side to open on. */
+  inlineSlot?: RefObject<HTMLElement | null>;
   className?: string;
 }
 
@@ -284,14 +249,22 @@ export function RRuleBuilder({
   readOnly = false,
   describeOptions,
   triggerRef,
+  hostRef,
+  inlineSlot,
   className,
 }: RRuleBuilderProps) {
-  const [open, setOpen] = useState(false);
-  const [page, setPage] = useState<"presets" | "custom">("presets");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [customOpen, setCustomOpen] = useState(false);
+  const [beside, setBeside] = useState<HTMLElement | null>(null);
+  const [inline, setInline] = useState<HTMLElement | null>(null);
+  const inlineRef = useRef<HTMLDivElement>(null);
+  const [monthOpen, setMonthOpen] = useState(false);
   const [typing, setTyping] = useState<{ interval?: string; count?: string }>({});
-  const rootRef = useRef<HTMLDivElement>(null);
+  const ownRef = useRef<HTMLButtonElement>(null);
+  const anchorRef = triggerRef ?? ownRef;
+  const customClosedAt = useRef(0);
 
-  // `date` is re-created by the caller per render, so memos key on its epoch value.
+  // `date` is re-created by the caller per render, so memos key on its epoch value
   const dateMs = date.getTime();
   const parts = useMemo(() => (value ? parseRRule(value) : null), [value]);
   const editable = !value || (parts !== null && isExpressible(parts));
@@ -316,66 +289,64 @@ export function RRuleBuilder({
   const commit = (next: RRuleParts) => onChange(serializeRRule(next));
   const monthlyMode = monthlyModeOf(current);
 
-  // Groups that commit-and-close use manual activation; cheap commits follow focus.
-  const presetProps = useRovingRadioGroup({
-    values: presets.map((p) => p.id),
-    checked: activeId ?? null,
-    orientation: "vertical",
-    select: "manual",
-  });
-  const monthProps = useRovingRadioGroup({
-    values: MONTHS_SHORT,
-    checked: MONTHS_SHORT[((current.byMonth ?? [])[0] ?? 0) - 1] ?? null,
-    onCheck: (m) => commit({ ...current, byMonth: [MONTHS_SHORT.indexOf(m) + 1] }),
-  });
-  const modeProps = useRovingRadioGroup({
-    values: ["day", "nth", "last"] as const,
-    checked: monthlyMode,
-    onCheck: (mode) => commit(setMonthlyMode(current, mode, date)),
-    orientation: "vertical",
+  const showCustom = () => {
+    const host = hostRef?.current;
+    // a host that spans the viewport (the sheet) has no side to open on: edit inside it
+    const sheet = host?.dataset.sheet !== undefined;
+    setBeside(host && !sheet ? host : null);
+    setInline(sheet ? (inlineSlot?.current ?? null) : null);
+    setCustomOpen(true);
+  };
+  useEffect(() => {
+    if (customOpen && inline) inlineRef.current?.querySelector("button")?.focus();
+  }, [customOpen, inline]);
+  const closeCustom = () => {
+    customClosedAt.current = performance.now();
+    setCustomOpen(false);
+  };
+
+  // capture phase, to beat the panel's own Escape; the month select answers its own
+  useEscapeCapture(customOpen && !monthOpen, () => {
+    closeCustom();
+    anchorRef.current?.focus();
   });
 
-  // Escape must be caught in the capture phase to beat the panel's `window` listener.
-  useEscapeCapture(open, () => {
-    setOpen(false);
-    triggerRef?.current?.focus();
-  });
-
-  // A rule the builder can't round-trip is shown read-only, never rewritten.
+  // a rule the builder can't round-trip is shown read-only, never rewritten
   if (readOnly || !editable) {
     return (
-      <div
-        className={cn("flex items-center gap-2 px-2 py-1 text-xs", className)}
-        title={!editable ? value : undefined}
-      >
+      <RowValue className={className}>
         <Repeat aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
-        <span className="min-w-0 flex-1 truncate text-foreground">{summary}</span>
+        <span className="min-w-0 flex-1 truncate">{summary}</span>
         {!editable ? (
-          <span className="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
-            Custom rule
-          </span>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Badge variant="secondary" size="sm" tabIndex={0}>
+                  Custom rule
+                </Badge>
+              }
+            />
+            <TooltipPopup>{value}</TooltipPopup>
+          </Tooltip>
         ) : null}
-      </div>
+      </RowValue>
     );
   }
 
   const end = endOf(current);
   const setEnd = (next: RRuleEnd) => commit(withEnd(current, next));
 
-  const pickPreset = (id: string, rule: string | null) => {
-    if (id === "custom") {
-      // The custom page edits a real rule, so opening it commits one.
-      if (!parts) commit(defaultPartsFor(date));
-      setPage("custom");
-      return;
-    }
-    onChange(rule ?? undefined);
-    setOpen(false);
+  // nothing is written until a control changes or Done confirms the default
+  const openCustom = () => {
+    setMenuOpen(false);
+    showCustom();
   };
 
   const interval = current.interval ?? 1;
   const anchorWeekday = WEEKDAY_NAMES[date.getDay()];
   const nthWord = ORDINAL_WORDS[forwardNth(date) - 1] ?? "fifth";
+  const weekdays = (current.byDay ?? []).map((d) => d.weekday);
+  const custom = presets.find((p) => p.id === "custom");
 
   const FREQ_OPTIONS = [
     { key: "DAILY", label: interval === 1 ? "day" : "days" },
@@ -384,327 +355,330 @@ export function RRuleBuilder({
     { key: "YEARLY", label: interval === 1 ? "year" : "years" },
   ] as const;
 
+  const editor = (
+    <div className="flex flex-col gap-2.5">
+      <div className="flex items-center gap-2">
+        <Button
+          variant="ghost"
+          size="xs"
+          className="-ms-1.5 font-normal text-muted-foreground"
+          onClick={() => {
+            setCustomOpen(false);
+            setMenuOpen(true);
+          }}
+        >
+          <ArrowLeft />
+          Back
+        </Button>
+        <span className="font-medium text-sm">Custom recurrence</span>
+      </div>
+
+      <Row label="Every">
+        <Input
+          size="xs"
+          inputMode="numeric"
+          aria-label="Repeat interval"
+          className="w-12 shrink-0"
+          value={typing.interval ?? String(interval)}
+          onChange={(e) => {
+            const raw = e.target.value;
+            setTyping((t) => ({ ...t, interval: raw }));
+            const n = parseInterval(raw);
+            if (n !== null) commit({ ...current, interval: n });
+          }}
+          onBlur={() => setTyping((t) => ({ ...t, interval: undefined }))}
+        />
+        <SegmentedControl
+          size="xs"
+          aria-label="Repeat unit"
+          fill
+          value={current.freq}
+          onValueChange={(freq) =>
+            commit(setFreq(current, freq as RRuleFreq, date))
+          }
+        >
+          {FREQ_OPTIONS.map((o) => (
+            <SegmentedControlItem key={o.key} value={o.key}>
+              {o.label}
+            </SegmentedControlItem>
+          ))}
+        </SegmentedControl>
+      </Row>
+
+      {current.freq === "WEEKLY" ? (
+        <Row label="On">
+          <ToggleGroup
+            multiple
+            size="xs"
+            variant="outline"
+            aria-label="Repeat on"
+            fill
+            value={weekdays}
+            onValueChange={(next) => {
+              const changed = WEEKDAY_CODES.find(
+                (code) => weekdays.includes(code) !== next.includes(code),
+              );
+              if (changed) commit(toggleWeekday(current, changed));
+            }}
+          >
+            {WEEKDAY_CODES.map((code, i) => (
+              <ToggleGroupItem
+                key={code}
+                value={code}
+                aria-label={WEEKDAY_NAMES[i]}
+              >
+                {WEEKDAY_INITIALS[i]}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </Row>
+      ) : null}
+
+      {current.freq === "YEARLY" ? (
+        <Row label="In">
+          <Select
+            items={MONTH_ITEMS}
+            value={String((current.byMonth ?? [])[0] ?? date.getMonth() + 1)}
+            onValueChange={(m) => commit({ ...current, byMonth: [Number(m)] })}
+            onOpenChange={setMonthOpen}
+          >
+            <SelectTrigger size="xs" aria-label="Month">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectPopup size="xs">
+              {MONTH_ITEMS.map((m) => (
+                <SelectItem key={m.value} value={m.value}>
+                  {m.label}
+                </SelectItem>
+              ))}
+            </SelectPopup>
+          </Select>
+        </Row>
+      ) : null}
+
+      {current.freq === "MONTHLY" || current.freq === "YEARLY" ? (
+        <Row label="On">
+          <RadioGroup
+            aria-label="Repeat on"
+            className="flex-1 gap-0"
+            value={monthlyMode}
+            onValueChange={(mode) =>
+              commit(setMonthlyMode(current, mode as MonthlyMode, date))
+            }
+          >
+            {(
+              [
+                ["day", `Day ${date.getDate()}`],
+                ["nth", `The ${nthWord} ${anchorWeekday}`],
+                ["last", `The last ${anchorWeekday}`],
+              ] as const
+            ).map(([mode, label]) => (
+              <Label
+                key={mode}
+                className={cn(ROW_H, "gap-2 font-normal text-sm sm:text-xs")}
+              >
+                <Radio value={mode} />
+                {label}
+              </Label>
+            ))}
+          </RadioGroup>
+        </Row>
+      ) : null}
+
+      {/* routed through withEnd so COUNT/UNTIL stay exclusive */}
+      <Row label="Ends">
+        <SegmentedControl
+          size="xs"
+          aria-label="Ends"
+          fill
+          value={end.type}
+          onValueChange={(key) => {
+            if (key === "never") return setEnd({ type: "never" });
+            if (key === "count")
+              return setEnd({
+                type: "count",
+                count: current.count ?? DEFAULT_COUNT,
+              });
+            setEnd({
+              type: "until",
+              until:
+                current.until ??
+                untilFromDate(defaultUntilDate(date, current.freq)),
+            });
+          }}
+        >
+          {END_OPTIONS.map((o) => (
+            <SegmentedControlItem key={o.key} value={o.key}>
+              {o.label}
+            </SegmentedControlItem>
+          ))}
+        </SegmentedControl>
+      </Row>
+
+      {end.type === "until" ? (
+        <Row>
+          <Input
+            type="date"
+            size="xs"
+            aria-label="Repeat until"
+            min={untilInputValue({ ...current, until: untilFromDate(date) })}
+            value={untilInputValue(current)}
+            onChange={(e) => {
+              const picked = dateFromInputValue(e.target.value);
+              if (!picked) return;
+              setEnd({ type: "until", until: untilFromDate(picked) });
+            }}
+          />
+        </Row>
+      ) : null}
+
+      {end.type === "count" ? (
+        <Row>
+          <Input
+            size="xs"
+            inputMode="numeric"
+            aria-label="Number of occurrences"
+            className="w-14 shrink-0"
+            value={typing.count ?? String(end.count)}
+            onChange={(e) => {
+              const raw = e.target.value;
+              setTyping((t) => ({ ...t, count: raw }));
+              const n = parseCount(raw);
+              if (n !== null) setEnd({ type: "count", count: n });
+            }}
+            onBlur={() => setTyping((t) => ({ ...t, count: undefined }))}
+          />
+          <span className="text-2xs text-muted-foreground">
+            {end.count === 1 ? "occurrence" : "occurrences"}
+          </span>
+        </Row>
+      ) : null}
+
+      <Separator />
+
+      <div className="flex items-center gap-2">
+        <Repeat aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+        <p
+          aria-live="polite"
+          className="min-w-0 flex-1 truncate text-xs text-foreground"
+        >
+          {liveSummary}
+        </p>
+      </div>
+
+      <div className="flex items-center justify-between gap-2">
+        <Button
+          variant="ghost"
+          size="xs"
+          className="-ms-1.5 font-normal text-muted-foreground hover:text-destructive-foreground"
+          onClick={() => {
+            onChange(undefined);
+            closeCustom();
+            anchorRef.current?.focus();
+          }}
+        >
+          Remove recurrence
+        </Button>
+        <Button
+          size="xs"
+          onClick={() => {
+            if (!parts) commit(current);
+            closeCustom();
+            anchorRef.current?.focus();
+          }}
+        >
+          Done
+        </Button>
+      </div>
+    </div>
+  );
+
   return (
-    <div ref={rootRef} className={cn("flex flex-col gap-1", className)}>
-      <Popover
-        open={open}
+    <>
+      <Menu
+        open={menuOpen}
         onOpenChange={(next) => {
-          setOpen(next);
-          if (next) setPage(activeId === "custom" ? "custom" : "presets");
+          if (!next) return setMenuOpen(false);
+          // the press that closed the custom page must not reopen it
+          if (performance.now() - customClosedAt.current < 250) return;
+          if (activeId === "custom") showCustom();
+          else setMenuOpen(true);
         }}
       >
-        <PopoverTrigger
-          ref={triggerRef}
+        <MenuTrigger
+          ref={anchorRef}
           aria-label={`Recurrence — ${summary}`}
-          className={cn(GHOST_ROW, "group w-full")}
+          className={cn(
+            GHOST_TRIGGER,
+            customOpen && "border-input bg-background dark:bg-input/32",
+            className,
+          )}
         >
           <Repeat aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
           <span className="min-w-0 flex-1 truncate text-foreground">{summary}</span>
           <ChevronDown
             aria-hidden
             className={cn(
-              "size-3 shrink-0 text-muted-foreground transition-transform duration-150 motion-reduce:transition-none",
-              open && "rotate-180",
+              "size-3 shrink-0 text-muted-foreground transition-transform duration-(--overlay-enter) group-data-popup-open:rotate-180 motion-reduce:transition-none",
+              customOpen && "rotate-180",
             )}
           />
-        </PopoverTrigger>
-
-        <PopoverPopup
-          side="right"
-          align="center"
-          sideOffset={12}
-          collisionAvoidance={{ side: "flip", align: "shift" }}
-          className="w-80"
-        >
-          <div className="-m-2 flex max-h-[min(30rem,80vh)] flex-col overflow-y-auto">
-          {page === "presets" ? (
-            <div role="radiogroup" aria-label="Repeat" className="flex flex-col">
-              {presets.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={activeId === p.id}
-                  {...presetProps(p.id)}
-                  onClick={() => pickPreset(p.id, p.rule)}
-                  className={cn(
-                    "flex items-center gap-2 rounded-md px-2 py-1 text-left text-xs transition-colors",
-                    "text-foreground hover:bg-accent",
-                    activeId === p.id && "bg-accent/60",
-                  )}
-                >
-                  <Check
-                    aria-hidden
-                    className={cn(
-                      "size-3 shrink-0 text-muted-foreground",
-                      activeId !== p.id && "opacity-0",
-                    )}
-                  />
-                  <span className="min-w-0 flex-1 truncate">{p.label}</span>
-                </button>
+        </MenuTrigger>
+        <MenuPopup align="start" className="w-60">
+          <MenuRadioGroup
+            value={activeId ?? ""}
+            onValueChange={(id) => {
+              const preset = presets.find((p) => p.id === id);
+              if (preset) onChange(preset.rule ?? undefined);
+            }}
+          >
+            {presets
+              .filter((p) => p.id !== "custom")
+              .map((p) => (
+                <MenuRadioItem key={p.id} value={p.id} closeOnClick>
+                  {p.label}
+                </MenuRadioItem>
               ))}
-            </div>
-          ) : (
-            <div className="flex flex-col gap-2.5 p-1.5">
-              <div className="flex items-center gap-1.5">
-                <Button
-                  variant="ghost"
-                  size="icon-xs"
-                  aria-label="Back to repeat presets"
-                  className="-ms-1 shrink-0 text-muted-foreground"
-                  onClick={() => setPage("presets")}
-                >
-                  <ChevronLeft aria-hidden />
-                </Button>
-                <span className="text-xs font-medium text-foreground">
-                  Custom recurrence
-                </span>
-              </div>
+          </MenuRadioGroup>
+          <MenuSeparator />
+          <MenuItem onClick={openCustom}>
+            <SlidersHorizontal />
+            {custom?.label ?? "Custom…"}
+          </MenuItem>
+        </MenuPopup>
+      </Menu>
 
-              <Row label="Every">
-                <Input
-                  type="number"
-                  min={1}
-                  max={999}
-                  size="sm"
-                  aria-label="Repeat interval"
-                  className="w-12 shrink-0"
-                  value={typing.interval ?? String(interval)}
-                  onChange={(e) => {
-                    const raw = e.target.value;
-                    setTyping((t) => ({ ...t, interval: raw }));
-                    const n = parseInterval(raw);
-                    if (n !== null) commit({ ...current, interval: n });
-                  }}
-                  onBlur={() => setTyping((t) => ({ ...t, interval: undefined }))}
-                />
-                <Segmented
-                  label="Repeat unit"
-                  value={current.freq}
-                  options={FREQ_OPTIONS}
-                  onSelect={(key) =>
-                    commit(setFreq(current, key as RRuleFreq, date))
-                  }
-                />
-              </Row>
+      {customOpen && inline
+        ? createPortal(
+            <div
+              ref={inlineRef}
+              role="group"
+              aria-label="Custom recurrence"
+              className="rounded-lg border bg-popover p-3 text-popover-foreground"
+            >
+              {editor}
+            </div>,
+            inline,
+          )
+        : null}
 
-              {current.freq === "WEEKLY" ? (
-                <Row label="On">
-                  <div
-                    className="flex flex-1 items-center justify-between"
-                    role="group"
-                    aria-label="Repeat on"
-                  >
-                    {WEEKDAY_CODES.map((code, i) => {
-                      const on = (current.byDay ?? []).some(
-                        (d) => d.weekday === code,
-                      );
-                      return (
-                        <button
-                          key={code}
-                          type="button"
-                          aria-pressed={on}
-                          aria-label={WEEKDAY_NAMES[i]}
-                          onClick={() => commit(toggleWeekday(current, code))}
-                          className={cn(PILL, on ? PILL_ON : PILL_OFF)}
-                        >
-                          {WEEKDAY_INITIALS[i]}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </Row>
-              ) : null}
-
-              {current.freq === "YEARLY" ? (
-                <Row label="In" align="start">
-                  <div
-                    role="radiogroup"
-                    aria-label="Month"
-                    className="grid flex-1 grid-cols-6 gap-1"
-                  >
-                    {MONTHS_SHORT.map((m, i) => {
-                      const on = (current.byMonth ?? [])[0] === i + 1;
-                      return (
-                        <button
-                          key={m}
-                          type="button"
-                          role="radio"
-                          aria-checked={on}
-                          {...monthProps(m)}
-                          onClick={() => commit({ ...current, byMonth: [i + 1] })}
-                          className={cn(
-                            "rounded-md py-1 text-[11px] leading-4 transition-colors",
-                            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                            on ? PILL_ON : PILL_OFF,
-                          )}
-                        >
-                          {m}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </Row>
-              ) : null}
-
-              {current.freq === "MONTHLY" || current.freq === "YEARLY" ? (
-                <Row label="On" align="start">
-                  <div
-                    role="radiogroup"
-                    aria-label="Repeat on"
-                    className="flex flex-1 flex-col overflow-hidden rounded-md border"
-                  >
-                    {(
-                      [
-                        ["day", `Day ${date.getDate()}`],
-                        ["nth", `The ${nthWord} ${anchorWeekday}`],
-                        ["last", `The last ${anchorWeekday}`],
-                      ] as const
-                    ).map(([mode, label]) => {
-                      const on = monthlyMode === mode;
-                      return (
-                        <button
-                          key={mode}
-                          type="button"
-                          role="radio"
-                          aria-checked={on}
-                          {...modeProps(mode)}
-                          onClick={() =>
-                            commit(setMonthlyMode(current, mode, date))
-                          }
-                          className={cn(
-                            "flex items-center gap-2 px-2 py-1.5 text-left text-[11px] leading-4 transition-colors",
-                            "not-first:border-t focus-visible:relative focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                            on
-                              ? "bg-accent/70 text-foreground"
-                              : "text-muted-foreground hover:bg-accent/40 hover:text-foreground",
-                          )}
-                        >
-                          <Check
-                            aria-hidden
-                            className={cn("size-3 shrink-0", !on && "opacity-0")}
-                          />
-                          {label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </Row>
-              ) : null}
-
-              {/* routed through withEnd so COUNT/UNTIL stay exclusive */}
-              <Row label="Ends">
-                <Segmented
-                  label="Ends"
-                  value={end.type}
-                  options={[
-                    { key: "never", label: "Never" },
-                    { key: "until", label: "On date" },
-                    { key: "count", label: "After" },
-                  ]}
-                  onSelect={(key) => {
-                    if (key === "never") return setEnd({ type: "never" });
-                    if (key === "count") {
-                      return setEnd({
-                        type: "count",
-                        count: current.count ?? DEFAULT_COUNT,
-                      });
-                    }
-                    setEnd({
-                      type: "until",
-                      until:
-                        current.until ??
-                        untilFromDate(defaultUntilDate(date, current.freq)),
-                    });
-                  }}
-                />
-              </Row>
-
-              {end.type === "until" ? (
-                <Row>
-                  <Input
-                    type="date"
-                    size="sm"
-                    aria-label="Repeat until"
-                    className="flex-1"
-                    min={untilInputValue({
-                      ...current,
-                      until: untilFromDate(date),
-                    })}
-                    value={untilInputValue(current)}
-                    onChange={(e) => {
-                      const picked = dateFromInputValue(e.target.value);
-                      if (!picked) return;
-                      setEnd({ type: "until", until: untilFromDate(picked) });
-                    }}
-                  />
-                </Row>
-              ) : null}
-
-              {end.type === "count" ? (
-                <Row>
-                  <Input
-                    type="number"
-                    min={1}
-                    max={999}
-                    size="sm"
-                    aria-label="Number of occurrences"
-                    className="w-14 shrink-0"
-                    value={typing.count ?? String(end.count)}
-                    onChange={(e) => {
-                      const raw = e.target.value;
-                      setTyping((t) => ({ ...t, count: raw }));
-                      const n = parseCount(raw);
-                      if (n !== null) setEnd({ type: "count", count: n });
-                    }}
-                    onBlur={() => setTyping((t) => ({ ...t, count: undefined }))}
-                  />
-                  <span className="text-[11px] text-muted-foreground">
-                    {end.count === 1 ? "occurrence" : "occurrences"}
-                  </span>
-                </Row>
-              ) : null}
-
-              <Separator className="mt-0.5" />
-
-              <div className="flex items-center gap-2">
-                <Repeat aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
-                <p
-                  aria-live="polite"
-                  className="min-w-0 flex-1 truncate text-xs text-foreground"
-                >
-                  {liveSummary}
-                </p>
-              </div>
-
-              <div className="flex items-center justify-between gap-2">
-                <Button
-                  variant="ghost"
-                  size="xs"
-                  className="-ms-1.5 font-normal text-muted-foreground hover:text-destructive-foreground"
-                  onClick={() => {
-                    onChange(undefined);
-                    setPage("presets");
-                    setOpen(false);
-                  }}
-                >
-                  Remove recurrence
-                </Button>
-                <Button
-                  size="xs"
-                  onClick={() => {
-                    setOpen(false);
-                    triggerRef?.current?.focus();
-                  }}
-                >
-                  Done
-                </Button>
-              </div>
-            </div>
-          )}
-          </div>
+      <Popover
+        open={customOpen && !inline}
+        onOpenChange={(next) => (next ? showCustom() : closeCustom())}
+      >
+        <PopoverPopup
+          anchor={beside ?? anchorRef}
+          side="right"
+          align={beside ? "start" : "center"}
+          sideOffset={beside ? 8 : 12}
+          collisionAvoidance={{ side: "flip", align: "shift" }}
+          finalFocus={anchorRef}
+          aria-label="Custom recurrence"
+          className="w-80 max-w-(--available-width)"
+        >
+          {editor}
         </PopoverPopup>
       </Popover>
-    </div>
+    </>
   );
 }

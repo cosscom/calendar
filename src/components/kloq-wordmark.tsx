@@ -1,19 +1,4 @@
-/**
- * The kloq lockup: the clock tile (same drawing as the favicon) beside "kloq" set in Inter
- * SemiBold with tight tracking, pre-converted to outline paths so it renders identically
- * with or without webfonts — except the o, which is the clock itself.
- *
- * Both clocks read 4:04, the house time (the 404 page is stuck at it, the outro books it),
- * with the minute hand in now-line red. The tile rides `currentColor` and strokes with
- * `var(--background)`, so it inverts cleanly across themes.
- */
-
-/** Hands for a clock at (cx, cy): hour toward four, minute four past. */
-export const HANDS = {
-  hour: { dx: 0.848, dy: 0.53 }, // 122° from twelve
-  minute: { dx: 0.407, dy: -0.914 }, // 24° from twelve
-  red: "#ef4444",
-} as const;
+/* The lockup: the clock tile beside "kloq" as outline paths (Inter SemiBold), the o drawn as the same clock at 4:04. */
 
 export function KloqMark({ className }: { className?: string }) {
   return (
@@ -22,7 +7,7 @@ export function KloqMark({ className }: { className?: string }) {
       <g fill="none" strokeLinecap="round">
         <circle cx="16" cy="16" r="7.6" stroke="var(--background)" strokeWidth="2.8" />
         <path d="M16 16L19.65 18.28" stroke="var(--background)" strokeWidth="2.6" />
-        <path d="M16 16L18.44 10.52" stroke={HANDS.red} strokeWidth="2.6" />
+        <path d="M16 16L18.44 10.52" className="stroke-brand" strokeWidth="2.6" />
       </g>
     </svg>
   );
@@ -32,16 +17,13 @@ export function KloqWordmark({ className }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-1.5 ${className ?? ""}`}>
       <KloqMark className="h-full w-auto" />
-      {/* "kloq" — Inter var wght 600, tracking -0.02em, outlined via fontkit; the o is drawn */}
-      {/* height/translate pair is optical: sized so the type's presence
-          matches the tile, nudged down so the ascender–descender block
-          centers against it rather than the x-height band alone */}
+      {/* optical: sized to the tile's presence, nudged so ascender to descender centres on it */}
       <svg
         viewBox="0 22 205.21 101"
         role="img"
         aria-label="kloq"
         fill="currentColor"
-        style={{ height: "80%", overflow: "visible" }}
+        className="h-4/5 overflow-visible"
       >
         <g transform="translate(0 5)">
         <path
@@ -52,11 +34,10 @@ export function KloqWordmark({ className }: { className?: string }) {
           transform="translate(56.25 99.2) scale(0.05 -0.05)"
           d="M398 1490L398 0L138 0L138 1490Z"
         />
-        {/* the o: a ring on the glyph's own centre and outer radius, hands at 4:04 */}
         <g fill="none" strokeLinecap="round">
           <circle cx="112.15" cy="71.5" r="23.3" stroke="currentColor" strokeWidth="11" />
           <path d="M112.15 71.5L121.5 77.3" stroke="currentColor" strokeWidth="8" />
-          <path d="M112.15 71.5L118.5 57.3" stroke={HANDS.red} strokeWidth="8" />
+          <path d="M112.15 71.5L118.5 57.3" className="stroke-brand" strokeWidth="8" />
         </g>
         <path
           transform="translate(141.31 99.2) scale(0.05 -0.05)"

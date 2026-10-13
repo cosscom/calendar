@@ -1,11 +1,23 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { Kloq, type KloqView } from "kloq";
-import { THEMES } from "kloq/themes";
-import { mockSeedEvents, registerMockAccounts } from "@/demo/mock-accounts";
-import { cn } from "@/lib/utils";
-import { busyWeekday } from "./hero-calendar";
+import dynamic from "next/dynamic";
+import { useState, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
+import type { KloqView } from "kloq";
+import { THEMES, themeTransition } from "kloq/themes";
+import { LazyMount } from "@/components/docs/ui/lazy-mount";
+import { Button } from "@/components/ui/button";
+import { Frame, FramePanel } from "@/components/ui/frame";
+import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
+import { Toggle } from "@/components/ui/toggle";
+import { CalendarFrame, THREE_FROM_WED, WEDNESDAY, WEEK } from "./calendar-frame";
+
+const frame = <CalendarFrame phone={WEDNESDAY} narrow={THREE_FROM_WED} wide={WEEK} className="h-full" />;
+
+const Calendar = dynamic(() => import("./specimen-calendar").then((m) => m.SpecimenCalendar), {
+  ssr: false,
+  loading: () => frame,
+});
 
 /* until the visitor pins a scheme, the demo follows the page's `.dark` */
 const subscribeDark = (cb: () => void) => {
@@ -27,11 +39,9 @@ const VIEWS: { id: KloqView; label: string }[] = [
 
 /**
  * One live calendar, re-dressed through the real API: a chip sets the `theme` prop, which
- * scopes the tokens to this instance and its portals — the rest of the page keeps its own.
+ * scopes the tokens to this instance and its portals. The rest of the page keeps its own.
  */
 export function Specimen() {
-  useEffect(() => registerMockAccounts(), []);
-  const events = useMemo(() => mockSeedEvents(), []);
   const [view, setView] = useState<KloqView>("week");
   const [themeId, setThemeId] = useState("coss");
   const [scheme, setScheme] = useState<"light" | "dark" | undefined>(undefined);
@@ -39,30 +49,31 @@ export function Specimen() {
   const effective = scheme ?? (siteDark ? "dark" : "light");
   const theme = THEMES.find((t) => t.id === themeId) ?? THEMES[0];
   const origin = theme.origin ?? "light";
-  const offScheme = origin !== effective;
+  const other = origin !== effective ? origin : effective === "dark" ? "light" : "dark";
+  const dress = (id: string, next: "light" | "dark") =>
+    themeTransition(() =>
+      flushSync(() => {
+        setThemeId(id);
+        setScheme(next);
+      }),
+    );
 
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <div role="tablist" aria-label="View" className="inline-flex max-w-full overflow-x-auto rounded-lg border bg-card p-0.5 shadow-xs [scrollbar-width:none]">
-          {VIEWS.map((v) => {
-            const on = view === v.id;
-            return (
-              <button
-                key={String(v.id)}
-                role="tab"
-                aria-selected={on}
-                type="button"
-                onClick={() => setView(v.id)}
-                className={cn(
-                  "shrink-0 whitespace-nowrap rounded-md px-2.5 py-1.5 text-[13px] transition-colors sm:px-3 sm:text-sm",
-                  on ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
-                )}
-              >
+        <div className="-my-1 max-w-full overflow-x-auto py-1">
+          <SegmentedControl
+            size="sm"
+            aria-label="View"
+            value={String(view)}
+            onValueChange={(next) => setView(VIEWS.find((v) => String(v.id) === next)?.id ?? "week")}
+          >
+            {VIEWS.map((v) => (
+              <SegmentedControlItem key={String(v.id)} value={String(v.id)}>
                 {v.label}
-              </button>
-            );
-          })}
+              </SegmentedControlItem>
+            ))}
+          </SegmentedControl>
         </div>
         <p className="flex flex-wrap items-center gap-x-2 font-mono text-xs text-muted-foreground">
           <span>
@@ -70,61 +81,42 @@ export function Specimen() {
             {theme.credit && theme.credit !== theme.name && ` · ${theme.credit}`}
             {` · ${origin}-first`}
           </span>
-          <button
-            type="button"
-            onClick={() => setScheme(offScheme ? origin : effective === "dark" ? "light" : "dark")}
-            className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
-          >
-            see it in {offScheme ? origin : effective === "dark" ? "light" : "dark"} →
-          </button>
+          <Button size="xs" variant="link" className="font-mono" onClick={() => dress(themeId, other)}>
+            see it in {other} →
+          </Button>
         </p>
       </div>
 
-      <div className="-mx-6 mt-4 flex gap-2 overflow-x-auto px-6 pb-2 sm:mx-0 sm:flex-wrap sm:px-0 [scrollbar-width:none]">
-        {THEMES.map((t) => {
-          const on = t.id === themeId;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              aria-pressed={on}
-              onClick={() => {
-                setThemeId(t.id);
-                setScheme(t.origin ?? "light");
-              }}
-              className={cn(
-                "inline-flex shrink-0 items-center gap-2 rounded-full border py-1 pr-3 pl-1.5 text-xs transition-colors",
-                on ? "border-foreground bg-foreground text-background" : "bg-card text-muted-foreground hover:text-foreground",
-              )}
-            >
-              <span className="flex -space-x-1">
-                {t.swatch.map((c) => (
-                  <span key={c} className="size-3.5 rounded-full ring-1 ring-black/10 dark:ring-white/15" style={{ background: c }} />
-                ))}
-              </span>
-              {t.name}
-            </button>
-          );
-        })}
+      <div role="group" aria-label="Theme" className="-mx-6 mt-4 flex gap-2 overflow-x-auto px-6 py-1 sm:mx-0 sm:flex-wrap sm:px-0">
+        {THEMES.map((t) => (
+          <Toggle
+            key={t.id}
+            size="sm"
+            variant="outline"
+            className="shrink-0"
+            pressed={t.id === themeId}
+            onPressedChange={() => dress(t.id, t.origin ?? "light")}
+          >
+            <span aria-hidden className="flex -space-x-1">
+              {t.swatch.map((c) => (
+                <span key={c} className="size-3.5 rounded-full ring-1 ring-border" style={{ background: c }} />
+              ))}
+            </span>
+            {t.name}
+          </Toggle>
+        ))}
       </div>
-      <p className="mt-1 font-mono text-xs text-muted-foreground">
+      <p className="mt-2 font-mono text-xs text-muted-foreground">
         one prop — <span className="text-foreground">{`theme="${themeId}"`}</span> — this calendar only; setTheme() when you want the whole site
       </p>
 
-      <div className="mt-4 h-[26rem] overflow-hidden rounded-xl border bg-background text-foreground shadow-sm sm:h-[32rem] [&_[data-craft=edge-scroll]]:overscroll-auto">
-        <Kloq
-          view={view}
-          onViewChange={setView}
-          defaultEvents={events}
-          persistence={false}
-          defaultDate={busyWeekday()}
-          designMode={false}
-          theme={themeId}
-          scheme={scheme}
-        >
-          <Kloq.Toolbar />
-        </Kloq>
-      </div>
+      <Frame className="mt-4 h-104 sm:h-128">
+        <FramePanel className="min-h-0 flex-1 overflow-clip p-0 [&_[data-craft=edge-scroll]]:overscroll-auto">
+          <LazyMount className="h-full" near="600px 0px" far="100000px 0px" placeholder={frame}>
+            <Calendar view={view} onViewChange={setView} theme={themeId} scheme={scheme} />
+          </LazyMount>
+        </FramePanel>
+      </Frame>
     </div>
   );
 }

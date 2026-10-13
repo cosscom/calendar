@@ -1,31 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { formatViewTitle, Kloq, useIsClient, useKloq, type CalEvent } from "kloq";
-import { Button } from "@/components/ui/button";
+import { Kloq, useIsClient, type CalEvent } from "kloq";
+import { Bar, Nav } from "../parts";
 import { monthEvents } from "./data";
-
-/** One bar for both instances — `useKloq()` reads whichever `<Kloq>` it is inside. */
-function Bar() {
-  const k = useKloq();
-  return (
-    <div className="flex items-center gap-0.5 border-b px-2 py-1.5">
-      <Button variant="ghost" size="icon-xs" aria-label="Previous" onClick={() => k.step(-1)}>
-        <ChevronLeft />
-      </Button>
-      <Button variant="ghost" size="icon-xs" aria-label="Next" onClick={() => k.step(1)}>
-        <ChevronRight />
-      </Button>
-      <span className="ml-1 truncate font-mono text-xs" suppressHydrationWarning>
-        {formatViewTitle(k.view, undefined, { short: true })}
-      </span>
-      <Button variant="ghost" size="xs" className="ml-auto text-muted-foreground" disabled={k.atToday} onClick={k.goToday}>
-        Today
-      </Button>
-    </div>
-  );
-}
 
 export default function LinkedCalendarsExample() {
   const [date, setDate] = useState(() => new Date());
@@ -44,8 +22,8 @@ export default function LinkedCalendarsExample() {
   } as const;
 
   return (
-    <div>
-      <header className="flex items-center justify-between border-b px-4 py-2 font-mono text-xs text-muted-foreground">
+    <div className="@container flex flex-col">
+      <Bar className="justify-between">
         <span>shared date</span>
         <span className="text-foreground tabular-nums">
           {isClient
@@ -53,16 +31,21 @@ export default function LinkedCalendarsExample() {
             : ""}
         </span>
         <span className="tabular-nums">{events.length} events</span>
-      </header>
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-        <div className="h-[24rem] border-b lg:h-[28rem] lg:border-b-0 lg:border-r">
+      </Bar>
+      {/* `useKloq()` inside `Nav` reads whichever `<Kloq>` it is rendered in */}
+      <div className="grid @3xl:grid-cols-2">
+        <div className="h-104 min-w-0 border-b @3xl:border-r @3xl:border-b-0">
           <Kloq view="month" {...shared}>
-            <Bar />
+            <Kloq.Toolbar>
+              <Nav />
+            </Kloq.Toolbar>
           </Kloq>
         </div>
-        <div className="h-[28rem]">
+        <div className="h-104 min-w-0">
           <Kloq view="day" {...shared}>
-            <Bar />
+            <Kloq.Toolbar>
+              <Nav />
+            </Kloq.Toolbar>
           </Kloq>
         </div>
       </div>

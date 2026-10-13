@@ -1,29 +1,30 @@
 ---
 title: Design mode
-description: "⌥D: a calendar-aware inspector, live spring tuning with slow motion, a pin tour, geometry overlays, and a contrast-scoring theme picker."
+description: "⌥D: a calendar-aware inspector, live spring tuning with slow motion, geometry overlays, and a contrast-scoring theme picker."
 ---
 
-Press `⌥D` and the calendar opens its own design tool: a calendar-aware inspector, live spring tuning with slow motion, a guided tour of the craft pins, overlays for the grid's hidden geometry, and a theme picker that scores its own contrast. It ships on by default because it *is* the product pitch — and turns off with one prop.
+Press `⌥D` and the calendar opens its own design tool: a calendar-aware inspector, live spring tuning with slow motion, overlays for the grid's hidden geometry, and a theme picker that scores its own contrast. It ships on by default because it *is* the product pitch — and turns off with one prop.
 
 ## The prop
 
 ```tsx
-<Kloq designMode />                  // default: on, with the hint pill
-<Kloq designMode={{ hint: false }} />  // on, but no ⌥D hint pill
+<Kloq designMode />                  // default: on, with the hint bar
+<Kloq designMode={{ hint: false }} />  // on, but no ⌥D hint bar
 <Kloq designMode={false} />            // off entirely
 ```
+
+The hint is a slim footer bar in the calendar's own layout — it never sits on top of the grid — and it steps aside while an event sheet is open.
 
 The toggle follows the same keyboard-scope rules as everything else: `⌥D` fires when the calendar owns the keyboard, or page-wide with `globalShortcuts`.
 
 ## The panel
 
-A single draggable panel — drop it on any corner, collapse it to a strip, open only the sections you need. Position and open sections persist per browser. Everything in it writes to the DOM directly; nothing re-renders the calendar per frame.
+A single draggable panel, opened inside the calendar it belongs to — drop it on any corner (or press its "move to the next corner" button), collapse it to a strip, open only the sections you need. It starts with Inspect open and the rest closed. Position and open sections persist per browser under `<prefix>-design-panel`, and not at all under `storage={false}`. Everything in it writes to the DOM directly; nothing re-renders the calendar per frame.
 
 | Section | Type | Notes |
 | --- | --- | --- |
 | Inspect | hover | An event shows its store record, column and overlap slot, painted background, ink, and WCAG contrast; a grid cell shows the pointer time and the slot it snaps to. ⌥-click freezes the readout. |
 | Motion | live | Velocity sparkline and frame count for the last gesture, playback at ½ / ¼ / ⅒ speed, a reduced-motion simulator, and stiffness / damping / duration sliders for the drag, resize and keyboard springs — applied to the next gesture. |
-| Tour | list | Every pin on screen, numbered; hover to highlight, click to scroll to it, ‹ › to walk them. |
 | Overlays | toggles | 8pt grid, snap lines at the configured step, resize hit areas, page dim, and a host-width slider to walk the responsive breakpoints. |
 | Theme | picker | Named themes, the resolved core tokens as hex, and the contrast of every event colour against the current theme. |
 | Network | sim | Appears when the host registers a network sim — latency and failure knobs for the optimistic seam. |
@@ -40,10 +41,6 @@ setMotion({ scale: 4 });            // quarter speed, every animation
 setMotion({ reducedMotion: true }); // as if the OS asked for it
 resetMotion();
 ```
-
-## Annotation pins
-
-The calendar marks elements with `data-craft` attributes; the overlay finds them and renders authored notes beside them — "4px of intent", "Visible magnetism", "The weld", "Origin ghost". Ids present in the table but absent from the DOM are simply skipped, so a host that swapped a slot loses only that slot's pins.
 
 ## The craft bus
 

@@ -17,7 +17,9 @@ keeps its own visible-span model instead of `view.days`.
 <Kloq view="timeline" lanes={lanes} />
 ```
 
-`lanes` is empty by default — nothing renders without it. Each one is a
+`lanes` is empty by default — nothing renders without it. Passing it also adds
+a Timeline entry to the stock view switcher (and sets `useKloq().timeline` for
+your own). Each one is a
 [`Lane`](/docs/resources):
 
 ```ts
@@ -142,7 +144,31 @@ if you're writing a `canDrop` that branches on which surface asked.
 
 A booking that crosses midnight is drawn as a single continuous bar — the
 timeline has no day columns to slice it against, unlike the calendar's own
-cross-midnight segmentation.
+cross-midnight segmentation. An all-day booking is a bar labelled "All day",
+and one marked `busy: false` draws hatched, as it does in the calendar.
+Conflicts are judged per lane: two bookings clash only when they share a row.
+
+The header and the rows share one scroll container, so the tick strip stays
+pinned to the top and the resource gutter to the left while the canvas
+scrolls. The gutter is 160px wide, and 112px once the timeline's own box is
+narrower than 480px.
+
+## Keyboard
+
+The same keys as the calendar, remapped onto lanes:
+
+- **Arrows** walk the bars — `←` / `→` along a lane, `↑` / `↓` to the lane
+  above or below. With nothing selected, an up or down arrow starts at the
+  first bar. Hold
+  `⇧` to extend the selection.
+- **`⌥` + arrows** move the bar: one slot earlier or later, or onto the
+  neighbouring lane (the same reassignment a cross-row drag makes).
+- **`⌥⇧` + `←` / `→`** resize the end; **`⌥⇧⌘`** resizes the start.
+- **`1`–`5`** recolour the selection, and the create key (`c` unless the
+  [keymap](/docs/keyboard) rebinds it) books a default-length slot on the
+  current lane.
+- **`Enter`**, **`Escape`**, **`Delete`** and **`⌘A` / `⌘C` / `⌘X` / `⌘D`** act
+  on any bar in the window, on any of its days.
 
 ## Zoom
 
@@ -185,14 +211,8 @@ This ships the surface, not a project-management tool:
   list in the order you pass them.
 - **No dependency arrows, critical path, or baselines.** This is a booking
   grid, not a Gantt chart.
-- **Keyboard support is partial.** ⌘K, undo/redo and page up/down work, and
-  Tab reaches bars through the shell's usual roving tabindex.
-  Copy/cut/duplicate/delete work for bars on the window's anchor *date*
-  only: the selection layer still reasons about the calendar's day-column
-  projection, which for a timeline covers just that one day, so on a
-  multi-day window a bar on any other day can't hold a selection. Arrow-key
-  navigation *between* bars, `⌥`+arrow move/resize, select-all, Escape/Enter
-  on a selected bar, the 1–5 recolour keys and `n`-to-create don't work —
-  same cause, no lane-aware equivalent yet. Drag, resize and create gestures
-  are unaffected on any day; click-to-select (and the panel it opens) shares
-  the selection layer's anchor-date limit.
+- **Three keyboard gaps.** `⌥`+arrow moves or reassigns the lead bar only,
+  not the whole selection; all-day and read-only bars don't move from the
+  keyboard; and `⌘V` pastes at the lead bar's time (the window's first day
+  when there is none) on the copied bookings' own lanes, not on the lane the
+  lead sits on.

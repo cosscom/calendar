@@ -1,0 +1,508 @@
+{
+  "area": "landing",
+  "round": 2,
+  "counts": {
+    "fixed": 30,
+    "partial": 3,
+    "note": "LAND-21 was fixed in the library by its owner, not by this fixer"
+  },
+  "findings": {
+    "LAND-01": {
+      "status": "fixed",
+      "how": "Install channels are CodeTabs on ui/tabs (roving tabindex, arrow keys, aria-controls, one tabpanel); the Specimen view switcher and the Keyboard layer switcher are ui/segmented-control (radio group). No hand-rolled role=tab is left.",
+      "files": [
+        "src/components/site/code-tabs.tsx",
+        "src/components/landing/install-data.tsx",
+        "src/components/landing/specimen.tsx",
+        "src/components/landing/keyboard.tsx",
+        "src/app/page.tsx",
+        "e2e/landing.spec.ts"
+      ],
+      "evidence": [
+        "33-install-tab-focus--light-1440.png",
+        "41-themes-tab-focus--light-1440.png",
+        "37-keyboard-layer-focus--light-1440.png",
+        "metrics.json probes.installTablist"
+      ]
+    },
+    "LAND-02": {
+      "status": "fixed",
+      "how": "One CopyButton on ui/button (site/copy-button); theme chips and move chips are ui/toggle (outline, sm); the scheme flip is Button variant=link. One raw <button> remains by design: the keycap modifier keys of the keyboard drawing, now with a focus ring.",
+      "files": [
+        "src/components/site/copy-button.tsx",
+        "src/components/landing/copy-button.tsx",
+        "src/components/landing/specimen.tsx",
+        "src/components/landing/quick-add-lab.tsx",
+        "src/components/landing/keyboard.tsx"
+      ],
+      "evidence": [
+        "32-install-copied--light-1440.png",
+        "34-install-copy-focus--light-1440.png",
+        "42-themes-chip-focus--light-1440.png",
+        "25-quickadd-move-chip--light-1440.png",
+        "metrics.json 'landing light-1440'.dom.handRolledControls (6 of 37, was 50 of 51)"
+      ]
+    },
+    "LAND-03": {
+      "status": "fixed",
+      "how": "Footer version pill and the Upsell 'Source' pill are Badge variant=outline; the hero frame's hand-rolled 'Today' pill went with the old frame.",
+      "files": [
+        "src/components/landing/site-chrome.tsx",
+        "src/components/landing/upsell.tsx",
+        "src/components/landing/calendar-frame.tsx"
+      ],
+      "evidence": [
+        "12-footer--light-1440.png",
+        "05-physics--light-1440.png"
+      ]
+    },
+    "LAND-04": {
+      "status": "fixed",
+      "how": "The Source card is a dark token island (`dark` + data-kloq-root, like section 04) holding a plain default Button; no className re-skin. Behaviour change: in dark mode the card is no longer an inverted white block.",
+      "files": [
+        "src/components/landing/tier-cards.tsx"
+      ],
+      "evidence": [
+        "16-install-flagoff--light-1440.png",
+        "16-install-flagoff--dark-1440.png",
+        "64-tier-source-cta-focus--light-1440.png"
+      ]
+    },
+    "LAND-05": {
+      "status": "fixed",
+      "how": "Every brand red is bg-brand / stroke-brand / ring-brand, and text uses text-brand-foreground; HANDS.red is deleted.",
+      "files": [
+        "src/components/kloq-wordmark.tsx",
+        "src/components/site/pin.tsx",
+        "src/components/site/clock-glyph.tsx",
+        "src/components/site/grid-fragment.tsx",
+        "src/app/page.tsx",
+        "src/components/landing/tier-cards.tsx",
+        "src/components/landing/design-mode-button.tsx",
+        "src/components/landing/keyboard.tsx",
+        "src/components/landing/spring-lab.tsx"
+      ],
+      "evidence": [
+        "05-physics--light-1440.png",
+        "11-outro--dark-1440.png",
+        "census.hits.json (0 red-500 / #ef4444 in landing, site, app)"
+      ]
+    },
+    "LAND-06": {
+      "status": "fixed",
+      "how": "The zinc code panel, hex shiki theme and zinc copy button are gone (CodePanes on bg-code with the docs' shiki themes); success ticks use text-success-foreground; swatch rings use ring-border. Left on purpose: 16 palette classes in mini-event.tsx (the four data-driven event colours it replicates) and text-white on the brand Pin, as the contract specifies.",
+      "files": [
+        "src/components/site/code-panes.tsx",
+        "src/components/site/highlight.ts",
+        "src/components/landing/install-data.tsx",
+        "src/components/landing/quick-add-lab.tsx",
+        "src/components/landing/specimen.tsx",
+        "src/components/landing/mini-event.tsx"
+      ],
+      "evidence": [
+        "10-install--light-1440.png",
+        "10-install--dark-1440.png",
+        "24-quickadd-created--light-1440.png"
+      ]
+    },
+    "LAND-07": {
+      "status": "fixed",
+      "how": "All arbitrary font sizes replaced with text-3xs / text-2xs / text-xs / text-sm; the landing H1 is a named `landing-display` utility beside foundation's page-title. Rendered sizes are now 10/11/12/14/16/18 px plus headings.",
+      "files": [
+        "src/app/page.tsx",
+        "src/app/globals.css",
+        "src/components/landing/keyboard.tsx",
+        "src/components/landing/spring-lab.tsx",
+        "src/components/landing/mini-event.tsx",
+        "src/components/landing/site-chrome.tsx",
+        "src/components/site/grid-fragment.tsx",
+        "src/components/site/pin.tsx"
+      ],
+      "evidence": [
+        "metrics.json 'landing light-1440'.dom.fontSizes",
+        "census.hits.json (0 arb_text_size in landing, site, app)"
+      ]
+    },
+    "LAND-08": {
+      "status": "fixed",
+      "how": "Foundation mapped the bare shadow utilities to the kloq tokens; the landing now writes one spelling and gets every elevation from Card, FramePanel or CodePanes. Measured: 5% token shadows everywhere, no 10% Tailwind defaults.",
+      "files": [
+        "src/components/landing/tier-cards.tsx",
+        "src/components/landing/sample-calendar.tsx",
+        "src/components/landing/specimen.tsx",
+        "src/components/landing/quick-add-lab.tsx"
+      ],
+      "evidence": [
+        "metrics.json probes.surfaces"
+      ]
+    },
+    "LAND-09": {
+      "status": "fixed",
+      "how": "h-104 / sm:h-128; one 26rem aside in all four two-column sections; keycap radius and gaps on the scale; the 359px one-off breakpoint is gone with the new header. Two em-based glyph metrics remain in ClockGlyph (optical sizing of the clock-for-an-o).",
+      "files": [
+        "src/components/landing/specimen.tsx",
+        "src/components/landing/keyboard.tsx",
+        "src/components/landing/quick-add-lab.tsx",
+        "src/app/page.tsx",
+        "src/components/landing/site-chrome.tsx",
+        "src/components/site/clock-glyph.tsx"
+      ],
+      "evidence": [
+        "01-landing-full--light-1440.png",
+        "census.hits.json"
+      ]
+    },
+    "LAND-10": {
+      "status": "fixed",
+      "how": "Header, every Section/Row/Sheet and the footer share one CONTAINER (max-w-7xl + px-6): content left edge is 104 / 104 / 104 at 1440 on every marketing page.",
+      "files": [
+        "src/components/site/section.tsx",
+        "src/components/landing/site-chrome.tsx"
+      ],
+      "evidence": [
+        "02-header-top--light-1440.png",
+        "12-footer--light-1440.png",
+        "metrics.json 'landing light-1440'.dom.containers",
+        "metrics.json 'chrome tools light-1440'.containers"
+      ]
+    },
+    "LAND-11": {
+      "status": "fixed",
+      "how": "Three recipes with a rule each: content is ui/card (spring cards, tier cards, the 4 PM fragment), live embeds are ui/frame + FramePanel (keyboard, specimen, sample calendar), code is CodePanes. The two ⌘K surfaces keep the product's own popup recipe because they are the popup.",
+      "files": [
+        "src/components/landing/spring-lab.tsx",
+        "src/components/landing/tier-cards.tsx",
+        "src/components/landing/keyboard.tsx",
+        "src/components/landing/specimen.tsx",
+        "src/components/landing/sample-calendar.tsx",
+        "src/components/site/grid-fragment.tsx"
+      ],
+      "evidence": [
+        "01-landing-full--light-1440.png",
+        "metrics.json probes.surfaces"
+      ]
+    },
+    "LAND-12": {
+      "status": "fixed",
+      "how": "The install panel is the shared CodePanes/CodeTabs: token surface that follows the scheme, title bars with glyphs, the shared CopyButton, the docs' github-light/dark highlighting. landing/install.tsx and the KLOQ_DARK theme are deleted. The docs block still has to converge on the same surface (docs fixer).",
+      "files": [
+        "src/components/site/code-panes.tsx",
+        "src/components/site/code-tabs.tsx",
+        "src/components/site/highlight.ts",
+        "src/components/landing/install-data.tsx",
+        "src/app/page.tsx"
+      ],
+      "evidence": [
+        "29-install-tab-npm--light-1440.png",
+        "29-install-tab-npm--dark-1440.png",
+        "91-ref-docs-code-block-hover--light-1440.png"
+      ]
+    },
+    "LAND-13": {
+      "status": "fixed",
+      "how": "One primary per flag state, the same in header, hero and outro. Waitlist: 'Join waitlist' → /waitlist, the tier cards carry no price or button, the install panes are labelled a preview and are not copyable, the section CTA is 'Join waitlist'. Selling: 'Install it' / 'Install', prices and copy buttons back. Hero and outro CTAs are lg, everything else default. `/` has its own flag-aware description. Note: while selling, the hero's 'Install it' scrolls to section 06 and the header's 'Install' opens the install guide.",
+      "files": [
+        "src/app/page.tsx",
+        "src/components/landing/tiers.ts",
+        "src/components/landing/tier-cards.tsx",
+        "src/components/landing/install-data.tsx",
+        "src/components/landing/site-chrome.tsx"
+      ],
+      "evidence": [
+        "20-hero-above-fold--light-1440.png",
+        "21-hero-above-fold-flagoff--light-1440.png",
+        "10-install--light-1440.png",
+        "16-install-flagoff--light-1440.png",
+        "11-outro--light-1440.png",
+        "17-outro-flagoff--light-1440.png"
+      ]
+    },
+    "LAND-14": {
+      "status": "fixed",
+      "how": "Inline nav from 768px and a ui/menu with every destination below it; /tools added; aria-current on the active link in header, menu and footer; header and footer share one item list and order.",
+      "files": [
+        "src/components/landing/site-chrome.tsx",
+        "src/components/site/site-nav.tsx"
+      ],
+      "evidence": [
+        "70-chrome-header-tools--light-1440.png",
+        "70-chrome-header-compare--dark-768.png",
+        "72-chrome-menu-open--dark-375.png",
+        "71-chrome-footer-tools--light-1440.png",
+        "metrics.json 'chrome tools light-768'.visibleNav"
+      ]
+    },
+    "LAND-15": {
+      "status": "fixed",
+      "how": "'week · 7 columns' only shows from lg, where the hero is always a seven-column week.",
+      "files": [
+        "src/app/page.tsx"
+      ],
+      "evidence": [
+        "04-hero--light-768.png",
+        "04-hero--light-1440.png"
+      ]
+    },
+    "LAND-16": {
+      "status": "fixed",
+      "how": "One ClockGlyph and one GridFragment in components/site, used by the landing and the 404; the 404 renders SiteHeader and SiteFooter.",
+      "files": [
+        "src/components/site/clock-glyph.tsx",
+        "src/components/site/grid-fragment.tsx",
+        "src/components/site/not-found-content.tsx",
+        "src/app/not-found.tsx",
+        "src/app/page.tsx"
+      ],
+      "evidence": [
+        "75-404--light-1440.png",
+        "75-404--dark-375.png",
+        "11-outro--light-1440.png"
+      ]
+    },
+    "LAND-17": {
+      "status": "fixed",
+      "how": "Spring cards and tier cards both title with CardTitle rendered as h3: 18px / 600 / font-heading in both.",
+      "files": [
+        "src/components/landing/spring-lab.tsx",
+        "src/components/landing/tier-cards.tsx"
+      ],
+      "evidence": [
+        "metrics.json 'landing light-1440'.dom.headings",
+        "05-physics--light-1440.png"
+      ]
+    },
+    "LAND-18": {
+      "status": "fixed",
+      "how": "Spring cards stack until lg and go three-up from 1024.",
+      "files": [
+        "src/components/landing/spring-lab.tsx"
+      ],
+      "evidence": [
+        "05-physics--dark-768.png",
+        "05-physics--light-1024.png"
+      ]
+    },
+    "LAND-19": {
+      "status": "fixed",
+      "how": "The keyboard keeps a 44rem minimum and scrolls inside a labelled, focusable region on phones instead of shrinking: 14px caps, 10px labels, modifier glyphs in the sans face at 16px, 56px-tall modifier keys. The 'walk' label no longer clips.",
+      "files": [
+        "src/components/landing/keyboard.tsx"
+      ],
+      "evidence": [
+        "07-keyboard--light-375.png",
+        "36-keyboard-mod-key-clicked--light-375.png",
+        "07-keyboard--dark-1440.png"
+      ]
+    },
+    "LAND-20": {
+      "status": "fixed",
+      "how": "CalendarFrame mirrors the live calendar's toolbar, header row, all-day row, 64px gutter, 7:30 scroll origin and the seed's weekday events: a week from 900px of calendar width, one Wednesday on phones (two-row toolbar). Between 640 and 899 the hero's three-day view starts on the visitor's today, so that variant draws the grid without events or weekday names. The frame is a hand-kept copy of the library toolbar: it was re-matched three times as that toolbar changed during this round, and will drift again the next time it changes unless the library exports a static skeleton.",
+      "files": [
+        "src/components/landing/calendar-frame.tsx",
+        "src/components/landing/hero-frame.tsx",
+        "src/components/landing/mini-event.tsx"
+      ],
+      "evidence": [
+        "81-nojs-hero-frame-placeholder--light-1440.png",
+        "04-hero--light-1440.png",
+        "81-nojs-hero-frame-placeholder--light-375.png",
+        "04-hero--light-375.png"
+      ]
+    },
+    "LAND-21": {
+      "status": "fixed",
+      "how": "Fixed in the library by the design-mode owner: the panel now opens inside the calendar and no longer covers the site nav or its own toggle. Nothing changed at the call site.",
+      "files": [],
+      "evidence": [
+        "66-hero-design-mode-viewport--light-1440.png",
+        "66-hero-design-mode-viewport--dark-768.png",
+        "metrics.json 'design-mode *' (toggleCovered: false at every width)"
+      ]
+    },
+    "LAND-22": {
+      "status": "partial",
+      "how": "Scrollbars are no longer hidden and both scrollers sit inside the page gutter. Still scrolling at 375: the six-view segmented control overflows by about 30px (16px type on touch; the primitive's `fill` option would truncate 'Agenda' instead) and the 19 theme chips stay one row.",
+      "files": [
+        "src/components/landing/specimen.tsx"
+      ],
+      "evidence": [
+        "09-themes--light-375.png"
+      ]
+    },
+    "LAND-23": {
+      "status": "fixed",
+      "how": "Foundation's global :focus-visible ring covers every raw link (wordmark, inline mono links, footer); every landing control is a primitive with its own ring; the keycap buttons set one explicitly; the ⌘K fields gained a ring in the library. Inline links also got a visible underline at rest (decoration-muted-foreground, one TEXT_LINK recipe) in place of the ~1.2:1 decoration-border.",
+      "files": [
+        "src/app/page.tsx",
+        "src/components/landing/keyboard.tsx",
+        "src/components/landing/site-chrome.tsx",
+        "src/components/landing/upsell.tsx",
+        "src/components/site/text-link.ts"
+      ],
+      "evidence": [
+        "51-cta-inline-link-focus--light-1440.png",
+        "55-nav-wordmark-focus--light-1440.png",
+        "59-footer-link-focus--light-1440.png",
+        "60-footer-legal-focus--dark-1440.png",
+        "38-keyboard-mod-key-focus--light-1440.png",
+        "23-quickadd-typed-focused--dark-1440.png"
+      ]
+    },
+    "LAND-24": {
+      "status": "fixed",
+      "how": "The typewriter runs once through the examples, only while the field is on screen, then rests; under reduced motion it never types and shows one finished example. The preview stays out of the live region (`announce={touched}`) until the visitor takes over.",
+      "files": [
+        "src/components/landing/quick-add-lab.tsx"
+      ],
+      "evidence": [
+        "metrics.json probes.typewriterUnderReducedMotion (stillTyping: false)",
+        "06-quickadd--light-1440.png"
+      ]
+    },
+    "LAND-25": {
+      "status": "fixed",
+      "how": "Move chips and theme chips are Toggle sm (28px pointer, 32px touch, with the primitive's 44px coarse hit area); footer links have 32px targets; modifier keys are 56px tall. The only sub-24px targets left are inline mono links inside sentences.",
+      "files": [
+        "src/components/landing/quick-add-lab.tsx",
+        "src/components/landing/specimen.tsx",
+        "src/components/landing/keyboard.tsx",
+        "src/components/site/site-nav.tsx"
+      ],
+      "evidence": [
+        "metrics.json 'landing light-375'.dom.smallTargets",
+        "25-quickadd-move-chip--dark-375.png",
+        "12-footer--dark-375.png"
+      ]
+    },
+    "LAND-26": {
+      "status": "fixed",
+      "how": "A spring card is a Card with a real h3, description and a small Button ('Play the … spring'); the graph is decoration. Hovering the card still plays it.",
+      "files": [
+        "src/components/landing/spring-lab.tsx",
+        "e2e/landing.spec.ts"
+      ],
+      "evidence": [
+        "28-spring-focus--light-1440.png",
+        "metrics.json 'landing light-1440'.dom.headings (no inButton)"
+      ]
+    },
+    "LAND-27": {
+      "status": "fixed",
+      "how": "Indices and now labels use text-brand-foreground, code labels are muted-foreground on bg-code, the mini event time line is full-strength foreground. The contrast scan finds no text under 4.5:1 in any of the eight audited contexts (light and dark, 375 and 1440, both flag states).",
+      "files": [
+        "src/components/site/pin.tsx",
+        "src/components/site/grid-fragment.tsx",
+        "src/components/site/code-panes.tsx",
+        "src/components/landing/mini-event.tsx"
+      ],
+      "evidence": [
+        "metrics.json 'landing light-1440'.dom.lowContrast",
+        "metrics.json 'landing dark-1440'.dom.lowContrast",
+        "metrics.json 'landing-flagoff dark-375'.dom.lowContrast",
+        "11-outro--dark-1440.png"
+      ]
+    },
+    "LAND-28": {
+      "status": "fixed",
+      "how": "Skip link to the content (first tab stop), aria-label on the primary nav, aria-current on active links, and a 'Page not found' title on the 404.",
+      "files": [
+        "src/components/landing/site-chrome.tsx",
+        "src/components/site/site-nav.tsx",
+        "src/app/not-found.tsx"
+      ],
+      "evidence": [
+        "73-chrome-skip-link-focus--light-1440.png",
+        "metrics.json probes.firstTabStop",
+        "metrics.json '404 light-1440'.title"
+      ]
+    },
+    "LAND-29": {
+      "status": "fixed",
+      "how": "The clock sweep and the 404 tick are motion-safe utilities; under reduced motion a spring card blinks the block and sweep line to their end state instead of doing nothing; the copy says 'play one', not 'hover'.",
+      "files": [
+        "src/app/globals.css",
+        "src/components/site/clock-glyph.tsx",
+        "src/components/landing/spring-lab.tsx",
+        "src/app/page.tsx"
+      ],
+      "evidence": [
+        "05-physics--light-375.png"
+      ]
+    },
+    "LAND-30": {
+      "status": "partial",
+      "how": "HeroFrame and busyWeekday live in modules that do not import kloq, so hero-calendar.tsx is reachable only through dynamic(); the Specimen and sample calendars are dynamic imports mounted when within 600px of the viewport, each behind a matching frame. In dev the document no longer references any packages_kloq chunk (was 6) and one calendar mounts on load instead of three. Not done: the three labs still import the root `kloq` barrel; whether that tree-shakes in production needs the perf agent's build.",
+      "files": [
+        "src/components/landing/hero-frame.tsx",
+        "src/components/landing/hero-calendar.tsx",
+        "src/components/landing/hero-calendar-lazy.tsx",
+        "src/components/landing/busy-weekday.ts",
+        "src/components/landing/specimen.tsx",
+        "src/components/landing/specimen-calendar.tsx",
+        "src/components/landing/sample-calendar.tsx",
+        "src/components/landing/sample-calendar-live.tsx"
+      ],
+      "evidence": [
+        "metrics.json initial-html.kloqScriptTags",
+        "80-nojs-motion-on-full--light-1440.png"
+      ]
+    },
+    "LAND-31": {
+      "status": "fixed",
+      "how": "Reveal is a server component with no client code. The fade is a view() timeline inside @supports, with no backwards fill and a range that ends no later than the point where the block is fully inside its scroller. So content is visible without JS, before hydration, in browsers without scroll timelines, and inside an ancestor that is a scroll container without scrolling (the overflow-hidden case that left compare cells stuck at 61-95%: a 40px block near the bottom of an overflow-hidden box measures opacity 1 with the clamped range and 0.52 with the old one). A block holding focus is never dimmed. A permanent `reveal` phase scrolls 13 pages at 375/768/1440 with motion allowed: 228 in-view blocks checked, 0 dimmed or shifted. Wrappers in landing/site files use overflow-clip.",
+      "files": [
+        "src/components/landing/reveal.tsx",
+        "src/app/globals.css"
+      ],
+      "evidence": [
+        "80-nojs-motion-on-full--light-1440.png",
+        "80-nojs-motion-on-full--light-375.png",
+        "01-landing-full-motion--light-1440.png",
+        "09-themes-motion--dark-768.png",
+        "metrics.json 'reveal summary'",
+        "metrics.json 'motion light-1440'.revealsHiddenBeforeScroll"
+      ]
+    },
+    "LAND-32": {
+      "status": "fixed",
+      "how": "One Inter instance (--font-heading points at --font-sans); Geist Sans is preload: false. Two font preloads instead of three.",
+      "files": [
+        "src/app/layout.tsx"
+      ],
+      "evidence": [
+        "metrics.json 'landing light-1440'.dom.fontPreloads"
+      ]
+    },
+    "LAND-33": {
+      "status": "partial",
+      "how": "Highlighting is memoised at module scope; the root layout no longer reads the flag, so pages without site chrome can be static. `/` itself still renders per request because the chrome, tier cards and upsells read the flag: that waits on the precompute decision.",
+      "files": [
+        "src/components/site/highlight.ts",
+        "src/app/layout.tsx"
+      ],
+      "evidence": []
+    }
+  },
+  "routed_requests": {
+    "PERF-02 landing-rise": "fixed — translate only; LCP = FCP on /, /compare, /tools, /waitlist (metrics.json 'landing-rise lcp (dev server)')",
+    "PERF-01 root metadata": "fixed — static metadata export; chrome pages still read the flag",
+    "COM-08 CTA href": "fixed — installHref / headerCta in tiers.ts, InstallCta and SourceCta in plan-copy.tsx",
+    "COM-13 single source": "fixed — SOURCE_FACTS in tiers.ts (dependencies, blocks) read from src/registry/manifest; TIERS.source.points lists all four blocks",
+    "COM-10 CTA size": "fixed on the landing — lg in hero and outro only",
+    "404 script-tag error": "fixed — ThemeScript",
+    "TLD brand dot": "fixed — design-mode-button.tsx uses bg-brand",
+    "use-media-query md": "fixed — 768",
+    "COM-33 checkout link": "fixed — tier-cards renders a plain <a> when sourceHref (the checkout API route) is passed",
+    "Eyebrow trailing separator": "fixed — each middle dot is inside the item it precedes (site/pin.tsx)",
+    "PageHero closing rule": "fixed — `standalone` prop",
+    "Unmounted-update warning": "traced, not a site bug — reproduced 5 of 5 on / (and on /waitlist) by landing a server-component source edit while hydration is pending; 0 of 5 on each page with the same delayed hydration and no edit. The dev server's refresh replaces the tree with one that lacks Next's metadata outlet (<div hidden><Suspense>) while the document has it, which is exactly the diff commerce captured. No HMR in a production build; no chrome change made",
+    "themes.ts Terminal origin": "already fixed by the library owner (origin: \"dark\"); Midnight still has a dark swatch and no origin — shared request",
+    "Heading hierarchy (tools re-audit)": "fixed — page-title 36→60px and page-title-sm 32→52px now sit at or above SectionHead's title at every width; SectionHead default is 30px / 36px from sm, with size=\"lg\" (36 / 48) kept for the landing under its display H1. Measured h1 >= h2 on /tools/quick-add, /compare, /waitlist and / at 375, 640, 768, 1024, 1440",
+    "CodePanes tab stops": "fixed — a pane's <pre> is a labelled, focusable region only while it overflows (site/scroll-pre.tsx)",
+    "QUICK_ADD_KINDS": "nothing to replace — the landing keeps no token-kind colour map; quick-add-lab passes announce={touched}",
+    "Reveal inside a scroll-container ancestor (commerce re-audit, high)": "fixed in the component — range clamped to min(100%, 7rem + delay) so a block fully inside its scroller is always at rest; verified against the stuck case and by the new `reveal` script phase (13 pages x 3 widths, motion allowed, 0 violations); landing-rise uses no timeline",
+    "Sweep in both motion modes": "done — `sweepmotion` phase writes the same shots with a -motion suffix and animations left running",
+    "Inline link underline": "fixed — site/text-link.ts TEXT_LINK (decoration-muted-foreground) in page.tsx and upsell.tsx; the footer legal link uses the same decoration",
+    "Hero calendar frame for the docs home": "importable — `HeroFrame`, `HERO_HEIGHT` from @/components/landing/hero-frame; `CalendarFrame` and the WEEK / THREE_FROM_WED / THREE_FROM_TODAY / WEDNESDAY views from @/components/landing/calendar-frame; neither imports kloq"
+  }
+}

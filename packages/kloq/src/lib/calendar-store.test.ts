@@ -646,3 +646,191 @@ describe("localStorageAdapter — no legacy rescue", () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe("persistence timing — a custom adapter keeps the per-commit contract", () => {
+  const typed = (store: InternalStore, text: string) => {
+    for (let i = 1; i <= text.length; i++) store.update("a", { title: text.slice(0, i) });
+  };
+
+  it("calls save synchronously, once per commit, with that commit's state", () => {
+    const save = vi.fn();
+    const store = new InternalStore(seeds, { load: () => null, save });
+
+    store.update("a", { title: "S" });
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save.mock.calls[0][0][0].title).toBe("S");
+
+    typed(store, "Standup");
+    expect(save).toHaveBeenCalledTimes(8);
+    expect(save.mock.calls.map((c) => c[0][0].title)).toEqual([
+      "S", "S", "St", "Sta", "Stan", "Stand", "Standu", "Standup",
+    ]);
+    expect(save).toHaveBeenLastCalledWith(store.getSnapshot());
+  });
+
+  it("lets a throwing save surface from the commit, not from a timer", () => {
+    vi.useFakeTimers();
+    try {
+      const store = new InternalStore(seeds, {
+        load: () => null,
+        save: () => {
+          throw new Error("disk full");
+        },
+      });
+      expect(() => store.update("a", { title: "x" })).toThrow("disk full");
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("has nothing to flush", () => {
+    const save = vi.fn();
+    const store = new InternalStore(seeds, { load: () => null, save });
+    store.update("a", { title: "x" });
+    store.flush();
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(() => new InternalStore(seeds, false).flush()).not.toThrow();
+  });
+});
+
+describe("persistence timing — the built-in adapter batches its own writes", () => {
+  let backing: Record<string, string>;
+  let setItem: ReturnType<typeof vi.fn>;
+  const titleIn = (key: string) => JSON.parse(backing[key]).events[0].title;
+  const typed = (store: InternalStore, text: string) => {
+    for (let i = 1; i <= text.length; i++) store.update("a", { title: text.slice(0, i) });
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    backing = {};
+    setItem = vi.fn((k: string, v: string) => void (backing[k] = v));
+    vi.stubGlobal("localStorage", {
+      getItem: (k: string) => backing[k] ?? null,
+      setItem,
+      removeItem: (k: string) => void delete backing[k],
+    });
+  });
+
+  afterEach(() => {
+    vi.runAllTimers();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    configureStorage(undefined);
+  });
+
+  it("writes once per burst, with the final state", () => {
+    const store = new InternalStore(seeds, localStorageAdapter());
+    const listener = vi.fn();
+    store.subscribe(listener);
+
+    typed(store, "Standup");
+    expect(listener).toHaveBeenCalledTimes(7);
+    expect(setItem).not.toHaveBeenCalled();
+
+    vi.runAllTimers();
+    expect(setItem).toHaveBeenCalledTimes(1);
+    expect(titleIn(STORAGE_KEY)).toBe("Standup");
+  });
+
+  it("waits for a pause, but never longer than the cap", () => {
+    const store = new InternalStore(seeds, localStorageAdapter());
+    for (let i = 0; i < 30; i++) {
+      store.update("a", { title: `t${i}` });
+      vi.advanceTimersByTime(100);
+    }
+    expect(setItem).toHaveBeenCalledTimes(1);
+    expect(titleIn(STORAGE_KEY)).toBe("t19");
+    vi.advanceTimersByTime(300);
+    expect(setItem).toHaveBeenCalledTimes(2);
+    expect(titleIn(STORAGE_KEY)).toBe("t29");
+  });
+
+  it("flush writes the queued state now, once", () => {
+    const store = new InternalStore(seeds, localStorageAdapter());
+    store.flush();
+    expect(setItem).not.toHaveBeenCalled();
+
+    typed(store, "ab");
+    store.flush();
+    expect(setItem).toHaveBeenCalledTimes(1);
+    expect(titleIn(STORAGE_KEY)).toBe("ab");
+
+    vi.runAllTimers();
+    store.flush();
+    expect(setItem).toHaveBeenCalledTimes(1);
+  });
+
+  it("flushes on pagehide and when the tab is hidden", () => {
+    const win = new EventTarget();
+    const doc = Object.assign(new EventTarget(), { visibilityState: "visible" });
+    vi.stubGlobal("window", win);
+    vi.stubGlobal("document", doc);
+    const store = new InternalStore(seeds, localStorageAdapter());
+
+    typed(store, "ab");
+    win.dispatchEvent(new Event("pagehide"));
+    expect(titleIn(STORAGE_KEY)).toBe("ab");
+
+    typed(store, "abc");
+    doc.dispatchEvent(new Event("visibilitychange"));
+    expect(titleIn(STORAGE_KEY)).toBe("ab"); // still visible
+    doc.visibilityState = "hidden";
+    doc.dispatchEvent(new Event("visibilitychange"));
+    expect(titleIn(STORAGE_KEY)).toBe("abc");
+
+    // nothing queued: the listeners are gone and the timer is spent
+    win.dispatchEvent(new Event("pagehide"));
+    vi.runAllTimers();
+    expect(setItem).toHaveBeenCalledTimes(2);
+  });
+
+  it("a second store on the same key reads the latest, flushed or not", () => {
+    const first = new InternalStore(seeds, localStorageAdapter());
+    typed(first, "latest");
+    expect(setItem).not.toHaveBeenCalled();
+
+    const second = new InternalStore(seeds, localStorageAdapter());
+    second.hydrate();
+    expect(second.get("a")!.title).toBe("latest");
+    expect(setItem).toHaveBeenCalledTimes(1);
+  });
+
+  it("reset drops the queued write, so a stale copy can't land after it", () => {
+    const store = new InternalStore(seeds, localStorageAdapter());
+    typed(store, "ab");
+    store.reset();
+    vi.runAllTimers();
+    expect(setItem).not.toHaveBeenCalled();
+    expect(backing[STORAGE_KEY]).toBeUndefined();
+  });
+
+  it("writes under the prefix in force at the commit", () => {
+    configureStorage("tenant-a");
+    const store = new InternalStore(seeds, localStorageAdapter());
+    typed(store, "ab");
+    configureStorage("tenant-b");
+    vi.runAllTimers();
+    expect(Object.keys(backing)).toEqual(["tenant-a:events:v2"]);
+    expect(titleIn("tenant-a:events:v2")).toBe("ab");
+  });
+
+  it("swallows a failed write the way the synchronous write did", () => {
+    setItem.mockImplementation(() => {
+      throw new Error("QuotaExceededError");
+    });
+    const store = new InternalStore(seeds, localStorageAdapter());
+    expect(() => typed(store, "ab")).not.toThrow();
+    expect(() => vi.runAllTimers()).not.toThrow();
+    expect(() => store.flush()).not.toThrow();
+    expect(store.get("a")!.title).toBe("ab");
+  });
+
+  it("still fires onCommit once per change", () => {
+    const onCommit = vi.fn();
+    const store = new InternalStore(seeds, localStorageAdapter(), { onCommit });
+    typed(store, "abc");
+    expect(onCommit).toHaveBeenCalledTimes(3);
+  });
+});

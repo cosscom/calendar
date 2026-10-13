@@ -5,7 +5,7 @@
  * The decision lives in `lib/responsive.ts`; render from `effective`, not the view setting.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { KloqView } from "../lib/calendar-types";
 import {
   effectiveView,
@@ -53,7 +53,8 @@ export function useResponsiveView({
 
   const collapsed = useRef<{ from: KloqView; to: KloqView } | null>(null);
 
-  useEffect(() => {
+  // a layout effect: the first frame painted on the client is already the view that fits
+  useLayoutEffect(() => {
     const el = hostRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver((entries) => {
@@ -90,4 +91,22 @@ export function useResponsiveView({
   }, [width]);
 
   return { ...resolved, width, narrow: isNarrow(width, config), config };
+}
+
+const COARSE = "(pointer: coarse)";
+const watchCoarse = (onChange: () => void) => {
+  const mq = matchMedia(COARSE);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+};
+const isCoarse = () => matchMedia(COARSE).matches;
+const notCoarse = () => false;
+
+/** True on touch-first devices, where chips sit on a 24px pitch instead of the pointer one. */
+export function useCoarsePointer(): boolean {
+  return useSyncExternalStore(
+    typeof matchMedia === "undefined" ? () => () => {} : watchCoarse,
+    typeof matchMedia === "undefined" ? notCoarse : isCoarse,
+    notCoarse,
+  );
 }

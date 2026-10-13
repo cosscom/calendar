@@ -1,54 +1,69 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { PRICE, TIERS } from "./tiers";
+import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { sourceCta } from "@/flags";
+import { cn } from "@/lib/utils";
+import { PRICE, TIERS } from "./tiers";
 
-/** npm beside Source. Pass `sourceHref` to pin the paid link (pricing → checkout); otherwise the flag decides — and on the waitlist both cards lose their price and point at it. */
+function Points({ points, dot }: { points: readonly string[]; dot: string }) {
+  return (
+    <ul className="mt-5 flex flex-col gap-2 text-sm">
+      {points.map((pt) => (
+        <li key={pt} className="flex gap-2.5">
+          <span aria-hidden className={cn("mt-2 size-1.5 shrink-0 rounded-full", dot)} />
+          <span>{pt}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** npm beside Source. `sourceHref` pins the paid link (pricing → checkout). On the waitlist the cards carry no price and no action: the section's own CTA does. */
 export async function TierCards({ freeHref, sourceHref }: { freeHref: string; sourceHref?: string }) {
   const cta = await sourceCta();
   const selling = cta.tiers || Boolean(sourceHref);
-  const point = (pt: string, dot: string) => (
-    <li key={pt} className="flex gap-2.5">
-      <span aria-hidden className={`mt-2 size-1.5 shrink-0 rounded-full ${dot}`} />
-      <span>{pt}</span>
-    </li>
-  );
   return (
-    <div className="grid divide-y overflow-hidden rounded-xl border bg-card shadow-xs md:grid-cols-2 md:divide-x md:divide-y-0">
+    <Card className="grid divide-y overflow-clip md:grid-cols-2 md:divide-x md:divide-y-0">
       <div className="flex flex-col p-6 sm:p-8">
-        {selling && <p className="font-mono text-xs text-muted-foreground">{TIERS.free.tag}</p>}
-        <h3 className="mt-2 font-heading text-2xl font-semibold tracking-tight">{TIERS.free.name}</h3>
-        <p className="mt-2 text-pretty text-sm text-muted-foreground">{TIERS.free.blurb}</p>
-        <ul className="mt-5 flex flex-col gap-2 text-sm">{TIERS.free.points.map((pt) => point(pt, "bg-foreground/40"))}</ul>
-        <div className="mt-auto flex items-center justify-between gap-4 pt-6">
-          <Button variant="outline" render={<Link href={selling ? freeHref : cta.href} />}>
-            {selling ? TIERS.free.cta : cta.label}
-          </Button>
-          {selling && <span className="font-mono text-xs text-muted-foreground">$0</span>}
-        </div>
-      </div>
-      <div className="flex flex-col bg-foreground p-6 text-background sm:p-8">
+        {selling && <p className="mb-2 font-mono text-xs text-muted-foreground">{TIERS.free.tag}</p>}
+        <CardTitle render={<h3 />}>{TIERS.free.name}</CardTitle>
+        <CardDescription className="mt-2 text-pretty">{TIERS.free.blurb}</CardDescription>
+        <Points points={TIERS.free.points} dot="bg-muted-foreground" />
         {selling && (
-          <p className="flex items-center gap-2 font-mono text-xs text-background/70">
-            {TIERS.source.tag}
-            <span className="size-1.5 rounded-full bg-red-500" />
-          </p>
+          <div className="mt-auto flex items-center justify-between gap-4 pt-6">
+            <Button variant="outline" render={<Link href={freeHref} />}>
+              {TIERS.free.cta}
+            </Button>
+            <span className="font-mono text-xs text-muted-foreground">$0</span>
+          </div>
         )}
-        <h3 className="mt-2 font-heading text-2xl font-semibold tracking-tight">{TIERS.source.name}</h3>
-        <p className="mt-2 text-pretty text-sm text-background/70">{TIERS.source.blurb}</p>
-        <ul className="mt-5 flex flex-col gap-2 text-sm">{TIERS.source.points.map((pt) => point(pt, "bg-background/50"))}</ul>
-        <div className="mt-auto flex items-center justify-between gap-4 pt-6">
-          <Button render={<Link href={sourceHref ?? cta.href} />} className="border-background bg-background text-foreground shadow-none hover:bg-background/90">
-            {sourceHref ? TIERS.source.cta : cta.label}
-          </Button>
+      </div>
+      {/* a dark island in both schemes, on the page's own dark tokens */}
+      <div className="dark flex">
+        <div data-kloq-root className="flex flex-1 flex-col bg-background p-6 text-foreground sm:p-8">
           {selling && (
-            <span className="font-mono text-xs text-background/70 tabular-nums">
-              {PRICE.currency}
-              {PRICE.amount} · {PRICE.cadence} · {PRICE.scope}
-            </span>
+            <p className="mb-2 flex items-center gap-2 font-mono text-xs text-muted-foreground">
+              {TIERS.source.tag}
+              <span aria-hidden className="size-1.5 rounded-full bg-brand" />
+            </p>
+          )}
+          <CardTitle render={<h3 />}>{TIERS.source.name}</CardTitle>
+          <CardDescription className="mt-2 text-pretty">{TIERS.source.blurb}</CardDescription>
+          <Points points={TIERS.source.points} dot="bg-muted-foreground" />
+          {selling && (
+            <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-6">
+              {/* checkout is an API route that redirects to Stripe: a plain anchor, never a soft navigation */}
+              <Button render={sourceHref ? <a href={sourceHref} /> : <Link href={cta.href} />}>
+                {sourceHref ? TIERS.source.cta : cta.label}
+              </Button>
+              <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                {PRICE.currency}
+                {PRICE.amount} · {PRICE.cadence} · {PRICE.scope}
+              </span>
+            </div>
           )}
         </div>
       </div>
-    </div>
+    </Card>
   );
 }

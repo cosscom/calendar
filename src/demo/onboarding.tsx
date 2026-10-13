@@ -49,6 +49,9 @@ function ClockHero() {
           88%, 96% { transform: rotate(6deg); }
           98%, 100% { transform: rotate(0deg); }
         }
+        @media (prefers-reduced-motion: no-preference) {
+          .kloq-onboarding-hand { animation: kloq-onboarding-tick 5s ease-in-out infinite; }
+        }
       `}</style>
       <rect width="32" height="32" rx="7" fill="currentColor" />
       <g fill="none" stroke="var(--background)" strokeLinecap="round">
@@ -56,10 +59,8 @@ function ClockHero() {
         <path
           d="M16 16v-4.4"
           strokeWidth="2.5"
-          style={{
-            transformOrigin: "16px 16px",
-            animation: "kloq-onboarding-tick 5s ease-in-out infinite",
-          }}
+          className="kloq-onboarding-hand"
+          style={{ transformOrigin: "16px 16px" }}
         />
         <path d="M16 16h3.6" strokeWidth="2.5" />
       </g>
@@ -96,14 +97,14 @@ function ZoneSelect({
   );
 
   return (
-    <Label className="flex w-full items-center justify-between gap-3 font-normal">
+    <Label className="flex w-full flex-col items-start gap-1.5 font-normal sm:flex-row sm:items-center sm:justify-between sm:gap-3">
       {label}
       <Select
         items={items}
         value={value}
         onValueChange={(v) => onChange(v ?? "")}
       >
-        <SelectTrigger className="w-48">
+        <SelectTrigger className="sm:w-48">
           <SelectValue />
         </SelectTrigger>
         <SelectPopup>
@@ -330,41 +331,32 @@ export function OnboardingDemo({
           </DialogDescription>
         </DialogHeader>
         <div className="px-6 pb-6">{steps[step].body}</div>
-        <DialogFooter className="sm:justify-between">
-          <div className="flex items-center gap-3">
-            {/* progress dots — also the only place the step count appears */}
-            <span aria-hidden className="flex items-center gap-1.5">
-              {steps.map((_, i) => (
-                <span
-                  key={i}
-                  className={
-                    i === step
-                      ? "size-1.5 rounded-full bg-foreground"
-                      : "size-1.5 rounded-full bg-muted-foreground/32"
-                  }
-                />
-              ))}
-            </span>
+        <DialogFooter variant="bare" className="sm:items-center sm:justify-between">
+          {/* progress dots — also the only place the step count appears */}
+          <span aria-hidden className="flex items-center gap-1.5 max-sm:justify-center">
+            {steps.map((_, i) => (
+              <span
+                key={i}
+                className={
+                  i === step
+                    ? "size-1.5 rounded-full bg-foreground"
+                    : "size-1.5 rounded-full bg-muted-foreground/32"
+                }
+              />
+            ))}
+          </span>
+          <div className="flex flex-col-reverse gap-2 sm:flex-row">
             {!forced && (
               <Button variant="ghost" size="sm" onClick={close}>
                 Skip
               </Button>
             )}
-          </div>
-          <div className="flex gap-2">
             {step > 0 && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setStep(step - 1)}
-              >
+              <Button variant="outline" size="sm" onClick={() => setStep(step - 1)}>
                 Back
               </Button>
             )}
-            <Button
-              size="sm"
-              onClick={() => (last ? close() : setStep(step + 1))}
-            >
+            <Button size="sm" onClick={() => (last ? close() : setStep(step + 1))}>
               {last ? "Start planning" : "Next"}
             </Button>
           </div>

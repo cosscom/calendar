@@ -1,21 +1,15 @@
 "use client";
 
-/**
- * timeline-grid — the scrollable canvas: a sticky resource gutter beside one
- * row per lane.
- *
- * `from`/`to` slice the lanes from the very first commit. v1 always passes the
- * whole array, but the signature is what lets a windowing layer be added later
- * without touching any caller.
- */
+/** timeline-grid — the canvas: one labeled group per lane, a sticky resource gutter beside each track. */
 
 import { useMemo } from "react";
 import type React from "react";
-import { createHorizontalAxis, type TimelineWindow } from "../lib/timeline-window";
+import { createHorizontalAxis, majorRules, type TimelineWindow } from "../lib/timeline-window";
 import type { PlacedEvent } from "../lib/calendar-types";
 import { bucketByLane, type Lane } from "../lib/lane";
 import type { PlacedOccurrence } from "../lib/projection";
 import { useSlots } from "../calendar/slots";
+import { useKloqSelection } from "../calendar/use-selection";
 import type { WorkingHours } from "../calendar/time-shade";
 import { ContextMenu, ContextMenuTrigger } from "../ui/context-menu";
 import {
@@ -25,9 +19,12 @@ import {
 } from "./timeline-context-menu";
 import type { TimelineCreateInput } from "./use-timeline-drag";
 import { TimelineNow } from "./timeline-now";
+import { DEFAULT_WORKING_HOURS, offHoursBands } from "./timeline-shade";
 
-/* the one gutter width — timeline-app positions the track by it */
+/** the gutter's default width; `gutterWidth` overrides it on narrow hosts */
 export const GUTTER_WIDTH = 160;
+
+const NO_EVENTS: PlacedOccurrence[] = [];
 
 export interface TimelineGridProps {
   lanes: readonly Lane[];
@@ -64,6 +61,10 @@ export interface TimelineGridProps {
   onSelect?: (id: string | null, opts?: { isNew?: boolean }) => void;
   /** the SAME create the drag engine and double-click use — the "New booking here" menu item calls it too. */
   commitCreate?: (input: TimelineCreateInput) => string;
+  /** px width of the sticky gutter; defaults to `GUTTER_WIDTH` */
+  gutterWidth?: number;
+  /** the gutter is squeezed: names wrap, sublabels move to the tooltip */
+  gutterNarrow?: boolean;
 }
 
 export function TimelineGrid({
@@ -82,13 +83,32 @@ export function TimelineGrid({
   onEventPointerDown,
   onEventActivate,
   selectedId,
-  workingHours,
+  workingHours = DEFAULT_WORKING_HOURS,
   rovingId,
   onSelect,
   commitCreate,
+  gutterWidth = GUTTER_WIDTH,
+  gutterNarrow = false,
 }: TimelineGridProps) {
   const C = useSlots();
+  const selection = useKloqSelection();
+  const selectedIds = useMemo(
+    () => (selection ? new Set(selection.ids) : undefined),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [selection?.ids],
+  );
   const axis = useMemo(() => createHorizontalAxis(window), [window]);
+  const majors = useMemo(() => majorRules(window), [window]);
+  // every off-hours stretch in one mask over one tinted layer
+  const offHours = useMemo(() => {
+    if (!workingHours) return null;
+    const stops = offHoursBands(window, workingHours).map((b) => {
+      const from = `${axis.toPx(b.startMin)}px`;
+      const to = `${axis.toPx(b.endMin)}px`;
+      return `transparent ${from}, #000 ${from}, #000 ${to}, transparent ${to}`;
+    });
+    return stops.length ? `linear-gradient(to right, ${stops.join(", ")})` : null;
+  }, [window, workingHours, axis]);
   const buckets = useMemo(
     () => bucketByLane(events, lanes.length),
     [events, lanes.length],
@@ -104,40 +124,87 @@ export function TimelineGrid({
         render={
           <div
             ref={canvasRef}
-            role="grid"
+            role="group"
+            aria-label="Timeline"
             className="relative flex flex-col"
             onPointerDown={onCanvasPointerDown}
             onDoubleClick={onCanvasDoubleClick}
             data-slot="timeline-canvas"
+            data-window-start={window.start.getTime()}
+            data-slot-minutes={window.slotMinutes}
+            data-slot-px={window.pxPerSlot}
           />
         }
       >
+        <div
+          aria-hidden
+          className="tl-slot-lines pointer-events-none absolute inset-y-0"
+          data-dated={window.slotMinutes >= 1440 || undefined}
+          style={
+            {
+              left: gutterWidth,
+              width: axis.extentPx,
+              "--kloq-slot-width": `${window.pxPerSlot}px`,
+            } as React.CSSProperties
+          }
+        >
+          {majors.map((min) => (
+            <div
+              key={min}
+              className="absolute inset-y-0 border-l border-border"
+              style={{ left: axis.toPx(min) }}
+            />
+          ))}
+        </div>
+
+        {offHours ? (
+          <div
+            aria-hidden
+            className="cal-offhours inset-y-0"
+            data-slot="timeline-offhours"
+            style={{
+              left: gutterWidth,
+              width: axis.extentPx,
+              maskImage: offHours,
+              WebkitMaskImage: offHours,
+            }}
+          />
+        ) : null}
+
         {slice.map((lane, i) => (
-          <div key={lane.id} role="row" className="flex">
+          <div
+            key={lane.id}
+            role="group"
+            aria-label={lane.label}
+            className="flex"
+            data-slot="timeline-lane"
+          >
             <C.ResourceGutter
               lane={lane}
               height={lane.height ?? rowHeight}
-              width={GUTTER_WIDTH}
+              width={gutterWidth}
+              narrow={gutterNarrow}
             />
             <C.TimelineRow
               lane={lane}
-              events={buckets[from + i] ?? []}
+              events={buckets[from + i] ?? NO_EVENTS}
               axis={axis}
               window={window}
               rowHeight={rowHeight}
               barHeight={barHeight}
               selectedId={selectedId}
-              workingHours={workingHours}
+              selectedIds={selectedIds}
               registerNode={registerNode}
               onEventPointerDown={onEventPointerDown}
               onEventActivate={onEventActivate}
               rovingId={rovingId}
               trackRef={i === 0 ? trackRef : undefined}
             />
+            <div aria-hidden className="min-w-0 flex-1 border-b border-border" />
           </div>
         ))}
 
-        <TimelineNow window={window} axis={axis} gutterWidth={GUTTER_WIDTH} />
+        <TimelineNow window={window} axis={axis} gutterWidth={gutterWidth} />
       </ContextMenuTrigger>
 
       {menu.target?.kind === "event" ? (

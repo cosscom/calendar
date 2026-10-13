@@ -52,7 +52,7 @@ interface MarqueeHandle {
   isActive(): boolean;
 }
 
-const HIT_OUTLINE = "2px solid var(--color-ring)";
+const HIT_OUTLINE = "2px solid var(--ring)";
 
 export function useMarquee(opts: MarqueeOptions): MarqueeHandle {
   const g = useKloqSettings();

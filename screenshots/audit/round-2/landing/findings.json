@@ -1,0 +1,726 @@
+{
+  "area": "landing",
+  "round": 2,
+  "auditor": "independent re-audit",
+  "scores": {
+    "primitives": 9.8,
+    "tokens": 9.8,
+    "consistency": 8.5,
+    "responsive_dark": 7.8,
+    "a11y": 9.5,
+    "perf": 9.3
+  },
+  "pass": false,
+  "previous_scores": {
+    "primitives": 6.5,
+    "tokens": 5.8,
+    "consistency": 4.3,
+    "responsive_dark": 5.8,
+    "a11y": 4.5,
+    "perf": 5.8
+  },
+  "verified": {
+    "fixed": 26,
+    "partial": 7,
+    "not_fixed": 0,
+    "regressed": 0
+  },
+  "findings": [
+    {
+      "id": "LAND-20",
+      "dimension": "responsive_dark",
+      "severity": "medium",
+      "title": "Static calendar frames no longer match the calendars that replace them on phones: two-row 89px toolbar swaps to a one-row 53/49px toolbar and the grid jumps 34–40px (all three calendars); 4px toolbar jolt on Specimen/sample from 768",
+      "evidence": [
+        "verify-15-hero-frame-vs-live-sheet--light-375.png",
+        "verify-10-hero-frame--light-375.png",
+        "verify-12-hero-live--light-375.png",
+        "verify-10-hero-frame--dark-375.png",
+        "verify-12-hero-live--dark-375.png",
+        "verify-16-specimen-sample-frame-vs-live-sheet--light-375.png",
+        "verify-16-specimen-sample-frame-vs-live-sheet--light-1440.png",
+        "verify-metrics.json 'frames light-375' / 'frames dark-375': hero toolbar 89→53, all-day row 31→33, 'Deep work' y 317→283 (−34); specimen and sample toolbar 89→49, events −38/−40",
+        "verify-metrics.json 'frames light-768|1024|1440': specimen and sample toolbar 49→45, every event −4px; hero matches (49→49, ≤1px)",
+        "verify-metrics.json 'frames light-768': hero frame draws an empty grid (no day names, no events) for the three-day view, then 8 events appear",
+        "src/components/landing/calendar-frame.tsx:75-86 (phone toolbar: h-22.25, two rows)",
+        "src/components/landing/calendar-frame.tsx:88 (h-12.25 for every non-phone calendar; the plain toolbar is 45px live)",
+        "packages/kloq/src/calendar/nav.tsx modified 23:42, calendar-frame.tsx last re-matched 23:36; same numbers on a second run 45 min later",
+        "CLS reads 0 because the box keeps its height and the nodes are replaced, not moved — the jump is visible, not measured by layout-shift"
+      ],
+      "instances": 9,
+      "fix": "Re-match the phone toolbar (one row: arrows, title, view select, design-mode chip, reset; 53px with the hero's chrome, 49px plain) and the plain desktop toolbar (45px) and the 33px all-day row on phones. Then stop hand-mirroring: ask the library for a static skeleton export (or exported toolbar/row metrics) and add a Playwright assertion that frame and live toolbar/row rects agree at 375/768/1440 so the next toolbar change fails a test instead of shipping a jolt.",
+      "files": [
+        "src/components/landing/calendar-frame.tsx",
+        "src/components/landing/hero-frame.tsx",
+        "e2e/landing.spec.ts"
+      ],
+      "touches_shared": true
+    },
+    {
+      "id": "LAND-41",
+      "dimension": "responsive_dark",
+      "severity": "medium",
+      "title": "R2- Page scrolls sideways below 358px: the keyboard 'layer' segmented control is 334px wide with no scroller (38px page overflow at 320, 18px at 340)",
+      "evidence": [
+        "verify-51-layer-control-overflow--light-320.png",
+        "verify-52-page-scrolled-sideways--light-320.png",
+        "verify-metrics.json type '/ 320'.overflow = 38; chrome '/ flag-on 320'.overflow = 38 and '/ flag-off 320'.overflow = 38 (every other page 0)",
+        "verify-metrics.json misc 'layer control 320': left 24, right 358, parent overflow-x visible; mobile layout viewport grows to 358",
+        "src/components/landing/keyboard.tsx:227-243 (SegmentedControl size=sm with seven items, no wrapping scroller; the View control at specimen.tsx:64 has one)",
+        "fix-report claim 'no overflow' was measured from 375 up"
+      ],
+      "instances": 1,
+      "fix": "Give the layer control the same treatment as the View control (an overflow-x wrapper), or let the seven items wrap / use `fill` below sm. Add 320 to the area script's overflow sweep.",
+      "files": [
+        "src/components/landing/keyboard.tsx",
+        "screenshots/audit/_scripts/landing.mjs"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "LAND-22",
+      "dimension": "responsive_dark",
+      "severity": "low",
+      "title": "View switcher still clips its sixth option at phone widths with no cue, and a keyboard-selected 'Year' stays outside the visible strip",
+      "evidence": [
+        "verify-80-themes-scrollers--light-375.png (five views and a 5px sliver under a 'Six views' headline; no scrollbar: overlay scrollbars, barH 0)",
+        "verify-81-view-control-year-focused--light-375.png",
+        "verify-86-scrollers-sheet--light-375.png",
+        "verify-metrics.json phone 'scrollers 375': View over 44px (fix-report says ~30), Theme over 1923px, keyboard 377px; 'scrollers 320': View over 99px",
+        "verify-metrics.json phone 'view kbd 375': focused 'Year' at x 342–393, scroller ends at 351 → visible false",
+        "src/components/landing/specimen.tsx:64",
+        "src/components/landing/specimen.tsx:90"
+      ],
+      "instances": 2,
+      "fix": "Either make the six labels fit 327px (try SegmentedControl size=\"xs\"), or keep the scroller and add an edge fade plus a scrollIntoView on value change so the selected segment is always visible. The chip row bleeding to the screen edge with a cut chip is an acceptable carousel cue; the view control inside the gutter has none.",
+      "files": [
+        "src/components/landing/specimen.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "LAND-13",
+      "dimension": "consistency",
+      "severity": "low",
+      "title": "Selling state: one action, two destinations — header 'Install' opens /docs/installation, hero and outro 'Install it' jump to #install (the outro one scrolls back up a section); the hero repeats 'license the source →' twice 250px apart",
+      "evidence": [
+        "verify-metrics.json copy 'flag-off'.links (header Install → /docs/installation; s0 Install it → #install; s6 Install free → #channels; s6 Read the install guide → /docs/installation; s7 Install it → #install; s0 'license the source →' ×2)",
+        "verify-70-hero-flagoff--light-1440.png",
+        "verify-70-outro-flagoff--light-1440.png",
+        "src/components/landing/tiers.ts:27-28 and :36-37",
+        "src/app/page.tsx:107 and :147",
+        "src/app/page.tsx:398",
+        "waitlist state verified consistent: 'Join waitlist' → /waitlist in header, hero, install and outro; no price, 'free' or 'paid' anywhere in the rendered text (verify-metrics.json 'html flag-on'.words)"
+      ],
+      "instances": 3,
+      "fix": "Point the outro's install action at the guide (it sits below the section it currently jumps to) and give the header and hero the same label → href pair, or rename the in-page one ('See how to install ↓'). Drop one of the two hero source links.",
+      "files": [
+        "src/components/landing/tiers.ts",
+        "src/app/page.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "LAND-36",
+      "dimension": "consistency",
+      "severity": "low",
+      "title": "R2- Waitlist 'preview' install panes: the only signal is a 12px muted caption above the tablist; the panes are the live ones minus the copy button, the npm card still lists 'npm install kloq' as a feature, and the caption beside it says 'live, not a screenshot'",
+      "evidence": [
+        "verify-70-install-flagon--light-1440.png",
+        "verify-70-install-flagon--dark-1440.png",
+        "verify-70-install-flagon--dark-375.png",
+        "verify-metrics.json 'html flag-on'.words.npmInstall (2 hits: tier bullet, terminal pane)",
+        "verify-metrics.json controls 'family flag-on'.copyButtons = 0 (3 when selling)",
+        "src/app/page.tsx:351",
+        "src/components/landing/tiers.ts:75",
+        "src/components/landing/install-data.tsx:76"
+      ],
+      "instances": 2,
+      "fix": "Make the state part of the component rather than a caption: a `Badge` ('preview' / 'not open yet') in the tab row or on each pane's title bar, and swap the tier card's 'npm install kloq' bullet for a non-command line while `tiers` is false. Removing the copy button alone reads as a missing control, not as 'unavailable'.",
+      "files": [
+        "src/app/page.tsx",
+        "src/components/landing/tiers.ts",
+        "src/components/site/code-panes.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "LAND-37",
+      "dimension": "consistency",
+      "severity": "low",
+      "title": "R2- The three switchers on the page are one family in two sizes: install tabs 34px (TabsList default), View and layer controls 30px (SegmentedControl sm)",
+      "evidence": [
+        "verify-metrics.json controls 'family flag-off': install list h 34 / tab 30; view list h 30 / item 26; layer list h 30 / item 26 (same radius 10/8, track and 14px/500 type)",
+        "verify-20-install-tab-source-focus-flagoff--light-1440.png",
+        "verify-21-view-control-arrow-focus--light-1440.png",
+        "verify-21-layer-control-arrow-focus--light-1440.png",
+        "src/components/site/code-tabs.tsx:30",
+        "src/components/landing/specimen.tsx:66",
+        "src/components/landing/keyboard.tsx:231"
+      ],
+      "instances": 3,
+      "fix": "Pass `size=\"sm\"` to the TabsList in CodeTabs (or drop `sm` on the two segmented controls) so all three are the same height.",
+      "files": [
+        "src/components/site/code-tabs.tsx"
+      ],
+      "touches_shared": true
+    },
+    {
+      "id": "LAND-38",
+      "dimension": "consistency",
+      "severity": "low",
+      "title": "R2- Source tier 'dark island' only exists in the light scheme: in dark it is #161616 inside a #1b1b1b card — a barely visible recess instead of an emphasis",
+      "evidence": [
+        "verify-91-tier-cards-flagoff--dark-1440.png",
+        "verify-91-tier-cards-flagon--dark-1440.png",
+        "verify-91-tier-cards-flagon--light-1440.png",
+        "verify-70-install-flagon--dark-1440.png",
+        "verify-metrics.json misc 'tier island dark flag-off': island bg srgb 0.087 on card bg srgb 0.106",
+        "src/components/landing/tier-cards.tsx:42-43 (bg-background inside a bg-card Card)"
+      ],
+      "instances": 1,
+      "fix": "Either let the island use `bg-card` in dark so the halves are deliberately equal, or keep it an inversion in both schemes (a `not-dark` island in dark). A 5/255 step reads as a mistake.",
+      "files": [
+        "src/components/landing/tier-cards.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "LAND-39",
+      "dimension": "consistency",
+      "severity": "low",
+      "title": "R2- On phones the landing's display H1 is the same 36px as every section title under it (h1 ≥ h2 holds only as equality at 320 and 375)",
+      "evidence": [
+        "verify-metrics.json type '/ 320' and '/ 375': h1 36, h2 36 (768: 57.6 / 48; 1024: 76.8 / 48; 1440: 100 / 48)",
+        "src/app/globals.css:150-157 (landing-display clamp(2.25rem, 7.5vw, 6.25rem))",
+        "src/components/site/section.tsx:50 (lg = text-4xl sm:text-5xl)",
+        "verify-85-full--light-375.png",
+        "other pages verified: /tools/quick-add 32 vs 30, /compare /waitlist /tools 36 vs 30 at 320/375; larger at every other width"
+      ],
+      "instances": 1,
+      "fix": "Raise the display floor (clamp(2.5rem, 11vw, 6.25rem) gives 40px at 375) or drop SectionHead lg to text-3xl below sm.",
+      "files": [
+        "src/app/globals.css",
+        "src/components/site/section.tsx"
+      ],
+      "touches_shared": true
+    },
+    {
+      "id": "LAND-40",
+      "dimension": "consistency",
+      "severity": "low",
+      "title": "R2- Footer 'Source license' (on every marketing page) is a next/link to a text/markdown route: raw text, no title, no header or footer, no way back",
+      "evidence": [
+        "verify-metrics.json chrome '/source-license flag-on 1440': header null, footer null, title ''",
+        "curl -D - /source-license → content-type: text/markdown",
+        "src/components/landing/site-chrome.tsx:75",
+        "with the waitlist flag on, that document's second paragraph speaks of the 'paid kloq source registry' and 'purchasing'"
+      ],
+      "instances": 1,
+      "fix": "Use a plain <a> (it is not a page) and either render the licence inside the site shell or hide the link while the waitlist flag is on.",
+      "files": [
+        "src/components/landing/site-chrome.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "LAND-06",
+      "dimension": "tokens",
+      "severity": "low",
+      "title": "mini-event.tsx still re-declares the library's event palette (16 palette classes, four of five colours, without the library's ink mix)",
+      "evidence": [
+        "src/components/landing/mini-event.tsx:8-13",
+        "packages/kloq/src/lib/event-palette.ts (EVENT_COLORS: identical `bar`, `tint` plus hover steps, plus `ink`)",
+        "packages/kloq/src/index.ts:24 (exported from the root barrel only; package.json exports have no narrow entry)",
+        "verify-15-hero-frame-vs-live-sheet--light-1440.png (frame events are solid, the live 'Deep work' / 'Lunch' blocks are hatched)",
+        "judged deliberate and not scored: text-white on the brand Pin (foundation contract), the em metrics in clock-glyph.tsx:6 and page.tsx:118, the keycap <button> at keyboard.tsx:204, the 60s / 5s loop durations"
+      ],
+      "instances": 16,
+      "fix": "An export exists (`EVENT_COLORS`), but importing the root barrel into the static frame would put the engine back in the eager graph. Ask the library for a narrow entry (`kloq/event-palette`, like `kloq/themes`) and build MiniEvent from it; until then this is a second copy that will drift.",
+      "files": [
+        "src/components/landing/mini-event.tsx"
+      ],
+      "touches_shared": true
+    },
+    {
+      "id": "LAND-35",
+      "dimension": "primitives",
+      "severity": "low",
+      "title": "R2- quick-add-lab's `Surface` re-draws the library's ⌘K popup frame and header by hand, including a '← Back' that is styled as a ghost button and does nothing",
+      "evidence": [
+        "src/components/landing/quick-add-lab.tsx:68-81",
+        "verify-60-quickadd-typed-reduced--light-1440.png",
+        "verify-72-quickadd--dark-375.png"
+      ],
+      "instances": 2,
+      "fix": "Drop the inert Back pill (or make it the real control: MoveToInput already takes onBack), and take the popup chrome from the library if it can export it, as with the calendar skeleton.",
+      "files": [
+        "src/components/landing/quick-add-lab.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "LAND-27",
+      "dimension": "a11y",
+      "severity": "low",
+      "title": "Pin numerals are 10px white on the brand red at 3.81:1 (the round-1 pair, inverted); every other text on the page now clears 4.5:1",
+      "evidence": [
+        "verify-metrics.json a11y 'flag-on light-1440'.lowSite and 'flag-on dark-1440'.lowSite (rgb(255,255,255) on 251,44,54 = 3.81:1, 10px/600)",
+        "src/components/site/pin.tsx:9",
+        "verify-71-hero--light-768.png",
+        "the fixer's scan skipped aria-hidden nodes; the numerals are aria-hidden but painted",
+        "remaining sub-4.5 text is the library's quick-add legend in dark (shared request)"
+      ],
+      "instances": 9,
+      "fix": "Foundation decision (text on a brand fill is text-white): either darken the fill used under text (the `--brand-foreground` red is 4.8:1 with white) or set the numeral at 12px semibold. Shared with every page that uses Pin.",
+      "files": [
+        "src/components/site/pin.tsx"
+      ],
+      "touches_shared": true
+    },
+    {
+      "id": "LAND-42",
+      "dimension": "a11y",
+      "severity": "low",
+      "title": "R2- The keyboard drawing is a tab stop at every width (role=group tabindex=0), although it only scrolls below sm",
+      "evidence": [
+        "verify-metrics.json controls 'tabwalk flag-off'.siteStops ('3: div[group] \"A keyboard showing which keys…\" 752x336' at 1440)",
+        "src/components/landing/keyboard.tsx:176-181",
+        "src/components/site/scroll-pre.tsx:22 (the same page's code panes are focusable only while they overflow)"
+      ],
+      "instances": 1,
+      "fix": "Reuse the ScrollPre rule: tabIndex / role only while scrollWidth > clientWidth.",
+      "files": [
+        "src/components/landing/keyboard.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "LAND-30",
+      "dimension": "perf",
+      "severity": "low",
+      "title": "Calendar engine is out of the eager graph (verified in dev); what is left is the three labs importing the root `kloq` barrel, unverified against a production build",
+      "evidence": [
+        "verify-metrics.json 'html flag-on': 24 script tags, none named packages_kloq",
+        "verify-metrics.json graph (dev, unminified): 32 kloq modules in the document's own scripts — lib 21, ui 7, calendar 4 (quick-add-input, move-to-input, kbd-keys, settings-context); no calendar-app, views, timeline or design-mode",
+        "verify-metrics.json 'frames *': 0 <Kloq> roots while the dynamic chunks are held, 1 at load, 3 after scrolling, at 375 / 768 / 1024 / 1440 in both schemes",
+        "src/components/landing/keyboard.tsx:4",
+        "src/components/landing/quick-add-lab.tsx:5",
+        "src/components/landing/spring-lab.tsx:5",
+        "the hero's own dynamic graph also pulls packages_kloq_src_timeline and design-mode chunks (verify-metrics.json 'frames light-375'.heldScripts) — library"
+      ],
+      "instances": 3,
+      "fix": "Have the perf agent confirm in a production build that the root barrel tree-shakes for KEY_ACTIONS, springSamples / springLinear / MOTION_DEFAULTS and the two ⌘K inputs; if not, add narrow entry points.",
+      "files": [
+        "src/components/landing/keyboard.tsx",
+        "src/components/landing/quick-add-lab.tsx",
+        "src/components/landing/spring-lab.tsx"
+      ],
+      "touches_shared": true
+    },
+    {
+      "id": "LAND-33",
+      "dimension": "perf",
+      "severity": "low",
+      "title": "`/` still renders per request: header, footer, tier cards, upsells and the page each read the flag",
+      "evidence": [
+        "src/app/page.tsx:75-89",
+        "src/components/landing/site-chrome.tsx:21 and :53",
+        "src/components/landing/tier-cards.tsx:23",
+        "src/components/landing/upsell.tsx:10",
+        "src/components/site/highlight.ts:3-18 (highlighting is memoised: that half is fixed)"
+      ],
+      "instances": 1,
+      "fix": "Resolve sourceCta() once in the page and pass it down, then take the precompute decision with the perf agent. Not measurable on the dev server.",
+      "files": [
+        "src/app/page.tsx",
+        "src/flags.ts"
+      ],
+      "touches_shared": true
+    },
+    {
+      "id": "LAND-34",
+      "dimension": "perf",
+      "severity": "low",
+      "title": "R2- The two ⌘K surfaces ship empty in the server HTML (a header over a blank 165px / 105px box) and fill in on hydration; with JS off they stay blank under 'Type into it — or just watch'",
+      "evidence": [
+        "verify-33-nojs-motion-full--light-1440.png",
+        "verify-33-nojs-motion-full--light-375.png",
+        "verify-metrics.json reveal 'nojs-motion 1440'.emptyBoxes (min-h-41.25, min-h-36)",
+        "src/components/landing/quick-add-lab.tsx:22-25 and :119-137 (rendered only once a client-side `now` exists)",
+        "rest of the no-JS page verified complete: 14 / 14 reveal blocks at opacity 1, three static calendar frames, tabs, keyboard and legend present"
+      ],
+      "instances": 2,
+      "fix": "Render the resting example on the server with a fixed reference date (the parse of 'lunch … tomorrow 1pm' only needs a stable `now` for the preview line), or server-render the field with its placeholder and hydrate the preview.",
+      "files": [
+        "src/components/landing/quick-add-lab.tsx"
+      ],
+      "touches_shared": false
+    }
+  ],
+  "verification": [
+    {
+      "id": "LAND-01",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-metrics.json controls 'family flag-off'.tabs",
+        "controls 'install keyboard flag-off'",
+        "controls 'segmented view' / 'segmented layer'",
+        "verify-20-install-tab-source-focus-flagoff--light-1440.png",
+        "verify-21-view-control-arrow-focus--light-1440.png"
+      ],
+      "note": "Former high, reproduced. Install: role=tablist, roving tabindex 0/-1, ArrowRight and Home move focus, manual activation (Enter/Space selects), the active tab has aria-controls → role=tabpanel. View and layer: role=radiogroup with role=radio items, arrow keys move and select, roving tabindex, 2px ring. Same family (radius 10/8, muted track, 14px/500); two sizes → new LAND-37. The inactive tab has no aria-controls and its panel is unmounted (Base UI default)."
+    },
+    {
+      "id": "LAND-02",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-metrics.json controls 'family flag-off'.raw",
+        "src/components/site/copy-button.tsx",
+        "src/components/landing/keyboard.tsx:204"
+      ],
+      "note": "Only raw controls left outside the calendars: six keycap modifier <button>s (aria-pressed, explicit 2px outline) — accepted as part of a drawing — and the library's own ⌘K inputs. Chips are ui/toggle (28px), copy is one Button."
+    },
+    {
+      "id": "LAND-03",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "src/components/landing/site-chrome.tsx:62",
+        "src/components/landing/upsell.tsx:13",
+        "verify-73-footer--dark-1440.png"
+      ],
+      "note": "Both pills are Badge variant=outline (12px, 18px tall)."
+    },
+    {
+      "id": "LAND-04",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "src/components/landing/tier-cards.tsx:42-58",
+        "verify-91-tier-cards-flagoff--light-1440.png"
+      ],
+      "note": "Plain default Button inside a `dark` token island, no className re-skin. The island's look in dark is new LAND-38."
+    },
+    {
+      "id": "LAND-05",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "grep of src/app/page.tsx, layout, not-found, components/landing, components/site, kloq-wordmark: 0 red-500 / #ef4444 / raw colour literals"
+      ],
+      "note": "All brand reds are bg-brand / stroke-brand / ring-brand / text-brand-foreground."
+    },
+    {
+      "id": "LAND-06",
+      "claimed": "fixed",
+      "verdict": "partial",
+      "evidence": [
+        "src/components/landing/mini-event.tsx:8-13",
+        "packages/kloq/src/index.ts:24"
+      ],
+      "note": "Zinc panel, hex theme, emerald ticks and black/white rings are gone. mini-event.tsx still duplicates the library palette; an export exists but only on the root barrel. Re-rated low."
+    },
+    {
+      "id": "LAND-07",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-metrics.json surfaces '1440 reduced'.fontSizes (10, 11, 12, 14, 16, 18, 30, 48, 60, 100)",
+        "grep: 0 text-[…] in the area"
+      ],
+      "note": "No arbitrary font size left."
+    },
+    {
+      "id": "LAND-08",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-metrics.json surfaces '1440 reduced'.surfaces"
+      ],
+      "note": "Every card / code pane / ⌘K surface shadow is the 5% token shadow; frames carry none."
+    },
+    {
+      "id": "LAND-09",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "grep: remaining arbitrary values are -translate-y-[0.015em], mx-[0.04em], h-[0.74em] (glyph optics) and @min-[900px] (mirror of the library's collapse width)"
+      ],
+      "note": "Accepted. The 900px literal is part of the hand-kept mirror in LAND-20."
+    },
+    {
+      "id": "LAND-10",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-metrics.json chrome '<page> flag-* <width>'.header / .footer / .mainCols"
+      ],
+      "note": "Header, sections and footer content: 104–1336 at 1440 and 24px gutters at 1279 / 1024 / 768 / 767 / 375 / 320 on /, /waitlist, /tools, /tools/quick-add, /compare, /pricing and both 404s."
+    },
+    {
+      "id": "LAND-11",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-metrics.json surfaces",
+        "verify-33-nojs-motion-full--light-1440.png"
+      ],
+      "note": "Three recipes with a rule: Card (18px, xs shadow), Frame (18px, no shadow), CodePanes (14px, xs shadow); the ⌘K surfaces keep the popup recipe (see LAND-35)."
+    },
+    {
+      "id": "LAND-12",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "src/components/site/code-panes.tsx",
+        "verify-70-install-flagoff--light-1440.png",
+        "verify-70-install-flagon--dark-1440.png"
+      ],
+      "note": "One CodePanes / CodeTabs on bg-code with the docs' shiki themes, follows the scheme. Docs-side convergence is the docs fixer's."
+    },
+    {
+      "id": "LAND-13",
+      "claimed": "fixed",
+      "verdict": "partial",
+      "evidence": [
+        "verify-metrics.json copy 'flag-on'.links / 'flag-off'.links",
+        "verify-metrics.json 'html flag-on'.words"
+      ],
+      "note": "Waitlist state tells one story (verified word by word: no price, 'free' or 'paid'; every primary is 'Join waitlist' → /waitlist; tier cards have no price or button). Selling state still splits 'Install' across two destinations. Re-rated low; the preview-pane pattern is new LAND-36."
+    },
+    {
+      "id": "LAND-14",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-metrics.json chrome nav lists at 768 and 767",
+        "chrome 'menu light-375|dark-375|light-767|light-320'",
+        "verify-42-menu-open--dark-375.png",
+        "verify-41-header-flagon--light-320.png"
+      ],
+      "note": "Inline nav from 768, ui/menu below with all five destinations, aria-current on header, menu and footer, Escape returns focus to the trigger, arrow keys and Enter navigate. Header fits at 320 with a 26px gap."
+    },
+    {
+      "id": "LAND-15",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "src/app/page.tsx:161",
+        "verify-71-hero--light-768.png"
+      ],
+      "note": "Hidden below lg."
+    },
+    {
+      "id": "LAND-16",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-40-404_zzz_nope--light-1440.png",
+        "verify-40-404_compare_zzz--light-375.png",
+        "verify-metrics.json chrome '/zzz-nope …' and '/compare/zzz …'"
+      ],
+      "note": "404 status, 'Page not found · kloq' title, shared header / footer / container, one ClockGlyph and GridFragment. The only console entry is Chrome's own 'Failed to load resource: 404' for the document."
+    },
+    {
+      "id": "LAND-17",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-metrics.json type '/ 1440'.h3 = [18]"
+      ],
+      "note": "Every landing h3 is 18px."
+    },
+    {
+      "id": "LAND-18",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-metrics.json surfaces '768 motion'.springCols = '720px'",
+        "verify-92-physics--light-768.png"
+      ],
+      "note": "One column until lg."
+    },
+    {
+      "id": "LAND-19",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-83-keyboard-scroller--light-375.png",
+        "verify-metrics.json phone 'scrollers 375'"
+      ],
+      "note": "Keyboard keeps 14px caps and scrolls in a labelled region; modifier keys are 56px tall. The layer control under it is new LAND-41; the always-on tab stop is LAND-42."
+    },
+    {
+      "id": "LAND-20",
+      "claimed": "fixed",
+      "verdict": "partial",
+      "evidence": [
+        "verify-15-hero-frame-vs-live-sheet--light-375.png",
+        "verify-16-specimen-sample-frame-vs-live-sheet--light-375.png",
+        "verify-15-hero-frame-vs-live-sheet--light-1440.png",
+        "verify-metrics.json 'frames *'"
+      ],
+      "note": "Hero matches at 1024 and 1440 (toolbar 49→49, events within 1px) and in geometry at 768. On phones all three frames draw a toolbar the library no longer has; Specimen and sample are 4px off from 768. Stays medium."
+    },
+    {
+      "id": "LAND-21",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-90-hero-design-mode-on--light-768.png",
+        "verify-90-hero-design-mode-on--light-1440.png",
+        "verify-metrics.json misc 'design-mode 1440|768'"
+      ],
+      "note": "Panel opens inside the calendar; toggle and site nav are not covered."
+    },
+    {
+      "id": "LAND-22",
+      "claimed": "partial",
+      "verdict": "partial",
+      "evidence": [
+        "verify-80-themes-scrollers--light-375.png",
+        "verify-81-view-control-year-focused--light-375.png",
+        "verify-metrics.json phone"
+      ],
+      "note": "As claimed, and slightly worse than reported: 44px at 375, 99px at 320; a selected 'Year' can sit outside the strip. Chips reachable by keyboard and scrolled into view. Low."
+    },
+    {
+      "id": "LAND-23",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-metrics.json controls 'tabwalk flag-off' (75 site stops) and 'tabwalk flag-on' (67)",
+        "verify-43-skip-link_--light-375.png",
+        "verify-60-quickadd-typed-reduced--light-1440.png"
+      ],
+      "note": "Real Tab presses: every site stop shows a 2px outline or a 3px ring. The two ⌘K inputs ring their wrapper. One stop has no indicator — the Tabs primitive's focusable tabpanel (shared request)."
+    },
+    {
+      "id": "LAND-24",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-metrics.json a11y 'typewriter reduced' and 'typewriter motion'"
+      ],
+      "note": "Reduced motion: value constant from the first sample. Motion: one pass, at rest after 26s. 0 live-region mutations while the demo types."
+    },
+    {
+      "id": "LAND-25",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-metrics.json a11y 'flag-* *-375'.smallSite",
+        "phone 'spring 375'.playButton"
+      ],
+      "note": "No control under 24px at 375. The three 16px-tall upsell links have no neighbouring target (spacing exception). Play is 60×28 with a 44px coarse hit area."
+    },
+    {
+      "id": "LAND-26",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-metrics.json a11y headingsInButtons = 0",
+        "phone 'spring 375' (tap card → 2 animations, Enter on Play → 3)",
+        "verify-84-spring-card-play-focus--light-375.png"
+      ],
+      "note": "Card with a real h3 and a named Play button; keyboard and touch both play."
+    },
+    {
+      "id": "LAND-27",
+      "claimed": "fixed",
+      "verdict": "partial",
+      "evidence": [
+        "verify-metrics.json a11y lowSite lists"
+      ],
+      "note": "Indices, file labels, outro and 404 clear 4.5:1 in both schemes and flag states. Pin numerals are 3.81:1; the library's quick-add legend is 3.80–4.49:1 in dark (shared). Re-rated low."
+    },
+    {
+      "id": "LAND-28",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-metrics.json chrome 'skip / 1440', 'skip / 375', 'skip /compare 1440', 'skip /zzz-nope 1440'"
+      ],
+      "note": "First tab stop, visible with a 2px outline, Enter moves focus to #content and the next Tab lands in main. aria-label=Primary, aria-current present, 404 title set."
+    },
+    {
+      "id": "LAND-29",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-metrics.json surfaces '1440 reduced'.loops (animation-name none) vs '768 motion'.loops",
+        "src/components/landing/spring-lab.tsx:57-64"
+      ],
+      "note": "Loops stop under reduced motion; spring cards blink instead."
+    },
+    {
+      "id": "LAND-30",
+      "claimed": "partial",
+      "verdict": "partial",
+      "evidence": [
+        "verify-metrics.json 'html flag-on'",
+        "verify-metrics.json graph",
+        "verify-metrics.json 'frames *'"
+      ],
+      "note": "Former high, reproduced: the engine is out of the eager graph and one calendar mounts at load instead of three (dev numbers). Residual barrel imports unverified in production → low. The frames that make it possible are LAND-20."
+    },
+    {
+      "id": "LAND-31",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-metrics.json reveal (800 at-rest blocks checked on /, /waitlist, /tools, /compare at 320 / 375 / 768 / 1440 with motion allowed: 0 dimmed or shifted)",
+        "reveal 'anchor *', 'back *', fastScrollBadPerFrame",
+        "reveal 'nojs-motion *' and 'reduced *'",
+        "verify-31-reveal-anchor-jump--light-1440.png",
+        "verify-32-reveal-back-restore--light-375.png",
+        "verify-33-nojs-motion-full--light-1440.png",
+        "verify-metrics.json paint"
+      ],
+      "note": "No violation on step scroll, jump to the end (12 frames sampled), #install anchor (20 frames) or back restore. No JS and reduced motion: 14/14 at opacity 1. LCP equals FCP on all 24 loads."
+    },
+    {
+      "id": "LAND-32",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-metrics.json misc 'fonts 1440'"
+      ],
+      "note": "Two font preloads (Inter, Geist Mono); Geist Sans not requested (the third woff2 is Next's dev overlay)."
+    },
+    {
+      "id": "LAND-33",
+      "claimed": "partial",
+      "verdict": "partial",
+      "evidence": [
+        "src/app/page.tsx:75-89",
+        "src/components/site/highlight.ts"
+      ],
+      "note": "As claimed. Low."
+    }
+  ],
+  "shared_requests": [
+    "packages/kloq (views / library owner) — export a static calendar skeleton, or at least the toolbar and row metrics, so src/components/landing/calendar-frame.tsx stops being a hand-kept mirror: nav.tsx changed at 23:42, six minutes after the frame's last re-match, and the phone toolbar is now one 53/49px row where the frame draws two (89px) (LAND-20).",
+    "packages/kloq — a narrow entry for the event palette (`kloq/event-palette`, beside `kloq/themes`) so mini-event.tsx can use EVENT_COLORS without importing the root barrel (LAND-06, FND-15).",
+    "packages/kloq/src/calendar/quick-add-input.tsx / lib/quick-add-kinds.ts (being edited during this audit) — legend chips in dark: 12px muted text on the tinted chips measures date 4.49, duration 4.25, person 3.86, location 3.80 (verify-metrics.json a11y 'flag-on dark-1440'.lowSite).",
+    "src/components/ui/tabs.tsx:106 (foundation) — TabsPanel is a tab stop with `outline-none`: an invisible focus position on every page that uses Tabs (verify-metrics.json controls tabwalk noIndicator).",
+    "Foundation — white text on `bg-brand` is 3.81:1; at Pin's 10px that is below AA (LAND-27).",
+    "src/components/ui/segmented-control.tsx (foundation) — arrow-key selection does not scroll the newly focused item into view inside an overflow-x wrapper (LAND-22).",
+    "src/lib/structured-data.ts (seo) — softwareSchema(false) still describes 'Install the compiled build from npm, or take the whole library as source through the shadcn registry' while the waitlist flag is on.",
+    "/source-license (commerce) — served as text/markdown with no shell or title, and it speaks of the 'paid' registry and 'purchasing' while the waitlist flag is on; the footer links to it from every page (LAND-40).",
+    "/tools (tools fixer) — the hero eyebrow reads 'tools · free' and the lede 'free, with nothing to sign up for' with the waitlist flag on (verify-42-menu-open--dark-375.png). Probably a different sense of free, but it is the word commit 109eaec bans.",
+    "/tools/quick-add (tools fixer) — one h2 renders at 16px beside 30px section titles (verify-metrics.json type '/tools/quick-add *'.h2).",
+    "Perf agent — production build needed for: tree-shaking of the root `kloq` barrel in keyboard / quick-add-lab / spring-lab, the timeline and design-mode chunks that load with the hero calendar, and static vs per-request rendering of `/` (LAND-30, LAND-33)."
+  ],
+  "not_verified": [
+    "Production bundle and rendering mode: every script, chunk and timing number here is from the shared dev server (unminified, HMR); during the paint phase it was answering in 5–33 s, so only LCP = FCP is meaningful, not the absolute values.",
+    "e2e/landing.spec.ts was read, not run (playwright test would spawn a second server).",
+    "The dev warning 'Can't perform a React state update on a component that hasn't mounted yet' appeared once in roughly 250 loads (/, dark 375, flag off) on a load during which five docs files were edited; never on a load without an overlapping edit. No 'Hydration failed' diff was seen. Not scored.",
+    "Scroll cues on a real touch device and the reveal fallback in browsers without view() timelines (only Chromium was driven).",
+    "The 640–767 band of the hero (three-day view starting today) was checked at 768 only."
+  ],
+  "screenshots": 169
+}

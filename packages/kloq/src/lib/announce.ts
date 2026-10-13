@@ -129,6 +129,11 @@ export function announceView(view: string, range?: string): string {
   return range ? `${view}, ${range}` : view;
 }
 
+/** A view the box is too narrow for, then where the calendar landed instead. */
+export function announceFolded(asked: string, where: string): string {
+  return `${asked} needs a wider calendar. ${where}`;
+}
+
 /** `formatDay` is injected so the caller owns locale and zone — this module never touches `Intl`. */
 export function describeRange(
   days: readonly Date[],

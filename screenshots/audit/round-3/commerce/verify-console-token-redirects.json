@@ -1,0 +1,9 @@
+[
+ {
+  "tag": "redirects off",
+  "url": "http://localhost:3217/compare",
+  "vw": 1440,
+  "type": "pageerror",
+  "text": "Internal Next.js error: Router action dispatched before initialization.\nError: Internal Next.js error: Router action dispatched before initialization.\n    at getAppRouterActionQueue (http://localhost:3217/_next/static/chunks/node_modules_next_dist_client_0_90u2t._.js:1125:37)\n    at dispatchNavigateAction (http://localhost:3217/_next/static/chunks/node_modules_next_dist_client_0_90u2t._.js:1145:70)\n    at http://localhost:3217/_next/static/chunks/node_modules_next_dist_client_0_90u2t._.js:1240:13\n    at startTransition (http://localhost:3217/_next/static/chunks/node_modules_next_dist_compiled_1amofcm._.js:1505:31)\n    at Object.push (http://localhost:3217/_next/static/chunks/node_modules_next_dist_client_0_90u2t._.js:1239:36)\n    at eval (eval at evaluate (:311:30), <anonymous>:1:27)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+ }
+]

@@ -1,3 +1,11 @@
+import {
+  addDays,
+  formatInstant,
+  isDateOnly,
+  parseInstant,
+  toDateOnlyString,
+  type Instant,
+} from "./instant";
 /** The pure half of the ⌘K menu: grouping, ordering and query matching. */
 
 /** Built-in group order; anything else renders after it in registration order. */
@@ -115,3 +123,45 @@ export function groupCommands<T extends Groupable>(
   });
   return out;
 }
+
+/** Past this many visible days the per-day "Jump to" rows are dropped in favour of the typed-date jump. */
+export const MAX_DAY_JUMPS = 14;
+
+export function dayJumps<T>(days: readonly T[]): readonly T[] {
+  return days.length > MAX_DAY_JUMPS ? [] : days;
+}
+
+/** A read-only event is never offered an edit command. */
+export function canEditEvent(
+  event: { readOnly?: boolean } | null | undefined,
+): boolean {
+  return event != null && event.readOnly !== true;
+}
+
+const DAY_MS = 86_400_000;
+
+/**
+ * The start/end a "Move to…" writes. An all-day event stays all-day: the target's
+ * date moves it and its day span is kept; a typed time is ignored.
+ */
+export function movePatch(
+  event: { start: Instant; end: Instant; allDay?: boolean },
+  target: { start: Date; end: Date },
+  timeZone?: string,
+): { start: Instant; end: Instant } {
+  if (event.allDay === true || isDateOnly(event.start)) {
+    const span = Math.max(
+      1,
+      Math.round((parseInstant(event.end) - parseInstant(event.start)) / DAY_MS),
+    );
+    return {
+      start: toDateOnlyString(target.start),
+      end: toDateOnlyString(addDays(target.start, Number.isNaN(span) ? 1 : span)),
+    };
+  }
+  return {
+    start: formatInstant(target.start, timeZone),
+    end: formatInstant(target.end, timeZone),
+  };
+}
+

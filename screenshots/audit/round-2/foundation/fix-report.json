@@ -1,0 +1,350 @@
+{
+  "area": "foundation",
+  "round": 2,
+  "phase": "A",
+  "counts": {
+    "fixed": 10,
+    "partial": 8,
+    "deferred": 5,
+    "wontfix": 0
+  },
+  "verification": {
+    "typecheck": "npm run typecheck: clean (root + kloq)",
+    "unit": "npm test: 63 files, 3512 passed",
+    "lint": "npx eslint on every touched file: 8 errors, all react-hooks/immutability in packages/kloq/src/calendar/use-marquee.ts and all pre-existing (the edit there is one string constant); 0 new",
+    "e2e": "KLOQ_URL=http://localhost:3217 npx playwright test: 89 passed, 2 failed, 4 skipped. The two failures are the baseline ones (calendar.spec.ts:66, docs.spec.ts:30)",
+    "token_probe": "ROUND=2 foundation-tokens.mjs: text pairs under 4.5:1 or indicators under 3:1 went 57 -> 0 across all 19 themes x 2 schemes",
+    "census": "ROUND=2 census.mjs: kloq.css raw_color 31 -> 0, palette_var 12 -> 5, css_shadow_literal 7 -> 3. Area counts are unchanged by this phase (Phase B migrates them)",
+    "drift": "ROUND=2 foundation-drift.mjs: site 43 identical / 12 differ, every difference deliberate except combobox; library 18 same as site / 10 differ (8 of them the ScopedPortal lines only)",
+    "library_css": "tailwindcss -i src/styles/entry.css compiles; output 299 KB / 33.4 KB gz against the 30 Aug dist of 223 KB / 28.6 KB gz",
+    "follow_up": "After the synchronous-setter fix: kloq typecheck clean; npm test 64 files / 3519 passed; e2e/landing.spec.ts:115 (scheme toggle) passes; five other landing tests fail on surfaces the landing fixer was rewriting at the time (hero, spring lab, keyboard, specimen, install) and all passed in the Phase A run."
+  },
+  "findings": {
+    "FND-01": {
+      "status": "partial",
+      "how": "The primitives now exist in both copies: tabs (underline variant, sizes xs/sm/default/lg), toggle (+xs), toggle-group, checkbox, select (+xs), radio-group, segmented-control (upstream recipe, +xs), badge, number-field. The 20 hand-set roles are in area files and migrate in Phase B.",
+      "files": [
+        "packages/kloq/src/ui/tabs.tsx",
+        "packages/kloq/src/ui/toggle.tsx",
+        "packages/kloq/src/ui/toggle-group.tsx",
+        "packages/kloq/src/ui/checkbox.tsx",
+        "packages/kloq/src/ui/select.tsx",
+        "packages/kloq/src/ui/radio-group.tsx",
+        "packages/kloq/src/ui/segmented-control.tsx",
+        "packages/kloq/src/ui/badge.tsx",
+        "packages/kloq/src/ui/number-field.tsx",
+        "packages/kloq/src/lib/segmented-control.ts",
+        "src/components/ui/segmented-control.tsx",
+        "src/lib/segmented-control.ts"
+      ],
+      "evidence": [
+        "upstream-drift.json",
+        "census.json (handrolled_role still 20)"
+      ]
+    },
+    "FND-02": {
+      "status": "deferred",
+      "how": "Area fixers adopt the installed primitives in Phase B; the unimported files are kept until then, by instruction.",
+      "files": [],
+      "evidence": [
+        "census.json (raw_element 101)"
+      ]
+    },
+    "FND-03": {
+      "status": "fixed",
+      "how": "toast, dialog, alert-dialog, sheet, command, select, textarea, scroll-area, input-group, avatar, tabs, drawer re-installed from upstream; overlay titles kept font-semibold; the iOS backdrop fix, the input-group guard and the scroll-area typo fix are in the library copies too. combobox is the one file still behind: upstream needs ComboboxPrimitive.createItems, absent from @base-ui/react 1.7.0.",
+      "files": [
+        "src/components/ui/toast.tsx",
+        "src/components/ui/dialog.tsx",
+        "src/components/ui/alert-dialog.tsx",
+        "src/components/ui/sheet.tsx",
+        "src/components/ui/command.tsx",
+        "src/components/ui/select.tsx",
+        "src/components/ui/textarea.tsx",
+        "src/components/ui/scroll-area.tsx",
+        "src/components/ui/input-group.tsx",
+        "src/components/ui/avatar.tsx",
+        "src/components/ui/tabs.tsx",
+        "src/components/ui/drawer.tsx",
+        "packages/kloq/src/ui/dialog.tsx",
+        "packages/kloq/src/ui/command.tsx",
+        "packages/kloq/src/ui/input-group.tsx",
+        "packages/kloq/src/ui/scroll-area.tsx",
+        "packages/kloq/src/ui/textarea.tsx"
+      ],
+      "evidence": [
+        "upstream-drift.json",
+        "07-demo-onboarding-dialog--light-1440.png"
+      ]
+    },
+    "FND-04": {
+      "status": "partial",
+      "how": "Library slider.tsx is now the upstream file and switch.tsx is unchanged, both ready for the panel; the .dm-switch / .dm-range rules read runtime tokens meanwhile. Swapping the panel's inputs and deleting those rules is the design-mode owner's edit.",
+      "files": [
+        "packages/kloq/src/ui/slider.tsx",
+        "packages/kloq/src/styles/kloq.css"
+      ],
+      "evidence": [
+        "token-probe.json (theme_var_use)"
+      ]
+    },
+    "FND-05": {
+      "status": "fixed",
+      "how": "The ten kloq.css declarations and use-marquee.ts:55 read --input / --primary / --background / --ring / --foreground. Browser: .dm-switch is black 10% in light and white 8% in dark; outline via var(--ring) computes solid.",
+      "files": [
+        "packages/kloq/src/styles/kloq.css",
+        "packages/kloq/src/calendar/use-marquee.ts"
+      ],
+      "evidence": [
+        "token-probe.json (theme_var_use)"
+      ]
+    },
+    "FND-06": {
+      "status": "partial",
+      "how": "text-2xs (11px/16px) and text-3xs (10px/14px) exist; the 156 arbitrary sizes are in area files.",
+      "files": [
+        "packages/kloq/src/styles/kloq.css"
+      ],
+      "evidence": [
+        "census.json (arb_text_size)"
+      ]
+    },
+    "FND-07": {
+      "status": "partial",
+      "how": "--brand, --brand-foreground, --kloq-now and the bg-brand / text-brand-foreground utilities exist; the eight #ef4444 in kloq.css are var(--brand). red-500 classes in area files migrate in Phase B. brand-foreground measures at least 4.5:1 on background and card in all 38 theme x scheme combinations.",
+      "files": [
+        "packages/kloq/src/styles/kloq.css"
+      ],
+      "evidence": [
+        "token-probe.json",
+        "census.json (kloq.css raw_color 0)"
+      ]
+    },
+    "FND-08": {
+      "status": "partial",
+      "how": "--color-code-foreground mapping fixed, so bg-code text-code-foreground works; themes derive --code from --card; --chart-* removed (no user in site, library or registry blocks). The zinc code panes and palette status classes are in area files.",
+      "files": [
+        "packages/kloq/src/styles/kloq.css"
+      ],
+      "evidence": [
+        "token-probe.json (code-foreground on code)"
+      ]
+    },
+    "FND-09": {
+      "status": "deferred",
+      "how": "No z-index token was promised in the contract and the outliers are in area files (month-view inline 60, site header z-50). toast is z-60 again through the resync.",
+      "files": [],
+      "evidence": [
+        "census.json (z_index_values)"
+      ]
+    },
+    "FND-10": {
+      "status": "partial",
+      "how": "ease-snap, ease-emphasized, --overlay-ease / --overlay-enter / --overlay-exit exist. The ten JS easing literals are in calendar files; the landing keyframe blocks in globals.css were another agent's for this phase.",
+      "files": [
+        "packages/kloq/src/styles/kloq.css"
+      ],
+      "evidence": []
+    },
+    "FND-11": {
+      "status": "partial",
+      "how": "--radius-xs and rounded-xs (0.4 x --radius, 4px by default) exist; the 27 px-literal classes are in area files; the fifteen literal radii inside kloq.css (pills and engine marks) are unchanged.",
+      "files": [
+        "packages/kloq/src/styles/kloq.css"
+      ],
+      "evidence": [
+        "census.json (arb_rounded 27, css_radius_literal 15)"
+      ]
+    },
+    "FND-12": {
+      "status": "fixed",
+      "how": "--kloq-draft and --kloq-draft-ink (per scheme) drive both draft blocks and the design-mode backdrop; defaults reproduce the previous look.",
+      "files": [
+        "packages/kloq/src/styles/kloq.css"
+      ],
+      "evidence": [
+        "census.json (kloq.css palette_var 12 -> 5)"
+      ]
+    },
+    "FND-13": {
+      "status": "fixed",
+      "how": "shadow-xs|sm|md|lg|xl, shadow-*/5 and shadow-(--shadow-*) all compile to var(--shadow-*), with Tailwind's stock value as the fallback outside a [data-kloq-root]. --shadow-xl added. Literal box-shadows in kloq.css went 7 -> 3 (the lift shadows and the pin halo).",
+      "files": [
+        "packages/kloq/src/styles/kloq.css"
+      ],
+      "evidence": [
+        "census.json (css_shadow_literal)"
+      ]
+    },
+    "FND-14": {
+      "status": "fixed",
+      "how": "One --scrim token (bg-scrim) on every dialog, sheet, drawer, alert-dialog and command backdrop in both copies; library menu.tsx is the full upstream file; dialog, input, textarea, scroll-area, slider regenerated from the site copy. What still differs is ScopedPortal, the input-group onMouseDown passthrough, popover collisionAvoidance, the card class cleanup and the autocomplete refactor.",
+      "files": [
+        "packages/kloq/src/ui/menu.tsx",
+        "packages/kloq/src/ui/dialog.tsx",
+        "packages/kloq/src/ui/command.tsx",
+        "packages/kloq/src/calendar/nav.tsx"
+      ],
+      "evidence": [
+        "upstream-drift.json",
+        "06-demo-view-menu--light-1440.png",
+        "06-demo-view-menu--dark-1440.png"
+      ]
+    },
+    "FND-15": {
+      "status": "deferred",
+      "how": "All four duplicated colour maps are in area files.",
+      "files": [],
+      "evidence": []
+    },
+    "FND-16": {
+      "status": "partial",
+      "how": "@utility page-title and page-title-sm are in globals.css; the six call sites belong to site-shared / area fixers.",
+      "files": [
+        "src/app/globals.css"
+      ],
+      "evidence": []
+    },
+    "FND-17": {
+      "status": "fixed",
+      "how": "The draft label colours are a per-scheme token; the lift shadow and free hatch use @variant dark, which excludes a pinned .light root; the pin halo mixes --background.",
+      "files": [
+        "packages/kloq/src/styles/kloq.css"
+      ],
+      "evidence": []
+    },
+    "FND-18": {
+      "status": "fixed",
+      "how": "One rule for any theme derives secondary-foreground, code and the eight sidebar tokens from tokens every theme sets; themed status and brand text step to 700/800 in light and 300/400 in dark. Status and brand fills stay constant by design.",
+      "files": [
+        "packages/kloq/src/styles/kloq.css"
+      ],
+      "evidence": [
+        "token-probe.json (unthemed)"
+      ]
+    },
+    "FND-19": {
+      "status": "fixed",
+      "how": "Zero-specificity :focus-visible fallback (2px solid --ring, 2px offset) in @layer base; light --ring lifted from neutral-400 to neutral-500 (2.58 -> 4.74:1 on white; dark is 3.8:1). Five light themes had rings under 3:1 and were lifted too.",
+      "files": [
+        "packages/kloq/src/styles/kloq.css"
+      ],
+      "evidence": [
+        "shots.json (focus-fallback--light / --dark)",
+        "token-probe.json (ring on background)"
+      ]
+    },
+    "FND-20": {
+      "status": "fixed",
+      "how": "Pairs under threshold: 57 -> 0 across 19 themes x 2 schemes, in the browser probe and in a new unit test (packages/kloq/src/lib/theme-contrast.test.ts, 39 tests) that parses the token blocks of kloq.css and asserts text/surface >= 4.5:1 and ring / now line / brand >= 3:1 for every theme and scheme. The matrix also covers foreground on muted, muted-foreground on popover, accent and muted-over-card, status text on card, and the draft label on the draft fill. Solarized uses base02 / base2 for body text and base01 / base1 (mixed 20-30% toward the body tone) for muted; Tokyo Night light uses #343b58 / #565a6e; One dark keeps #abb2bf and lightens its muted and accent washes.",
+      "files": [
+        "packages/kloq/src/styles/kloq.css",
+        "packages/kloq/src/lib/theme-contrast.test.ts",
+        "screenshots/audit/_scripts/foundation-tokens.mjs"
+      ],
+      "evidence": [
+        "token-probe.json (low_contrast: 0)",
+        "13-theme-solarized--light-1440.png",
+        "13-theme-solarized--dark-1440.png",
+        "13-theme-tokyo-night--light-1440.png",
+        "13-theme-one--dark-1440.png"
+      ]
+    },
+    "FND-21": {
+      "status": "deferred",
+      "how": "Kept by instruction until area fixers have adopted what they need.",
+      "files": [],
+      "evidence": []
+    },
+    "FND-22": {
+      "status": "deferred",
+      "how": "Not split, by instruction. Note the library stylesheet grew (299 KB / 33.4 KB gz) because ten newly vendored primitives are scanned before anything imports them; whatever Phase B does not adopt should be deleted with FND-21.",
+      "files": [],
+      "evidence": []
+    },
+    "FND-23": {
+      "status": "fixed",
+      "how": "Toast and skeleton animations moved from kloq.css to globals.css; caret-blink and --chart-* removed; slider kept because design mode adopts it.",
+      "files": [
+        "packages/kloq/src/styles/kloq.css",
+        "src/app/globals.css"
+      ],
+      "evidence": []
+    }
+  },
+  "other_areas": {
+    "PERF-09": {
+      "status": "fixed",
+      "how": "setTheme / setScheme run one document.startViewTransition (200ms root crossfade); synchronous swap where the API is missing or motion is reduced. The setters keep their synchronous contract: the requested theme/scheme is held in module state, so getTheme(), getScheme(), resolveScheme() and localStorage are current when the setter returns; only the <html> attribute/class write waits for the transition callback (packages/kloq/src/lib/themes.test.ts, 7 tests). Code that reads html.classList or the attribute directly still sees the old value for that one frame. themeTransition is exported from the package root. The .kloq-theme-fading rule is gone; calendar-app.tsx:326-341 still toggles that class for scoped theme changes: now a no-op, views owner to remove or wrap in themeTransition().",
+      "files": [
+        "packages/kloq/src/lib/themes.ts",
+        "packages/kloq/src/lib/themes.test.ts",
+        "packages/kloq/src/index.ts",
+        "packages/kloq/src/styles/kloq.css"
+      ]
+    },
+    "VIEW-35": {
+      "status": "fixed",
+      "how": "position: relative removed from the coarse-pointer [data-cal-more] rule.",
+      "files": [
+        "packages/kloq/src/styles/kloq.css"
+      ]
+    },
+    "VIEW-31": {
+      "status": "fixed",
+      "how": "backdrop-filter removed from .cal-past-shade.",
+      "files": [
+        "packages/kloq/src/styles/kloq.css"
+      ]
+    },
+    "VIEW-22": {
+      "status": "deferred",
+      "how": "Not done. A container-query switch needs container-type on [data-kloq-root], which is <body> on the site and would make it the containing block for every fixed overlay; portalled popups also sit outside the calendar's box. It would also rewrite every sm: in button.tsx away from upstream."
+    },
+    "LAND-08": {
+      "status": "fixed",
+      "how": "See FND-13."
+    },
+    "OVL-02": {
+      "status": "partial",
+      "how": "PopoverPopup has padding=\"default\" | \"sm\" | \"none\" in both copies and the library has the full Menu; the three call sites are the overlays owner's."
+    },
+    "OVL-04": {
+      "status": "partial",
+      "how": "Input size=\"xs\" (28px, 24px from sm; 14px/12px text) in both copies; event-panel.tsx:438 is the overlays owner's."
+    },
+    "OVL-24": {
+      "status": "partial",
+      "how": "Menu, context menu, select, autocomplete, combobox, popover, tooltip and preview-card popups share one enter/exit (scale .98 + opacity, --overlay-enter 150ms, --overlay-exit 100ms, --overlay-ease) from a base-layer rule, so popovers and menus now have an exit; a reduced-motion rule cuts every popup, backdrop and positioner to 1ms. Modals keep upstream's 200ms. The anchored event panel and context-menu-shared.tsx are the overlays owner's."
+    },
+    "OVL-15": {
+      "status": "fixed",
+      "how": "The code/kbd mono reset is in @layer base behind :where(), so the Kbd primitive's font-sans applies."
+    },
+    "OVL-14": {
+      "status": "fixed",
+      "how": "See FND-14 (one scrim)."
+    },
+    "OVL-43": {
+      "status": "fixed",
+      "how": "See FND-20 (dark muted-foreground)."
+    },
+    "DOC-08": {
+      "status": "fixed",
+      "how": "The eleven remaining --color-fd-* variables are mapped and neutral.css's dark sidebar override is neutralised.",
+      "files": [
+        "src/app/globals.css"
+      ]
+    },
+    "DOC-19": {
+      "status": "partial",
+      "how": "SelectTrigger size=\"xs\" and SelectPopup size=\"xs\" carry their own 12px type; playground.tsx is the docs owner's."
+    },
+    "DOC-02": {
+      "status": "partial",
+      "how": "TabsList takes size=\"xs\" with variant=\"underline\"; className=\"font-mono\" on TabsTab gives the mono look. docs/ui/tabs.tsx is the docs owner's."
+    }
+  },
+  "out_of_ownership_edit": "packages/kloq/src/calendar/nav.tsx:171-190: the view menu's MenuRadioItem gained closeOnClick and a flex wrapper around its label and shortcut. Restoring the upstream menu file changes both behaviours (radio items no longer close the menu; children sit in one grid cell), so without this the view switcher would have shipped broken into Phase B. Views owner should review it.",
+  "screenshots": 14
+}

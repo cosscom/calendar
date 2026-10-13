@@ -1,0 +1,535 @@
+{
+ "states": [
+  {
+   "scheme": "light",
+   "label": "default",
+   "text": "<Kloq>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "defaultView#0",
+   "text": "<Kloq\n  defaultView=\"day\"\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "defaultView#1",
+   "text": "<Kloq>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "defaultView#2",
+   "text": "<Kloq\n  defaultView={3}\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "defaultView#3",
+   "text": "<Kloq\n  defaultView=\"month\"\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "defaultView#4",
+   "text": "<Kloq\n  defaultView=\"agenda\"\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "defaultView#5",
+   "text": "<Kloq\n  defaultView=\"year\"\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "density#0",
+   "text": "<Kloq>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "density#1",
+   "text": "<Kloq\n  density=\"compact\"\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "snapMinutes#0",
+   "text": "<Kloq\n  snapMinutes={5}\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "snapMinutes#1",
+   "text": "<Kloq\n  snapMinutes={10}\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "snapMinutes#2",
+   "text": "<Kloq>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "snapMinutes#3",
+   "text": "<Kloq\n  snapMinutes={30}\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "weekStartsOn#0",
+   "text": "<Kloq>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "weekStartsOn#1",
+   "text": "<Kloq\n  weekStartsOn={0}\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "weekStartsOn#2",
+   "text": "<Kloq\n  weekStartsOn={6}\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "workingHours#0",
+   "text": "<Kloq>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "workingHours#1",
+   "text": "<Kloq\n  workingHours={{ start: 8, end: 18 }}\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "workingHours#2",
+   "text": "<Kloq\n  workingHours={false}\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "locale#0",
+   "text": "<Kloq>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "locale#1",
+   "text": "<Kloq\n  locale=\"en-GB\"\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "locale#2",
+   "text": "<Kloq\n  locale=\"de-DE\"\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "locale#3",
+   "text": "<Kloq\n  locale=\"ja-JP\"\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "hour12#0",
+   "text": "<Kloq>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "hour12#1",
+   "text": "<Kloq\n  hour12\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "hour12#2",
+   "text": "<Kloq\n  hour12={false}\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "timeZones#0",
+   "text": "<Kloq>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "timeZones#1",
+   "text": "<Kloq\n  timeZones={[\"UTC\"]}\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "timeZones#2",
+   "text": "<Kloq\n  timeZones={[\"Asia/Tokyo\", \"America/New_York\"]}\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "navigationKeys#0",
+   "text": "<Kloq>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "navigationKeys#1",
+   "text": "<Kloq\n  navigationKeys=\"day\"\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "switch#0",
+   "text": "<Kloq\n  showWeekNumbers\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "slider#0",
+   "text": "<Kloq\n  zoom={5}\n  showWeekNumbers\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "slider#1",
+   "text": "<Kloq\n  zoom={5}\n  dayStartHour={1}\n  showWeekNumbers\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "slider#2",
+   "text": "<Kloq\n  zoom={5}\n  dayStartHour={1}\n  dayEndHour={23}\n  showWeekNumbers\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "light",
+   "label": "all-changed",
+   "text": "<Kloq\n  defaultView=\"year\"\n  density=\"compact\"\n  zoom={5}\n  dayStartHour={1}\n  dayEndHour={23}\n  snapMinutes={30}\n  weekStartsOn={6}\n  workingHours={false}\n  showWeekNumbers\n  locale=\"ja-JP\"\n  hour12={false}\n  timeZones={[\"Asia/Tokyo\", \"America/New_York\"]}\n  navigationKeys=\"day\"\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "default",
+   "text": "<Kloq>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "defaultView#0",
+   "text": "<Kloq\n  defaultView=\"day\"\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "defaultView#1",
+   "text": "<Kloq>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "defaultView#2",
+   "text": "<Kloq\n  defaultView={3}\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "defaultView#3",
+   "text": "<Kloq\n  defaultView=\"month\"\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "defaultView#4",
+   "text": "<Kloq\n  defaultView=\"agenda\"\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "defaultView#5",
+   "text": "<Kloq\n  defaultView=\"year\"\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "density#0",
+   "text": "<Kloq>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "density#1",
+   "text": "<Kloq\n  density=\"compact\"\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "snapMinutes#0",
+   "text": "<Kloq\n  snapMinutes={5}\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "snapMinutes#1",
+   "text": "<Kloq\n  snapMinutes={10}\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "snapMinutes#2",
+   "text": "<Kloq>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "snapMinutes#3",
+   "text": "<Kloq\n  snapMinutes={30}\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "weekStartsOn#0",
+   "text": "<Kloq>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "weekStartsOn#1",
+   "text": "<Kloq\n  weekStartsOn={0}\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "weekStartsOn#2",
+   "text": "<Kloq\n  weekStartsOn={6}\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "workingHours#0",
+   "text": "<Kloq>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "workingHours#1",
+   "text": "<Kloq\n  workingHours={{ start: 8, end: 18 }}\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "workingHours#2",
+   "text": "<Kloq\n  workingHours={false}\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "locale#0",
+   "text": "<Kloq>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "locale#1",
+   "text": "<Kloq\n  locale=\"en-GB\"\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "locale#2",
+   "text": "<Kloq\n  locale=\"de-DE\"\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "locale#3",
+   "text": "<Kloq\n  locale=\"ja-JP\"\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "hour12#0",
+   "text": "<Kloq>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "hour12#1",
+   "text": "<Kloq\n  hour12\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "hour12#2",
+   "text": "<Kloq\n  hour12={false}\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "timeZones#0",
+   "text": "<Kloq>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "timeZones#1",
+   "text": "<Kloq\n  timeZones={[\"UTC\"]}\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "timeZones#2",
+   "text": "<Kloq\n  timeZones={[\"Asia/Tokyo\", \"America/New_York\"]}\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "navigationKeys#0",
+   "text": "<Kloq>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "navigationKeys#1",
+   "text": "<Kloq\n  navigationKeys=\"day\"\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "switch#0",
+   "text": "<Kloq\n  showWeekNumbers\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "slider#0",
+   "text": "<Kloq\n  zoom={5}\n  showWeekNumbers\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "slider#1",
+   "text": "<Kloq\n  zoom={5}\n  dayStartHour={1}\n  showWeekNumbers\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "slider#2",
+   "text": "<Kloq\n  zoom={5}\n  dayStartHour={1}\n  dayEndHour={23}\n  showWeekNumbers\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  },
+  {
+   "scheme": "dark",
+   "label": "all-changed",
+   "text": "<Kloq\n  defaultView=\"year\"\n  density=\"compact\"\n  zoom={5}\n  dayStartHour={1}\n  dayEndHour={23}\n  snapMinutes={30}\n  weekStartsOn={6}\n  workingHours={false}\n  showWeekNumbers\n  locale=\"ja-JP\"\n  hour12={false}\n  timeZones={[\"Asia/Tokyo\", \"America/New_York\"]}\n  navigationKeys=\"day\"\n>\n  <Kloq.Toolbar />\n</Kloq>",
+   "copyTextEqual": false,
+   "bad": 0
+  }
+ ],
+ "mismatches": [],
+ "defaultColor-light": {
+  "pg": {
+   "fig": "rgb(255, 255, 255)",
+   "text": "lab(15.204 0 -0.00000596046)",
+   "font": "14px/24px",
+   "cls": "docs-code group/code not-prose relative overflow-hidden bg-code text-code-foreground my-0 shiki"
+  },
+  "serverPunct": null,
+  "pgTag": "rgb(0, 92, 197)",
+  "server": null
+ },
+ "errors-light": [],
+ "defaultColor-dark": {
+  "pg": {
+   "fig": "color(srgb 0.105659 0.105675 0.105671)",
+   "text": "lab(96.52 -0.0000298023 0.0000119209)",
+   "font": "14px/24px",
+   "cls": "docs-code group/code not-prose relative overflow-hidden bg-code text-code-foreground my-0 shiki"
+  },
+  "serverPunct": null,
+  "pgTag": "rgb(121, 184, 255)",
+  "server": null
+ },
+ "errors-dark": [],
+ "viewsDefault": "<⟨⟩Kloq⟨#005CC5⟩>⟨⟩\n  <⟨⟩Kloq.Toolbar⟨#005CC5⟩ />⟨⟩\n</⟨⟩Kloq⟨#005CC5⟩>⟨⟩",
+ "viewsTruth": "⟪#24292E⟫<⟪#005CC5⟫Kloq⟪#24292E⟫>\n⟪#24292E⟫  <⟪#005CC5⟫Kloq.Toolbar⟪#24292E⟫ />\n⟪#24292E⟫</⟪#005CC5⟫Kloq⟪#24292E⟫>"
+}

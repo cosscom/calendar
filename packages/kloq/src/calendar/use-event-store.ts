@@ -70,9 +70,11 @@ export function useEventStore({
     seam.onCommit = onCommit;
     seam.onReverted = onReverted;
   });
-  // swap in the persisted copy before first paint (uncontrolled only)
+  // swap in the persisted copy before first paint (uncontrolled only); on the way out, write
+  // anything still queued, in a layout cleanup so it lands before a remount hydrates
   useLayoutEffect(() => {
     store.hydrate();
+    return () => internalRef.current?.flush();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return { store, events: live, controlled };

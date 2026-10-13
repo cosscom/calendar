@@ -44,15 +44,22 @@ calls it when present and falls back to `save(seeds)` when not.
 
 Omit `persistence` and you get `localStorageAdapter()` — exported, so you can
 also call it yourself with a custom key. It writes a versioned payload
-(`{ v: 2, events }`) under `STORAGE_KEY` (`"kloq:events:v2"`), and reads
-newest-first through `LEGACY_STORAGE_KEYS` — including the pre-rename
-`chrono:*` keys — migrating anything it rescues forward and never deleting the
-old copy, so a downgrade or a bug doesn't cost anyone their calendar.
+(`{ v: 2, events }`) under `STORAGE_KEY` (`"kloq:events:v2"`) — or under
+`<prefix>:events:v2` when the `storage` prop names another prefix
+(`eventsStorageKey()` returns the key in use). With `storage={false}` it reads
+and writes nothing.
+
+Behind `<Kloq>` the default adapter also batches its writes: a burst of commits
+becomes one write of the latest state about 300 ms after the last of them (and
+at least every 2 s while commits keep coming), and anything still queued is
+written when the page is hidden or unloaded and when the calendar unmounts. A
+custom `persistence` adapter is never batched — its `save` is called
+synchronously, once per commit.
 
 ```tsx
 import { localStorageAdapter } from "@/components/kloq";
 
-// a custom key opts out of the legacy-key rescue by default
+// a fixed key, whatever the `storage` prefix is
 <Kloq persistence={localStorageAdapter("myapp:calendar")} />
 ```
 
@@ -76,17 +83,20 @@ read any of your data" is not the same as "you have no data" — returning an
 empty array would render a blank calendar that then saves itself over the
 original on the next commit. A genuinely emptied calendar round-trips fine.
 
-| Export | Type | Notes |
-| --- | --- | --- |
-| `localStorageAdapter(key?, legacyKeys?)` | `() => PersistenceAdapter` | The default adapter; custom keys skip the legacy rescue unless you pass your own list. |
-| `STORAGE_KEY` | `"kloq:events:v2"` | Where the default adapter writes. |
-| `LEGACY_STORAGE_KEYS` | `readonly string[]` | Keys still read from, newest first — including pre-rename `chrono:*` keys. |
-| `PAYLOAD_VERSION / PayloadV2` | `2` | The versioned envelope: `{ v: 2, events }`. |
-| `readPayload(raw)` | `ReadResult \| null` | Reads any known version; `migrated: true` asks the caller to write v2 back. |
-| `migrateV1(raw, now?)` | `CalEvent[]` | The lossy-but-deliberate v1 mapping onto the current week. |
-| `isV2Event(x)` | `x is CalEvent` | Per-event validation — id present, both instants parseable, all-day instants date-only. |
-| `buildSeedEvents(now?) / SEED_EVENTS` | `CalEvent[]` | The sample week, anchored on the week containing today. |
-| `newEventId()` | `() => string` | The id generator the built-in create paths use. |
+<TypeTable
+  label="export"
+  type={{
+    "localStorageAdapter(key?)": { type: "(key?: string) => PersistenceAdapter", description: "The default adapter. Omit `key` to follow the `storage` prefix." },
+    "STORAGE_KEY": { type: "\"kloq:events:v2\"", description: "Where the default adapter writes under the default prefix." },
+    "eventsStorageKey(prefix?)": { type: "(prefix?: string) => string", description: "The events key for a prefix; the current one when omitted." },
+    "PAYLOAD_VERSION / PayloadV2": { type: "2", description: "The versioned envelope: `{ v: 2, events }`." },
+    "readPayload(raw)": { type: "ReadResult | null", description: "Reads any known version; `migrated: true` asks the caller to write v2 back." },
+    "migrateV1(raw, now?)": { type: "CalEvent[]", description: "The lossy-but-deliberate v1 mapping onto the current week." },
+    "isV2Event(x)": { type: "x is CalEvent", description: "Per-event validation — id present, both instants parseable, all-day instants date-only." },
+    "buildSeedEvents(now?) / SEED_EVENTS": { type: "CalEvent[]", description: "The sample week, anchored on the week containing today." },
+    "newEventId()": { type: "() => string", description: "The id generator the built-in create paths use." },
+  }}
+/>
 
 ## An adapter is not a sync engine
 

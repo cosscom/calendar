@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CalendarList, Kloq, isVisible, useCalendarSources } from "kloq";
+import { Bar } from "../parts";
 import { ME, registerTeam, teamEvents } from "./data";
 
 export default function TeamScheduleExample() {
@@ -11,28 +12,31 @@ export default function TeamScheduleExample() {
   const shown = sources.filter(isVisible).length;
 
   return (
-    <div className="flex h-[38rem] flex-col">
-      <div className="flex flex-col gap-3 border-b px-4 py-3">
-        <p className="flex items-center gap-3 font-mono text-xs text-muted-foreground">
-          <span className="text-red-500 tabular-nums">
+    <div className="@container flex flex-col">
+      <Bar>
+        <span>
+          <span className="text-foreground tabular-nums">
             {shown}/{sources.length}
-          </span>
-          <span>calendars shown</span>
-          <span className="ml-auto truncate">you · {ME}</span>
-        </p>
-        <CalendarList heading={null} allowSetDefault={false} className="sm:flex-row sm:gap-10 [&>section]:min-w-56" />
+          </span>{" "}
+          calendars shown
+        </span>
+        <span className="ms-auto truncate">you · {ME}</span>
+      </Bar>
+      <div className="border-b px-4 py-3">
+        <CalendarList heading={null} allowSetDefault={false} className="@2xl:flex-row @2xl:gap-10 @2xl:*:flex-1" />
       </div>
 
-      <Kloq
-        defaultEvents={events}
-        currentUserEmail={ME}
-        responsive={{ mediumBreakpoint: 0 }}
-        persistence={false}
-        designMode={false}
-        storage={false}
-      >
-        <Kloq.Toolbar />
-      </Kloq>
+      <div className="h-136">
+        <Kloq
+          defaultEvents={events}
+          currentUserEmail={ME}
+          persistence={false}
+          designMode={false}
+          storage={false}
+        >
+          <Kloq.Toolbar />
+        </Kloq>
+      </div>
     </div>
   );
 }

@@ -3,12 +3,13 @@ title: Recurring events (RRULE)
 description: Weekday standups, a fortnightly review and a monthly payday — as RRULE strings, expanded live, edited this / following / all.
 ---
 
-Three series, stored as three events. Each card above the grid shows the
-`rrule` string as it sits on the `CalEvent`, the same rule in plain English,
-and the next time it fires. Wednesday's standup has already been moved once,
-so it is drawn from a detached event rather than the series.
+Three series, stored as three events. Pick one above the grid and the row
+under it shows the same rule in plain English, the `rrule` string as it sits
+on the `CalEvent`, and the next time it fires. Wednesday's standup has
+already been moved once, so it is drawn from a detached event rather than the
+series.
 
-Click a card and edit its rule with the builder — the grid re-expands on every
+Edit the selected rule with the builder — the grid re-expands on every
 change. Then drag any instance: kloq asks whether you meant this event, this
 and following, or all of them.
 
@@ -31,11 +32,11 @@ and following, or all of them.
   take the rule as a string or as `parseRRule` output.
 - `RRuleBuilder` is the panel's recurrence control, standalone. It takes the
   rule as `value`, the series' start as `date` (presets like "the first
-  Thursday" derive from it) and commits through `onChange`; the panel writes
+  Thursday" derive from it) and commits through `onChange`; `SeriesPanel` writes
   the new rule with `store.update` from [`useKloqStore`](/docs/api).
-- The panel is a child of `<Kloq>`, so it renders above the surface and can
+- `SeriesPanel` is a child of `<Kloq>`, so it renders above the surface and can
   read the store with `useSyncExternalStore(store.subscribe,
-  store.getSnapshot)`. The "next" column is gated on `useIsClient()` because
+  store.getSnapshot)`. The "next" readout is gated on `useIsClient()` because
   it depends on the clock and must not hydrate.
 - Dragging, resizing or deleting an instance opens the built-in
   `RecurrenceScopeDialog`; the chosen scope becomes a `RecurrencePlan` from

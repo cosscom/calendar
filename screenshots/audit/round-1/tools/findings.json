@@ -1,0 +1,775 @@
+{
+  "area": "tools",
+  "round": 1,
+  "scores": {
+    "primitives": 4,
+    "tokens": 5.8,
+    "consistency": 2.5,
+    "responsive_dark": 2.8,
+    "a11y": 4.5,
+    "perf": 6.5
+  },
+  "pass": false,
+  "findings": [
+    {
+      "id": "TOOL-01",
+      "dimension": "primitives",
+      "severity": "high",
+      "title": "Spring sliders are native <input type=range> (appearance-none + accent-red-500), not ui/slider — red thumb, no filled indicator, 6px-tall hit box, focus ring drawn on the track; value is baked into the accessible name (\"stiffness420\")",
+      "evidence": [
+        "src/components/tools/spring-easing.tsx:25-57",
+        "51-spring-tool-default--light-1440.png",
+        "51-spring-tool-default--dark-1440.png",
+        "57-spring-slider-focus--light-1440.png",
+        "_report.json pages.spring--light-1440.inventory (input[range]<hand-rolled> x4 h 6-6)",
+        "_report.json probes.runtime.spring.sliderRole"
+      ],
+      "instances": 4,
+      "fix": "Replace the local Slider with Slider + SliderValue from @/components/ui/slider (Base UI gives thumb, indicator, keyboard, aria-valuetext, touch target); label via Field/FieldLabel so the name is 'stiffness' and the value is the value.",
+      "files": [
+        "src/components/tools/spring-easing.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-02",
+      "dimension": "primitives",
+      "severity": "high",
+      "title": "Every text/number/date/search field is a hand-rolled <input> instead of ui/input, ui/number-field or ui/input-group: three different heights (50 / 46 / 38px vs the primitive's 30-38), no border-input / shadow-xs, focus keeps the border colour, native spinners and native date chrome show, and the number fields cannot be cleared (Backspace snaps to 1, typing 2 gives 21)",
+      "evidence": [
+        "src/components/tools/quick-add-parser.tsx:83-91",
+        "src/components/tools/rrule-explainer.tsx:77-85",
+        "src/components/tools/rrule-builder.tsx:191-198",
+        "src/components/tools/rrule-builder.tsx:243-250",
+        "src/components/tools/rrule-builder.tsx:279-286",
+        "src/components/tools/rrule-builder.tsx:302-309",
+        "src/components/tools/rrule-builder.tsx:312-317",
+        "src/components/tools/timezone-map.tsx:255-264",
+        "17-quickadd-input-focus--light-1440.png",
+        "26-builder-yearly-no-occurrences--light-1440.png",
+        "27-builder-ends-count--dark-375.png",
+        "28-builder-ends-until--light-1440.png",
+        "65-tz-picker-open--light-1440.png",
+        "_report.json probes.runtime.builder (intervalAfterBackspace \"1\", intervalAfterTyping2 \"21\")"
+      ],
+      "instances": 9,
+      "fix": "Use Input (size lg for the two hero inputs) for quick-add and the explainer, NumberField (min/max, allows an empty draft) for interval/day/count, InputGroup + InputGroupAddon for the zone search, and the site's date field (or Input type=date through the primitive) for 'on a date'. One size per role across the five tools.",
+      "files": [
+        "src/components/tools/quick-add-parser.tsx",
+        "src/components/tools/rrule-explainer.tsx",
+        "src/components/tools/rrule-builder.tsx",
+        "src/components/tools/timezone-map.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-03",
+      "dimension": "primitives",
+      "severity": "medium",
+      "title": "The 'chip' is the same class string pasted seven times as raw <button>/<Link> (example chips, builder option/day toggles, spring presets, zone results, 'Add a zone', preset links) — 27px tall, 11px mono, rounded-md, focus ring-[3px] ring-ring/24, no pointer-coarse hit area — next to Button primitives that are 28-32px with ring-2 ring-ring",
+      "evidence": [
+        "src/components/tools/quick-add-parser.tsx:94-101",
+        "src/components/tools/rrule-explainer.tsx:88-95",
+        "src/components/tools/rrule-builder.tsx:79-92",
+        "src/components/tools/rrule-builder.tsx:205-218",
+        "src/components/tools/rrule-builder.tsx:368-374",
+        "src/components/tools/spring-easing.tsx:127-137",
+        "src/components/tools/timezone-map.tsx:281-288",
+        "src/components/tools/timezone-map.tsx:296-303",
+        "18-quickadd-chip-focus--light-1440.png",
+        "32-builder-chip-focus--light-1440.png",
+        "58-spring-preset-focus--light-1440.png",
+        "_report.json inventory (button<hand-rolled> h 27, under44 = every control)"
+      ],
+      "instances": 43,
+      "fix": "Selections (repeats / by / which / weekday / month / ends, and the multi-select days) → ToggleGroup + ToggleGroupItem (single vs multiple) which also gives the group a role and roving focus. Actions (examples, presets, zone results, Add a zone) → Button size=\"xs\" variant=\"outline\". If the mono 11px look is wanted, add it once as a variant, not per file.",
+      "files": [
+        "src/components/tools/quick-add-parser.tsx",
+        "src/components/tools/rrule-explainer.tsx",
+        "src/components/tools/rrule-builder.tsx",
+        "src/components/tools/spring-easing.tsx",
+        "src/components/tools/timezone-map.tsx"
+      ],
+      "touches_shared": true
+    },
+    {
+      "id": "TOOL-04",
+      "dimension": "primitives",
+      "severity": "medium",
+      "title": "Zone picker is a hand-rolled combobox (bare input + a wrap of result chips) where ui/combobox / ui/autocomplete exist: no Enter-to-add, no Escape-to-close, no arrow keys, results silently capped at 8, no empty state for a query with no match, focus is dropped when it closes, and opening it replaces the legend",
+      "evidence": [
+        "src/components/tools/timezone-map.tsx:253-293",
+        "66-tz-picker-results--light-1440.png",
+        "67-tz-picker-results-many--light-1440.png",
+        "68-tz-picker-no-results--dark-768.png",
+        "65-tz-picker-open--light-375.png (placeholder truncated)"
+      ],
+      "instances": 1,
+      "fix": "Build it on Combobox/Autocomplete (popup list, keyboard nav, ComboboxEmpty, status) anchored to an 'Add a zone' Button; keep the legend visible; return focus to the trigger after add/close.",
+      "files": [
+        "src/components/tools/timezone-map.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-05",
+      "dimension": "tokens",
+      "severity": "medium",
+      "title": "The red accent is written as raw red-500 (slider accent, curve stroke, demo block, 'now' label and cell ring, overlap band) — no brand token exists, so tools and landing each hard-code it",
+      "evidence": [
+        "src/components/tools/spring-easing.tsx:53",
+        "src/components/tools/spring-easing.tsx:171",
+        "src/components/tools/spring-easing.tsx:194",
+        "src/components/tools/timezone-map.tsx:133",
+        "src/components/tools/timezone-map.tsx:177",
+        "src/components/tools/timezone-map.tsx:205",
+        "51-spring-tool-default--dark-1440.png",
+        "74-tz-remove-focus--light-1440.png"
+      ],
+      "instances": 6,
+      "fix": "Add one accent token (e.g. --brand → text-brand / bg-brand / ring-brand) in the shared theme and use it here; SVG already inherits via currentColor so only the class changes.",
+      "files": [
+        "src/components/tools/spring-easing.tsx",
+        "src/components/tools/timezone-map.tsx"
+      ],
+      "touches_shared": true
+    },
+    {
+      "id": "TOOL-06",
+      "dimension": "tokens",
+      "severity": "medium",
+      "title": "Status colours use raw emerald/amber where success/warning tokens exist; the light-mode 'full' confidence text (emerald-600 on card) is 3.65:1",
+      "evidence": [
+        "src/components/tools/rrule-explainer.tsx:106",
+        "src/components/tools/rrule-explainer.tsx:111",
+        "src/components/tools/quick-add-parser.tsx:50-51",
+        "_report.json pages.quickadd--light-1440.lowContrast (3.65)",
+        "11-quickadd-tool-default--light-1440.png",
+        "43-explainer-malformed--light-1440.png"
+      ],
+      "instances": 4,
+      "fix": "text-success / text-warning for the icons, text-success-foreground / text-warning-foreground for the confidence line (emerald-700 / amber-700 clear AA; the dark variants are already in the token).",
+      "files": [
+        "src/components/tools/rrule-explainer.tsx",
+        "src/components/tools/quick-add-parser.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-07",
+      "dimension": "tokens",
+      "severity": "medium",
+      "title": "Both visualisations colour their data with raw Tailwind palette classes plus hand-tuned dark: variants (time-zone bands slate-800/900, amber-200/70, emerald-300 + slate text; quick-add token kinds sky/violet/amber/emerald/red 500-700), and the legend re-types the band strings instead of reading BAND_CLASS",
+      "evidence": [
+        "src/components/tools/timezone-map.tsx:45-49",
+        "src/components/tools/timezone-map.tsx:185",
+        "src/components/tools/timezone-map.tsx:306-314",
+        "src/components/tools/quick-add-parser.tsx:16-30",
+        "61-tz-tool-default--light-1440.png",
+        "61-tz-tool-default--dark-1440.png",
+        "14-quickadd-long-all-tokens--dark-1440.png"
+      ],
+      "instances": 27,
+      "fix": "Define the three bands and five kinds once as CSS variables (light + .dark) or map them onto existing tokens (success / warning / info / muted, or kloq's EVENT_COLORS which already carries an AA-tested ink), and render the legend from the same map.",
+      "files": [
+        "src/components/tools/timezone-map.tsx",
+        "src/components/tools/quick-add-parser.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-08",
+      "dimension": "tokens",
+      "severity": "medium",
+      "title": "Three off-scale type sizes below text-xs: text-[11px] x17, text-[10px] x4, text-[9px] x1",
+      "evidence": [
+        "src/components/tools/quick-add-parser.tsx:98",
+        "src/components/tools/quick-add-parser.tsx:130",
+        "src/components/tools/quick-add-parser.tsx:145",
+        "src/components/tools/rrule-builder.tsx:85",
+        "src/components/tools/rrule-builder.tsx:211",
+        "src/components/tools/rrule-builder.tsx:371",
+        "src/components/tools/rrule-explainer.tsx:92",
+        "src/components/tools/spring-easing.tsx:134",
+        "src/components/tools/spring-easing.tsx:174",
+        "src/components/tools/timezone-map.tsx:124",
+        "src/components/tools/timezone-map.tsx:132",
+        "src/components/tools/timezone-map.tsx:148",
+        "src/components/tools/timezone-map.tsx:184",
+        "src/components/tools/timezone-map.tsx:227",
+        "src/components/tools/timezone-map.tsx:304"
+      ],
+      "instances": 22,
+      "fix": "Use text-xs, or add a single named step (text-2xs) to the theme and use only that; drop 9px/10px.",
+      "files": [
+        "src/components/tools/quick-add-parser.tsx",
+        "src/components/tools/rrule-builder.tsx",
+        "src/components/tools/rrule-explainer.tsx",
+        "src/components/tools/spring-easing.tsx",
+        "src/components/tools/timezone-map.tsx"
+      ],
+      "touches_shared": true
+    },
+    {
+      "id": "TOOL-09",
+      "dimension": "tokens",
+      "severity": "low",
+      "title": "One-off arbitrary values: rounded-[3px] x3 legend swatches, underline-offset-[6px], and two different h1 clamp/leading recipes for index vs tool pages",
+      "evidence": [
+        "src/components/tools/timezone-map.tsx:306",
+        "src/components/tools/timezone-map.tsx:310",
+        "src/components/tools/timezone-map.tsx:314",
+        "src/components/tools/quick-add-parser.tsx:117",
+        "src/app/tools/page.tsx:42",
+        "src/components/tools/tool-shell.tsx:36"
+      ],
+      "instances": 6,
+      "fix": "rounded-xs / rounded-sm, underline-offset-4 or -8, and one shared hero-title class for both headers.",
+      "files": [
+        "src/components/tools/timezone-map.tsx",
+        "src/components/tools/quick-add-parser.tsx",
+        "src/app/tools/page.tsx",
+        "src/components/tools/tool-shell.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-10",
+      "dimension": "consistency",
+      "severity": "medium",
+      "title": "Index hero: the xl column rule is drawn on the max-w-3xl paragraph, not on the grid column, so it sits 128px left of the column it divides (rule at x=848, right column text starts at x=1000)",
+      "evidence": [
+        "src/app/tools/page.tsx:46-47",
+        "01-index-default--light-1440.png",
+        "01-index-default--dark-1440.png"
+      ],
+      "instances": 1,
+      "fix": "Move max-w-3xl off the grid child (wrap the text in an inner element) or put the border on the second column (xl:border-l) instead of divide-x.",
+      "files": [
+        "src/app/tools/page.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-11",
+      "dimension": "consistency",
+      "severity": "medium",
+      "title": "Index grid: five cards in lg:grid-cols-3 over a gap-px bg-border ground leaves the sixth cell as a card-sized grey block in both schemes",
+      "evidence": [
+        "src/app/tools/page.tsx:67",
+        "01-index-default--light-1440.png",
+        "01-index-default--light-1024.png",
+        "03-index-card-focus--dark-1440.png"
+      ],
+      "instances": 1,
+      "fix": "Give the grid a card-coloured ground with real dividers, or span the last card (lg:col-span-2) / use a 2+3 layout so no cell is empty.",
+      "files": [
+        "src/app/tools/page.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-12",
+      "dimension": "consistency",
+      "severity": "medium",
+      "title": "Copy is implemented inline twice here (text Button, 1600ms, no timer cleanup, unhandled clipboard rejection) while the site already has two other CopyButton components (icon-only, 1500/1600ms); the explainer's JSON pane has no copy at all",
+      "evidence": [
+        "src/components/tools/rrule-builder.tsx:171-175",
+        "src/components/tools/rrule-builder.tsx:326-329",
+        "src/components/tools/spring-easing.tsx:100-104",
+        "src/components/tools/spring-easing.tsx:206-209",
+        "src/components/tools/rrule-explainer.tsx:141-146",
+        "src/components/landing/copy-button.tsx",
+        "src/components/docs/ui/copy-button.tsx",
+        "31-builder-copied--dark-1440.png",
+        "56-spring-copied--light-1440.png"
+      ],
+      "instances": 4,
+      "fix": "One shared CopyButton (Button-based, cleared timer, catches a denied clipboard) used by all three panes.",
+      "files": [
+        "src/components/tools/rrule-builder.tsx",
+        "src/components/tools/spring-easing.tsx",
+        "src/components/tools/rrule-explainer.tsx"
+      ],
+      "touches_shared": true
+    },
+    {
+      "id": "TOOL-13",
+      "dimension": "consistency",
+      "severity": "medium",
+      "title": "Output panes are three inline <pre> blocks in two sizes (builder text-sm, explainer/spring text-xs leading-relaxed), none sharing the docs CodeBlock; the spring payload is one 2170px line in a scroller that is not keyboard-focusable, so the value the page exists to produce cannot be read without copying it",
+      "evidence": [
+        "src/components/tools/rrule-builder.tsx:331",
+        "src/components/tools/rrule-explainer.tsx:143",
+        "src/components/tools/spring-easing.tsx:211",
+        "51-spring-tool-default--light-1440.png",
+        "53-spring-sliders-extreme--light-1440.png",
+        "_report.json probes.clipped.spring-375.preScroll"
+      ],
+      "instances": 3,
+      "fix": "One OutputPane component (label row + copy + pre) for all tools; wrap the linear() value (whitespace-pre-wrap break-words) and give any remaining scroller tabIndex=0 and a label.",
+      "files": [
+        "src/components/tools/rrule-builder.tsx",
+        "src/components/tools/rrule-explainer.tsx",
+        "src/components/tools/spring-easing.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-14",
+      "dimension": "consistency",
+      "severity": "medium",
+      "title": "Builder 'start from a preset' chips look identical to the in-place option chips above them but are links that leave the page for the explainer; nothing is loaded into the builder",
+      "evidence": [
+        "src/components/tools/rrule-builder.tsx:364-376",
+        "21-builder-weekly-default--light-1440.png",
+        "33-builder-preset-hover--light-1440.png"
+      ],
+      "instances": 6,
+      "fix": "Make a preset set the builder's state (parseRRule → fields), and keep 'Explain it instead' as the one cross-link.",
+      "files": [
+        "src/components/tools/rrule-builder.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-15",
+      "dimension": "consistency",
+      "severity": "medium",
+      "title": "Spring chart readout prints the peak value as the overshoot: a spring that overshoots 0.2% reads 'overshoot 100.2%', the extreme case reads 173.3%",
+      "evidence": [
+        "src/components/tools/spring-easing.tsx:109",
+        "src/components/tools/spring-easing.tsx:152",
+        "51-spring-tool-default--light-1440.png",
+        "53-spring-sliders-extreme--light-1440.png"
+      ],
+      "instances": 1,
+      "fix": "Show (max - 1) * 100, or relabel as 'peak'.",
+      "files": [
+        "src/components/tools/spring-easing.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-16",
+      "dimension": "consistency",
+      "severity": "low",
+      "title": "Copy drift in result labels: 'the next 0 occurrences, from today' heads the empty state in both rrule tools, and an all-day parse reads 'full — a day and a time'",
+      "evidence": [
+        "src/components/tools/rrule-builder.tsx:345-347",
+        "src/components/tools/rrule-explainer.tsx:121-123",
+        "src/components/tools/quick-add-parser.tsx:51",
+        "26-builder-yearly-no-occurrences--light-1440.png",
+        "46-explainer-valid-no-occurrences--light-1440.png",
+        "16-quickadd-partial-allday--dark-375.png"
+      ],
+      "instances": 3,
+      "fix": "Drop the count from the heading when it is 0; word the full-confidence label so it covers all-day.",
+      "files": [
+        "src/components/tools/rrule-builder.tsx",
+        "src/components/tools/rrule-explainer.tsx",
+        "src/components/tools/quick-add-parser.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-17",
+      "dimension": "consistency",
+      "severity": "low",
+      "title": "Time-zone readout: last:border-b-0 only clears the final item, so in the 2- and 3-column layouts the bottom row has rules under some cities and not others",
+      "evidence": [
+        "src/components/tools/timezone-map.tsx:219-223",
+        "71-tz-many-zones--light-1440.png",
+        "61-tz-tool-default--dark-1440.png"
+      ],
+      "instances": 1,
+      "fix": "Rule the rows with a top border on the list / divide-y per column, or drop the per-item borders.",
+      "files": [
+        "src/components/tools/timezone-map.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-18",
+      "dimension": "consistency",
+      "severity": "low",
+      "title": "Orphans in wrapped rows: 'Sun' and 'loose' drop alone onto a second line in the fixed 23rem / 20rem control columns at 1024-1440, and the tool-page eyebrow leaves a trailing '·' at the end of the first line at 375",
+      "evidence": [
+        "src/components/tools/rrule-builder.tsx:180",
+        "src/components/tools/rrule-builder.tsx:203",
+        "src/components/tools/spring-easing.tsx:116",
+        "src/components/tools/spring-easing.tsx:125",
+        "src/components/tools/tool-shell.tsx:25-33",
+        "21-builder-weekly-default--light-1440.png",
+        "51-spring-tool-default--dark-1024.png",
+        "84-shell-breadcrumb-focus--dark-375.png"
+      ],
+      "instances": 3,
+      "fix": "Size the control column to its content (7 day toggles as a grid-cols-7 group), and attach each separator to the item it precedes.",
+      "files": [
+        "src/components/tools/rrule-builder.tsx",
+        "src/components/tools/spring-easing.tsx",
+        "src/components/tools/tool-shell.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-19",
+      "dimension": "consistency",
+      "severity": "low",
+      "title": "The two card grids switch columns at different breakpoints: index stays one column until lg (five full-width rows at 768), the shell's 'other four' goes two-up at sm",
+      "evidence": [
+        "src/app/tools/page.tsx:67",
+        "src/components/tools/tool-shell.tsx:77",
+        "01-index-default--light-768.png",
+        "10-quickadd-default--light-768.png"
+      ],
+      "instances": 1,
+      "fix": "sm:grid-cols-2 lg:grid-cols-3 on the index (with the orphan-cell fix).",
+      "files": [
+        "src/app/tools/page.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-20",
+      "dimension": "consistency",
+      "severity": "low",
+      "title": "The pane label ('font-mono text-xs text-muted-foreground') is retyped 22 times as a mix of <label> and <span>; landing/section.tsx already exports Mono for exactly this and it is unused here",
+      "evidence": [
+        "src/components/tools/quick-add-parser.tsx:80",
+        "src/components/tools/quick-add-parser.tsx:107",
+        "src/components/tools/rrule-builder.tsx:60",
+        "src/components/tools/rrule-builder.tsx:325",
+        "src/components/tools/rrule-explainer.tsx:101",
+        "src/components/tools/spring-easing.tsx:150",
+        "src/components/tools/timezone-map.tsx:216",
+        "src/components/landing/section.tsx:64"
+      ],
+      "instances": 22,
+      "fix": "One PaneLabel (or Mono / FieldLabel with the mono class) used everywhere.",
+      "files": [
+        "src/components/tools/quick-add-parser.tsx",
+        "src/components/tools/rrule-builder.tsx",
+        "src/components/tools/rrule-explainer.tsx",
+        "src/components/tools/spring-easing.tsx",
+        "src/components/tools/timezone-map.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-21",
+      "dimension": "consistency",
+      "severity": "low",
+      "title": "Time-zone default state shows the empty result: the five default zones have 0 overlapping hours, so the red 'everyone at work' band the copy points at never appears until zones are removed",
+      "evidence": [
+        "src/components/tools/timezone-map.tsx:31",
+        "61-tz-tool-default--light-1440.png",
+        "74-tz-remove-focus--light-1440.png"
+      ],
+      "instances": 1,
+      "fix": "Default to a set with a real overlap (e.g. home + New York + one European zone).",
+      "files": [
+        "src/components/tools/timezone-map.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-22",
+      "dimension": "responsive_dark",
+      "severity": "high",
+      "title": "Two-pane tools blow out below lg: the grid has no explicit single column, so its implicit track takes the <pre>'s min-content. The spring tool is laid out 2170px wide from 320 to 1023px (1894px cut off at 375, 1501px at 768): slider values and thumbs, the curve, Replay/Copy and the copy text are all clipped by overflow-hidden. The builder loses 25-155px at 320-375 ('Sun', Copy, the rule, the sentence, presets)",
+      "evidence": [
+        "src/components/tools/spring-easing.tsx:116",
+        "src/components/tools/spring-easing.tsx:146",
+        "src/components/tools/rrule-builder.tsx:180",
+        "src/components/tools/rrule-builder.tsx:322",
+        "51-spring-tool-default--light-375.png",
+        "51-spring-tool-default--light-768.png",
+        "50-spring-default--dark-375.png",
+        "21-builder-weekly-default--light-375.png",
+        "27-builder-ends-count--dark-375.png",
+        "_report.json probes.clipped (spring-320/375/768, builder-320/375)"
+      ],
+      "instances": 2,
+      "fix": "grid-cols-1 (minmax(0,1fr)) on the root grid plus min-w-0 on both panes; then the pre scrolls or wraps inside its own box.",
+      "files": [
+        "src/components/tools/spring-easing.tsx",
+        "src/components/tools/rrule-builder.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-23",
+      "dimension": "responsive_dark",
+      "severity": "high",
+      "title": "Time-zone map on phones: a min-w-[52rem] strip inside an unlabelled scroller with an 11rem label column that scrolls away. At 375 four of 24 hours are visible, the 'now' column is off-screen on load, and once scrolled the rows have no names; nothing signals that it scrolls. Still scrolls at 768",
+      "evidence": [
+        "src/components/tools/timezone-map.tsx:120-123",
+        "src/components/tools/timezone-map.tsx:145",
+        "61-tz-tool-default--light-375.png",
+        "62-tz-map-scrolled-end--light-375.png",
+        "68-tz-picker-no-results--dark-768.png",
+        "_report.json probes.clipped.tz-375.mapScroll (880 in 325)"
+      ],
+      "instances": 1,
+      "fix": "Make the label column sticky (left-0, card background) or stack label above strip on small screens, scroll the now column into view on mount, add an edge fade, and give the scroller tabIndex/role=region/aria-label.",
+      "files": [
+        "src/components/tools/timezone-map.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-24",
+      "dimension": "responsive_dark",
+      "severity": "high",
+      "title": "Dark mode: the hour numerals inside work and fringe cells are text-slate-900 on dark amber/emerald tints — 1.68:1 on the fringe band, unreadable in every 'now' cell and on hover",
+      "evidence": [
+        "src/components/tools/timezone-map.tsx:185",
+        "src/components/tools/timezone-map.tsx:47-48",
+        "61-tz-tool-default--dark-1440.png",
+        "63-tz-cell-hover--dark-1440.png",
+        "72-tz-single-zone--dark-1440.png",
+        "_report.json pages.tz--dark-1440.lowContrast (1.68)"
+      ],
+      "instances": 1,
+      "fix": "Pick the numeral colour per band and scheme (foreground on the dark tints), ideally from the same band token map as the fill.",
+      "files": [
+        "src/components/tools/timezone-map.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-25",
+      "dimension": "responsive_dark",
+      "severity": "medium",
+      "title": "Spring demo clips the overshoot it exists to show: the block travels the full track width inside an overflow-hidden box, so at peak overshoot it leaves the frame (a 14px sliver remains with the 'resize' preset)",
+      "evidence": [
+        "src/components/tools/spring-easing.tsx:84-89",
+        "src/components/tools/spring-easing.tsx:190-195",
+        "55-spring-playing--dark-1440.png",
+        "55-spring-playing--light-1440.png"
+      ],
+      "instances": 1,
+      "fix": "Travel to ~70% of the track (or reserve overshoot headroom from max(points)) so the settle point is inside the box and the overshoot is visible past it.",
+      "files": [
+        "src/components/tools/spring-easing.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-26",
+      "dimension": "responsive_dark",
+      "severity": "low",
+      "title": "Spring chart guides are 0.4 user-unit strokes in the border colour without vector-effect; the baseline and the dashed 100% line the caption refers to are barely visible, least of all in dark",
+      "evidence": [
+        "src/components/tools/spring-easing.tsx:162-163",
+        "51-spring-tool-default--dark-1440.png",
+        "51-spring-tool-default--light-1440.png"
+      ],
+      "instances": 2,
+      "fix": "vectorEffect=\"non-scaling-stroke\" with a 1px stroke in muted-foreground/40 (or border in light, input in dark).",
+      "files": [
+        "src/components/tools/spring-easing.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-27",
+      "dimension": "a11y",
+      "severity": "high",
+      "title": "Time-zone map puts 120 <button> cells in the tab order that do nothing when activated (hover/focus only): 125 tab stops, no arrow-key navigation, and a keyboard user tabs through all of them to reach 'Add a zone'. The readout they drive is not a live region",
+      "evidence": [
+        "src/components/tools/timezone-map.tsx:163-192",
+        "73-tz-cell-focus--light-1440.png",
+        "_report.json pages.tz--light-1440.inventory.tabStops (125)",
+        "_report.json probes.runtime.tz (cells 120, liveRegions 0)"
+      ],
+      "instances": 120,
+      "fix": "One tab stop per strip (role=grid/row with roving tabindex and arrow keys, or a single focusable strip with aria-activedescendant); cells become non-interactive gridcells; mark the readout aria-live=polite.",
+      "files": [
+        "src/components/tools/timezone-map.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-28",
+      "dimension": "a11y",
+      "severity": "medium",
+      "title": "Builder controls have no programmatic labels: the local Field renders a <span> beside its children, so the number and date inputs have no accessible name and the chip sets ('repeats', 'on these days', 'which', 'weekday', 'month', 'ends') have no group role or name",
+      "evidence": [
+        "src/components/tools/rrule-builder.tsx:57-64",
+        "src/components/tools/rrule-builder.tsx:191",
+        "src/components/tools/rrule-builder.tsx:243",
+        "src/components/tools/rrule-builder.tsx:279",
+        "src/components/tools/rrule-builder.tsx:302",
+        "src/components/tools/rrule-builder.tsx:312",
+        "_report.json pages.builder--light-1440.inventory.unnamed"
+      ],
+      "instances": 11,
+      "fix": "Use Field + FieldLabel from @/components/ui/field for the inputs and Fieldset/legend (or ToggleGroup aria-labelledby) for the groups.",
+      "files": [
+        "src/components/tools/rrule-builder.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-29",
+      "dimension": "a11y",
+      "severity": "medium",
+      "title": "Remove-zone button is a 14x14px icon at opacity-0 until the row is hovered: invisible on touch (and still tappable there), and its focus state is the browser default outline",
+      "evidence": [
+        "src/components/tools/timezone-map.tsx:151-160",
+        "61-tz-tool-default--light-375.png",
+        "64-tz-row-hover-remove--light-1440.png",
+        "74-tz-remove-focus--light-1440.png",
+        "_report.json pages.tz--light-375.inventory.invisible"
+      ],
+      "instances": 4,
+      "fix": "Button size=\"icon-xs\" variant=\"ghost\", always visible on pointer-coarse (pointer-coarse:opacity-100) and at reduced opacity otherwise.",
+      "files": [
+        "src/components/tools/timezone-map.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-30",
+      "dimension": "a11y",
+      "severity": "medium",
+      "title": "Links have no focus-visible treatment: tool cards on the index and in 'the other four', the breadcrumb, the builder's preset links and 'Explain it instead' fall back to a thin half-opacity UA outline, clipped on two sides by the grid's overflow-hidden — a third focus style beside the chips' 3px ring and Button's 2px ring",
+      "evidence": [
+        "src/app/tools/page.tsx:70-73",
+        "src/components/tools/tool-shell.tsx:26",
+        "src/components/tools/tool-shell.tsx:79-83",
+        "src/components/tools/rrule-builder.tsx:368-372",
+        "src/components/tools/rrule-builder.tsx:380",
+        "03-index-card-focus--dark-1440.png",
+        "83-shell-others-focus--light-1440.png",
+        "84-shell-breadcrumb-focus--dark-375.png"
+      ],
+      "instances": 17,
+      "fix": "Give the card links outline-none + focus-visible:ring-2 ring-ring ring-inset (inset so the clip cannot hide it) and the inline links the Button link-variant focus ring.",
+      "files": [
+        "src/app/tools/page.tsx",
+        "src/components/tools/tool-shell.tsx",
+        "src/components/tools/rrule-builder.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-31",
+      "dimension": "a11y",
+      "severity": "low",
+      "title": "Dark mode: every muted label in the tools is 4.42:1 (muted-foreground on card), just under AA, and most of it is set at 9-12px",
+      "evidence": [
+        "_report.json pages.*--dark-1440.lowContrast (129,129,129 on 27,27,27)",
+        "11-quickadd-tool-default--dark-1440.png",
+        "61-tz-tool-default--dark-1440.png"
+      ],
+      "instances": 1,
+      "fix": "Token change (shared): lift dark --muted-foreground a step; locally, stop setting muted text below 12px.",
+      "files": [
+        "packages/kloq/src/styles/kloq.css"
+      ],
+      "touches_shared": true
+    },
+    {
+      "id": "TOOL-32",
+      "dimension": "a11y",
+      "severity": "low",
+      "title": "Quick-add conveys which phrase is what by underline colour and a colour-dot legend only; the spans carry no text alternative and the parsed result is not announced as you type",
+      "evidence": [
+        "src/components/tools/quick-add-parser.tsx:108-138",
+        "src/components/tools/quick-add-parser.tsx:143",
+        "14-quickadd-long-all-tokens--light-1440.png"
+      ],
+      "instances": 1,
+      "fix": "Add a visually-hidden kind per span (or title/aria-label) and aria-live=polite on the result list.",
+      "files": [
+        "src/components/tools/quick-add-parser.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-33",
+      "dimension": "perf",
+      "severity": "high",
+      "title": "RRULE builder computes its dates and preset labels from new Date() during render, so the server HTML and the client disagree whenever the reader's date or zone differs from the render's: React reports 'Hydration failed', throws the server tree away and re-renders the page on the client (the other three clock-dependent tools use useNow and are clean)",
+      "evidence": [
+        "src/components/tools/rrule-builder.tsx:109-113",
+        "src/components/tools/rrule-builder.tsx:141-145",
+        "src/components/tools/rrule-builder.tsx:161",
+        "_report.json probes.hydration.builder (2 errors; index/quickadd/explainer/spring/tz: 0)"
+      ],
+      "instances": 3,
+      "fix": "Take now from useNow() like the explainer does: render the rule and sentence on the server, defer occurrences, presets and the default until date to after mount.",
+      "files": [
+        "src/components/tools/rrule-builder.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-34",
+      "dimension": "perf",
+      "severity": "medium",
+      "title": "Time-zone map builds the full zone list on first render — one Intl.DateTimeFormat per zone, 418 of them, on the server and again during hydration (15-23ms on a desktop headless Chromium) — for a picker that is closed by default",
+      "evidence": [
+        "src/components/tools/timezone-map.tsx:58",
+        "packages/kloq/src/lib/timezone.ts:542-558",
+        "_report.json probes.runtime.tz.zoneListCost"
+      ],
+      "instances": 1,
+      "fix": "Compute it when the picker first opens (lazy state / useMemo keyed on picking), or inside the combobox on first input.",
+      "files": [
+        "src/components/tools/timezone-map.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-35",
+      "dimension": "perf",
+      "severity": "low",
+      "title": "Hover is top-level state: every mouseenter on a cell re-renders all 120 cell buttons, the ruler and the readout (className + aria-label rebuilt per cell)",
+      "evidence": [
+        "src/components/tools/timezone-map.tsx:56",
+        "src/components/tools/timezone-map.tsx:164-191",
+        "_report.json probes.runtime.tz.interaction (dev build)"
+      ],
+      "instances": 1,
+      "fix": "Do the column highlight in CSS (data-col + :has / a hovered-column CSS var on the grid) and keep React state only for the readout; memoise the row.",
+      "files": [
+        "src/components/tools/timezone-map.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-36",
+      "dimension": "perf",
+      "severity": "low",
+      "title": "useNow(30_000) keeps ticking in a hidden tab, and because columns / rows / grid are keyed on the Date object's identity each tick recomputes the whole map although the columns only change at midnight",
+      "evidence": [
+        "src/components/tools/use-now.ts:19-24",
+        "src/components/tools/timezone-map.tsx:65-98",
+        "_report.json probes.runtime.tz.intervalsMs"
+      ],
+      "instances": 1,
+      "fix": "Pause on visibilitychange; key the memos on the day (and the minute for the readout) rather than on the Date instance.",
+      "files": [
+        "src/components/tools/use-now.ts",
+        "src/components/tools/timezone-map.tsx"
+      ],
+      "touches_shared": false
+    }
+  ],
+  "shared_requests": [
+    "Theme (kloq.css / globals.css): a brand-accent token for the red used as raw red-500 in the tools (6x) and in landing/section.tsx (SectionHead index, Pin).",
+    "Theme: one named type step below text-xs (11px) — the tools use text-[11px] 17x, [10px] 4x, [9px] 1x; site-chrome's footer uses text-[11px] too.",
+    "kloq.css: dark --muted-foreground on --card measures 4.42:1 (rgb 129,129,129 on 27,27,27) — under AA for all muted body/label text.",
+    "src/components/ui: one shared CopyButton to replace landing/copy-button.tsx, docs/ui/copy-button.tsx and the two inline copies in the tools.",
+    "src/components/ui/toggle.tsx / button.tsx: if the dense mono chip look is kept, it needs to exist as a size/variant (e.g. Toggle size xs) rather than as a pasted class string.",
+    "site-chrome.tsx:40 — SiteFooter is max-w-6xl while every Sheet/Section on the tools pages is max-w-7xl, so the footer content sits 64px inside the page column (01-index-default--light-1440.png, 10-quickadd-default--light-1440.png).",
+    "packages/kloq/src/lib/timezone.ts — searchZones('ho chi minh') returns nothing in Chromium (ICU lists Asia/Saigon and COMMON_ZONES has no alias), with the picker's placeholder promising '400+ zones'.",
+    "packages/kloq/src/lib/quick-add.ts — in '… next Thursday 3-4pm in the Blue Room for 90 minutes' the page underlines 'for 90 minutes' as duration but the event shows 60 min, and 'in the Blue Room' is not taken as a location (14-quickadd-long-all-tokens--light-1440.png)."
+  ],
+  "screenshots": 418
+}

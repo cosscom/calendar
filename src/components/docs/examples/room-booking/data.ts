@@ -13,6 +13,9 @@ export const ROOMS: Lane[] = [
 /** `byResourceId()` reads `resourceId` — the default a host gets by omitting `laneAdapter` entirely. */
 export const ROOM_ADAPTER = byResourceId();
 
+/** 7 AM–7 PM. A module constant: a new object each render would re-project every booking. */
+export const OPENING_HOURS = { startOffsetMinutes: 7 * 60, spanMinutes: 12 * 60 };
+
 /** Today at the given local hour/minute, as an offset-qualified instant. */
 function at(hour: number, minute = 0): string {
   const d = new Date();

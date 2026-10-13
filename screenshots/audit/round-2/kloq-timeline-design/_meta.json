@@ -1,0 +1,6006 @@
+{
+ "dark-1440": {
+  "errors": [],
+  "console": [
+   "/docs/examples/room-booking: Can't perform a React state update on a component that hasn't mounted yet. This indicates that you have a side-effect in your render function that asynchronously tries to update the component. Move this work to useEffect instead.",
+   "/docs/examples/room-booking: A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` wh"
+  ],
+  "overflow": {
+   "room-booking": {
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "overflows": false
+   },
+   "shift-roster": {
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "overflows": false
+   },
+   "docs-timeline": {
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "overflows": false
+   },
+   "docs-resources": {
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "overflows": false
+   },
+   "demo": {
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "overflows": false
+   },
+   "demo-dm-open": {
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "overflows": false
+   }
+  },
+  "measures": {
+   "roomBooking": {
+    "scrollerClientW": 910,
+    "scrollerScrollW": 1120,
+    "scrollerClientH": 499,
+    "scrollerScrollH": 499,
+    "headerClientW": 1120,
+    "headerScrollW": 1120,
+    "headerParentOverflow": "visible",
+    "gutterW": 160,
+    "trackVisibleW": 750,
+    "rows": 4,
+    "bars": 7,
+    "tickNodes": 12,
+    "domNodes": 138,
+    "rowStyleWidth": "960px",
+    "rowActualWidth": 960,
+    "canvasWidth": 1120,
+    "headerLabelWhiteSpace": "nowrap",
+    "headerLabelFont": "11px/400/Inter",
+    "gutterLabelFont": "14px/500/Inter",
+    "barRadius": "8px",
+    "barHeight": 28,
+    "barTitleFont": "16px/400",
+    "gridRoleChildren": [],
+    "canvasRole": "group",
+    "laneGroups": [
+     "group:Sunroom",
+     "group:Boardroom",
+     "group:Studio",
+     "group:Focus pod"
+    ],
+    "focusables": 1,
+    "nowLine": null
+   },
+   "headerSync": {
+    "scrolledBy": 210,
+    "barMovedBy": 210,
+    "headerLabelMovedBy": 210,
+    "headerFollowsGrid": true
+   },
+   "trackEndHitTest": {
+    "inRow": true,
+    "inCanvas": true,
+    "dblclickCreated": 1,
+    "slotMenuOpened": true
+   },
+   "focusRing": {
+    "onBar": true,
+    "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, color(srgb 0.0874075 0.0874239 0.087419) 0px 0px 0px",
+    "outline": "none"
+   },
+   "keyboardNav": {
+    "idBefore": "rb-1on1",
+    "idDown": "rb-allhands",
+    "idRight": "rb-allhands",
+    "idLeft": "rb-interview"
+   },
+   "selectedRing": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.706992 -0.043759 -0.159072 / 0.7) 0px 0px 0px 2px,",
+   "ctxMenuEvent": {
+    "w": 149,
+    "h": 246,
+    "inViewport": true,
+    "itemH": 28,
+    "swatch": 24
+   },
+   "gutterRightClickOpensMenu": false,
+   "moreButton": {
+    "w": 51,
+    "h": 18,
+    "font": "11px",
+    "radius": "4px"
+   },
+   "emptyRowBars": 0,
+   "roster": {
+    "rows": 5,
+    "bars": 35,
+    "tickNodes": 7,
+    "headerTicks": 2,
+    "domNodes": 588,
+    "scrollW": 5536,
+    "clientW": 910,
+    "nowLine": true,
+    "canvasWidth": 5536,
+    "rowActualWidth": 5376,
+    "headerLabels": [
+     "Mon 12",
+     "Tue 13",
+     "Wed 14",
+     "Thu 15",
+     "Fri 16",
+     "Sat 17",
+     "Sun 18",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM"
+    ],
+    "freeBars": [
+     {
+      "text": "Ada offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ada offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ben offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ben offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Chloé offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Chloé offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Dev offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Dev offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Eli offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Eli offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     }
+    ]
+   },
+   "rosterMidWeekSelect": {
+    "clicked": "Ada · Open, 6 AM – 2 PM, Thursday",
+    "selectedCount": 1,
+    "dialogOpen": true
+   },
+   "viewButtonLabel": "Timeline",
+   "viewOptions": [
+    "DayD",
+    "3 days3",
+    "WeekW",
+    "MonthM",
+    "YearY",
+    "ScheduleA",
+    "Timeline"
+   ],
+   "nowLineFound": true,
+   "panelDefault": {
+    "rect": {
+     "x": 1136,
+     "y": 557,
+     "w": 288,
+     "h": 295
+    },
+    "inViewport": true,
+    "role": "region",
+    "ariaLabel": "Design mode",
+    "iconButtons": [
+     "24x24",
+     "24x24",
+     "24x24",
+     "24x24"
+    ],
+    "sectionHeaders": [
+     "278x28",
+     "278x28",
+     "278x28",
+     "278x28",
+     "278x28"
+    ],
+    "collapsed": false,
+    "zIndex": "auto",
+    "hintRect": {
+     "x": 0,
+     "y": 867,
+     "w": 1440,
+     "h": 33
+    },
+    "hintCount": 1,
+    "hintOverlaps": 0
+   },
+   "panelAllExpanded": {
+    "scrollH": 2197,
+    "clientH": 761
+   },
+   "section_inspect": {
+    "panelH": 375,
+    "innerOverflowX": false,
+    "switches": [
+     "30x18"
+    ],
+    "ranges": [],
+    "segmented": [],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_motion": {
+    "panelH": 796,
+    "innerOverflowX": false,
+    "switches": [
+     "30x18"
+    ],
+    "ranges": [
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4"
+    ],
+    "segmented": [
+     "31x26",
+     "28x26",
+     "27x26",
+     "30x26"
+    ],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_overlays": {
+    "panelH": 458,
+    "innerOverflowX": false,
+    "switches": [
+     "30x18",
+     "30x18",
+     "30x18",
+     "30x18"
+    ],
+    "ranges": [
+     "262x4"
+    ],
+    "segmented": [
+     "34x24",
+     "33x24",
+     "33x24",
+     "42x24"
+    ],
+    "otherButtons": [
+     "Filling:50x24",
+     "375:34x24",
+     "640:33x24",
+     "768:33x24",
+     "1024:42x24"
+    ],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_theme": {
+    "panelH": 796,
+    "innerOverflowX": false,
+    "switches": [],
+    "ranges": [],
+    "segmented": [
+     "49x26",
+     "48x26",
+     "47x26",
+     "57x24",
+     "78x24",
+     "62x24",
+     "64x24",
+     "87x24",
+     "77x24",
+     "56x24",
+     "72x24",
+     "56x24",
+     "97x24",
+     "94x24",
+     "77x24",
+     "82x24",
+     "51x24",
+     "75x24",
+     "77x24",
+     "65x24",
+     "58x24",
+     "57x24"
+    ],
+    "otherButtons": [
+     "Coss:57x24",
+     "Midnight:78x24",
+     "Paper:62x24",
+     "Forest:64x24",
+     "Ultraviolet:87x24",
+     "Terminal:77x24",
+     "Rosé:56x24",
+     "Dracula:72x24",
+     "Nord:56x24",
+     "Tokyo Night:97x24",
+     "Catppuccin:94x24",
+     "Gruvbox:77x24",
+     "Solarized:82x24",
+     "One:51x24",
+     "Cal.com:75x24",
+     "Graphite:77x24",
+     "Ember:65x24",
+     "Geist:58x24",
+     "Ivory:57x24"
+    ],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_network": {
+    "panelH": 375,
+    "innerOverflowX": false,
+    "switches": [
+     "30x18"
+    ],
+    "ranges": [
+     "262x4"
+    ],
+    "segmented": [
+     "39x26",
+     "47x26",
+     "47x26"
+    ],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "inspectBadge": {
+    "text": "OOO — Croatia",
+    "inViewport": true,
+    "left": 804,
+    "right": 896,
+    "bottom": 134
+   },
+   "frozenChecked": true,
+   "rafPerSecIdleGridOnly": 0,
+   "rafPerSecIdleSnapLines": 0,
+   "focus": {
+    "icon-button": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.2014"
+    },
+    "section-header": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, color(srgb 0"
+    },
+    "switch": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.2014"
+    },
+    "range": {
+     "focusVisible": true,
+     "outline": "solid 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0"
+    }
+   },
+   "panelReachableByShiftTab": 1,
+   "refCtxMenuItems": [
+    "Edit",
+    "Duplicate⌥drag",
+    "Copy⌘C",
+    "Cut⌘X",
+    "",
+    "Copy as ICS",
+    "Delete⌫"
+   ],
+   "refSelectedRing": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, color(srgb 0.0874075 0.0874239 0.087419) 0px 0px 0px 1px, oklab(0.701994 0.0730754 -0.167745",
+   "refCalendar": {
+    "gutterLabel": null,
+    "barRadius": "8px"
+   }
+  },
+  "failedSteps": []
+ },
+ "dark-1440-reduced": {
+  "errors": [],
+  "console": [],
+  "overflow": {
+   "room-booking": {
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "overflows": false
+   },
+   "shift-roster": {
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "overflows": false
+   },
+   "docs-timeline": {
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "overflows": false
+   },
+   "docs-resources": {
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "overflows": false
+   },
+   "demo": {
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "overflows": false
+   },
+   "demo-dm-open": {
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "overflows": false
+   }
+  },
+  "measures": {
+   "roomBooking": {
+    "scrollerClientW": 910,
+    "scrollerScrollW": 1120,
+    "scrollerClientH": 499,
+    "scrollerScrollH": 499,
+    "headerClientW": 1120,
+    "headerScrollW": 1120,
+    "headerParentOverflow": "visible",
+    "gutterW": 160,
+    "trackVisibleW": 750,
+    "rows": 4,
+    "bars": 7,
+    "tickNodes": 12,
+    "domNodes": 138,
+    "rowStyleWidth": "960px",
+    "rowActualWidth": 960,
+    "canvasWidth": 1120,
+    "headerLabelWhiteSpace": "nowrap",
+    "headerLabelFont": "11px/400/Inter",
+    "gutterLabelFont": "14px/500/Inter",
+    "barRadius": "8px",
+    "barHeight": 28,
+    "barTitleFont": "16px/400",
+    "gridRoleChildren": [],
+    "canvasRole": "group",
+    "laneGroups": [
+     "group:Sunroom",
+     "group:Boardroom",
+     "group:Studio",
+     "group:Focus pod"
+    ],
+    "focusables": 1,
+    "nowLine": null
+   },
+   "headerSync": {
+    "scrolledBy": 210,
+    "barMovedBy": 210,
+    "headerLabelMovedBy": 210,
+    "headerFollowsGrid": true
+   },
+   "trackEndHitTest": {
+    "inRow": true,
+    "inCanvas": true,
+    "dblclickCreated": 1,
+    "slotMenuOpened": true
+   },
+   "focusRing": {
+    "onBar": true,
+    "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, color(srgb 0.0874075 0.0874239 0.087419) 0px 0px 0px",
+    "outline": "none"
+   },
+   "keyboardNav": {
+    "idBefore": "rb-1on1",
+    "idDown": "rb-allhands",
+    "idRight": "rb-allhands",
+    "idLeft": "rb-interview"
+   },
+   "selectedRing": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.706992 -0.043759 -0.159072 / 0.7) 0px 0px 0px 2px,",
+   "ctxMenuEvent": {
+    "w": 149,
+    "h": 246,
+    "inViewport": true,
+    "itemH": 28,
+    "swatch": 24
+   },
+   "gutterRightClickOpensMenu": false,
+   "moreButton": {
+    "w": 51,
+    "h": 18,
+    "font": "11px",
+    "radius": "4px"
+   },
+   "emptyRowBars": 0,
+   "roster": {
+    "rows": 5,
+    "bars": 35,
+    "tickNodes": 7,
+    "headerTicks": 2,
+    "domNodes": 588,
+    "scrollW": 5536,
+    "clientW": 910,
+    "nowLine": true,
+    "canvasWidth": 5536,
+    "rowActualWidth": 5376,
+    "headerLabels": [
+     "Mon 12",
+     "Tue 13",
+     "Wed 14",
+     "Thu 15",
+     "Fri 16",
+     "Sat 17",
+     "Sun 18",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM"
+    ],
+    "freeBars": [
+     {
+      "text": "Ada offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ada offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ben offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ben offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Chloé offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Chloé offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Dev offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Dev offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Eli offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Eli offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     }
+    ]
+   },
+   "rosterMidWeekSelect": {
+    "clicked": "Ada · Open, 6 AM – 2 PM, Thursday",
+    "selectedCount": 1,
+    "dialogOpen": true
+   },
+   "viewButtonLabel": "Timeline",
+   "viewOptions": [
+    "DayD",
+    "3 days3",
+    "WeekW",
+    "MonthM",
+    "YearY",
+    "ScheduleA",
+    "Timeline"
+   ],
+   "nowLineFound": true,
+   "panelDefault": {
+    "rect": {
+     "x": 1136,
+     "y": 557,
+     "w": 288,
+     "h": 295
+    },
+    "inViewport": true,
+    "role": "region",
+    "ariaLabel": "Design mode",
+    "iconButtons": [
+     "24x24",
+     "24x24",
+     "24x24",
+     "24x24"
+    ],
+    "sectionHeaders": [
+     "278x28",
+     "278x28",
+     "278x28",
+     "278x28",
+     "278x28"
+    ],
+    "collapsed": false,
+    "zIndex": "auto",
+    "hintRect": {
+     "x": 0,
+     "y": 867,
+     "w": 1440,
+     "h": 33
+    },
+    "hintCount": 1,
+    "hintOverlaps": 0
+   },
+   "panelAllExpanded": {
+    "scrollH": 2197,
+    "clientH": 761
+   },
+   "section_inspect": {
+    "panelH": 375,
+    "innerOverflowX": false,
+    "switches": [
+     "30x18"
+    ],
+    "ranges": [],
+    "segmented": [],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_motion": {
+    "panelH": 796,
+    "innerOverflowX": false,
+    "switches": [
+     "30x18"
+    ],
+    "ranges": [
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4"
+    ],
+    "segmented": [
+     "31x26",
+     "28x26",
+     "27x26",
+     "30x26"
+    ],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_overlays": {
+    "panelH": 458,
+    "innerOverflowX": false,
+    "switches": [
+     "30x18",
+     "30x18",
+     "30x18",
+     "30x18"
+    ],
+    "ranges": [
+     "262x4"
+    ],
+    "segmented": [
+     "34x24",
+     "33x24",
+     "33x24",
+     "42x24"
+    ],
+    "otherButtons": [
+     "Filling:50x24",
+     "375:34x24",
+     "640:33x24",
+     "768:33x24",
+     "1024:42x24"
+    ],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_theme": {
+    "panelH": 796,
+    "innerOverflowX": false,
+    "switches": [],
+    "ranges": [],
+    "segmented": [
+     "49x26",
+     "48x26",
+     "47x26",
+     "57x24",
+     "78x24",
+     "62x24",
+     "64x24",
+     "87x24",
+     "77x24",
+     "56x24",
+     "72x24",
+     "56x24",
+     "97x24",
+     "94x24",
+     "77x24",
+     "82x24",
+     "51x24",
+     "75x24",
+     "77x24",
+     "65x24",
+     "58x24",
+     "57x24"
+    ],
+    "otherButtons": [
+     "Coss:57x24",
+     "Midnight:78x24",
+     "Paper:62x24",
+     "Forest:64x24",
+     "Ultraviolet:87x24",
+     "Terminal:77x24",
+     "Rosé:56x24",
+     "Dracula:72x24",
+     "Nord:56x24",
+     "Tokyo Night:97x24",
+     "Catppuccin:94x24",
+     "Gruvbox:77x24",
+     "Solarized:82x24",
+     "One:51x24",
+     "Cal.com:75x24",
+     "Graphite:77x24",
+     "Ember:65x24",
+     "Geist:58x24",
+     "Ivory:57x24"
+    ],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_network": {
+    "panelH": 375,
+    "innerOverflowX": false,
+    "switches": [
+     "30x18"
+    ],
+    "ranges": [
+     "262x4"
+    ],
+    "segmented": [
+     "39x26",
+     "47x26",
+     "47x26"
+    ],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "inspectBadge": {
+    "text": "OOO — Croatia",
+    "inViewport": true,
+    "left": 804,
+    "right": 896,
+    "bottom": 134
+   },
+   "frozenChecked": true,
+   "rafPerSecIdleGridOnly": 0,
+   "rafPerSecIdleSnapLines": 0,
+   "focus": {
+    "icon-button": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, color(srgb 0"
+    },
+    "section-header": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, color(srgb 0"
+    },
+    "switch": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.2014"
+    },
+    "range": {
+     "focusVisible": true,
+     "outline": "solid 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0"
+    }
+   },
+   "panelReachableByShiftTab": 1,
+   "refCtxMenuItems": [
+    "Edit",
+    "Duplicate⌥drag",
+    "Copy⌘C",
+    "Cut⌘X",
+    "",
+    "Copy as ICS",
+    "Delete⌫"
+   ],
+   "refSelectedRing": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, color(srgb 0.0874075 0.0874239 0.087419) 0px 0px 0px 1px, oklab(0.701994 0.0730754 -0.167745",
+   "refCalendar": {
+    "gutterLabel": null,
+    "barRadius": "8px"
+   }
+  },
+  "failedSteps": []
+ },
+ "dark-320": {
+  "errors": [],
+  "console": [
+   "/docs/examples/room-booking: Can't perform a React state update on a component that hasn't mounted yet. This indicates that you have a side-effect in your render function that asynchronously tries to update the component. Move this work to useEffect instead.",
+   "/docs/examples/room-booking: A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` wh"
+  ],
+  "overflow": {
+   "room-booking": {
+    "scrollWidth": 320,
+    "clientWidth": 320,
+    "overflows": false
+   },
+   "shift-roster": {
+    "scrollWidth": 320,
+    "clientWidth": 320,
+    "overflows": false
+   },
+   "docs-timeline": {
+    "scrollWidth": 320,
+    "clientWidth": 320,
+    "overflows": false
+   },
+   "docs-resources": {
+    "scrollWidth": 320,
+    "clientWidth": 320,
+    "overflows": false
+   },
+   "demo": {
+    "scrollWidth": 320,
+    "clientWidth": 320,
+    "overflows": false
+   },
+   "demo-dm-open": {
+    "scrollWidth": 320,
+    "clientWidth": 320,
+    "overflows": false
+   }
+  },
+  "measures": {
+   "roomBooking": {
+    "scrollerClientW": 278,
+    "scrollerScrollW": 1072,
+    "scrollerClientH": 471,
+    "scrollerScrollH": 471,
+    "headerClientW": 1072,
+    "headerScrollW": 1072,
+    "headerParentOverflow": "visible",
+    "gutterW": 112,
+    "trackVisibleW": 166,
+    "rows": 4,
+    "bars": 7,
+    "tickNodes": 12,
+    "domNodes": 138,
+    "rowStyleWidth": "960px",
+    "rowActualWidth": 960,
+    "canvasWidth": 1072,
+    "headerLabelWhiteSpace": "nowrap",
+    "headerLabelFont": "11px/400/Inter",
+    "gutterLabelFont": "14px/500/Inter",
+    "barRadius": "8px",
+    "barHeight": 28,
+    "barTitleFont": "16px/400",
+    "gridRoleChildren": [],
+    "canvasRole": "group",
+    "laneGroups": [
+     "group:Sunroom",
+     "group:Boardroom",
+     "group:Studio",
+     "group:Focus pod"
+    ],
+    "focusables": 1,
+    "nowLine": null
+   },
+   "headerSync": {
+    "scrolledBy": 240,
+    "barMovedBy": 240,
+    "headerLabelMovedBy": 240,
+    "headerFollowsGrid": true
+   },
+   "trackEndHitTest": {
+    "inRow": true,
+    "inCanvas": true,
+    "dblclickCreated": 1,
+    "slotMenuOpened": true
+   },
+   "focusRing": {
+    "onBar": true,
+    "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, color(srgb 0.0874075 0.0874239 0.087419) 0px 0px 0px",
+    "outline": "none"
+   },
+   "keyboardNav": {
+    "idBefore": "rb-1on1",
+    "idDown": "rb-allhands",
+    "idRight": "rb-allhands",
+    "idLeft": "rb-interview"
+   },
+   "selectedRing": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.764996 -0.16946 0.0511031 / 0.7) 0px 0px 0px 2px, ",
+   "ctxMenuEvent": {
+    "w": 156,
+    "h": 270,
+    "inViewport": true,
+    "itemH": 32,
+    "swatch": 24
+   },
+   "gutterRightClickOpensMenu": false,
+   "moreButton": {
+    "w": 52,
+    "h": 18,
+    "font": "11px",
+    "radius": "4px"
+   },
+   "emptyRowBars": 0,
+   "roster": {
+    "rows": 5,
+    "bars": 35,
+    "tickNodes": 7,
+    "headerTicks": 2,
+    "domNodes": 588,
+    "scrollW": 5488,
+    "clientW": 278,
+    "nowLine": true,
+    "canvasWidth": 5488,
+    "rowActualWidth": 5376,
+    "headerLabels": [
+     "Mon 12",
+     "Tue 13",
+     "Wed 14",
+     "Thu 15",
+     "Fri 16",
+     "Sat 17",
+     "Sun 18",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM"
+    ],
+    "freeBars": [
+     {
+      "text": "Ada offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ada offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ben offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ben offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Chloé offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Chloé offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Dev offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Dev offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Eli offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Eli offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     }
+    ]
+   },
+   "viewButtonLabel": "Timeline",
+   "viewOptions": [
+    "DayD",
+    "3 daystoo narrow",
+    "Weektoo narrow",
+    "MonthM",
+    "YearY",
+    "ScheduleA",
+    "Timeline"
+   ],
+   "nowLineFound": true,
+   "panelDefault": {
+    "rect": {
+     "x": 8,
+     "y": 553,
+     "w": 304,
+     "h": 39
+    },
+    "inViewport": true,
+    "role": "region",
+    "ariaLabel": "Design mode",
+    "iconButtons": [
+     "0x0",
+     "28x28",
+     "28x28",
+     "28x28"
+    ],
+    "sectionHeaders": [],
+    "collapsed": true,
+    "zIndex": "auto",
+    "hintRect": {
+     "x": 0,
+     "y": 603,
+     "w": 320,
+     "h": 37
+    },
+    "hintCount": 1,
+    "hintOverlaps": 0
+   },
+   "panelAllExpanded": {
+    "scrollH": 2269,
+    "clientH": 283
+   },
+   "section_inspect": {
+    "panelH": 322,
+    "innerOverflowX": false,
+    "switches": [
+     "38x22"
+    ],
+    "ranges": [],
+    "segmented": [],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_motion": {
+    "panelH": 322,
+    "innerOverflowX": false,
+    "switches": [
+     "38x22"
+    ],
+    "ranges": [
+     "278x4",
+     "278x4",
+     "278x4",
+     "278x4",
+     "278x4",
+     "278x4",
+     "278x4",
+     "278x4",
+     "278x4"
+    ],
+    "segmented": [
+     "33x30",
+     "30x30",
+     "29x30",
+     "32x30"
+    ],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_overlays": {
+    "panelH": 322,
+    "innerOverflowX": false,
+    "switches": [
+     "38x22",
+     "38x22",
+     "38x22",
+     "38x22"
+    ],
+    "ranges": [
+     "278x4"
+    ],
+    "segmented": [
+     "38x28",
+     "37x28",
+     "37x28",
+     "47x28"
+    ],
+    "otherButtons": [
+     "Filling:55x28",
+     "375:38x28",
+     "640:37x28",
+     "768:37x28",
+     "1024:47x28"
+    ],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_theme": {
+    "panelH": 322,
+    "innerOverflowX": false,
+    "switches": [],
+    "ranges": [],
+    "segmented": [
+     "54x30",
+     "52x30",
+     "52x30",
+     "62x28",
+     "87x28",
+     "67x28",
+     "70x28",
+     "96x28",
+     "86x28",
+     "61x28",
+     "79x28",
+     "61x28",
+     "108x28",
+     "105x28",
+     "85x28",
+     "91x28",
+     "55x28",
+     "83x28",
+     "85x28",
+     "71x28",
+     "63x28",
+     "62x28"
+    ],
+    "otherButtons": [
+     "Coss:62x28",
+     "Midnight:87x28",
+     "Paper:67x28",
+     "Forest:70x28",
+     "Ultraviolet:96x28",
+     "Terminal:86x28",
+     "Rosé:61x28",
+     "Dracula:79x28",
+     "Nord:61x28",
+     "Tokyo Night:108x28",
+     "Catppuccin:105x28",
+     "Gruvbox:85x28",
+     "Solarized:91x28",
+     "One:55x28",
+     "Cal.com:83x28",
+     "Graphite:85x28",
+     "Ember:71x28",
+     "Geist:63x28",
+     "Ivory:62x28"
+    ],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_network": {
+    "panelH": 322,
+    "innerOverflowX": false,
+    "switches": [
+     "38x22"
+    ],
+    "ranges": [
+     "278x4"
+    ],
+    "segmented": [
+     "42x30",
+     "51x30",
+     "52x30"
+    ],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "inspectBadge": {
+    "text": "Bank holiday",
+    "inViewport": true,
+    "left": 152,
+    "right": 231,
+    "bottom": 134
+   },
+   "frozenChecked": true,
+   "rafPerSecIdleGridOnly": 0,
+   "rafPerSecIdleSnapLines": 0,
+   "focus": {
+    "icon-button": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, color(srgb 0"
+    },
+    "section-header": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, color(srgb 0"
+    },
+    "switch": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.2014"
+    },
+    "range": {
+     "focusVisible": true,
+     "outline": "solid 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0"
+    }
+   },
+   "panelReachableByShiftTab": 1
+  },
+  "failedSteps": []
+ },
+ "dark-375": {
+  "errors": [],
+  "console": [],
+  "overflow": {
+   "room-booking": {
+    "scrollWidth": 375,
+    "clientWidth": 375,
+    "overflows": false
+   },
+   "shift-roster": {
+    "scrollWidth": 375,
+    "clientWidth": 375,
+    "overflows": false
+   },
+   "docs-timeline": {
+    "scrollWidth": 375,
+    "clientWidth": 375,
+    "overflows": false
+   },
+   "docs-resources": {
+    "scrollWidth": 375,
+    "clientWidth": 375,
+    "overflows": false
+   },
+   "demo": {
+    "scrollWidth": 375,
+    "clientWidth": 375,
+    "overflows": false
+   },
+   "demo-dm-open": {
+    "scrollWidth": 375,
+    "clientWidth": 375,
+    "overflows": false
+   }
+  },
+  "measures": {
+   "roomBooking": {
+    "scrollerClientW": 333,
+    "scrollerScrollW": 1072,
+    "scrollerClientH": 471,
+    "scrollerScrollH": 471,
+    "headerClientW": 1072,
+    "headerScrollW": 1072,
+    "headerParentOverflow": "visible",
+    "gutterW": 112,
+    "trackVisibleW": 221,
+    "rows": 4,
+    "bars": 7,
+    "tickNodes": 12,
+    "domNodes": 138,
+    "rowStyleWidth": "960px",
+    "rowActualWidth": 960,
+    "canvasWidth": 1072,
+    "headerLabelWhiteSpace": "nowrap",
+    "headerLabelFont": "11px/400/Inter",
+    "gutterLabelFont": "14px/500/Inter",
+    "barRadius": "8px",
+    "barHeight": 28,
+    "barTitleFont": "16px/400",
+    "gridRoleChildren": [],
+    "canvasRole": "group",
+    "laneGroups": [
+     "group:Sunroom",
+     "group:Boardroom",
+     "group:Studio",
+     "group:Focus pod"
+    ],
+    "focusables": 1,
+    "nowLine": null
+   },
+   "headerSync": {
+    "scrolledBy": 240,
+    "barMovedBy": 240,
+    "headerLabelMovedBy": 240,
+    "headerFollowsGrid": true
+   },
+   "trackEndHitTest": {
+    "inRow": true,
+    "inCanvas": true,
+    "dblclickCreated": 1,
+    "slotMenuOpened": true
+   },
+   "focusRing": {
+    "onBar": true,
+    "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, color(srgb 0.0874075 0.0874239 0.087419) 0px 0px 0px",
+    "outline": "none"
+   },
+   "keyboardNav": {
+    "idBefore": "rb-1on1",
+    "idDown": "rb-allhands",
+    "idRight": "rb-allhands",
+    "idLeft": "rb-interview"
+   },
+   "selectedRing": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.706992 -0.043759 -0.159072 / 0.7) 0px 0px 0px 2px,",
+   "ctxMenuEvent": {
+    "w": 156,
+    "h": 270,
+    "inViewport": true,
+    "itemH": 32,
+    "swatch": 24
+   },
+   "gutterRightClickOpensMenu": false,
+   "moreButton": {
+    "w": 52,
+    "h": 18,
+    "font": "11px",
+    "radius": "4px"
+   },
+   "emptyRowBars": 0,
+   "roster": {
+    "rows": 5,
+    "bars": 35,
+    "tickNodes": 7,
+    "headerTicks": 2,
+    "domNodes": 588,
+    "scrollW": 5488,
+    "clientW": 333,
+    "nowLine": true,
+    "canvasWidth": 5488,
+    "rowActualWidth": 5376,
+    "headerLabels": [
+     "Mon 12",
+     "Tue 13",
+     "Wed 14",
+     "Thu 15",
+     "Fri 16",
+     "Sat 17",
+     "Sun 18",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM"
+    ],
+    "freeBars": [
+     {
+      "text": "Ada offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ada offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ben offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ben offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Chloé offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Chloé offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Dev offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Dev offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Eli offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Eli offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     }
+    ]
+   },
+   "rosterMidWeekSelect": {
+    "clicked": "Dev · Close, 2 PM – 10 PM, Thursday",
+    "selectedCount": 1,
+    "dialogOpen": true
+   },
+   "viewButtonLabel": "Timeline",
+   "viewOptions": [
+    "DayD",
+    "3 daystoo narrow",
+    "Weektoo narrow",
+    "MonthM",
+    "YearY",
+    "ScheduleA",
+    "Timeline"
+   ],
+   "nowLineFound": true,
+   "panelDefault": {
+    "rect": {
+     "x": 8,
+     "y": 725,
+     "w": 359,
+     "h": 39
+    },
+    "inViewport": true,
+    "role": "region",
+    "ariaLabel": "Design mode",
+    "iconButtons": [
+     "0x0",
+     "28x28",
+     "28x28",
+     "28x28"
+    ],
+    "sectionHeaders": [],
+    "collapsed": true,
+    "zIndex": "auto",
+    "hintRect": {
+     "x": 0,
+     "y": 775,
+     "w": 375,
+     "h": 37
+    },
+    "hintCount": 1,
+    "hintOverlaps": 0
+   },
+   "panelAllExpanded": {
+    "scrollH": 2239,
+    "clientH": 386
+   },
+   "section_inspect": {
+    "panelH": 399,
+    "innerOverflowX": false,
+    "switches": [
+     "38x22"
+    ],
+    "ranges": [],
+    "segmented": [],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_motion": {
+    "panelH": 425,
+    "innerOverflowX": false,
+    "switches": [
+     "38x22"
+    ],
+    "ranges": [
+     "333x4",
+     "333x4",
+     "333x4",
+     "333x4",
+     "333x4",
+     "333x4",
+     "333x4",
+     "333x4",
+     "333x4"
+    ],
+    "segmented": [
+     "33x30",
+     "30x30",
+     "29x30",
+     "32x30"
+    ],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_overlays": {
+    "panelH": 425,
+    "innerOverflowX": false,
+    "switches": [
+     "38x22",
+     "38x22",
+     "38x22",
+     "38x22"
+    ],
+    "ranges": [
+     "333x4"
+    ],
+    "segmented": [
+     "38x28",
+     "37x28",
+     "37x28",
+     "47x28"
+    ],
+    "otherButtons": [
+     "Filling:55x28",
+     "375:38x28",
+     "640:37x28",
+     "768:37x28",
+     "1024:47x28"
+    ],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_theme": {
+    "panelH": 425,
+    "innerOverflowX": false,
+    "switches": [],
+    "ranges": [],
+    "segmented": [
+     "54x30",
+     "52x30",
+     "52x30",
+     "62x28",
+     "87x28",
+     "67x28",
+     "70x28",
+     "96x28",
+     "86x28",
+     "61x28",
+     "79x28",
+     "61x28",
+     "108x28",
+     "105x28",
+     "85x28",
+     "91x28",
+     "55x28",
+     "83x28",
+     "85x28",
+     "71x28",
+     "63x28",
+     "62x28"
+    ],
+    "otherButtons": [
+     "Coss:62x28",
+     "Midnight:87x28",
+     "Paper:67x28",
+     "Forest:70x28",
+     "Ultraviolet:96x28",
+     "Terminal:86x28",
+     "Rosé:61x28",
+     "Dracula:79x28",
+     "Nord:61x28",
+     "Tokyo Night:108x28",
+     "Catppuccin:105x28",
+     "Gruvbox:85x28",
+     "Solarized:91x28",
+     "One:55x28",
+     "Cal.com:83x28",
+     "Graphite:85x28",
+     "Ember:71x28",
+     "Geist:63x28",
+     "Ivory:62x28"
+    ],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_network": {
+    "panelH": 403,
+    "innerOverflowX": false,
+    "switches": [
+     "38x22"
+    ],
+    "ranges": [
+     "333x4"
+    ],
+    "segmented": [
+     "42x30",
+     "51x30",
+     "52x30"
+    ],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "inspectBadge": {
+    "text": "Bank holiday",
+    "inViewport": true,
+    "left": 179,
+    "right": 259,
+    "bottom": 134
+   },
+   "frozenChecked": true,
+   "rafPerSecIdleGridOnly": 0,
+   "rafPerSecIdleSnapLines": 0,
+   "focus": {
+    "icon-button": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, color(srgb 0"
+    },
+    "section-header": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, color(srgb 0"
+    },
+    "switch": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.2014"
+    },
+    "range": {
+     "focusVisible": true,
+     "outline": "solid 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0"
+    }
+   },
+   "panelReachableByShiftTab": 1
+  },
+  "failedSteps": []
+ },
+ "dark-375-reduced": {
+  "errors": [],
+  "console": [],
+  "overflow": {
+   "room-booking": {
+    "scrollWidth": 375,
+    "clientWidth": 375,
+    "overflows": false
+   },
+   "shift-roster": {
+    "scrollWidth": 375,
+    "clientWidth": 375,
+    "overflows": false
+   },
+   "docs-timeline": {
+    "scrollWidth": 375,
+    "clientWidth": 375,
+    "overflows": false
+   },
+   "docs-resources": {
+    "scrollWidth": 375,
+    "clientWidth": 375,
+    "overflows": false
+   },
+   "demo": {
+    "scrollWidth": 375,
+    "clientWidth": 375,
+    "overflows": false
+   },
+   "demo-dm-open": {
+    "scrollWidth": 375,
+    "clientWidth": 375,
+    "overflows": false
+   }
+  },
+  "measures": {
+   "roomBooking": {
+    "scrollerClientW": 333,
+    "scrollerScrollW": 1072,
+    "scrollerClientH": 471,
+    "scrollerScrollH": 471,
+    "headerClientW": 1072,
+    "headerScrollW": 1072,
+    "headerParentOverflow": "visible",
+    "gutterW": 112,
+    "trackVisibleW": 221,
+    "rows": 4,
+    "bars": 7,
+    "tickNodes": 12,
+    "domNodes": 138,
+    "rowStyleWidth": "960px",
+    "rowActualWidth": 960,
+    "canvasWidth": 1072,
+    "headerLabelWhiteSpace": "nowrap",
+    "headerLabelFont": "11px/400/Inter",
+    "gutterLabelFont": "14px/500/Inter",
+    "barRadius": "8px",
+    "barHeight": 28,
+    "barTitleFont": "16px/400",
+    "gridRoleChildren": [],
+    "canvasRole": "group",
+    "laneGroups": [
+     "group:Sunroom",
+     "group:Boardroom",
+     "group:Studio",
+     "group:Focus pod"
+    ],
+    "focusables": 1,
+    "nowLine": null
+   },
+   "headerSync": {
+    "scrolledBy": 240,
+    "barMovedBy": 240,
+    "headerLabelMovedBy": 240,
+    "headerFollowsGrid": true
+   },
+   "trackEndHitTest": {
+    "inRow": true,
+    "inCanvas": true,
+    "dblclickCreated": 1,
+    "slotMenuOpened": true
+   },
+   "focusRing": {
+    "onBar": true,
+    "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, color(srgb 0.0874075 0.0874239 0.087419) 0px 0px 0px",
+    "outline": "none"
+   },
+   "keyboardNav": {
+    "idBefore": "rb-1on1",
+    "idDown": "rb-allhands",
+    "idRight": "rb-allhands",
+    "idLeft": "rb-interview"
+   },
+   "selectedRing": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.706992 -0.043759 -0.159072 / 0.7) 0px 0px 0px 2px,",
+   "ctxMenuEvent": {
+    "w": 156,
+    "h": 270,
+    "inViewport": true,
+    "itemH": 32,
+    "swatch": 24
+   },
+   "gutterRightClickOpensMenu": false,
+   "moreButton": {
+    "w": 52,
+    "h": 18,
+    "font": "11px",
+    "radius": "4px"
+   },
+   "emptyRowBars": 0,
+   "roster": {
+    "rows": 5,
+    "bars": 35,
+    "tickNodes": 7,
+    "headerTicks": 2,
+    "domNodes": 588,
+    "scrollW": 5488,
+    "clientW": 333,
+    "nowLine": true,
+    "canvasWidth": 5488,
+    "rowActualWidth": 5376,
+    "headerLabels": [
+     "Mon 12",
+     "Tue 13",
+     "Wed 14",
+     "Thu 15",
+     "Fri 16",
+     "Sat 17",
+     "Sun 18",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM"
+    ],
+    "freeBars": [
+     {
+      "text": "Ada offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ada offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ben offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ben offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Chloé offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Chloé offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Dev offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Dev offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Eli offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Eli offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     }
+    ]
+   },
+   "rosterMidWeekSelect": {
+    "clicked": "Dev · Close, 2 PM – 10 PM, Thursday",
+    "selectedCount": 1,
+    "dialogOpen": true
+   },
+   "viewButtonLabel": "Timeline",
+   "viewOptions": [
+    "DayD",
+    "3 daystoo narrow",
+    "Weektoo narrow",
+    "MonthM",
+    "YearY",
+    "ScheduleA",
+    "Timeline"
+   ],
+   "nowLineFound": true,
+   "panelDefault": {
+    "rect": {
+     "x": 8,
+     "y": 725,
+     "w": 359,
+     "h": 39
+    },
+    "inViewport": true,
+    "role": "region",
+    "ariaLabel": "Design mode",
+    "iconButtons": [
+     "0x0",
+     "28x28",
+     "28x28",
+     "28x28"
+    ],
+    "sectionHeaders": [],
+    "collapsed": true,
+    "zIndex": "auto",
+    "hintRect": {
+     "x": 0,
+     "y": 775,
+     "w": 375,
+     "h": 37
+    },
+    "hintCount": 1,
+    "hintOverlaps": 0
+   },
+   "panelAllExpanded": {
+    "scrollH": 2239,
+    "clientH": 386
+   },
+   "section_inspect": {
+    "panelH": 399,
+    "innerOverflowX": false,
+    "switches": [
+     "38x22"
+    ],
+    "ranges": [],
+    "segmented": [],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_motion": {
+    "panelH": 425,
+    "innerOverflowX": false,
+    "switches": [
+     "38x22"
+    ],
+    "ranges": [
+     "333x4",
+     "333x4",
+     "333x4",
+     "333x4",
+     "333x4",
+     "333x4",
+     "333x4",
+     "333x4",
+     "333x4"
+    ],
+    "segmented": [
+     "33x30",
+     "30x30",
+     "29x30",
+     "32x30"
+    ],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_overlays": {
+    "panelH": 425,
+    "innerOverflowX": false,
+    "switches": [
+     "38x22",
+     "38x22",
+     "38x22",
+     "38x22"
+    ],
+    "ranges": [
+     "333x4"
+    ],
+    "segmented": [
+     "38x28",
+     "37x28",
+     "37x28",
+     "47x28"
+    ],
+    "otherButtons": [
+     "Filling:55x28",
+     "375:38x28",
+     "640:37x28",
+     "768:37x28",
+     "1024:47x28"
+    ],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_theme": {
+    "panelH": 425,
+    "innerOverflowX": false,
+    "switches": [],
+    "ranges": [],
+    "segmented": [
+     "54x30",
+     "52x30",
+     "52x30",
+     "62x28",
+     "87x28",
+     "67x28",
+     "70x28",
+     "96x28",
+     "86x28",
+     "61x28",
+     "79x28",
+     "61x28",
+     "108x28",
+     "105x28",
+     "85x28",
+     "91x28",
+     "55x28",
+     "83x28",
+     "85x28",
+     "71x28",
+     "63x28",
+     "62x28"
+    ],
+    "otherButtons": [
+     "Coss:62x28",
+     "Midnight:87x28",
+     "Paper:67x28",
+     "Forest:70x28",
+     "Ultraviolet:96x28",
+     "Terminal:86x28",
+     "Rosé:61x28",
+     "Dracula:79x28",
+     "Nord:61x28",
+     "Tokyo Night:108x28",
+     "Catppuccin:105x28",
+     "Gruvbox:85x28",
+     "Solarized:91x28",
+     "One:55x28",
+     "Cal.com:83x28",
+     "Graphite:85x28",
+     "Ember:71x28",
+     "Geist:63x28",
+     "Ivory:62x28"
+    ],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_network": {
+    "panelH": 403,
+    "innerOverflowX": false,
+    "switches": [
+     "38x22"
+    ],
+    "ranges": [
+     "333x4"
+    ],
+    "segmented": [
+     "42x30",
+     "51x30",
+     "52x30"
+    ],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "inspectBadge": {
+    "text": "Bank holiday",
+    "inViewport": true,
+    "left": 179,
+    "right": 259,
+    "bottom": 134
+   },
+   "frozenChecked": true,
+   "rafPerSecIdleGridOnly": 0,
+   "rafPerSecIdleSnapLines": 0,
+   "focus": {
+    "icon-button": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, color(srgb 0"
+    },
+    "section-header": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, color(srgb 0"
+    },
+    "switch": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.2014"
+    },
+    "range": {
+     "focusVisible": true,
+     "outline": "solid 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0"
+    }
+   },
+   "panelReachableByShiftTab": 1
+  },
+  "failedSteps": []
+ },
+ "dark-768": {
+  "errors": [],
+  "console": [],
+  "overflow": {
+   "room-booking": {
+    "scrollWidth": 768,
+    "clientWidth": 768,
+    "overflows": false
+   },
+   "shift-roster": {
+    "scrollWidth": 768,
+    "clientWidth": 768,
+    "overflows": false
+   },
+   "docs-timeline": {
+    "scrollWidth": 768,
+    "clientWidth": 768,
+    "overflows": false
+   },
+   "docs-resources": {
+    "scrollWidth": 768,
+    "clientWidth": 768,
+    "overflows": false
+   },
+   "demo": {
+    "scrollWidth": 768,
+    "clientWidth": 768,
+    "overflows": false
+   },
+   "demo-dm-open": {
+    "scrollWidth": 768,
+    "clientWidth": 768,
+    "overflows": false
+   }
+  },
+  "measures": {
+   "roomBooking": {
+    "scrollerClientW": 462,
+    "scrollerScrollW": 1072,
+    "scrollerClientH": 499,
+    "scrollerScrollH": 499,
+    "headerClientW": 1072,
+    "headerScrollW": 1072,
+    "headerParentOverflow": "visible",
+    "gutterW": 112,
+    "trackVisibleW": 350,
+    "rows": 4,
+    "bars": 7,
+    "tickNodes": 12,
+    "domNodes": 138,
+    "rowStyleWidth": "960px",
+    "rowActualWidth": 960,
+    "canvasWidth": 1072,
+    "headerLabelWhiteSpace": "nowrap",
+    "headerLabelFont": "11px/400/Inter",
+    "gutterLabelFont": "14px/500/Inter",
+    "barRadius": "8px",
+    "barHeight": 28,
+    "barTitleFont": "16px/400",
+    "gridRoleChildren": [],
+    "canvasRole": "group",
+    "laneGroups": [
+     "group:Sunroom",
+     "group:Boardroom",
+     "group:Studio",
+     "group:Focus pod"
+    ],
+    "focusables": 1,
+    "nowLine": null
+   },
+   "headerSync": {
+    "scrolledBy": 240,
+    "barMovedBy": 240,
+    "headerLabelMovedBy": 240,
+    "headerFollowsGrid": true
+   },
+   "trackEndHitTest": {
+    "inRow": true,
+    "inCanvas": true,
+    "dblclickCreated": 1,
+    "slotMenuOpened": true
+   },
+   "focusRing": {
+    "onBar": true,
+    "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, color(srgb 0.0874075 0.0874239 0.087419) 0px 0px 0px",
+    "outline": "none"
+   },
+   "keyboardNav": {
+    "idBefore": "rb-1on1",
+    "idDown": "rb-allhands",
+    "idRight": "rb-allhands",
+    "idLeft": "rb-interview"
+   },
+   "selectedRing": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.701994 0.0730754 -0.167745 / 0.7) 0px 0px 0px 2px,",
+   "ctxMenuEvent": {
+    "w": 149,
+    "h": 246,
+    "inViewport": true,
+    "itemH": 28,
+    "swatch": 24
+   },
+   "gutterRightClickOpensMenu": false,
+   "moreButton": {
+    "w": 52,
+    "h": 18,
+    "font": "11px",
+    "radius": "4px"
+   },
+   "emptyRowBars": 0,
+   "roster": {
+    "rows": 5,
+    "bars": 35,
+    "tickNodes": 7,
+    "headerTicks": 2,
+    "domNodes": 588,
+    "scrollW": 5488,
+    "clientW": 462,
+    "nowLine": true,
+    "canvasWidth": 5488,
+    "rowActualWidth": 5376,
+    "headerLabels": [
+     "Mon 12",
+     "Tue 13",
+     "Wed 14",
+     "Thu 15",
+     "Fri 16",
+     "Sat 17",
+     "Sun 18",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM"
+    ],
+    "freeBars": [
+     {
+      "text": "Ada offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ada offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ben offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ben offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Chloé offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Chloé offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Dev offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Dev offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Eli offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Eli offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     }
+    ]
+   },
+   "rosterMidWeekSelect": {
+    "clicked": "Dev · Close, 2 PM – 10 PM, Thursday",
+    "selectedCount": 1,
+    "dialogOpen": true
+   },
+   "viewButtonLabel": "Timeline",
+   "viewOptions": [
+    "DayD",
+    "3 daystoo narrow",
+    "Weektoo narrow",
+    "MonthM",
+    "YearY",
+    "ScheduleA",
+    "Timeline"
+   ],
+   "nowLineFound": true,
+   "panelDefault": {
+    "rect": {
+     "x": 464,
+     "y": 681,
+     "w": 288,
+     "h": 295
+    },
+    "inViewport": true,
+    "role": "region",
+    "ariaLabel": "Design mode",
+    "iconButtons": [
+     "24x24",
+     "24x24",
+     "24x24",
+     "24x24"
+    ],
+    "sectionHeaders": [
+     "278x28",
+     "278x28",
+     "278x28",
+     "278x28",
+     "278x28"
+    ],
+    "collapsed": false,
+    "zIndex": "auto",
+    "hintRect": {
+     "x": 0,
+     "y": 991,
+     "w": 768,
+     "h": 33
+    },
+    "hintCount": 1,
+    "hintOverlaps": 0
+   },
+   "panelAllExpanded": {
+    "scrollH": 2197,
+    "clientH": 885
+   },
+   "section_inspect": {
+    "panelH": 375,
+    "innerOverflowX": false,
+    "switches": [
+     "30x18"
+    ],
+    "ranges": [],
+    "segmented": [],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_motion": {
+    "panelH": 920,
+    "innerOverflowX": false,
+    "switches": [
+     "30x18"
+    ],
+    "ranges": [
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4"
+    ],
+    "segmented": [
+     "31x26",
+     "28x26",
+     "27x26",
+     "30x26"
+    ],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_overlays": {
+    "panelH": 458,
+    "innerOverflowX": false,
+    "switches": [
+     "30x18",
+     "30x18",
+     "30x18",
+     "30x18"
+    ],
+    "ranges": [
+     "262x4"
+    ],
+    "segmented": [
+     "34x24",
+     "33x24",
+     "33x24",
+     "42x24"
+    ],
+    "otherButtons": [
+     "Filling:50x24",
+     "375:34x24",
+     "640:33x24",
+     "768:33x24",
+     "1024:42x24"
+    ],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_theme": {
+    "panelH": 833,
+    "innerOverflowX": false,
+    "switches": [],
+    "ranges": [],
+    "segmented": [
+     "49x26",
+     "48x26",
+     "47x26",
+     "57x24",
+     "78x24",
+     "62x24",
+     "64x24",
+     "87x24",
+     "77x24",
+     "56x24",
+     "72x24",
+     "56x24",
+     "97x24",
+     "94x24",
+     "77x24",
+     "82x24",
+     "51x24",
+     "75x24",
+     "77x24",
+     "65x24",
+     "58x24",
+     "57x24"
+    ],
+    "otherButtons": [
+     "Coss:57x24",
+     "Midnight:78x24",
+     "Paper:62x24",
+     "Forest:64x24",
+     "Ultraviolet:87x24",
+     "Terminal:77x24",
+     "Rosé:56x24",
+     "Dracula:72x24",
+     "Nord:56x24",
+     "Tokyo Night:97x24",
+     "Catppuccin:94x24",
+     "Gruvbox:77x24",
+     "Solarized:82x24",
+     "One:51x24",
+     "Cal.com:75x24",
+     "Graphite:77x24",
+     "Ember:65x24",
+     "Geist:58x24",
+     "Ivory:57x24"
+    ],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_network": {
+    "panelH": 375,
+    "innerOverflowX": false,
+    "switches": [
+     "30x18"
+    ],
+    "ranges": [
+     "262x4"
+    ],
+    "segmented": [
+     "39x26",
+     "47x26",
+     "47x26"
+    ],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "inspectBadge": {
+    "text": "Bank holiday",
+    "inViewport": true,
+    "left": 141,
+    "right": 220,
+    "bottom": 134
+   },
+   "frozenChecked": true,
+   "rafPerSecIdleGridOnly": 0,
+   "rafPerSecIdleSnapLines": 0,
+   "focus": {
+    "icon-button": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, color(srgb 0"
+    },
+    "section-header": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, color(srgb 0"
+    },
+    "switch": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.2014"
+    },
+    "range": {
+     "focusVisible": true,
+     "outline": "solid 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0"
+    }
+   },
+   "panelReachableByShiftTab": 1
+  },
+  "failedSteps": []
+ },
+ "light-1440": {
+  "errors": [],
+  "console": [],
+  "overflow": {
+   "room-booking": {
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "overflows": false
+   },
+   "shift-roster": {
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "overflows": false
+   },
+   "docs-timeline": {
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "overflows": false
+   },
+   "docs-resources": {
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "overflows": false
+   },
+   "demo": {
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "overflows": false
+   },
+   "demo-dm-open": {
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "overflows": false
+   }
+  },
+  "measures": {
+   "roomBooking": {
+    "scrollerClientW": 910,
+    "scrollerScrollW": 1120,
+    "scrollerClientH": 499,
+    "scrollerScrollH": 499,
+    "headerClientW": 1120,
+    "headerScrollW": 1120,
+    "headerParentOverflow": "visible",
+    "gutterW": 160,
+    "trackVisibleW": 750,
+    "rows": 4,
+    "bars": 7,
+    "tickNodes": 12,
+    "domNodes": 138,
+    "rowStyleWidth": "960px",
+    "rowActualWidth": 960,
+    "canvasWidth": 1120,
+    "headerLabelWhiteSpace": "nowrap",
+    "headerLabelFont": "11px/400/Inter",
+    "gutterLabelFont": "14px/500/Inter",
+    "barRadius": "8px",
+    "barHeight": 28,
+    "barTitleFont": "16px/400",
+    "gridRoleChildren": [],
+    "canvasRole": "group",
+    "laneGroups": [
+     "group:Sunroom",
+     "group:Boardroom",
+     "group:Studio",
+     "group:Focus pod"
+    ],
+    "focusables": 1,
+    "nowLine": null
+   },
+   "headerSync": {
+    "scrolledBy": 210,
+    "barMovedBy": 210,
+    "headerLabelMovedBy": 210,
+    "headerFollowsGrid": true
+   },
+   "trackEndHitTest": {
+    "inRow": true,
+    "inCanvas": true,
+    "dblclickCreated": 1,
+    "slotMenuOpened": true
+   },
+   "focusRing": {
+    "onBar": true,
+    "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(255, 255, 255) 0px 0px 0px 1px, lab(48.496 0 0) ",
+    "outline": "none"
+   },
+   "keyboardNav": {
+    "idBefore": "rb-1on1",
+    "idDown": "rb-allhands",
+    "idRight": "rb-allhands",
+    "idLeft": "rb-interview"
+   },
+   "selectedRing": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.622989 -0.0378532 -0.210606 / 0.7) 0px 0px 0px 2px",
+   "ctxMenuEvent": {
+    "w": 149,
+    "h": 246,
+    "inViewport": true,
+    "itemH": 28,
+    "swatch": 24
+   },
+   "gutterRightClickOpensMenu": false,
+   "moreButton": {
+    "w": 51,
+    "h": 18,
+    "font": "11px",
+    "radius": "4px"
+   },
+   "emptyRowBars": 0,
+   "roster": {
+    "rows": 5,
+    "bars": 35,
+    "tickNodes": 7,
+    "headerTicks": 2,
+    "domNodes": 588,
+    "scrollW": 5536,
+    "clientW": 910,
+    "nowLine": true,
+    "canvasWidth": 5536,
+    "rowActualWidth": 5376,
+    "headerLabels": [
+     "Mon 12",
+     "Tue 13",
+     "Wed 14",
+     "Thu 15",
+     "Fri 16",
+     "Sat 17",
+     "Sun 18",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM"
+    ],
+    "freeBars": [
+     {
+      "text": "Ada offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ada offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ben offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ben offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Chloé offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Chloé offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Dev offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Dev offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Eli offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Eli offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     }
+    ]
+   },
+   "rosterMidWeekSelect": {
+    "clicked": "Ada · Open, 6 AM – 2 PM, Thursday",
+    "selectedCount": 1,
+    "dialogOpen": true
+   },
+   "viewButtonLabel": "Timeline",
+   "viewOptions": [
+    "DayD",
+    "3 days3",
+    "WeekW",
+    "MonthM",
+    "YearY",
+    "ScheduleA",
+    "Timeline"
+   ],
+   "nowLineFound": true,
+   "panelDefault": {
+    "rect": {
+     "x": 1136,
+     "y": 557,
+     "w": 288,
+     "h": 295
+    },
+    "inViewport": true,
+    "role": "region",
+    "ariaLabel": "Design mode",
+    "iconButtons": [
+     "24x24",
+     "24x24",
+     "24x24",
+     "24x24"
+    ],
+    "sectionHeaders": [
+     "278x28",
+     "278x28",
+     "278x28",
+     "278x28",
+     "278x28"
+    ],
+    "collapsed": false,
+    "zIndex": "auto",
+    "hintRect": {
+     "x": 0,
+     "y": 867,
+     "w": 1440,
+     "h": 33
+    },
+    "hintCount": 1,
+    "hintOverlaps": 0
+   },
+   "panelAllExpanded": {
+    "scrollH": 2197,
+    "clientH": 761
+   },
+   "section_inspect": {
+    "panelH": 375,
+    "innerOverflowX": false,
+    "switches": [
+     "30x18"
+    ],
+    "ranges": [],
+    "segmented": [],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_motion": {
+    "panelH": 796,
+    "innerOverflowX": false,
+    "switches": [
+     "30x18"
+    ],
+    "ranges": [
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4"
+    ],
+    "segmented": [
+     "31x26",
+     "28x26",
+     "27x26",
+     "30x26"
+    ],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_overlays": {
+    "panelH": 458,
+    "innerOverflowX": false,
+    "switches": [
+     "30x18",
+     "30x18",
+     "30x18",
+     "30x18"
+    ],
+    "ranges": [
+     "262x4"
+    ],
+    "segmented": [
+     "34x24",
+     "33x24",
+     "33x24",
+     "42x24"
+    ],
+    "otherButtons": [
+     "Filling:50x24",
+     "375:34x24",
+     "640:33x24",
+     "768:33x24",
+     "1024:42x24"
+    ],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_theme": {
+    "panelH": 796,
+    "innerOverflowX": false,
+    "switches": [],
+    "ranges": [],
+    "segmented": [
+     "49x26",
+     "48x26",
+     "47x26",
+     "57x24",
+     "78x24",
+     "62x24",
+     "64x24",
+     "87x24",
+     "77x24",
+     "56x24",
+     "72x24",
+     "56x24",
+     "97x24",
+     "94x24",
+     "77x24",
+     "82x24",
+     "51x24",
+     "75x24",
+     "77x24",
+     "65x24",
+     "58x24",
+     "57x24"
+    ],
+    "otherButtons": [
+     "Coss:57x24",
+     "Midnight:78x24",
+     "Paper:62x24",
+     "Forest:64x24",
+     "Ultraviolet:87x24",
+     "Terminal:77x24",
+     "Rosé:56x24",
+     "Dracula:72x24",
+     "Nord:56x24",
+     "Tokyo Night:97x24",
+     "Catppuccin:94x24",
+     "Gruvbox:77x24",
+     "Solarized:82x24",
+     "One:51x24",
+     "Cal.com:75x24",
+     "Graphite:77x24",
+     "Ember:65x24",
+     "Geist:58x24",
+     "Ivory:57x24"
+    ],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_network": {
+    "panelH": 375,
+    "innerOverflowX": false,
+    "switches": [
+     "30x18"
+    ],
+    "ranges": [
+     "262x4"
+    ],
+    "segmented": [
+     "39x26",
+     "47x26",
+     "47x26"
+    ],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "inspectBadge": {
+    "text": "OOO — Croatia",
+    "inViewport": true,
+    "left": 804,
+    "right": 896,
+    "bottom": 134
+   },
+   "frozenChecked": true,
+   "rafPerSecIdleGridOnly": 0,
+   "rafPerSecIdleSnapLines": 0,
+   "focus": {
+    "icon-button": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(255, 255"
+    },
+    "section-header": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 25"
+    },
+    "switch": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 25"
+    },
+    "range": {
+     "focusVisible": true,
+     "outline": "solid 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0"
+    }
+   },
+   "panelReachableByShiftTab": 1,
+   "refCtxMenuItems": [
+    "Edit",
+    "Duplicate⌥drag",
+    "Copy⌘C",
+    "Cut⌘X",
+    "",
+    "Copy as ICS",
+    "Delete⌫"
+   ],
+   "refSelectedRing": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(255, 255, 255) 0px 0px 0px 1px, lab(48.496 0 0) 0px 0px 0px 3px, oklab(0 0 0 / 0.05) 0px",
+   "refCalendar": {
+    "gutterLabel": null,
+    "barRadius": "8px"
+   }
+  },
+  "failedSteps": []
+ },
+ "light-1440-reduced": {
+  "errors": [],
+  "console": [],
+  "overflow": {
+   "room-booking": {
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "overflows": false
+   },
+   "shift-roster": {
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "overflows": false
+   },
+   "docs-timeline": {
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "overflows": false
+   },
+   "docs-resources": {
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "overflows": false
+   },
+   "demo": {
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "overflows": false
+   },
+   "demo-dm-open": {
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "overflows": false
+   }
+  },
+  "measures": {
+   "roomBooking": {
+    "scrollerClientW": 910,
+    "scrollerScrollW": 1120,
+    "scrollerClientH": 499,
+    "scrollerScrollH": 499,
+    "headerClientW": 1120,
+    "headerScrollW": 1120,
+    "headerParentOverflow": "visible",
+    "gutterW": 160,
+    "trackVisibleW": 750,
+    "rows": 4,
+    "bars": 7,
+    "tickNodes": 12,
+    "domNodes": 138,
+    "rowStyleWidth": "960px",
+    "rowActualWidth": 960,
+    "canvasWidth": 1120,
+    "headerLabelWhiteSpace": "nowrap",
+    "headerLabelFont": "11px/400/Inter",
+    "gutterLabelFont": "14px/500/Inter",
+    "barRadius": "8px",
+    "barHeight": 28,
+    "barTitleFont": "16px/400",
+    "gridRoleChildren": [],
+    "canvasRole": "group",
+    "laneGroups": [
+     "group:Sunroom",
+     "group:Boardroom",
+     "group:Studio",
+     "group:Focus pod"
+    ],
+    "focusables": 1,
+    "nowLine": null
+   },
+   "headerSync": {
+    "scrolledBy": 210,
+    "barMovedBy": 210,
+    "headerLabelMovedBy": 210,
+    "headerFollowsGrid": true
+   },
+   "trackEndHitTest": {
+    "inRow": true,
+    "inCanvas": true,
+    "dblclickCreated": 1,
+    "slotMenuOpened": true
+   },
+   "focusRing": {
+    "onBar": true,
+    "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(255, 255, 255) 0px 0px 0px 1px, lab(48.496 0 0) ",
+    "outline": "none"
+   },
+   "keyboardNav": {
+    "idBefore": "rb-1on1",
+    "idDown": "rb-allhands",
+    "idRight": "rb-allhands",
+    "idLeft": "rb-interview"
+   },
+   "selectedRing": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.622989 -0.0378532 -0.210606 / 0.7) 0px 0px 0px 2px",
+   "ctxMenuEvent": {
+    "w": 149,
+    "h": 246,
+    "inViewport": true,
+    "itemH": 28,
+    "swatch": 24
+   },
+   "gutterRightClickOpensMenu": false,
+   "moreButton": {
+    "w": 51,
+    "h": 18,
+    "font": "11px",
+    "radius": "4px"
+   },
+   "emptyRowBars": 0,
+   "roster": {
+    "rows": 5,
+    "bars": 35,
+    "tickNodes": 7,
+    "headerTicks": 2,
+    "domNodes": 588,
+    "scrollW": 5536,
+    "clientW": 910,
+    "nowLine": true,
+    "canvasWidth": 5536,
+    "rowActualWidth": 5376,
+    "headerLabels": [
+     "Mon 12",
+     "Tue 13",
+     "Wed 14",
+     "Thu 15",
+     "Fri 16",
+     "Sat 17",
+     "Sun 18",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM"
+    ],
+    "freeBars": [
+     {
+      "text": "Ada offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ada offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ben offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ben offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Chloé offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Chloé offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Dev offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Dev offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Eli offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Eli offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     }
+    ]
+   },
+   "rosterMidWeekSelect": {
+    "clicked": "Ada · Open, 6 AM – 2 PM, Thursday",
+    "selectedCount": 1,
+    "dialogOpen": true
+   },
+   "viewButtonLabel": "Timeline",
+   "viewOptions": [
+    "DayD",
+    "3 days3",
+    "WeekW",
+    "MonthM",
+    "YearY",
+    "ScheduleA",
+    "Timeline"
+   ],
+   "nowLineFound": true,
+   "panelDefault": {
+    "rect": {
+     "x": 1136,
+     "y": 557,
+     "w": 288,
+     "h": 295
+    },
+    "inViewport": true,
+    "role": "region",
+    "ariaLabel": "Design mode",
+    "iconButtons": [
+     "24x24",
+     "24x24",
+     "24x24",
+     "24x24"
+    ],
+    "sectionHeaders": [
+     "278x28",
+     "278x28",
+     "278x28",
+     "278x28",
+     "278x28"
+    ],
+    "collapsed": false,
+    "zIndex": "auto",
+    "hintRect": {
+     "x": 0,
+     "y": 867,
+     "w": 1440,
+     "h": 33
+    },
+    "hintCount": 1,
+    "hintOverlaps": 0
+   },
+   "panelAllExpanded": {
+    "scrollH": 2197,
+    "clientH": 761
+   },
+   "section_inspect": {
+    "panelH": 375,
+    "innerOverflowX": false,
+    "switches": [
+     "30x18"
+    ],
+    "ranges": [],
+    "segmented": [],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_motion": {
+    "panelH": 796,
+    "innerOverflowX": false,
+    "switches": [
+     "30x18"
+    ],
+    "ranges": [
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4"
+    ],
+    "segmented": [
+     "31x26",
+     "28x26",
+     "27x26",
+     "30x26"
+    ],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_overlays": {
+    "panelH": 458,
+    "innerOverflowX": false,
+    "switches": [
+     "30x18",
+     "30x18",
+     "30x18",
+     "30x18"
+    ],
+    "ranges": [
+     "262x4"
+    ],
+    "segmented": [
+     "34x24",
+     "33x24",
+     "33x24",
+     "42x24"
+    ],
+    "otherButtons": [
+     "Filling:50x24",
+     "375:34x24",
+     "640:33x24",
+     "768:33x24",
+     "1024:42x24"
+    ],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_theme": {
+    "panelH": 796,
+    "innerOverflowX": false,
+    "switches": [],
+    "ranges": [],
+    "segmented": [
+     "49x26",
+     "48x26",
+     "47x26",
+     "57x24",
+     "78x24",
+     "62x24",
+     "64x24",
+     "87x24",
+     "77x24",
+     "56x24",
+     "72x24",
+     "56x24",
+     "97x24",
+     "94x24",
+     "77x24",
+     "82x24",
+     "51x24",
+     "75x24",
+     "77x24",
+     "65x24",
+     "58x24",
+     "57x24"
+    ],
+    "otherButtons": [
+     "Coss:57x24",
+     "Midnight:78x24",
+     "Paper:62x24",
+     "Forest:64x24",
+     "Ultraviolet:87x24",
+     "Terminal:77x24",
+     "Rosé:56x24",
+     "Dracula:72x24",
+     "Nord:56x24",
+     "Tokyo Night:97x24",
+     "Catppuccin:94x24",
+     "Gruvbox:77x24",
+     "Solarized:82x24",
+     "One:51x24",
+     "Cal.com:75x24",
+     "Graphite:77x24",
+     "Ember:65x24",
+     "Geist:58x24",
+     "Ivory:57x24"
+    ],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_network": {
+    "panelH": 375,
+    "innerOverflowX": false,
+    "switches": [
+     "30x18"
+    ],
+    "ranges": [
+     "262x4"
+    ],
+    "segmented": [
+     "39x26",
+     "47x26",
+     "47x26"
+    ],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "inspectBadge": {
+    "text": "OOO — Croatia",
+    "inViewport": true,
+    "left": 804,
+    "right": 896,
+    "bottom": 134
+   },
+   "frozenChecked": true,
+   "rafPerSecIdleGridOnly": 0,
+   "rafPerSecIdleSnapLines": 0,
+   "focus": {
+    "icon-button": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 25"
+    },
+    "section-header": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(255, 255"
+    },
+    "switch": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 25"
+    },
+    "range": {
+     "focusVisible": true,
+     "outline": "solid 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0"
+    }
+   },
+   "panelReachableByShiftTab": 1,
+   "refCtxMenuItems": [
+    "Edit",
+    "Duplicate⌥drag",
+    "Copy⌘C",
+    "Cut⌘X",
+    "",
+    "Copy as ICS",
+    "Delete⌫"
+   ],
+   "refSelectedRing": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(255, 255, 255) 0px 0px 0px 1px, lab(48.496 0 0) 0px 0px 0px 3px, oklab(0 0 0 / 0.05) 0px",
+   "refCalendar": {
+    "gutterLabel": null,
+    "barRadius": "8px"
+   }
+  },
+  "failedSteps": []
+ },
+ "light-320": {
+  "errors": [],
+  "console": [],
+  "overflow": {
+   "room-booking": {
+    "scrollWidth": 320,
+    "clientWidth": 320,
+    "overflows": false
+   },
+   "shift-roster": {
+    "scrollWidth": 320,
+    "clientWidth": 320,
+    "overflows": false
+   },
+   "docs-timeline": {
+    "scrollWidth": 320,
+    "clientWidth": 320,
+    "overflows": false
+   },
+   "docs-resources": {
+    "scrollWidth": 320,
+    "clientWidth": 320,
+    "overflows": false
+   },
+   "demo": {
+    "scrollWidth": 320,
+    "clientWidth": 320,
+    "overflows": false
+   },
+   "demo-dm-open": {
+    "scrollWidth": 320,
+    "clientWidth": 320,
+    "overflows": false
+   }
+  },
+  "measures": {
+   "roomBooking": {
+    "scrollerClientW": 278,
+    "scrollerScrollW": 1072,
+    "scrollerClientH": 471,
+    "scrollerScrollH": 471,
+    "headerClientW": 1072,
+    "headerScrollW": 1072,
+    "headerParentOverflow": "visible",
+    "gutterW": 112,
+    "trackVisibleW": 166,
+    "rows": 4,
+    "bars": 7,
+    "tickNodes": 12,
+    "domNodes": 138,
+    "rowStyleWidth": "960px",
+    "rowActualWidth": 960,
+    "canvasWidth": 1072,
+    "headerLabelWhiteSpace": "nowrap",
+    "headerLabelFont": "11px/400/Inter",
+    "gutterLabelFont": "14px/500/Inter",
+    "barRadius": "8px",
+    "barHeight": 28,
+    "barTitleFont": "16px/400",
+    "gridRoleChildren": [],
+    "canvasRole": "group",
+    "laneGroups": [
+     "group:Sunroom",
+     "group:Boardroom",
+     "group:Studio",
+     "group:Focus pod"
+    ],
+    "focusables": 1,
+    "nowLine": null
+   },
+   "headerSync": {
+    "scrolledBy": 240,
+    "barMovedBy": 240,
+    "headerLabelMovedBy": 240,
+    "headerFollowsGrid": true
+   },
+   "trackEndHitTest": {
+    "inRow": true,
+    "inCanvas": true,
+    "dblclickCreated": 1,
+    "slotMenuOpened": true
+   },
+   "focusRing": {
+    "onBar": true,
+    "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(255, 255, 255) 0px 0px 0px 1px, lab(48.496 0 0) ",
+    "outline": "none"
+   },
+   "keyboardNav": {
+    "idBefore": "rb-1on1",
+    "idDown": "rb-allhands",
+    "idRight": "rb-allhands",
+    "idLeft": "rb-interview"
+   },
+   "selectedRing": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.695996 -0.162107 0.0511875 / 0.7) 0px 0px 0px 2px,",
+   "ctxMenuEvent": {
+    "w": 156,
+    "h": 270,
+    "inViewport": true,
+    "itemH": 32,
+    "swatch": 24
+   },
+   "gutterRightClickOpensMenu": false,
+   "moreButton": {
+    "w": 52,
+    "h": 18,
+    "font": "11px",
+    "radius": "4px"
+   },
+   "emptyRowBars": 0,
+   "roster": {
+    "rows": 5,
+    "bars": 35,
+    "tickNodes": 7,
+    "headerTicks": 2,
+    "domNodes": 588,
+    "scrollW": 5488,
+    "clientW": 278,
+    "nowLine": true,
+    "canvasWidth": 5488,
+    "rowActualWidth": 5376,
+    "headerLabels": [
+     "Mon 12",
+     "Tue 13",
+     "Wed 14",
+     "Thu 15",
+     "Fri 16",
+     "Sat 17",
+     "Sun 18",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM"
+    ],
+    "freeBars": [
+     {
+      "text": "Ada offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ada offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ben offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ben offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Chloé offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Chloé offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Dev offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Dev offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Eli offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Eli offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     }
+    ]
+   },
+   "viewButtonLabel": "Timeline",
+   "viewOptions": [
+    "DayD",
+    "3 daystoo narrow",
+    "Weektoo narrow",
+    "MonthM",
+    "YearY",
+    "ScheduleA",
+    "Timeline"
+   ],
+   "nowLineFound": true,
+   "panelDefault": {
+    "rect": {
+     "x": 8,
+     "y": 553,
+     "w": 304,
+     "h": 39
+    },
+    "inViewport": true,
+    "role": "region",
+    "ariaLabel": "Design mode",
+    "iconButtons": [
+     "0x0",
+     "28x28",
+     "28x28",
+     "28x28"
+    ],
+    "sectionHeaders": [],
+    "collapsed": true,
+    "zIndex": "auto",
+    "hintRect": {
+     "x": 0,
+     "y": 603,
+     "w": 320,
+     "h": 37
+    },
+    "hintCount": 1,
+    "hintOverlaps": 0
+   },
+   "panelAllExpanded": {
+    "scrollH": 2269,
+    "clientH": 283
+   },
+   "section_inspect": {
+    "panelH": 322,
+    "innerOverflowX": false,
+    "switches": [
+     "38x22"
+    ],
+    "ranges": [],
+    "segmented": [],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_motion": {
+    "panelH": 322,
+    "innerOverflowX": false,
+    "switches": [
+     "38x22"
+    ],
+    "ranges": [
+     "278x4",
+     "278x4",
+     "278x4",
+     "278x4",
+     "278x4",
+     "278x4",
+     "278x4",
+     "278x4",
+     "278x4"
+    ],
+    "segmented": [
+     "33x30",
+     "30x30",
+     "29x30",
+     "32x30"
+    ],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_overlays": {
+    "panelH": 322,
+    "innerOverflowX": false,
+    "switches": [
+     "38x22",
+     "38x22",
+     "38x22",
+     "38x22"
+    ],
+    "ranges": [
+     "278x4"
+    ],
+    "segmented": [
+     "38x28",
+     "37x28",
+     "37x28",
+     "47x28"
+    ],
+    "otherButtons": [
+     "Filling:55x28",
+     "375:38x28",
+     "640:37x28",
+     "768:37x28",
+     "1024:47x28"
+    ],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_theme": {
+    "panelH": 322,
+    "innerOverflowX": false,
+    "switches": [],
+    "ranges": [],
+    "segmented": [
+     "54x30",
+     "52x30",
+     "52x30",
+     "62x28",
+     "87x28",
+     "67x28",
+     "70x28",
+     "96x28",
+     "86x28",
+     "61x28",
+     "79x28",
+     "61x28",
+     "108x28",
+     "105x28",
+     "85x28",
+     "91x28",
+     "55x28",
+     "83x28",
+     "85x28",
+     "71x28",
+     "63x28",
+     "62x28"
+    ],
+    "otherButtons": [
+     "Coss:62x28",
+     "Midnight:87x28",
+     "Paper:67x28",
+     "Forest:70x28",
+     "Ultraviolet:96x28",
+     "Terminal:86x28",
+     "Rosé:61x28",
+     "Dracula:79x28",
+     "Nord:61x28",
+     "Tokyo Night:108x28",
+     "Catppuccin:105x28",
+     "Gruvbox:85x28",
+     "Solarized:91x28",
+     "One:55x28",
+     "Cal.com:83x28",
+     "Graphite:85x28",
+     "Ember:71x28",
+     "Geist:63x28",
+     "Ivory:62x28"
+    ],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_network": {
+    "panelH": 322,
+    "innerOverflowX": false,
+    "switches": [
+     "38x22"
+    ],
+    "ranges": [
+     "278x4"
+    ],
+    "segmented": [
+     "42x30",
+     "51x30",
+     "52x30"
+    ],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "inspectBadge": {
+    "text": "Bank holiday",
+    "inViewport": true,
+    "left": 152,
+    "right": 231,
+    "bottom": 134
+   },
+   "frozenChecked": true,
+   "rafPerSecIdleGridOnly": 0,
+   "rafPerSecIdleSnapLines": 0,
+   "focus": {
+    "icon-button": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(255, 255"
+    },
+    "section-header": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 25"
+    },
+    "switch": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 25"
+    },
+    "range": {
+     "focusVisible": true,
+     "outline": "solid 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0"
+    }
+   },
+   "panelReachableByShiftTab": 1
+  },
+  "failedSteps": []
+ },
+ "light-375": {
+  "errors": [],
+  "console": [],
+  "overflow": {
+   "room-booking": {
+    "scrollWidth": 375,
+    "clientWidth": 375,
+    "overflows": false
+   },
+   "shift-roster": {
+    "scrollWidth": 375,
+    "clientWidth": 375,
+    "overflows": false
+   },
+   "docs-timeline": {
+    "scrollWidth": 375,
+    "clientWidth": 375,
+    "overflows": false
+   },
+   "docs-resources": {
+    "scrollWidth": 375,
+    "clientWidth": 375,
+    "overflows": false
+   },
+   "demo": {
+    "scrollWidth": 375,
+    "clientWidth": 375,
+    "overflows": false
+   },
+   "demo-dm-open": {
+    "scrollWidth": 375,
+    "clientWidth": 375,
+    "overflows": false
+   }
+  },
+  "measures": {
+   "roomBooking": {
+    "scrollerClientW": 333,
+    "scrollerScrollW": 1072,
+    "scrollerClientH": 471,
+    "scrollerScrollH": 471,
+    "headerClientW": 1072,
+    "headerScrollW": 1072,
+    "headerParentOverflow": "visible",
+    "gutterW": 112,
+    "trackVisibleW": 221,
+    "rows": 4,
+    "bars": 7,
+    "tickNodes": 12,
+    "domNodes": 138,
+    "rowStyleWidth": "960px",
+    "rowActualWidth": 960,
+    "canvasWidth": 1072,
+    "headerLabelWhiteSpace": "nowrap",
+    "headerLabelFont": "11px/400/Inter",
+    "gutterLabelFont": "14px/500/Inter",
+    "barRadius": "8px",
+    "barHeight": 28,
+    "barTitleFont": "16px/400",
+    "gridRoleChildren": [],
+    "canvasRole": "group",
+    "laneGroups": [
+     "group:Sunroom",
+     "group:Boardroom",
+     "group:Studio",
+     "group:Focus pod"
+    ],
+    "focusables": 1,
+    "nowLine": null
+   },
+   "headerSync": {
+    "scrolledBy": 240,
+    "barMovedBy": 240,
+    "headerLabelMovedBy": 240,
+    "headerFollowsGrid": true
+   },
+   "trackEndHitTest": {
+    "inRow": true,
+    "inCanvas": true,
+    "dblclickCreated": 1,
+    "slotMenuOpened": true
+   },
+   "focusRing": {
+    "onBar": true,
+    "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(255, 255, 255) 0px 0px 0px 1px, lab(48.496 0 0) ",
+    "outline": "none"
+   },
+   "keyboardNav": {
+    "idBefore": "rb-1on1",
+    "idDown": "rb-allhands",
+    "idRight": "rb-allhands",
+    "idLeft": "rb-interview"
+   },
+   "selectedRing": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.622989 -0.0378532 -0.210606 / 0.7) 0px 0px 0px 2px",
+   "ctxMenuEvent": {
+    "w": 156,
+    "h": 270,
+    "inViewport": true,
+    "itemH": 32,
+    "swatch": 24
+   },
+   "gutterRightClickOpensMenu": false,
+   "moreButton": {
+    "w": 52,
+    "h": 18,
+    "font": "11px",
+    "radius": "4px"
+   },
+   "emptyRowBars": 0,
+   "roster": {
+    "rows": 5,
+    "bars": 35,
+    "tickNodes": 7,
+    "headerTicks": 2,
+    "domNodes": 588,
+    "scrollW": 5488,
+    "clientW": 333,
+    "nowLine": true,
+    "canvasWidth": 5488,
+    "rowActualWidth": 5376,
+    "headerLabels": [
+     "Mon 12",
+     "Tue 13",
+     "Wed 14",
+     "Thu 15",
+     "Fri 16",
+     "Sat 17",
+     "Sun 18",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM"
+    ],
+    "freeBars": [
+     {
+      "text": "Ada offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ada offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ben offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ben offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Chloé offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Chloé offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Dev offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Dev offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Eli offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Eli offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     }
+    ]
+   },
+   "rosterMidWeekSelect": {
+    "clicked": "Dev · Close, 2 PM – 10 PM, Thursday",
+    "selectedCount": 1,
+    "dialogOpen": true
+   },
+   "viewButtonLabel": "Timeline",
+   "viewOptions": [
+    "DayD",
+    "3 daystoo narrow",
+    "Weektoo narrow",
+    "MonthM",
+    "YearY",
+    "ScheduleA",
+    "Timeline"
+   ],
+   "nowLineFound": true,
+   "panelDefault": {
+    "rect": {
+     "x": 8,
+     "y": 725,
+     "w": 359,
+     "h": 39
+    },
+    "inViewport": true,
+    "role": "region",
+    "ariaLabel": "Design mode",
+    "iconButtons": [
+     "0x0",
+     "28x28",
+     "28x28",
+     "28x28"
+    ],
+    "sectionHeaders": [],
+    "collapsed": true,
+    "zIndex": "auto",
+    "hintRect": {
+     "x": 0,
+     "y": 775,
+     "w": 375,
+     "h": 37
+    },
+    "hintCount": 1,
+    "hintOverlaps": 0
+   },
+   "panelAllExpanded": {
+    "scrollH": 2239,
+    "clientH": 386
+   },
+   "section_inspect": {
+    "panelH": 399,
+    "innerOverflowX": false,
+    "switches": [
+     "38x22"
+    ],
+    "ranges": [],
+    "segmented": [],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_motion": {
+    "panelH": 425,
+    "innerOverflowX": false,
+    "switches": [
+     "38x22"
+    ],
+    "ranges": [
+     "333x4",
+     "333x4",
+     "333x4",
+     "333x4",
+     "333x4",
+     "333x4",
+     "333x4",
+     "333x4",
+     "333x4"
+    ],
+    "segmented": [
+     "33x30",
+     "30x30",
+     "29x30",
+     "32x30"
+    ],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_overlays": {
+    "panelH": 425,
+    "innerOverflowX": false,
+    "switches": [
+     "38x22",
+     "38x22",
+     "38x22",
+     "38x22"
+    ],
+    "ranges": [
+     "333x4"
+    ],
+    "segmented": [
+     "38x28",
+     "37x28",
+     "37x28",
+     "47x28"
+    ],
+    "otherButtons": [
+     "Filling:55x28",
+     "375:38x28",
+     "640:37x28",
+     "768:37x28",
+     "1024:47x28"
+    ],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_theme": {
+    "panelH": 425,
+    "innerOverflowX": false,
+    "switches": [],
+    "ranges": [],
+    "segmented": [
+     "54x30",
+     "52x30",
+     "52x30",
+     "62x28",
+     "87x28",
+     "67x28",
+     "70x28",
+     "96x28",
+     "86x28",
+     "61x28",
+     "79x28",
+     "61x28",
+     "108x28",
+     "105x28",
+     "85x28",
+     "91x28",
+     "55x28",
+     "83x28",
+     "85x28",
+     "71x28",
+     "63x28",
+     "62x28"
+    ],
+    "otherButtons": [
+     "Coss:62x28",
+     "Midnight:87x28",
+     "Paper:67x28",
+     "Forest:70x28",
+     "Ultraviolet:96x28",
+     "Terminal:86x28",
+     "Rosé:61x28",
+     "Dracula:79x28",
+     "Nord:61x28",
+     "Tokyo Night:108x28",
+     "Catppuccin:105x28",
+     "Gruvbox:85x28",
+     "Solarized:91x28",
+     "One:55x28",
+     "Cal.com:83x28",
+     "Graphite:85x28",
+     "Ember:71x28",
+     "Geist:63x28",
+     "Ivory:62x28"
+    ],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_network": {
+    "panelH": 403,
+    "innerOverflowX": false,
+    "switches": [
+     "38x22"
+    ],
+    "ranges": [
+     "333x4"
+    ],
+    "segmented": [
+     "42x30",
+     "51x30",
+     "52x30"
+    ],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "inspectBadge": {
+    "text": "Bank holiday",
+    "inViewport": true,
+    "left": 179,
+    "right": 259,
+    "bottom": 134
+   },
+   "frozenChecked": true,
+   "rafPerSecIdleGridOnly": 0,
+   "rafPerSecIdleSnapLines": 0,
+   "focus": {
+    "icon-button": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 25"
+    },
+    "section-header": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(255, 255"
+    },
+    "switch": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 25"
+    },
+    "range": {
+     "focusVisible": true,
+     "outline": "solid 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0"
+    }
+   },
+   "panelReachableByShiftTab": 1
+  },
+  "failedSteps": []
+ },
+ "light-375-reduced": {
+  "errors": [],
+  "console": [],
+  "overflow": {
+   "room-booking": {
+    "scrollWidth": 375,
+    "clientWidth": 375,
+    "overflows": false
+   },
+   "shift-roster": {
+    "scrollWidth": 375,
+    "clientWidth": 375,
+    "overflows": false
+   },
+   "docs-timeline": {
+    "scrollWidth": 375,
+    "clientWidth": 375,
+    "overflows": false
+   },
+   "docs-resources": {
+    "scrollWidth": 375,
+    "clientWidth": 375,
+    "overflows": false
+   },
+   "demo": {
+    "scrollWidth": 375,
+    "clientWidth": 375,
+    "overflows": false
+   },
+   "demo-dm-open": {
+    "scrollWidth": 375,
+    "clientWidth": 375,
+    "overflows": false
+   }
+  },
+  "measures": {
+   "roomBooking": {
+    "scrollerClientW": 333,
+    "scrollerScrollW": 1072,
+    "scrollerClientH": 471,
+    "scrollerScrollH": 471,
+    "headerClientW": 1072,
+    "headerScrollW": 1072,
+    "headerParentOverflow": "visible",
+    "gutterW": 112,
+    "trackVisibleW": 221,
+    "rows": 4,
+    "bars": 7,
+    "tickNodes": 12,
+    "domNodes": 138,
+    "rowStyleWidth": "960px",
+    "rowActualWidth": 960,
+    "canvasWidth": 1072,
+    "headerLabelWhiteSpace": "nowrap",
+    "headerLabelFont": "11px/400/Inter",
+    "gutterLabelFont": "14px/500/Inter",
+    "barRadius": "8px",
+    "barHeight": 28,
+    "barTitleFont": "16px/400",
+    "gridRoleChildren": [],
+    "canvasRole": "group",
+    "laneGroups": [
+     "group:Sunroom",
+     "group:Boardroom",
+     "group:Studio",
+     "group:Focus pod"
+    ],
+    "focusables": 1,
+    "nowLine": null
+   },
+   "headerSync": {
+    "scrolledBy": 240,
+    "barMovedBy": 240,
+    "headerLabelMovedBy": 240,
+    "headerFollowsGrid": true
+   },
+   "trackEndHitTest": {
+    "inRow": true,
+    "inCanvas": true,
+    "dblclickCreated": 1,
+    "slotMenuOpened": true
+   },
+   "focusRing": {
+    "onBar": true,
+    "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(255, 255, 255) 0px 0px 0px 1px, lab(48.496 0 0) ",
+    "outline": "none"
+   },
+   "keyboardNav": {
+    "idBefore": "rb-1on1",
+    "idDown": "rb-allhands",
+    "idRight": "rb-allhands",
+    "idLeft": "rb-interview"
+   },
+   "selectedRing": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.622989 -0.0378532 -0.210606 / 0.7) 0px 0px 0px 2px",
+   "ctxMenuEvent": {
+    "w": 156,
+    "h": 270,
+    "inViewport": true,
+    "itemH": 32,
+    "swatch": 24
+   },
+   "gutterRightClickOpensMenu": false,
+   "moreButton": {
+    "w": 52,
+    "h": 18,
+    "font": "11px",
+    "radius": "4px"
+   },
+   "emptyRowBars": 0,
+   "roster": {
+    "rows": 5,
+    "bars": 35,
+    "tickNodes": 7,
+    "headerTicks": 2,
+    "domNodes": 588,
+    "scrollW": 5488,
+    "clientW": 333,
+    "nowLine": true,
+    "canvasWidth": 5488,
+    "rowActualWidth": 5376,
+    "headerLabels": [
+     "Mon 12",
+     "Tue 13",
+     "Wed 14",
+     "Thu 15",
+     "Fri 16",
+     "Sat 17",
+     "Sun 18",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM"
+    ],
+    "freeBars": [
+     {
+      "text": "Ada offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ada offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ben offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ben offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Chloé offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Chloé offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Dev offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Dev offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Eli offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Eli offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     }
+    ]
+   },
+   "rosterMidWeekSelect": {
+    "clicked": "Dev · Close, 2 PM – 10 PM, Thursday",
+    "selectedCount": 1,
+    "dialogOpen": true
+   },
+   "viewButtonLabel": "Timeline",
+   "viewOptions": [
+    "DayD",
+    "3 daystoo narrow",
+    "Weektoo narrow",
+    "MonthM",
+    "YearY",
+    "ScheduleA",
+    "Timeline"
+   ],
+   "nowLineFound": true,
+   "panelDefault": {
+    "rect": {
+     "x": 8,
+     "y": 725,
+     "w": 359,
+     "h": 39
+    },
+    "inViewport": true,
+    "role": "region",
+    "ariaLabel": "Design mode",
+    "iconButtons": [
+     "0x0",
+     "28x28",
+     "28x28",
+     "28x28"
+    ],
+    "sectionHeaders": [],
+    "collapsed": true,
+    "zIndex": "auto",
+    "hintRect": {
+     "x": 0,
+     "y": 775,
+     "w": 375,
+     "h": 37
+    },
+    "hintCount": 1,
+    "hintOverlaps": 0
+   },
+   "panelAllExpanded": {
+    "scrollH": 2239,
+    "clientH": 386
+   },
+   "section_inspect": {
+    "panelH": 399,
+    "innerOverflowX": false,
+    "switches": [
+     "38x22"
+    ],
+    "ranges": [],
+    "segmented": [],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_motion": {
+    "panelH": 425,
+    "innerOverflowX": false,
+    "switches": [
+     "38x22"
+    ],
+    "ranges": [
+     "333x4",
+     "333x4",
+     "333x4",
+     "333x4",
+     "333x4",
+     "333x4",
+     "333x4",
+     "333x4",
+     "333x4"
+    ],
+    "segmented": [
+     "33x30",
+     "30x30",
+     "29x30",
+     "32x30"
+    ],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_overlays": {
+    "panelH": 425,
+    "innerOverflowX": false,
+    "switches": [
+     "38x22",
+     "38x22",
+     "38x22",
+     "38x22"
+    ],
+    "ranges": [
+     "333x4"
+    ],
+    "segmented": [
+     "38x28",
+     "37x28",
+     "37x28",
+     "47x28"
+    ],
+    "otherButtons": [
+     "Filling:55x28",
+     "375:38x28",
+     "640:37x28",
+     "768:37x28",
+     "1024:47x28"
+    ],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_theme": {
+    "panelH": 425,
+    "innerOverflowX": false,
+    "switches": [],
+    "ranges": [],
+    "segmented": [
+     "54x30",
+     "52x30",
+     "52x30",
+     "62x28",
+     "87x28",
+     "67x28",
+     "70x28",
+     "96x28",
+     "86x28",
+     "61x28",
+     "79x28",
+     "61x28",
+     "108x28",
+     "105x28",
+     "85x28",
+     "91x28",
+     "55x28",
+     "83x28",
+     "85x28",
+     "71x28",
+     "63x28",
+     "62x28"
+    ],
+    "otherButtons": [
+     "Coss:62x28",
+     "Midnight:87x28",
+     "Paper:67x28",
+     "Forest:70x28",
+     "Ultraviolet:96x28",
+     "Terminal:86x28",
+     "Rosé:61x28",
+     "Dracula:79x28",
+     "Nord:61x28",
+     "Tokyo Night:108x28",
+     "Catppuccin:105x28",
+     "Gruvbox:85x28",
+     "Solarized:91x28",
+     "One:55x28",
+     "Cal.com:83x28",
+     "Graphite:85x28",
+     "Ember:71x28",
+     "Geist:63x28",
+     "Ivory:62x28"
+    ],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_network": {
+    "panelH": 403,
+    "innerOverflowX": false,
+    "switches": [
+     "38x22"
+    ],
+    "ranges": [
+     "333x4"
+    ],
+    "segmented": [
+     "42x30",
+     "51x30",
+     "52x30"
+    ],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "inspectBadge": {
+    "text": "Bank holiday",
+    "inViewport": true,
+    "left": 179,
+    "right": 259,
+    "bottom": 134
+   },
+   "frozenChecked": true,
+   "rafPerSecIdleGridOnly": 0,
+   "rafPerSecIdleSnapLines": 0,
+   "focus": {
+    "icon-button": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(255, 255"
+    },
+    "section-header": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(255, 255"
+    },
+    "switch": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 25"
+    },
+    "range": {
+     "focusVisible": true,
+     "outline": "solid 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0"
+    }
+   },
+   "panelReachableByShiftTab": 1
+  },
+  "failedSteps": []
+ },
+ "light-768": {
+  "errors": [],
+  "console": [],
+  "overflow": {
+   "room-booking": {
+    "scrollWidth": 768,
+    "clientWidth": 768,
+    "overflows": false
+   },
+   "shift-roster": {
+    "scrollWidth": 768,
+    "clientWidth": 768,
+    "overflows": false
+   },
+   "docs-timeline": {
+    "scrollWidth": 768,
+    "clientWidth": 768,
+    "overflows": false
+   },
+   "docs-resources": {
+    "scrollWidth": 768,
+    "clientWidth": 768,
+    "overflows": false
+   },
+   "demo": {
+    "scrollWidth": 768,
+    "clientWidth": 768,
+    "overflows": false
+   },
+   "demo-dm-open": {
+    "scrollWidth": 768,
+    "clientWidth": 768,
+    "overflows": false
+   }
+  },
+  "measures": {
+   "roomBooking": {
+    "scrollerClientW": 462,
+    "scrollerScrollW": 1072,
+    "scrollerClientH": 499,
+    "scrollerScrollH": 499,
+    "headerClientW": 1072,
+    "headerScrollW": 1072,
+    "headerParentOverflow": "visible",
+    "gutterW": 112,
+    "trackVisibleW": 350,
+    "rows": 4,
+    "bars": 7,
+    "tickNodes": 12,
+    "domNodes": 138,
+    "rowStyleWidth": "960px",
+    "rowActualWidth": 960,
+    "canvasWidth": 1072,
+    "headerLabelWhiteSpace": "nowrap",
+    "headerLabelFont": "11px/400/Inter",
+    "gutterLabelFont": "14px/500/Inter",
+    "barRadius": "8px",
+    "barHeight": 28,
+    "barTitleFont": "16px/400",
+    "gridRoleChildren": [],
+    "canvasRole": "group",
+    "laneGroups": [
+     "group:Sunroom",
+     "group:Boardroom",
+     "group:Studio",
+     "group:Focus pod"
+    ],
+    "focusables": 1,
+    "nowLine": null
+   },
+   "headerSync": {
+    "scrolledBy": 240,
+    "barMovedBy": 240,
+    "headerLabelMovedBy": 240,
+    "headerFollowsGrid": true
+   },
+   "trackEndHitTest": {
+    "inRow": true,
+    "inCanvas": true,
+    "dblclickCreated": 1,
+    "slotMenuOpened": true
+   },
+   "focusRing": {
+    "onBar": true,
+    "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(255, 255, 255) 0px 0px 0px 1px, lab(48.496 0 0) ",
+    "outline": "none"
+   },
+   "keyboardNav": {
+    "idBefore": "rb-1on1",
+    "idDown": "rb-allhands",
+    "idRight": "rb-allhands",
+    "idLeft": "rb-interview"
+   },
+   "selectedRing": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.605991 0.096526 -0.230582 / 0.7) 0px 0px 0px 2px, ",
+   "ctxMenuEvent": {
+    "w": 149,
+    "h": 246,
+    "inViewport": true,
+    "itemH": 28,
+    "swatch": 24
+   },
+   "gutterRightClickOpensMenu": false,
+   "moreButton": {
+    "w": 52,
+    "h": 18,
+    "font": "11px",
+    "radius": "4px"
+   },
+   "emptyRowBars": 0,
+   "roster": {
+    "rows": 5,
+    "bars": 35,
+    "tickNodes": 7,
+    "headerTicks": 2,
+    "domNodes": 588,
+    "scrollW": 5488,
+    "clientW": 462,
+    "nowLine": true,
+    "canvasWidth": 5488,
+    "rowActualWidth": 5376,
+    "headerLabels": [
+     "Mon 12",
+     "Tue 13",
+     "Wed 14",
+     "Thu 15",
+     "Fri 16",
+     "Sat 17",
+     "Sun 18",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM",
+     "12 AM",
+     "2 AM",
+     "4 AM",
+     "6 AM",
+     "8 AM",
+     "10 AM",
+     "12 PM",
+     "2 PM",
+     "4 PM",
+     "6 PM",
+     "8 PM",
+     "10 PM"
+    ],
+    "freeBars": [
+     {
+      "text": "Ada offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ada offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ben offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Ben offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Chloé offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Chloé offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Dev offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Dev offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Eli offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     },
+     {
+      "text": "Eli offAll day",
+      "dataFree": true,
+      "bgImage": "repeating-linear-gradient(-45d"
+     }
+    ]
+   },
+   "rosterMidWeekSelect": {
+    "clicked": "Dev · Close, 2 PM – 10 PM, Thursday",
+    "selectedCount": 1,
+    "dialogOpen": true
+   },
+   "viewButtonLabel": "Timeline",
+   "viewOptions": [
+    "DayD",
+    "3 daystoo narrow",
+    "Weektoo narrow",
+    "MonthM",
+    "YearY",
+    "ScheduleA",
+    "Timeline"
+   ],
+   "nowLineFound": true,
+   "panelDefault": {
+    "rect": {
+     "x": 464,
+     "y": 681,
+     "w": 288,
+     "h": 295
+    },
+    "inViewport": true,
+    "role": "region",
+    "ariaLabel": "Design mode",
+    "iconButtons": [
+     "24x24",
+     "24x24",
+     "24x24",
+     "24x24"
+    ],
+    "sectionHeaders": [
+     "278x28",
+     "278x28",
+     "278x28",
+     "278x28",
+     "278x28"
+    ],
+    "collapsed": false,
+    "zIndex": "auto",
+    "hintRect": {
+     "x": 0,
+     "y": 991,
+     "w": 768,
+     "h": 33
+    },
+    "hintCount": 1,
+    "hintOverlaps": 0
+   },
+   "panelAllExpanded": {
+    "scrollH": 2197,
+    "clientH": 885
+   },
+   "section_inspect": {
+    "panelH": 375,
+    "innerOverflowX": false,
+    "switches": [
+     "30x18"
+    ],
+    "ranges": [],
+    "segmented": [],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_motion": {
+    "panelH": 920,
+    "innerOverflowX": false,
+    "switches": [
+     "30x18"
+    ],
+    "ranges": [
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4",
+     "262x4"
+    ],
+    "segmented": [
+     "31x26",
+     "28x26",
+     "27x26",
+     "30x26"
+    ],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_overlays": {
+    "panelH": 458,
+    "innerOverflowX": false,
+    "switches": [
+     "30x18",
+     "30x18",
+     "30x18",
+     "30x18"
+    ],
+    "ranges": [
+     "262x4"
+    ],
+    "segmented": [
+     "34x24",
+     "33x24",
+     "33x24",
+     "42x24"
+    ],
+    "otherButtons": [
+     "Filling:50x24",
+     "375:34x24",
+     "640:33x24",
+     "768:33x24",
+     "1024:42x24"
+    ],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_theme": {
+    "panelH": 833,
+    "innerOverflowX": false,
+    "switches": [],
+    "ranges": [],
+    "segmented": [
+     "49x26",
+     "48x26",
+     "47x26",
+     "57x24",
+     "78x24",
+     "62x24",
+     "64x24",
+     "87x24",
+     "77x24",
+     "56x24",
+     "72x24",
+     "56x24",
+     "97x24",
+     "94x24",
+     "77x24",
+     "82x24",
+     "51x24",
+     "75x24",
+     "77x24",
+     "65x24",
+     "58x24",
+     "57x24"
+    ],
+    "otherButtons": [
+     "Coss:57x24",
+     "Midnight:78x24",
+     "Paper:62x24",
+     "Forest:64x24",
+     "Ultraviolet:87x24",
+     "Terminal:77x24",
+     "Rosé:56x24",
+     "Dracula:72x24",
+     "Nord:56x24",
+     "Tokyo Night:97x24",
+     "Catppuccin:94x24",
+     "Gruvbox:77x24",
+     "Solarized:82x24",
+     "One:51x24",
+     "Cal.com:75x24",
+     "Graphite:77x24",
+     "Ember:65x24",
+     "Geist:58x24",
+     "Ivory:57x24"
+    ],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "section_network": {
+    "panelH": 375,
+    "innerOverflowX": false,
+    "switches": [
+     "30x18"
+    ],
+    "ranges": [
+     "262x4"
+    ],
+    "segmented": [
+     "39x26",
+     "47x26",
+     "47x26"
+    ],
+    "otherButtons": [],
+    "handRolled": 0,
+    "truncated": [],
+    "sectionPresent": 5
+   },
+   "inspectBadge": {
+    "text": "Bank holiday",
+    "inViewport": true,
+    "left": 141,
+    "right": 220,
+    "bottom": 134
+   },
+   "frozenChecked": true,
+   "rafPerSecIdleGridOnly": 0,
+   "rafPerSecIdleSnapLines": 0,
+   "focus": {
+    "icon-button": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(255, 255"
+    },
+    "section-header": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 25"
+    },
+    "switch": {
+     "focusVisible": true,
+     "outline": "none 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(255, 25"
+    },
+    "range": {
+     "focusVisible": true,
+     "outline": "solid 2px",
+     "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0"
+    }
+   },
+   "panelReachableByShiftTab": 1
+  },
+  "failedSteps": []
+ }
+}

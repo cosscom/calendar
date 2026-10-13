@@ -30,9 +30,8 @@ export async function requestLink(formData: FormData) {
   redirect("/registry/token?sent=1");
 }
 
-export async function rotate(formData: FormData) {
-  const k = String(formData.get("k") ?? "");
-  const link = parseLinkKey(k);
+export async function rotate(k: string) {
+  const link = typeof k === "string" ? parseLinkKey(k) : null;
   if (!link) redirect("/registry/token?expired=1");
   await rotateToken(link.customerId);
   redirect(`/registry/token?k=${encodeURIComponent(k)}&rotated=1`);

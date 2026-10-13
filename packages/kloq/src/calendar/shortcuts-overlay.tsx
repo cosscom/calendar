@@ -22,8 +22,10 @@ import {
   DialogPopup,
   DialogTitle,
 } from "../ui/dialog";
-import { Kbd } from "../ui/kbd";
 import { Separator } from "../ui/separator";
+import { KbdKeys } from "./kbd-keys";
+import { SectionLabel } from "./panel-rows";
+import { useReturnFocus } from "./use-return-focus";
 
 interface Row {
   keys?: string[];
@@ -158,9 +160,10 @@ export function ShortcutsOverlay({
     const binding = row.action ? resolved.byAction[row.action] : null;
     return binding ? [displayKey(binding)] : null;
   };
+  const finalFocus = useReturnFocus(open);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogPopup className="max-w-md">
+      <DialogPopup className="max-w-md" finalFocus={finalFocus}>
         <DialogHeader>
           <DialogTitle>Keyboard shortcuts</DialogTitle>
         </DialogHeader>
@@ -168,9 +171,7 @@ export function ShortcutsOverlay({
           {sections.map((section, i) => (
             <div key={section.title} className="flex flex-col gap-2">
               {i > 0 ? <Separator className="mb-1" /> : null}
-              <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                {section.title}
-              </div>
+              <SectionLabel>{section.title}</SectionLabel>
               {section.rows.map((row) => {
                 const keys = keysOf(row);
                 if (!keys) return null; // unbound — no dead keys advertised
@@ -179,12 +180,8 @@ export function ShortcutsOverlay({
                     key={row.label}
                     className="flex items-center justify-between gap-4 text-sm"
                   >
-                    <span className="text-foreground/90">{row.label}</span>
-                    <span className="flex shrink-0 items-center gap-1">
-                      {keys.map((k, j) => (
-                        <Kbd key={j}>{k}</Kbd>
-                      ))}
-                    </span>
+                    <span>{row.label}</span>
+                    <KbdKeys keys={keys} />
                   </div>
                 );
               })}

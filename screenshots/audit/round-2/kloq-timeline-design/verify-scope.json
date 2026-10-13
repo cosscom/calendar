@@ -1,0 +1,20 @@
+{
+ "conflictScope": {
+  "calendarB_conflicts_before_timeline_mounts": [
+   "b-review"
+  ],
+  "calendarB_conflicts_while_unrelated_timeline_A_is_mounted": [],
+  "calendarB_conflicts_after_timeline_unmounts": [
+   "b-review"
+  ],
+  "scopeRegisteredForStoreB": null,
+  "roomsTimeline_sameRoom_overlap_while_a_people_timeline_is_also_mounted": []
+ },
+ "storage": {
+  "instanceA_key": "embed-a-design-panel",
+  "after_second_instance_renders": {
+   "key": "embed-a-design-panel",
+   "enabled": false
+  }
+ }
+}

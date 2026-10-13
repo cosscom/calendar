@@ -3,12 +3,15 @@
 import * as React from "react";
 import type { KloqStore } from "../lib/calendar-store";
 import { formatMinutes, parseInstant, snapMinutes, type CalEvent } from "../lib/calendar-types";
+import { displayDate, minutesOfDate } from "../lib/instant";
 import type { KloqSettings } from "../lib/calendar-config";
 import { masterIdOf } from "../lib/recurrence";
 import { getCalendarSources } from "../lib/calendar-sources";
 import { Kbd } from "../ui/kbd";
 import { Row, Section, Toggle } from "./panel";
+import { useDesignMode } from "./design-mode-provider";
 import { composite, contrastLabel, hex, pageBackground, resolveColor } from "./resolve-color";
+import { timelineAxisOf } from "./timeline-axis";
 
 interface InspectInfo {
   kind: "event" | "slot" | "lane" | "element";
@@ -86,12 +89,17 @@ const timeOf = (instant: string, g: KloqSettings) => {
   });
 };
 
-function describeEvent(block: HTMLElement, event: CalEvent | undefined, g: KloqSettings): InspectInfo {
+function describeEvent(
+  block: HTMLElement,
+  event: CalEvent | undefined,
+  g: KloqSettings,
+  root: HTMLElement | null,
+): InspectInfo {
   const rect = block.getBoundingClientRect();
   const cs = getComputedStyle(block);
   const bg = resolveColor(cs.backgroundColor);
   const ink = resolveColor(cs.color);
-  const flatBg = bg ? composite(bg, pageBackground()) : null;
+  const flatBg = bg ? composite(bg, pageBackground(root)) : null;
   const rows: [string, string][] = [];
   const id = block.dataset.calEvent ?? "";
   if (event) {
@@ -99,14 +107,16 @@ function describeEvent(block: HTMLElement, event: CalEvent | undefined, g: KloqS
     rows.push(["when", event.allDay ? `${event.start} → ${event.end}` : `${timeOf(event.start, g)} – ${timeOf(event.end, g)}`]);
     const cal = event.calendarId ? getCalendarSources().find((c) => c.id === event.calendarId) : undefined;
     if (cal) rows.push(["calendar", cal.name]);
-    rows.push(["colour", event.color ?? (cal ? `${cal.color} (inherited)` : "default")]);
+    rows.push(["color", event.color ?? (cal ? `${cal.color} (inherited)` : "default")]);
     if (event.rrule) rows.push(["rrule", event.rrule]);
   } else rows.push(["id", id]);
   const { day, col, cols, endDay } = block.dataset;
-  if (endDay !== undefined) rows.push(["days", `${Number(day) + 1} → ${Number(endDay) + 1}`]);
+  const lane = block.closest('[data-slot="timeline-lane"]')?.getAttribute("aria-label");
+  if (lane) rows.push(["lane", lane]);
+  else if (endDay !== undefined) rows.push(["days", `${Number(day) + 1} → ${Number(endDay) + 1}`]);
   else if (day !== undefined) rows.push(["column", `day ${Number(day) + 1} · ${Number(col) + 1}/${cols}`]);
   rows.push(["size", `${Math.round(rect.width)} × ${Math.round(rect.height)}`]);
-  rows.push(["bg", `${hex(flatBg)}${bg && (bg.a ?? 1) < 1 ? ` (α ${(bg.a ?? 1).toFixed(2)})` : ""}`]);
+  rows.push(["bg", `${hex(flatBg)}${bg && (bg.a ?? 1) < 1 ? ` · ${Math.round((bg.a ?? 1) * 100)}%` : ""}`]);
   rows.push(["ink", hex(ink)]);
   rows.push(["contrast", contrastLabel(ink, flatBg)]);
   return { kind: "event", label: event?.title || id, rows, rect };
@@ -141,16 +151,57 @@ function describeSlot(canvas: HTMLElement, x: number, y: number, g: KloqSettings
   };
 }
 
-function describeAt(x: number, y: number, store: KloqStore | null, g: KloqSettings): InspectInfo | null {
+/** A timeline cell: the lane under the pointer and the slot it snaps to. */
+function describeLaneSlot(row: HTMLElement, x: number, g: KloqSettings): InspectInfo | null {
+  const axis = timelineAxisOf(row.closest('[data-slot="timeline"]'));
+  if (!axis) return null;
+  const rect = row.getBoundingClientRect();
+  const perMin = axis.slotPx / axis.slotMinutes;
+  const raw = Math.max(0, (x - rect.left) / perMin);
+  const snapped = Math.floor(raw / axis.slotMinutes) * axis.slotMinutes;
+  const clock = (min: number) =>
+    formatMinutes(
+      minutesOfDate(displayDate(axis.startMs + min * 60_000, g.displayZone)),
+      g.timeFormat,
+    );
+  const lane =
+    row.closest('[data-slot="timeline-lane"]')?.getAttribute("aria-label") ??
+    row.dataset.lane ??
+    "lane";
+  return {
+    kind: "slot",
+    label: `${lane} · ${clock(snapped)}`,
+    rows: [
+      ["lane", lane],
+      ["pointer", clock(raw)],
+      ["snaps to", `${clock(snapped)} (${axis.slotMinutes} min)`],
+      ["scale", `${Math.round(perMin * 60)}px / hour`],
+      ["row", `${Math.round(rect.height)}px tall`],
+    ],
+    rect: new DOMRect(rect.left + snapped * perMin, rect.top, axis.slotPx, rect.height),
+  };
+}
+
+function describeAt(
+  x: number,
+  y: number,
+  store: KloqStore | null,
+  g: KloqSettings,
+  root: HTMLElement | null,
+): InspectInfo | null {
   const hit = document.elementFromPoint(x, y) as HTMLElement | null;
   if (!hit || hit.closest("[data-design-overlay]") || hit === document.documentElement || hit === document.body) return null;
+  // an embedded calendar inspects itself, never the page around it
+  if (root && !root.contains(hit)) return null;
   const block = hit.closest<HTMLElement>("[data-cal-event]");
   if (block) {
     const id = block.dataset.calEvent ?? "";
-    return describeEvent(block, store?.get(masterIdOf(id)), g);
+    return describeEvent(block, store?.get(masterIdOf(id)), g, root);
   }
   const canvas = hit.closest<HTMLElement>("[data-cal-canvas]");
   if (canvas) return describeSlot(canvas, x, y, g);
+  const laneRow = hit.closest<HTMLElement>('[data-slot="timeline-row"]');
+  if (laneRow) return describeLaneSlot(laneRow, x, g) ?? describeElement(hit, hit.getBoundingClientRect());
   const lane = hit.closest<HTMLElement>("[data-cal-lane]");
   if (lane) {
     const rect = lane.getBoundingClientRect();
@@ -162,11 +213,12 @@ function describeAt(x: number, y: number, store: KloqStore | null, g: KloqSettin
 /* ── the layer: outline + badge, written imperatively ────────────── */
 
 export function InspectLayer({ store, settings }: { store: KloqStore | null; settings: KloqSettings }) {
+  const { scopeRef } = useDesignMode();
   const outlineRef = React.useRef<HTMLDivElement>(null);
   const badgeRef = React.useRef<HTMLDivElement>(null);
-  const latest = React.useRef({ store, settings });
+  const latest = React.useRef({ store, settings, scopeRef });
   React.useEffect(() => {
-    latest.current = { store, settings };
+    latest.current = { store, settings, scopeRef };
   });
 
   React.useEffect(() => {
@@ -189,8 +241,8 @@ export function InspectLayer({ store, settings }: { store: KloqStore | null; set
     let raf = 0;
     let last = { x: -1, y: -1 };
     const describe = () => {
-      const { store, settings } = latest.current;
-      inspectStore.set(describeAt(last.x, last.y, store, settings));
+      const { store, settings, scopeRef } = latest.current;
+      inspectStore.set(describeAt(last.x, last.y, store, settings, scopeRef?.current ?? null));
     };
     const schedule = () => {
       if (last.x < 0) return;
@@ -252,7 +304,9 @@ export function InspectSection() {
           ))}
         </>
       ) : (
-        <p className="text-muted-foreground">Hover an event for its store record, colour and contrast; a grid cell for the slot it snaps to.</p>
+        <p className="font-sans text-muted-foreground">
+          Hover an event for its store record, color and contrast; a grid cell for the slot it snaps to.
+        </p>
       )}
       <Toggle id="dm-freeze" label={<span>Freeze <Kbd>⌥</Kbd> click</span>} checked={frozen} onChange={inspectStore.freeze} />
     </Section>

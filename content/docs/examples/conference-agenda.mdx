@@ -18,11 +18,11 @@ Nothing can be dragged: every session is read-only.
 - `locale="en-GB"` and `hour12={false}` put every label on a 24-hour clock;
   the sheet formats its own time line with `formatRange` and the same
   options ([Settings](/docs/settings)).
-- `view` and `date` are controlled from the bar above the calendar — plain
-  React state, no chrome inside `<Kloq>`. The segmented control sets `view`;
-  ‹ › call `stepAnchor("day", date, ±1)`, the helper the built-in nav uses.
-  Click a day heading in the programme and the calendar reports back through
-  `onDateChange` and `onViewChange`, opening that day's timetable
+- `view` and `date` are controlled — plain React state passed down. The
+  header is a child of `<Kloq>`, so its segmented control and ‹ › go through
+  `useKloq()` (`switchView`, `step`) and come back as `onViewChange` and
+  `onDateChange`, the same way a click on a day heading in the programme
+  opens that day's timetable
   ([Controlled state](/docs/controlled-state), [Views](/docs/views)).
 - `date` starts on the first conference day. The agenda lists 30 days from
   there; the day view opens on it.
@@ -30,7 +30,10 @@ Nothing can be dragged: every session is read-only.
   `onEventClick`: a slot opens from every view, including the agenda list,
   and replaces the built-in editor rather than stacking on top of it
   ([Slots](/docs/slots)). It receives a `PlacedOccurrence` — `event.source`
-  is the stored session, `startMin` / `endMin` are the grid's minutes.
+  is the stored session, `startMin` / `endMin` are the grid's minutes. The
+  slot unmounts as soon as `onClose` runs, so the sheet keeps its own `open`
+  state and calls `onClose` from `onOpenChangeComplete`, after it has slid
+  out.
 - Tracks are the `location` field, and speakers are `attendees`; "Add to my
   calendar" is `downloadICS(session)` ([ICS](/docs/ics)).
 

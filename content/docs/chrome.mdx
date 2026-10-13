@@ -35,7 +35,7 @@ business.
 | --- | --- | --- |
 | `Kloq.Toolbar` | `KloqToolbarProps` | A bordered app-bar row above the surface. Pure layout — holds no state. With no children it renders the built-in arrangement: nav left, Reset right, no wordmark. |
 | `Kloq.Nav` | `{ className? }` | ‹ › Today, the range title (with its month/year picker), and the view switcher. |
-| `Kloq.Reset` | `{ className? }` | Restore the sample events — through the store, so it hits `onCommit` and persistence like any other change. |
+| `Kloq.Reset` | `{ className? }` | Restore the sample events — through the store, so it hits `onCommit` and persistence like any other change. In a phone-width box it is the icon alone. |
 
 The same components are importable by name — `KloqToolbar`, `KloqNav`,
 `KloqReset` — the statics are a convenience. The toolbar's responsiveness is
@@ -69,10 +69,11 @@ would hide the mistake until a button silently did nothing.
   type={{
     view: { type: "ViewDescriptor", description: "The resolved EFFECTIVE view: columns, dates, today's index — after any responsive collapse." },
     viewSetting: { type: "KloqView", description: "The effective view *setting* (`\"week\"`, `3`, …), not the shape." },
-    intentView: { type: "KloqView | undefined", description: "What the consumer asked for, when a narrow box is overriding it. undefined when the two agree." },
-    collapsed: { type: "boolean | undefined", description: "True while the box is overriding the view (three days, a day, or a month)." },
-    narrow: { type: "boolean | undefined", description: "True below the narrow breakpoint — the nav uses a short title." },
-    fits: { type: "(view: KloqView) => boolean", description: "Whether a view fits the box at its current width; the switcher disables the ones that don't." },
+    collapsed: { optional: true, type: "boolean", description: "True while the box is overriding the view (three days or a day)." },
+    narrow: { optional: true, type: "boolean", description: "True below the narrow breakpoint — the nav uses a short title and Reset drops to its icon. Unset until the box has been measured." },
+    ready: { optional: true, type: "boolean", description: "False on the server and during hydration when the calendar has no `date` / `defaultDate` and `locale` to render from; `date` and `view` are placeholders until it turns true." },
+    timeline: { optional: true, type: "boolean", description: "True when the host passed `lanes`, so a Timeline view exists to switch to." },
+    fits: { optional: true, type: "(view: KloqView) => boolean", description: "Whether a view fits the box at its current width; the switcher disables the ones that don't." },
     date: { type: "Date", description: "The anchor date the view is resolved around." },
     atToday: { type: "boolean", description: "True when today is inside the visible range." },
     lastStep: { type: "StepDirection | null", description: "Direction of the last range step, for directional animation." },
@@ -83,7 +84,7 @@ would hide the mistake until a button silently did nothing.
     "goToDate(date)": { type: "(date: Date) => void", description: "Move the anchor, leaving the view alone." },
     "reset()": { type: "() => void", description: "Restore the sample events." },
     "openCommand() / openShortcuts()": { type: "() => void", description: "Open ⌘K / the ? shortcuts overlay." },
-    keymap: { type: "Keymap | undefined", description: "The host's keymap overrides, so chrome that advertises a key shows the real binding." },
+    keymap: { optional: true, type: "Keymap", description: "The host's keymap overrides, so chrome that advertises a key shows the real binding." },
   }}
 />
 
@@ -116,7 +117,7 @@ function SaveIndicator() {
 Anything inside the toolbar can call `useKloq()` — your components and the
 built-ins read the same context, so a custom Today button is
 `onClick={k.goToday}` and nothing more. Note the distinction the shape
-encodes: `view` is what is *drawn*, `viewSetting` is the current setting, and
-`intentView` remembers what you asked for while a narrow box overrides it —
+encodes: `view` is what is *drawn*, `viewSetting` is the setting behind it,
+and `collapsed` says a narrow box is overriding what the host asked for —
 chrome that steps the range or highlights the active view should read the
 effective one, or ‹ › would step by a week while showing a day.

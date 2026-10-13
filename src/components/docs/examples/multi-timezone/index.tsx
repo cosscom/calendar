@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Kloq, KloqNav, KloqToolbar, localZone, useIsClient, zoneCityLabel, zoneOffsetLabel } from "kloq";
+import { Kloq, localZone, useIsClient, zoneCityLabel, zoneOffsetLabel } from "kloq";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Bar } from "../parts";
 import { DISPLAY_ZONES, GUTTER_ZONES, teamEvents } from "./data";
 
 export default function MultiTimezoneExample() {
@@ -21,10 +23,10 @@ export default function MultiTimezoneExample() {
     setColumns(GUTTER_ZONES.filter((z) => (z === id ? on : columns.includes(z))));
 
   return (
-    <div className="flex h-[30rem] flex-col">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b px-4 py-2.5">
-        <label className="flex items-center gap-2">
-          <span className="font-mono text-xs text-muted-foreground">display zone</span>
+    <div className="@container flex flex-col">
+      <Bar>
+        <Label size="sm">
+          Display zone
           <Select
             items={DISPLAY_ZONES}
             value={zone}
@@ -43,20 +45,20 @@ export default function MultiTimezoneExample() {
               ))}
             </SelectPopup>
           </Select>
-        </label>
+        </Label>
 
-        <div className="flex items-center gap-3">
-          <span className="font-mono text-xs text-muted-foreground">gutter</span>
+        <div role="group" aria-label="Gutter columns" className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <span>gutter</span>
           {GUTTER_ZONES.map((id) => (
-            <label key={id} className="flex items-center gap-1.5 text-sm">
+            <Label key={id} size="sm">
               <Checkbox checked={columns.includes(id)} onCheckedChange={(on) => toggleColumn(id, on)} />
               {zoneCityLabel(id)}
-            </label>
+            </Label>
           ))}
         </div>
-      </div>
+      </Bar>
 
-      <div className="min-h-0 flex-1">
+      <div className="h-136">
         <Kloq
           displayTimeZone={displayTimeZone}
           timeZones={columns.filter((z) => z !== displayTimeZone)}
@@ -67,12 +69,12 @@ export default function MultiTimezoneExample() {
           designMode={false}
           storage={false}
         >
-          <KloqToolbar>
-            <KloqNav />
+          <Kloq.Toolbar>
+            <Kloq.Nav />
             <span className="font-mono text-xs text-muted-foreground tabular-nums">
               {resolvedZone ? `${resolvedZone} · UTC${zoneOffsetLabel(new Date(), resolvedZone)}` : ""}
             </span>
-          </KloqToolbar>
+          </Kloq.Toolbar>
         </Kloq>
       </div>
     </div>

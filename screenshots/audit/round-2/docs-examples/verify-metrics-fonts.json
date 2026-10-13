@@ -1,0 +1,163 @@
+{
+ "booking-page|1440": {
+  "bars": 0,
+  "fought": [],
+  "mix": []
+ },
+ "team-schedule|1440": {
+  "bars": 1,
+  "fought": [],
+  "mix": [
+   [
+    "Geist Mono 12px/400"
+   ]
+  ]
+ },
+ "room-booking|1440": {
+  "bars": 0,
+  "fought": [],
+  "mix": []
+ },
+ "shift-roster|1440": {
+  "bars": 1,
+  "fought": [],
+  "mix": [
+   [
+    "Geist Mono 12px/400"
+   ]
+  ]
+ },
+ "conference-agenda|1440": {
+  "bars": 1,
+  "fought": [],
+  "mix": [
+   [
+    "Inter 14px/600",
+    "Geist Mono 12px/400",
+    "Inter 14px/500"
+   ]
+  ]
+ },
+ "app-shell|1440": {
+  "bars": 0,
+  "fought": [],
+  "mix": []
+ },
+ "server-sync|1440": {
+  "bars": 2,
+  "fought": [
+   {
+    "slot": "slider-value",
+    "text": "600 ms",
+    "computed": "Inter"
+   }
+  ],
+  "mix": [
+   [
+    "Inter 14px/500",
+    "Inter 12px/400"
+   ],
+   [
+    "Geist Mono 12px/400"
+   ]
+  ]
+ },
+ "range-fetching|1440": {
+  "bars": 1,
+  "fought": [],
+  "mix": [
+   [
+    "Geist Mono 12px/400"
+   ]
+  ]
+ },
+ "url-state|1440": {
+  "bars": 1,
+  "fought": [],
+  "mix": [
+   [
+    "Geist Mono 12px/400"
+   ]
+  ]
+ },
+ "custom-persistence|1440": {
+  "bars": 1,
+  "fought": [],
+  "mix": [
+   [
+    "Inter 14px/500",
+    "Geist Mono 12px/400",
+    "Inter 12px/500"
+   ]
+  ]
+ },
+ "ics-import-export|1440": {
+  "bars": 2,
+  "fought": [],
+  "mix": [
+   [
+    "Inter 12px/500",
+    "Geist Mono 12px/400"
+   ],
+   [
+    "Geist Mono 12px/400"
+   ]
+  ]
+ },
+ "custom-event-block|1440": {
+  "bars": 0,
+  "fought": [],
+  "mix": []
+ },
+ "multi-timezone|1440": {
+  "bars": 1,
+  "fought": [],
+  "mix": [
+   [
+    "Inter 14px/500",
+    "Geist Mono 12px/400"
+   ]
+  ]
+ },
+ "linked-calendars|1440": {
+  "bars": 1,
+  "fought": [],
+  "mix": [
+   [
+    "Geist Mono 12px/400"
+   ]
+  ]
+ },
+ "recurring-events|1440": {
+  "bars": 2,
+  "fought": [],
+  "mix": [
+   [
+    "Inter 14px/500",
+    "Inter 12px/400"
+   ],
+   [
+    "Geist Mono 12px/400"
+   ]
+  ]
+ },
+ "commands-and-keys|1440": {
+  "bars": 1,
+  "fought": [],
+  "mix": [
+   [
+    "Inter 12px/500",
+    "Geist Mono 12px/400"
+   ]
+  ]
+ },
+ "quick-add-planner|1440": {
+  "bars": 1,
+  "fought": [],
+  "mix": [
+   [
+    "Inter 12px/500"
+   ]
+  ]
+ }
+}

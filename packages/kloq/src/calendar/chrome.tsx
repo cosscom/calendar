@@ -2,18 +2,16 @@
 
 /** Chrome — the app bar as composable parts; must render inside `<Kloq>`. */
 
-import { Minus, Plus, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { createContext, useContext, type ReactNode } from "react";
 import type { KloqView, ViewDescriptor } from "../lib/calendar-types";
-import { DENSITIES, type KloqDensity } from "../lib/density";
 import type { StepDirection } from "../lib/navigation";
 import type { Keymap } from "../lib/keymap";
 import { cn } from "../lib/utils";
 import { Button } from "../ui/button";
-import { Kbd } from "../ui/kbd";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
-import { useDensity } from "./use-density";
 import { CalendarNav } from "./nav";
+import { useKloqSettings } from "./settings-context";
 
 export interface KloqChrome {
   /** the resolved EFFECTIVE view (a narrow box may force day view) */
@@ -22,8 +20,15 @@ export interface KloqChrome {
   viewSetting: KloqView;
   /** true when a narrow box is overriding the consumer's view */
   collapsed?: boolean;
-  /** true below the narrow breakpoint (phone width) */
+  /** true below the narrow breakpoint (phone width); `undefined` until the box has been measured */
   narrow?: boolean;
+  /**
+   * False on the server and during hydration when the calendar was given no `date`/`defaultDate`
+   * plus `locale` to render from: `date` and `view` are placeholders until it turns true.
+   */
+  ready?: boolean;
+  /** true when the host passed `lanes`, so a Timeline view exists to switch to */
+  timeline?: boolean;
   /** whether a view fits the box at its current width */
   fits?: (view: KloqView) => boolean;
   /** anchor date the view is resolved around */
@@ -74,7 +79,7 @@ export function KloqToolbar({ children, className }: KloqToolbarProps) {
     <header
       className={cn(
         // `flex-wrap` is the toolbar's only responsiveness: nav and controls stack when narrow
-        "flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b px-4 py-2.5",
+        "@container flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b px-4 py-2.5",
         className,
       )}
     >
@@ -90,6 +95,7 @@ export function KloqToolbar({ children, className }: KloqToolbarProps) {
 
 export function KloqNav({ className }: { className?: string }) {
   const k = useKloq();
+  const { locale } = useKloqSettings();
   return (
     <CalendarNav
       className={className}
@@ -104,133 +110,12 @@ export function KloqNav({ className }: { className?: string }) {
       lastStep={k.lastStep}
       collapsed={k.collapsed}
       narrow={k.narrow}
+      ready={k.ready}
+      locale={locale}
+      timeline={k.timeline}
       fits={k.fits}
       keymap={k.keymap}
     />
-  );
-}
-
-/** Zoom the hour scale — `−` / percentage readout (click to reset) / `+`. */
-export function KloqZoom({ className }: { className?: string }) {
-  const d = useDensity();
-  return (
-    <div
-      className={cn("flex items-center rounded-md border p-0.5", className)}
-      role="group"
-      aria-label="Hour size"
-    >
-      <ZoomButton
-        dir={-1}
-        label="Zoom hours out"
-        hint="⇧⌘,"
-        disabled={!d.canZoomOut}
-        onClick={d.zoomOut}
-      />
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button
-              variant="ghost"
-              size="xs"
-              className="h-6 min-w-11 rounded-[5px] px-1 text-xs tabular-nums text-muted-foreground"
-              // never disabled at 100%: keeps a stable tab order
-              onClick={d.resetZoom}
-              aria-label={`Hour size ${d.zoomLabel}. Reset to default`}
-            >
-              {d.zoomLabel}
-            </Button>
-          }
-        />
-        <TooltipPopup>
-          <span className="flex items-center gap-1.5">
-            Default hour size <Kbd>⇧⌘0</Kbd>
-          </span>
-        </TooltipPopup>
-      </Tooltip>
-      <ZoomButton
-        dir={1}
-        label="Zoom hours in"
-        hint="⇧⌘."
-        disabled={!d.canZoomIn}
-        onClick={d.zoomIn}
-      />
-    </div>
-  );
-}
-
-function ZoomButton({
-  dir,
-  label,
-  hint,
-  disabled,
-  onClick,
-}: {
-  dir: StepDirection;
-  label: string;
-  hint: string;
-  disabled: boolean;
-  onClick: () => void;
-}) {
-  const Icon = dir < 0 ? Minus : Plus;
-  return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            aria-label={label}
-            className="size-6 rounded-[5px] text-muted-foreground"
-            disabled={disabled}
-            onClick={onClick}
-          >
-            <Icon />
-          </Button>
-        }
-      />
-      <TooltipPopup>
-        <span className="flex items-center gap-1.5">
-          {label} <Kbd>{hint}</Kbd>
-        </span>
-      </TooltipPopup>
-    </Tooltip>
-  );
-}
-
-const DENSITY_LABELS: Record<KloqDensity, string> = {
-  compact: "Compact",
-  comfortable: "Comfortable",
-};
-
-/** Compact / Comfortable. Pressed toggles, not a `radiogroup` (no arrow-key roving). */
-export function KloqDensityToggle({ className }: { className?: string }) {
-  const d = useDensity();
-  return (
-    <div
-      className={cn("flex items-center rounded-md border p-0.5", className)}
-      role="group"
-      aria-label="Density"
-    >
-      {DENSITIES.map((id) => {
-        const active = d.density === id;
-        return (
-          <Button
-            key={id}
-            variant="ghost"
-            size="xs"
-            aria-pressed={active}
-            data-active={active || undefined}
-            className={cn(
-              "h-6 rounded-[5px] px-2 text-xs text-muted-foreground",
-              "data-active:bg-accent data-active:text-foreground",
-            )}
-            onClick={() => d.setDensity(id)}
-          >
-            {DENSITY_LABELS[id]}
-          </Button>
-        );
-      })}
-    </div>
   );
 }
 
@@ -243,11 +128,22 @@ export function KloqReset({ className }: { className?: string }) {
           <Button
             variant="ghost"
             size="xs"
-            className={cn("text-muted-foreground", className)}
+            className={cn("shrink-0 text-muted-foreground", className)}
             onClick={k.reset}
           >
             <RotateCcw />
-            Reset
+            {/* phone width: the icon alone, so the title keeps its room */}
+            <span
+              className={
+                k.narrow === true
+                  ? "sr-only"
+                  : k.narrow === undefined
+                    ? "@max-[40rem]:sr-only"
+                    : undefined
+              }
+            >
+              Reset
+            </span>
           </Button>
         }
       />

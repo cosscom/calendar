@@ -2,7 +2,7 @@
 
 /** month-view — the 6×7 cell grid; `lib/month-grid` packs placements into per-cell rows. */
 
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type React from "react";
 import {
   formatRange,
@@ -15,7 +15,6 @@ import { hiddenOn, layoutMonth, type MonthLayout, type MonthChip } from "../lib/
 import { useKloqSettings } from "./settings-context";
 import { cn } from "../lib/utils";
 import { ContextMenu, ContextMenuTrigger } from "../ui/context-menu";
-import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { EVENT_COLORS, EVENT_TEXT_CSS } from "../lib/event-palette";
 import {
   createJiggle,
@@ -34,9 +33,14 @@ import {
 import { SPRING, SPRING_MS, ms, prefersReducedMotion } from "../lib/springs";
 import { rovingTab } from "../lib/roving";
 import { eventTitle, fullDate, plural } from "../lib/event-text";
+import { formatDate } from "../lib/date-format";
+import { CELL_HOVER, FOCUS_RING } from "./cell-classes";
+import { EventOverflow } from "./event-overflow";
+import { useCoarsePointer } from "./use-responsive";
 
-// chip (18) + 2px gap
+// chip (18) + 2px gap; on touch the chip is the 24px minimum
 const CHIP_H = 20;
+const CHIP_H_TOUCH = 26;
 const CELL_HEAD = 24;
 // rows assumed before measurement, and on the server
 const DEFAULT_SLOTS = 3;
@@ -59,6 +63,17 @@ interface MonthViewProps {
   onMoveByDays?: (id: string, dayDelta: number) => CommitResult;
 }
 
+const MONTH_YEAR: Intl.DateTimeFormatOptions = { month: "long", year: "numeric" };
+
+const DAY_KEYS: Record<string, (day: number) => number> = {
+  ArrowLeft: (d) => d - 1,
+  ArrowRight: (d) => d + 1,
+  ArrowUp: (d) => d - 7,
+  ArrowDown: (d) => d + 7,
+  Home: (d) => d - (d % 7),
+  End: (d) => d - (d % 7) + 6,
+};
+
 export function MonthView({
   view,
   events,
@@ -75,6 +90,7 @@ export function MonthView({
   const g = useKloqSettings();
   const gridRef = useRef<HTMLDivElement>(null);
   const [slots, setSlots] = useState(DEFAULT_SLOTS);
+  const chipH = useCoarsePointer() ? CHIP_H_TOUCH : CHIP_H;
 
   // measure a real cell: it carries its own padding and border
   useLayoutEffect(() => {
@@ -84,22 +100,64 @@ export function MonthView({
       const cell = grid.querySelector<HTMLElement>("[data-month-day]");
       if (!cell) return;
       const room = cell.clientHeight - CELL_HEAD;
-      setSlots(Math.max(1, Math.floor(room / CHIP_H)));
+      setSlots(Math.max(1, Math.floor(room / chipH)));
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(grid);
     return () => ro.disconnect();
-  }, []);
+  }, [chipH]);
 
   const weeks = Math.max(1, Math.ceil(view.dayCount / 7));
   const layout = useMemo(
     () => layoutMonth(events, { dayCount: view.dayCount, slots }),
     [events, view.dayCount, slots],
   );
+  const rows = useMemo(() => {
+    const out = Array.from({ length: weeks }, () => ({
+      chips: [] as MonthChip[],
+      ids: new Set<string>(),
+    }));
+    for (const chip of layout.chips) {
+      const row = out[chip.week];
+      if (!row) continue;
+      row.chips.push(chip);
+      row.ids.add(chip.event.id);
+    }
+    return out;
+  }, [layout, weeks]);
 
   const month = view.month?.getMonth();
-  const inMonth = (d: Date) => month === undefined || d.getMonth() === month;
+
+  // one day button is in the tab order; arrows move it
+  const [leadDay, setLeadDay] = useState<string | null>(null);
+  const rovingDay = useMemo(() => {
+    const at = leadDay === null ? -1 : view.days.findIndex((d) => d.toDateString() === leadDay);
+    if (at >= 0) return at;
+    if (view.todayIndex >= 0) return view.todayIndex;
+    return Math.max(0, view.days.findIndex((d) => month === undefined || d.getMonth() === month));
+  }, [leadDay, view.days, view.todayIndex, month]);
+  const onFocusDay = useCallback(
+    (day: number) => setLeadDay(view.days[day]?.toDateString() ?? null),
+    [view.days],
+  );
+
+  const onKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLDivElement>) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      const from = (e.target as HTMLElement | null)?.dataset?.monthOpen;
+      const move = DAY_KEYS[e.key];
+      if (from === undefined || !move) return;
+      // `preventDefault()` also tells the document-level keyboard layer to yield
+      e.preventDefault();
+      const next = move(Number(from));
+      if (next < 0 || next >= view.dayCount) return;
+      gridRef.current
+        ?.querySelector<HTMLElement>(`[data-month-open="${next}"]`)
+        ?.focus();
+    },
+    [view.dayCount],
+  );
 
   const [target, setTarget] = useState<CalendarMenuTarget | null>(null);
   const pending = useRef<CalendarMenuTarget | null>(null);
@@ -143,8 +201,9 @@ export function MonthView({
           <div
             ref={gridRef}
             role="table"
-            aria-label={`Month of ${view.month?.toLocaleDateString(g.locale, { month: "long", year: "numeric" }) ?? ""}`}
+            aria-label={`Month of ${view.month ? formatDate(view.month, g.locale, MONTH_YEAR) : ""}`}
             className="flex min-h-0 min-w-0 flex-1 flex-col"
+            onKeyDown={onKeyDown}
           />
         }
       >
@@ -154,12 +213,14 @@ export function MonthView({
               key={i}
               role="columnheader"
               data-cal-day-header
-              className="border-l border-border/70 px-2 py-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground first:border-l-0"
+              className={cn(
+                "truncate border-l border-border/70 py-2 text-xs text-muted-foreground first:border-l-0",
+                compact ? "text-center" : "px-2.5",
+              )}
             >
               <abbr
                 title={view.namesLong[i]}
                 className="no-underline"
-                suppressHydrationWarning
               >
                 {view.namesShort[i]}
               </abbr>
@@ -172,23 +233,30 @@ export function MonthView({
           className="grid min-h-0 flex-1"
           style={{ gridTemplateRows: `repeat(${weeks}, minmax(0, 1fr))` }}
         >
-          {Array.from({ length: weeks }, (_, w) => (
-            <MonthWeekRow
-              key={w}
-              week={w}
-              compact={compact}
-              view={view}
-              layout={layout}
-              slots={slots}
-              inMonth={inMonth}
-              selectedId={selectedId}
-              registerNode={registerNode}
-              onSelect={onSelect}
-              onOpenDay={onOpenDay}
-              rovingId={rovingId}
-              onMoveByDays={onMoveByDays}
-            />
-          ))}
+          {rows.map((row, w) => {
+            const inRow = (day: number) => day >= w * 7 && day < w * 7 + 7;
+            return (
+              <MonthWeekRow
+                key={w}
+                week={w}
+                compact={compact}
+                view={view}
+                layout={layout}
+                chips={row.chips}
+                slots={slots}
+                chipH={chipH}
+                month={month}
+                selectedId={selectedId !== null && row.ids.has(selectedId) ? selectedId : null}
+                rovingId={rovingId == null || row.ids.has(rovingId) ? rovingId : null}
+                rovingDay={inRow(rovingDay) ? rovingDay : -1}
+                registerNode={registerNode}
+                onSelect={onSelect}
+                onOpenDay={onOpenDay}
+                onFocusDay={onFocusDay}
+                onMoveByDays={onMoveByDays}
+              />
+            );
+          })}
         </div>
       </ContextMenuTrigger>
 
@@ -222,48 +290,66 @@ const COLS: React.CSSProperties = {
   gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
 };
 
+const WEEK_COLS = [0, 1, 2, 3, 4, 5, 6];
+
+const DAY_BUTTON = cn(
+  "flex size-6 cursor-pointer items-center justify-center rounded-full text-2xs tabular-nums",
+  CELL_HOVER,
+  FOCUS_RING,
+);
+
 interface WeekRowProps {
   week: number;
-  compact?: boolean;
+  compact: boolean;
   view: ViewDescriptor;
-  layout: ReturnType<typeof layoutMonth>;
+  layout: MonthLayout;
+  chips: MonthChip[];
   slots: number;
-  inMonth: (d: Date) => boolean;
+  chipH: number;
+  month: number | undefined;
   selectedId: string | null;
+  rovingId?: string | null;
+  /** the day button in the tab order, or -1 when it is in another row */
+  rovingDay: number;
   registerNode: (id: string, node: HTMLElement | null) => void;
   onSelect: (id: string | null, opts?: { isNew?: boolean }) => void;
   onOpenDay: (date: Date) => void;
-  rovingId?: string | null;
+  onFocusDay: (day: number) => void;
   onMoveByDays?: (id: string, dayDelta: number) => CommitResult;
 }
 
-function MonthWeekRow({
+const MonthWeekRow = memo(function MonthWeekRow({
   week,
   view,
   layout,
+  chips,
   slots,
-  inMonth,
+  chipH,
+  month,
   selectedId,
   registerNode,
   onSelect,
   onOpenDay,
+  onFocusDay,
   rovingId,
+  rovingDay,
   onMoveByDays,
-  compact = false,
+  compact,
 }: WeekRowProps) {
   const g = useKloqSettings();
   const first = week * 7;
-  const cols = Array.from({ length: 7 }, (_, i) => first + i).filter(
-    (d) => d < view.dayCount,
-  );
-  const chips = layout.chips.filter((c) => c.week === week);
 
   return (
     <div role="row" className="relative grid border-b" style={COLS}>
-      {cols.map((day) => {
+      {WEEK_COLS.map((i) => {
+        const day = first + i;
+        if (day >= view.dayCount) return null;
         const date = view.days[day];
         const isToday = day === view.todayIndex;
+        const inMonth = month === undefined || date.getMonth() === month;
         const count = layout.byDay[day]?.length ?? 0;
+        const overflow = layout.overflow[day] ?? 0;
+        const full = fullDate(date, g.locale);
         return (
           <div
             key={day}
@@ -271,24 +357,26 @@ function MonthWeekRow({
             data-month-day={day}
             aria-label={cellLabel(date, view.namesLong[day], count, g.locale)}
             className={cn(
-              "relative min-w-0 border-l border-border/70 first:border-l-0",
-              !inMonth(date) && "bg-muted/25",
+              "relative min-w-0 border-l border-border/70 first:border-l-0 data-month-drop:bg-accent",
+              !inMonth && "bg-muted/60",
             )}
           >
-            <div className="flex h-6 items-center justify-end px-1">
+            <div className={cn("flex h-6 items-center px-1", compact ? "justify-center" : "justify-end")}>
               <button
                 type="button"
+                data-month-open={day}
+                tabIndex={day === rovingDay ? 0 : -1}
                 onClick={() => onOpenDay(date)}
-                suppressHydrationWarning
-                aria-label={`Open ${fullDate(date, g.locale)}`}
+                onFocus={() => onFocusDay(day)}
+                aria-label={`Open ${full}`}
+                aria-current={isToday ? "date" : undefined}
                 className={cn(
-                  "flex size-5 cursor-pointer items-center justify-center rounded-full text-[11px] tabular-nums outline-none transition-[background-color,color] duration-150",
-                  "hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
+                  DAY_BUTTON,
                   isToday
                     ? "bg-primary font-medium text-primary-foreground hover:bg-primary"
-                    : inMonth(date)
-                      ? "text-foreground/80"
-                      : "text-muted-foreground/60",
+                    : inMonth
+                      ? "text-foreground"
+                      : "text-muted-foreground",
                 )}
               >
                 {date.getDate()}
@@ -296,16 +384,21 @@ function MonthWeekRow({
             </div>
 
             {compact ? (
-              <CompactDay events={layout.byDay[day] ?? []} onOpen={() => onOpenDay(date)} />
-            ) : layout.overflow[day] > 0 ? (
-              <MoreButton
-                day={day}
-                view={view}
-                layout={layout}
-                slots={slots}
-                onSelect={onSelect}
+              <CompactDay events={layout.byDay[day] ?? EMPTY_EVENTS} date={date} onOpenDay={onOpenDay} />
+            ) : (
+              <EventOverflow
+                count={overflow}
+                events={() => hiddenOn(layout, day)}
+                label={`Show ${plural(overflow, "more event")} on ${full}`}
+                heading={full}
+                onSelect={(event) => onSelect(event.id)}
+                rowLabel={(event) => chipLabel(event, date, g.timeFormat)}
+                rowMeta={(event) => (event.allDay ? null : g.formatMinutes(event.startMin))}
+                tabIndex={day === rovingDay ? 0 : -1}
+                className="absolute right-1"
+                style={{ top: CELL_HEAD + (slots - 1) * chipH, height: chipH - 2 }}
               />
-            ) : null}
+            )}
           </div>
         );
       })}
@@ -320,6 +413,7 @@ function MonthWeekRow({
           <MonthChipBar
             key={`${chip.event.id}:${chip.week}`}
             chip={chip}
+            chipH={chipH}
             view={view}
             selected={chip.event.id === selectedId}
             tabIndex={rovingTab(rovingId, chip.event.id)}
@@ -331,11 +425,20 @@ function MonthWeekRow({
       </div>
     </div>
   );
-}
+});
 
+const EMPTY_EVENTS: PlacedEvent[] = [];
 const COMPACT_DOTS = 4;
 
-function CompactDay({ events, onOpen }: { events: PlacedEvent[]; onOpen: () => void }) {
+function CompactDay({
+  events,
+  date,
+  onOpenDay,
+}: {
+  events: PlacedEvent[];
+  date: Date;
+  onOpenDay: (date: Date) => void;
+}) {
   if (events.length === 0) return null;
   const extra = events.length - COMPACT_DOTS;
   return (
@@ -343,14 +446,14 @@ function CompactDay({ events, onOpen }: { events: PlacedEvent[]; onOpen: () => v
       type="button"
       tabIndex={-1}
       aria-hidden
-      onClick={onOpen}
-      className="absolute inset-x-0 top-6 bottom-0 flex cursor-pointer flex-wrap content-start justify-center gap-1 px-1 pt-0.5"
+      onClick={() => onOpenDay(date)}
+      className="absolute inset-x-0 top-6 bottom-0 flex cursor-pointer flex-wrap content-start justify-center gap-1 px-1 pt-0.5 outline-none"
     >
       {events.slice(0, COMPACT_DOTS).map((e) => (
         <span key={e.id} className={cn("size-1.5 rounded-full", EVENT_COLORS[e.color].bar)} />
       ))}
       {extra > 0 ? (
-        <span className="basis-full text-center text-[9px] leading-none text-muted-foreground">+{extra}</span>
+        <span className="basis-full text-center text-3xs leading-none text-muted-foreground">+{extra}</span>
       ) : null}
     </button>
   );
@@ -388,6 +491,7 @@ export function chipLabel(
 
 interface ChipBarProps {
   chip: MonthChip;
+  chipH: number;
   view: ViewDescriptor;
   selected: boolean;
   tabIndex?: number;
@@ -420,16 +524,23 @@ interface MonthDrag {
   reduced: boolean;
 }
 
-function monthDayAt(x: number, y: number): number | null {
+const LIFT_Z = "60";
+
+function monthCellAt(x: number, y: number): HTMLElement | null {
   for (const el of document.elementsFromPoint(x, y)) {
-    const day = (el as HTMLElement).dataset?.monthDay;
-    if (day !== undefined) return Number(day);
+    if ((el as HTMLElement).dataset?.monthDay !== undefined) return el as HTMLElement;
   }
   return null;
 }
 
-function MonthChipBar({
+function monthDayAt(x: number, y: number): number | null {
+  const day = monthCellAt(x, y)?.dataset.monthDay;
+  return day === undefined ? null : Number(day);
+}
+
+const MonthChipBar = memo(function MonthChipBar({
   chip,
+  chipH,
   view,
   selected,
   tabIndex,
@@ -450,10 +561,8 @@ function MonthChipBar({
   const washCell = (cell: HTMLElement | null) => {
     const d = drag.current;
     if (!d || d.hover === cell) return;
-    if (d.hover) d.hover.style.backgroundColor = "";
-    if (cell)
-      cell.style.backgroundColor =
-        "color-mix(in oklab, var(--accent) 55%, transparent)";
+    d.hover?.removeAttribute("data-month-drop");
+    cell?.setAttribute("data-month-drop", "");
     d.hover = cell;
   };
 
@@ -474,7 +583,7 @@ function MonthChipBar({
       height: `${rect.height}px`,
       margin: "0",
       pointerEvents: "none",
-      zIndex: "60",
+      zIndex: LIFT_Z,
       transformOrigin: "50% 50%",
       opacity: "1",
     } satisfies Partial<CSSStyleDeclaration>);
@@ -505,6 +614,7 @@ function MonthChipBar({
         lift.style.setProperty("--kloq-lift", liftOf(dd.jiggle).toFixed(3));
       }
       lift.style.transform = tf;
+      washCell(monthCellAt(dd.x, dd.y));
       dd.raf = requestAnimationFrame(frame);
     };
     d.raf = requestAnimationFrame(frame);
@@ -534,7 +644,7 @@ function MonthChipBar({
     if (!d) return;
     drag.current = null;
     cancelAnimationFrame(d.raf);
-    if (d.hover) d.hover.style.backgroundColor = "";
+    d.hover?.removeAttribute("data-month-drop");
     if (!d.moved || !d.lift || !d.origin) return;
     suppressClick.current = true;
     const lift = d.lift;
@@ -651,14 +761,6 @@ function MonthChipBar({
             d.x = e.clientX;
             d.y = e.clientY;
             d.t = e.timeStamp;
-            let cell: HTMLElement | null = null;
-            for (const el of document.elementsFromPoint(e.clientX, e.clientY)) {
-              if ((el as HTMLElement).dataset?.monthDay !== undefined) {
-                cell = el as HTMLElement;
-                break;
-              }
-            }
-            washCell(cell);
           },
           onPointerUp: (e: React.PointerEvent<HTMLButtonElement>) => {
             endDrag(e.currentTarget, true);
@@ -692,16 +794,16 @@ function MonthChipBar({
       tabIndex={tabIndex}
       aria-label={chipLabel(event, view.days[chip.startDay], g.timeFormat)}
       className={cn(
-        "pointer-events-auto absolute z-10 flex cursor-pointer items-center gap-1 overflow-hidden rounded-[4px] px-1 text-left text-[11px] leading-none outline-none transition-[background-color,box-shadow] duration-150",
-        "focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
-        banner ? cn(c.tint, c.ink) : "hover:bg-accent/60",
+        "pointer-events-auto absolute z-10 flex cursor-pointer items-center gap-1 overflow-hidden rounded-xs px-1 text-left text-2xs leading-none transition-[background-color,box-shadow] duration-150 focus-visible:z-20",
+        FOCUS_RING,
+        banner ? cn(c.tint, c.ink) : "hover:bg-accent",
         selected && cn("z-20 ring-2", c.ring),
         chip.continuesBefore && "rounded-l-none",
         chip.continuesAfter && "rounded-r-none",
       )}
       style={{
-        top: CELL_HEAD + chip.slot * CHIP_H,
-        height: CHIP_H - 2,
+        top: CELL_HEAD + chip.slot * chipH,
+        height: chipH - 2,
         left: `calc(${(chip.startCol / 7) * 100}% + 3px)`,
         width: `calc(${(span / 7) * 100}% - 6px)`,
         ...(banner ? { color: EVENT_TEXT_CSS } : null),
@@ -723,73 +825,4 @@ function MonthChipBar({
       )}
     </button>
   );
-}
-
-interface MoreButtonProps {
-  day: number;
-  view: ViewDescriptor;
-  layout: MonthLayout;
-  slots: number;
-  onSelect: (id: string | null, opts?: { isNew?: boolean }) => void;
-}
-
-// hidden list derived on open, not render: a closed popover's children still evaluate
-function MoreButton({ day, view, layout, slots, onSelect }: MoreButtonProps) {
-  const g = useKloqSettings();
-  const [open, setOpen] = useState(false);
-  const date = view.days[day];
-  const n = layout.overflow[day] ?? 0;
-  if (n === 0) return null;
-  const hidden = open ? hiddenOn(layout, day) : [];
-
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
-        data-cal-more
-        className="absolute right-1 z-20 cursor-pointer truncate rounded-[4px] px-1 text-[11px] leading-none text-muted-foreground outline-none transition-colors duration-150 hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
-        style={{ top: CELL_HEAD + (slots - 1) * CHIP_H, height: CHIP_H - 2 }}
-        aria-label={`Show ${plural(n, "more event")} on ${fullDate(date, g.locale)}`}
-      >
-        +{n} more
-      </PopoverTrigger>
-      <PopoverPopup className="w-56" side="bottom" align="center">
-        <div className="flex flex-col gap-1">
-          <div
-            className="px-1 pb-1 text-xs font-medium text-muted-foreground"
-            suppressHydrationWarning
-          >
-            {fullDate(date, g.locale)}
-          </div>
-          {hidden.map((event) => {
-            const c = EVENT_COLORS[event.color];
-            return (
-              <button
-                key={event.id}
-                type="button"
-                aria-label={chipLabel(event, date, g.timeFormat)}
-                onClick={() => {
-                  setOpen(false);
-                  onSelect(event.id);
-                }}
-                className="flex cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-xs outline-none transition-colors duration-150 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <span
-                  aria-hidden
-                  className={cn("size-1.5 shrink-0 rounded-full", c.bar)}
-                />
-                <span className="truncate font-medium">
-                  {eventTitle(event)}
-                </span>{" "}
-                {event.allDay ? null : (
-                  <span className="ms-auto shrink-0 text-muted-foreground">
-                    {g.formatMinutes(event.startMin)}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </PopoverPopup>
-    </Popover>
-  );
-}
+});

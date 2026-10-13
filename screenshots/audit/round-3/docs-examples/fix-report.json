@@ -1,0 +1,242 @@
+{
+  "area": "docs-examples",
+  "round": 3,
+  "counts": {
+    "deferred": 1,
+    "fixed": 15
+  },
+  "screenshots": 916,
+  "sweep": "light + dark at 320 / 360 / 375 / 768 / 1440 with reduced motion, plus light-1440 and dark-375 with motion allowed (suffix -motion)",
+  "findings": {
+    "EX-39": {
+      "status": "deferred",
+      "how": "Library regression, fixed by kloq-views. Re-checked: multi-timezone, custom-event-block and room-booking have nothing past the frame edge and no overlapping readout at 320 / 360 / 375 / 768 / 1440 in the final sweep.",
+      "files": [],
+      "evidence": [
+        "14-multi-timezone-default--light-320.png",
+        "14-multi-timezone-default--light-375.png",
+        "13-custom-event-block-default--light-768.png",
+        "04-room-booking-default--light-320.png",
+        "_metrics.json (clipped: 0 of 228)"
+      ]
+    },
+    "EX-20": {
+      "status": "fixed",
+      "how": "server-sync, range-fetching and custom-persistence no longer force a week: they show Day in a 280–464px frame and Week at 912px. url-state keeps the collapse on and writes the view on screen to the URL (view=day when narrow, view=week when wide); view changes use replaceState, dates pushState, so the back button is not trapped. MDX rewritten to match.",
+      "files": [
+        "src/components/docs/examples/server-sync/index.tsx",
+        "src/components/docs/examples/range-fetching/index.tsx",
+        "src/components/docs/examples/custom-persistence/index.tsx",
+        "src/components/docs/examples/url-state/index.tsx",
+        "content/docs/examples/url-state.mdx"
+      ],
+      "evidence": [
+        "08-server-sync-default--light-375.png",
+        "09-range-fetching-default--light-320.png",
+        "11-custom-persistence-default--light-768.png",
+        "10-url-state-default--light-375.png",
+        "10-url-state-after-back--light-375.png",
+        "_metrics.json (probes.view, probes.url, probes.afterBack)"
+      ]
+    },
+    "EX-37": {
+      "status": "fixed",
+      "how": "Frame header: the tab list scrolls inside its own strip and 'Restart preview' is pinned beside it, so it is inside the frame at 320 and 360; the four tabs fit without scrolling from 375. recurring-events' segmented control fills and truncates; planner and QuickAddInput phrase buttons truncate inside the bar. Nothing extends past a frame edge at any width.",
+      "files": [
+        "src/components/docs/example-frame.tsx",
+        "src/components/docs/examples/recurring-events/index.tsx",
+        "src/components/docs/examples/quick-add-planner/index.tsx",
+        "src/components/docs/quick-add-input-demo.tsx"
+      ],
+      "evidence": [
+        "11-custom-persistence-default--light-320.png",
+        "16-recurring-events-default--light-320.png",
+        "18-quick-add-planner-default--light-320.png",
+        "17-commands-and-keys-default--light-360.png",
+        "02-booking-page-default--light-375.png",
+        "_metrics.json (clipped: 0 of 228)"
+      ]
+    },
+    "EX-38": {
+      "status": "fixed",
+      "how": "The gallery is a container: one column until the docs column reaches 672px (so one 464px card per row at 768), two above. Schematics were tightened for the narrowest card (280px at a 320 viewport): shorter literal strings, narrower lines, wider gutters. No cut or truncated node in any thumbnail at 320 / 360 / 375 / 768 / 1440.",
+      "files": [
+        "src/components/docs/example-gallery.tsx",
+        "src/components/docs/examples/thumbs.tsx"
+      ],
+      "evidence": [
+        "01-gallery-full-mounted--light-768.png",
+        "01-gallery-full-mounted--light-320.png",
+        "01-gallery-top--light-768.png",
+        "_metrics.json (gallery[].cardWidth, thumbCuts: 0 in 12 of 12)"
+      ]
+    },
+    "EX-40": {
+      "status": "fixed",
+      "how": "The export button is named for the view on screen ('Export visible day' / 'week') and exports that range; with nothing in range it says 'nothing to export' with no tick and no download. After an import that lands outside the range the calendar goes to the first imported event and says so. The calendar box is h-136, giving the grid 246px at 320 and 318px at 375 (154 / 190 before).",
+      "files": [
+        "src/components/docs/examples/ics-import-export/index.tsx",
+        "content/docs/examples/ics-import-export.mdx"
+      ],
+      "evidence": [
+        "12-ics-import-export-imported--light-375.png",
+        "12-ics-import-export-exported--light-375.png",
+        "12-ics-import-export-exported--light-1440.png",
+        "12-ics-import-export-default--light-320.png",
+        "_metrics.json (probes.imported, probes.exported)",
+        "probe-12-ics-import-jump--light-375.png (import on Wed in Day view → calendar moves to Tue, Oct 13; empty export → \"nothing to export\", no download, no code pane)"
+      ]
+    },
+    "EX-41": {
+      "status": "fixed",
+      "how": "app-shell's prose now describes the source under it (flex h-136 row, container-query sidebar, ~730px cell, stock collapse) — the custom breakpoint it used to explain was removed because it never took effect in the frame. All 17 pages re-read against their source; see EX-15.",
+      "files": [
+        "content/docs/examples/app-shell.mdx",
+        "src/components/docs/examples/app-shell/index.tsx",
+        "src/components/docs/examples/registry.ts"
+      ],
+      "evidence": [
+        "07-app-shell-default--light-1440.png",
+        "07-app-shell-default--light-768.png"
+      ]
+    },
+    "EX-12": {
+      "status": "fixed",
+      "how": "`Nav`'s title has the stock strip's type (Inter, medium, 12px, 14px on a phone) and the same long / short switch; Today is muted at today, not disabled, as in the stock strip; app-shell uses `Nav` whole, with no third heading treatment.",
+      "files": [
+        "src/components/docs/examples/parts.tsx",
+        "src/components/docs/examples/app-shell/index.tsx"
+      ],
+      "evidence": [
+        "02-booking-page-default--light-1440.png",
+        "08-server-sync-default--light-1440.png",
+        "07-app-shell-default--dark-1440.png",
+        "_metrics.json (probes.navTitle)"
+      ]
+    },
+    "EX-15": {
+      "status": "fixed",
+      "how": "'1 request' / '1 event' pluralise; prose bolds the labels as written (Reject writes, Clear this tenant); the commands-and-keys description names the bindings row; recurring-events says 'readout', not 'column'. Also corrected on the re-read: room-booking and shift-roster constants and bar height, multi-timezone's readout call, the ICS button name, the planner's mirror and parser rules, booking's form, the conference sheet.",
+      "files": [
+        "src/components/docs/examples/range-fetching/index.tsx",
+        "src/components/docs/examples/registry.ts",
+        "content/docs/examples/server-sync.mdx",
+        "content/docs/examples/custom-persistence.mdx",
+        "content/docs/examples/commands-and-keys.mdx",
+        "content/docs/examples/recurring-events.mdx",
+        "content/docs/examples/room-booking.mdx",
+        "content/docs/examples/shift-roster.mdx",
+        "content/docs/examples/multi-timezone.mdx",
+        "content/docs/examples/quick-add-planner.mdx",
+        "content/docs/examples/booking-page.mdx",
+        "content/docs/examples/conference-agenda.mdx"
+      ],
+      "evidence": [
+        "09-range-fetching-default--light-1440.png",
+        "09-range-fetching-default--light-375.png"
+      ]
+    },
+    "EX-16": {
+      "status": "fixed",
+      "how": "All 17 share one root (`@container flex flex-col`) with the calendar in a fixed box. `responsive` is the default in 15; the two that pass false say why (booking shows three host days at every width, linked-calendars pins month and day). booking's dead `flex-1` is gone: the stacked calendar is 448px.",
+      "files": [
+        "src/components/docs/examples/*/index.tsx"
+      ],
+      "evidence": [
+        "02-booking-page-form-filled--light-375.png",
+        "04-room-booking-default--light-1440.png",
+        "03-team-schedule-default--light-768.png"
+      ]
+    },
+    "EX-45": {
+      "status": "fixed",
+      "how": "The sheet holds its own `open` state and calls `onClose` from `onOpenChangeComplete`, so it slides out before the slot unmounts: with motion allowed it is still present 60ms after Escape and gone by 760ms; under reduced motion it leaves at once.",
+      "files": [
+        "src/components/docs/examples/conference-agenda/index.tsx",
+        "content/docs/examples/conference-agenda.mdx"
+      ],
+      "evidence": [
+        "06-conference-agenda-timetable-session-sheet--light-1440-motion.png",
+        "_metrics.json (probes.sheetExit: presentAt60ms true in both motion passes)"
+      ]
+    },
+    "EX-46": {
+      "status": "fixed",
+      "how": "StatusBar is px-4, the same inset as the frames and every Bar.",
+      "files": [
+        "src/components/docs/ui/live-frame.tsx"
+      ],
+      "evidence": [
+        "20-quick-add-input-demo-default--light-375.png",
+        "19-constraints-demo-default--light-375.png"
+      ]
+    },
+    "EX-30": {
+      "status": "fixed",
+      "how": "The confirm card is ui/form with a FieldError under each Field: an empty or malformed submit sets aria-invalid, the destructive border and an inline message; no browser bubble.",
+      "files": [
+        "src/components/docs/examples/booking-page/index.tsx"
+      ],
+      "evidence": [
+        "02-booking-page-form-invalid--light-1440.png",
+        "02-booking-page-form-invalid--light-375.png",
+        "_metrics.json (probes.invalid)"
+      ]
+    },
+    "EX-42": {
+      "status": "fixed",
+      "how": "The `**:data-slot:font-sans` reset is deleted; server-sync's SliderValue computes Geist Mono in all 12 passes.",
+      "files": [
+        "src/components/docs/examples/parts.tsx"
+      ],
+      "evidence": [
+        "08-server-sync-default--light-1440.png",
+        "_metrics.json (probes.sliderValueFont)"
+      ]
+    },
+    "EX-43": {
+      "status": "fixed",
+      "how": "No MIRROR constant: the mirror takes its box, padding, font and line height from the input's computed style (re-read on resize) and lies over a normally styled Input. Box delta 0 and equal scrollLeft at every width. The mirror also draws overruled phrases struck through and each kind with its own QUICK_ADD_KINDS mark.",
+      "files": [
+        "src/components/docs/examples/quick-add-planner/index.tsx",
+        "content/docs/examples/quick-add-planner.mdx"
+      ],
+      "evidence": [
+        "18-quick-add-planner-typed--light-1440.png",
+        "18-quick-add-planner-typed--dark-360.png",
+        "18-quick-add-planner-long-input--light-375.png",
+        "_metrics.json (probes.mirror)"
+      ]
+    },
+    "EX-44": {
+      "status": "fixed",
+      "how": "app-shell marks the route with aria-current and styles the ghost button on it, as the site nav does; the ICS file picker is a plain hidden <input type=file> opened by a Button; the frame's restart button has a ui/tooltip, not a native title.",
+      "files": [
+        "src/components/docs/examples/app-shell/index.tsx",
+        "src/components/docs/examples/ics-import-export/index.tsx",
+        "src/components/docs/example-frame.tsx"
+      ],
+      "evidence": [
+        "07-app-shell-default--light-1440.png",
+        "02-booking-page-statusbar-reset-hover--light-1440.png"
+      ]
+    },
+    "EX-34": {
+      "status": "fixed",
+      "how": "Source panes take the preview's measured height and the code scrolls inside: frame height is identical on Preview and index.tsx in 204 of 204 measurements.",
+      "files": [
+        "src/components/docs/example-frame.tsx",
+        "src/components/docs/example.tsx"
+      ],
+      "evidence": [
+        "02-booking-page-source-tab--light-1440.png",
+        "02-booking-page-source-tab--light-375.png",
+        "_metrics.json (tabHeights)"
+      ]
+    }
+  },
+  "also": [
+    "room-booking and shift-roster: designMode re-enabled (hint on). Panel opened at every width: one panel, no document overflow, inspect shows the lane.",
+    "quick-add-planner: passes result.ignored to highlightSegments, draws QUICK_ADD_KINDS marks, a fourth phrase shows an overruled length."
+  ]
+}

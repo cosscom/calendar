@@ -1,0 +1,585 @@
+{
+ "views": {
+  "month": {
+   "initial": {
+    "events": [
+     {
+      "id": "kloq-source",
+      "l": 250,
+      "t": 243,
+      "w": 117,
+      "h": 18,
+      "text": "kloq Source — your copy lands 4:04 PM"
+     }
+    ],
+    "said": [
+     "Month view, September 28 to November 8"
+    ],
+    "card": "You · pending",
+    "dialog": null,
+    "menu": null
+   },
+   "afterDrag": {
+    "events": [
+     {
+      "id": "kloq-source",
+      "l": 250,
+      "t": 243,
+      "w": 117,
+      "h": 18,
+      "text": "kloq Source — your copy lands 4:04 PM"
+     }
+    ],
+    "said": [],
+    "card": "You · pending",
+    "dialog": null,
+    "menu": null
+   },
+   "afterKeys": {
+    "events": [
+     {
+      "id": "kloq-source",
+      "l": 250,
+      "t": 243,
+      "w": 117,
+      "h": 18,
+      "text": "kloq Source — your copy lands 4:04 PM"
+     }
+    ],
+    "said": [],
+    "card": "You · pending",
+    "dialog": null,
+    "menu": null
+   },
+   "menu": [
+    "Edit",
+    "Duplicate ⌥ drag",
+    "Copy ⌘ C",
+    "Cut ⌘ X (disabled)",
+    " (disabled)",
+    "Copy as ICS",
+    "Delete ⌫ (disabled)"
+   ]
+  },
+  "week": {
+   "initial": {
+    "events": [
+     {
+      "id": "kloq-source",
+      "l": 332,
+      "t": 270,
+      "w": 261,
+      "h": 36,
+      "text": "kloq Source — your copy lands 4:04 PM – 4:34 PM"
+     }
+    ],
+    "said": [
+     "Week view needs a wider calendar. 3 day view, October 13 to October 15"
+    ],
+    "card": "You · pending",
+    "dialog": null,
+    "menu": null
+   },
+   "afterDrag": {
+    "events": [
+     {
+      "id": "kloq-source",
+      "l": 332,
+      "t": 270,
+      "w": 261,
+      "h": 36,
+      "text": "kloq Source — your copy lands 4:04 PM – 4:34 PM"
+     }
+    ],
+    "said": [],
+    "card": "You · pending",
+    "dialog": null,
+    "menu": null
+   },
+   "afterKeys": {
+    "events": [
+     {
+      "id": "kloq-source",
+      "l": 332,
+      "t": 270,
+      "w": 261,
+      "h": 36,
+      "text": "kloq Source — your copy lands 4:04 PM – 4:34 PM"
+     }
+    ],
+    "said": [],
+    "card": "You · pending",
+    "dialog": null,
+    "menu": null
+   },
+   "menu": [
+    "Edit",
+    "Duplicate ⌥ drag",
+    "Copy ⌘ C",
+    "Cut ⌘ X (disabled)",
+    " (disabled)",
+    "Copy as ICS",
+    "Delete ⌫ (disabled)"
+   ]
+  },
+  "agenda": {
+   "initial": {
+    "events": [
+     {
+      "id": "kloq-source",
+      "l": 48,
+      "t": 86,
+      "w": 768,
+      "h": 32,
+      "text": "4:04 PM – 4:34 PM kloq Source — your copy lands components/kloq/"
+     }
+    ],
+    "said": [
+     "Agenda view, October 13 to November 11"
+    ],
+    "card": "You · pending",
+    "dialog": null,
+    "menu": null
+   },
+   "afterDrag": {
+    "events": [
+     {
+      "id": "kloq-source",
+      "l": 48,
+      "t": 86,
+      "w": 768,
+      "h": 32,
+      "text": "4:04 PM – 4:34 PM kloq Source — your copy lands components/kloq/"
+     }
+    ],
+    "said": [],
+    "card": "You · pending",
+    "dialog": null,
+    "menu": null
+   },
+   "afterKeys": {
+    "events": [
+     {
+      "id": "kloq-source",
+      "l": 48,
+      "t": 86,
+      "w": 768,
+      "h": 32,
+      "text": "4:04 PM – 4:34 PM kloq Source — your copy lands components/kloq/"
+     }
+    ],
+    "said": [],
+    "card": "You · pending",
+    "dialog": null,
+    "menu": null
+   },
+   "menu": [
+    "Edit",
+    "Duplicate ⌥ drag",
+    "Copy ⌘ C",
+    "Cut ⌘ X (disabled)",
+    " (disabled)",
+    "Copy as ICS",
+    "Delete ⌫ (disabled)"
+   ]
+  },
+  "year": {
+   "initial": {
+    "events": [],
+    "said": [
+     "Year view, 2026"
+    ],
+    "card": "You · pending",
+    "dialog": null,
+    "menu": null
+   },
+   "note": "invite not rendered as an event node in this view"
+  },
+  "day": {
+   "initial": {
+    "events": [],
+    "said": [
+     "Day view, January 12"
+    ],
+    "card": "You · pending",
+    "dialog": null,
+    "menu": null
+   },
+   "note": "invite not rendered as an event node in this view"
+  }
+ },
+ "touch": {
+  "initial": {
+   "events": [
+    {
+     "id": "kloq-source",
+     "l": 66,
+     "t": 241,
+     "w": 306,
+     "h": 28,
+     "text": "kloq Source — your copy lands 4:04 PM – 4:34 PM"
+    }
+   ],
+   "said": [],
+   "card": "You · pending",
+   "dialog": null,
+   "menu": null
+  },
+  "midLongPressDrag": {
+   "events": [
+    {
+     "id": "kloq-source",
+     "l": 66,
+     "t": 241,
+     "w": 306,
+     "h": 28,
+     "text": "kloq Source — your copy lands 4:04 PM – 4:34 PM"
+    }
+   ],
+   "said": [],
+   "card": "You · pending",
+   "dialog": null,
+   "menu": null
+  },
+  "afterLongPressDrag": {
+   "events": [
+    {
+     "id": "kloq-source",
+     "l": 66,
+     "t": 241,
+     "w": 306,
+     "h": 28,
+     "text": "kloq Source — your copy lands 4:04 PM – 4:34 PM"
+    }
+   ],
+   "said": [],
+   "card": "You · pending",
+   "dialog": null,
+   "menu": null
+  }
+ },
+ "create-1520": {
+  "afterC": {
+   "events": [
+    {
+     "id": "kloq-source",
+     "l": 466,
+     "t": 270,
+     "w": 128,
+     "h": 36,
+     "text": "kloq Source — your copy lands 4:04 PM – 4:34 PM"
+    },
+    {
+     "id": "ev-a08ec1a2-39",
+     "l": 332,
+     "t": 265,
+     "w": 128,
+     "h": 36,
+     "text": "Untitled 4 PM – 4:30 PM"
+    }
+   ],
+   "said": [
+    "Overlaps kloq Source — your copy lands",
+    "New event created, Wednesday, 4 PM – 4:30 PM"
+   ],
+   "card": "You · pending",
+   "dialog": "4 PM – 4:30 PM Wednesday 30min All day Overlaps kloq Source — your copy lands Color Show as Busy Free Add Repeat Remind Place Meet Guests esc close Create event",
+   "menu": null
+  }
+ },
+ "create-1000": {
+  "afterC": {
+   "events": [
+    {
+     "id": "kloq-source",
+     "l": 332,
+     "t": 270,
+     "w": 261,
+     "h": 36,
+     "text": "kloq Source — your copy lands 4:04 PM – 4:34 PM"
+    },
+    {
+     "id": "ev-40c4615d-da",
+     "l": 332,
+     "t": 113,
+     "w": 261,
+     "h": 36,
+     "text": "Untitled 2 PM – 2:30 PM"
+    }
+   ],
+   "said": [
+    "New event created, Wednesday, 2 PM – 2:30 PM"
+   ],
+   "card": "You · pending",
+   "dialog": "2 PM – 2:30 PM Wednesday 30min All day Color Show as Busy Free Add Repeat Remind Place Meet Guests esc close Create event ⌘ ↵",
+   "menu": null
+  }
+ },
+ "create-2230": {
+  "afterC": {
+   "events": [
+    {
+     "id": "kloq-source",
+     "l": 332,
+     "t": 270,
+     "w": 261,
+     "h": 36,
+     "text": "kloq Source — your copy lands 4:04 PM – 4:34 PM"
+    },
+    {
+     "id": "ev-25ea6d47-68",
+     "l": 332,
+     "t": 455,
+     "w": 261,
+     "h": 36,
+     "text": "Untitled 6:30 PM – 7 PM"
+    }
+   ],
+   "said": [
+    "New event created, Wednesday, 6:30 PM – 7 PM"
+   ],
+   "card": "You · pending",
+   "dialog": "6:30 PM – 7 PM Wednesday 30min All day Color Show as Busy Free Add Repeat Remind Place Meet Guests esc close Create event ⌘ ↵",
+   "menu": null
+  }
+ },
+ "copy": {
+  "afterDuplicate": {
+   "events": [
+    {
+     "id": "kloq-source",
+     "l": 332,
+     "t": 270,
+     "w": 261,
+     "h": 36,
+     "text": "kloq Source — your copy lands 4:04 PM – 4:34 PM"
+    },
+    {
+     "id": "ev-02a6894d-18",
+     "l": 332,
+     "t": 308,
+     "w": 261,
+     "h": 36,
+     "text": "kloq Source — your copy lands 4:34 PM – 5:04 PM"
+    }
+   ],
+   "said": [
+    "Event details open, press Tab to edit",
+    "kloq Source — your copy lands duplicated"
+   ],
+   "card": "You · pending",
+   "dialog": null,
+   "menu": null
+  },
+  "copyPanel": [
+   "Event title",
+   "Change time, currently 4:34 PM",
+   "All day",
+   "blue",
+   "",
+   "violet",
+   "",
+   "emerald",
+   "",
+   "amber",
+   "",
+   "rose",
+   "",
+   "Busy",
+   "",
+   "Free",
+   "",
+   "Location",
+   "Add recurrence",
+   "Add reminder",
+   "Add video call",
+   "Event description",
+   "Yes",
+   "",
+   "Maybe",
+   "",
+   "No",
+   "",
+   "Mark kloq as optional",
+   "Set RSVP for kloq — currently ",
+   "Remove kloq",
+   "Mark You as optional",
+   "Set RSVP for You — currently A",
+   "Remove You",
+   "Add guest by email",
+   "Delete event",
+   "Export .ics",
+   "Close",
+   "Done ⌘ ↵"
+  ],
+  "afterCopyRsvpYes": {
+   "events": [
+    {
+     "id": "kloq-source",
+     "l": 332,
+     "t": 270,
+     "w": 261,
+     "h": 36,
+     "text": "kloq Source — your copy lands 4:04 PM – 4:34 PM"
+    },
+    {
+     "id": "ev-02a6894d-18",
+     "l": 332,
+     "t": 308,
+     "w": 261,
+     "h": 36,
+     "text": "kloq Source — your copy lands 4:34 PM – 5:04 PM"
+    }
+   ],
+   "said": [
+    "Event details open, press Tab to edit"
+   ],
+   "card": "You · pending",
+   "dialog": "4:34 PM – 5:04 PM Wednesday 30min All day Color Show as Busy Free Place Add Repeat Remind Meet 2 guests · 2 yes Going? Yes Maybe No KL kloq Accepted YO Youyou A",
+   "menu": null
+  },
+  "afterCopyDrag": {
+   "events": [
+    {
+     "id": "kloq-source",
+     "l": 332,
+     "t": 270,
+     "w": 261,
+     "h": 36,
+     "text": "kloq Source — your copy lands 4:04 PM – 4:34 PM"
+    },
+    {
+     "id": "ev-02a6894d-18",
+     "l": 332,
+     "t": 360,
+     "w": 261,
+     "h": 36,
+     "text": "kloq Source — your copy lands 5:15 PM – 5:45 PM"
+    }
+   ],
+   "said": [
+    "kloq Source — your copy lands moved to Wednesday, 5:15 PM – 5:45 PM"
+   ],
+   "card": "You · pending",
+   "dialog": null,
+   "menu": null
+  },
+  "afterCopyDelete": {
+   "events": [
+    {
+     "id": "kloq-source",
+     "l": 332,
+     "t": 270,
+     "w": 261,
+     "h": 36,
+     "text": "kloq Source — your copy lands 4:04 PM – 4:34 PM"
+    }
+   ],
+   "said": [
+    "Event details open, press Tab to edit",
+    "kloq Source — your copy lands deleted"
+   ],
+   "card": "You · pending",
+   "dialog": null,
+   "menu": null
+  },
+  "afterUndo": {
+   "events": [
+    {
+     "id": "kloq-source",
+     "l": 332,
+     "t": 270,
+     "w": 261,
+     "h": 36,
+     "text": "kloq Source — your copy lands 4:04 PM – 4:34 PM"
+    },
+    {
+     "id": "ev-02a6894d-18",
+     "l": 332,
+     "t": 360,
+     "w": 261,
+     "h": 36,
+     "text": "kloq Source — your copy lands 5:15 PM – 5:45 PM"
+    }
+   ],
+   "said": [
+    "Undone"
+   ],
+   "card": "You · pending",
+   "dialog": null,
+   "menu": null
+  }
+ },
+ "undo": {
+  "pristine": {
+   "events": [
+    {
+     "id": "kloq-source",
+     "l": 332,
+     "t": 270,
+     "w": 261,
+     "h": 36,
+     "text": "kloq Source — your copy lands 4:04 PM – 4:34 PM"
+    }
+   ],
+   "said": [
+    "Event details open, press Tab to edit"
+   ],
+   "card": "You · pending",
+   "dialog": null,
+   "menu": null
+  }
+ },
+ "palette": {
+  "options": [
+   "New event C",
+   "Go to today T",
+   "Go to date…",
+   "Jump to Tuesday 13",
+   "Jump to Wednesday 14",
+   "Jump to Thursday 15",
+   "Previous range ←",
+   "Next range →",
+   "Day view D",
+   "3-day view 3",
+   "Week view W",
+   "Month view M",
+   "Year view Y",
+   "Schedule view A",
+   "Switch to dark mode",
+   "Match system appearance",
+   "Set theme…Coss",
+   "Keyboard shortcuts ?"
+  ],
+  "query move": [],
+  "query delete": [],
+  "query reset": [],
+  "query lunch tomorrow 9am": [],
+  "query kloq": [
+   "kloq Source — your copy landsWed, Oct 14 · 4:04 PM – 4:34 PM"
+  ],
+  "after": {
+   "events": [
+    {
+     "id": "kloq-source",
+     "l": 332,
+     "t": 270,
+     "w": 261,
+     "h": 36,
+     "text": "kloq Source — your copy lands 4:04 PM – 4:34 PM"
+    }
+   ],
+   "said": [
+    "Event details open, press Tab to edit",
+    "Nothing matches.",
+    "Nothing matches.",
+    "Nothing matches.",
+    "Nothing matches."
+   ],
+   "card": "You · pending",
+   "dialog": null,
+   "menu": null
+  }
+ },
+ "blocked": []
+}

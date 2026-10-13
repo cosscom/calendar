@@ -19,9 +19,9 @@ const standup: CalEvent = {
 
 <TypeTable
   type={{
-    rrule: { type: "string", description: "The `RRULE` value without its prefix. Authored by the built-in builder, parsed by `parseRRule`." },
-    exdates: { type: "Instant[]", description: "Excluded occurrence starts — RFC 5545 `EXDATE`. Written by \"delete this event\" on an instance." },
-    recurrenceId: { type: "Instant", description: "Marks a detached event — the single event \"edit this occurrence\" left behind — holding the occurrence start it replaces (RFC 5545 `RECURRENCE-ID`)." },
+    rrule: { optional: true, type: "string", description: "The `RRULE` value without its prefix. Authored by the built-in builder, parsed by `parseRRule`." },
+    exdates: { optional: true, type: "Instant[]", description: "Excluded occurrence starts — RFC 5545 `EXDATE`. Written by \"delete this event\" on an instance." },
+    recurrenceId: { optional: true, type: "Instant", description: "Marks a detached event — the single event \"edit this occurrence\" left behind — holding the occurrence start it replaces (RFC 5545 `RECURRENCE-ID`)." },
   }}
 />
 

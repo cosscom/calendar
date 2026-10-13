@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from "react";
+import { useEffect, useLayoutEffect, type RefObject } from "react";
 import { downloadICS } from "../lib/ics";
 import { useLatest } from "../lib/use-latest";
 import type { PlacedEvent } from "../lib/placement";
@@ -45,15 +45,21 @@ export function usePanelKeys({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // on unmount, return focus to the block only if the panel still held it
+  // a layout cleanup runs while the panel is still attached: if it held focus, hand it to
+  // the block, or to the grid when the event is gone
   const restoreRef = useLatest({ getAnchor, eventId });
-  useEffect(() => {
+  useLayoutEffect(() => {
     const wrap = wrapRef.current;
     return () => {
       const active = document.activeElement;
       if (!wrap || !active || !wrap.contains(active)) return;
       const { getAnchor: get, eventId: id } = restoreRef.current;
-      get(id)?.focus();
+      const root = wrap.closest("[data-kloq-root]");
+      const next =
+        get(id) ??
+        root?.querySelector<HTMLElement>('[data-cal-event][tabindex="0"]') ??
+        root?.querySelector<HTMLElement>("[role=region][tabindex]");
+      next?.focus({ preventScroll: true });
     };
   }, [wrapRef, restoreRef]);
 

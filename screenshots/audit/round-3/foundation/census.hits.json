@@ -1,0 +1,5696 @@
+[
+ {
+  "category": "raw_element",
+  "file": "packages/kloq/src/calendar/agenda-view.tsx",
+  "line": 261,
+  "match": "<button",
+  "detail": "button"
+ },
+ {
+  "category": "raw_other_tag",
+  "file": "packages/kloq/src/calendar/calendar-list.tsx",
+  "line": 396,
+  "match": "<label",
+  "detail": "label"
+ },
+ {
+  "category": "handrolled_role",
+  "file": "packages/kloq/src/calendar/event-panel.tsx",
+  "line": 342,
+  "match": "<div role=\"dialog\"",
+  "detail": "dialog"
+ },
+ {
+  "category": "raw_element",
+  "file": "packages/kloq/src/calendar/gutter-zone-labels.tsx",
+  "line": 85,
+  "match": "<button",
+  "detail": "button"
+ },
+ {
+  "category": "raw_element",
+  "file": "packages/kloq/src/calendar/month-view.tsx",
+  "line": 365,
+  "match": "<button",
+  "detail": "button"
+ },
+ {
+  "category": "raw_element",
+  "file": "packages/kloq/src/calendar/month-view.tsx",
+  "line": 445,
+  "match": "<button",
+  "detail": "button"
+ },
+ {
+  "category": "raw_element",
+  "file": "packages/kloq/src/calendar/month-view.tsx",
+  "line": 781,
+  "match": "<button",
+  "detail": "button"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/calendar/nav.tsx",
+  "line": 45,
+  "match": "px-[calc(--spacing(2)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/calendar/panel-rows.tsx",
+  "line": 22,
+  "match": "px-[calc(--spacing(2)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/calendar/quick-add-input.tsx",
+  "line": 27,
+  "match": "px-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "raw_element",
+  "file": "packages/kloq/src/calendar/quick-add-input.tsx",
+  "line": 154,
+  "match": "<input",
+  "detail": "input"
+ },
+ {
+  "category": "arb_size",
+  "file": "packages/kloq/src/calendar/settings-dialog.tsx",
+  "line": 233,
+  "match": "max-sm:h-[calc(100dvh-(--spacing(12)))]",
+  "detail": "computed"
+ },
+ {
+  "category": "raw_element",
+  "file": "packages/kloq/src/calendar/year-view.tsx",
+  "line": 396,
+  "match": "<button",
+  "detail": "button"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/design-mode/resolve-color.ts",
+  "line": 19,
+  "match": "rgba(1, 2, 3, 0.5)",
+  "detail": "string",
+  "exempt": "canvas probe sentinel, never painted"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/design-mode/resolve-color.ts",
+  "line": 22,
+  "match": "rgba(1, 2, 3, 0.5)",
+  "detail": "string",
+  "exempt": "canvas probe sentinel, never painted"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 25,
+  "match": "bg-blue-500/12",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 25,
+  "match": "hover:bg-blue-500/18",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 25,
+  "match": "dark:bg-blue-400/16",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 25,
+  "match": "dark:hover:bg-blue-400/22",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 26,
+  "match": "bg-blue-500",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 26,
+  "match": "dark:bg-blue-400",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 27,
+  "match": "text-blue-800",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 27,
+  "match": "dark:text-blue-200",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 28,
+  "match": "[--kloq-event-ink:var(--color-blue-950)]",
+  "detail": "--color-blue-950",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 28,
+  "match": "dark:[--kloq-event-ink:var(--color-blue-100)]",
+  "detail": "--color-blue-100",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 30,
+  "match": "ring-blue-500/70",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 30,
+  "match": "dark:ring-blue-400/70",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 33,
+  "match": "bg-violet-500/12",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 33,
+  "match": "hover:bg-violet-500/18",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 33,
+  "match": "dark:bg-violet-400/16",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 33,
+  "match": "dark:hover:bg-violet-400/22",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 34,
+  "match": "bg-violet-500",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 34,
+  "match": "dark:bg-violet-400",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 35,
+  "match": "text-violet-800",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 35,
+  "match": "dark:text-violet-200",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 36,
+  "match": "[--kloq-event-ink:var(--color-violet-950)]",
+  "detail": "--color-violet-950",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 36,
+  "match": "dark:[--kloq-event-ink:var(--color-violet-100)]",
+  "detail": "--color-violet-100",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 38,
+  "match": "ring-violet-500/70",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 38,
+  "match": "dark:ring-violet-400/70",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 41,
+  "match": "bg-emerald-500/12",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 41,
+  "match": "hover:bg-emerald-500/18",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 41,
+  "match": "dark:bg-emerald-400/16",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 41,
+  "match": "dark:hover:bg-emerald-400/22",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 42,
+  "match": "bg-emerald-500",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 42,
+  "match": "dark:bg-emerald-400",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 43,
+  "match": "text-emerald-800",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 43,
+  "match": "dark:text-emerald-200",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 44,
+  "match": "[--kloq-event-ink:var(--color-emerald-950)]",
+  "detail": "--color-emerald-950",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 44,
+  "match": "dark:[--kloq-event-ink:var(--color-emerald-100)]",
+  "detail": "--color-emerald-100",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 46,
+  "match": "ring-emerald-500/70",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 46,
+  "match": "dark:ring-emerald-400/70",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 49,
+  "match": "bg-amber-500/14",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 49,
+  "match": "hover:bg-amber-500/20",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 49,
+  "match": "dark:bg-amber-400/16",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 49,
+  "match": "dark:hover:bg-amber-400/22",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 50,
+  "match": "bg-amber-500",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 50,
+  "match": "dark:bg-amber-400",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 51,
+  "match": "text-amber-800",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 51,
+  "match": "dark:text-amber-200",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 52,
+  "match": "[--kloq-event-ink:var(--color-amber-950)]",
+  "detail": "--color-amber-950",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 52,
+  "match": "dark:[--kloq-event-ink:var(--color-amber-100)]",
+  "detail": "--color-amber-100",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 54,
+  "match": "ring-amber-500/70",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 54,
+  "match": "dark:ring-amber-400/70",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 57,
+  "match": "bg-rose-500/12",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 57,
+  "match": "hover:bg-rose-500/18",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 57,
+  "match": "dark:bg-rose-400/16",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 57,
+  "match": "dark:hover:bg-rose-400/22",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 58,
+  "match": "bg-rose-500",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 58,
+  "match": "dark:bg-rose-400",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 59,
+  "match": "text-rose-800",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 59,
+  "match": "dark:text-rose-200",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 60,
+  "match": "[--kloq-event-ink:var(--color-rose-950)]",
+  "detail": "--color-rose-950",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 60,
+  "match": "dark:[--kloq-event-ink:var(--color-rose-100)]",
+  "detail": "--color-rose-100",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 62,
+  "match": "ring-rose-500/70",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/lib/event-palette.ts",
+  "line": 62,
+  "match": "dark:ring-rose-400/70",
+  "exempt": "the five data-driven event colours"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/lib/segmented-control.ts",
+  "line": 9,
+  "match": "px-[calc(--spacing(2.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/lib/segmented-control.ts",
+  "line": 10,
+  "match": "px-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/lib/segmented-control.ts",
+  "line": 11,
+  "match": "px-[calc(--spacing(2)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/lib/segmented-control.ts",
+  "line": 12,
+  "match": "px-[calc(--spacing(1.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 23,
+  "match": "#ffffff",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 23,
+  "match": "#262626",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 23,
+  "match": "#a3a3a3",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 24,
+  "match": "#0a0f1e",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 24,
+  "match": "#6366f1",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 24,
+  "match": "#38bdf8",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 25,
+  "match": "#f7f2e9",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 25,
+  "match": "#3f3428",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 25,
+  "match": "#b45309",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 26,
+  "match": "#f4f7f4",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 26,
+  "match": "#166534",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 26,
+  "match": "#65a30d",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 27,
+  "match": "#f5f1fe",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 27,
+  "match": "#7c3aed",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 27,
+  "match": "#d946ef",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 28,
+  "match": "#0a0f0a",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 28,
+  "match": "#22c55e",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 28,
+  "match": "#86efac",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 29,
+  "match": "#fdf4f6",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 29,
+  "match": "#be185d",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 29,
+  "match": "#fb7185",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 33,
+  "match": "#282a36",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 33,
+  "match": "#bd93f9",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 33,
+  "match": "#ff79c6",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 35,
+  "match": "#2e3440",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 35,
+  "match": "#88c0d0",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 35,
+  "match": "#81a1c1",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 37,
+  "match": "#1a1b26",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 37,
+  "match": "#7aa2f7",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 37,
+  "match": "#bb9af7",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 39,
+  "match": "#1e1e2e",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 39,
+  "match": "#cba6f7",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 39,
+  "match": "#89b4fa",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 41,
+  "match": "#282828",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 41,
+  "match": "#fabd2f",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 41,
+  "match": "#83a598",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 43,
+  "match": "#fdf6e3",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 43,
+  "match": "#268bd2",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 43,
+  "match": "#2aa198",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 45,
+  "match": "#282c34",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 45,
+  "match": "#61afef",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 45,
+  "match": "#c678dd",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 49,
+  "match": "#ffffff",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 49,
+  "match": "#111827",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 49,
+  "match": "#6b7280",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 51,
+  "match": "#08090a",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 51,
+  "match": "#5e6ad2",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 51,
+  "match": "#8a8f98",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 53,
+  "match": "#07080a",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 53,
+  "match": "#e6e6e6",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 53,
+  "match": "#ff6363",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 55,
+  "match": "#000000",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 55,
+  "match": "#ededed",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 55,
+  "match": "#0070f3",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 57,
+  "match": "#f9f9f9",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 57,
+  "match": "#0d0d0d",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/lib/themes.ts",
+  "line": 57,
+  "match": "#b4b4b4",
+  "detail": "string",
+  "exempt": "theme picker swatch metadata"
+ },
+ {
+  "category": "css_motion_literal",
+  "file": "packages/kloq/src/styles/kloq.css",
+  "line": 243,
+  "match": "transition-duration: 1ms"
+ },
+ {
+  "category": "css_motion_literal",
+  "file": "packages/kloq/src/styles/kloq.css",
+  "line": 244,
+  "match": "animation-duration: 1ms"
+ },
+ {
+  "category": "css_radius_literal",
+  "file": "packages/kloq/src/styles/kloq.css",
+  "line": 275,
+  "match": "border-radius: 999px"
+ },
+ {
+  "category": "css_z_index",
+  "file": "packages/kloq/src/styles/kloq.css",
+  "line": 305,
+  "match": "z-index: 40"
+ },
+ {
+  "category": "css_shadow_literal",
+  "file": "packages/kloq/src/styles/kloq.css",
+  "line": 308,
+  "match": "box-shadow: 0 0 0 1px color-mix(in oklab, var(--shadow-color) calc(4% * var(--kloq-lift)), transparent), 0 calc(4px * var(--kloq-lift)) c...",
+  "detail": "extends token"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/styles/kloq.css",
+  "line": 316,
+  "match": "box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-white) calc(6% * var(--kloq-lift)), transparent), 0 calc(4px * var(--kloq-lift)) ca...",
+  "detail": "--color-white"
+ },
+ {
+  "category": "css_shadow_literal",
+  "file": "packages/kloq/src/styles/kloq.css",
+  "line": 316,
+  "match": "box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-white) calc(6% * var(--kloq-lift)), transparent), 0 calc(4px * var(--kloq-lift)) ca...",
+  "detail": "extends token"
+ },
+ {
+  "category": "css_z_index",
+  "file": "packages/kloq/src/styles/kloq.css",
+  "line": 327,
+  "match": "z-index: 5"
+ },
+ {
+  "category": "css_z_index",
+  "file": "packages/kloq/src/styles/kloq.css",
+  "line": 350,
+  "match": "z-index: 1"
+ },
+ {
+  "category": "css_radius_literal",
+  "file": "packages/kloq/src/styles/kloq.css",
+  "line": 356,
+  "match": "border-radius: 9999px"
+ },
+ {
+  "category": "css_font_size_px",
+  "file": "packages/kloq/src/styles/kloq.css",
+  "line": 359,
+  "match": "font-size: 11px"
+ },
+ {
+  "category": "css_z_index",
+  "file": "packages/kloq/src/styles/kloq.css",
+  "line": 371,
+  "match": "z-index: 25"
+ },
+ {
+  "category": "css_radius_literal",
+  "file": "packages/kloq/src/styles/kloq.css",
+  "line": 395,
+  "match": "border-radius: 3px"
+ },
+ {
+  "category": "css_font_size_px",
+  "file": "packages/kloq/src/styles/kloq.css",
+  "line": 398,
+  "match": "font-size: 10px"
+ },
+ {
+  "category": "important",
+  "file": "packages/kloq/src/styles/kloq.css",
+  "line": 416,
+  "match": "transition-duration: 80ms !important",
+  "detail": "css"
+ },
+ {
+  "category": "css_motion_literal",
+  "file": "packages/kloq/src/styles/kloq.css",
+  "line": 416,
+  "match": "transition-duration: 80ms !important"
+ },
+ {
+  "category": "important",
+  "file": "packages/kloq/src/styles/kloq.css",
+  "line": 417,
+  "match": "transition-property: opacity !important",
+  "detail": "css"
+ },
+ {
+  "category": "css_motion_literal",
+  "file": "packages/kloq/src/styles/kloq.css",
+  "line": 427,
+  "match": "animation-duration: 200ms"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/styles/kloq.css",
+  "line": 1290,
+  "match": "background-image: repeating-linear-gradient( -45deg, transparent 0 5px, --alpha(var(--color-black) / 6%) 5px 10px )",
+  "detail": "--color-black"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/styles/kloq.css",
+  "line": 1296,
+  "match": "background-image: repeating-linear-gradient( -45deg, transparent 0 5px, --alpha(var(--color-white) / 7%) 5px 10px )",
+  "detail": "--color-white"
+ },
+ {
+  "category": "css_z_index",
+  "file": "packages/kloq/src/styles/kloq.css",
+  "line": 1386,
+  "match": "z-index: 1"
+ },
+ {
+  "category": "important",
+  "file": "packages/kloq/src/styles/kloq.css",
+  "line": 1405,
+  "match": "background: color-mix(in oklab, var(--brand) 28%, transparent) !important",
+  "detail": "css"
+ },
+ {
+  "category": "important",
+  "file": "packages/kloq/src/styles/kloq.css",
+  "line": 1411,
+  "match": "opacity: 1 !important",
+  "detail": "css"
+ },
+ {
+  "category": "important",
+  "file": "packages/kloq/src/styles/kloq.css",
+  "line": 1417,
+  "match": "width: auto !important",
+  "detail": "css"
+ },
+ {
+  "category": "css_z_index",
+  "file": "packages/kloq/src/styles/kloq.css",
+  "line": 1433,
+  "match": "z-index: 1"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/styles/kloq.css",
+  "line": 1455,
+  "match": "color: var(--color-white)",
+  "detail": "--color-white"
+ },
+ {
+  "category": "css_z_index",
+  "file": "packages/kloq/src/styles/kloq.css",
+  "line": 1472,
+  "match": "z-index: 1"
+ },
+ {
+  "category": "css_z_index",
+  "file": "packages/kloq/src/styles/kloq.css",
+  "line": 1493,
+  "match": "z-index: 2"
+ },
+ {
+  "category": "css_radius_literal",
+  "file": "packages/kloq/src/styles/kloq.css",
+  "line": 1529,
+  "match": "border-radius: 999px"
+ },
+ {
+  "category": "css_motion_literal",
+  "file": "packages/kloq/src/styles/kloq.css",
+  "line": 1532,
+  "match": "animation: cal-sync-pulse 1.1s ease-in-out infinite"
+ },
+ {
+  "category": "css_z_index",
+  "file": "packages/kloq/src/styles/kloq.css",
+  "line": 1559,
+  "match": "z-index: 24"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/timeline/timeline-grid.tsx",
+  "line": 108,
+  "match": "#000",
+  "detail": "string"
+ },
+ {
+  "category": "raw_color",
+  "file": "packages/kloq/src/timeline/timeline-grid.tsx",
+  "line": 108,
+  "match": "#000",
+  "detail": "string"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/autocomplete.tsx",
+  "line": 45,
+  "match": "ps-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/autocomplete.tsx",
+  "line": 45,
+  "match": "has-[+[data-size=sm]]:ps-[calc(--spacing(2.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/autocomplete.tsx",
+  "line": 54,
+  "match": "data-[size=sm]:*:data-[slot=autocomplete-input]:ps-[calc(--spacing(7.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/autocomplete.tsx",
+  "line": 54,
+  "match": "*:data-[slot=autocomplete-input]:ps-[calc(--spacing(8.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/autocomplete.tsx",
+  "line": 54,
+  "match": "sm:data-[size=sm]:*:data-[slot=autocomplete-input]:ps-[calc(--spacing(7)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/autocomplete.tsx",
+  "line": 54,
+  "match": "sm:*:data-[slot=autocomplete-input]:ps-[calc(--spacing(8)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/autocomplete.tsx",
+  "line": 122,
+  "match": "before:rounded-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/autocomplete.tsx",
+  "line": 122,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/autocomplete.tsx",
+  "line": 122,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/autocomplete.tsx",
+  "line": 122,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/autocomplete.tsx",
+  "line": 122,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_size",
+  "file": "packages/kloq/src/ui/autocomplete.tsx",
+  "line": 127,
+  "match": "max-h-[min(var(--available-height),23rem)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/badge.tsx",
+  "line": 19,
+  "match": "px-[calc(--spacing(1)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/badge.tsx",
+  "line": 20,
+  "match": "px-[calc(--spacing(1.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/badge.tsx",
+  "line": 21,
+  "match": "rounded-[.25rem]",
+  "detail": "literal"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/badge.tsx",
+  "line": 21,
+  "match": "px-[calc(--spacing(1)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_text_size",
+  "file": "packages/kloq/src/ui/badge.tsx",
+  "line": 21,
+  "match": "sm:text-[.625rem]",
+  "detail": "literal"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/ui/badge.tsx",
+  "line": 27,
+  "match": "text-white"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/button.tsx",
+  "line": 11,
+  "match": "before:rounded-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/button.tsx",
+  "line": 19,
+  "match": "px-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/button.tsx",
+  "line": 26,
+  "match": "before:rounded-[calc(var(--radius-md)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/button.tsx",
+  "line": 27,
+  "match": "px-[calc(--spacing(3.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/button.tsx",
+  "line": 28,
+  "match": "px-[calc(--spacing(2.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/button.tsx",
+  "line": 29,
+  "match": "px-[calc(--spacing(4)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/button.tsx",
+  "line": 30,
+  "match": "px-[calc(--spacing(2)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/button.tsx",
+  "line": 30,
+  "match": "before:rounded-[calc(var(--radius-md)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/button.tsx",
+  "line": 34,
+  "match": "not-disabled:inset-shadow-[0_1px_--theme(--color-white/16%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/button.tsx",
+  "line": 34,
+  "match": "not-disabled:inset-shadow-[0_1px_--theme(--color-white/16%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/button.tsx",
+  "line": 34,
+  "match": "[:active,[data-pressed]]:inset-shadow-[0_1px_--theme(--color-black/8%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/button.tsx",
+  "line": 34,
+  "match": "[:active,[data-pressed]]:inset-shadow-[0_1px_--theme(--color-black/8%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/button.tsx",
+  "line": 36,
+  "match": "not-disabled:inset-shadow-[0_1px_--theme(--color-white/16%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/button.tsx",
+  "line": 36,
+  "match": "not-disabled:inset-shadow-[0_1px_--theme(--color-white/16%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/button.tsx",
+  "line": 36,
+  "match": "[:active,[data-pressed]]:inset-shadow-[0_1px_--theme(--color-black/8%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/button.tsx",
+  "line": 36,
+  "match": "[:active,[data-pressed]]:inset-shadow-[0_1px_--theme(--color-black/8%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/button.tsx",
+  "line": 38,
+  "match": "not-disabled:not-active:not-data-pressed:before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/button.tsx",
+  "line": 38,
+  "match": "not-disabled:not-active:not-data-pressed:before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/button.tsx",
+  "line": 38,
+  "match": "dark:not-disabled:before:shadow-[0_-1px_--theme(--color-white/2%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/button.tsx",
+  "line": 38,
+  "match": "dark:not-disabled:before:shadow-[0_-1px_--theme(--color-white/2%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/button.tsx",
+  "line": 38,
+  "match": "dark:not-disabled:not-active:not-data-pressed:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/button.tsx",
+  "line": 38,
+  "match": "dark:not-disabled:not-active:not-data-pressed:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/button.tsx",
+  "line": 43,
+  "match": "not-disabled:not-active:not-data-pressed:before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/button.tsx",
+  "line": 43,
+  "match": "not-disabled:not-active:not-data-pressed:before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/button.tsx",
+  "line": 43,
+  "match": "dark:not-disabled:before:shadow-[0_-1px_--theme(--color-white/2%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/button.tsx",
+  "line": 43,
+  "match": "dark:not-disabled:before:shadow-[0_-1px_--theme(--color-white/2%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/button.tsx",
+  "line": 43,
+  "match": "dark:not-disabled:not-active:not-data-pressed:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/button.tsx",
+  "line": 43,
+  "match": "dark:not-disabled:not-active:not-data-pressed:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/card.tsx",
+  "line": 15,
+  "match": "before:rounded-[calc(var(--radius-2xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/card.tsx",
+  "line": 15,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/card.tsx",
+  "line": 15,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/card.tsx",
+  "line": 15,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/card.tsx",
+  "line": 15,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/card.tsx",
+  "line": 35,
+  "match": "before:rounded-[calc(var(--radius-2xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/card.tsx",
+  "line": 35,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/card.tsx",
+  "line": 35,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_size",
+  "file": "packages/kloq/src/ui/card.tsx",
+  "line": 35,
+  "match": "*:data-[slot=table-container]:w-[calc(100%+2px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/card.tsx",
+  "line": 35,
+  "match": "*:not-first:data-[slot=card]:before:rounded-t-[calc(var(--radius-xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/card.tsx",
+  "line": 35,
+  "match": "*:not-last:data-[slot=card]:before:rounded-b-[calc(var(--radius-xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/card.tsx",
+  "line": 35,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/card.tsx",
+  "line": 35,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/checkbox.tsx",
+  "line": 14,
+  "match": "rounded-[.25rem]",
+  "detail": "literal"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/checkbox.tsx",
+  "line": 14,
+  "match": "before:rounded-[3px]",
+  "detail": "literal"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/checkbox.tsx",
+  "line": 14,
+  "match": "not-data-disabled:not-data-checked:not-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/checkbox.tsx",
+  "line": 14,
+  "match": "not-data-disabled:not-data-checked:not-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/checkbox.tsx",
+  "line": 14,
+  "match": "dark:not-data-disabled:not-data-checked:not-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/checkbox.tsx",
+  "line": 14,
+  "match": "dark:not-data-disabled:not-data-checked:not-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/checkbox.tsx",
+  "line": 21,
+  "match": "rounded-[.25rem]",
+  "detail": "literal"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/command.tsx",
+  "line": 63,
+  "match": "py-[max(--spacing(4),4vh)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/command.tsx",
+  "line": 63,
+  "match": "sm:py-[10vh]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/command.tsx",
+  "line": 129,
+  "match": "before:rounded-[calc(var(--radius-2xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/command.tsx",
+  "line": 129,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/command.tsx",
+  "line": 129,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/command.tsx",
+  "line": 129,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/command.tsx",
+  "line": 129,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "important",
+  "file": "packages/kloq/src/ui/command.tsx",
+  "line": 182,
+  "match": "border-transparent!",
+  "detail": "tailwind"
+ },
+ {
+  "category": "important",
+  "file": "packages/kloq/src/ui/command.tsx",
+  "line": 182,
+  "match": "bg-transparent!",
+  "detail": "tailwind"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/command.tsx",
+  "line": 226,
+  "match": "before:rounded-t-[calc(var(--radius-xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/command.tsx",
+  "line": 312,
+  "match": "rounded-b-[calc(var(--radius-2xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/context-menu.tsx",
+  "line": 62,
+  "match": "before:rounded-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/context-menu.tsx",
+  "line": 62,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/context-menu.tsx",
+  "line": 62,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/context-menu.tsx",
+  "line": 62,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/context-menu.tsx",
+  "line": 62,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_size",
+  "file": "packages/kloq/src/ui/context-menu.tsx",
+  "line": 146,
+  "match": "in-data-[side=none]:min-w-[calc(var(--anchor-width)+1.25rem)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/context-menu.tsx",
+  "line": 159,
+  "match": "inset-shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/context-menu.tsx",
+  "line": 159,
+  "match": "inset-shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_size",
+  "file": "packages/kloq/src/ui/context-menu.tsx",
+  "line": 159,
+  "match": "h-[calc(var(--thumb-size)+2px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_size",
+  "file": "packages/kloq/src/ui/context-menu.tsx",
+  "line": 159,
+  "match": "w-[calc(var(--thumb-size)*2-2px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/context-menu.tsx",
+  "line": 162,
+  "match": "in-[[data-slot=context-menu-checkbox-item]:active]:rounded-[var(--thumb-size)/calc(var(--thumb-size)*1.10)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_size",
+  "file": "packages/kloq/src/ui/context-menu.tsx",
+  "line": 209,
+  "match": "in-data-[side=none]:min-w-[calc(var(--anchor-width)+1.25rem)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/dialog.tsx",
+  "line": 90,
+  "match": "before:rounded-[calc(var(--radius-2xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/dialog.tsx",
+  "line": 90,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/dialog.tsx",
+  "line": 90,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/dialog.tsx",
+  "line": 90,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/dialog.tsx",
+  "line": 90,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/dialog.tsx",
+  "line": 145,
+  "match": "sm:rounded-b-[calc(var(--radius-2xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/input-group.tsx",
+  "line": 10,
+  "match": "[&>kbd]:rounded-[calc(var(--radius)-5px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/input-group.tsx",
+  "line": 18,
+  "match": "px-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/input-group.tsx",
+  "line": 18,
+  "match": "pb-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/input-group.tsx",
+  "line": 18,
+  "match": "[.border-t]:pt-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/input-group.tsx",
+  "line": 18,
+  "match": "[[data-size=sm]+&]:px-[calc(--spacing(2.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/input-group.tsx",
+  "line": 20,
+  "match": "px-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/input-group.tsx",
+  "line": 20,
+  "match": "pt-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/input-group.tsx",
+  "line": 20,
+  "match": "[.border-b]:pb-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/input-group.tsx",
+  "line": 20,
+  "match": "[[data-size=sm]+&]:px-[calc(--spacing(2.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/input-group.tsx",
+  "line": 22,
+  "match": "pe-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/input-group.tsx",
+  "line": 22,
+  "match": "has-[>kbd:last-child]:me-[-0.35rem]",
+  "detail": "literal"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/input-group.tsx",
+  "line": 22,
+  "match": "[[data-size=sm]+&]:pe-[calc(--spacing(2.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/input-group.tsx",
+  "line": 24,
+  "match": "ps-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/input-group.tsx",
+  "line": 24,
+  "match": "has-[>kbd:last-child]:ms-[-0.35rem]",
+  "detail": "literal"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/input-group.tsx",
+  "line": 24,
+  "match": "[[data-size=sm]+&]:ps-[calc(--spacing(2.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/input-group.tsx",
+  "line": 37,
+  "match": "before:rounded-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/input-group.tsx",
+  "line": 37,
+  "match": "not-has-[input:disabled,textarea:disabled]:not-has-[input:focus-visible,textarea:focus-visible]:not-has-[input[aria-invalid],textarea[ari..."
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/input-group.tsx",
+  "line": 37,
+  "match": "not-has-[input:disabled,textarea:disabled]:not-has-[input:focus-visible,textarea:focus-visible]:not-has-[input[aria-invalid],textarea[ari...",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/input-group.tsx",
+  "line": 37,
+  "match": "dark:not-has-[input:disabled,textarea:disabled]:not-has-[input:focus-visible,textarea:focus-visible]:not-has-[input[aria-invalid],textare..."
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/input-group.tsx",
+  "line": 37,
+  "match": "dark:not-has-[input:disabled,textarea:disabled]:not-has-[input:focus-visible,textarea:focus-visible]:not-has-[input[aria-invalid],textare...",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/input-group.tsx",
+  "line": 37,
+  "match": "**:[textarea]:py-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/input-group.tsx",
+  "line": 37,
+  "match": "**:[textarea_button]:rounded-[calc(var(--radius-md)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/input.tsx",
+  "line": 25,
+  "match": "rounded-[inherit]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/input.tsx",
+  "line": 25,
+  "match": "px-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/input.tsx",
+  "line": 27,
+  "match": "px-[calc(--spacing(2)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/input.tsx",
+  "line": 29,
+  "match": "px-[calc(--spacing(2.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/input.tsx",
+  "line": 42,
+  "match": "before:rounded-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/input.tsx",
+  "line": 42,
+  "match": "not-has-disabled:not-has-focus-visible:not-has-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/input.tsx",
+  "line": 42,
+  "match": "not-has-disabled:not-has-focus-visible:not-has-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/input.tsx",
+  "line": 42,
+  "match": "dark:not-has-disabled:not-has-focus-visible:not-has-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/input.tsx",
+  "line": 42,
+  "match": "dark:not-has-disabled:not-has-focus-visible:not-has-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/input.tsx",
+  "line": 45,
+  "match": "before:rounded-[calc(var(--radius-md)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/kbd.tsx",
+  "line": 11,
+  "match": "rounded-[.25rem]",
+  "detail": "literal"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/menu.tsx",
+  "line": 63,
+  "match": "before:rounded-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/menu.tsx",
+  "line": 63,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/menu.tsx",
+  "line": 63,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/menu.tsx",
+  "line": 63,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/menu.tsx",
+  "line": 63,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_size",
+  "file": "packages/kloq/src/ui/menu.tsx",
+  "line": 145,
+  "match": "in-data-[side=none]:min-w-[calc(var(--anchor-width)+1.25rem)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/menu.tsx",
+  "line": 158,
+  "match": "inset-shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/menu.tsx",
+  "line": 158,
+  "match": "inset-shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_size",
+  "file": "packages/kloq/src/ui/menu.tsx",
+  "line": 158,
+  "match": "h-[calc(var(--thumb-size)+2px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_size",
+  "file": "packages/kloq/src/ui/menu.tsx",
+  "line": 158,
+  "match": "w-[calc(var(--thumb-size)*2-2px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/menu.tsx",
+  "line": 161,
+  "match": "in-[[data-slot=menu-checkbox-item]:active]:rounded-[var(--thumb-size)/calc(var(--thumb-size)*1.10)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_size",
+  "file": "packages/kloq/src/ui/menu.tsx",
+  "line": 203,
+  "match": "in-data-[side=none]:min-w-[calc(var(--anchor-width)+1.25rem)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/number-field.tsx",
+  "line": 46,
+  "match": "before:rounded-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/number-field.tsx",
+  "line": 46,
+  "match": "not-data-disabled:not-focus-within:not-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/number-field.tsx",
+  "line": 46,
+  "match": "not-data-disabled:not-focus-within:not-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/number-field.tsx",
+  "line": 46,
+  "match": "dark:not-data-disabled:not-focus-within:not-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/number-field.tsx",
+  "line": 46,
+  "match": "dark:not-data-disabled:not-focus-within:not-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/number-field.tsx",
+  "line": 62,
+  "match": "rounded-s-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/number-field.tsx",
+  "line": 62,
+  "match": "in-data-[size=sm]:px-[calc(--spacing(2.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/number-field.tsx",
+  "line": 62,
+  "match": "px-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/number-field.tsx",
+  "line": 80,
+  "match": "rounded-e-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/number-field.tsx",
+  "line": 80,
+  "match": "in-data-[size=sm]:px-[calc(--spacing(2.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/number-field.tsx",
+  "line": 80,
+  "match": "px-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/number-field.tsx",
+  "line": 98,
+  "match": "in-data-[size=sm]:px-[calc(--spacing(2.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/number-field.tsx",
+  "line": 98,
+  "match": "px-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/number-field.tsx",
+  "line": 131,
+  "match": "drop-shadow-[0_1px_1px_#0008]"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/popover.tsx",
+  "line": 68,
+  "match": "before:rounded-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/popover.tsx",
+  "line": 68,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/popover.tsx",
+  "line": 68,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/popover.tsx",
+  "line": 68,
+  "match": "has-data-[slot=calendar]:before:rounded-[calc(var(--radius-xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/popover.tsx",
+  "line": 68,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/popover.tsx",
+  "line": 68,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/popover.tsx",
+  "line": 70,
+  "match": "before:rounded-[calc(var(--radius-md)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_size",
+  "file": "packages/kloq/src/ui/popover.tsx",
+  "line": 78,
+  "match": "**:data-current:w-[calc(var(--popup-width)-2*var(--viewport-inline-padding)-2px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_size",
+  "file": "packages/kloq/src/ui/popover.tsx",
+  "line": 78,
+  "match": "**:data-previous:w-[calc(var(--popup-width)-2*var(--viewport-inline-padding)-2px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/radio-group.tsx",
+  "line": 28,
+  "match": "not-data-disabled:not-data-checked:not-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/radio-group.tsx",
+  "line": 28,
+  "match": "not-data-disabled:not-data-checked:not-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/radio-group.tsx",
+  "line": 28,
+  "match": "dark:not-data-disabled:not-data-checked:not-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/radio-group.tsx",
+  "line": 28,
+  "match": "dark:not-data-disabled:not-data-checked:not-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/scroll-area.tsx",
+  "line": 30,
+  "match": "rounded-[inherit]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/select.tsx",
+  "line": 23,
+  "match": "px-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/select.tsx",
+  "line": 23,
+  "match": "before:rounded-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/select.tsx",
+  "line": 23,
+  "match": "not-data-disabled:not-focus-visible:not-aria-invalid:not-data-pressed:before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/select.tsx",
+  "line": 23,
+  "match": "not-data-disabled:not-focus-visible:not-aria-invalid:not-data-pressed:before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/select.tsx",
+  "line": 23,
+  "match": "dark:not-data-disabled:not-focus-visible:not-aria-invalid:not-data-pressed:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/select.tsx",
+  "line": 23,
+  "match": "dark:not-data-disabled:not-focus-visible:not-aria-invalid:not-data-pressed:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/select.tsx",
+  "line": 32,
+  "match": "px-[calc(--spacing(2.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/select.tsx",
+  "line": 33,
+  "match": "px-[calc(--spacing(2)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/select.tsx",
+  "line": 33,
+  "match": "before:rounded-[calc(var(--radius-md)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_size",
+  "file": "packages/kloq/src/ui/select.tsx",
+  "line": 154,
+  "match": "before:h-[200%]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/select.tsx",
+  "line": 154,
+  "match": "before:rounded-t-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/select.tsx",
+  "line": 159,
+  "match": "before:rounded-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/select.tsx",
+  "line": 159,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/select.tsx",
+  "line": 159,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/select.tsx",
+  "line": 159,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/select.tsx",
+  "line": 159,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_size",
+  "file": "packages/kloq/src/ui/select.tsx",
+  "line": 173,
+  "match": "before:h-[200%]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/select.tsx",
+  "line": 173,
+  "match": "before:rounded-b-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_size",
+  "file": "packages/kloq/src/ui/select.tsx",
+  "line": 193,
+  "match": "in-data-[side=none]:min-w-[calc(var(--anchor-width)+1.25rem)]",
+  "detail": "computed"
+ },
+ {
+  "category": "palette_class",
+  "file": "packages/kloq/src/ui/slider.tsx",
+  "line": 61,
+  "match": "bg-white"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/slider.tsx",
+  "line": 61,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/slider.tsx",
+  "line": 61,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_size",
+  "file": "packages/kloq/src/ui/switch.tsx",
+  "line": 14,
+  "match": "h-[calc(var(--thumb-size)+2px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_size",
+  "file": "packages/kloq/src/ui/switch.tsx",
+  "line": 14,
+  "match": "w-[calc(var(--thumb-size)*2-2px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/switch.tsx",
+  "line": 22,
+  "match": "in-[[role=switch]:active,[data-slot=label]:active,[data-slot=field-label]:active]:rounded-[var(--thumb-size)/calc(var(--thumb-size)*1.1)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/textarea.tsx",
+  "line": 26,
+  "match": "before:rounded-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/textarea.tsx",
+  "line": 26,
+  "match": "not-has-disabled:has-not-focus-visible:not-has-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/textarea.tsx",
+  "line": 26,
+  "match": "not-has-disabled:has-not-focus-visible:not-has-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/textarea.tsx",
+  "line": 26,
+  "match": "dark:not-has-disabled:has-not-focus-visible:not-has-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/textarea.tsx",
+  "line": 26,
+  "match": "dark:not-has-disabled:has-not-focus-visible:not-has-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/textarea.tsx",
+  "line": 43,
+  "match": "rounded-[inherit]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/textarea.tsx",
+  "line": 43,
+  "match": "px-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/textarea.tsx",
+  "line": 43,
+  "match": "py-[calc(--spacing(1.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/textarea.tsx",
+  "line": 45,
+  "match": "px-[calc(--spacing(2.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/textarea.tsx",
+  "line": 45,
+  "match": "py-[calc(--spacing(1)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/textarea.tsx",
+  "line": 47,
+  "match": "py-[calc(--spacing(2)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/toggle.tsx",
+  "line": 9,
+  "match": "before:rounded-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/toggle.tsx",
+  "line": 17,
+  "match": "px-[calc(--spacing(2)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/toggle.tsx",
+  "line": 18,
+  "match": "px-[calc(--spacing(2.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/toggle.tsx",
+  "line": 19,
+  "match": "px-[calc(--spacing(1.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "packages/kloq/src/ui/toggle.tsx",
+  "line": 20,
+  "match": "px-[calc(--spacing(1.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/toggle.tsx",
+  "line": 20,
+  "match": "before:rounded-[calc(var(--radius-md)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/toggle.tsx",
+  "line": 25,
+  "match": "not-disabled:not-active:not-data-pressed:before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/toggle.tsx",
+  "line": 25,
+  "match": "not-disabled:not-active:not-data-pressed:before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/toggle.tsx",
+  "line": 25,
+  "match": "dark:not-disabled:not-active:not-data-pressed:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/toggle.tsx",
+  "line": 25,
+  "match": "dark:not-disabled:not-active:not-data-pressed:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/toggle.tsx",
+  "line": 25,
+  "match": "dark:not-disabled:not-data-pressed:before:shadow-[0_-1px_--theme(--color-white/2%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/toggle.tsx",
+  "line": 25,
+  "match": "dark:not-disabled:not-data-pressed:before:shadow-[0_-1px_--theme(--color-white/2%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "packages/kloq/src/ui/tooltip.tsx",
+  "line": 50,
+  "match": "before:rounded-[calc(var(--radius-md)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/tooltip.tsx",
+  "line": 50,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/tooltip.tsx",
+  "line": 50,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "packages/kloq/src/ui/tooltip.tsx",
+  "line": 50,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "packages/kloq/src/ui/tooltip.tsx",
+  "line": 50,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_size",
+  "file": "packages/kloq/src/ui/tooltip.tsx",
+  "line": 57,
+  "match": "**:data-current:w-[calc(var(--popup-width)-2*var(--viewport-inline-padding)-2px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_size",
+  "file": "packages/kloq/src/ui/tooltip.tsx",
+  "line": 57,
+  "match": "**:data-previous:w-[calc(var(--popup-width)-2*var(--viewport-inline-padding)-2px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "inline_style_literal",
+  "file": "src/app/apple-icon.tsx",
+  "line": 28,
+  "match": "style={{ background: #171717 }}",
+  "detail": "1 literal prop(s)",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "css_motion_literal",
+  "file": "src/app/globals.css",
+  "line": 227,
+  "match": "animation: landing-sweep 60s linear infinite"
+ },
+ {
+  "category": "css_motion_literal",
+  "file": "src/app/globals.css",
+  "line": 233,
+  "match": "animation: landing-tick 5s ease-in-out infinite"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/docs/examples/custom-event-block/index.tsx",
+  "line": 87,
+  "match": "rounded-[inherit]",
+  "detail": "computed"
+ },
+ {
+  "category": "raw_element",
+  "file": "src/components/docs/examples/ics-import-export/index.tsx",
+  "line": 96,
+  "match": "<input",
+  "detail": "input"
+ },
+ {
+  "category": "raw_element",
+  "file": "src/components/landing/keyboard.tsx",
+  "line": 204,
+  "match": "<button",
+  "detail": "button"
+ },
+ {
+  "category": "palette_class",
+  "file": "src/components/landing/mini-event.tsx",
+  "line": 9,
+  "match": "bg-blue-500/12"
+ },
+ {
+  "category": "palette_class",
+  "file": "src/components/landing/mini-event.tsx",
+  "line": 9,
+  "match": "dark:bg-blue-400/16"
+ },
+ {
+  "category": "palette_class",
+  "file": "src/components/landing/mini-event.tsx",
+  "line": 9,
+  "match": "bg-blue-500"
+ },
+ {
+  "category": "palette_class",
+  "file": "src/components/landing/mini-event.tsx",
+  "line": 9,
+  "match": "dark:bg-blue-400"
+ },
+ {
+  "category": "palette_class",
+  "file": "src/components/landing/mini-event.tsx",
+  "line": 10,
+  "match": "bg-violet-500/12"
+ },
+ {
+  "category": "palette_class",
+  "file": "src/components/landing/mini-event.tsx",
+  "line": 10,
+  "match": "dark:bg-violet-400/16"
+ },
+ {
+  "category": "palette_class",
+  "file": "src/components/landing/mini-event.tsx",
+  "line": 10,
+  "match": "bg-violet-500"
+ },
+ {
+  "category": "palette_class",
+  "file": "src/components/landing/mini-event.tsx",
+  "line": 10,
+  "match": "dark:bg-violet-400"
+ },
+ {
+  "category": "palette_class",
+  "file": "src/components/landing/mini-event.tsx",
+  "line": 11,
+  "match": "bg-amber-500/14"
+ },
+ {
+  "category": "palette_class",
+  "file": "src/components/landing/mini-event.tsx",
+  "line": 11,
+  "match": "dark:bg-amber-400/16"
+ },
+ {
+  "category": "palette_class",
+  "file": "src/components/landing/mini-event.tsx",
+  "line": 11,
+  "match": "bg-amber-500"
+ },
+ {
+  "category": "palette_class",
+  "file": "src/components/landing/mini-event.tsx",
+  "line": 11,
+  "match": "dark:bg-amber-400"
+ },
+ {
+  "category": "palette_class",
+  "file": "src/components/landing/mini-event.tsx",
+  "line": 12,
+  "match": "bg-emerald-500/12"
+ },
+ {
+  "category": "palette_class",
+  "file": "src/components/landing/mini-event.tsx",
+  "line": 12,
+  "match": "dark:bg-emerald-400/16"
+ },
+ {
+  "category": "palette_class",
+  "file": "src/components/landing/mini-event.tsx",
+  "line": 12,
+  "match": "bg-emerald-500"
+ },
+ {
+  "category": "palette_class",
+  "file": "src/components/landing/mini-event.tsx",
+  "line": 12,
+  "match": "dark:bg-emerald-400"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/site/clock-glyph.tsx",
+  "line": 6,
+  "match": "mx-[0.04em]",
+  "detail": "literal"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/site/clock-glyph.tsx",
+  "line": 6,
+  "match": "h-[0.74em]",
+  "detail": "literal"
+ },
+ {
+  "category": "palette_class",
+  "file": "src/components/site/pin.tsx",
+  "line": 9,
+  "match": "text-white"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/alert-dialog.tsx",
+  "line": 76,
+  "match": "before:rounded-[calc(var(--radius-2xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/alert-dialog.tsx",
+  "line": 76,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/alert-dialog.tsx",
+  "line": 76,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/alert-dialog.tsx",
+  "line": 76,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/alert-dialog.tsx",
+  "line": 76,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/alert-dialog.tsx",
+  "line": 115,
+  "match": "sm:rounded-b-[calc(var(--radius-2xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/autocomplete.tsx",
+  "line": 41,
+  "match": "ps-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/autocomplete.tsx",
+  "line": 41,
+  "match": "has-[+[data-size=sm]]:ps-[calc(--spacing(2.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/autocomplete.tsx",
+  "line": 50,
+  "match": "data-[size=sm]:*:data-[slot=autocomplete-input]:ps-[calc(--spacing(7.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/autocomplete.tsx",
+  "line": 50,
+  "match": "*:data-[slot=autocomplete-input]:ps-[calc(--spacing(8.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/autocomplete.tsx",
+  "line": 50,
+  "match": "sm:data-[size=sm]:*:data-[slot=autocomplete-input]:ps-[calc(--spacing(7)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/autocomplete.tsx",
+  "line": 50,
+  "match": "sm:*:data-[slot=autocomplete-input]:ps-[calc(--spacing(8)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/autocomplete.tsx",
+  "line": 119,
+  "match": "before:rounded-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/autocomplete.tsx",
+  "line": 119,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/autocomplete.tsx",
+  "line": 119,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/autocomplete.tsx",
+  "line": 119,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/autocomplete.tsx",
+  "line": 119,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/autocomplete.tsx",
+  "line": 124,
+  "match": "max-h-[min(var(--available-height),23rem)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/badge.tsx",
+  "line": 19,
+  "match": "px-[calc(--spacing(1)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/badge.tsx",
+  "line": 20,
+  "match": "px-[calc(--spacing(1.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/badge.tsx",
+  "line": 21,
+  "match": "rounded-[.25rem]",
+  "detail": "literal"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/badge.tsx",
+  "line": 21,
+  "match": "px-[calc(--spacing(1)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_text_size",
+  "file": "src/components/ui/badge.tsx",
+  "line": 21,
+  "match": "sm:text-[.625rem]",
+  "detail": "literal"
+ },
+ {
+  "category": "palette_class",
+  "file": "src/components/ui/badge.tsx",
+  "line": 27,
+  "match": "text-white"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/button.tsx",
+  "line": 11,
+  "match": "before:rounded-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/button.tsx",
+  "line": 19,
+  "match": "px-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/button.tsx",
+  "line": 26,
+  "match": "before:rounded-[calc(var(--radius-md)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/button.tsx",
+  "line": 27,
+  "match": "px-[calc(--spacing(3.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/button.tsx",
+  "line": 28,
+  "match": "px-[calc(--spacing(2.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/button.tsx",
+  "line": 29,
+  "match": "px-[calc(--spacing(4)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/button.tsx",
+  "line": 30,
+  "match": "px-[calc(--spacing(2)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/button.tsx",
+  "line": 30,
+  "match": "before:rounded-[calc(var(--radius-md)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/button.tsx",
+  "line": 34,
+  "match": "not-disabled:inset-shadow-[0_1px_--theme(--color-white/16%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/button.tsx",
+  "line": 34,
+  "match": "not-disabled:inset-shadow-[0_1px_--theme(--color-white/16%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/button.tsx",
+  "line": 34,
+  "match": "[:active,[data-pressed]]:inset-shadow-[0_1px_--theme(--color-black/8%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/button.tsx",
+  "line": 34,
+  "match": "[:active,[data-pressed]]:inset-shadow-[0_1px_--theme(--color-black/8%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/button.tsx",
+  "line": 36,
+  "match": "not-disabled:inset-shadow-[0_1px_--theme(--color-white/16%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/button.tsx",
+  "line": 36,
+  "match": "not-disabled:inset-shadow-[0_1px_--theme(--color-white/16%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/button.tsx",
+  "line": 36,
+  "match": "[:active,[data-pressed]]:inset-shadow-[0_1px_--theme(--color-black/8%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/button.tsx",
+  "line": 36,
+  "match": "[:active,[data-pressed]]:inset-shadow-[0_1px_--theme(--color-black/8%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/button.tsx",
+  "line": 38,
+  "match": "not-disabled:not-active:not-data-pressed:before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/button.tsx",
+  "line": 38,
+  "match": "not-disabled:not-active:not-data-pressed:before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/button.tsx",
+  "line": 38,
+  "match": "dark:not-disabled:before:shadow-[0_-1px_--theme(--color-white/2%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/button.tsx",
+  "line": 38,
+  "match": "dark:not-disabled:before:shadow-[0_-1px_--theme(--color-white/2%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/button.tsx",
+  "line": 38,
+  "match": "dark:not-disabled:not-active:not-data-pressed:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/button.tsx",
+  "line": 38,
+  "match": "dark:not-disabled:not-active:not-data-pressed:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/button.tsx",
+  "line": 43,
+  "match": "not-disabled:not-active:not-data-pressed:before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/button.tsx",
+  "line": 43,
+  "match": "not-disabled:not-active:not-data-pressed:before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/button.tsx",
+  "line": 43,
+  "match": "dark:not-disabled:before:shadow-[0_-1px_--theme(--color-white/2%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/button.tsx",
+  "line": 43,
+  "match": "dark:not-disabled:before:shadow-[0_-1px_--theme(--color-white/2%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/button.tsx",
+  "line": 43,
+  "match": "dark:not-disabled:not-active:not-data-pressed:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/button.tsx",
+  "line": 43,
+  "match": "dark:not-disabled:not-active:not-data-pressed:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/calendar.tsx",
+  "line": 35,
+  "match": "px-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/calendar.tsx",
+  "line": 50,
+  "match": "*:after:size-[3px]",
+  "detail": "literal"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/card.tsx",
+  "line": 15,
+  "match": "before:rounded-[calc(var(--radius-2xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/card.tsx",
+  "line": 15,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/card.tsx",
+  "line": 15,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/card.tsx",
+  "line": 15,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/card.tsx",
+  "line": 15,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/card.tsx",
+  "line": 35,
+  "match": "before:rounded-[calc(var(--radius-2xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/card.tsx",
+  "line": 35,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/card.tsx",
+  "line": 35,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/card.tsx",
+  "line": 35,
+  "match": "*:data-[slot=table-container]:w-[calc(100%+2px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/card.tsx",
+  "line": 35,
+  "match": "*:not-first:data-[slot=card]:before:rounded-t-[calc(var(--radius-xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/card.tsx",
+  "line": 35,
+  "match": "*:not-last:data-[slot=card]:before:rounded-b-[calc(var(--radius-xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/card.tsx",
+  "line": 35,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/card.tsx",
+  "line": 35,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/checkbox.tsx",
+  "line": 14,
+  "match": "rounded-[.25rem]",
+  "detail": "literal"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/checkbox.tsx",
+  "line": 14,
+  "match": "before:rounded-[3px]",
+  "detail": "literal"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/checkbox.tsx",
+  "line": 14,
+  "match": "not-data-disabled:not-data-checked:not-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/checkbox.tsx",
+  "line": 14,
+  "match": "not-data-disabled:not-data-checked:not-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/checkbox.tsx",
+  "line": 14,
+  "match": "dark:not-data-disabled:not-data-checked:not-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/checkbox.tsx",
+  "line": 14,
+  "match": "dark:not-data-disabled:not-data-checked:not-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/checkbox.tsx",
+  "line": 21,
+  "match": "rounded-[.25rem]",
+  "detail": "literal"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/combobox.tsx",
+  "line": 85,
+  "match": "ps-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/combobox.tsx",
+  "line": 85,
+  "match": "has-[+[data-size=sm]]:ps-[calc(--spacing(2.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/combobox.tsx",
+  "line": 94,
+  "match": "data-[size=sm]:*:data-[slot=combobox-input]:ps-[calc(--spacing(7.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/combobox.tsx",
+  "line": 94,
+  "match": "*:data-[slot=combobox-input]:ps-[calc(--spacing(8.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/combobox.tsx",
+  "line": 94,
+  "match": "sm:data-[size=sm]:*:data-[slot=combobox-input]:ps-[calc(--spacing(7)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/combobox.tsx",
+  "line": 94,
+  "match": "sm:*:data-[slot=combobox-input]:ps-[calc(--spacing(8)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/combobox.tsx",
+  "line": 188,
+  "match": "before:rounded-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/combobox.tsx",
+  "line": 188,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/combobox.tsx",
+  "line": 188,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/combobox.tsx",
+  "line": 188,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/combobox.tsx",
+  "line": 188,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/combobox.tsx",
+  "line": 193,
+  "match": "max-h-[min(var(--available-height),23rem)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/combobox.tsx",
+  "line": 213,
+  "match": "in-data-[side=none]:min-w-[calc(var(--anchor-width)+1.25rem)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/combobox.tsx",
+  "line": 377,
+  "match": "p-[calc(--spacing(1)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/combobox.tsx",
+  "line": 377,
+  "match": "before:rounded-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/combobox.tsx",
+  "line": 377,
+  "match": "not-has-disabled:not-focus-within:not-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/combobox.tsx",
+  "line": 377,
+  "match": "not-has-disabled:not-focus-within:not-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/combobox.tsx",
+  "line": 377,
+  "match": "dark:not-has-disabled:not-focus-within:not-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/combobox.tsx",
+  "line": 377,
+  "match": "dark:not-has-disabled:not-focus-within:not-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/combobox.tsx",
+  "line": 407,
+  "match": "rounded-[calc(var(--radius-md)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/command.tsx",
+  "line": 62,
+  "match": "py-[max(--spacing(4),4vh)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/command.tsx",
+  "line": 62,
+  "match": "sm:py-[10vh]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/command.tsx",
+  "line": 128,
+  "match": "before:rounded-[calc(var(--radius-2xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/command.tsx",
+  "line": 128,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/command.tsx",
+  "line": 128,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/command.tsx",
+  "line": 128,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/command.tsx",
+  "line": 128,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "important",
+  "file": "src/components/ui/command.tsx",
+  "line": 182,
+  "match": "border-transparent!",
+  "detail": "tailwind"
+ },
+ {
+  "category": "important",
+  "file": "src/components/ui/command.tsx",
+  "line": 182,
+  "match": "bg-transparent!",
+  "detail": "tailwind"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/command.tsx",
+  "line": 227,
+  "match": "before:rounded-t-[calc(var(--radius-xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/command.tsx",
+  "line": 312,
+  "match": "rounded-b-[calc(var(--radius-2xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/context-menu.tsx",
+  "line": 61,
+  "match": "before:rounded-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/context-menu.tsx",
+  "line": 61,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/context-menu.tsx",
+  "line": 61,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/context-menu.tsx",
+  "line": 61,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/context-menu.tsx",
+  "line": 61,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/context-menu.tsx",
+  "line": 145,
+  "match": "in-data-[side=none]:min-w-[calc(var(--anchor-width)+1.25rem)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/context-menu.tsx",
+  "line": 158,
+  "match": "inset-shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/context-menu.tsx",
+  "line": 158,
+  "match": "inset-shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/context-menu.tsx",
+  "line": 158,
+  "match": "h-[calc(var(--thumb-size)+2px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/context-menu.tsx",
+  "line": 158,
+  "match": "w-[calc(var(--thumb-size)*2-2px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/context-menu.tsx",
+  "line": 161,
+  "match": "in-[[data-slot=context-menu-checkbox-item]:active]:rounded-[var(--thumb-size)/calc(var(--thumb-size)*1.10)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/context-menu.tsx",
+  "line": 208,
+  "match": "in-data-[side=none]:min-w-[calc(var(--anchor-width)+1.25rem)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/dialog.tsx",
+  "line": 89,
+  "match": "before:rounded-[calc(var(--radius-2xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/dialog.tsx",
+  "line": 89,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/dialog.tsx",
+  "line": 89,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/dialog.tsx",
+  "line": 89,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/dialog.tsx",
+  "line": 89,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/dialog.tsx",
+  "line": 144,
+  "match": "sm:rounded-b-[calc(var(--radius-2xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_duration_ease",
+  "file": "src/components/ui/drawer.tsx",
+  "line": 101,
+  "match": "ease-[cubic-bezier(0.32,0.72,0,1)]"
+ },
+ {
+  "category": "arb_duration_ease",
+  "file": "src/components/ui/drawer.tsx",
+  "line": 101,
+  "match": "data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)]"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/drawer.tsx",
+  "line": 125,
+  "match": "pt-[max(--spacing(2),env(safe-area-inset-top,0px))]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_duration_ease",
+  "file": "src/components/ui/drawer.tsx",
+  "line": 165,
+  "match": "ease-[cubic-bezier(0.32,0.72,0,1)]"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/drawer.tsx",
+  "line": 165,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/drawer.tsx",
+  "line": 165,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/drawer.tsx",
+  "line": 165,
+  "match": "data-nested-drawer-open:bg-[color-mix(in_srgb,var(--popover),var(--color-black)_calc(2%*(var(--nested-drawers)-var(--stack-progress))))]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_duration_ease",
+  "file": "src/components/ui/drawer.tsx",
+  "line": 165,
+  "match": "data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/drawer.tsx",
+  "line": 165,
+  "match": "dark:data-nested-drawer-open:bg-[color-mix(in_srgb,var(--popover),var(--color-black)_calc(6%*(var(--nested-drawers)-var(--stack-progress)...",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/drawer.tsx",
+  "line": 165,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/drawer.tsx",
+  "line": 165,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/drawer.tsx",
+  "line": 168,
+  "match": "-mb-[max(0px,calc(var(--keyboard-snap-offset)+clamp(0,1,var(--keyboard-snap-offset)/1px)*var(--drawer-swipe-movement-y,0px)))]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/drawer.tsx",
+  "line": 168,
+  "match": "pb-[max(0px,calc(max(env(safe-area-inset-bottom,0px),var(--drawer-keyboard-inset,0px))+var(--keyboard-snap-offset)+clamp(0,1,var(--keyboa...",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/drawer.tsx",
+  "line": 172,
+  "match": "w-[calc(100%-(--spacing(12)))]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/drawer.tsx",
+  "line": 174,
+  "match": "w-[calc(100%-(--spacing(12)))]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/drawer.tsx",
+  "line": 179,
+  "match": "**:data-[slot=drawer-footer]:rounded-b-[calc(var(--radius-2xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/drawer.tsx",
+  "line": 181,
+  "match": "**:data-[slot=drawer-footer]:rounded-ee-[calc(var(--radius-2xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/drawer.tsx",
+  "line": 183,
+  "match": "**:data-[slot=drawer-footer]:rounded-es-[calc(var(--radius-2xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/drawer.tsx",
+  "line": 188,
+  "match": "before:rounded-t-[calc(var(--radius-2xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/drawer.tsx",
+  "line": 190,
+  "match": "before:rounded-b-[calc(var(--radius-2xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/drawer.tsx",
+  "line": 192,
+  "match": "before:rounded-e-[calc(var(--radius-2xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/drawer.tsx",
+  "line": 194,
+  "match": "before:rounded-s-[calc(var(--radius-2xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/drawer.tsx",
+  "line": 197,
+  "match": "sm:before:rounded-[calc(var(--radius-2xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/drawer.tsx",
+  "line": 197,
+  "match": "sm:**:data-[slot=drawer-footer]:rounded-b-[calc(var(--radius-2xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/drawer.tsx",
+  "line": 278,
+  "match": "pb-[calc(env(safe-area-inset-bottom,0px)+--spacing(4))]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/drawer.tsx",
+  "line": 280,
+  "match": "pb-[calc(env(safe-area-inset-bottom,0px)+--spacing(6))]",
+  "detail": "computed"
+ },
+ {
+  "category": "important",
+  "file": "src/components/ui/drawer.tsx",
+  "line": 350,
+  "match": "*:data-[slot=scroll-area-viewport]:pb-0!",
+  "detail": "tailwind"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/drawer.tsx",
+  "line": 552,
+  "match": "inset-shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/drawer.tsx",
+  "line": 552,
+  "match": "inset-shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/drawer.tsx",
+  "line": 552,
+  "match": "h-[calc(var(--thumb-size)+2px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/drawer.tsx",
+  "line": 552,
+  "match": "w-[calc(var(--thumb-size)*2-2px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/drawer.tsx",
+  "line": 555,
+  "match": "in-[[data-slot=drawer-menu-checkbox-item]:active]:rounded-[var(--thumb-size)/calc(var(--thumb-size)*1.10)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/empty.tsx",
+  "line": 14,
+  "match": "before:rounded-[calc(var(--radius-md)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/empty.tsx",
+  "line": 14,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/empty.tsx",
+  "line": 14,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/empty.tsx",
+  "line": 14,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/empty.tsx",
+  "line": 14,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/frame.tsx",
+  "line": 28,
+  "match": "before:rounded-[calc(var(--radius-xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/frame.tsx",
+  "line": 28,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/frame.tsx",
+  "line": 28,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/frame.tsx",
+  "line": 28,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/frame.tsx",
+  "line": 28,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/group.tsx",
+  "line": 57,
+  "match": "px-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/group.tsx",
+  "line": 57,
+  "match": "before:rounded-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/group.tsx",
+  "line": 57,
+  "match": "before:shadow-[0_1px_--theme(--color-black/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/group.tsx",
+  "line": 57,
+  "match": "before:shadow-[0_1px_--theme(--color-black/6%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/group.tsx",
+  "line": 57,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/group.tsx",
+  "line": 57,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/input-group.tsx",
+  "line": 10,
+  "match": "[&>kbd]:rounded-[calc(var(--radius)-5px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/input-group.tsx",
+  "line": 18,
+  "match": "px-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/input-group.tsx",
+  "line": 18,
+  "match": "pb-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/input-group.tsx",
+  "line": 18,
+  "match": "[.border-t]:pt-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/input-group.tsx",
+  "line": 18,
+  "match": "[[data-size=sm]+&]:px-[calc(--spacing(2.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/input-group.tsx",
+  "line": 20,
+  "match": "px-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/input-group.tsx",
+  "line": 20,
+  "match": "pt-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/input-group.tsx",
+  "line": 20,
+  "match": "[.border-b]:pb-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/input-group.tsx",
+  "line": 20,
+  "match": "[[data-size=sm]+&]:px-[calc(--spacing(2.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/input-group.tsx",
+  "line": 22,
+  "match": "pe-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/input-group.tsx",
+  "line": 22,
+  "match": "has-[>kbd:last-child]:me-[-0.35rem]",
+  "detail": "literal"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/input-group.tsx",
+  "line": 22,
+  "match": "[[data-size=sm]+&]:pe-[calc(--spacing(2.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/input-group.tsx",
+  "line": 24,
+  "match": "ps-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/input-group.tsx",
+  "line": 24,
+  "match": "has-[>kbd:last-child]:ms-[-0.35rem]",
+  "detail": "literal"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/input-group.tsx",
+  "line": 24,
+  "match": "[[data-size=sm]+&]:ps-[calc(--spacing(2.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/input-group.tsx",
+  "line": 37,
+  "match": "before:rounded-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/input-group.tsx",
+  "line": 37,
+  "match": "not-has-[input:disabled,textarea:disabled]:not-has-[input:focus-visible,textarea:focus-visible]:not-has-[input[aria-invalid],textarea[ari..."
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/input-group.tsx",
+  "line": 37,
+  "match": "not-has-[input:disabled,textarea:disabled]:not-has-[input:focus-visible,textarea:focus-visible]:not-has-[input[aria-invalid],textarea[ari...",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/input-group.tsx",
+  "line": 37,
+  "match": "dark:not-has-[input:disabled,textarea:disabled]:not-has-[input:focus-visible,textarea:focus-visible]:not-has-[input[aria-invalid],textare..."
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/input-group.tsx",
+  "line": 37,
+  "match": "dark:not-has-[input:disabled,textarea:disabled]:not-has-[input:focus-visible,textarea:focus-visible]:not-has-[input[aria-invalid],textare...",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/input-group.tsx",
+  "line": 37,
+  "match": "**:[textarea]:py-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/input-group.tsx",
+  "line": 37,
+  "match": "**:[textarea_button]:rounded-[calc(var(--radius-md)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/input.tsx",
+  "line": 25,
+  "match": "rounded-[inherit]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/input.tsx",
+  "line": 25,
+  "match": "px-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/input.tsx",
+  "line": 27,
+  "match": "px-[calc(--spacing(2)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/input.tsx",
+  "line": 29,
+  "match": "px-[calc(--spacing(2.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/input.tsx",
+  "line": 42,
+  "match": "before:rounded-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/input.tsx",
+  "line": 42,
+  "match": "not-has-disabled:not-has-focus-visible:not-has-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/input.tsx",
+  "line": 42,
+  "match": "not-has-disabled:not-has-focus-visible:not-has-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/input.tsx",
+  "line": 42,
+  "match": "dark:not-has-disabled:not-has-focus-visible:not-has-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/input.tsx",
+  "line": 42,
+  "match": "dark:not-has-disabled:not-has-focus-visible:not-has-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/input.tsx",
+  "line": 45,
+  "match": "before:rounded-[calc(var(--radius-md)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/kbd.tsx",
+  "line": 11,
+  "match": "rounded-[.25rem]",
+  "detail": "literal"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/menu.tsx",
+  "line": 62,
+  "match": "before:rounded-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/menu.tsx",
+  "line": 62,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/menu.tsx",
+  "line": 62,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/menu.tsx",
+  "line": 62,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/menu.tsx",
+  "line": 62,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/menu.tsx",
+  "line": 144,
+  "match": "in-data-[side=none]:min-w-[calc(var(--anchor-width)+1.25rem)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/menu.tsx",
+  "line": 157,
+  "match": "inset-shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/menu.tsx",
+  "line": 157,
+  "match": "inset-shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/menu.tsx",
+  "line": 157,
+  "match": "h-[calc(var(--thumb-size)+2px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/menu.tsx",
+  "line": 157,
+  "match": "w-[calc(var(--thumb-size)*2-2px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/menu.tsx",
+  "line": 160,
+  "match": "in-[[data-slot=menu-checkbox-item]:active]:rounded-[var(--thumb-size)/calc(var(--thumb-size)*1.10)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/menu.tsx",
+  "line": 202,
+  "match": "in-data-[side=none]:min-w-[calc(var(--anchor-width)+1.25rem)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/number-field.tsx",
+  "line": 46,
+  "match": "before:rounded-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/number-field.tsx",
+  "line": 46,
+  "match": "not-data-disabled:not-focus-within:not-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/number-field.tsx",
+  "line": 46,
+  "match": "not-data-disabled:not-focus-within:not-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/number-field.tsx",
+  "line": 46,
+  "match": "dark:not-data-disabled:not-focus-within:not-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/number-field.tsx",
+  "line": 46,
+  "match": "dark:not-data-disabled:not-focus-within:not-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/number-field.tsx",
+  "line": 62,
+  "match": "rounded-s-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/number-field.tsx",
+  "line": 62,
+  "match": "in-data-[size=sm]:px-[calc(--spacing(2.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/number-field.tsx",
+  "line": 62,
+  "match": "px-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/number-field.tsx",
+  "line": 80,
+  "match": "rounded-e-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/number-field.tsx",
+  "line": 80,
+  "match": "in-data-[size=sm]:px-[calc(--spacing(2.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/number-field.tsx",
+  "line": 80,
+  "match": "px-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/number-field.tsx",
+  "line": 98,
+  "match": "in-data-[size=sm]:px-[calc(--spacing(2.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/number-field.tsx",
+  "line": 98,
+  "match": "px-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/number-field.tsx",
+  "line": 131,
+  "match": "drop-shadow-[0_1px_1px_#0008]"
+ },
+ {
+  "category": "important",
+  "file": "src/components/ui/otp-field.tsx",
+  "line": 18,
+  "match": "has-disabled:**:data-[slot=otp-field-input]:before:shadow-none!",
+  "detail": "tailwind"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/otp-field.tsx",
+  "line": 35,
+  "match": "before:rounded-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/otp-field.tsx",
+  "line": 35,
+  "match": "not-focus-visible:not-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/otp-field.tsx",
+  "line": 35,
+  "match": "not-focus-visible:not-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/otp-field.tsx",
+  "line": 35,
+  "match": "dark:not-focus-visible:not-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/otp-field.tsx",
+  "line": 35,
+  "match": "dark:not-focus-visible:not-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/popover.tsx",
+  "line": 64,
+  "match": "before:rounded-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/popover.tsx",
+  "line": 64,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/popover.tsx",
+  "line": 64,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/popover.tsx",
+  "line": 64,
+  "match": "has-data-[slot=calendar]:before:rounded-[calc(var(--radius-xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/popover.tsx",
+  "line": 64,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/popover.tsx",
+  "line": 64,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/popover.tsx",
+  "line": 66,
+  "match": "before:rounded-[calc(var(--radius-md)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/popover.tsx",
+  "line": 74,
+  "match": "**:data-current:w-[calc(var(--popup-width)-2*var(--viewport-inline-padding)-2px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/popover.tsx",
+  "line": 74,
+  "match": "**:data-previous:w-[calc(var(--popup-width)-2*var(--viewport-inline-padding)-2px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/preview-card.tsx",
+  "line": 43,
+  "match": "before:rounded-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/preview-card.tsx",
+  "line": 43,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/preview-card.tsx",
+  "line": 43,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/preview-card.tsx",
+  "line": 43,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/preview-card.tsx",
+  "line": 43,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/radio-group.tsx",
+  "line": 28,
+  "match": "not-data-disabled:not-data-checked:not-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/radio-group.tsx",
+  "line": 28,
+  "match": "not-data-disabled:not-data-checked:not-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/radio-group.tsx",
+  "line": 28,
+  "match": "dark:not-data-disabled:not-data-checked:not-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/radio-group.tsx",
+  "line": 28,
+  "match": "dark:not-data-disabled:not-data-checked:not-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/scroll-area.tsx",
+  "line": 30,
+  "match": "rounded-[inherit]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/select.tsx",
+  "line": 22,
+  "match": "px-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/select.tsx",
+  "line": 22,
+  "match": "before:rounded-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/select.tsx",
+  "line": 22,
+  "match": "not-data-disabled:not-focus-visible:not-aria-invalid:not-data-pressed:before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/select.tsx",
+  "line": 22,
+  "match": "not-data-disabled:not-focus-visible:not-aria-invalid:not-data-pressed:before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/select.tsx",
+  "line": 22,
+  "match": "dark:not-data-disabled:not-focus-visible:not-aria-invalid:not-data-pressed:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/select.tsx",
+  "line": 22,
+  "match": "dark:not-data-disabled:not-focus-visible:not-aria-invalid:not-data-pressed:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/select.tsx",
+  "line": 31,
+  "match": "px-[calc(--spacing(2.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/select.tsx",
+  "line": 32,
+  "match": "px-[calc(--spacing(2)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/select.tsx",
+  "line": 32,
+  "match": "before:rounded-[calc(var(--radius-md)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/select.tsx",
+  "line": 153,
+  "match": "before:h-[200%]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/select.tsx",
+  "line": 153,
+  "match": "before:rounded-t-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/select.tsx",
+  "line": 158,
+  "match": "before:rounded-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/select.tsx",
+  "line": 158,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/select.tsx",
+  "line": 158,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/select.tsx",
+  "line": 158,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/select.tsx",
+  "line": 158,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/select.tsx",
+  "line": 172,
+  "match": "before:h-[200%]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/select.tsx",
+  "line": 172,
+  "match": "before:rounded-b-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/select.tsx",
+  "line": 192,
+  "match": "in-data-[side=none]:min-w-[calc(var(--anchor-width)+1.25rem)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/sheet.tsx",
+  "line": 92,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/sheet.tsx",
+  "line": 92,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/sheet.tsx",
+  "line": 92,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/sheet.tsx",
+  "line": 92,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/sheet.tsx",
+  "line": 98,
+  "match": "w-[calc(100%-(--spacing(12)))]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/sheet.tsx",
+  "line": 100,
+  "match": "w-[calc(100%-(--spacing(12)))]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/sheet.tsx",
+  "line": 102,
+  "match": "sm:before:rounded-[calc(var(--radius-2xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/sheet.tsx",
+  "line": 102,
+  "match": "sm:**:data-[slot=sheet-footer]:rounded-b-[calc(var(--radius-2xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "important",
+  "file": "src/components/ui/sidebar.tsx",
+  "line": 36,
+  "match": "group-data-[collapsible=icon]:size-8!",
+  "detail": "tailwind"
+ },
+ {
+  "category": "important",
+  "file": "src/components/ui/sidebar.tsx",
+  "line": 36,
+  "match": "group-data-[collapsible=icon]:p-2!",
+  "detail": "tailwind"
+ },
+ {
+  "category": "important",
+  "file": "src/components/ui/sidebar.tsx",
+  "line": 45,
+  "match": "group-data-[collapsible=icon]:p-0!",
+  "detail": "tailwind"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/sidebar.tsx",
+  "line": 51,
+  "match": "shadow-[0_0_0_1px_hsl(var(--sidebar-border))]"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/sidebar.tsx",
+  "line": 51,
+  "match": "hover:shadow-[0_0_0_1px_hsl(var(--sidebar-accent))]"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/sidebar.tsx",
+  "line": 250,
+  "match": "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/sidebar.tsx",
+  "line": 263,
+  "match": "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/sidebar.tsx",
+  "line": 318,
+  "match": "after:w-[2px]",
+  "detail": "literal"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/skeleton.tsx",
+  "line": 11,
+  "match": "[--skeleton-highlight:--alpha(var(--color-white)/64%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/skeleton.tsx",
+  "line": 11,
+  "match": "dark:[--skeleton-highlight:--alpha(var(--color-white)/4%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "palette_class",
+  "file": "src/components/ui/slider.tsx",
+  "line": 61,
+  "match": "bg-white"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/slider.tsx",
+  "line": 61,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/slider.tsx",
+  "line": 61,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/switch.tsx",
+  "line": 14,
+  "match": "h-[calc(var(--thumb-size)+2px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/switch.tsx",
+  "line": 14,
+  "match": "w-[calc(var(--thumb-size)*2-2px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/switch.tsx",
+  "line": 22,
+  "match": "in-[[role=switch]:active,[data-slot=label]:active,[data-slot=field-label]:active]:rounded-[var(--thumb-size)/calc(var(--thumb-size)*1.1)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/table.tsx",
+  "line": 64,
+  "match": "before:rounded-[calc(var(--radius-xl)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/table.tsx",
+  "line": 64,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/table.tsx",
+  "line": 64,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/table.tsx",
+  "line": 64,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/8%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/table.tsx",
+  "line": 64,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/8%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/table.tsx",
+  "line": 64,
+  "match": "in-data-[variant=card]:*:[tr]:hover:*:[td]:bg-[color-mix(in_srgb,var(--card),var(--color-black)_2%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/table.tsx",
+  "line": 64,
+  "match": "in-data-[variant=card]:*:[tr]:data-[state=selected]:*:[td]:bg-[color-mix(in_srgb,var(--card),var(--color-black)_4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/table.tsx",
+  "line": 64,
+  "match": "dark:in-data-[variant=card]:*:[tr]:data-[state=selected]:*:[td]:bg-[color-mix(in_srgb,var(--card),var(--color-white)_4%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/table.tsx",
+  "line": 64,
+  "match": "dark:in-data-[variant=card]:*:[tr]:hover:*:[td]:bg-[color-mix(in_srgb,var(--card),var(--color-white)_2%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/table.tsx",
+  "line": 80,
+  "match": "not-in-data-[variant=card]:bg-[color-mix(in_srgb,var(--card),var(--color-black)_2%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/table.tsx",
+  "line": 80,
+  "match": "dark:not-in-data-[variant=card]:bg-[color-mix(in_srgb,var(--card),var(--color-white)_2%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/table.tsx",
+  "line": 96,
+  "match": "not-in-data-[variant=card]:not-in-data-[variant=prose]:hover:bg-[color-mix(in_srgb,var(--background),var(--color-black)_2%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/table.tsx",
+  "line": 96,
+  "match": "not-in-data-[variant=card]:data-[state=selected]:bg-[color-mix(in_srgb,var(--background),var(--color-black)_4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/table.tsx",
+  "line": 96,
+  "match": "dark:not-in-data-[variant=card]:data-[state=selected]:bg-[color-mix(in_srgb,var(--background),var(--color-white)_4%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/table.tsx",
+  "line": 96,
+  "match": "dark:not-in-data-[variant=card]:not-in-data-[variant=prose]:hover:bg-[color-mix(in_srgb,var(--background),var(--color-white)_2%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/table.tsx",
+  "line": 128,
+  "match": "in-data-[variant=card]:first:ps-[calc(--spacing(2.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/table.tsx",
+  "line": 128,
+  "match": "in-data-[variant=card]:last:pe-[calc(--spacing(2.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/textarea.tsx",
+  "line": 26,
+  "match": "before:rounded-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/textarea.tsx",
+  "line": 26,
+  "match": "not-has-disabled:has-not-focus-visible:not-has-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/textarea.tsx",
+  "line": 26,
+  "match": "not-has-disabled:has-not-focus-visible:not-has-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/textarea.tsx",
+  "line": 26,
+  "match": "dark:not-has-disabled:has-not-focus-visible:not-has-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/textarea.tsx",
+  "line": 26,
+  "match": "dark:not-has-disabled:has-not-focus-visible:not-has-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/textarea.tsx",
+  "line": 43,
+  "match": "rounded-[inherit]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/textarea.tsx",
+  "line": 43,
+  "match": "px-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/textarea.tsx",
+  "line": 43,
+  "match": "py-[calc(--spacing(1.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/textarea.tsx",
+  "line": 45,
+  "match": "px-[calc(--spacing(2.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/textarea.tsx",
+  "line": 45,
+  "match": "py-[calc(--spacing(1)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/textarea.tsx",
+  "line": 47,
+  "match": "py-[calc(--spacing(2)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/toast.tsx",
+  "line": 76,
+  "match": "w-[calc(100%-var(--toast-inset)*2)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_z",
+  "file": "src/components/ui/toast.tsx",
+  "line": 98,
+  "match": "z-[calc(9999-var(--toast-index))]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/toast.tsx",
+  "line": 98,
+  "match": "bg-[color-mix(in_srgb,var(--popover),var(--color-black)_calc(1%*max(0,var(--toast-index,0))))]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/toast.tsx",
+  "line": 98,
+  "match": "before:rounded-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/toast.tsx",
+  "line": 98,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/toast.tsx",
+  "line": 98,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/toast.tsx",
+  "line": 98,
+  "match": "dark:bg-[color-mix(in_srgb,var(--popover),var(--color-black)_calc(6%*max(0,var(--toast-index,0))))]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/toast.tsx",
+  "line": 98,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/toast.tsx",
+  "line": 98,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/toast.tsx",
+  "line": 106,
+  "match": "after:h-[calc(var(--toast-gap)+1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/toast.tsx",
+  "line": 212,
+  "match": "max-w-[min(--spacing(64),var(--available-width))]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/toast.tsx",
+  "line": 219,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/toast.tsx",
+  "line": 219,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/toast.tsx",
+  "line": 219,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/toast.tsx",
+  "line": 219,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/toast.tsx",
+  "line": 221,
+  "match": "before:rounded-[calc(var(--radius-md)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/toast.tsx",
+  "line": 222,
+  "match": "before:rounded-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/toggle.tsx",
+  "line": 9,
+  "match": "before:rounded-[calc(var(--radius-lg)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/toggle.tsx",
+  "line": 17,
+  "match": "px-[calc(--spacing(2)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/toggle.tsx",
+  "line": 18,
+  "match": "px-[calc(--spacing(2.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/toggle.tsx",
+  "line": 19,
+  "match": "px-[calc(--spacing(1.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/components/ui/toggle.tsx",
+  "line": 20,
+  "match": "px-[calc(--spacing(1.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/toggle.tsx",
+  "line": 20,
+  "match": "before:rounded-[calc(var(--radius-md)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/toggle.tsx",
+  "line": 25,
+  "match": "not-disabled:not-active:not-data-pressed:before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/toggle.tsx",
+  "line": 25,
+  "match": "not-disabled:not-active:not-data-pressed:before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/toggle.tsx",
+  "line": 25,
+  "match": "dark:not-disabled:not-active:not-data-pressed:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/toggle.tsx",
+  "line": 25,
+  "match": "dark:not-disabled:not-active:not-data-pressed:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/toggle.tsx",
+  "line": 25,
+  "match": "dark:not-disabled:not-data-pressed:before:shadow-[0_-1px_--theme(--color-white/2%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/toggle.tsx",
+  "line": 25,
+  "match": "dark:not-disabled:not-data-pressed:before:shadow-[0_-1px_--theme(--color-white/2%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_rounded",
+  "file": "src/components/ui/tooltip.tsx",
+  "line": 49,
+  "match": "before:rounded-[calc(var(--radius-md)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/tooltip.tsx",
+  "line": 49,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/tooltip.tsx",
+  "line": 49,
+  "match": "before:shadow-[0_1px_--theme(--color-black/4%)]",
+  "detail": "--color-black"
+ },
+ {
+  "category": "arb_shadow",
+  "file": "src/components/ui/tooltip.tsx",
+  "line": 49,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]"
+ },
+ {
+  "category": "palette_var",
+  "file": "src/components/ui/tooltip.tsx",
+  "line": 49,
+  "match": "dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  "detail": "--color-white"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/tooltip.tsx",
+  "line": 56,
+  "match": "**:data-current:w-[calc(var(--popup-width)-2*var(--viewport-inline-padding)-2px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_size",
+  "file": "src/components/ui/tooltip.tsx",
+  "line": 56,
+  "match": "**:data-previous:w-[calc(var(--popup-width)-2*var(--viewport-inline-padding)-2px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "raw_element",
+  "file": "src/components/waitlist/form.tsx",
+  "line": 107,
+  "match": "<input",
+  "detail": "input"
+ },
+ {
+  "category": "raw_color",
+  "file": "src/lib/og.tsx",
+  "line": 17,
+  "match": "#8b5cf6",
+  "detail": "string",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "raw_color",
+  "file": "src/lib/og.tsx",
+  "line": 17,
+  "match": "rgba(139,92,246,0.12)",
+  "detail": "string",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "raw_color",
+  "file": "src/lib/og.tsx",
+  "line": 18,
+  "match": "#3b82f6",
+  "detail": "string",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "raw_color",
+  "file": "src/lib/og.tsx",
+  "line": 18,
+  "match": "rgba(59,130,246,0.12)",
+  "detail": "string",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "raw_color",
+  "file": "src/lib/og.tsx",
+  "line": 19,
+  "match": "#10b981",
+  "detail": "string",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "raw_color",
+  "file": "src/lib/og.tsx",
+  "line": 19,
+  "match": "rgba(16,185,129,0.12)",
+  "detail": "string",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "raw_color",
+  "file": "src/lib/og.tsx",
+  "line": 20,
+  "match": "#f59e0b",
+  "detail": "string",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "raw_color",
+  "file": "src/lib/og.tsx",
+  "line": 20,
+  "match": "rgba(245,158,11,0.14)",
+  "detail": "string",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "raw_color",
+  "file": "src/lib/og.tsx",
+  "line": 21,
+  "match": "#0ea5e9",
+  "detail": "string",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "raw_color",
+  "file": "src/lib/og.tsx",
+  "line": 21,
+  "match": "rgba(14,165,233,0.12)",
+  "detail": "string",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "raw_color",
+  "file": "src/lib/og.tsx",
+  "line": 24,
+  "match": "#09090b",
+  "detail": "string",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "raw_color",
+  "file": "src/lib/og.tsx",
+  "line": 25,
+  "match": "#71717a",
+  "detail": "string",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "raw_color",
+  "file": "src/lib/og.tsx",
+  "line": 26,
+  "match": "#e4e4e7",
+  "detail": "string",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "raw_color",
+  "file": "src/lib/og.tsx",
+  "line": 27,
+  "match": "#ef4444",
+  "detail": "string",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "inline_style_literal",
+  "file": "src/lib/og.tsx",
+  "line": 48,
+  "match": "style={{ backgroundColor: #ffffff; padding: 56px 72px 48px }}",
+  "detail": "2 literal prop(s)",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "inline_style_literal",
+  "file": "src/lib/og.tsx",
+  "line": 66,
+  "match": "style={{ gap: 16 }}",
+  "detail": "1 literal prop(s)",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "raw_color",
+  "file": "src/lib/og.tsx",
+  "line": 70,
+  "match": "#ffffff",
+  "detail": "string",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "raw_color",
+  "file": "src/lib/og.tsx",
+  "line": 71,
+  "match": "#ffffff",
+  "detail": "string",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "inline_style_literal",
+  "file": "src/lib/og.tsx",
+  "line": 76,
+  "match": "style={{ fontSize: 44; letterSpacing: -0.02em }}",
+  "detail": "2 literal prop(s)",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "inline_style_literal",
+  "file": "src/lib/og.tsx",
+  "line": 81,
+  "match": "style={{ fontSize: 26 }}",
+  "detail": "1 literal prop(s)",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "inline_style_literal",
+  "file": "src/lib/og.tsx",
+  "line": 85,
+  "match": "style={{ paddingBottom: 24 }}",
+  "detail": "1 literal prop(s)",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "inline_style_literal",
+  "file": "src/lib/og.tsx",
+  "line": 93,
+  "match": "style={{ fontSize: 76; letterSpacing: -0.03em; lineHeight: 1.08; maxWidth: 1000 }}",
+  "detail": "4 literal prop(s)",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "inline_style_literal",
+  "file": "src/lib/og.tsx",
+  "line": 106,
+  "match": "style={{ height: 200; borderRadius: 20; backgroundColor: #ffffff }}",
+  "detail": "3 literal prop(s)",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "inline_style_literal",
+  "file": "src/lib/og.tsx",
+  "line": 117,
+  "match": "style={{ top: 56; height: 2 }}",
+  "detail": "2 literal prop(s)",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "inline_style_literal",
+  "file": "src/lib/og.tsx",
+  "line": 127,
+  "match": "style={{ top: 148; height: 2 }}",
+  "detail": "2 literal prop(s)",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "inline_style_literal",
+  "file": "src/lib/og.tsx",
+  "line": 137,
+  "match": "style={{ left: 20; top: 42; fontSize: 20; backgroundColor: #ffffff; padding: 0 6px }}",
+  "detail": "5 literal prop(s)",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "inline_style_literal",
+  "file": "src/lib/og.tsx",
+  "line": 151,
+  "match": "style={{ left: 20; top: 134; fontSize: 20; backgroundColor: #ffffff; padding: 0 6px }}",
+  "detail": "5 literal prop(s)",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "inline_style_literal",
+  "file": "src/lib/og.tsx",
+  "line": 166,
+  "match": "style={{ left: 130; right: 44; top: 74; height: 100; gap: 6; borderRadius: 12; paddingLeft: 26 }}",
+  "detail": "7 literal prop(s)",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "inline_style_literal",
+  "file": "src/lib/og.tsx",
+  "line": 182,
+  "match": "style={{ left: 8; top: 8; bottom: 8; width: 6; borderRadius: 999 }}",
+  "detail": "5 literal prop(s)",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "inline_style_literal",
+  "file": "src/lib/og.tsx",
+  "line": 192,
+  "match": "style={{ fontSize: 27 }}",
+  "detail": "1 literal prop(s)",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "inline_style_literal",
+  "file": "src/lib/og.tsx",
+  "line": 193,
+  "match": "style={{ fontSize: 22 }}",
+  "detail": "1 literal prop(s)",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "inline_style_literal",
+  "file": "src/lib/og.tsx",
+  "line": 197,
+  "match": "style={{ left: 108; top: 70; height: 3 }}",
+  "detail": "3 literal prop(s)",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "inline_style_literal",
+  "file": "src/lib/og.tsx",
+  "line": 207,
+  "match": "style={{ left: 102; top: 65; width: 13; height: 13; borderRadius: 999 }}",
+  "detail": "5 literal prop(s)",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "inline_style_literal",
+  "file": "src/lib/og.tsx",
+  "line": 218,
+  "match": "style={{ right: 20; top: 38; fontSize: 20 }}",
+  "detail": "3 literal prop(s)",
+  "exempt": "next/og (satori) renders outside the DOM: inline literals only"
+ },
+ {
+  "category": "raw_color",
+  "file": "src/lib/registry-email.ts",
+  "line": 19,
+  "match": "#f4f4f5",
+  "detail": "string",
+  "exempt": "HTML email: inline literals only"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/lib/segmented-control.ts",
+  "line": 9,
+  "match": "px-[calc(--spacing(2.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/lib/segmented-control.ts",
+  "line": 10,
+  "match": "px-[calc(--spacing(3)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/lib/segmented-control.ts",
+  "line": 11,
+  "match": "px-[calc(--spacing(2)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_space",
+  "file": "src/lib/segmented-control.ts",
+  "line": 12,
+  "match": "px-[calc(--spacing(1.5)-1px)]",
+  "detail": "computed"
+ },
+ {
+  "category": "arb_text_size",
+  "file": "src/registry/utc-gutter/utc-gutter.tsx",
+  "line": 40,
+  "match": "text-[9px]",
+  "detail": "literal"
+ },
+ {
+  "category": "arb_text_size",
+  "file": "src/registry/utc-gutter/utc-gutter.tsx",
+  "line": 43,
+  "match": "text-[9px]",
+  "detail": "literal"
+ },
+ {
+  "category": "arb_text_size",
+  "file": "src/registry/utc-gutter/utc-gutter.tsx",
+  "line": 49,
+  "match": "text-[11px]",
+  "detail": "literal"
+ },
+ {
+  "category": "arb_text_size",
+  "file": "src/registry/zone-gutter/zone-gutter.tsx",
+  "line": 73,
+  "match": "text-[9px]",
+  "detail": "literal"
+ },
+ {
+  "category": "arb_text_size",
+  "file": "src/registry/zone-gutter/zone-gutter.tsx",
+  "line": 82,
+  "match": "text-[11px]",
+  "detail": "literal"
+ }
+]

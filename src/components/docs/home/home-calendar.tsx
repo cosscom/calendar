@@ -3,36 +3,32 @@
 import { useEffect, useMemo } from "react";
 import { Kloq } from "kloq";
 import { mockSeedEvents, registerMockAccounts } from "@/demo/mock-accounts";
+import { busyWeekday } from "@/components/landing/busy-weekday";
 import { useMediaQuery } from "@/hooks/use-media-query";
 
-/** Wednesday of the current week — the seed's busiest day, so the phone view isn't an empty grid. */
-function busyWeekday(): Date {
-  const d = new Date();
-  d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + 2);
-  d.setHours(0, 0, 0, 0);
-  return d;
-}
+/* Above `sm` the box is never forced down to one day: three days under 900px of box, a week above —
+   the views the static frame in calendar-slot.tsx draws. */
+const FROM_SM = { breakpoint: 1 };
 
+/** Client-only (see calendar-slot.tsx). A phone gets the seed's busiest day; the switcher names what is drawn. */
 export function HomeCalendar() {
   useEffect(() => registerMockAccounts(), []);
   const events = useMemo(() => mockSeedEvents(), []);
   const phone = useMediaQuery("max-sm");
   return (
-    <div className="h-104 overflow-hidden rounded-xl border bg-card shadow-sm [&_[data-craft=edge-scroll]]:overscroll-auto">
-      <Kloq
-        key={phone ? "day" : "week"}
-        defaultEvents={events}
-        persistence={false}
-        defaultView={phone ? "day" : "week"}
-        defaultDate={phone ? busyWeekday() : undefined}
-        responsive={false}
-        designMode={{ hint: false }}
-      >
-        <Kloq.Toolbar>
-          <Kloq.Nav />
-          <Kloq.Reset />
-        </Kloq.Toolbar>
-      </Kloq>
-    </div>
+    <Kloq
+      key={phone ? "day" : "week"}
+      defaultEvents={events}
+      persistence={false}
+      defaultView={phone ? "day" : "week"}
+      defaultDate={phone ? busyWeekday() : undefined}
+      responsive={phone ? false : FROM_SM}
+      designMode={{ hint: false }}
+    >
+      <Kloq.Toolbar>
+        <Kloq.Nav />
+        <Kloq.Reset />
+      </Kloq.Toolbar>
+    </Kloq>
   );
 }

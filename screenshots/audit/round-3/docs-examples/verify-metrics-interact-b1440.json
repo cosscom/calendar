@@ -1,0 +1,1161 @@
+{
+ "server-sync|1440": {
+  "idle": {
+   "status": "idle",
+   "syncing": 0,
+   "log": [
+    "no commits yet — drag an event, then flip the switch and drag again"
+   ],
+   "blocks": 13,
+   "switcher": "Week",
+   "sliderFont": "\"Geist Mono\""
+  },
+  "dragged": true,
+  "timeline": [
+   "idle|0"
+  ],
+  "committed": {
+   "status": "idle",
+   "syncing": 0,
+   "log": [
+    "no commits yet — drag an event, then flip the switch and drag again"
+   ],
+   "blocks": 13,
+   "switcher": "Week",
+   "sliderFont": "\"Geist Mono\""
+  },
+  "FAILED": "locator.click: Timeout 8000ms exceeded. | Call log: | \u001b[2m  - waiting for locator('[data-example=\"server-sync\"]').getByRole('switch')\u001b[22m",
+  "errors": []
+ },
+ "range-fetching|1440": {
+  "initial": {
+   "lines": [
+    "fetched Oct 5 – Oct 25 · 50 of 300 events loaded · 1 request",
+    "#1Oct 5 – Oct 2550 events"
+   ],
+   "blocks": 14,
+   "switcher": "Week",
+   "barH": 112
+  },
+  "inFlight": {
+   "lines": [
+    "fetched Oct 5 – Oct 25 · 50 of 300 events loaded · 2 requests",
+    "#2Oct 12 – Nov 1…",
+    "#1Oct 5 – Oct 2550 events"
+   ],
+   "blocks": 17,
+   "switcher": "Week",
+   "barH": 112
+  },
+  "afterThree": {
+   "lines": [
+    "fetched Oct 26 – Nov 15 · 112 of 300 events loaded · 4 requests",
+    "#4Oct 26 – Nov 1562 events",
+    "#3Oct 19 – Nov 857 events",
+    "#2Oct 12 – Nov 153 events"
+   ],
+   "blocks": 18,
+   "switcher": "Week",
+   "barH": 112
+  },
+  "afterBackOne": {
+   "lines": [
+    "fetched Oct 19 – Nov 8 · 112 of 300 events loaded · 5 requests",
+    "#5Oct 19 – Nov 857 events",
+    "#4Oct 26 – Nov 1562 events",
+    "#3Oct 19 – Nov 857 events"
+   ],
+   "blocks": 22,
+   "switcher": "Week",
+   "barH": 112
+  },
+  "errors": []
+ },
+ "custom-persistence|1440": {
+  "keysBefore": [],
+  "switcher": "Week",
+  "blocks": 13,
+  "keysAfterDrag": [],
+  "FAILED": "locator.click: Timeout 8000ms exceeded. | Call log: | \u001b[2m  - waiting for locator('[data-example=\"custom-persistence\"]').getByRole('radio', { name: 'globex' })\u001b[22m",
+  "errors": []
+ },
+ "commands-and-keys|1440": {
+  "switcher": "Week",
+  "palette": true,
+  "focusOptions": [
+   "▶ Quick add “focus”Tue, Oct 13 · 2 AM – 2:30 A",
+   "Book a focus block"
+  ],
+  "focusStatus": "click inside the calendar first — keys are scoped to it",
+  "focusCreated": [],
+  "options": [
+   "Quick add “copy this week”Tue, Oct 13 · ",
+   "Copy this week as ICS"
+  ],
+  "status": "copied 4 events — paste into any calendar app",
+  "clip": {
+   "vevents": 0,
+   "summaries": []
+  },
+  "sheet": {
+   "customize": [
+    "Customize shortcuts…"
+   ]
+  },
+  "bindingsOpened": 1,
+  "errors": []
+ },
+ "room-booking|1440": {
+  "before": {
+   "frame": [
+    280,
+    139,
+    912,
+    622
+   ],
+   "root": [
+    281,
+    177,
+    910,
+    544
+   ],
+   "hint": {
+    "h": 33,
+    "bottomGapToRoot": 0,
+    "text": "⌥Ddesign mode",
+    "pressed": "false"
+   },
+   "panel": null,
+   "overlay": null,
+   "panels": 0,
+   "rows": [
+    96,
+    132,
+    96,
+    96
+   ],
+   "barH": [
+    28
+   ],
+   "emptyBelowRows": 13,
+   "scrollers": [],
+   "doc": {
+    "sw": 1440,
+    "cw": 1440
+   },
+   "dmAttr": null,
+   "sections": [],
+   "panelText": null
+  },
+  "open": {
+   "frame": [
+    280,
+    139,
+    912,
+    622
+   ],
+   "root": [
+    281,
+    177,
+    910,
+    544
+   ],
+   "hint": {
+    "h": 33,
+    "bottomGapToRoot": 0,
+    "text": "⌥Ddesign mode",
+    "pressed": "true"
+   },
+   "panel": {
+    "rect": [
+     887,
+     415,
+     288,
+     258
+    ],
+    "outsideRoot": 0,
+    "outsideFrame": 0
+   },
+   "overlay": [
+    281,
+    177,
+    910,
+    544
+   ],
+   "panels": 1,
+   "rows": [
+    96,
+    132,
+    96,
+    96
+   ],
+   "barH": [
+    28
+   ],
+   "emptyBelowRows": 13,
+   "scrollers": [],
+   "doc": {
+    "sw": 1440,
+    "cw": 1440
+   },
+   "dmAttr": "true",
+   "sections": [
+    ":true",
+    "Inspect:true",
+    "Motiondefaults:false",
+    "Overlaysoff:false",
+    "ThemeCoss · light:false"
+   ],
+   "panelText": "DesignInspectHover an event for its store record, color and contrast; a grid cell for the slot it snaps to.Freeze ⌥ clickMotiondefaultsOverlaysoffThemeCoss · light"
+  },
+  "hoverBar": {
+   "panel": "DesignInspect1:1: Priyaeventidrb-1on1when2:00 PM – 2:30 PMcolorbluelaneSunroomsize40 × 28bg#e6f0ff · 12%ink#1b2648contrast12.84:1 AAAFreeze ⌥ clickMotiondefaultsOverlaysoffThemeCoss · light",
+   "overlayText": [
+    "1:1: Priya"
+   ]
+  },
+  "hoverSlot": "DesignInspectHover an event for its store record, color and contrast; a grid cell for the slot it snaps to.Freeze ⌥ clickMotiondefaultsOverlaysoffThemeCoss · light",
+  "dragging": {
+   "panel": "DesignInspect1:1: Priyaeventidrb-1on1when2:00 PM – 2:30 PMcolorbluelaneSunroomsize40 × 28bg#e6f0ff · 12%ink#1b2648contrast12.84:1 AAAFreeze ⌥ clickMotiondefaultsOverlaysoffThemeCoss · light",
+   "layers": 95
+  },
+  "afterDrag": "DesignInspect1:1: Priyaeventidrb-1on1when2:00 PM – 2:30 PMcolorbluelaneSunroomsize40 × 28bg#e6f0ff · 12%ink#1b2648contrast12.84:1 AAAFreeze ⌥ clickMotiondefaultsOverlaysoffThemeCoss · light",
+  "afterScroll": {
+   "frame": [
+    280,
+    -21,
+    912,
+    622
+   ],
+   "root": [
+    281,
+    17,
+    910,
+    544
+   ],
+   "hint": {
+    "h": 33,
+    "bottomGapToRoot": 0,
+    "text": "⌥Ddesign mode",
+    "pressed": "true"
+   },
+   "panel": {
+    "rect": [
+     887,
+     255,
+     288,
+     258
+    ],
+    "outsideRoot": 0,
+    "outsideFrame": 0
+   },
+   "overlay": [
+    281,
+    17,
+    910,
+    544
+   ],
+   "panels": 1,
+   "rows": [
+    96,
+    132,
+    96,
+    96
+   ],
+   "barH": [
+    28
+   ],
+   "emptyBelowRows": 13,
+   "scrollers": [],
+   "doc": {
+    "sw": 1440,
+    "cw": 1440
+   },
+   "dmAttr": "true",
+   "sections": [
+    ":true",
+    "Inspect:true",
+    "Motiondefaults:false",
+    "Overlaysoff:false",
+    "ThemeCoss · light:false"
+   ],
+   "panelText": "DesignInspectHover an event for its store record, color and contrast; a grid cell for the slot it snaps to.Freeze ⌥ clickMotiondefaultsOverlaysoffThemeCoss · light"
+  },
+  "closeBtn": 1,
+  "exit": [
+   [
+    40,
+    0
+   ],
+   [
+    120,
+    0
+   ],
+   [
+    400,
+    0
+   ]
+  ],
+  "closed": {
+   "frame": [
+    280,
+    139,
+    912,
+    622
+   ],
+   "root": [
+    281,
+    177,
+    910,
+    544
+   ],
+   "hint": {
+    "h": 33,
+    "bottomGapToRoot": 0,
+    "text": "⌥Ddesign mode",
+    "pressed": "false"
+   },
+   "panel": null,
+   "overlay": null,
+   "panels": 0,
+   "rows": [
+    96,
+    132,
+    96,
+    96
+   ],
+   "barH": [
+    28
+   ],
+   "emptyBelowRows": 13,
+   "scrollers": [],
+   "doc": {
+    "sw": 1440,
+    "cw": 1440
+   },
+   "dmAttr": null,
+   "sections": [],
+   "panelText": null
+  },
+  "errors": []
+ },
+ "shift-roster|1440": {
+  "before": {
+   "frame": [
+    280,
+    117,
+    912,
+    666
+   ],
+   "root": [
+    281,
+    199,
+    910,
+    544
+   ],
+   "hint": {
+    "h": 33,
+    "bottomGapToRoot": 0,
+    "text": "⌥Ddesign mode",
+    "pressed": "false"
+   },
+   "panel": null,
+   "overlay": null,
+   "panels": 0,
+   "rows": [
+    84,
+    84,
+    84,
+    84,
+    84
+   ],
+   "barH": [
+    24
+   ],
+   "emptyBelowRows": 34,
+   "scrollers": [],
+   "doc": {
+    "sw": 1440,
+    "cw": 1440
+   },
+   "dmAttr": null,
+   "sections": [],
+   "panelText": null
+  },
+  "open": {
+   "frame": [
+    280,
+    117,
+    912,
+    666
+   ],
+   "root": [
+    281,
+    199,
+    910,
+    544
+   ],
+   "hint": {
+    "h": 33,
+    "bottomGapToRoot": 0,
+    "text": "⌥Ddesign mode",
+    "pressed": "true"
+   },
+   "panel": {
+    "rect": [
+     887,
+     437,
+     288,
+     258
+    ],
+    "outsideRoot": 0,
+    "outsideFrame": 0
+   },
+   "overlay": [
+    281,
+    199,
+    910,
+    544
+   ],
+   "panels": 1,
+   "rows": [
+    84,
+    84,
+    84,
+    84,
+    84
+   ],
+   "barH": [
+    24
+   ],
+   "emptyBelowRows": 34,
+   "scrollers": [],
+   "doc": {
+    "sw": 1440,
+    "cw": 1440
+   },
+   "dmAttr": "true",
+   "sections": [
+    ":true",
+    "Inspect:true",
+    "Motiondefaults:false",
+    "Overlaysoff:false",
+    "ThemeCoss · light:false"
+   ],
+   "panelText": "DesignInspectHover an event for its store record, color and contrast; a grid cell for the slot it snaps to.Freeze ⌥ clickMotiondefaultsOverlaysoffThemeCoss · light"
+  },
+  "hoverBar": {
+   "panel": "DesignInspectAda · Openeventidada-0when6:00 AM – 2:00 PMcolorbluelaneAda Okoyesize256 × 24bg#e6f0ff · 12%ink#1b2648contrast12.84:1 AAAFreeze ⌥ clickMotiondefaultsOverlaysoffThemeCoss · light",
+   "overlayText": [
+    "Ada · Open"
+   ]
+  },
+  "hoverSlot": "DesignInspectHover an event for its store record, color and contrast; a grid cell for the slot it snaps to.Freeze ⌥ clickMotiondefaultsOverlaysoffThemeCoss · light",
+  "dragging": {
+   "panel": "DesignInspectAda · Openeventidada-0when6:00 AM – 2:00 PMcolorbluelaneAda Okoyesize256 × 24bg#d9e8ff · 18%ink#1b2648contrast11.93:1 AAAFreeze ⌥ clickMotiondefaultsOverlaysoffThemeCoss · light",
+   "layers": 95
+  },
+  "afterDrag": "DesignInspectAda · Openeventidada-0when6:00 AM – 2:00 PMcolorbluelaneAda Okoyesize256 × 24bg#d9e8ff · 18%ink#1b2648contrast11.93:1 AAAFreeze ⌥ clickMotiondefaultsOverlaysoffThemeCoss · light",
+  "afterScroll": {
+   "frame": [
+    280,
+    -43,
+    912,
+    666
+   ],
+   "root": [
+    281,
+    39,
+    910,
+    544
+   ],
+   "hint": {
+    "h": 33,
+    "bottomGapToRoot": 0,
+    "text": "⌥Ddesign mode",
+    "pressed": "true"
+   },
+   "panel": {
+    "rect": [
+     887,
+     101,
+     288,
+     434
+    ],
+    "outsideRoot": 0,
+    "outsideFrame": 0
+   },
+   "overlay": [
+    281,
+    39,
+    910,
+    544
+   ],
+   "panels": 1,
+   "rows": [
+    84,
+    84,
+    84,
+    84,
+    84
+   ],
+   "barH": [
+    24
+   ],
+   "emptyBelowRows": 34,
+   "scrollers": [],
+   "doc": {
+    "sw": 1440,
+    "cw": 1440
+   },
+   "dmAttr": "true",
+   "sections": [
+    ":true",
+    "Inspect:true",
+    "Motiondefaults:false",
+    "Overlaysoff:false",
+    "ThemeCoss · light:false"
+   ],
+   "panelText": "DesignInspectChloé offeventidchloe-off-0when2026-10-12 → 2026-10-13coloremeraldlaneChloé Martinsize768 × 24bg#e0f7ef · 12%ink#102b23contrast13.50:1 AAAFreeze ⌥ clickMotiondefaultsOverlaysoffThemeCoss · light"
+  },
+  "closeBtn": 1,
+  "exit": [
+   [
+    40,
+    0
+   ],
+   [
+    120,
+    0
+   ],
+   [
+    400,
+    0
+   ]
+  ],
+  "closed": {
+   "frame": [
+    280,
+    117,
+    912,
+    666
+   ],
+   "root": [
+    281,
+    199,
+    910,
+    544
+   ],
+   "hint": {
+    "h": 33,
+    "bottomGapToRoot": 0,
+    "text": "⌥Ddesign mode",
+    "pressed": "false"
+   },
+   "panel": null,
+   "overlay": null,
+   "panels": 0,
+   "rows": [
+    84,
+    84,
+    84,
+    84,
+    84
+   ],
+   "barH": [
+    24
+   ],
+   "emptyBelowRows": 34,
+   "scrollers": [],
+   "doc": {
+    "sw": 1440,
+    "cw": 1440
+   },
+   "dmAttr": null,
+   "sections": [],
+   "panelText": null
+  },
+  "errors": []
+ },
+ "server-sync|768": {
+  "idle": {
+   "status": "idle",
+   "syncing": 0,
+   "log": [
+    "no commits yet — drag an event, then flip the switch and drag again"
+   ],
+   "blocks": 2,
+   "switcher": "Day",
+   "sliderFont": "\"Geist Mono\""
+  },
+  "dragged": true,
+  "timeline": [
+   "idle|0"
+  ],
+  "committed": {
+   "status": "idle",
+   "syncing": 0,
+   "log": [
+    "no commits yet — drag an event, then flip the switch and drag again"
+   ],
+   "blocks": 2,
+   "switcher": "Day",
+   "sliderFont": "\"Geist Mono\""
+  },
+  "FAILED": "locator.click: Timeout 8000ms exceeded. | Call log: | \u001b[2m  - waiting for locator('[data-example=\"server-sync\"]').getByRole('switch')\u001b[22m",
+  "errors": []
+ },
+ "range-fetching|768": {
+  "initial": {
+   "lines": [
+    "fetched Oct 6 – Oct 20 · 50 of 300 events loaded · 2 requests",
+    "#2Oct 6 – Oct 2031 events",
+    "#1Oct 5 – Oct 2550 events"
+   ],
+   "blocks": 4,
+   "switcher": "Day",
+   "barH": 112
+  },
+  "inFlight": {
+   "lines": [
+    "fetched Oct 6 – Oct 20 · 50 of 300 events loaded · 3 requests",
+    "#3Oct 7 – Oct 21…",
+    "#2Oct 6 – Oct 2031 events",
+    "#1Oct 5 – Oct 2550 events"
+   ],
+   "blocks": 3,
+   "switcher": "Day",
+   "barH": 113
+  },
+  "afterThree": {
+   "lines": [
+    "fetched Oct 9 – Oct 23 · 50 of 300 events loaded · 5 requests",
+    "#5Oct 9 – Oct 2332 events",
+    "#4Oct 8 – Oct 2231 events",
+    "#3Oct 7 – Oct 2133 events"
+   ],
+   "blocks": 2,
+   "switcher": "Day",
+   "barH": 113
+  },
+  "afterBackOne": {
+   "lines": [
+    "fetched Oct 8 – Oct 22 · 50 of 300 events loaded · 6 requests",
+    "#6Oct 8 – Oct 2231 events",
+    "#5Oct 9 – Oct 2332 events",
+    "#4Oct 8 – Oct 2231 events"
+   ],
+   "blocks": 1,
+   "switcher": "Day",
+   "barH": 113
+  },
+  "errors": []
+ },
+ "custom-persistence|768": {
+  "keysBefore": [],
+  "switcher": "Day",
+  "blocks": 2,
+  "keysAfterDrag": [],
+  "FAILED": "locator.click: Timeout 8000ms exceeded. | Call log: | \u001b[2m  - waiting for locator('[data-example=\"custom-persistence\"]').getByRole('radio', { name: 'globex' })\u001b[22m",
+  "errors": []
+ },
+ "commands-and-keys|768": {
+  "switcher": "Day",
+  "palette": true,
+  "focusOptions": [
+   "▶ Quick add “focus”Tue, Oct 13 · 2 AM – 2:30 A",
+   "Book a focus block"
+  ],
+  "focusStatus": "click inside the calendar first — keys are scoped to it",
+  "focusCreated": [],
+  "options": [
+   "Optimistic sync",
+   "An async load pulls the server copy in a",
+   "Try it live on the demo: open design mod",
+   "The demo app ships a FakeServer (src/dem",
+   "Custom ⌘K commands"
+  ],
+  "status": "click inside the calendar first — keys are scoped to it",
+  "clip": {
+   "vevents": 0,
+   "summaries": []
+  },
+  "sheet": {
+   "customize": [
+    "Customize shortcuts…"
+   ]
+  },
+  "bindingsOpened": 1,
+  "errors": []
+ },
+ "room-booking|768": {
+  "before": {
+   "frame": [
+    280,
+    174,
+    464,
+    675
+   ],
+   "root": [
+    281,
+    241,
+    462,
+    544
+   ],
+   "hint": {
+    "h": 33,
+    "bottomGapToRoot": 0,
+    "text": "⌥Ddesign mode",
+    "pressed": "false"
+   },
+   "panel": null,
+   "overlay": null,
+   "panels": 0,
+   "rows": [
+    96,
+    132,
+    96,
+    96
+   ],
+   "barH": [
+    28
+   ],
+   "emptyBelowRows": 13,
+   "scrollers": [],
+   "doc": {
+    "sw": 768,
+    "cw": 768
+   },
+   "dmAttr": null,
+   "sections": [],
+   "panelText": null
+  },
+  "open": {
+   "frame": [
+    280,
+    174,
+    464,
+    675
+   ],
+   "root": [
+    281,
+    241,
+    462,
+    544
+   ],
+   "hint": {
+    "h": 33,
+    "bottomGapToRoot": 0,
+    "text": "⌥Ddesign mode",
+    "pressed": "true"
+   },
+   "panel": {
+    "rect": [
+     439,
+     479,
+     288,
+     258
+    ],
+    "outsideRoot": 0,
+    "outsideFrame": 0
+   },
+   "overlay": [
+    281,
+    241,
+    462,
+    544
+   ],
+   "panels": 1,
+   "rows": [
+    96,
+    132,
+    96,
+    96
+   ],
+   "barH": [
+    28
+   ],
+   "emptyBelowRows": 13,
+   "scrollers": [],
+   "doc": {
+    "sw": 768,
+    "cw": 768
+   },
+   "dmAttr": "true",
+   "sections": [
+    ":true",
+    "Inspect:true",
+    "Motiondefaults:false",
+    "Overlaysoff:false",
+    "ThemeCoss · light:false"
+   ],
+   "panelText": "DesignInspectHover an event for its store record, color and contrast; a grid cell for the slot it snaps to.Freeze ⌥ clickMotiondefaultsOverlaysoffThemeCoss · light"
+  },
+  "hoverBar": {
+   "panel": "DesignInspectHover an event for its store record, color and contrast; a grid cell for the slot it snaps to.Freeze ⌥ clickMotiondefaultsOverlaysoffThemeCoss · light",
+   "overlayText": []
+  },
+  "hoverSlot": "DesignInspectStudio · 11 AMslotlaneStudiopointer11:18 AMsnaps to11 AM (30 min)scale80px / hourrow96px tallFreeze ⌥ clickMotiondefaultsOverlaysoffThemeCoss · light",
+  "dragging": {
+   "panel": "DesignInspectHover an event for its store record, color and contrast; a grid cell for the slot it snaps to.Freeze ⌥ clickMotiondefaultsOverlaysoffThemeCoss · light",
+   "layers": 69
+  },
+  "afterDrag": "DesignInspectHover an event for its store record, color and contrast; a grid cell for the slot it snaps to.Freeze ⌥ clickMotiondefaultsOverlaysoffThemeCoss · light",
+  "afterScroll": {
+   "frame": [
+    280,
+    14,
+    464,
+    675
+   ],
+   "root": [
+    281,
+    81,
+    462,
+    544
+   ],
+   "hint": {
+    "h": 33,
+    "bottomGapToRoot": 0,
+    "text": "⌥Ddesign mode",
+    "pressed": "true"
+   },
+   "panel": {
+    "rect": [
+     439,
+     319,
+     288,
+     258
+    ],
+    "outsideRoot": 0,
+    "outsideFrame": 0
+   },
+   "overlay": [
+    281,
+    81,
+    462,
+    544
+   ],
+   "panels": 1,
+   "rows": [
+    96,
+    132,
+    96,
+    96
+   ],
+   "barH": [
+    28
+   ],
+   "emptyBelowRows": 13,
+   "scrollers": [],
+   "doc": {
+    "sw": 768,
+    "cw": 768
+   },
+   "dmAttr": "true",
+   "sections": [
+    ":true",
+    "Inspect:true",
+    "Motiondefaults:false",
+    "Overlaysoff:false",
+    "ThemeCoss · light:false"
+   ],
+   "panelText": "DesignInspectHover an event for its store record, color and contrast; a grid cell for the slot it snaps to.Freeze ⌥ clickMotiondefaultsOverlaysoffThemeCoss · light"
+  },
+  "closeBtn": 1,
+  "exit": [
+   [
+    40,
+    0
+   ],
+   [
+    120,
+    0
+   ],
+   [
+    400,
+    0
+   ]
+  ],
+  "closed": {
+   "frame": [
+    280,
+    174,
+    464,
+    675
+   ],
+   "root": [
+    281,
+    241,
+    462,
+    544
+   ],
+   "hint": {
+    "h": 33,
+    "bottomGapToRoot": 0,
+    "text": "⌥Ddesign mode",
+    "pressed": "false"
+   },
+   "panel": null,
+   "overlay": null,
+   "panels": 0,
+   "rows": [
+    96,
+    132,
+    96,
+    96
+   ],
+   "barH": [
+    28
+   ],
+   "emptyBelowRows": 13,
+   "scrollers": [],
+   "doc": {
+    "sw": 768,
+    "cw": 768
+   },
+   "dmAttr": null,
+   "sections": [],
+   "panelText": null
+  },
+  "errors": []
+ },
+ "shift-roster|768": {
+  "before": {
+   "frame": [
+    280,
+    134,
+    464,
+    756
+   ],
+   "root": [
+    281,
+    282,
+    462,
+    544
+   ],
+   "hint": {
+    "h": 33,
+    "bottomGapToRoot": 0,
+    "text": "⌥Ddesign mode",
+    "pressed": "false"
+   },
+   "panel": null,
+   "overlay": null,
+   "panels": 0,
+   "rows": [
+    84,
+    84,
+    84,
+    84,
+    84
+   ],
+   "barH": [
+    24
+   ],
+   "emptyBelowRows": 34,
+   "scrollers": [],
+   "doc": {
+    "sw": 768,
+    "cw": 768
+   },
+   "dmAttr": null,
+   "sections": [],
+   "panelText": null
+  },
+  "open": {
+   "frame": [
+    280,
+    134,
+    464,
+    756
+   ],
+   "root": [
+    281,
+    282,
+    462,
+    544
+   ],
+   "hint": {
+    "h": 33,
+    "bottomGapToRoot": 0,
+    "text": "⌥Ddesign mode",
+    "pressed": "true"
+   },
+   "panel": {
+    "rect": [
+     439,
+     520,
+     288,
+     258
+    ],
+    "outsideRoot": 0,
+    "outsideFrame": 0
+   },
+   "overlay": [
+    281,
+    282,
+    462,
+    544
+   ],
+   "panels": 1,
+   "rows": [
+    84,
+    84,
+    84,
+    84,
+    84
+   ],
+   "barH": [
+    24
+   ],
+   "emptyBelowRows": 34,
+   "scrollers": [],
+   "doc": {
+    "sw": 768,
+    "cw": 768
+   },
+   "dmAttr": "true",
+   "sections": [
+    ":true",
+    "Inspect:true",
+    "Motiondefaults:false",
+    "Overlaysoff:false",
+    "ThemeCoss · light:false"
+   ],
+   "panelText": "DesignInspectHover an event for its store record, color and contrast; a grid cell for the slot it snaps to.Freeze ⌥ clickMotiondefaultsOverlaysoffThemeCoss · light"
+  },
+  "hoverBar": {
+   "panel": "DesignInspectAda · Openeventidada-0when6:00 AM – 2:00 PMcolorbluelaneAda Okoyesize256 × 24bg#e6f0ff · 12%ink#1b2648contrast12.84:1 AAAFreeze ⌥ clickMotiondefaultsOverlaysoffThemeCoss · light",
+   "overlayText": [
+    "Ada · Open"
+   ]
+  },
+  "hoverSlot": "DesignInspectChloé Martin · 10 AMslotlaneChloé Martinpointer10:46 AMsnaps to10 AM (60 min)scale32px / hourrow84px tallFreeze ⌥ clickMotiondefaultsOverlaysoffThemeCoss · light",
+  "dragging": {
+   "panel": "DesignInspectHover an event for its store record, color and contrast; a grid cell for the slot it snaps to.Freeze ⌥ clickMotiondefaultsOverlaysoffThemeCoss · light",
+   "layers": 69
+  },
+  "afterDrag": "DesignInspectHover an event for its store record, color and contrast; a grid cell for the slot it snaps to.Freeze ⌥ clickMotiondefaultsOverlaysoffThemeCoss · light",
+  "afterScroll": {
+   "frame": [
+    280,
+    -26,
+    464,
+    756
+   ],
+   "root": [
+    281,
+    122,
+    462,
+    544
+   ],
+   "hint": {
+    "h": 33,
+    "bottomGapToRoot": 0,
+    "text": "⌥Ddesign mode",
+    "pressed": "true"
+   },
+   "panel": {
+    "rect": [
+     439,
+     360,
+     288,
+     258
+    ],
+    "outsideRoot": 0,
+    "outsideFrame": 0
+   },
+   "overlay": [
+    281,
+    122,
+    462,
+    544
+   ],
+   "panels": 1,
+   "rows": [
+    84,
+    84,
+    84,
+    84,
+    84
+   ],
+   "barH": [
+    24
+   ],
+   "emptyBelowRows": 34,
+   "scrollers": [],
+   "doc": {
+    "sw": 768,
+    "cw": 768
+   },
+   "dmAttr": "true",
+   "sections": [
+    ":true",
+    "Inspect:true",
+    "Motiondefaults:false",
+    "Overlaysoff:false",
+    "ThemeCoss · light:false"
+   ],
+   "panelText": "DesignInspectHover an event for its store record, color and contrast; a grid cell for the slot it snaps to.Freeze ⌥ clickMotiondefaultsOverlaysoffThemeCoss · light"
+  },
+  "closeBtn": 1,
+  "exit": [
+   [
+    40,
+    0
+   ],
+   [
+    120,
+    0
+   ],
+   [
+    400,
+    0
+   ]
+  ],
+  "closed": {
+   "frame": [
+    280,
+    134,
+    464,
+    756
+   ],
+   "root": [
+    281,
+    282,
+    462,
+    544
+   ],
+   "hint": {
+    "h": 33,
+    "bottomGapToRoot": 0,
+    "text": "⌥Ddesign mode",
+    "pressed": "false"
+   },
+   "panel": null,
+   "overlay": null,
+   "panels": 0,
+   "rows": [
+    84,
+    84,
+    84,
+    84,
+    84
+   ],
+   "barH": [
+    24
+   ],
+   "emptyBelowRows": 34,
+   "scrollers": [],
+   "doc": {
+    "sw": 768,
+    "cw": 768
+   },
+   "dmAttr": null,
+   "sections": [],
+   "panelText": null
+  },
+  "errors": []
+ }
+}

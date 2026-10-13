@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import { useKloqSettings } from "./settings-context";
 import { useNowMinutes } from "./time-shade";
 
@@ -10,7 +11,7 @@ export interface NowIndicatorProps {
   dayCount: number;
 }
 
-export function NowIndicator({ todayIndex, dayCount }: NowIndicatorProps) {
+export const NowIndicator = memo(function NowIndicator({ todayIndex, dayCount }: NowIndicatorProps) {
   const g = useKloqSettings();
   const minutes = useNowMinutes();
 
@@ -29,11 +30,11 @@ export function NowIndicator({ todayIndex, dayCount }: NowIndicatorProps) {
       }}
     >
       {/* Text alternative for the line; static, not a live region. */}
-      <span className="sr-only" suppressHydrationWarning>
+      <span className="sr-only">
         Current time, {g.formatMinutes(Math.round(minutes))}
       </span>
-      <span aria-hidden className="-ml-[3px] size-1.5 rounded-full bg-red-500" />
-      <span aria-hidden className="h-px flex-1 bg-red-500" />
+      <span aria-hidden className="-ml-0.75 size-1.5 rounded-full bg-(--kloq-now)" />
+      <span aria-hidden className="h-px flex-1 bg-(--kloq-now)" />
     </div>
   );
-}
+});

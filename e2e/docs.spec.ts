@@ -79,6 +79,36 @@ test.describe("docs pages", () => {
   });
 });
 
+test.describe("small screens", () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  test("the page tree opens as a modal sheet: focus moves in, Escape closes it", async ({ page }) => {
+    await page.goto("/docs/events");
+    const trigger = page.locator("header button[aria-controls='nd-sidebar-mobile']");
+    await expect(async () => {
+      await trigger.click();
+      await expect(page.locator("#nd-sidebar-mobile")).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    const sheet = page.locator("#nd-sidebar-mobile");
+    await expect(sheet).toHaveRole("dialog");
+    await expect(sheet.locator('a[data-active="true"]')).toHaveText("Events");
+    for (let i = 0; i < 60; i++) await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => !!document.activeElement?.closest("#nd-sidebar-mobile"))).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(sheet).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  });
+
+  test("tables fit the column instead of scrolling sideways", async ({ page }) => {
+    await page.goto("/docs/api");
+    const widths = await page
+      .locator(".docs-table [data-slot='table-container']")
+      .evaluateAll((els) => els.map((el) => el.scrollWidth - el.clientWidth));
+    expect(widths.length).toBeGreaterThan(0);
+    expect(Math.max(...widths)).toBeLessThanOrEqual(1);
+  });
+});
+
 test.describe("search", () => {
   test("⌘K opens search and finds a page by its content", async ({ page }) => {
     await page.goto("/docs");
@@ -87,6 +117,43 @@ test.describe("search", () => {
     await expect(input).toBeVisible();
     await input.fill("recurrence");
     await expect(page.getByRole("option").or(page.locator("a[href='/docs/recurrence']")).first()).toBeVisible();
+  });
+});
+
+test.describe("search focus", () => {
+  test("closing the dialog returns focus to what opened it, and Tab stays inside", async ({ page }) => {
+    await page.goto("/docs/events");
+    const pill = page.locator("[data-search-full]");
+    await expect(async () => {
+      await pill.focus();
+      await page.keyboard.press("Enter");
+      await expect(page.getByRole("combobox")).toBeFocused({ timeout: 2000 });
+    }).toPass();
+    for (let i = 0; i < 4; i++) await page.keyboard.press("Tab");
+    await expect(page.getByRole("combobox")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(pill).toBeFocused();
+  });
+});
+
+test.describe("sidebar", () => {
+  test("a collapsed sidebar leaves the tab order, and focus follows the toggle", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/docs/events");
+    const sidebar = page.locator("#nd-sidebar");
+    const collapse = page.getByRole("button", { name: "Collapse sidebar" });
+    const expand = page.getByRole("button", { name: "Expand sidebar" });
+    await expect(sidebar.locator('a[aria-current="page"]')).toHaveText("Events");
+    await expect(async () => {
+      await collapse.focus();
+      await page.keyboard.press("Enter");
+      await expect(sidebar).toHaveAttribute("inert", "", { timeout: 1000 });
+    }).toPass();
+    await expect(expand).toBeFocused();
+    await expect(expand).toHaveAttribute("aria-expanded", "false");
+    await page.keyboard.press("Enter");
+    await expect(sidebar).not.toHaveAttribute("inert", "");
+    await expect(collapse).toBeFocused();
   });
 });
 
@@ -111,6 +178,63 @@ test.describe("playground", () => {
     // reset returns to the empty snippet
     await playground.locator("[data-playground-knobs]").getByRole("button", { name: "Reset" }).click();
     await expect(code).not.toContainText("density");
+  });
+
+  test("the calendar draws the view the knob names, whatever the pane's width", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/docs/views");
+    const playground = page.locator("[data-playground]").first();
+    const dayHeaders = () => playground.locator("[data-cal-day-header]").count();
+    await expect.poll(dayHeaders, { timeout: 30_000 }).toBe(7);
+    await playground.getByRole("combobox", { name: "defaultView" }).click();
+    await page.getByRole("option", { name: "3-day" }).click();
+    await expect.poll(dayHeaders).toBe(3);
+  });
+
+  test("the snippet is coloured like a shiki block, and copies with its line breaks", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/docs/playground");
+    const playground = page.locator("[data-playground]").first();
+    const figure = playground.locator("figure.docs-code");
+    const { codeToHtml } = await import("shiki");
+    const unescape = (t: string) => t.replace(/&#x3C;|&lt;/g, "<").replace(/&#x3E;|&gt;/g, ">").replace(/&#x26;|&amp;/g, "&").replace(/&#x22;|&quot;/g, '"');
+    /** [character, light, dark] for every non-space character; the two foregrounds count as "no colour" */
+    const plain = new Set(["", "#24292E", "#E1E4E8"]);
+    const norm = (c: string) => (plain.has(c.toUpperCase()) ? "" : c.toUpperCase());
+    const reference = async (code: string) => {
+      const html = await codeToHtml(code, { lang: "tsx", themes: { light: "github-light", dark: "github-dark" }, defaultColor: false, structure: "inline" });
+      const chars: string[] = [];
+      for (const m of html.matchAll(/<span style="--shiki-light:([^;"]+);--shiki-dark:([^;"]+)[^"]*">([^<]*)<\/span>/g))
+        for (const ch of unescape(m[3])) if (/\S/.test(ch)) chars.push(`${ch} ${norm(m[1])} ${norm(m[2])}`);
+      return chars;
+    };
+    const rendered = () =>
+      figure.evaluate((el) => {
+        const chars: [string, string, string][] = [];
+        for (const span of el.querySelectorAll("span.line > span")) {
+          const style = (span as HTMLElement).style;
+          for (const ch of span.textContent ?? "")
+            if (/\S/.test(ch)) chars.push([ch, style.getPropertyValue("--shiki-light"), style.getPropertyValue("--shiki-dark")]);
+        }
+        return { chars, text: el.querySelector("pre")?.textContent ?? "" };
+      });
+    const check = async () => {
+      const got = await rendered();
+      expect(got.chars.map(([ch, light, dark]) => `${ch} ${norm(light)} ${norm(dark)}`)).toEqual(await reference(got.text));
+      return got.text;
+    };
+
+    await check();
+    await playground.getByRole("combobox", { name: "density" }).click();
+    await page.getByRole("option", { name: "compact" }).click();
+    await playground.getByRole("switch", { name: /showWeekNumbers/ }).click();
+    await playground.getByRole("combobox", { name: "workingHours" }).click();
+    await page.getByRole("option").nth(1).click();
+    const text = await check();
+    expect(text.split("\n").length).toBeGreaterThan(3);
+
+    await figure.getByRole("button", { name: /copy/i }).click();
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(text);
   });
 
   test("a page-level playground exposes only its named knobs", async ({ page }) => {

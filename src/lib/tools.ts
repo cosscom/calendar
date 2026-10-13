@@ -12,6 +12,8 @@ export interface Tool {
   slug: string;
   /** the tool's own name, used as the h1 and in schema.org */
   name: string;
+  /** two or three words, for a line that lists every tool */
+  short: string;
   /** the <title>, written for a searcher who has never heard of kloq */
   title: string;
   description: string;
@@ -31,6 +33,7 @@ export const TOOLS: Tool[] = [
   {
     slug: "spring-easing",
     name: "Spring to CSS linear() converter",
+    short: "spring easing",
     title: "Spring to CSS linear() generator — free easing tool",
     description:
       "Tune a damped spring and get a CSS linear() easing you can paste. Real spring motion in plain CSS, with no animation library at runtime.",
@@ -44,6 +47,7 @@ export const TOOLS: Tool[] = [
   {
     slug: "rrule",
     name: "RRULE explainer",
+    short: "RRULE explainer",
     title: "RRULE explainer — decode an RFC 5545 recurrence rule",
     description:
       "Paste an iCalendar RRULE and get it in plain English plus its next occurrences. Handles FREQ, INTERVAL, BYDAY, BYMONTHDAY, BYMONTH, COUNT and UNTIL.",
@@ -57,9 +61,10 @@ export const TOOLS: Tool[] = [
   {
     slug: "quick-add",
     name: "Natural-language date parser",
+    short: "date parser",
     title: "Natural-language date parser — see what it understood",
     description:
-      "Type a sentence and watch the parser underline the phrases it consumed — the date, the time, the duration, the attendees, the location — with the title left over.",
+      "Type a sentence and watch the parser underline the phrases it consumed — the date, the time, the duration, the people, the location — with the title left over.",
     lede:
       "Most natural-language date parsers hand you a result and leave you guessing which words they used. This one reports the exact source offsets of every phrase it consumed, so the input can underline itself while you type.",
     built: "parseQuickAdd() from kloq/lib/quick-add",
@@ -70,6 +75,7 @@ export const TOOLS: Tool[] = [
   {
     slug: "rrule-builder",
     name: "RRULE builder",
+    short: "RRULE builder",
     title: "RRULE generator — build an RFC 5545 recurrence rule",
     description:
       "Pick a frequency, the days, and how it ends; get a valid RRULE string, the sentence it means, and the dates it produces. No iCalendar spec required.",
@@ -83,16 +89,26 @@ export const TOOLS: Tool[] = [
   {
     slug: "timezones",
     name: "Time zone overlap map",
+    short: "zone map",
     title: "Time zone meeting planner — find the overlapping hours",
     description:
       "A day-and-night map of your team's time zones on one timeline. See where working hours overlap, what time it is everywhere right now, and which hour to put the meeting in.",
     lede:
-      "Not a map of the world — a map of the day. Each row is one zone's next 24 hours on a shared timeline, so night steps across the rows the way a terminator sweeps a globe, and the hours where everyone is awake are the ones worth booking.",
+      "Not a map of the world — a map of the day. Each row is one zone's clock across your day, midnight to midnight, on a shared timeline, so night steps across the rows the way a terminator sweeps a globe, and the hours when everyone is at work are the ones worth booking.",
     built: "the zone layer from kloq — zoneOffsetMinutes(), zoneAbbr() and formatInZone()",
     docs: "/docs/time-zones",
     color: "sky",
-    detail: "day, night, and the hours everyone is awake",
+    detail: "day, night, and the hours everyone is at work",
   },
 ];
 
 export const toolBySlug = (slug: string) => TOOLS.find((t) => t.slug === slug);
+
+const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+
+/** "five", or "Five" to open a sentence; digits past ten. */
+export function countWord(n: number, capital = false) {
+  const word = NUMBER_WORDS[n] ?? String(n);
+  return capital ? word[0].toUpperCase() + word.slice(1) : word;
+}
+

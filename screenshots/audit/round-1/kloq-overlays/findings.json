@@ -1,0 +1,845 @@
+{
+ "area": "kloq-overlays",
+ "round": 1,
+ "scores": {
+  "primitives": 4.8,
+  "tokens": 6.3,
+  "consistency": 3.3,
+  "responsive_dark": 3.8,
+  "a11y": 5.3,
+  "perf": 7.3
+ },
+ "pass": false,
+ "findings": [
+  {
+   "id": "OVL-01",
+   "dimension": "primitives",
+   "severity": "high",
+   "title": "Library ui/ has no Select, ToggleGroup/Tabs, RadioGroup or Badge, so the overlays hand-roll or go native — and the results visibly differ from each other and from the COSS primitives used one dialog away",
+   "evidence": [
+    "packages/kloq/src/calendar/reminder-field.tsx:213 (native <select>, OS chevron, h-7 rounded-md text-[11px])",
+    "packages/kloq/src/calendar/rrule-builder.tsx:625 (native date input) ",
+    "packages/kloq/src/calendar/event-panel.tsx:595-618 and :858-888 (inline segmented: muted track, raised thumb)",
+    "packages/kloq/src/calendar/rrule-builder.tsx:168-173,218-262 (Segmented, same look, third copy)",
+    "packages/kloq/src/calendar/calendar-list.tsx:334-376 (SegmentedChoice: bordered track, bg-accent fill, rounded-[5px])",
+    "packages/kloq/src/calendar/settings-dialog.tsx:204-234 (tabs as raw buttons in <nav role=tablist>)",
+    "packages/kloq/src/calendar/recurrence-scope-dialog.tsx:196-253 and rrule-builder.tsx:552-591 (two hand-drawn radio lists)",
+    "packages/kloq/src/calendar/rrule-builder.tsx:354, move-to-input.tsx:111, quick-add-input.tsx:192-197 (hand-rolled badges)",
+    "11-panel-reminder-custom-amount-crop--light-1440.png",
+    "74-touch-reminder-popover--dark-375.png",
+    "25-rrule-ends-on-date-crop--light-1440.png vs 55-settings-general-crop--light-1440.png (two segmented looks)",
+    "16-scope-edit--light-375.png vs 68-onboarding-2-week--light-375.png (hand-drawn radio vs COSS Radio)",
+    "70-onboarding-3-zones-crop--light-1440.png (COSS Select in the same demo)"
+   ],
+   "instances": 10,
+   "fix": "Vendor select, toggle-group (or tabs), radio-group, badge and number-field from the @coss registry into packages/kloq/src/ui (ScopedPortal like the rest). Replace: reminder unit <select> → Select; busy/RSVP/rrule Segmented/SegmentedChoice → one ToggleGroup variant; settings nav → Tabs (vertical ≥sm); scope + monthly-mode lists → RadioGroup; chips → Badge. Delete SEGMENT, PILL helpers and SegmentedChoice.",
+   "files": [
+    "packages/kloq/src/calendar/reminder-field.tsx",
+    "packages/kloq/src/calendar/rrule-builder.tsx",
+    "packages/kloq/src/calendar/event-panel.tsx",
+    "packages/kloq/src/calendar/calendar-list.tsx",
+    "packages/kloq/src/calendar/settings-dialog.tsx",
+    "packages/kloq/src/calendar/recurrence-scope-dialog.tsx",
+    "packages/kloq/src/ui/(new) select.tsx, toggle-group.tsx, tabs.tsx, radio-group.tsx, badge.tsx"
+   ],
+   "touches_shared": true
+  },
+  {
+   "id": "OVL-02",
+   "dimension": "primitives",
+   "severity": "medium",
+   "title": "The panel's three dropdowns are hand-built radio/toggle lists inside Popover, each undoing the primitive's padding with a -m-2 wrapper, instead of using the Menu primitive that already exists",
+   "evidence": [
+    "packages/kloq/src/calendar/calendar-field.tsx:152-207 (-m-2 at :160)",
+    "packages/kloq/src/calendar/reminder-field.tsx:134-243 (-m-2 at :135)",
+    "packages/kloq/src/calendar/rrule-builder.tsx:412-446 (-m-2 at :419)",
+    "packages/kloq/src/ui/menu.tsx:78-103 (MenuRadioItem: min-h-7, text-sm, rounded-sm, check on the left)",
+    "packages/kloq/src/calendar/calendar-field.tsx:24-29, reminder-field.tsx:28-33, rrule-builder.tsx:161-166 (GHOST_ROW pasted three times; the rrule copy drifted: `dark:hover:bg-transparent dark:hover:bg-input/32`)",
+    "09-panel-calendar-popover-crop--light-1440.png (12px rows, check right) vs 38-ctx-slot-crop--light-1440.png (14px rows, check left)",
+    "_report.json: popover option buttons h24 fs12 vs context-menu items h28 fs14"
+   ],
+   "instances": 3,
+   "fix": "Use Menu + MenuRadioItem/checkbox items for the calendar, reminder-preset and rrule-preset lists (keep Popover only for the rrule custom page and the reminder custom row). Export one GhostTrigger from panel-rows.tsx. If Popover must stay, add a `padding` prop to PopoverPopup rather than negative margins.",
+   "files": [
+    "packages/kloq/src/calendar/calendar-field.tsx",
+    "packages/kloq/src/calendar/reminder-field.tsx",
+    "packages/kloq/src/calendar/rrule-builder.tsx",
+    "packages/kloq/src/calendar/panel-rows.tsx",
+    "packages/kloq/src/ui/popover.tsx",
+    "packages/kloq/src/ui/menu.tsx"
+   ],
+   "touches_shared": true
+  },
+  {
+   "id": "OVL-03",
+   "dimension": "primitives",
+   "severity": "medium",
+   "title": "Raw <button>/<input> where Button/Input exist",
+   "evidence": [
+    "packages/kloq/src/calendar/event-panel.tsx:458 (time edit trigger)",
+    "packages/kloq/src/calendar/event-panel.tsx:487 (All day toggle)",
+    "packages/kloq/src/calendar/event-panel.tsx:526 (Change… link)",
+    "packages/kloq/src/calendar/reminder-field.tsx:147 (remove, size-5)",
+    "packages/kloq/src/calendar/reminder-field.tsx:227 (add, size-6)",
+    "packages/kloq/src/calendar/kloq-command.tsx:845-856 (SurfaceHeader Back)",
+    "packages/kloq/src/calendar/move-to-input.tsx:64-81 (bare <input>; quick-add's bare input at quick-add-input.tsx:141 is justified by the mirror overlay)",
+    "33-focus-panel-t02-crop--light-1440.png",
+    "52-cmd-quickadd-back-focus-crop--light-1440.png"
+   ],
+   "instances": 7,
+   "fix": "Button variant=ghost size=xs for All day (aria-pressed), Back and Change… (variant=link); size=icon-xs for reminder remove/add; MoveToInput → InputGroupInput (unstyled) so it shares size/padding with CommandInput.",
+   "files": [
+    "packages/kloq/src/calendar/event-panel.tsx",
+    "packages/kloq/src/calendar/reminder-field.tsx",
+    "packages/kloq/src/calendar/kloq-command.tsx",
+    "packages/kloq/src/calendar/move-to-input.tsx"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "OVL-04",
+   "dimension": "primitives",
+   "severity": "medium",
+   "title": "Inline time editor forces h-6 onto the Input wrapper; the inner input keeps its 30px line box, so text and selection overflow the field",
+   "evidence": [
+    "packages/kloq/src/calendar/event-panel.tsx:438 (className lands on the wrapper span — see packages/kloq/src/ui/input.tsx:36-42 — the <input> keeps h-7.5/leading-7.5)",
+    "12-panel-time-edit-crop--dark-1440.png (selection taller than the field)",
+    "13-panel-time-edit-invalid-crop--light-1440.png (text sits on the bottom border)"
+   ],
+   "instances": 1,
+   "fix": "Add an `xs` size to Input (h-6, leading-6, px-1.5, text-xs) and use it here, or use size=\"sm\" and let the row be 26px.",
+   "files": [
+    "packages/kloq/src/calendar/event-panel.tsx",
+    "packages/kloq/src/ui/input.tsx"
+   ],
+   "touches_shared": true
+  },
+  {
+   "id": "OVL-05",
+   "dimension": "primitives",
+   "severity": "low",
+   "title": "Tooltips are inconsistent: native title= in three places, and most icon-only buttons have none while the footer icons do",
+   "evidence": [
+    "packages/kloq/src/calendar/event-panel.tsx:508 (title on the conflict row)",
+    "packages/kloq/src/calendar/attendee-chip.tsx:44",
+    "packages/kloq/src/calendar/rrule-builder.tsx:252,349",
+    "packages/kloq/src/calendar/attendee-chip.tsx:90-127 (optional / RSVP / remove: no Tooltip)",
+    "packages/kloq/src/calendar/event-panel.tsx:639-670 (occurrence stepper)",
+    "packages/kloq/src/calendar/rrule-builder.tsx:450-458 (back)",
+    "08-panel-attendee-row-hover-crop--light-1440.png"
+   ],
+   "instances": 9,
+   "fix": "Wrap every icon-only Button in Tooltip/TooltipPopup; replace title= with Tooltip.",
+   "files": [
+    "packages/kloq/src/calendar/event-panel.tsx",
+    "packages/kloq/src/calendar/attendee-chip.tsx",
+    "packages/kloq/src/calendar/rrule-builder.tsx"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "OVL-10",
+   "dimension": "tokens",
+   "severity": "medium",
+   "title": "Off-scale type: text-[11px] ×27 and text-[10px] ×12 across the overlays — a de-facto step with no token",
+   "evidence": [
+    "packages/kloq/src/calendar/event-panel.tsx (12)",
+    "packages/kloq/src/calendar/calendar-list.tsx (8)",
+    "packages/kloq/src/calendar/rrule-builder.tsx (7)",
+    "packages/kloq/src/calendar/reminder-field.tsx (3)",
+    "packages/kloq/src/calendar/attendee-chip.tsx (3)",
+    "packages/kloq/src/calendar/quick-add-input.tsx (2)",
+    "packages/kloq/src/calendar/move-to-input.tsx (2)",
+    "packages/kloq/src/calendar/panel-rows.tsx:38",
+    "packages/kloq/src/calendar/calendar-field.tsx:167",
+    "_probe.json panelInventory: 14 / 12 / 11 / 10px all present on one 320px card"
+   ],
+   "instances": 39,
+   "fix": "Add --text-2xs (11px/16px) to the kloq @theme and replace every text-[11px]; fold text-[10px] into it or into text-xs (the 10px captions fail contrast in dark anyway).",
+   "files": [
+    "packages/kloq/src/calendar/event-panel.tsx",
+    "packages/kloq/src/calendar/panel-rows.tsx",
+    "packages/kloq/src/calendar/calendar-field.tsx",
+    "packages/kloq/src/calendar/reminder-field.tsx",
+    "packages/kloq/src/calendar/attendee-chip.tsx",
+    "packages/kloq/src/calendar/move-to-input.tsx",
+    "packages/kloq/src/calendar/quick-add-input.tsx",
+    "packages/kloq/src/calendar/rrule-builder.tsx",
+    "packages/kloq/src/calendar/calendar-list.tsx",
+    "packages/kloq/src/styles/kloq.css"
+   ],
+   "touches_shared": true
+  },
+  {
+   "id": "OVL-11",
+   "dimension": "tokens",
+   "severity": "medium",
+   "title": "Raw Tailwind palette colours where --warning / --success / --destructive / --info exist; they ignore data-kloq-theme",
+   "evidence": [
+    "packages/kloq/src/calendar/event-panel.tsx:512 (text-amber-500)",
+    "packages/kloq/src/calendar/attendee-chip.tsx:14-16 (bg-emerald-500 / bg-rose-500 / bg-amber-500)",
+    "packages/kloq/src/calendar/quick-add-input.tsx:21-36 (20 blue/violet/emerald/amber/rose classes incl. dark: pairs)",
+    "packages/kloq/src/styles/kloq.css:146-151 (tokens that already exist)",
+    "51-cmd-quickadd-parsed-crop--dark-1440.png",
+    "31-panel-conflict-location-reminders-crop--dark-1440.png"
+   ],
+   "instances": 24,
+   "fix": "text-warning for the conflict icon; bg-success / bg-destructive / bg-warning for RSVP dots; map quick-add token kinds onto the event palette (EVENT_COLORS) or the info/success/warning/destructive tokens so themes carry them.",
+   "files": [
+    "packages/kloq/src/calendar/event-panel.tsx",
+    "packages/kloq/src/calendar/attendee-chip.tsx",
+    "packages/kloq/src/calendar/quick-add-input.tsx"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "OVL-12",
+   "dimension": "tokens",
+   "severity": "medium",
+   "title": "One-off sizes and radii",
+   "evidence": [
+    "packages/kloq/src/calendar/event-panel.tsx:555 h-[26px]",
+    "packages/kloq/src/calendar/event-panel.tsx:981 px-[22px]",
+    "packages/kloq/src/calendar/event-panel.tsx:609,879 + rrule-builder.tsx:169 rounded-[calc(var(--radius-md)-2px)]",
+    "packages/kloq/src/calendar/panel-rows.tsx:38 pt-[5px]",
+    "packages/kloq/src/calendar/recurrence-scope-dialog.tsx:80 gap-[5px]",
+    "packages/kloq/src/calendar/calendar-list.tsx:365 rounded-[5px]",
+    "packages/kloq/src/calendar/quick-add-input.tsx:130 rounded-[3px]",
+    "packages/kloq/src/calendar/calendar-field.tsx:160 + reminder-field.tsx:135 max-h-[min(18rem,40vh)]",
+    "packages/kloq/src/calendar/rrule-builder.tsx:419 max-h-[min(30rem,80vh)]",
+    "packages/kloq/src/calendar/use-anchored-panel.ts:4 PANEL_W = 320 duplicates w-80 at event-panel.tsx:377",
+    "packages/kloq/src/styles/kloq.css:1449-1465 (sheet: border-radius: 1rem 1rem 0 0, 85dvh, seven !important)"
+   ],
+   "instances": 15,
+   "fix": "h-6.5 / pt-1 / gap-1 / rounded-sm; footer px-3 + inner px-2.5 like the body instead of px-[22px]; sheet radius var(--radius-2xl); read the panel width from the element (offsetWidth) instead of a second constant; drop the per-field max-h (the Popover viewport already caps at --available-height).",
+   "files": [
+    "packages/kloq/src/calendar/event-panel.tsx",
+    "packages/kloq/src/calendar/panel-rows.tsx",
+    "packages/kloq/src/calendar/recurrence-scope-dialog.tsx",
+    "packages/kloq/src/calendar/calendar-list.tsx",
+    "packages/kloq/src/calendar/quick-add-input.tsx",
+    "packages/kloq/src/calendar/calendar-field.tsx",
+    "packages/kloq/src/calendar/reminder-field.tsx",
+    "packages/kloq/src/calendar/rrule-builder.tsx",
+    "packages/kloq/src/calendar/use-anchored-panel.ts",
+    "packages/kloq/src/styles/kloq.css"
+   ],
+   "touches_shared": true
+  },
+  {
+   "id": "OVL-13",
+   "dimension": "tokens",
+   "severity": "low",
+   "title": "Motion values are literals: an easing string duplicated in a class, and six different WAAPI durations",
+   "evidence": [
+    "packages/kloq/src/calendar/context-menu-shared.tsx:23-24 (ease-[cubic-bezier(0.2,0.8,0.2,1)] duplicates EASE_OUT in lib/springs.ts:96)",
+    "packages/kloq/src/calendar/use-anchored-panel.ts:61,90,97 (200 / 240 / 120 / 160ms)",
+    "packages/kloq/src/calendar/panel-rows.tsx:23 (180ms)",
+    "packages/kloq/src/calendar/event-panel.tsx:492,573 (duration-150)"
+   ],
+   "instances": 7,
+   "fix": "Expose --kloq-ease-out and two overlay durations (fast/base) as theme tokens; reference them from POPUP_MOTION and the WAAPI calls.",
+   "files": [
+    "packages/kloq/src/calendar/context-menu-shared.tsx",
+    "packages/kloq/src/calendar/use-anchored-panel.ts",
+    "packages/kloq/src/calendar/panel-rows.tsx",
+    "packages/kloq/src/styles/kloq.css"
+   ],
+   "touches_shared": true
+  },
+  {
+   "id": "OVL-14",
+   "dimension": "tokens",
+   "severity": "low",
+   "title": "Three scrims on one page, all raw black + arbitrary blur",
+   "evidence": [
+    "packages/kloq/src/ui/dialog.tsx:40 (bg-black/24 backdrop-blur-[3px] dark:bg-black/40)",
+    "packages/kloq/src/ui/command.tsx:48 (bg-black/12 backdrop-blur-[1px] dark:bg-black/32)",
+    "src/components/ui/dialog.tsx:39 (bg-black/32 backdrop-blur-sm — the onboarding dialog)",
+    "55-settings-general--light-1440.png vs 42-cmd-empty--light-1440.png vs 67-onboarding-1-welcome--light-1440.png"
+   ],
+   "instances": 3,
+   "fix": "One --overlay token (+ a lighter --overlay-subtle for ⌘K if the difference is wanted) used by both libraries' dialogs.",
+   "files": [
+    "packages/kloq/src/ui/dialog.tsx",
+    "packages/kloq/src/ui/command.tsx",
+    "src/components/ui/dialog.tsx",
+    "packages/kloq/src/styles/kloq.css"
+   ],
+   "touches_shared": true
+  },
+  {
+   "id": "OVL-15",
+   "dimension": "tokens",
+   "severity": "low",
+   "title": "Unlayered `[data-kloq-root] kbd { font-family: mono }` beats the Kbd primitive's own font-sans, so every Kbd renders mono regardless of what the primitive says",
+   "evidence": [
+    "packages/kloq/src/styles/kloq.css:270-275",
+    "packages/kloq/src/ui/kbd.tsx:11 (font-sans)",
+    "34-ctx-event--light-375.png",
+    "61-shortcuts-top--dark-375.png (words like `drag`, `dbl-click`, `arrows` in mono chips)"
+   ],
+   "instances": 1,
+   "fix": "Move the reset into @layer base (so utilities win) or drop font-sans from Kbd — pick one.",
+   "files": [
+    "packages/kloq/src/styles/kloq.css",
+    "packages/kloq/src/ui/kbd.tsx"
+   ],
+   "touches_shared": true
+  },
+  {
+   "id": "OVL-20",
+   "dimension": "consistency",
+   "severity": "medium",
+   "title": "Event panel rows come from two field systems: popover-trigger rows are 26px / 12px, input rows are 32px / 14px, and the 11px label is top-aligned so it floats above the taller rows",
+   "evidence": [
+    "packages/kloq/src/calendar/calendar-field.tsx:24-29 (px-2 py-1 text-xs)",
+    "packages/kloq/src/calendar/event-panel.tsx:709-721,748-782 (InputGroup + text-sm)",
+    "packages/kloq/src/calendar/event-panel.tsx:816-836 (description text-sm)",
+    "packages/kloq/src/calendar/panel-rows.tsx:37-41 (items-start + pt-[5px])",
+    "03-panel-new-filled-crop--dark-1440.png (Repeat/Remind vs Place/Meet)",
+    "14-panel-recurring--dark-768.png",
+    "_probe.json panelInventory.controlHeights: popover-trigger 26, input-group 32, raw 14/16/19, button 24"
+   ],
+   "instances": 4,
+   "fix": "Give every property row one height and one type size: Input size=sm with text-xs inside GHOST_FIELD (or raise the trigger rows to text-sm), and centre the label (items-center) once rows are equal height.",
+   "files": [
+    "packages/kloq/src/calendar/event-panel.tsx",
+    "packages/kloq/src/calendar/panel-rows.tsx",
+    "packages/kloq/src/calendar/calendar-field.tsx",
+    "packages/kloq/src/calendar/reminder-field.tsx",
+    "packages/kloq/src/calendar/rrule-builder.tsx"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "OVL-21",
+   "dimension": "consistency",
+   "severity": "medium",
+   "title": "The three ⌘K surfaces are built three ways: different input size and inset, and a footer that is full-bleed in two modes and inset in the third",
+   "evidence": [
+    "packages/kloq/src/calendar/kloq-command.tsx:757-767 (CommandInput size=lg) and :817-827 (CommandFooter)",
+    "packages/kloq/src/calendar/quick-add-input.tsx:48,115 (text-base, px-3 py-2 inside px-2.5 py-1.5) and :209 (CommandFooter's class string pasted)",
+    "packages/kloq/src/calendar/move-to-input.tsx:63,80 (p-3, text-sm) and :117 (border-t inside the padding, so the rule stops short of the edges)",
+    "42-cmd-empty-crop--light-1440.png",
+    "51-cmd-quickadd-parsed-crop--dark-1440.png",
+    "54-cmd-move-to-parsed-crop--light-1440.png",
+    "53-cmd-move-to-empty--dark-375.png"
+   ],
+   "instances": 3,
+   "fix": "Render all three bodies with the same input row (CommandInput metrics) and <CommandFooter>; MoveToInput and QuickAddInput take the footer as children instead of owning one.",
+   "files": [
+    "packages/kloq/src/calendar/kloq-command.tsx",
+    "packages/kloq/src/calendar/quick-add-input.tsx",
+    "packages/kloq/src/calendar/move-to-input.tsx"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "OVL-22",
+   "dimension": "consistency",
+   "severity": "medium",
+   "title": "Keyboard hints are formatted four ways",
+   "evidence": [
+    "packages/kloq/src/calendar/event-panel.tsx:1029 (one Kbd: ⌘↵) vs shortcuts-overlay.tsx:46 (two Kbds: ⌘ ↵) vs context-menu-shared.tsx:78-86 (split)",
+    "packages/kloq/src/calendar/quick-add-input.tsx:221-223 (Enter as a lucide icon) vs move-to-input.tsx:119 and kloq-command.tsx:824 (↵ glyph)",
+    "packages/kloq/src/calendar/event-panel.tsx:1020 (tooltip text `⌘⇧E`, no Kbd) vs shortcuts-overlay.tsx:49 (⇧ ⌘ E — opposite modifier order)",
+    "packages/kloq/src/calendar/kloq-command.tsx:476 (literal `⌥D`) while other hints go through displayKey(); ⌘/⌥ hard-coded although handlers accept Ctrl",
+    "34-ctx-event--light-375.png",
+    "61-shortcuts-top--dark-375.png",
+    "03-panel-new-filled-crop--dark-1440.png",
+    "51-cmd-quickadd-parsed-crop--dark-1440.png"
+   ],
+   "instances": 9,
+   "fix": "One <Shortcut keys={[…]}/> helper over Kbd/KbdGroup (split keys, fixed modifier order ⌃⌥⇧⌘, platform-aware via lib/keymap displayKey) used by the panel, menus, ⌘K, tooltips and the sheet.",
+   "files": [
+    "packages/kloq/src/calendar/context-menu-shared.tsx",
+    "packages/kloq/src/calendar/event-panel.tsx",
+    "packages/kloq/src/calendar/shortcuts-overlay.tsx",
+    "packages/kloq/src/calendar/quick-add-input.tsx",
+    "packages/kloq/src/calendar/move-to-input.tsx",
+    "packages/kloq/src/calendar/kloq-command.tsx"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "OVL-23",
+   "dimension": "consistency",
+   "severity": "medium",
+   "title": "Header / close / footer conventions differ per overlay",
+   "evidence": [
+    "title size: packages/kloq/src/calendar/recurrence-scope-dialog.tsx:183 (text-base override) vs settings/shortcuts/onboarding (text-xl) vs ⌘K sub-header text-sm (packages/kloq/src/calendar/kloq-command.tsx:857) vs rrule page text-xs (packages/kloq/src/calendar/rrule-builder.tsx:459)",
+    "close: X button (settings, shortcuts) / Cancel only (scope, showCloseButton=false) / nothing (⌘K) / `esc close` text + Done (panel, packages/kloq/src/calendar/event-panel.tsx:1022-1030) / Skip (onboarding)",
+    "footer: DialogFooter variant=bare (packages/kloq/src/calendar/recurrence-scope-dialog.tsx:257, shortcuts-overlay.tsx:195) vs default muted bar (src/demo/onboarding.tsx:333)",
+    "button size: sm in dialogs vs xs in panel + rrule page (packages/kloq/src/calendar/event-panel.tsx:1027, rrule-builder.tsx:693)",
+    "phone footers: 16-scope-edit--light-375.png (full-width, stacked) vs 68-onboarding-2-week--light-375.png (left-aligned, auto width, dots underneath)",
+    "back: chevron icon button (packages/kloq/src/calendar/rrule-builder.tsx:450) vs `← Back` text (packages/kloq/src/calendar/kloq-command.tsx:845)"
+   ],
+   "instances": 6,
+   "fix": "Write the overlay conventions down once and apply: DialogTitle default size everywhere; one footer variant; footer buttons direct children of DialogFooter (onboarding wraps them in a div, which stops the mobile stretch); one back affordance.",
+   "files": [
+    "packages/kloq/src/calendar/recurrence-scope-dialog.tsx",
+    "packages/kloq/src/calendar/shortcuts-overlay.tsx",
+    "packages/kloq/src/calendar/rrule-builder.tsx",
+    "packages/kloq/src/calendar/kloq-command.tsx",
+    "packages/kloq/src/calendar/event-panel.tsx",
+    "src/demo/onboarding.tsx"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "OVL-24",
+   "dimension": "consistency",
+   "severity": "medium",
+   "title": "Enter/exit motion differs per overlay type and two have no exit at all",
+   "evidence": [
+    "packages/kloq/src/ui/dialog.tsx:90 (scale .98, 200ms ease-in-out, exits)",
+    "packages/kloq/src/ui/popover.tsx:65 (scale .98, default 150ms, data-starting-style only — no exit)",
+    "packages/kloq/src/calendar/context-menu-shared.tsx:23-24 (scale .95, 150ms custom bezier, exits) — while the Menu primitive (packages/kloq/src/ui/menu.tsx:58-64) has no motion at all",
+    "packages/kloq/src/calendar/use-anchored-panel.ts:80-90 (WAAPI scale .92 + 8px slide, 240ms; unmount is instant)",
+    "packages/kloq/src/calendar/panel-rows.tsx:15-25 (row reveal 180ms)"
+   ],
+   "instances": 5,
+   "fix": "Pick one popup recipe (scale + opacity, one duration, one easing, starting + ending styles) and put it in the primitives; have the anchored panel use the same values and play them in reverse on close.",
+   "files": [
+    "packages/kloq/src/ui/popover.tsx",
+    "packages/kloq/src/ui/menu.tsx",
+    "packages/kloq/src/ui/context-menu.tsx",
+    "packages/kloq/src/calendar/context-menu-shared.tsx",
+    "packages/kloq/src/calendar/use-anchored-panel.ts"
+   ],
+   "touches_shared": true
+  },
+  {
+   "id": "OVL-25",
+   "dimension": "consistency",
+   "severity": "medium",
+   "title": "Read-only is enforced by the panel and the context menu but not by ⌘K: `Move “…” to…` is offered for a read-only event and commits",
+   "evidence": [
+    "packages/kloq/src/calendar/kloq-command.tsx:316-333 (no readOnly check) and :727 (store.update)",
+    "packages/kloq/src/calendar/event-panel.tsx:175 and event-context-menu.tsx:264,417,488 (the gating the other surfaces have)",
+    "_probe.json readOnlyMoveTo: moveOfferedInCommandMenu=true, moved=true (seed-ooo, readOnly, left the week)",
+    "54-cmd-move-to-parsed-crop--light-1440.png (also previews an all-day event as `3 PM – 3 PM`)",
+    "packages/kloq/src/calendar/event-context-menu.tsx:321-324,481-484 (bulk menu: every row says `N events` except Copy as ICS, which copies only the clicked one) — 40-ctx-multi-selection-crop--light-1440.png"
+   ],
+   "instances": 2,
+   "fix": "Skip the move-to action when selectedEvent.readOnly; format all-day targets as dates; make bulk Copy as ICS use the selection (or hide it in bulk).",
+   "files": [
+    "packages/kloq/src/calendar/kloq-command.tsx",
+    "packages/kloq/src/calendar/move-to-input.tsx",
+    "packages/kloq/src/calendar/event-context-menu.tsx"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "OVL-26",
+   "dimension": "consistency",
+   "severity": "low",
+   "title": "Copy and icon drift",
+   "evidence": [
+    "British/American: `Colour` (packages/kloq/src/calendar/event-panel.tsx:553), `Organiser` (packages/kloq/src/calendar/attendee-chip.tsx:83) vs `Event color` (:557), `Recolor`, `Customize` (packages/kloq/src/calendar/shortcuts-overlay.tsx:48,197)",
+    "quotes: Move “x” to… (packages/kloq/src/calendar/kloq-command.tsx:321) vs Move \"x\" (:690)",
+    "view icons: packages/kloq/src/calendar/event-context-menu.tsx:497-504 vs kloq-command.tsx:421-428 map the same views to different lucide icons; the context menu's list omits Year"
+   ],
+   "instances": 5,
+   "fix": "Settle on one spelling; one VIEW_META table (label + icon) shared by the switcher, ⌘K and the context menu.",
+   "files": [
+    "packages/kloq/src/calendar/event-panel.tsx",
+    "packages/kloq/src/calendar/attendee-chip.tsx",
+    "packages/kloq/src/calendar/shortcuts-overlay.tsx",
+    "packages/kloq/src/calendar/kloq-command.tsx",
+    "packages/kloq/src/calendar/event-context-menu.tsx"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "OVL-27",
+   "dimension": "consistency",
+   "severity": "low",
+   "title": "Small duplicated pieces: section label built three times, bulk-menu label hand-rolled, scope rows all carry the full radius so the dividers curve",
+   "evidence": [
+    "packages/kloq/src/calendar/shortcuts-overlay.tsx:171, settings-dialog.tsx:323-329, calendar-field.tsx:165-170 (uppercase section label, 12/12/10px)",
+    "packages/kloq/src/calendar/event-context-menu.tsx:392 (div instead of a group label; lighter weight than `View` in 38-ctx-slot-crop--light-1440.png)",
+    "packages/kloq/src/calendar/recurrence-scope-dialog.tsx:217 — 16-scope-edit--light-375.png"
+   ],
+   "instances": 5,
+   "fix": "Export one SectionLabel; wrap the bulk header in ContextMenuGroup so ContextMenuGroupLabel can be used; round only first/last scope rows.",
+   "files": [
+    "packages/kloq/src/calendar/shortcuts-overlay.tsx",
+    "packages/kloq/src/calendar/settings-dialog.tsx",
+    "packages/kloq/src/calendar/calendar-field.tsx",
+    "packages/kloq/src/calendar/event-context-menu.tsx",
+    "packages/kloq/src/calendar/recurrence-scope-dialog.tsx"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "OVL-28",
+   "dimension": "consistency",
+   "severity": "low",
+   "title": "Invalid states are reported differently: a bad guest email gets a message, a bad time only a red border",
+   "evidence": [
+    "packages/kloq/src/calendar/event-panel.tsx:433-454 (aria-invalid, no text) vs :970-974",
+    "13-panel-time-edit-invalid-crop--light-1440.png",
+    "05-panel-guest-invalid-crop--dark-1440.png"
+   ],
+   "instances": 1,
+   "fix": "Show `Try 11am–1pm` under the time field (role=status) the same way the guest field does.",
+   "files": [
+    "packages/kloq/src/calendar/event-panel.tsx"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "OVL-30",
+   "dimension": "responsive_dark",
+   "severity": "high",
+   "title": "The design-mode hint pill (z-50, bottom-left) sits on top of the event panel's footer on phones and tablets: Delete, Export and the esc hint are covered and cannot be clicked",
+   "evidence": [
+    "_problems.txt: light/dark-375 and -768 `Delete event is covered by kbd \"⌥D\"`, `Export .ics is covered by button.fixed.bottom-4.left-4.z-50`",
+    "03-panel-new-filled--light-375.png",
+    "73-touch-panel-recurring--light-375.png",
+    "03-panel-new-filled--dark-768.png",
+    "packages/kloq/src/calendar/event-panel.tsx:377 (z-40)",
+    "packages/kloq/src/design-mode/design-mode-hint.tsx:14 (fixed bottom-4 left-4 z-50)",
+    "packages/kloq/src/styles/kloq.css:1449-1470 (the sheet block moves the dm panel above the pill but not the event panel)"
+   ],
+   "instances": 4,
+   "fix": "Give the hint a data attribute and, in the ≤639px block, hide it while a panel is open (`[data-kloq-root]:has([data-event-panel]) [data-dm-hint]{display:none}`) or lift the sheet above it; between 640 and 1023px keep the panel's clamp clear of the bottom-left 48px.",
+   "files": [
+    "packages/kloq/src/styles/kloq.css",
+    "packages/kloq/src/design-mode/design-mode-hint.tsx",
+    "packages/kloq/src/calendar/use-anchored-panel.ts"
+   ],
+   "touches_shared": true
+  },
+  {
+   "id": "OVL-31",
+   "dimension": "responsive_dark",
+   "severity": "high",
+   "title": "Settings rows break at 375: wide segmented controls overlap their own label and run off the right edge",
+   "evidence": [
+    "_problems.txt: 55-settings-general `Language: control runs 9px past the pane, label squeezed to 0px`; 57-settings-conferencing ×2 (13px past, label 0px)",
+    "55-settings-general--light-375.png",
+    "57-settings-conferencing--dark-375.png",
+    "55-settings-general-crop--light-1440.png (same row squeezes its hint to three lines even at 1440)",
+    "packages/kloq/src/calendar/settings-dialog.tsx:297-321 (Row: flex justify-between, control shrink-0)",
+    "packages/kloq/src/calendar/calendar-list.tsx:352 (flex-wrap that can never wrap inside a shrink-0 parent)"
+   ],
+   "instances": 3,
+   "fix": "Row: `flex-col gap-2 sm:flex-row`, control `min-w-0` and allowed to wrap; Language and Default reminder are better as Select than a 5-way segmented control.",
+   "files": [
+    "packages/kloq/src/calendar/settings-dialog.tsx",
+    "packages/kloq/src/calendar/calendar-list.tsx"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "OVL-32",
+   "dimension": "responsive_dark",
+   "severity": "medium",
+   "title": "Reminder popover: the custom-reminder row is cut in half by the 288px inner scroller at every width as soon as one reminder exists",
+   "evidence": [
+    "packages/kloq/src/calendar/reminder-field.tsx:135 (max-h-[min(18rem,40vh)] inside a Popover viewport that already scrolls)",
+    "11-panel-reminder-custom-amount-crop--light-1440.png",
+    "10-panel-reminder-popover--light-375.png",
+    "74-touch-reminder-popover--dark-375.png"
+   ],
+   "instances": 1,
+   "fix": "Drop the inner max-h (PopoverPopup already caps at --available-height) or pin the custom row outside the scrolling list.",
+   "files": [
+    "packages/kloq/src/calendar/reminder-field.tsx"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "OVL-33",
+   "dimension": "responsive_dark",
+   "severity": "medium",
+   "title": "Between 640 and ~1000px the 320px panel cannot sit beside a mid-column event, clamps to x=8 and covers the event it is editing",
+   "evidence": [
+    "packages/kloq/src/calendar/use-anchored-panel.ts:24-39 (`extreme narrow: best effort`)",
+    "_report.json light-768: panel at (8,452) / (8,436)",
+    "03-panel-new-filled--dark-768.png",
+    "09-panel-calendar-popover--dark-768.png",
+    "24-rrule-custom-yearly--light-768.png (the rrule popover then lands on the panel's lower half and its Done button)"
+   ],
+   "instances": 1,
+   "fix": "When neither side fits, place the panel above/below the anchor, or raise the sheet breakpoint from 639px to the width where a side placement first fits (3-day view: ~1000px).",
+   "files": [
+    "packages/kloq/src/calendar/use-anchored-panel.ts",
+    "packages/kloq/src/styles/kloq.css"
+   ],
+   "touches_shared": true
+  },
+  {
+   "id": "OVL-34",
+   "dimension": "responsive_dark",
+   "severity": "low",
+   "title": "Minor clipping at 375",
+   "evidence": [
+    "42-cmd-empty--light-375.png (placeholder cut mid-word, no ellipsis)",
+    "55-settings-general--light-375.png (tab strip cuts `Conf…` and the focus ring of the first tab)",
+    "73-touch-panel-recurring--light-375.png (meeting URL cut without ellipsis)",
+    "70-onboarding-3-zones--light-375.png / 71 (zone label wraps against a fixed w-48 trigger — src/demo/onboarding.tsx:106)"
+   ],
+   "instances": 4,
+   "fix": "Shorter mobile placeholder; `text-ellipsis` on the URL input; p-0.5 on the tablist so rings are not clipped; zone rows stack below sm.",
+   "files": [
+    "packages/kloq/src/calendar/kloq-command.tsx",
+    "packages/kloq/src/calendar/settings-dialog.tsx",
+    "packages/kloq/src/calendar/event-panel.tsx",
+    "src/demo/onboarding.tsx"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "OVL-40",
+   "dimension": "a11y",
+   "severity": "medium",
+   "title": "Pointer targets under 24px, not enlarged for coarse pointers",
+   "evidence": [
+    "_probe.json panelInventory.small: colour swatches 14×14 (gap 6px), Busy 42×19, Free 39×19, All day 47×19, Change time 79×16; reminder remove 20×20",
+    "packages/kloq/src/calendar/event-panel.tsx:560-578,601-616,458-470,487-500",
+    "packages/kloq/src/calendar/event-context-menu.tsx:455-473 (same 14px swatches)",
+    "packages/kloq/src/calendar/reminder-field.tsx:147-154",
+    "packages/kloq/src/ui/button.tsx:11 (the primitive adds pointer-coarse:after:min-h-11 — the raw buttons get nothing)",
+    "73-touch-panel-recurring--light-375.png"
+   ],
+   "instances": 11,
+   "fix": "Swatches size-5 with a size-3.5 dot inside (or a ::before hit area); segmented buttons min-h-6; everything else falls out of OVL-01/03 once they are Buttons.",
+   "files": [
+    "packages/kloq/src/calendar/event-panel.tsx",
+    "packages/kloq/src/calendar/event-context-menu.tsx",
+    "packages/kloq/src/calendar/reminder-field.tsx"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "OVL-41",
+   "dimension": "a11y",
+   "severity": "medium",
+   "title": "The panel assumes hover and a keyboard: on touch the guest-row actions stay invisible, the only dismiss hint is `esc`, and there is no close or cancel control",
+   "evidence": [
+    "packages/kloq/src/calendar/attendee-chip.tsx:89 (opacity-0 until group-hover / focus-within)",
+    "_probe.json touch: hoverNone=true, attendeeActionsOpacity=\"0\", closeButtonsInPanel=0, escHintVisible=true",
+    "packages/kloq/src/calendar/event-panel.tsx:1022-1025 (esc hint) and :1027 (Done is the only exit; a new event can only be discarded with Escape — calendar-app.tsx:1302-1310)",
+    "73-touch-panel-recurring--light-375.png"
+   ],
+   "instances": 3,
+   "fix": "Show the row actions whenever `(hover: none)` (e.g. `[@media(hover:none)]:opacity-100`); give the sheet a close/cancel button (and hide the esc hint under pointer-coarse); new-event sheet needs a visible Discard.",
+   "files": [
+    "packages/kloq/src/calendar/attendee-chip.tsx",
+    "packages/kloq/src/calendar/event-panel.tsx",
+    "packages/kloq/src/styles/kloq.css"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "OVL-42",
+   "dimension": "a11y",
+   "severity": "medium",
+   "title": "Focus is dropped on <body> when ⌘K or the shortcuts sheet closes",
+   "evidence": [
+    "_probe.json focusReturn: afterCommandEscape=\"body\", afterShortcutsEscape=\"body\" (panel and context menu do return to the event block)",
+    "packages/kloq/src/calendar/kloq-command.tsx:685-686",
+    "packages/kloq/src/calendar/shortcuts-overlay.tsx:162-163",
+    "packages/kloq/src/calendar/settings-dialog.tsx:189-190 (same pattern: opened programmatically, no trigger, no finalFocus)"
+   ],
+   "instances": 3,
+   "fix": "Remember document.activeElement when the overlay opens and pass it as `finalFocus` to the Popup (Base UI Dialog) in CommandDialogPopup / DialogPopup.",
+   "files": [
+    "packages/kloq/src/calendar/kloq-command.tsx",
+    "packages/kloq/src/calendar/shortcuts-overlay.tsx",
+    "packages/kloq/src/calendar/settings-dialog.tsx",
+    "packages/kloq/src/ui/dialog.tsx",
+    "packages/kloq/src/ui/command.tsx"
+   ],
+   "touches_shared": true
+  },
+  {
+   "id": "OVL-43",
+   "dimension": "a11y",
+   "severity": "medium",
+   "title": "Opacity-thinned muted text fails AA, and 11px muted labels sit just under 4.5:1 in dark",
+   "evidence": [
+    "_probe.json contrast: duration (text-muted-foreground/70, 12px) 3.0:1 light / 2.87:1 dark; row labels + kbd 4.42:1 dark",
+    "packages/kloq/src/calendar/event-panel.tsx:479",
+    "packages/kloq/src/calendar/move-to-input.tsx:80,92,96 (/60)",
+    "packages/kloq/src/calendar/kloq-command.tsx:802 (/60)",
+    "packages/kloq/src/calendar/panel-rows.tsx:38",
+    "14-panel-recurring--dark-768.png",
+    "53-cmd-move-to-empty--dark-375.png"
+   ],
+   "instances": 6,
+   "fix": "Drop the /60 and /70 modifiers (use text-muted-foreground); the dark --muted-foreground on --card is a token-level miss at this size — see shared_requests.",
+   "files": [
+    "packages/kloq/src/calendar/event-panel.tsx",
+    "packages/kloq/src/calendar/move-to-input.tsx",
+    "packages/kloq/src/calendar/kloq-command.tsx"
+   ],
+   "touches_shared": true
+  },
+  {
+   "id": "OVL-44",
+   "dimension": "a11y",
+   "severity": "low",
+   "title": "Hand-rolled controls have no focus-visible style and fall back to the UA outline, next to ring-2 Buttons and ring-[3px] ghost rows in the same card",
+   "evidence": [
+    "_report.json light-1440: 33-focus-panel-t04 (swatch) and t05 (Busy/Free) outline `auto 1px`, everything else `none` + ring",
+    "packages/kloq/src/calendar/event-panel.tsx:560-578,601-616,864-886",
+    "packages/kloq/src/calendar/calendar-field.tsx:174-187",
+    "packages/kloq/src/calendar/reminder-field.tsx:147-154,170-181,227-235",
+    "packages/kloq/src/calendar/rrule-builder.tsx:423-434",
+    "33-focus-panel-t05-crop--dark-1440.png",
+    "33-focus-panel-t03-crop--light-1440.png"
+   ],
+   "instances": 9,
+   "fix": "Falls out of OVL-01/02/03; until then add `outline-none focus-visible:ring-2 focus-visible:ring-ring` to each.",
+   "files": [
+    "packages/kloq/src/calendar/event-panel.tsx",
+    "packages/kloq/src/calendar/calendar-field.tsx",
+    "packages/kloq/src/calendar/reminder-field.tsx",
+    "packages/kloq/src/calendar/rrule-builder.tsx"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "OVL-45",
+   "dimension": "a11y",
+   "severity": "low",
+   "title": "Reduced motion is honoured by the bespoke code but not by the vendored primitives or the onboarding clock",
+   "evidence": [
+    "packages/kloq/src/ui/dialog.tsx:90-92 (scale + mobile translate, no motion-reduce)",
+    "packages/kloq/src/ui/popover.tsx:65",
+    "packages/kloq/src/ui/tooltip.tsx:50",
+    "packages/kloq/src/calendar/event-panel.tsx:573 (hover:scale-110)",
+    "src/demo/onboarding.tsx:46-62 (infinite tick animation)",
+    "packages/kloq/src/styles/kloq.css:446,1663 (reduce blocks cover only grid blocks)"
+   ],
+   "instances": 5,
+   "fix": "One `@media (prefers-reduced-motion: reduce)` rule in kloq.css for [data-slot$=-popup] (opacity only) and motion-reduce on the clock.",
+   "files": [
+    "packages/kloq/src/styles/kloq.css",
+    "src/demo/onboarding.tsx"
+   ],
+   "touches_shared": true
+  },
+  {
+   "id": "OVL-46",
+   "dimension": "a11y",
+   "severity": "low",
+   "title": "Quick add uses a fixed element id and a live region that re-announces on every keystroke",
+   "evidence": [
+    "packages/kloq/src/calendar/quick-add-input.tsx:153,165 (id=\"kloq-quick-add-preview\" — duplicate ids with two calendars)",
+    "packages/kloq/src/calendar/quick-add-input.tsx:166 (aria-live=polite on the whole preview)",
+    "packages/kloq/src/calendar/move-to-input.tsx:85"
+   ],
+   "instances": 3,
+   "fix": "useId(); debounce the announcement through the calendar's announce() instead of a live container.",
+   "files": [
+    "packages/kloq/src/calendar/quick-add-input.tsx",
+    "packages/kloq/src/calendar/move-to-input.tsx"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "OVL-50",
+   "dimension": "perf",
+   "severity": "medium",
+   "title": "Every keystroke in the panel is a full store commit: synchronous JSON.stringify + localStorage write, a host onCommit call, an undo entry and a whole-calendar re-render",
+   "evidence": [
+    "packages/kloq/src/calendar/event-panel.tsx:414,716-718,755-757,832-834 (onChange → calendarStore.update)",
+    "packages/kloq/src/lib/calendar-store.ts:299-303 (set → adapter.save, no debounce)",
+    "packages/kloq/src/calendar/use-history.ts:57-61 (one entry per change)",
+    "_probe.json typing: 15 characters → 15 writes of 3,357 bytes; one ⌘Z removes one character",
+    "_probe.json keystroke-default: 28 of 40 key/input events over 16ms, median 32ms (dev build, 12 events); keystroke-5k max 88ms"
+   ],
+   "instances": 4,
+   "fix": "Keep text fields in local draft state and commit on blur / ⌘↵ / 400ms idle; or coalesce consecutive same-id same-field updates in the store (one undo entry, debounced save).",
+   "files": [
+    "packages/kloq/src/calendar/event-panel.tsx",
+    "packages/kloq/src/lib/calendar-store.ts",
+    "packages/kloq/src/calendar/use-history.ts"
+   ],
+   "touches_shared": true
+  },
+  {
+   "id": "OVL-51",
+   "dimension": "perf",
+   "severity": "medium",
+   "title": "The ⌘K menu builds all of its actions on every calendar render while closed",
+   "evidence": [
+    "packages/kloq/src/calendar/kloq-command.tsx:254-538 (commandActions: ~45 actions with JSX icons + searchEvents + parseQuickAdd), :540-591, :593-654",
+    "packages/kloq/src/calendar/calendar-app.tsx:1328,1329,1333,1338 (inline onQuickCreate / onReset / onShortcuts / onSelectEvent — new identities each render, all in the memo's deps at kloq-command.tsx:514-538)",
+    "no React Compiler in next.config.ts / package.json"
+   ],
+   "instances": 3,
+   "fix": "Move the body into a <CommandMenuBody> rendered only inside the open popup (or return early from the memos when !open); pass stable callbacks.",
+   "files": [
+    "packages/kloq/src/calendar/kloq-command.tsx",
+    "packages/kloq/src/calendar/calendar-app.tsx"
+   ],
+   "touches_shared": true
+  },
+  {
+   "id": "OVL-52",
+   "dimension": "perf",
+   "severity": "low",
+   "title": "The open panel subscribes to the whole event array and re-filters it for conflicts on every store change (i.e. on every keystroke, see OVL-50)",
+   "evidence": [
+    "packages/kloq/src/calendar/event-panel.tsx:263-283"
+   ],
+   "instances": 1,
+   "fix": "Derive conflicts from a selector keyed on the event's window, or compute lazily when start/end/attendees change rather than on any store change.",
+   "files": [
+    "packages/kloq/src/calendar/event-panel.tsx"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "OVL-53",
+   "dimension": "perf",
+   "severity": "low",
+   "title": "Anchored panel re-measures on every scroll (window, capture) and resize event with no rAF coalescing",
+   "evidence": [
+    "packages/kloq/src/calendar/use-anchored-panel.ts:104-113 (getBoundingClientRect + offsetHeight read, transform write per event)"
+   ],
+   "instances": 1,
+   "fix": "Coalesce into one requestAnimationFrame; listen on the grid scroller rather than window-capture.",
+   "files": [
+    "packages/kloq/src/calendar/use-anchored-panel.ts"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "OVL-54",
+   "dimension": "perf",
+   "severity": "low",
+   "title": "Closed-by-default overlays are static imports of the calendar root",
+   "evidence": [
+    "packages/kloq/src/calendar/calendar-app.tsx:93-97 (KloqCommandMenu + quick-add/move-to parsers + THEMES, ShortcutsOverlay, RecurrenceScopeProvider)",
+    "packages/kloq/src/calendar/event-panel.tsx:72-75 (RRuleBuilder, ReminderField eagerly, used only inside popovers)"
+   ],
+   "instances": 5,
+   "fix": "React.lazy the command menu body, shortcuts sheet and rrule custom page behind their open state.",
+   "files": [
+    "packages/kloq/src/calendar/calendar-app.tsx",
+    "packages/kloq/src/calendar/event-panel.tsx"
+   ],
+   "touches_shared": true
+  }
+ ],
+ "shared_requests": [
+  "packages/kloq/src/ui: vendor select, toggle-group (or tabs), radio-group, badge, number-field from @coss — calendar-list.tsx's SegmentedChoice (other agents' surfaces use it too) should become the ToggleGroup (OVL-01).",
+  "packages/kloq/src/ui/popover.tsx: a padding prop (or a compact variant) so fields stop wrapping content in -m-2; ui/input.tsx: an `xs` size (h-6) for inline edits (OVL-02, OVL-04).",
+  "packages/kloq/src/styles/kloq.css @theme: --text-2xs (11px/16px) utility; --overlay scrim token; overlay motion tokens (ease + two durations); a reduced-motion rule for [data-slot$=-popup] (OVL-10, 13, 14, 45).",
+  "packages/kloq/src/styles/kloq.css:270-275: put the code/kbd font reset in @layer base so the Kbd primitive's font-sans applies, or change the primitive — one decision for both libraries (OVL-15).",
+  "Design-mode owner — packages/kloq/src/design-mode/design-mode-hint.tsx:14 + kloq.css:1449-1470: the hint pill must not cover [data-event-panel] (hide it while a panel is open below 1024px, or lower it under z-40) (OVL-30).",
+  "Views owner — calendar-app.tsx:1328-1351: stable callbacks into KloqCommandMenu; calendar-app.tsx:1302-1310: a discard path for a new event that does not need Escape (OVL-51, OVL-41).",
+  "Store owner — lib/calendar-store.ts:299-303 and calendar/use-history.ts:57-61: debounce persistence and coalesce consecutive same-field updates into one undo entry (OVL-50).",
+  "Token owner — dark --muted-foreground on --card measures 4.42:1; it carries all 11–12px labels in the overlays (OVL-43).",
+  "Site ui — src/components/ui/dialog.tsx:39 backdrop differs from packages/kloq/src/ui/dialog.tsx:40; onboarding (site Dialog) and settings (library Dialog) open on the same page (OVL-14)."
+ ],
+ "screenshots": 714
+}

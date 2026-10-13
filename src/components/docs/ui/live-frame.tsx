@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import { LiveDot } from "./pin";
 
 export function LiveFrame({ className, ...props }: ComponentProps<"div">) {
-  return <div {...props} className={cn("not-prose my-6 overflow-hidden rounded-xl border bg-card shadow-sm", className)} />;
+  return <div {...props} className={cn("@container not-prose my-6 overflow-hidden rounded-xl border bg-card shadow-sm", className)} />;
 }
 
 export function StatusBar({ className, ...props }: ComponentProps<"div">) {
@@ -11,7 +11,7 @@ export function StatusBar({ className, ...props }: ComponentProps<"div">) {
     <div
       {...props}
       className={cn(
-        "flex min-h-9 flex-wrap items-stretch justify-between gap-x-4 border-b px-3.5 font-mono text-xs text-muted-foreground",
+        "flex min-h-9 flex-wrap items-stretch justify-between gap-x-4 border-b px-4 font-mono text-xs text-muted-foreground",
         className,
       )}
     />
@@ -33,7 +33,7 @@ export function Live({ children = "live" }: { children?: ReactNode }) {
 
 export function Dot() {
   return (
-    <span aria-hidden className="text-muted-foreground/50">
+    <span aria-hidden className="text-muted-foreground">
       ·
     </span>
   );

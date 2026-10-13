@@ -111,15 +111,41 @@ export async function buildRegistry() {
     }),
   );
 
-  return { items, json: JSON.stringify({ items }, null, 2) + "\n" };
+  return {
+    items,
+    json: JSON.stringify({ items }, null, 2) + "\n",
+    whatLandsJson: JSON.stringify(whatLands(items), null, 2) + "\n",
+  };
+}
+
+/** File and line counts for the core item, so pages can show them without importing the payload. */
+function whatLands(items) {
+  const item = items.find((i) => i.name === "kloq");
+  const lines = (s) => s.split("\n").length;
+  const dirs = new Map();
+  for (const file of item.files) {
+    const rest = file.path.replace(/^components\/kloq\//, "");
+    const key = rest.includes("/") ? rest.split("/")[0] + "/" : rest;
+    const entry = dirs.get(key) ?? { path: key, files: 0, lines: 0 };
+    entry.files += 1;
+    entry.lines += lines(file.content ?? "");
+    dirs.set(key, entry);
+  }
+  return {
+    files: item.files.length,
+    lines: item.files.reduce((n, f) => n + lines(f.content ?? ""), 0),
+    dirs: [...dirs.values()].sort((a, b) => b.lines - a.lines),
+  };
 }
 
 export const GENERATED_PATH = join(root, "src", "registry", "generated.json");
+export const WHAT_LANDS_PATH = join(root, "src", "components", "registry", "what-lands.json");
 
 // only when run as a script — `registry:check` imports buildRegistry instead
 if (argv[1] === fileURLToPath(import.meta.url)) {
-  const { items, json } = await buildRegistry();
+  const { items, json, whatLandsJson } = await buildRegistry();
   await writeFile(GENERATED_PATH, json);
+  await writeFile(WHAT_LANDS_PATH, whatLandsJson);
   const total = items.reduce((n, i) => n + i.files.length, 0);
   console.log(`wrote ${items.length} items, ${total} files → ${GENERATED_PATH}`);
 }

@@ -7,21 +7,27 @@ import type { QuickAddResult, QuickAddTokenKind, QuickAddToken } from "./quick-a
 export interface QuickAddSegment {
   text: string;
   kind: QuickAddTokenKind | null;
+  /** understood but overruled: not applied to the result */
+  ignored?: boolean;
 }
 
 /** Interleave the input with its tokens. Concatenating the segments always reproduces the input exactly. */
 export function highlightSegments(
   input: string,
   tokens: readonly QuickAddToken[],
+  ignored?: readonly QuickAddToken[],
 ): QuickAddSegment[] {
+  const overruled = new Set(ignored);
+  const spans = overruled.size ? [...tokens, ...overruled].sort((a, b) => a.start - b.start) : tokens;
   const out: QuickAddSegment[] = [];
   let cursor = 0;
-  for (const t of tokens) {
+  for (const t of spans) {
     // an overlapping or backwards token would desync the overlay from the input
     if (t.start < cursor || t.end > input.length || t.end <= t.start) continue;
     if (t.start > cursor)
       out.push({ text: input.slice(cursor, t.start), kind: null });
-    out.push({ text: input.slice(t.start, t.end), kind: t.kind });
+    const text = input.slice(t.start, t.end);
+    out.push(overruled.has(t) ? { text, kind: t.kind, ignored: true } : { text, kind: t.kind });
     cursor = t.end;
   }
   if (cursor < input.length)

@@ -41,7 +41,7 @@ calendar, which is exactly the host-owns-the-picker split described on the
 [time zones](/docs/time-zones#ontimezonesclick--the-host-owns-the-picker)
 page.
 
-The readout on the right is `zoneOffsetLabel(Date.now(), zone)`. The
+The readout on the right is `zoneOffsetLabel(new Date(), zone)`. The
 browser's zone is only knowable on the client, so it waits for `useIsClient()`
 before rendering.
 

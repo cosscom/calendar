@@ -28,12 +28,13 @@ export function DocsContainer({ className, style, children, ...props }: Componen
             "--fd-docs-row-1": "var(--fd-banner-height)",
             "--fd-docs-row-2": "calc(var(--fd-docs-row-1) + var(--fd-header-height))",
             "--fd-docs-row-3": "calc(var(--fd-docs-row-2) + var(--fd-toc-popover-height))",
+            "--docs-pane-height": "calc(var(--fd-docs-height) - var(--fd-docs-row-1))",
             "--fd-sidebar-col": collapsed ? "0px" : "var(--fd-sidebar-width)",
             ...style,
           } as CSSProperties
         }
         className={cn(
-          "grid min-h-[calc(var(--fd-docs-height)-var(--fd-docs-row-1))] overflow-x-clip transition-[grid-template-columns] duration-250 [--fd-docs-height:100dvh] [--fd-header-height:0px] [--fd-sidebar-width:0px] [--fd-toc-popover-height:0px] [--fd-toc-width:0px]",
+          "grid min-h-(--docs-pane-height) overflow-x-clip [--fd-docs-height:100dvh] [--fd-header-height:0px] [--fd-sidebar-width:0px] [--fd-toc-popover-height:0px] [--fd-toc-width:0px]",
           className,
         )}
       >

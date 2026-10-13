@@ -33,10 +33,13 @@ export function PopoverPopup({
   sideOffset = 4,
   alignOffset = 0,
   tooltipStyle = false,
+  padding = "default",
   anchor,
   portalProps,
   ...props
 }: PopoverPrimitive.Popup.Props & {
+  /** `sm` is the 4px inset a menu-like list wants; `none` hands the whole box to the content. */
+  padding?: "default" | "sm" | "none";
   portalProps?: PopoverPrimitive.Portal.Props;
   side?: PopoverPrimitive.Positioner.Props["side"];
   align?: PopoverPrimitive.Positioner.Props["align"];
@@ -72,6 +75,8 @@ export function PopoverPopup({
               tooltipStyle
                 ? "py-1 [--viewport-inline-padding:--spacing(2)]"
                 : "not-data-transitioning:overflow-y-auto",
+              padding === "sm" && "py-1 [--viewport-inline-padding:--spacing(1)]",
+              padding === "none" && "py-0 [--viewport-inline-padding:0px]",
             )}
             data-slot="popover-viewport"
           >

@@ -113,25 +113,30 @@ import { THEME_RESTORE_SCRIPT } from "@/components/kloq/lib/themes";
 ```
 
 <Callout>
-  The script also reads the pre-rename storage keys (`chrono-theme` /
-  `chrono-scheme`) as fallbacks, so upgrading from an older install never
-  resets anyone's theme.
+  The constant reads the default keys. Under a `storage` prefix, inline
+  `themeRestoreScript("myapp")` instead — it restores from `myapp-theme` and
+  `myapp-scheme`.
 </Callout>
 
 ## The full surface
 
-| Export | Type | Notes |
-| --- | --- | --- |
-| `THEMES` | `KloqTheme[]` | All nineteen themes with id, name, swatch, family, origin and credit. |
-| `setTheme(id)` | `(id: string) => void` | Stamps `data-kloq-theme`, persists, crossfades. `"coss"` clears both. |
-| `getTheme()` | `() => string` | The active theme id; `"coss"` on the server or when unset. |
-| `setScheme(pref)` | `(pref: KloqScheme) => void` | Applies and persists `"light" \| "dark" \| "system"`. |
-| `getScheme()` | `() => KloqScheme` | The stored preference — may be `"system"`. |
-| `resolveScheme(pref?)` | `() => "light" \| "dark"` | What's actually on screen, `"system"` collapsed. |
-| `toggleScheme()` | `() => "light" \| "dark"` | Flip light ⇄ dark; returns what it landed on. |
-| `watchSystemScheme()` | `() => () => void` | Follow OS changes while the preference is `"system"`. Returns unsubscribe. |
-| `THEME_RESTORE_SCRIPT` | `string` | The pre-paint inline restore script for SSR. |
-| `THEME_STORAGE_KEY / SCHEME_STORAGE_KEY` | `string` | The localStorage keys (`kloq-theme` / `kloq-scheme`), plus `LEGACY_*` twins. |
+<TypeTable
+  label="export"
+  type={{
+    "THEMES": { type: "KloqTheme[]", description: "All nineteen themes with id, name, swatch, family, origin and credit." },
+    "setTheme(id)": { type: "(id: string) => void", description: "Stamps `data-kloq-theme`, persists, crossfades. `\"coss\"` clears both." },
+    "getTheme()": { type: "() => string", description: "The active theme id; `\"coss\"` on the server or when unset." },
+    "setScheme(pref)": { type: "(pref: KloqScheme) => void", description: "Applies and persists `\"light\" | \"dark\" | \"system\"`." },
+    "getScheme()": { type: "() => KloqScheme", description: "The stored preference — may be `\"system\"`." },
+    "resolveScheme(pref?)": { type: "() => \"light\" | \"dark\"", description: "What's actually on screen, `\"system\"` collapsed." },
+    "toggleScheme()": { type: "() => \"light\" | \"dark\"", description: "Flip light ⇄ dark; returns what it landed on." },
+    "watchSystemScheme()": { type: "() => () => void", description: "Follow OS changes while the preference is `\"system\"`. Returns unsubscribe." },
+    "themeTransition(apply)": { type: "(apply: () => void) => void", description: "Runs your own theme or scheme change inside one crossfade; applies it straight away where view transitions are missing or motion is reduced." },
+    "THEME_RESTORE_SCRIPT": { type: "string", description: "The pre-paint inline restore script for SSR, for the default prefix." },
+    "themeRestoreScript(prefix?)": { type: "(prefix?: string) => string", description: "The same script for another `storage` prefix." },
+    "THEME_STORAGE_KEY / SCHEME_STORAGE_KEY": { type: "string", description: "The default localStorage keys: `kloq-theme` / `kloq-scheme`." },
+  }}
+/>
 
 Reduced motion is honored throughout: with `prefers-reduced-motion` set, the
 crossfade is skipped and swaps apply instantly. Storage failures (private

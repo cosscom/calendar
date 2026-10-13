@@ -1,0 +1,121 @@
+[
+ {
+  "tag": "forms light-1440",
+  "url": "http://localhost:3217/waitlist",
+  "vw": 1440,
+  "type": "error",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "tag": "forms light-1440",
+  "url": "http://localhost:3217/waitlist",
+  "vw": 1440,
+  "type": "error",
+  "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+ },
+ {
+  "tag": "forms light-1440",
+  "url": "http://localhost:3217/waitlist",
+  "vw": 1440,
+  "type": "error",
+  "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+ },
+ {
+  "tag": "forms light-1440",
+  "url": "http://localhost:3217/waitlist",
+  "vw": 1440,
+  "type": "error",
+  "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+ },
+ {
+  "tag": "forms light-1440",
+  "url": "http://localhost:3217/waitlist",
+  "vw": 1440,
+  "type": "error",
+  "text": "Failed to load resource: net::ERR_FAILED"
+ },
+ {
+  "tag": "forms light-375",
+  "url": "http://localhost:3217/waitlist",
+  "vw": 375,
+  "type": "error",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "tag": "forms light-375",
+  "url": "http://localhost:3217/waitlist",
+  "vw": 375,
+  "type": "error",
+  "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+ },
+ {
+  "tag": "forms light-375",
+  "url": "http://localhost:3217/waitlist",
+  "vw": 375,
+  "type": "error",
+  "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+ },
+ {
+  "tag": "forms light-375",
+  "url": "http://localhost:3217/waitlist",
+  "vw": 375,
+  "type": "error",
+  "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+ },
+ {
+  "tag": "forms light-375",
+  "url": "http://localhost:3217/waitlist",
+  "vw": 375,
+  "type": "error",
+  "text": "Failed to load resource: net::ERR_FAILED"
+ },
+ {
+  "tag": "forms light-375",
+  "url": "http://localhost:3217/waitlist",
+  "vw": 375,
+  "type": "error",
+  "text": "Can't perform a React state update on a component that hasn't mounted yet. This indicates that you have a side-effect in your render function that asynchronously tries to update the component. Move this work to useEffect instead."
+ },
+ {
+  "tag": "forms light-375",
+  "url": "http://localhost:3217/waitlist",
+  "vw": 375,
+  "type": "pageerror",
+  "text": "Hydration failed because the server rendered HTML didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML tag nesting.\n\nIt can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n\nhttps://react.dev/link/hydration-mismatch\n\n  ...\n    <RenderFromTemplateContext>\n      <ScrollAndMaybeFocusHandler cacheNode={{rsc:Promise, ...}}>\n        <InnerScrollHandlerNew focusAndScrollRef={{scrollRef:null, ...}} cacheNode={{rsc:Promise, ...}}>\n          <ErrorBoundary errorComponent={undefined} errorStyles={undefined} errorScripts={undefined}>\n            <LoadingBoundary name=\"waitlist/\" loading={null}>\n              <HTTPAccessFallbackBoundary notFound={undefined} forbidden={undefined} unauthorized={undefined}>\n                <RedirectBoundary>\n                  <RedirectErrorBoundary router={{...}}>\n                    <InnerLayoutRouter url=\"/waitlist\" tree={[...]} params={{}} cacheNode={{rsc:Promise, ...}} ...>\n                      <SegmentViewNode type=\"page\" pagePath=\"waitlist/p...\">\n                        <SegmentTrieNode>\n                        <Waitlist>\n                          <div\n+                           className=\"flex flex-1 flex-col\"\n-                           className={null}\n-                           hidden=\"\"\n                          >\n                            <SiteHeader>\n+                             <header className=\"sticky top-0 z-50 border-b bg-background/80 backdrop-blur\">\n-                             <Suspense>\n                              ...\n                            ...\n                      ...\n                    ...\n          ...\n    ...\n\nError: Hydration failed because the server rendered HTML didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML tag nesting.\n\nIt can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n\nhttps://react.dev/link/hydration-mismatch\n\n  ...\n    <RenderFromTemplateContext>\n      <ScrollAndMaybeFocusHandler cacheNode={{rsc:Promise, ...}}>\n        <InnerScrollHandlerNew focusAndScrollRef={{scrollRef:null, ...}} cacheNode={{rsc:Promise, ...}}>\n          <ErrorBoundary errorComponent={undefined} errorStyles={undefined} errorScripts={undefined}>\n            <LoadingBoundary name=\"waitlist/\" loading={null}>\n              <HTTPAccessFallbackBoundary notFound={undefined} forbidden={undefined} unauthorized={undefined}>\n                <RedirectBoundary>\n                  <RedirectErrorBoundary router={{...}}>\n                    <InnerLayoutRouter url=\"/waitlist\" tree={[...]} params={{}} cacheNode={{rsc:Promise, ...}} ...>\n                      <SegmentViewNode type=\"page\" pagePath=\"waitlist/p...\">\n                        <SegmentTrieNode>\n                        <Waitlist>\n                          <div\n+                           className=\"flex flex-1 flex-col\"\n-                           className={null}\n-                           hidden=\"\"\n                          >\n                            <SiteHeader>\n+                             <header className=\"sticky top-0 z-50 border-b bg-background/80 backdrop-blur\">\n-                             <Suspense>\n                    "
+ },
+ {
+  "tag": "forms dark-375",
+  "url": "http://localhost:3217/waitlist",
+  "vw": 375,
+  "type": "error",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "tag": "forms dark-375",
+  "url": "http://localhost:3217/waitlist",
+  "vw": 375,
+  "type": "error",
+  "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+ },
+ {
+  "tag": "forms dark-375",
+  "url": "http://localhost:3217/waitlist",
+  "vw": 375,
+  "type": "error",
+  "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+ },
+ {
+  "tag": "forms dark-375",
+  "url": "http://localhost:3217/waitlist",
+  "vw": 375,
+  "type": "error",
+  "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+ },
+ {
+  "tag": "forms dark-375",
+  "url": "http://localhost:3217/waitlist",
+  "vw": 375,
+  "type": "error",
+  "text": "Failed to load resource: net::ERR_FAILED"
+ }
+]

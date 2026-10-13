@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import { Kloq, type CalEvent } from "kloq";
-import { cn } from "@/lib/utils";
+import { Bar, Dot } from "../parts";
 import { EventServer } from "./data";
 
 interface Request {
@@ -13,6 +13,7 @@ interface Request {
   count: number | null;
 }
 
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const day = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 // `end` is exclusive — midnight after the last day — so the label shows the day before it
 const span = (r: Request) => `${day(r.start)} – ${day(new Date(r.end.getTime() - 1))}`;
@@ -54,8 +55,8 @@ export default function RangeFetchingExample() {
   const latest = requests.find((r) => r.count !== null);
 
   return (
-    <div className="flex flex-col">
-      <div className="h-[26rem]">
+    <div className="@container flex flex-col">
+      <div className="h-104">
         <Kloq
           events={events}
           onEventsChange={onEventsChange}
@@ -63,32 +64,26 @@ export default function RangeFetchingExample() {
           rangePadding={7}
           storage={false}
           designMode={false}
-          responsive={false}
         >
           <Kloq.Toolbar />
         </Kloq>
       </div>
 
-      <div className="min-h-28 space-y-1 border-t px-4 py-2 font-mono text-xs text-muted-foreground tabular-nums">
-        <p className="flex items-center gap-2 text-foreground">
-          <span
-            className={cn(
-              "size-1.5 rounded-full",
-              inFlight ? "bg-red-500 motion-safe:animate-pulse" : "bg-border",
-            )}
-          />
+      <Bar edge="top" className="min-h-28 flex-col items-start gap-y-1 tabular-nums">
+        <p role="status" className="flex items-center gap-2 text-foreground">
+          <Dot live={inFlight} />
           {latest
-            ? `fetched ${span(latest)} · ${events.length} of ${server.size} events loaded · ${requests.length} requests`
+            ? `fetched ${span(latest)} · ${events.length} of ${server.size} events loaded · ${plural(requests.length, "request")}`
             : "fetching…"}
         </p>
         {requests.slice(0, 3).map((r) => (
           <p key={r.id} className="flex gap-3">
             <span>#{r.id}</span>
             <span>{span(r)}</span>
-            <span>{r.count === null ? "…" : `${r.count} events`}</span>
+            <span>{r.count === null ? "…" : plural(r.count, "event")}</span>
           </p>
         ))}
-      </div>
+      </Bar>
     </div>
   );
 }

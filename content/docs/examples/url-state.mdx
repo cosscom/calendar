@@ -3,10 +3,12 @@ title: View and date in the URL
 description: Controlled view and date mirrored into the query string, so a link opens the same week and the browser's back button steps the calendar.
 ---
 
-Step a week forward and look at the address bar: `?view=week&date=…` follows.
-Switch to month view; it follows again. Press the browser's back button and
-the calendar goes back with it. Copy the link, open it in another tab, and it
-lands on the same view of the same week — a calendar you can share.
+Step forward and look at the address bar: `?view=…&date=…` follows. Switch
+to month view; it follows again. Press the browser's back button and the
+calendar steps back to the date you came from. Copy the link, open it in
+another tab, and it lands on the same view of the same date — a calendar you
+can share. The link always names the view on screen: in a box too narrow for
+a week it reads `view=day`, because a day is what is drawn.
 
 <Example name="url-state" />
 
@@ -19,9 +21,11 @@ lands on the same view of the same week — a calendar you can share.
   See [Controlled state](/docs/controlled-state).
 - The query string is the state. `search` holds it verbatim; `view` and `date`
   are derived from it with `useMemo`. `navigate` builds the next string,
-  pushes it with `window.history.pushState`, and stores it — no router
-  navigation, no server round-trip. Next.js patches `pushState`, so
-  `useSearchParams` elsewhere on the page stays in sync for free.
+  writes it with `window.history`, and stores it — no router navigation, no
+  server round-trip. A new date is `pushState`, so back and forward walk the
+  dates you visited; a new view is `replaceState`, so it rewrites the entry
+  it is on. Next.js patches both, so `useSearchParams` elsewhere on the page
+  stays in sync for free.
 - Back and forward are a `popstate` listener that reads `location.search` back
   into state. The initial read runs in an effect, never during render, so the
   server-rendered markup and the first client paint agree; it also
@@ -35,17 +39,21 @@ lands on the same view of the same week — a calendar you can share.
 - The chrome is the stock `<Kloq.Toolbar />`. Its parts read the same
   controlled state through `useKloq()`, which is why they need no wiring.
   See [Toolbar & chrome](/docs/chrome).
-- `responsive={false}` keeps the URL honest in this narrow column. With the
-  collapse on, a box under 900px squeezes a week to three days and reports
-  `3` through `onViewChange` — the *effective* view, not the intent — and
-  that is what would land in the link. See [Views & navigation](/docs/views).
+- The responsive collapse stays on, and the URL follows it. A box under 900px
+  squeezes a week to three days, one under 640px to a single day, and kloq
+  reports that *effective* view through `onViewChange`; widen the box and it
+  asks for the week back the same way. Because a view change replaces the
+  history entry, the width can rewrite the link as often as it likes without
+  piling up entries or trapping the back button.
+  See [Views & navigation](/docs/views).
 
 ## Take it further
 
-- Prefer one history entry per visit? Swap `pushState` for `replaceState` in
-  `navigate` — the link still shares, the back button leaves the page.
+- Prefer one history entry per visit? Use `replaceState` for dates too — the
+  link still shares, the back button leaves the page.
 - Put it in the path instead: `/calendar/week/2026-08-31`. The parsing does not
   change; read `usePathname()` instead of `location.search`.
-- Turn the collapse back on for a real app, and keep the *intent* in the
-  URL: a child of `<Kloq>` can read `useKloq().collapsed`, and a view change
-  reported while it is true is the width talking, not the user.
+- Keep the *intent* in the URL instead of the view on screen: a child of
+  `<Kloq>` can read `useKloq().collapsed`, and a view change reported while
+  it is true is the width talking, not the user — ignore it and the link says
+  `week` on every device.

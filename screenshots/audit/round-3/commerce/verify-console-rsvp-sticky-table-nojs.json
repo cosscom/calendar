@@ -1,0 +1,30 @@
+[
+ {
+  "tag": "sticky 375x667 waitlist-fail-429",
+  "url": "http://localhost:3217/waitlist",
+  "vw": 375,
+  "type": "error",
+  "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+ },
+ {
+  "tag": "sticky 320x568 waitlist-fail-429",
+  "url": "http://localhost:3217/waitlist",
+  "vw": 320,
+  "type": "error",
+  "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+ },
+ {
+  "tag": "sticky 375x812 waitlist-fail-429",
+  "url": "http://localhost:3217/waitlist",
+  "vw": 375,
+  "type": "error",
+  "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+ },
+ {
+  "tag": "sticky 1440x900 waitlist-fail-429",
+  "url": "http://localhost:3217/waitlist",
+  "vw": 1440,
+  "type": "error",
+  "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+ }
+]

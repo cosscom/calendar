@@ -238,8 +238,13 @@ export function useSelectionController({
   const pasteTarget = useCallback((): Instant => {
     const { view: v, projected: p, state: s } = latest.current;
     const h = hover.current;
-    if (h) return instantAt(v, h.col, h.startMin);
     const lead = s.lead ? p.find((e) => e.id === s.lead) : undefined;
+    // a timeline placement's column is its lane and its minutes run from the window start: use its real instant
+    if (v.kind === "timeline") {
+      const at = (lead as Partial<PlacedOccurrence> | undefined)?.start;
+      return at && !lead?.allDay ? at : dateOnlyAt(v, 0);
+    }
+    if (h) return instantAt(v, h.col, h.startMin);
     if (lead && !lead.allDay) return instantAt(v, lead.dayIndex, lead.startMin);
     return dateOnlyAt(v, v.todayIndex >= 0 ? v.todayIndex : 0);
   }, []);

@@ -1,0 +1,602 @@
+{
+ "gallery|light|320": {
+  "urlMutated": false,
+  "peakRoots": 0,
+  "cols": 1,
+  "containerW": 280,
+  "cardW": [
+   280
+  ],
+  "cardH": [
+   377,
+   471
+  ],
+  "cut": [],
+  "truncated": [],
+  "overlap": [],
+  "chipRows": [
+   "booking-page:3/4",
+   "team-schedule:3/4",
+   "room-booking:2/4",
+   "shift-roster:2/4",
+   "conference-agenda:2/4",
+   "server-sync:2/3",
+   "range-fetching:3/4",
+   "url-state:2/4",
+   "custom-persistence:3/4",
+   "app-shell:2/4",
+   "custom-event-block:4/4",
+   "multi-timezone:2/4",
+   "linked-calendars:2/4",
+   "ics-import-export:2/4",
+   "recurring-events:3/4",
+   "commands-and-keys:3/4",
+   "quick-add-planner:4/4"
+  ],
+  "descLines": [
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   3,
+   4,
+   5,
+   4,
+   4,
+   4,
+   4,
+   3,
+   4,
+   4,
+   4
+  ],
+  "doc": {
+   "sw": 320,
+   "cw": 320
+  },
+  "cls": 0,
+  "errors": []
+ },
+ "gallery|light|375": {
+  "urlMutated": false,
+  "peakRoots": 0,
+  "cols": 1,
+  "containerW": 335,
+  "cardW": [
+   335
+  ],
+  "cardH": [
+   357,
+   405
+  ],
+  "cut": [],
+  "truncated": [],
+  "overlap": [],
+  "chipRows": [
+   "booking-page:2/4",
+   "team-schedule:3/4",
+   "room-booking:2/4",
+   "shift-roster:2/4",
+   "conference-agenda:2/4",
+   "server-sync:2/3",
+   "range-fetching:2/4",
+   "url-state:2/4",
+   "custom-persistence:2/4",
+   "app-shell:2/4",
+   "custom-event-block:2/4",
+   "multi-timezone:2/4",
+   "linked-calendars:2/4",
+   "ics-import-export:2/4",
+   "recurring-events:2/4",
+   "commands-and-keys:3/4",
+   "quick-add-planner:2/4"
+  ],
+  "descLines": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   4,
+   3,
+   4,
+   3,
+   3,
+   2,
+   3,
+   3,
+   3
+  ],
+  "doc": {
+   "sw": 375,
+   "cw": 375
+  },
+  "cls": 0,
+  "errors": []
+ },
+ "gallery|light|768": {
+  "urlMutated": false,
+  "peakRoots": 0,
+  "cols": 1,
+  "containerW": 464,
+  "cardW": [
+   464
+  ],
+  "cardH": [
+   325,
+   369
+  ],
+  "cut": [],
+  "truncated": [],
+  "overlap": [],
+  "chipRows": [
+   "booking-page:1/4",
+   "team-schedule:2/4",
+   "room-booking:1/4",
+   "shift-roster:1/4",
+   "conference-agenda:1/4",
+   "server-sync:1/3",
+   "range-fetching:1/4",
+   "url-state:1/4",
+   "custom-persistence:1/4",
+   "app-shell:1/4",
+   "custom-event-block:2/4",
+   "multi-timezone:1/4",
+   "linked-calendars:1/4",
+   "ics-import-export:1/4",
+   "recurring-events:1/4",
+   "commands-and-keys:2/4",
+   "quick-add-planner:2/4"
+  ],
+  "descLines": [
+   2,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2,
+   3,
+   2,
+   3,
+   2,
+   2,
+   2,
+   2,
+   2,
+   3
+  ],
+  "doc": {
+   "sw": 768,
+   "cw": 768
+  },
+  "cls": 0,
+  "errors": []
+ },
+ "gallery|light|1024": {
+  "urlMutated": false,
+  "peakRoots": 0,
+  "cols": 2,
+  "containerW": 720,
+  "cardW": [
+   352
+  ],
+  "cardH": [
+   345,
+   389
+  ],
+  "cut": [],
+  "truncated": [],
+  "overlap": [],
+  "chipRows": [
+   "booking-page:2/4",
+   "team-schedule:2/4",
+   "room-booking:1/4",
+   "shift-roster:1/4",
+   "conference-agenda:1/4",
+   "server-sync:1/3",
+   "range-fetching:2/4",
+   "url-state:1/4",
+   "custom-persistence:2/4",
+   "app-shell:1/4",
+   "custom-event-block:2/4",
+   "multi-timezone:2/4",
+   "linked-calendars:2/4",
+   "ics-import-export:2/4",
+   "recurring-events:2/4",
+   "commands-and-keys:2/4",
+   "quick-add-planner:2/4"
+  ],
+  "descLines": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   4,
+   3,
+   3,
+   3,
+   3,
+   2,
+   3,
+   3,
+   3
+  ],
+  "doc": {
+   "sw": 1024,
+   "cw": 1024
+  },
+  "cls": 0,
+  "errors": []
+ },
+ "gallery|light|1440": {
+  "urlMutated": false,
+  "peakRoots": 0,
+  "cols": 2,
+  "containerW": 912,
+  "cardW": [
+   448
+  ],
+  "cardH": [
+   325,
+   369
+  ],
+  "cut": [],
+  "truncated": [],
+  "overlap": [],
+  "chipRows": [
+   "booking-page:1/4",
+   "team-schedule:2/4",
+   "room-booking:1/4",
+   "shift-roster:1/4",
+   "conference-agenda:1/4",
+   "server-sync:1/3",
+   "range-fetching:1/4",
+   "url-state:1/4",
+   "custom-persistence:1/4",
+   "app-shell:1/4",
+   "custom-event-block:2/4",
+   "multi-timezone:1/4",
+   "linked-calendars:1/4",
+   "ics-import-export:1/4",
+   "recurring-events:1/4",
+   "commands-and-keys:2/4",
+   "quick-add-planner:2/4"
+  ],
+  "descLines": [
+   2,
+   2,
+   2,
+   3,
+   2,
+   2,
+   2,
+   2,
+   3,
+   2,
+   3,
+   2,
+   2,
+   2,
+   3,
+   2,
+   3
+  ],
+  "doc": {
+   "sw": 1440,
+   "cw": 1440
+  },
+  "cls": 0,
+  "errors": []
+ },
+ "gallery|dark|320": {
+  "urlMutated": false,
+  "peakRoots": 0,
+  "cols": 1,
+  "containerW": 280,
+  "cardW": [
+   280
+  ],
+  "cardH": [
+   377,
+   471
+  ],
+  "cut": [],
+  "truncated": [],
+  "overlap": [],
+  "chipRows": [
+   "booking-page:3/4",
+   "team-schedule:3/4",
+   "room-booking:2/4",
+   "shift-roster:2/4",
+   "conference-agenda:2/4",
+   "server-sync:2/3",
+   "range-fetching:3/4",
+   "url-state:2/4",
+   "custom-persistence:3/4",
+   "app-shell:2/4",
+   "custom-event-block:4/4",
+   "multi-timezone:2/4",
+   "linked-calendars:2/4",
+   "ics-import-export:2/4",
+   "recurring-events:3/4",
+   "commands-and-keys:3/4",
+   "quick-add-planner:4/4"
+  ],
+  "descLines": [
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   3,
+   4,
+   5,
+   4,
+   4,
+   4,
+   4,
+   3,
+   4,
+   4,
+   4
+  ],
+  "doc": {
+   "sw": 320,
+   "cw": 320
+  },
+  "cls": 0,
+  "errors": []
+ },
+ "gallery|dark|375": {
+  "urlMutated": false,
+  "peakRoots": 0,
+  "cols": 1,
+  "containerW": 335,
+  "cardW": [
+   335
+  ],
+  "cardH": [
+   357,
+   405
+  ],
+  "cut": [],
+  "truncated": [],
+  "overlap": [],
+  "chipRows": [
+   "booking-page:2/4",
+   "team-schedule:3/4",
+   "room-booking:2/4",
+   "shift-roster:2/4",
+   "conference-agenda:2/4",
+   "server-sync:2/3",
+   "range-fetching:2/4",
+   "url-state:2/4",
+   "custom-persistence:2/4",
+   "app-shell:2/4",
+   "custom-event-block:2/4",
+   "multi-timezone:2/4",
+   "linked-calendars:2/4",
+   "ics-import-export:2/4",
+   "recurring-events:2/4",
+   "commands-and-keys:3/4",
+   "quick-add-planner:2/4"
+  ],
+  "descLines": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   4,
+   3,
+   4,
+   3,
+   3,
+   2,
+   3,
+   3,
+   3
+  ],
+  "doc": {
+   "sw": 375,
+   "cw": 375
+  },
+  "cls": 0,
+  "errors": []
+ },
+ "gallery|dark|768": {
+  "urlMutated": false,
+  "peakRoots": 0,
+  "cols": 1,
+  "containerW": 464,
+  "cardW": [
+   464
+  ],
+  "cardH": [
+   325,
+   369
+  ],
+  "cut": [],
+  "truncated": [],
+  "overlap": [],
+  "chipRows": [
+   "booking-page:1/4",
+   "team-schedule:2/4",
+   "room-booking:1/4",
+   "shift-roster:1/4",
+   "conference-agenda:1/4",
+   "server-sync:1/3",
+   "range-fetching:1/4",
+   "url-state:1/4",
+   "custom-persistence:1/4",
+   "app-shell:1/4",
+   "custom-event-block:2/4",
+   "multi-timezone:1/4",
+   "linked-calendars:1/4",
+   "ics-import-export:1/4",
+   "recurring-events:1/4",
+   "commands-and-keys:2/4",
+   "quick-add-planner:2/4"
+  ],
+  "descLines": [
+   2,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2,
+   3,
+   2,
+   3,
+   2,
+   2,
+   2,
+   2,
+   2,
+   3
+  ],
+  "doc": {
+   "sw": 768,
+   "cw": 768
+  },
+  "cls": 0,
+  "errors": []
+ },
+ "gallery|dark|1024": {
+  "urlMutated": false,
+  "peakRoots": 0,
+  "cols": 2,
+  "containerW": 720,
+  "cardW": [
+   352
+  ],
+  "cardH": [
+   345,
+   389
+  ],
+  "cut": [],
+  "truncated": [],
+  "overlap": [],
+  "chipRows": [
+   "booking-page:2/4",
+   "team-schedule:2/4",
+   "room-booking:1/4",
+   "shift-roster:1/4",
+   "conference-agenda:1/4",
+   "server-sync:1/3",
+   "range-fetching:2/4",
+   "url-state:1/4",
+   "custom-persistence:2/4",
+   "app-shell:1/4",
+   "custom-event-block:2/4",
+   "multi-timezone:2/4",
+   "linked-calendars:2/4",
+   "ics-import-export:2/4",
+   "recurring-events:2/4",
+   "commands-and-keys:2/4",
+   "quick-add-planner:2/4"
+  ],
+  "descLines": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   4,
+   3,
+   3,
+   3,
+   3,
+   2,
+   3,
+   3,
+   3
+  ],
+  "doc": {
+   "sw": 1024,
+   "cw": 1024
+  },
+  "cls": 0,
+  "errors": []
+ },
+ "gallery|dark|1440": {
+  "urlMutated": false,
+  "peakRoots": 0,
+  "cols": 2,
+  "containerW": 912,
+  "cardW": [
+   448
+  ],
+  "cardH": [
+   325,
+   369
+  ],
+  "cut": [],
+  "truncated": [],
+  "overlap": [],
+  "chipRows": [
+   "booking-page:1/4",
+   "team-schedule:2/4",
+   "room-booking:1/4",
+   "shift-roster:1/4",
+   "conference-agenda:1/4",
+   "server-sync:1/3",
+   "range-fetching:1/4",
+   "url-state:1/4",
+   "custom-persistence:1/4",
+   "app-shell:1/4",
+   "custom-event-block:2/4",
+   "multi-timezone:1/4",
+   "linked-calendars:1/4",
+   "ics-import-export:1/4",
+   "recurring-events:1/4",
+   "commands-and-keys:2/4",
+   "quick-add-planner:2/4"
+  ],
+  "descLines": [
+   2,
+   2,
+   2,
+   3,
+   2,
+   2,
+   2,
+   2,
+   3,
+   2,
+   3,
+   2,
+   2,
+   2,
+   3,
+   2,
+   3
+  ],
+  "doc": {
+   "sw": 1440,
+   "cw": 1440
+  },
+  "cls": 0,
+  "errors": []
+ }
+}

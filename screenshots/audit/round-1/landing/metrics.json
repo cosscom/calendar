@@ -1,0 +1,4963 @@
+{
+  "flagOverride": true,
+  "landing light-375": {
+    "overflow": {
+      "over": false,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "offenders": [],
+      "scrollers": [
+        "div.flex items-center gap-x-2 overflow-x-auto text-xs  386>285",
+        "div.inline-flex max-w-full overflow-x-auto rounded-lg  333>325",
+        "div.-mx-6 mt-4 flex gap-2 overflow-x-auto px-6 pb-2 sm 2169>375",
+        "pre.overflow-x-auto px-4 pb-3.5 font-mono text-[13px]  352>325"
+      ]
+    },
+    "consoleErrors": [],
+    "dom": {
+      "lowContrast": [
+        {
+          "el": "span.text-red-500.tabular-nums",
+          "text": "01",
+          "px": 12,
+          "ratio": 3.81
+        },
+        {
+          "el": "span",
+          "text": "terminal",
+          "px": 11,
+          "ratio": 4.12
+        },
+        {
+          "el": "span.select-none.text-zinc-500",
+          "text": "$",
+          "px": 13,
+          "ratio": 4.12
+        },
+        {
+          "el": "span.absolute.right-2.-top-0.5.-translate-y-full",
+          "text": "now",
+          "px": 9,
+          "ratio": 3.81
+        }
+      ],
+      "smallTargets": [
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "join the waitlist →",
+          "w": 146,
+          "h": 16
+        },
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "join the waitlist →",
+          "w": 146,
+          "h": 16
+        },
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "join the waitlist →",
+          "w": 146,
+          "h": 16
+        },
+        {
+          "el": "input.w-full.bg-transparent.text-sm.outline-none",
+          "text": "Move Lunch with Sam to",
+          "w": 301,
+          "h": 20
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "friday 3pm",
+          "w": 90,
+          "h": 22
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "+2h",
+          "w": 40,
+          "h": 22
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "next tuesday",
+          "w": 104,
+          "h": 22
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "an hour earlier",
+          "w": 126,
+          "h": 22
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "tomorrow morning",
+          "w": 133,
+          "h": 22
+        },
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "join the waitlist →",
+          "w": 146,
+          "h": 16
+        },
+        {
+          "el": "button.flex.min-w-0.flex-col.items-center",
+          "text": "⇧ layer",
+          "w": 45,
+          "h": 17
+        },
+        {
+          "el": "button.flex.min-w-0.flex-col.items-center",
+          "text": "⇧ layer",
+          "w": 45,
+          "h": 17
+        },
+        {
+          "el": "button.flex.min-w-0.flex-col.items-center",
+          "text": "⌥ layer",
+          "w": 20,
+          "h": 17
+        },
+        {
+          "el": "button.flex.min-w-0.flex-col.items-center",
+          "text": "⌘ layer",
+          "w": 24,
+          "h": 17
+        },
+        {
+          "el": "button.flex.min-w-0.flex-col.items-center",
+          "text": "⌘ layer",
+          "w": 24,
+          "h": 17
+        },
+        {
+          "el": "button.flex.min-w-0.flex-col.items-center",
+          "text": "⌥ layer",
+          "w": 20,
+          "h": 17
+        },
+        {
+          "el": "button.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "see it in dark →",
+          "w": 124,
+          "h": 16
+        },
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "join the waitlist →",
+          "w": 146,
+          "h": 16
+        },
+        {
+          "el": "a.hover:text-foreground",
+          "text": "Docs",
+          "w": 34,
+          "h": 20
+        },
+        {
+          "el": "a.hover:text-foreground",
+          "text": "Demo",
+          "w": 39,
+          "h": 20
+        },
+        {
+          "el": "a.hover:text-foreground",
+          "text": "Waitlist",
+          "w": 48,
+          "h": 20
+        },
+        {
+          "el": "a.hover:text-foreground",
+          "text": "Compare",
+          "w": 61,
+          "h": 20
+        },
+        {
+          "el": "a.underline.decoration-border.underline-offset-4.hover:text-foreground",
+          "text": "Source license",
+          "w": 92,
+          "h": 17
+        }
+      ],
+      "fontSizes": {
+        "16px": 26,
+        "12px": 125,
+        "36px": 10,
+        "18px": 8,
+        "10px": 15,
+        "14px": 63,
+        "9px": 4,
+        "11px": 13,
+        "11.375px": 1,
+        "8px": 62,
+        "48px": 4,
+        "24px": 4,
+        "13px": 50
+      },
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "A calendar obsessed with micro-perfection.A calend",
+          "px": 36,
+          "weight": "600",
+          "tracking": "-1.08px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Every drag has a spring.",
+          "px": 36,
+          "weight": "600",
+          "tracking": "-0.9px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H3",
+          "text": "Drag settle",
+          "px": 16,
+          "weight": "500",
+          "tracking": "normal",
+          "family": "Inter",
+          "inButton": true
+        },
+        {
+          "tag": "H3",
+          "text": "Resize overshoot",
+          "px": 16,
+          "weight": "500",
+          "tracking": "normal",
+          "family": "Inter",
+          "inButton": true
+        },
+        {
+          "tag": "H3",
+          "text": "Keyboard nudge",
+          "px": 16,
+          "weight": "500",
+          "tracking": "normal",
+          "family": "Inter",
+          "inButton": true
+        },
+        {
+          "tag": "H2",
+          "text": "Write it in English.",
+          "px": 36,
+          "weight": "600",
+          "tracking": "-0.9px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Everything has a key.",
+          "px": 36,
+          "weight": "600",
+          "tracking": "-0.9px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Ten thousand events. Nine milliseconds a frame.",
+          "px": 36,
+          "weight": "600",
+          "tracking": "-0.9px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Six views. Nineteen themes. One component.",
+          "px": 36,
+          "weight": "600",
+          "tracking": "-0.9px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Two ways in. Both on the way.",
+          "px": 36,
+          "weight": "600",
+          "tracking": "-0.9px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H3",
+          "text": "npm",
+          "px": 24,
+          "weight": "600",
+          "tracking": "-0.6px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H3",
+          "text": "Source",
+          "px": 24,
+          "weight": "600",
+          "tracking": "-0.6px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Put it on your calendar.",
+          "px": 36,
+          "weight": "600",
+          "tracking": "-0.9px",
+          "family": "Inter",
+          "inButton": false
+        }
+      ],
+      "containers": {
+        "header": {
+          "contentLeft": 24,
+          "contentRight": 351,
+          "maxWidth": "none"
+        },
+        "heroRow": {
+          "contentLeft": 24,
+          "contentRight": 351,
+          "maxWidth": "1280px"
+        },
+        "section": {
+          "contentLeft": 24,
+          "contentRight": 351,
+          "maxWidth": "1280px"
+        },
+        "footer": {
+          "contentLeft": 24,
+          "contentRight": 351,
+          "maxWidth": "1152px"
+        }
+      },
+      "surfaces": [
+        {
+          "label": "spring card",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "quick-add surface",
+          "radius": "18px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "keyboard",
+          "radius": "14px",
+          "shadow": "none",
+          "border": "1px",
+          "bg": "oklab(0 0 0 / 0.016)"
+        },
+        {
+          "label": "specimen calendar",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "tier cards",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "install code",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "lab(2.51107 0.242703 -0.886115)"
+        },
+        {
+          "label": "sample calendar",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "install tablist",
+          "radius": "10px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "outro fragment",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "rgb(255, 255, 255)"
+        }
+      ],
+      "handRolledControls": {
+        "count": 50,
+        "total": 51,
+        "heights": [
+          16,
+          17,
+          22,
+          26,
+          32,
+          191,
+          215
+        ]
+      },
+      "linkButtonHeights": [
+        "Docs:32",
+        "Waitlist:32",
+        "Install:32",
+        "Install it:40",
+        "Try the live demo:40",
+        "Open the demo with 10,000 ev:36",
+        "Join waitlist:36",
+        "Join waitlist:36",
+        "Read the install guide:36",
+        "About the registry:36",
+        "Try the live demo:36",
+        "Install it:36",
+        "Join waitlist:36"
+      ],
+      "nodes": 1387,
+      "htmlBytes": 308412,
+      "fontPreloads": 3,
+      "skipLink": false,
+      "mainId": ""
+    }
+  },
+  "landing light-768": {
+    "overflow": {
+      "over": false,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "offenders": [],
+      "scrollers": []
+    },
+    "consoleErrors": []
+  },
+  "landing light-1024": {
+    "overflow": {
+      "over": false,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "offenders": [],
+      "scrollers": []
+    },
+    "consoleErrors": []
+  },
+  "landing light-1440": {
+    "overflow": {
+      "over": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "offenders": [],
+      "scrollers": []
+    },
+    "consoleErrors": [],
+    "dom": {
+      "lowContrast": [
+        {
+          "el": "span.text-red-500.tabular-nums",
+          "text": "01",
+          "px": 12,
+          "ratio": 3.81
+        },
+        {
+          "el": "span",
+          "text": "terminal",
+          "px": 11,
+          "ratio": 4.12
+        },
+        {
+          "el": "span.select-none.text-zinc-500",
+          "text": "$",
+          "px": 13,
+          "ratio": 4.12
+        },
+        {
+          "el": "span.absolute.right-2.-top-0.5.-translate-y-full",
+          "text": "now",
+          "px": 9,
+          "ratio": 3.81
+        }
+      ],
+      "smallTargets": [
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "join the waitlist →",
+          "w": 146,
+          "h": 16
+        },
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "join the waitlist →",
+          "w": 146,
+          "h": 16
+        },
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "join the waitlist →",
+          "w": 146,
+          "h": 16
+        },
+        {
+          "el": "input.w-full.bg-transparent.text-sm.outline-none",
+          "text": "Move Lunch with Sam to",
+          "w": 422,
+          "h": 20
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "friday 3pm",
+          "w": 90,
+          "h": 22
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "+2h",
+          "w": 40,
+          "h": 22
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "next tuesday",
+          "w": 104,
+          "h": 22
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "an hour earlier",
+          "w": 126,
+          "h": 22
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "tomorrow morning",
+          "w": 133,
+          "h": 22
+        },
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "join the waitlist →",
+          "w": 146,
+          "h": 16
+        },
+        {
+          "el": "button.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "see it in dark →",
+          "w": 124,
+          "h": 16
+        },
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "join the waitlist →",
+          "w": 146,
+          "h": 16
+        },
+        {
+          "el": "a.hover:text-foreground",
+          "text": "Docs",
+          "w": 34,
+          "h": 20
+        },
+        {
+          "el": "a.hover:text-foreground",
+          "text": "Demo",
+          "w": 39,
+          "h": 20
+        },
+        {
+          "el": "a.hover:text-foreground",
+          "text": "Waitlist",
+          "w": 48,
+          "h": 20
+        },
+        {
+          "el": "a.hover:text-foreground",
+          "text": "Compare",
+          "w": 61,
+          "h": 20
+        },
+        {
+          "el": "a.underline.decoration-border.underline-offset-4.hover:text-foreground",
+          "text": "Source license",
+          "w": 92,
+          "h": 17
+        }
+      ],
+      "fontSizes": {
+        "14px": 147,
+        "12px": 127,
+        "100px": 3,
+        "18px": 8,
+        "10px": 15,
+        "48px": 7,
+        "16px": 13,
+        "9px": 22,
+        "11px": 13,
+        "11.375px": 1,
+        "60px": 4,
+        "30px": 2,
+        "24px": 2,
+        "13px": 44
+      },
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "A calendar obsessed with micro-perfection.A calend",
+          "px": 100,
+          "weight": "600",
+          "tracking": "-3px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Every drag has a spring.",
+          "px": 48,
+          "weight": "600",
+          "tracking": "-1.2px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H3",
+          "text": "Drag settle",
+          "px": 16,
+          "weight": "500",
+          "tracking": "normal",
+          "family": "Inter",
+          "inButton": true
+        },
+        {
+          "tag": "H3",
+          "text": "Resize overshoot",
+          "px": 16,
+          "weight": "500",
+          "tracking": "normal",
+          "family": "Inter",
+          "inButton": true
+        },
+        {
+          "tag": "H3",
+          "text": "Keyboard nudge",
+          "px": 16,
+          "weight": "500",
+          "tracking": "normal",
+          "family": "Inter",
+          "inButton": true
+        },
+        {
+          "tag": "H2",
+          "text": "Write it in English.",
+          "px": 48,
+          "weight": "600",
+          "tracking": "-1.2px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Everything has a key.",
+          "px": 48,
+          "weight": "600",
+          "tracking": "-1.2px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Ten thousand events. Nine milliseconds a frame.",
+          "px": 48,
+          "weight": "600",
+          "tracking": "-1.2px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Six views. Nineteen themes. One component.",
+          "px": 48,
+          "weight": "600",
+          "tracking": "-1.2px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Two ways in. Both on the way.",
+          "px": 48,
+          "weight": "600",
+          "tracking": "-1.2px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H3",
+          "text": "npm",
+          "px": 24,
+          "weight": "600",
+          "tracking": "-0.6px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H3",
+          "text": "Source",
+          "px": 24,
+          "weight": "600",
+          "tracking": "-0.6px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Put it on your calendar.",
+          "px": 48,
+          "weight": "600",
+          "tracking": "-1.2px",
+          "family": "Inter",
+          "inButton": false
+        }
+      ],
+      "containers": {
+        "header": {
+          "contentLeft": 24,
+          "contentRight": 1416,
+          "maxWidth": "none"
+        },
+        "heroRow": {
+          "contentLeft": 104,
+          "contentRight": 1336,
+          "maxWidth": "1280px"
+        },
+        "section": {
+          "contentLeft": 104,
+          "contentRight": 1336,
+          "maxWidth": "1280px"
+        },
+        "footer": {
+          "contentLeft": 168,
+          "contentRight": 1272,
+          "maxWidth": "1152px"
+        }
+      },
+      "surfaces": [
+        {
+          "label": "spring card",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "quick-add surface",
+          "radius": "18px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "keyboard",
+          "radius": "14px",
+          "shadow": "none",
+          "border": "1px",
+          "bg": "oklab(0 0 0 / 0.016)"
+        },
+        {
+          "label": "specimen calendar",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "tier cards",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "install code",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "lab(2.51107 0.242703 -0.886115)"
+        },
+        {
+          "label": "sample calendar",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "install tablist",
+          "radius": "10px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "outro fragment",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "rgb(255, 255, 255)"
+        }
+      ],
+      "handRolledControls": {
+        "count": 50,
+        "total": 51,
+        "heights": [
+          16,
+          22,
+          26,
+          32,
+          56,
+          216
+        ]
+      },
+      "linkButtonHeights": [
+        "Demo:28",
+        "Docs:28",
+        "Compare:28",
+        "Waitlist:28",
+        "Install:28",
+        "Install it:36",
+        "Try the live demo:36",
+        "Open the demo with 10,000 ev:32",
+        "Join waitlist:32",
+        "Join waitlist:32",
+        "Read the install guide:32",
+        "About the registry:32",
+        "Try the live demo:32",
+        "Install it:32",
+        "Join waitlist:32"
+      ],
+      "nodes": 1685,
+      "htmlBytes": 365530,
+      "fontPreloads": 3,
+      "skipLink": false,
+      "mainId": ""
+    }
+  },
+  "landing dark-375": {
+    "overflow": {
+      "over": false,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "offenders": [],
+      "scrollers": [
+        "div.flex items-center gap-x-2 overflow-x-auto text-xs  386>285",
+        "div.inline-flex max-w-full overflow-x-auto rounded-lg  333>325",
+        "div.-mx-6 mt-4 flex gap-2 overflow-x-auto px-6 pb-2 sm 2169>375",
+        "pre.overflow-x-auto px-4 pb-3.5 font-mono text-[13px]  352>325"
+      ]
+    },
+    "consoleErrors": [],
+    "dom": {
+      "lowContrast": [
+        {
+          "el": "kbd.pointer-events-none.inline-flex.h-5.min-w-5",
+          "text": "Esc",
+          "px": 12,
+          "ratio": 4.22
+        },
+        {
+          "el": "span.font-mono.text-xs.text-muted-foreground.tabular-nums",
+          "text": "k",
+          "px": 12,
+          "ratio": 4.42
+        },
+        {
+          "el": "p.mt-1.min-h-10.text-sm.text-muted-foreground",
+          "text": "Let go of a block and it lands. No overs",
+          "px": 14,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.inline-flex.items-center.gap-1.5.rounded-md",
+          "text": "Back",
+          "px": 12,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.inline-flex.shrink-0.items-center.gap-1.5",
+          "text": "Tue, Oct 13 · 1 PM – 1:30 PM · 30m",
+          "px": 12,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.shrink-0.rounded-full.bg-muted.px-2",
+          "text": "Padella",
+          "px": 11,
+          "ratio": 3.99
+        },
+        {
+          "el": "span.inline-flex.items-center.gap-1.5",
+          "text": "date",
+          "px": 12,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.flex.shrink-0.items-center.gap-1.5",
+          "text": "create",
+          "px": 12,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.truncate.text-muted-foreground.line-through",
+          "text": "Mon, Oct 12 · 12 PM – 1 PM · 1h",
+          "px": 12,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.flex.items-center.gap-1",
+          "text": "move",
+          "px": 11,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.ms-auto",
+          "text": "duration is kept",
+          "px": 11,
+          "ratio": 4.42
+        },
+        {
+          "el": "span",
+          "text": "6",
+          "px": 8,
+          "ratio": 4.42
+        },
+        {
+          "el": "button.shrink-0.whitespace-nowrap.rounded-md.px-2.5",
+          "text": "3-day",
+          "px": 13,
+          "ratio": 4.42
+        },
+        {
+          "el": "button.inline-flex.shrink-0.items-center.gap-2",
+          "text": "Midnight",
+          "px": 12,
+          "ratio": 4.42
+        },
+        {
+          "el": "p.mt-2.text-pretty.text-sm.text-muted-foreground",
+          "text": "The compiled, typed build in node_module",
+          "px": 14,
+          "ratio": 4.42
+        },
+        {
+          "el": "button.flex.items-baseline.gap-2.rounded-md",
+          "text": "Source",
+          "px": 14,
+          "ratio": 4.42
+        },
+        {
+          "el": "span",
+          "text": "terminal",
+          "px": 11,
+          "ratio": 4.12
+        },
+        {
+          "el": "span.select-none.text-zinc-500",
+          "text": "$",
+          "px": 13,
+          "ratio": 4.12
+        },
+        {
+          "el": "span.absolute.left-2.top-8.-translate-y-1/2",
+          "text": "4 PM",
+          "px": 10,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.absolute.left-2.top-24.-translate-y-1/2",
+          "text": "5 PM",
+          "px": 10,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.block.truncate.text-[10px].text-muted-foreground",
+          "text": "4:04 PM — 4:34 PM · accepted by you",
+          "px": 10,
+          "ratio": 3.26
+        }
+      ],
+      "smallTargets": [
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "join the waitlist →",
+          "w": 146,
+          "h": 16
+        },
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "join the waitlist →",
+          "w": 146,
+          "h": 16
+        },
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "join the waitlist →",
+          "w": 146,
+          "h": 16
+        },
+        {
+          "el": "input.w-full.bg-transparent.text-sm.outline-none",
+          "text": "Move Lunch with Sam to",
+          "w": 301,
+          "h": 20
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "friday 3pm",
+          "w": 90,
+          "h": 22
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "+2h",
+          "w": 40,
+          "h": 22
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "next tuesday",
+          "w": 104,
+          "h": 22
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "an hour earlier",
+          "w": 126,
+          "h": 22
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "tomorrow morning",
+          "w": 133,
+          "h": 22
+        },
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "join the waitlist →",
+          "w": 146,
+          "h": 16
+        },
+        {
+          "el": "button.flex.min-w-0.flex-col.items-center",
+          "text": "⇧ layer",
+          "w": 45,
+          "h": 17
+        },
+        {
+          "el": "button.flex.min-w-0.flex-col.items-center",
+          "text": "⇧ layer",
+          "w": 45,
+          "h": 17
+        },
+        {
+          "el": "button.flex.min-w-0.flex-col.items-center",
+          "text": "⌥ layer",
+          "w": 20,
+          "h": 17
+        },
+        {
+          "el": "button.flex.min-w-0.flex-col.items-center",
+          "text": "⌘ layer",
+          "w": 24,
+          "h": 17
+        },
+        {
+          "el": "button.flex.min-w-0.flex-col.items-center",
+          "text": "⌘ layer",
+          "w": 24,
+          "h": 17
+        },
+        {
+          "el": "button.flex.min-w-0.flex-col.items-center",
+          "text": "⌥ layer",
+          "w": 20,
+          "h": 17
+        },
+        {
+          "el": "button.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "see it in light →",
+          "w": 131,
+          "h": 16
+        },
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "join the waitlist →",
+          "w": 146,
+          "h": 16
+        },
+        {
+          "el": "a.hover:text-foreground",
+          "text": "Docs",
+          "w": 34,
+          "h": 20
+        },
+        {
+          "el": "a.hover:text-foreground",
+          "text": "Demo",
+          "w": 39,
+          "h": 20
+        },
+        {
+          "el": "a.hover:text-foreground",
+          "text": "Waitlist",
+          "w": 48,
+          "h": 20
+        },
+        {
+          "el": "a.hover:text-foreground",
+          "text": "Compare",
+          "w": 61,
+          "h": 20
+        },
+        {
+          "el": "a.underline.decoration-border.underline-offset-4.hover:text-foreground",
+          "text": "Source license",
+          "w": 92,
+          "h": 17
+        }
+      ],
+      "fontSizes": {
+        "16px": 26,
+        "12px": 125,
+        "36px": 10,
+        "18px": 8,
+        "10px": 15,
+        "14px": 63,
+        "9px": 4,
+        "11px": 13,
+        "11.375px": 1,
+        "8px": 62,
+        "48px": 4,
+        "24px": 4,
+        "13px": 50
+      },
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "A calendar obsessed with micro-perfection.A calend",
+          "px": 36,
+          "weight": "600",
+          "tracking": "-1.08px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Every drag has a spring.",
+          "px": 36,
+          "weight": "600",
+          "tracking": "-0.9px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H3",
+          "text": "Drag settle",
+          "px": 16,
+          "weight": "500",
+          "tracking": "normal",
+          "family": "Inter",
+          "inButton": true
+        },
+        {
+          "tag": "H3",
+          "text": "Resize overshoot",
+          "px": 16,
+          "weight": "500",
+          "tracking": "normal",
+          "family": "Inter",
+          "inButton": true
+        },
+        {
+          "tag": "H3",
+          "text": "Keyboard nudge",
+          "px": 16,
+          "weight": "500",
+          "tracking": "normal",
+          "family": "Inter",
+          "inButton": true
+        },
+        {
+          "tag": "H2",
+          "text": "Write it in English.",
+          "px": 36,
+          "weight": "600",
+          "tracking": "-0.9px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Everything has a key.",
+          "px": 36,
+          "weight": "600",
+          "tracking": "-0.9px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Ten thousand events. Nine milliseconds a frame.",
+          "px": 36,
+          "weight": "600",
+          "tracking": "-0.9px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Six views. Nineteen themes. One component.",
+          "px": 36,
+          "weight": "600",
+          "tracking": "-0.9px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Two ways in. Both on the way.",
+          "px": 36,
+          "weight": "600",
+          "tracking": "-0.9px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H3",
+          "text": "npm",
+          "px": 24,
+          "weight": "600",
+          "tracking": "-0.6px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H3",
+          "text": "Source",
+          "px": 24,
+          "weight": "600",
+          "tracking": "-0.6px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Put it on your calendar.",
+          "px": 36,
+          "weight": "600",
+          "tracking": "-0.9px",
+          "family": "Inter",
+          "inButton": false
+        }
+      ],
+      "containers": {
+        "header": {
+          "contentLeft": 24,
+          "contentRight": 351,
+          "maxWidth": "none"
+        },
+        "heroRow": {
+          "contentLeft": 24,
+          "contentRight": 351,
+          "maxWidth": "1280px"
+        },
+        "section": {
+          "contentLeft": 24,
+          "contentRight": 351,
+          "maxWidth": "1280px"
+        },
+        "footer": {
+          "contentLeft": 24,
+          "contentRight": 351,
+          "maxWidth": "1152px"
+        }
+      },
+      "surfaces": [
+        {
+          "label": "spring card",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "color(srgb 0.105659 0.105675 0.105671)"
+        },
+        {
+          "label": "quick-add surface",
+          "radius": "18px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "color(srgb 0.105659 0.105675 0.105671)"
+        },
+        {
+          "label": "keyboard",
+          "radius": "14px",
+          "shadow": "none",
+          "border": "1px",
+          "bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.016)"
+        },
+        {
+          "label": "specimen calendar",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "color(srgb 0.0874075 0.0874239 0.087419)"
+        },
+        {
+          "label": "tier cards",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "color(srgb 0.105659 0.105675 0.105671)"
+        },
+        {
+          "label": "install code",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "lab(2.51107 0.242703 -0.886115)"
+        },
+        {
+          "label": "sample calendar",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "color(srgb 0.105659 0.105675 0.105671)"
+        },
+        {
+          "label": "install tablist",
+          "radius": "10px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "color(srgb 0.105659 0.105675 0.105671)"
+        },
+        {
+          "label": "outro fragment",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "color(srgb 0.105659 0.105675 0.105671)"
+        }
+      ],
+      "handRolledControls": {
+        "count": 50,
+        "total": 51,
+        "heights": [
+          16,
+          17,
+          22,
+          26,
+          32,
+          191,
+          215
+        ]
+      },
+      "linkButtonHeights": [
+        "Docs:32",
+        "Waitlist:32",
+        "Install:32",
+        "Install it:40",
+        "Try the live demo:40",
+        "Open the demo with 10,000 ev:36",
+        "Join waitlist:36",
+        "Join waitlist:36",
+        "Read the install guide:36",
+        "About the registry:36",
+        "Try the live demo:36",
+        "Install it:36",
+        "Join waitlist:36"
+      ],
+      "nodes": 1395,
+      "htmlBytes": 308586,
+      "fontPreloads": 3,
+      "skipLink": false,
+      "mainId": ""
+    }
+  },
+  "landing dark-768": {
+    "overflow": {
+      "over": false,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "offenders": [],
+      "scrollers": []
+    },
+    "consoleErrors": []
+  },
+  "landing dark-1024": {
+    "overflow": {
+      "over": false,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "offenders": [],
+      "scrollers": []
+    },
+    "consoleErrors": []
+  },
+  "landing dark-1440": {
+    "overflow": {
+      "over": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "offenders": [],
+      "scrollers": []
+    },
+    "consoleErrors": [],
+    "dom": {
+      "lowContrast": [
+        {
+          "el": "kbd.pointer-events-none.inline-flex.h-5.min-w-5",
+          "text": "Esc",
+          "px": 12,
+          "ratio": 4.22
+        },
+        {
+          "el": "span.font-mono.text-xs.text-muted-foreground.tabular-nums",
+          "text": "k",
+          "px": 12,
+          "ratio": 4.42
+        },
+        {
+          "el": "p.mt-1.min-h-10.text-sm.text-muted-foreground",
+          "text": "Let go of a block and it lands. No overs",
+          "px": 14,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.inline-flex.items-center.gap-1.5.rounded-md",
+          "text": "Back",
+          "px": 12,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.inline-flex.shrink-0.items-center.gap-1.5",
+          "text": "Tue, Oct 13 · 1 PM – 1:30 PM · 30m",
+          "px": 12,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.shrink-0.rounded-full.bg-muted.px-2",
+          "text": "Padella",
+          "px": 11,
+          "ratio": 3.99
+        },
+        {
+          "el": "span.inline-flex.items-center.gap-1.5",
+          "text": "date",
+          "px": 12,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.flex.shrink-0.items-center.gap-1.5",
+          "text": "create",
+          "px": 12,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.truncate.text-muted-foreground.line-through",
+          "text": "Mon, Oct 12 · 12 PM – 1 PM · 1h",
+          "px": 12,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.flex.items-center.gap-1",
+          "text": "move",
+          "px": 11,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.ms-auto",
+          "text": "duration is kept",
+          "px": 11,
+          "ratio": 4.42
+        },
+        {
+          "el": "span",
+          "text": "6",
+          "px": 14,
+          "ratio": 4.42
+        },
+        {
+          "el": "button.shrink-0.whitespace-nowrap.rounded-md.px-2.5",
+          "text": "Day",
+          "px": 14,
+          "ratio": 4.42
+        },
+        {
+          "el": "button.inline-flex.shrink-0.items-center.gap-2",
+          "text": "Midnight",
+          "px": 12,
+          "ratio": 4.42
+        },
+        {
+          "el": "p.mt-2.text-pretty.text-sm.text-muted-foreground",
+          "text": "The compiled, typed build in node_module",
+          "px": 14,
+          "ratio": 4.42
+        },
+        {
+          "el": "button.flex.items-baseline.gap-2.rounded-md",
+          "text": "Source",
+          "px": 14,
+          "ratio": 4.42
+        },
+        {
+          "el": "span",
+          "text": "terminal",
+          "px": 11,
+          "ratio": 4.12
+        },
+        {
+          "el": "span.select-none.text-zinc-500",
+          "text": "$",
+          "px": 13,
+          "ratio": 4.12
+        },
+        {
+          "el": "span.absolute.left-2.top-8.-translate-y-1/2",
+          "text": "4 PM",
+          "px": 10,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.absolute.left-2.top-24.-translate-y-1/2",
+          "text": "5 PM",
+          "px": 10,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.block.truncate.text-[10px].text-muted-foreground",
+          "text": "4:04 PM — 4:34 PM · accepted by you",
+          "px": 10,
+          "ratio": 3.26
+        }
+      ],
+      "smallTargets": [
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "join the waitlist →",
+          "w": 146,
+          "h": 16
+        },
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "join the waitlist →",
+          "w": 146,
+          "h": 16
+        },
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "join the waitlist →",
+          "w": 146,
+          "h": 16
+        },
+        {
+          "el": "input.w-full.bg-transparent.text-sm.outline-none",
+          "text": "Move Lunch with Sam to",
+          "w": 422,
+          "h": 20
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "friday 3pm",
+          "w": 90,
+          "h": 22
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "+2h",
+          "w": 40,
+          "h": 22
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "next tuesday",
+          "w": 104,
+          "h": 22
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "an hour earlier",
+          "w": 126,
+          "h": 22
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "tomorrow morning",
+          "w": 133,
+          "h": 22
+        },
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "join the waitlist →",
+          "w": 146,
+          "h": 16
+        },
+        {
+          "el": "button.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "see it in light →",
+          "w": 131,
+          "h": 16
+        },
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "join the waitlist →",
+          "w": 146,
+          "h": 16
+        },
+        {
+          "el": "a.hover:text-foreground",
+          "text": "Docs",
+          "w": 34,
+          "h": 20
+        },
+        {
+          "el": "a.hover:text-foreground",
+          "text": "Demo",
+          "w": 39,
+          "h": 20
+        },
+        {
+          "el": "a.hover:text-foreground",
+          "text": "Waitlist",
+          "w": 48,
+          "h": 20
+        },
+        {
+          "el": "a.hover:text-foreground",
+          "text": "Compare",
+          "w": 61,
+          "h": 20
+        },
+        {
+          "el": "a.underline.decoration-border.underline-offset-4.hover:text-foreground",
+          "text": "Source license",
+          "w": 92,
+          "h": 17
+        }
+      ],
+      "fontSizes": {
+        "14px": 147,
+        "12px": 127,
+        "100px": 3,
+        "18px": 8,
+        "10px": 15,
+        "48px": 7,
+        "16px": 13,
+        "9px": 22,
+        "11px": 13,
+        "11.375px": 1,
+        "60px": 4,
+        "30px": 2,
+        "24px": 2,
+        "13px": 44
+      },
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "A calendar obsessed with micro-perfection.A calend",
+          "px": 100,
+          "weight": "600",
+          "tracking": "-3px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Every drag has a spring.",
+          "px": 48,
+          "weight": "600",
+          "tracking": "-1.2px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H3",
+          "text": "Drag settle",
+          "px": 16,
+          "weight": "500",
+          "tracking": "normal",
+          "family": "Inter",
+          "inButton": true
+        },
+        {
+          "tag": "H3",
+          "text": "Resize overshoot",
+          "px": 16,
+          "weight": "500",
+          "tracking": "normal",
+          "family": "Inter",
+          "inButton": true
+        },
+        {
+          "tag": "H3",
+          "text": "Keyboard nudge",
+          "px": 16,
+          "weight": "500",
+          "tracking": "normal",
+          "family": "Inter",
+          "inButton": true
+        },
+        {
+          "tag": "H2",
+          "text": "Write it in English.",
+          "px": 48,
+          "weight": "600",
+          "tracking": "-1.2px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Everything has a key.",
+          "px": 48,
+          "weight": "600",
+          "tracking": "-1.2px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Ten thousand events. Nine milliseconds a frame.",
+          "px": 48,
+          "weight": "600",
+          "tracking": "-1.2px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Six views. Nineteen themes. One component.",
+          "px": 48,
+          "weight": "600",
+          "tracking": "-1.2px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Two ways in. Both on the way.",
+          "px": 48,
+          "weight": "600",
+          "tracking": "-1.2px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H3",
+          "text": "npm",
+          "px": 24,
+          "weight": "600",
+          "tracking": "-0.6px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H3",
+          "text": "Source",
+          "px": 24,
+          "weight": "600",
+          "tracking": "-0.6px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Put it on your calendar.",
+          "px": 48,
+          "weight": "600",
+          "tracking": "-1.2px",
+          "family": "Inter",
+          "inButton": false
+        }
+      ],
+      "containers": {
+        "header": {
+          "contentLeft": 24,
+          "contentRight": 1416,
+          "maxWidth": "none"
+        },
+        "heroRow": {
+          "contentLeft": 104,
+          "contentRight": 1336,
+          "maxWidth": "1280px"
+        },
+        "section": {
+          "contentLeft": 104,
+          "contentRight": 1336,
+          "maxWidth": "1280px"
+        },
+        "footer": {
+          "contentLeft": 168,
+          "contentRight": 1272,
+          "maxWidth": "1152px"
+        }
+      },
+      "surfaces": [
+        {
+          "label": "spring card",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "color(srgb 0.105659 0.105675 0.105671)"
+        },
+        {
+          "label": "quick-add surface",
+          "radius": "18px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "color(srgb 0.105659 0.105675 0.105671)"
+        },
+        {
+          "label": "keyboard",
+          "radius": "14px",
+          "shadow": "none",
+          "border": "1px",
+          "bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.016)"
+        },
+        {
+          "label": "specimen calendar",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "color(srgb 0.0874075 0.0874239 0.087419)"
+        },
+        {
+          "label": "tier cards",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "color(srgb 0.105659 0.105675 0.105671)"
+        },
+        {
+          "label": "install code",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "lab(2.51107 0.242703 -0.886115)"
+        },
+        {
+          "label": "sample calendar",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "color(srgb 0.105659 0.105675 0.105671)"
+        },
+        {
+          "label": "install tablist",
+          "radius": "10px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "color(srgb 0.105659 0.105675 0.105671)"
+        },
+        {
+          "label": "outro fragment",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "color(srgb 0.105659 0.105675 0.105671)"
+        }
+      ],
+      "handRolledControls": {
+        "count": 50,
+        "total": 51,
+        "heights": [
+          16,
+          22,
+          26,
+          32,
+          56,
+          216
+        ]
+      },
+      "linkButtonHeights": [
+        "Demo:28",
+        "Docs:28",
+        "Compare:28",
+        "Waitlist:28",
+        "Install:28",
+        "Install it:36",
+        "Try the live demo:36",
+        "Open the demo with 10,000 ev:32",
+        "Join waitlist:32",
+        "Join waitlist:32",
+        "Read the install guide:32",
+        "About the registry:32",
+        "Try the live demo:32",
+        "Install it:32",
+        "Join waitlist:32"
+      ],
+      "nodes": 1693,
+      "htmlBytes": 365704,
+      "fontPreloads": 3,
+      "skipLink": false,
+      "mainId": ""
+    }
+  },
+  "failures": [],
+  "shotsThisRun": 42,
+  "landing-flagoff light-375": {
+    "overflow": {
+      "over": false,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "offenders": [],
+      "scrollers": [
+        "div.flex items-center gap-x-2 overflow-x-auto text-xs  386>285",
+        "div.inline-flex max-w-full overflow-x-auto rounded-lg  333>325",
+        "div.-mx-6 mt-4 flex gap-2 overflow-x-auto px-6 pb-2 sm 2169>375",
+        "pre.overflow-x-auto px-4 pb-3.5 font-mono text-[13px]  352>325"
+      ]
+    },
+    "consoleErrors": [],
+    "dom": {
+      "lowContrast": [
+        {
+          "el": "span.text-red-500.tabular-nums",
+          "text": "01",
+          "px": 12,
+          "ratio": 3.81
+        },
+        {
+          "el": "span.font-mono.text-[11px].text-muted-foreground/70",
+          "text": "paid",
+          "px": 11,
+          "ratio": 3
+        },
+        {
+          "el": "span",
+          "text": "terminal",
+          "px": 11,
+          "ratio": 4.12
+        },
+        {
+          "el": "span.select-none.text-zinc-500",
+          "text": "$",
+          "px": 13,
+          "ratio": 4.12
+        },
+        {
+          "el": "span.absolute.right-2.-top-0.5.-translate-y-full",
+          "text": "now",
+          "px": 9,
+          "ratio": 3.81
+        }
+      ],
+      "smallTargets": [
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "license the source →",
+          "w": 153,
+          "h": 16
+        },
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "license the source →",
+          "w": 153,
+          "h": 16
+        },
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "own the code →",
+          "w": 110,
+          "h": 16
+        },
+        {
+          "el": "input.w-full.bg-transparent.text-sm.outline-none",
+          "text": "Move Lunch with Sam to",
+          "w": 301,
+          "h": 20
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "friday 3pm",
+          "w": 90,
+          "h": 22
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "+2h",
+          "w": 40,
+          "h": 22
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "next tuesday",
+          "w": 104,
+          "h": 22
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "an hour earlier",
+          "w": 126,
+          "h": 22
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "tomorrow morning",
+          "w": 133,
+          "h": 22
+        },
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "own the code →",
+          "w": 110,
+          "h": 16
+        },
+        {
+          "el": "button.flex.min-w-0.flex-col.items-center",
+          "text": "⇧ layer",
+          "w": 45,
+          "h": 17
+        },
+        {
+          "el": "button.flex.min-w-0.flex-col.items-center",
+          "text": "⇧ layer",
+          "w": 45,
+          "h": 17
+        },
+        {
+          "el": "button.flex.min-w-0.flex-col.items-center",
+          "text": "⌥ layer",
+          "w": 20,
+          "h": 17
+        },
+        {
+          "el": "button.flex.min-w-0.flex-col.items-center",
+          "text": "⌘ layer",
+          "w": 24,
+          "h": 17
+        },
+        {
+          "el": "button.flex.min-w-0.flex-col.items-center",
+          "text": "⌘ layer",
+          "w": 24,
+          "h": 17
+        },
+        {
+          "el": "button.flex.min-w-0.flex-col.items-center",
+          "text": "⌥ layer",
+          "w": 20,
+          "h": 17
+        },
+        {
+          "el": "button.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "see it in dark →",
+          "w": 124,
+          "h": 16
+        },
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "own the code →",
+          "w": 110,
+          "h": 16
+        },
+        {
+          "el": "a.hover:text-foreground",
+          "text": "Docs",
+          "w": 34,
+          "h": 20
+        },
+        {
+          "el": "a.hover:text-foreground",
+          "text": "Demo",
+          "w": 39,
+          "h": 20
+        },
+        {
+          "el": "a.hover:text-foreground",
+          "text": "Pricing",
+          "w": 46,
+          "h": 20
+        },
+        {
+          "el": "a.hover:text-foreground",
+          "text": "Compare",
+          "w": 61,
+          "h": 20
+        },
+        {
+          "el": "a.underline.decoration-border.underline-offset-4.hover:text-foreground",
+          "text": "Source license",
+          "w": 92,
+          "h": 17
+        }
+      ],
+      "fontSizes": {
+        "16px": 26,
+        "12px": 129,
+        "36px": 10,
+        "18px": 8,
+        "10px": 15,
+        "14px": 63,
+        "9px": 4,
+        "11px": 15,
+        "11.375px": 1,
+        "8px": 62,
+        "48px": 4,
+        "24px": 4,
+        "13px": 50
+      },
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "A calendar obsessed with micro-perfection.A calend",
+          "px": 36,
+          "weight": "600",
+          "tracking": "-1.08px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Every drag has a spring.",
+          "px": 36,
+          "weight": "600",
+          "tracking": "-0.9px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H3",
+          "text": "Drag settle",
+          "px": 16,
+          "weight": "500",
+          "tracking": "normal",
+          "family": "Inter",
+          "inButton": true
+        },
+        {
+          "tag": "H3",
+          "text": "Resize overshoot",
+          "px": 16,
+          "weight": "500",
+          "tracking": "normal",
+          "family": "Inter",
+          "inButton": true
+        },
+        {
+          "tag": "H3",
+          "text": "Keyboard nudge",
+          "px": 16,
+          "weight": "500",
+          "tracking": "normal",
+          "family": "Inter",
+          "inButton": true
+        },
+        {
+          "tag": "H2",
+          "text": "Write it in English.",
+          "px": 36,
+          "weight": "600",
+          "tracking": "-0.9px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Everything has a key.",
+          "px": 36,
+          "weight": "600",
+          "tracking": "-0.9px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Ten thousand events. Nine milliseconds a frame.",
+          "px": 36,
+          "weight": "600",
+          "tracking": "-0.9px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Six views. Nineteen themes. One component.",
+          "px": 36,
+          "weight": "600",
+          "tracking": "-0.9px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Free on npm. License the source.",
+          "px": 36,
+          "weight": "600",
+          "tracking": "-0.9px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H3",
+          "text": "npm",
+          "px": 24,
+          "weight": "600",
+          "tracking": "-0.6px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H3",
+          "text": "Source",
+          "px": 24,
+          "weight": "600",
+          "tracking": "-0.6px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Put it on your calendar.",
+          "px": 36,
+          "weight": "600",
+          "tracking": "-0.9px",
+          "family": "Inter",
+          "inButton": false
+        }
+      ],
+      "containers": {
+        "header": {
+          "contentLeft": 24,
+          "contentRight": 351,
+          "maxWidth": "none"
+        },
+        "heroRow": {
+          "contentLeft": 24,
+          "contentRight": 351,
+          "maxWidth": "1280px"
+        },
+        "section": {
+          "contentLeft": 24,
+          "contentRight": 351,
+          "maxWidth": "1280px"
+        },
+        "footer": {
+          "contentLeft": 24,
+          "contentRight": 351,
+          "maxWidth": "1152px"
+        }
+      },
+      "surfaces": [
+        {
+          "label": "spring card",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "quick-add surface",
+          "radius": "18px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "keyboard",
+          "radius": "14px",
+          "shadow": "none",
+          "border": "1px",
+          "bg": "oklab(0 0 0 / 0.016)"
+        },
+        {
+          "label": "specimen calendar",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "tier cards",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "install code",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "lab(2.51107 0.242703 -0.886115)"
+        },
+        {
+          "label": "sample calendar",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "install tablist",
+          "radius": "10px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "outro fragment",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "rgb(255, 255, 255)"
+        }
+      ],
+      "handRolledControls": {
+        "count": 50,
+        "total": 51,
+        "heights": [
+          16,
+          17,
+          22,
+          26,
+          32,
+          191,
+          215
+        ]
+      },
+      "linkButtonHeights": [
+        "Docs:32",
+        "Pricing:32",
+        "Install:32",
+        "Install it:40",
+        "Try the live demo:40",
+        "Open the demo with 10,000 ev:36",
+        "Install free:36",
+        "Get the source:36",
+        "Read the install guide:36",
+        "About the registry:36",
+        "Try the live demo:36",
+        "Install it:36",
+        "Get the source:36"
+      ],
+      "nodes": 1393,
+      "htmlBytes": 310481,
+      "fontPreloads": 3,
+      "skipLink": false,
+      "mainId": ""
+    }
+  },
+  "landing-flagoff light-768": {
+    "overflow": {
+      "over": false,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "offenders": [],
+      "scrollers": []
+    },
+    "consoleErrors": []
+  },
+  "landing-flagoff light-1024": {
+    "overflow": {
+      "over": false,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "offenders": [],
+      "scrollers": []
+    },
+    "consoleErrors": []
+  },
+  "landing-flagoff light-1440": {
+    "overflow": {
+      "over": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "offenders": [],
+      "scrollers": []
+    },
+    "consoleErrors": [],
+    "dom": {
+      "lowContrast": [
+        {
+          "el": "span.text-red-500.tabular-nums",
+          "text": "01",
+          "px": 12,
+          "ratio": 3.81
+        },
+        {
+          "el": "span.font-mono.text-[11px].text-muted-foreground/70",
+          "text": "paid",
+          "px": 11,
+          "ratio": 3
+        },
+        {
+          "el": "span",
+          "text": "terminal",
+          "px": 11,
+          "ratio": 4.12
+        },
+        {
+          "el": "span.select-none.text-zinc-500",
+          "text": "$",
+          "px": 13,
+          "ratio": 4.12
+        },
+        {
+          "el": "span.absolute.right-2.-top-0.5.-translate-y-full",
+          "text": "now",
+          "px": 9,
+          "ratio": 3.81
+        }
+      ],
+      "smallTargets": [
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "license the source →",
+          "w": 153,
+          "h": 16
+        },
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "license the source →",
+          "w": 153,
+          "h": 16
+        },
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "own the code →",
+          "w": 110,
+          "h": 16
+        },
+        {
+          "el": "input.w-full.bg-transparent.text-sm.outline-none",
+          "text": "Move Lunch with Sam to",
+          "w": 422,
+          "h": 20
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "friday 3pm",
+          "w": 90,
+          "h": 22
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "+2h",
+          "w": 40,
+          "h": 22
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "next tuesday",
+          "w": 104,
+          "h": 22
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "an hour earlier",
+          "w": 126,
+          "h": 22
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "tomorrow morning",
+          "w": 133,
+          "h": 22
+        },
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "own the code →",
+          "w": 110,
+          "h": 16
+        },
+        {
+          "el": "button.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "see it in dark →",
+          "w": 124,
+          "h": 16
+        },
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "own the code →",
+          "w": 110,
+          "h": 16
+        },
+        {
+          "el": "a.hover:text-foreground",
+          "text": "Docs",
+          "w": 34,
+          "h": 20
+        },
+        {
+          "el": "a.hover:text-foreground",
+          "text": "Demo",
+          "w": 39,
+          "h": 20
+        },
+        {
+          "el": "a.hover:text-foreground",
+          "text": "Pricing",
+          "w": 46,
+          "h": 20
+        },
+        {
+          "el": "a.hover:text-foreground",
+          "text": "Compare",
+          "w": 61,
+          "h": 20
+        },
+        {
+          "el": "a.underline.decoration-border.underline-offset-4.hover:text-foreground",
+          "text": "Source license",
+          "w": 92,
+          "h": 17
+        }
+      ],
+      "fontSizes": {
+        "14px": 147,
+        "12px": 131,
+        "100px": 3,
+        "18px": 8,
+        "10px": 15,
+        "48px": 7,
+        "16px": 13,
+        "9px": 22,
+        "11px": 15,
+        "11.375px": 1,
+        "60px": 4,
+        "30px": 2,
+        "24px": 2,
+        "13px": 44
+      },
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "A calendar obsessed with micro-perfection.A calend",
+          "px": 100,
+          "weight": "600",
+          "tracking": "-3px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Every drag has a spring.",
+          "px": 48,
+          "weight": "600",
+          "tracking": "-1.2px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H3",
+          "text": "Drag settle",
+          "px": 16,
+          "weight": "500",
+          "tracking": "normal",
+          "family": "Inter",
+          "inButton": true
+        },
+        {
+          "tag": "H3",
+          "text": "Resize overshoot",
+          "px": 16,
+          "weight": "500",
+          "tracking": "normal",
+          "family": "Inter",
+          "inButton": true
+        },
+        {
+          "tag": "H3",
+          "text": "Keyboard nudge",
+          "px": 16,
+          "weight": "500",
+          "tracking": "normal",
+          "family": "Inter",
+          "inButton": true
+        },
+        {
+          "tag": "H2",
+          "text": "Write it in English.",
+          "px": 48,
+          "weight": "600",
+          "tracking": "-1.2px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Everything has a key.",
+          "px": 48,
+          "weight": "600",
+          "tracking": "-1.2px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Ten thousand events. Nine milliseconds a frame.",
+          "px": 48,
+          "weight": "600",
+          "tracking": "-1.2px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Six views. Nineteen themes. One component.",
+          "px": 48,
+          "weight": "600",
+          "tracking": "-1.2px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Free on npm. License the source.",
+          "px": 48,
+          "weight": "600",
+          "tracking": "-1.2px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H3",
+          "text": "npm",
+          "px": 24,
+          "weight": "600",
+          "tracking": "-0.6px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H3",
+          "text": "Source",
+          "px": 24,
+          "weight": "600",
+          "tracking": "-0.6px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Put it on your calendar.",
+          "px": 48,
+          "weight": "600",
+          "tracking": "-1.2px",
+          "family": "Inter",
+          "inButton": false
+        }
+      ],
+      "containers": {
+        "header": {
+          "contentLeft": 24,
+          "contentRight": 1416,
+          "maxWidth": "none"
+        },
+        "heroRow": {
+          "contentLeft": 104,
+          "contentRight": 1336,
+          "maxWidth": "1280px"
+        },
+        "section": {
+          "contentLeft": 104,
+          "contentRight": 1336,
+          "maxWidth": "1280px"
+        },
+        "footer": {
+          "contentLeft": 168,
+          "contentRight": 1272,
+          "maxWidth": "1152px"
+        }
+      },
+      "surfaces": [
+        {
+          "label": "spring card",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "quick-add surface",
+          "radius": "18px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "keyboard",
+          "radius": "14px",
+          "shadow": "none",
+          "border": "1px",
+          "bg": "oklab(0 0 0 / 0.016)"
+        },
+        {
+          "label": "specimen calendar",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "tier cards",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "install code",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "lab(2.51107 0.242703 -0.886115)"
+        },
+        {
+          "label": "sample calendar",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "install tablist",
+          "radius": "10px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "outro fragment",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "rgb(255, 255, 255)"
+        }
+      ],
+      "handRolledControls": {
+        "count": 50,
+        "total": 51,
+        "heights": [
+          16,
+          22,
+          26,
+          32,
+          56,
+          216
+        ]
+      },
+      "linkButtonHeights": [
+        "Demo:28",
+        "Docs:28",
+        "Compare:28",
+        "Pricing:28",
+        "Install:28",
+        "Install it:36",
+        "Try the live demo:36",
+        "Open the demo with 10,000 ev:32",
+        "Install free:32",
+        "Get the source:32",
+        "Read the install guide:32",
+        "About the registry:32",
+        "Try the live demo:32",
+        "Install it:32",
+        "Get the source:32"
+      ],
+      "nodes": 1690,
+      "htmlBytes": 367508,
+      "fontPreloads": 3,
+      "skipLink": false,
+      "mainId": ""
+    }
+  },
+  "landing-flagoff dark-375": {
+    "overflow": {
+      "over": false,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "offenders": [],
+      "scrollers": [
+        "div.flex items-center gap-x-2 overflow-x-auto text-xs  386>285",
+        "div.inline-flex max-w-full overflow-x-auto rounded-lg  333>325",
+        "div.-mx-6 mt-4 flex gap-2 overflow-x-auto px-6 pb-2 sm 2169>375",
+        "pre.overflow-x-auto px-4 pb-3.5 font-mono text-[13px]  352>325"
+      ]
+    },
+    "consoleErrors": [],
+    "dom": {
+      "lowContrast": [
+        {
+          "el": "kbd.pointer-events-none.inline-flex.h-5.min-w-5",
+          "text": "Esc",
+          "px": 12,
+          "ratio": 4.22
+        },
+        {
+          "el": "span.font-mono.text-xs.text-muted-foreground.tabular-nums",
+          "text": "k",
+          "px": 12,
+          "ratio": 4.42
+        },
+        {
+          "el": "p.mt-1.min-h-10.text-sm.text-muted-foreground",
+          "text": "Let go of a block and it lands. No overs",
+          "px": 14,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.inline-flex.items-center.gap-1.5.rounded-md",
+          "text": "Back",
+          "px": 12,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.inline-flex.shrink-0.items-center.gap-1.5",
+          "text": "Tue, Oct 13 · 1 PM – 1:30 PM · 30m",
+          "px": 12,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.shrink-0.rounded-full.bg-muted.px-2",
+          "text": "Padella",
+          "px": 11,
+          "ratio": 3.99
+        },
+        {
+          "el": "span.inline-flex.items-center.gap-1.5",
+          "text": "date",
+          "px": 12,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.flex.shrink-0.items-center.gap-1.5",
+          "text": "create",
+          "px": 12,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.truncate.text-muted-foreground.line-through",
+          "text": "Mon, Oct 12 · 12 PM – 1 PM · 1h",
+          "px": 12,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.flex.items-center.gap-1",
+          "text": "move",
+          "px": 11,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.ms-auto",
+          "text": "duration is kept",
+          "px": 11,
+          "ratio": 4.42
+        },
+        {
+          "el": "span",
+          "text": "6",
+          "px": 8,
+          "ratio": 4.42
+        },
+        {
+          "el": "button.shrink-0.whitespace-nowrap.rounded-md.px-2.5",
+          "text": "3-day",
+          "px": 13,
+          "ratio": 4.42
+        },
+        {
+          "el": "button.inline-flex.shrink-0.items-center.gap-2",
+          "text": "Midnight",
+          "px": 12,
+          "ratio": 4.42
+        },
+        {
+          "el": "p.font-mono.text-xs.text-muted-foreground",
+          "text": "free",
+          "px": 12,
+          "ratio": 4.42
+        },
+        {
+          "el": "p.mt-2.text-pretty.text-sm.text-muted-foreground",
+          "text": "The compiled, typed build in node_module",
+          "px": 14,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.font-mono.text-xs.text-muted-foreground",
+          "text": "$0",
+          "px": 12,
+          "ratio": 4.42
+        },
+        {
+          "el": "button.flex.items-baseline.gap-2.rounded-md",
+          "text": "Source",
+          "px": 14,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.font-mono.text-[11px].text-muted-foreground/70",
+          "text": "paid",
+          "px": 11,
+          "ratio": 2.88
+        },
+        {
+          "el": "span",
+          "text": "terminal",
+          "px": 11,
+          "ratio": 4.12
+        },
+        {
+          "el": "span.select-none.text-zinc-500",
+          "text": "$",
+          "px": 13,
+          "ratio": 4.12
+        },
+        {
+          "el": "span.absolute.left-2.top-8.-translate-y-1/2",
+          "text": "4 PM",
+          "px": 10,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.absolute.left-2.top-24.-translate-y-1/2",
+          "text": "5 PM",
+          "px": 10,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.block.truncate.text-[10px].text-muted-foreground",
+          "text": "4:04 PM — 4:34 PM · accepted by you",
+          "px": 10,
+          "ratio": 3.26
+        }
+      ],
+      "smallTargets": [
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "license the source →",
+          "w": 153,
+          "h": 16
+        },
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "license the source →",
+          "w": 153,
+          "h": 16
+        },
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "own the code →",
+          "w": 110,
+          "h": 16
+        },
+        {
+          "el": "input.w-full.bg-transparent.text-sm.outline-none",
+          "text": "Move Lunch with Sam to",
+          "w": 301,
+          "h": 20
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "friday 3pm",
+          "w": 90,
+          "h": 22
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "+2h",
+          "w": 40,
+          "h": 22
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "next tuesday",
+          "w": 104,
+          "h": 22
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "an hour earlier",
+          "w": 126,
+          "h": 22
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "tomorrow morning",
+          "w": 133,
+          "h": 22
+        },
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "own the code →",
+          "w": 110,
+          "h": 16
+        },
+        {
+          "el": "button.flex.min-w-0.flex-col.items-center",
+          "text": "⇧ layer",
+          "w": 45,
+          "h": 17
+        },
+        {
+          "el": "button.flex.min-w-0.flex-col.items-center",
+          "text": "⇧ layer",
+          "w": 45,
+          "h": 17
+        },
+        {
+          "el": "button.flex.min-w-0.flex-col.items-center",
+          "text": "⌥ layer",
+          "w": 20,
+          "h": 17
+        },
+        {
+          "el": "button.flex.min-w-0.flex-col.items-center",
+          "text": "⌘ layer",
+          "w": 24,
+          "h": 17
+        },
+        {
+          "el": "button.flex.min-w-0.flex-col.items-center",
+          "text": "⌘ layer",
+          "w": 24,
+          "h": 17
+        },
+        {
+          "el": "button.flex.min-w-0.flex-col.items-center",
+          "text": "⌥ layer",
+          "w": 20,
+          "h": 17
+        },
+        {
+          "el": "button.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "see it in light →",
+          "w": 131,
+          "h": 16
+        },
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "own the code →",
+          "w": 110,
+          "h": 16
+        },
+        {
+          "el": "a.hover:text-foreground",
+          "text": "Docs",
+          "w": 34,
+          "h": 20
+        },
+        {
+          "el": "a.hover:text-foreground",
+          "text": "Demo",
+          "w": 39,
+          "h": 20
+        },
+        {
+          "el": "a.hover:text-foreground",
+          "text": "Pricing",
+          "w": 46,
+          "h": 20
+        },
+        {
+          "el": "a.hover:text-foreground",
+          "text": "Compare",
+          "w": 61,
+          "h": 20
+        },
+        {
+          "el": "a.underline.decoration-border.underline-offset-4.hover:text-foreground",
+          "text": "Source license",
+          "w": 92,
+          "h": 17
+        }
+      ],
+      "fontSizes": {
+        "16px": 26,
+        "12px": 129,
+        "36px": 10,
+        "18px": 8,
+        "10px": 15,
+        "14px": 63,
+        "9px": 4,
+        "11px": 15,
+        "11.375px": 1,
+        "8px": 62,
+        "48px": 4,
+        "24px": 4,
+        "13px": 50
+      },
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "A calendar obsessed with micro-perfection.A calend",
+          "px": 36,
+          "weight": "600",
+          "tracking": "-1.08px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Every drag has a spring.",
+          "px": 36,
+          "weight": "600",
+          "tracking": "-0.9px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H3",
+          "text": "Drag settle",
+          "px": 16,
+          "weight": "500",
+          "tracking": "normal",
+          "family": "Inter",
+          "inButton": true
+        },
+        {
+          "tag": "H3",
+          "text": "Resize overshoot",
+          "px": 16,
+          "weight": "500",
+          "tracking": "normal",
+          "family": "Inter",
+          "inButton": true
+        },
+        {
+          "tag": "H3",
+          "text": "Keyboard nudge",
+          "px": 16,
+          "weight": "500",
+          "tracking": "normal",
+          "family": "Inter",
+          "inButton": true
+        },
+        {
+          "tag": "H2",
+          "text": "Write it in English.",
+          "px": 36,
+          "weight": "600",
+          "tracking": "-0.9px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Everything has a key.",
+          "px": 36,
+          "weight": "600",
+          "tracking": "-0.9px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Ten thousand events. Nine milliseconds a frame.",
+          "px": 36,
+          "weight": "600",
+          "tracking": "-0.9px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Six views. Nineteen themes. One component.",
+          "px": 36,
+          "weight": "600",
+          "tracking": "-0.9px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Free on npm. License the source.",
+          "px": 36,
+          "weight": "600",
+          "tracking": "-0.9px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H3",
+          "text": "npm",
+          "px": 24,
+          "weight": "600",
+          "tracking": "-0.6px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H3",
+          "text": "Source",
+          "px": 24,
+          "weight": "600",
+          "tracking": "-0.6px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Put it on your calendar.",
+          "px": 36,
+          "weight": "600",
+          "tracking": "-0.9px",
+          "family": "Inter",
+          "inButton": false
+        }
+      ],
+      "containers": {
+        "header": {
+          "contentLeft": 24,
+          "contentRight": 351,
+          "maxWidth": "none"
+        },
+        "heroRow": {
+          "contentLeft": 24,
+          "contentRight": 351,
+          "maxWidth": "1280px"
+        },
+        "section": {
+          "contentLeft": 24,
+          "contentRight": 351,
+          "maxWidth": "1280px"
+        },
+        "footer": {
+          "contentLeft": 24,
+          "contentRight": 351,
+          "maxWidth": "1152px"
+        }
+      },
+      "surfaces": [
+        {
+          "label": "spring card",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "color(srgb 0.105659 0.105675 0.105671)"
+        },
+        {
+          "label": "quick-add surface",
+          "radius": "18px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "color(srgb 0.105659 0.105675 0.105671)"
+        },
+        {
+          "label": "keyboard",
+          "radius": "14px",
+          "shadow": "none",
+          "border": "1px",
+          "bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.016)"
+        },
+        {
+          "label": "specimen calendar",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "color(srgb 0.0874075 0.0874239 0.087419)"
+        },
+        {
+          "label": "tier cards",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "color(srgb 0.105659 0.105675 0.105671)"
+        },
+        {
+          "label": "install code",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "lab(2.51107 0.242703 -0.886115)"
+        },
+        {
+          "label": "sample calendar",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "color(srgb 0.105659 0.105675 0.105671)"
+        },
+        {
+          "label": "install tablist",
+          "radius": "10px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "color(srgb 0.105659 0.105675 0.105671)"
+        },
+        {
+          "label": "outro fragment",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "color(srgb 0.105659 0.105675 0.105671)"
+        }
+      ],
+      "handRolledControls": {
+        "count": 50,
+        "total": 51,
+        "heights": [
+          16,
+          17,
+          22,
+          26,
+          32,
+          191,
+          215
+        ]
+      },
+      "linkButtonHeights": [
+        "Docs:32",
+        "Pricing:32",
+        "Install:32",
+        "Install it:40",
+        "Try the live demo:40",
+        "Open the demo with 10,000 ev:36",
+        "Install free:36",
+        "Get the source:36",
+        "Read the install guide:36",
+        "About the registry:36",
+        "Try the live demo:36",
+        "Install it:36",
+        "Get the source:36"
+      ],
+      "nodes": 1400,
+      "htmlBytes": 310564,
+      "fontPreloads": 3,
+      "skipLink": false,
+      "mainId": ""
+    }
+  },
+  "landing-flagoff dark-768": {
+    "overflow": {
+      "over": false,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "offenders": [],
+      "scrollers": []
+    },
+    "consoleErrors": []
+  },
+  "landing-flagoff dark-1024": {
+    "overflow": {
+      "over": false,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "offenders": [],
+      "scrollers": []
+    },
+    "consoleErrors": []
+  },
+  "landing-flagoff dark-1440": {
+    "overflow": {
+      "over": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "offenders": [],
+      "scrollers": []
+    },
+    "consoleErrors": [],
+    "dom": {
+      "lowContrast": [
+        {
+          "el": "kbd.pointer-events-none.inline-flex.h-5.min-w-5",
+          "text": "Esc",
+          "px": 12,
+          "ratio": 4.22
+        },
+        {
+          "el": "span.font-mono.text-xs.text-muted-foreground.tabular-nums",
+          "text": "k",
+          "px": 12,
+          "ratio": 4.42
+        },
+        {
+          "el": "p.mt-1.min-h-10.text-sm.text-muted-foreground",
+          "text": "Let go of a block and it lands. No overs",
+          "px": 14,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.inline-flex.items-center.gap-1.5.rounded-md",
+          "text": "Back",
+          "px": 12,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.inline-flex.shrink-0.items-center.gap-1.5",
+          "text": "Tue, Oct 13 · 1 PM – 1:30 PM · 30m",
+          "px": 12,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.shrink-0.rounded-full.bg-muted.px-2",
+          "text": "Padella",
+          "px": 11,
+          "ratio": 3.99
+        },
+        {
+          "el": "span.inline-flex.items-center.gap-1.5",
+          "text": "date",
+          "px": 12,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.flex.shrink-0.items-center.gap-1.5",
+          "text": "create",
+          "px": 12,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.truncate.text-muted-foreground.line-through",
+          "text": "Mon, Oct 12 · 12 PM – 1 PM · 1h",
+          "px": 12,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.flex.items-center.gap-1",
+          "text": "move",
+          "px": 11,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.ms-auto",
+          "text": "duration is kept",
+          "px": 11,
+          "ratio": 4.42
+        },
+        {
+          "el": "span",
+          "text": "6",
+          "px": 14,
+          "ratio": 4.42
+        },
+        {
+          "el": "button.shrink-0.whitespace-nowrap.rounded-md.px-2.5",
+          "text": "Day",
+          "px": 14,
+          "ratio": 4.42
+        },
+        {
+          "el": "button.inline-flex.shrink-0.items-center.gap-2",
+          "text": "Midnight",
+          "px": 12,
+          "ratio": 4.42
+        },
+        {
+          "el": "p.font-mono.text-xs.text-muted-foreground",
+          "text": "free",
+          "px": 12,
+          "ratio": 4.42
+        },
+        {
+          "el": "p.mt-2.text-pretty.text-sm.text-muted-foreground",
+          "text": "The compiled, typed build in node_module",
+          "px": 14,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.font-mono.text-xs.text-muted-foreground",
+          "text": "$0",
+          "px": 12,
+          "ratio": 4.42
+        },
+        {
+          "el": "button.flex.items-baseline.gap-2.rounded-md",
+          "text": "Source",
+          "px": 14,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.font-mono.text-[11px].text-muted-foreground/70",
+          "text": "paid",
+          "px": 11,
+          "ratio": 2.88
+        },
+        {
+          "el": "span",
+          "text": "terminal",
+          "px": 11,
+          "ratio": 4.12
+        },
+        {
+          "el": "span.select-none.text-zinc-500",
+          "text": "$",
+          "px": 13,
+          "ratio": 4.12
+        },
+        {
+          "el": "span.absolute.left-2.top-8.-translate-y-1/2",
+          "text": "4 PM",
+          "px": 10,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.absolute.left-2.top-24.-translate-y-1/2",
+          "text": "5 PM",
+          "px": 10,
+          "ratio": 4.42
+        },
+        {
+          "el": "span.block.truncate.text-[10px].text-muted-foreground",
+          "text": "4:04 PM — 4:34 PM · accepted by you",
+          "px": 10,
+          "ratio": 3.26
+        }
+      ],
+      "smallTargets": [
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "license the source →",
+          "w": 153,
+          "h": 16
+        },
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "license the source →",
+          "w": 153,
+          "h": 16
+        },
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "own the code →",
+          "w": 110,
+          "h": 16
+        },
+        {
+          "el": "input.w-full.bg-transparent.text-sm.outline-none",
+          "text": "Move Lunch with Sam to",
+          "w": 422,
+          "h": 20
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "friday 3pm",
+          "w": 90,
+          "h": 22
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "+2h",
+          "w": 40,
+          "h": 22
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "next tuesday",
+          "w": 104,
+          "h": 22
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "an hour earlier",
+          "w": 126,
+          "h": 22
+        },
+        {
+          "el": "button.rounded-md.border.px-2.py-0.5",
+          "text": "tomorrow morning",
+          "w": 133,
+          "h": 22
+        },
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "own the code →",
+          "w": 110,
+          "h": 16
+        },
+        {
+          "el": "button.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "see it in light →",
+          "w": 131,
+          "h": 16
+        },
+        {
+          "el": "a.text-foreground.underline.decoration-border.underline-offset-4",
+          "text": "own the code →",
+          "w": 110,
+          "h": 16
+        },
+        {
+          "el": "a.hover:text-foreground",
+          "text": "Docs",
+          "w": 34,
+          "h": 20
+        },
+        {
+          "el": "a.hover:text-foreground",
+          "text": "Demo",
+          "w": 39,
+          "h": 20
+        },
+        {
+          "el": "a.hover:text-foreground",
+          "text": "Pricing",
+          "w": 46,
+          "h": 20
+        },
+        {
+          "el": "a.hover:text-foreground",
+          "text": "Compare",
+          "w": 61,
+          "h": 20
+        },
+        {
+          "el": "a.underline.decoration-border.underline-offset-4.hover:text-foreground",
+          "text": "Source license",
+          "w": 92,
+          "h": 17
+        }
+      ],
+      "fontSizes": {
+        "14px": 147,
+        "12px": 131,
+        "100px": 3,
+        "18px": 8,
+        "10px": 15,
+        "48px": 7,
+        "16px": 13,
+        "9px": 22,
+        "11px": 15,
+        "11.375px": 1,
+        "60px": 4,
+        "30px": 2,
+        "24px": 2,
+        "13px": 44
+      },
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "A calendar obsessed with micro-perfection.A calend",
+          "px": 100,
+          "weight": "600",
+          "tracking": "-3px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Every drag has a spring.",
+          "px": 48,
+          "weight": "600",
+          "tracking": "-1.2px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H3",
+          "text": "Drag settle",
+          "px": 16,
+          "weight": "500",
+          "tracking": "normal",
+          "family": "Inter",
+          "inButton": true
+        },
+        {
+          "tag": "H3",
+          "text": "Resize overshoot",
+          "px": 16,
+          "weight": "500",
+          "tracking": "normal",
+          "family": "Inter",
+          "inButton": true
+        },
+        {
+          "tag": "H3",
+          "text": "Keyboard nudge",
+          "px": 16,
+          "weight": "500",
+          "tracking": "normal",
+          "family": "Inter",
+          "inButton": true
+        },
+        {
+          "tag": "H2",
+          "text": "Write it in English.",
+          "px": 48,
+          "weight": "600",
+          "tracking": "-1.2px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Everything has a key.",
+          "px": 48,
+          "weight": "600",
+          "tracking": "-1.2px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Ten thousand events. Nine milliseconds a frame.",
+          "px": 48,
+          "weight": "600",
+          "tracking": "-1.2px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Six views. Nineteen themes. One component.",
+          "px": 48,
+          "weight": "600",
+          "tracking": "-1.2px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Free on npm. License the source.",
+          "px": 48,
+          "weight": "600",
+          "tracking": "-1.2px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H3",
+          "text": "npm",
+          "px": 24,
+          "weight": "600",
+          "tracking": "-0.6px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H3",
+          "text": "Source",
+          "px": 24,
+          "weight": "600",
+          "tracking": "-0.6px",
+          "family": "Inter",
+          "inButton": false
+        },
+        {
+          "tag": "H2",
+          "text": "Put it on your calendar.",
+          "px": 48,
+          "weight": "600",
+          "tracking": "-1.2px",
+          "family": "Inter",
+          "inButton": false
+        }
+      ],
+      "containers": {
+        "header": {
+          "contentLeft": 24,
+          "contentRight": 1416,
+          "maxWidth": "none"
+        },
+        "heroRow": {
+          "contentLeft": 104,
+          "contentRight": 1336,
+          "maxWidth": "1280px"
+        },
+        "section": {
+          "contentLeft": 104,
+          "contentRight": 1336,
+          "maxWidth": "1280px"
+        },
+        "footer": {
+          "contentLeft": 168,
+          "contentRight": 1272,
+          "maxWidth": "1152px"
+        }
+      },
+      "surfaces": [
+        {
+          "label": "spring card",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "color(srgb 0.105659 0.105675 0.105671)"
+        },
+        {
+          "label": "quick-add surface",
+          "radius": "18px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "color(srgb 0.105659 0.105675 0.105671)"
+        },
+        {
+          "label": "keyboard",
+          "radius": "14px",
+          "shadow": "none",
+          "border": "1px",
+          "bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.016)"
+        },
+        {
+          "label": "specimen calendar",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "color(srgb 0.0874075 0.0874239 0.087419)"
+        },
+        {
+          "label": "tier cards",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "color(srgb 0.105659 0.105675 0.105671)"
+        },
+        {
+          "label": "install code",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "lab(2.51107 0.242703 -0.886115)"
+        },
+        {
+          "label": "sample calendar",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "color(srgb 0.105659 0.105675 0.105671)"
+        },
+        {
+          "label": "install tablist",
+          "radius": "10px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "color(srgb 0.105659 0.105675 0.105671)"
+        },
+        {
+          "label": "outro fragment",
+          "radius": "14px",
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+          "border": "1px",
+          "bg": "color(srgb 0.105659 0.105675 0.105671)"
+        }
+      ],
+      "handRolledControls": {
+        "count": 50,
+        "total": 51,
+        "heights": [
+          16,
+          22,
+          26,
+          32,
+          56,
+          216
+        ]
+      },
+      "linkButtonHeights": [
+        "Demo:28",
+        "Docs:28",
+        "Compare:28",
+        "Pricing:28",
+        "Install:28",
+        "Install it:36",
+        "Try the live demo:36",
+        "Open the demo with 10,000 ev:32",
+        "Install free:32",
+        "Get the source:32",
+        "Read the install guide:32",
+        "About the registry:32",
+        "Try the live demo:32",
+        "Install it:32",
+        "Get the source:32"
+      ],
+      "nodes": 1698,
+      "htmlBytes": 367682,
+      "fontPreloads": 3,
+      "skipLink": false,
+      "mainId": ""
+    }
+  },
+  "states light-375": {
+    "consoleErrors": []
+  },
+  "states light-1440": {
+    "consoleErrors": []
+  },
+  "states dark-375": {
+    "consoleErrors": []
+  },
+  "states dark-1440": {
+    "consoleErrors": []
+  },
+  "themes light-1440": {
+    "consoleErrors": [],
+    "overflow": {
+      "over": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "offenders": [],
+      "scrollers": []
+    }
+  },
+  "themes dark-375": {
+    "consoleErrors": [],
+    "overflow": {
+      "over": false,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "offenders": [],
+      "scrollers": [
+        "div.flex items-center gap-x-2 overflow-x-auto text-xs  386>285",
+        "div.inline-flex max-w-full overflow-x-auto rounded-lg  333>325",
+        "div.-mx-6 mt-4 flex gap-2 overflow-x-auto px-6 pb-2 sm 2169>375",
+        "pre.overflow-x-auto px-4 pb-3.5 font-mono text-[13px]  352>325"
+      ]
+    }
+  },
+  "themes dark-1440": {
+    "consoleErrors": [],
+    "overflow": {
+      "over": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "offenders": [],
+      "scrollers": []
+    }
+  },
+  "chrome waitlist light-375": {
+    "status": null,
+    "header": true,
+    "footer": true,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "offenders": [],
+      "scrollers": []
+    },
+    "containers": {
+      "header": {
+        "contentLeft": 24,
+        "maxWidth": "none"
+      },
+      "main": {
+        "contentLeft": 0,
+        "maxWidth": "1280px"
+      },
+      "mainClass": "pointer-events-none absolute inset-y-0 left-1/2 z-10 w-full max-w-7xl -translate",
+      "footer": {
+        "contentLeft": 24,
+        "maxWidth": "1152px"
+      }
+    }
+  },
+  "chrome tools light-375": {
+    "status": null,
+    "header": true,
+    "footer": true,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "offenders": [],
+      "scrollers": []
+    },
+    "containers": {
+      "header": {
+        "contentLeft": 24,
+        "maxWidth": "none"
+      },
+      "main": {
+        "contentLeft": 0,
+        "maxWidth": "1280px"
+      },
+      "mainClass": "pointer-events-none absolute inset-y-0 left-1/2 z-10 w-full max-w-7xl -translate",
+      "footer": {
+        "contentLeft": 24,
+        "maxWidth": "1152px"
+      }
+    }
+  },
+  "chrome compare light-375": {
+    "status": null,
+    "header": true,
+    "footer": true,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "offenders": [],
+      "scrollers": []
+    },
+    "containers": {
+      "header": {
+        "contentLeft": 24,
+        "maxWidth": "none"
+      },
+      "main": {
+        "contentLeft": 0,
+        "maxWidth": "1280px"
+      },
+      "mainClass": "pointer-events-none absolute inset-y-0 left-1/2 z-10 w-full max-w-7xl -translate",
+      "footer": {
+        "contentLeft": 24,
+        "maxWidth": "1152px"
+      }
+    }
+  },
+  "chrome waitlist light-768": {
+    "status": null,
+    "header": true,
+    "footer": true,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "offenders": [],
+      "scrollers": []
+    },
+    "containers": {
+      "header": {
+        "contentLeft": 24,
+        "maxWidth": "none"
+      },
+      "main": {
+        "contentLeft": 0,
+        "maxWidth": "1280px"
+      },
+      "mainClass": "pointer-events-none absolute inset-y-0 left-1/2 z-10 w-full max-w-7xl -translate",
+      "footer": {
+        "contentLeft": 24,
+        "maxWidth": "1152px"
+      }
+    }
+  },
+  "chrome tools light-768": {
+    "status": null,
+    "header": true,
+    "footer": true,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "offenders": [],
+      "scrollers": []
+    },
+    "containers": {
+      "header": {
+        "contentLeft": 24,
+        "maxWidth": "none"
+      },
+      "main": {
+        "contentLeft": 0,
+        "maxWidth": "1280px"
+      },
+      "mainClass": "pointer-events-none absolute inset-y-0 left-1/2 z-10 w-full max-w-7xl -translate",
+      "footer": {
+        "contentLeft": 24,
+        "maxWidth": "1152px"
+      }
+    }
+  },
+  "chrome compare light-768": {
+    "status": null,
+    "header": true,
+    "footer": true,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "offenders": [],
+      "scrollers": []
+    },
+    "containers": {
+      "header": {
+        "contentLeft": 24,
+        "maxWidth": "none"
+      },
+      "main": {
+        "contentLeft": 0,
+        "maxWidth": "1280px"
+      },
+      "mainClass": "pointer-events-none absolute inset-y-0 left-1/2 z-10 w-full max-w-7xl -translate",
+      "footer": {
+        "contentLeft": 24,
+        "maxWidth": "1152px"
+      }
+    }
+  },
+  "chrome waitlist light-1024": {
+    "status": null,
+    "header": true,
+    "footer": true,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "offenders": [],
+      "scrollers": []
+    },
+    "containers": {
+      "header": {
+        "contentLeft": 24,
+        "maxWidth": "none"
+      },
+      "main": {
+        "contentLeft": 0,
+        "maxWidth": "1280px"
+      },
+      "mainClass": "pointer-events-none absolute inset-y-0 left-1/2 z-10 w-full max-w-7xl -translate",
+      "footer": {
+        "contentLeft": 24,
+        "maxWidth": "1152px"
+      }
+    }
+  },
+  "chrome tools light-1024": {
+    "status": null,
+    "header": true,
+    "footer": true,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "offenders": [],
+      "scrollers": []
+    },
+    "containers": {
+      "header": {
+        "contentLeft": 24,
+        "maxWidth": "none"
+      },
+      "main": {
+        "contentLeft": 0,
+        "maxWidth": "1280px"
+      },
+      "mainClass": "pointer-events-none absolute inset-y-0 left-1/2 z-10 w-full max-w-7xl -translate",
+      "footer": {
+        "contentLeft": 24,
+        "maxWidth": "1152px"
+      }
+    }
+  },
+  "chrome compare light-1024": {
+    "status": null,
+    "header": true,
+    "footer": true,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "offenders": [],
+      "scrollers": []
+    },
+    "containers": {
+      "header": {
+        "contentLeft": 24,
+        "maxWidth": "none"
+      },
+      "main": {
+        "contentLeft": 0,
+        "maxWidth": "1280px"
+      },
+      "mainClass": "pointer-events-none absolute inset-y-0 left-1/2 z-10 w-full max-w-7xl -translate",
+      "footer": {
+        "contentLeft": 24,
+        "maxWidth": "1152px"
+      }
+    }
+  },
+  "chrome waitlist light-1440": {
+    "status": null,
+    "header": true,
+    "footer": true,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "offenders": [],
+      "scrollers": []
+    },
+    "containers": {
+      "header": {
+        "contentLeft": 24,
+        "maxWidth": "none"
+      },
+      "main": {
+        "contentLeft": 80,
+        "maxWidth": "1280px"
+      },
+      "mainClass": "pointer-events-none absolute inset-y-0 left-1/2 z-10 w-full max-w-7xl -translate",
+      "footer": {
+        "contentLeft": 168,
+        "maxWidth": "1152px"
+      }
+    }
+  },
+  "chrome tools light-1440": {
+    "status": null,
+    "header": true,
+    "footer": true,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "offenders": [],
+      "scrollers": []
+    },
+    "containers": {
+      "header": {
+        "contentLeft": 24,
+        "maxWidth": "none"
+      },
+      "main": {
+        "contentLeft": 80,
+        "maxWidth": "1280px"
+      },
+      "mainClass": "pointer-events-none absolute inset-y-0 left-1/2 z-10 w-full max-w-7xl -translate",
+      "footer": {
+        "contentLeft": 168,
+        "maxWidth": "1152px"
+      }
+    }
+  },
+  "chrome compare light-1440": {
+    "status": null,
+    "header": true,
+    "footer": true,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "offenders": [],
+      "scrollers": []
+    },
+    "containers": {
+      "header": {
+        "contentLeft": 24,
+        "maxWidth": "none"
+      },
+      "main": {
+        "contentLeft": 80,
+        "maxWidth": "1280px"
+      },
+      "mainClass": "pointer-events-none absolute inset-y-0 left-1/2 z-10 w-full max-w-7xl -translate",
+      "footer": {
+        "contentLeft": 168,
+        "maxWidth": "1152px"
+      }
+    }
+  },
+  "chrome waitlist dark-375": {
+    "status": null,
+    "header": true,
+    "footer": true,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "offenders": [],
+      "scrollers": []
+    },
+    "containers": {
+      "header": {
+        "contentLeft": 24,
+        "maxWidth": "none"
+      },
+      "main": {
+        "contentLeft": 0,
+        "maxWidth": "1280px"
+      },
+      "mainClass": "pointer-events-none absolute inset-y-0 left-1/2 z-10 w-full max-w-7xl -translate",
+      "footer": {
+        "contentLeft": 24,
+        "maxWidth": "1152px"
+      }
+    }
+  },
+  "chrome tools dark-375": {
+    "status": null,
+    "header": true,
+    "footer": true,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "offenders": [],
+      "scrollers": []
+    },
+    "containers": {
+      "header": {
+        "contentLeft": 24,
+        "maxWidth": "none"
+      },
+      "main": {
+        "contentLeft": 0,
+        "maxWidth": "1280px"
+      },
+      "mainClass": "pointer-events-none absolute inset-y-0 left-1/2 z-10 w-full max-w-7xl -translate",
+      "footer": {
+        "contentLeft": 24,
+        "maxWidth": "1152px"
+      }
+    }
+  },
+  "chrome compare dark-375": {
+    "status": null,
+    "header": true,
+    "footer": true,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "offenders": [],
+      "scrollers": []
+    },
+    "containers": {
+      "header": {
+        "contentLeft": 24,
+        "maxWidth": "none"
+      },
+      "main": {
+        "contentLeft": 0,
+        "maxWidth": "1280px"
+      },
+      "mainClass": "pointer-events-none absolute inset-y-0 left-1/2 z-10 w-full max-w-7xl -translate",
+      "footer": {
+        "contentLeft": 24,
+        "maxWidth": "1152px"
+      }
+    }
+  },
+  "chrome waitlist dark-768": {
+    "status": null,
+    "header": true,
+    "footer": true,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "offenders": [],
+      "scrollers": []
+    },
+    "containers": {
+      "header": {
+        "contentLeft": 24,
+        "maxWidth": "none"
+      },
+      "main": {
+        "contentLeft": 0,
+        "maxWidth": "1280px"
+      },
+      "mainClass": "pointer-events-none absolute inset-y-0 left-1/2 z-10 w-full max-w-7xl -translate",
+      "footer": {
+        "contentLeft": 24,
+        "maxWidth": "1152px"
+      }
+    }
+  },
+  "chrome tools dark-768": {
+    "status": null,
+    "header": true,
+    "footer": true,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "offenders": [],
+      "scrollers": []
+    },
+    "containers": {
+      "header": {
+        "contentLeft": 24,
+        "maxWidth": "none"
+      },
+      "main": {
+        "contentLeft": 0,
+        "maxWidth": "1280px"
+      },
+      "mainClass": "pointer-events-none absolute inset-y-0 left-1/2 z-10 w-full max-w-7xl -translate",
+      "footer": {
+        "contentLeft": 24,
+        "maxWidth": "1152px"
+      }
+    }
+  },
+  "chrome compare dark-768": {
+    "status": null,
+    "header": true,
+    "footer": true,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "offenders": [],
+      "scrollers": []
+    },
+    "containers": {
+      "header": {
+        "contentLeft": 24,
+        "maxWidth": "none"
+      },
+      "main": {
+        "contentLeft": 0,
+        "maxWidth": "1280px"
+      },
+      "mainClass": "pointer-events-none absolute inset-y-0 left-1/2 z-10 w-full max-w-7xl -translate",
+      "footer": {
+        "contentLeft": 24,
+        "maxWidth": "1152px"
+      }
+    }
+  },
+  "chrome waitlist dark-1024": {
+    "status": null,
+    "header": true,
+    "footer": true,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "offenders": [],
+      "scrollers": []
+    },
+    "containers": {
+      "header": {
+        "contentLeft": 24,
+        "maxWidth": "none"
+      },
+      "main": {
+        "contentLeft": 0,
+        "maxWidth": "1280px"
+      },
+      "mainClass": "pointer-events-none absolute inset-y-0 left-1/2 z-10 w-full max-w-7xl -translate",
+      "footer": {
+        "contentLeft": 24,
+        "maxWidth": "1152px"
+      }
+    }
+  },
+  "chrome tools dark-1024": {
+    "status": null,
+    "header": true,
+    "footer": true,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "offenders": [],
+      "scrollers": []
+    },
+    "containers": {
+      "header": {
+        "contentLeft": 24,
+        "maxWidth": "none"
+      },
+      "main": {
+        "contentLeft": 0,
+        "maxWidth": "1280px"
+      },
+      "mainClass": "pointer-events-none absolute inset-y-0 left-1/2 z-10 w-full max-w-7xl -translate",
+      "footer": {
+        "contentLeft": 24,
+        "maxWidth": "1152px"
+      }
+    }
+  },
+  "chrome compare dark-1024": {
+    "status": null,
+    "header": true,
+    "footer": true,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "offenders": [],
+      "scrollers": []
+    },
+    "containers": {
+      "header": {
+        "contentLeft": 24,
+        "maxWidth": "none"
+      },
+      "main": {
+        "contentLeft": 0,
+        "maxWidth": "1280px"
+      },
+      "mainClass": "pointer-events-none absolute inset-y-0 left-1/2 z-10 w-full max-w-7xl -translate",
+      "footer": {
+        "contentLeft": 24,
+        "maxWidth": "1152px"
+      }
+    }
+  },
+  "chrome waitlist dark-1440": {
+    "status": null,
+    "header": true,
+    "footer": true,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "offenders": [],
+      "scrollers": []
+    },
+    "containers": {
+      "header": {
+        "contentLeft": 24,
+        "maxWidth": "none"
+      },
+      "main": {
+        "contentLeft": 80,
+        "maxWidth": "1280px"
+      },
+      "mainClass": "pointer-events-none absolute inset-y-0 left-1/2 z-10 w-full max-w-7xl -translate",
+      "footer": {
+        "contentLeft": 168,
+        "maxWidth": "1152px"
+      }
+    }
+  },
+  "chrome tools dark-1440": {
+    "status": null,
+    "header": true,
+    "footer": true,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "offenders": [],
+      "scrollers": []
+    },
+    "containers": {
+      "header": {
+        "contentLeft": 24,
+        "maxWidth": "none"
+      },
+      "main": {
+        "contentLeft": 80,
+        "maxWidth": "1280px"
+      },
+      "mainClass": "pointer-events-none absolute inset-y-0 left-1/2 z-10 w-full max-w-7xl -translate",
+      "footer": {
+        "contentLeft": 168,
+        "maxWidth": "1152px"
+      }
+    }
+  },
+  "chrome compare dark-1440": {
+    "status": null,
+    "header": true,
+    "footer": true,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "offenders": [],
+      "scrollers": []
+    },
+    "containers": {
+      "header": {
+        "contentLeft": 24,
+        "maxWidth": "none"
+      },
+      "main": {
+        "contentLeft": 80,
+        "maxWidth": "1280px"
+      },
+      "mainClass": "pointer-events-none absolute inset-y-0 left-1/2 z-10 w-full max-w-7xl -translate",
+      "footer": {
+        "contentLeft": 168,
+        "maxWidth": "1152px"
+      }
+    }
+  },
+  "404 light-375": {
+    "status": 404,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "offenders": [],
+      "scrollers": []
+    },
+    "consoleErrors": [],
+    "hasSiteHeader": false,
+    "hasFooter": false,
+    "hasSchemeToggle": false,
+    "title": "kloq — a React calendar obsessed with micro-perfection"
+  },
+  "404 light-768": {
+    "status": 404,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "offenders": [],
+      "scrollers": []
+    },
+    "consoleErrors": [],
+    "hasSiteHeader": false,
+    "hasFooter": false,
+    "hasSchemeToggle": false,
+    "title": "kloq — a React calendar obsessed with micro-perfection"
+  },
+  "404 light-1024": {
+    "status": 404,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "offenders": [],
+      "scrollers": []
+    },
+    "consoleErrors": [],
+    "hasSiteHeader": false,
+    "hasFooter": false,
+    "hasSchemeToggle": false,
+    "title": "kloq — a React calendar obsessed with micro-perfection"
+  },
+  "404 light-1440": {
+    "status": 404,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "offenders": [],
+      "scrollers": []
+    },
+    "consoleErrors": [],
+    "hasSiteHeader": false,
+    "hasFooter": false,
+    "hasSchemeToggle": false,
+    "title": "kloq — a React calendar obsessed with micro-perfection"
+  },
+  "404 dark-375": {
+    "status": 404,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "offenders": [],
+      "scrollers": []
+    },
+    "consoleErrors": [],
+    "hasSiteHeader": false,
+    "hasFooter": false,
+    "hasSchemeToggle": false,
+    "title": "kloq — a React calendar obsessed with micro-perfection"
+  },
+  "404 dark-768": {
+    "status": 404,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "offenders": [],
+      "scrollers": []
+    },
+    "consoleErrors": [],
+    "hasSiteHeader": false,
+    "hasFooter": false,
+    "hasSchemeToggle": false,
+    "title": "kloq — a React calendar obsessed with micro-perfection"
+  },
+  "404 dark-1024": {
+    "status": 404,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "offenders": [],
+      "scrollers": []
+    },
+    "consoleErrors": [],
+    "hasSiteHeader": false,
+    "hasFooter": false,
+    "hasSchemeToggle": false,
+    "title": "kloq — a React calendar obsessed with micro-perfection"
+  },
+  "404 dark-1440": {
+    "status": 404,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "offenders": [],
+      "scrollers": []
+    },
+    "consoleErrors": [],
+    "hasSiteHeader": false,
+    "hasFooter": false,
+    "hasSchemeToggle": false,
+    "title": "kloq — a React calendar obsessed with micro-perfection"
+  },
+  "motion light-375": {
+    "clsBeforeScroll": 0,
+    "clsTotal": 0,
+    "shifts": [],
+    "revealsHiddenBeforeScroll": "14/14",
+    "revealsHiddenAfterScroll": 0,
+    "longTasks": {
+      "count": 3,
+      "totalMs": 265,
+      "worstMs": 113
+    },
+    "typewriterValueAfterScroll": "party friday",
+    "devScripts": {
+      "count": 30,
+      "bytes": 1407869,
+      "kloq": [
+        "packages_kloq_src_calendar_event-panel_tsx_06gx0sb._.js 13060",
+        "packages_kloq_src_ui_1ccit6a._.js 19214",
+        "packages_kloq_src_design-mode_0c0fqsl._.js 20961",
+        "packages_kloq_src_timeline_1c1bhmj._.js 26436",
+        "packages_kloq_src_lib_0cas1-k._.js 84573",
+        "packages_kloq_src_calendar_02g7jin._.js 145340"
+      ]
+    },
+    "fonts": [
+      "797e433ab948586e-s.p.0r6juujl39pe6.woff2 23108",
+      "83afe278b6a6bb3c-s.p.2bn3s6zvc0dyp.woff2 48432",
+      "caa3a2e1cccd8315-s.p.0wgildi0cnwt9.woff2 29288",
+      "geist-latin.woff2 28369"
+    ],
+    "consoleErrors": []
+  },
+  "motion light-1440": {
+    "clsBeforeScroll": 0,
+    "clsTotal": 0,
+    "shifts": [],
+    "revealsHiddenBeforeScroll": "14/14",
+    "revealsHiddenAfterScroll": 0,
+    "longTasks": {
+      "count": 2,
+      "totalMs": 166,
+      "worstMs": 84
+    },
+    "typewriterValueAfterScroll": "deep work for 90 minutes at",
+    "devScripts": {
+      "count": 30,
+      "bytes": 1407869,
+      "kloq": [
+        "packages_kloq_src_design-mode_0c0fqsl._.js 20961",
+        "packages_kloq_src_ui_1ccit6a._.js 19214",
+        "packages_kloq_src_calendar_event-panel_tsx_06gx0sb._.js 13060",
+        "packages_kloq_src_timeline_1c1bhmj._.js 26436",
+        "packages_kloq_src_lib_0cas1-k._.js 84573",
+        "packages_kloq_src_calendar_02g7jin._.js 145340"
+      ]
+    },
+    "fonts": [
+      "797e433ab948586e-s.p.0r6juujl39pe6.woff2 23108",
+      "83afe278b6a6bb3c-s.p.2bn3s6zvc0dyp.woff2 48432",
+      "caa3a2e1cccd8315-s.p.0wgildi0cnwt9.woff2 29288",
+      "geist-latin.woff2 28369"
+    ],
+    "consoleErrors": []
+  },
+  "initial-html": {
+    "bytes": 269610,
+    "scriptTags": 29,
+    "kloqScriptTags": [
+      "src_components_landing_hero-calendar_tsx_1k2oeai._.js",
+      "packages_kloq_src_lib_0cas1-k._.js",
+      "packages_kloq_src_ui_1ccit6a._.js",
+      "packages_kloq_src_design-mode_0c0fqsl._.js",
+      "packages_kloq_src_calendar_event-panel_tsx_06gx0sb._.js",
+      "packages_kloq_src_calendar_02g7jin._.js",
+      "packages_kloq_src_timeline_1c1bhmj._.js"
+    ],
+    "baseUiScriptTags": [
+      "node_modules_@base-ui_react_internals_028-kxa._.js",
+      "node_modules_@base-ui_react_utils_085wbfx._.js",
+      "node_modules_@base-ui_react_floating-ui-react_1iltuqo._.js",
+      "node_modules_@base-ui_react_menu_0w4x-wc._.js",
+      "node_modules_@base-ui_react_combobox_02y55jt._.js",
+      "node_modules_@base-ui_react_14wisby._.js"
+    ]
+  },
+  "ref docs-code light-1440": {
+    "radius": "14px",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+    "bg": "rgb(255, 255, 255)",
+    "fontSize": "13px",
+    "lineHeight": "20.8px",
+    "copyButton": "grid size-6 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-for",
+    "copyH": 24
+  },
+  "ref docs-code dark-1440": {
+    "radius": "14px",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+    "bg": "color(srgb 0.105659 0.105675 0.105671)",
+    "fontSize": "13px",
+    "lineHeight": "20.8px",
+    "copyButton": "grid size-6 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-for",
+    "copyH": 24
+  },
+  "design-mode light-375": {
+    "pressed": "true",
+    "toggleCovered": false,
+    "coveredBy": null,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "offenders": [],
+      "scrollers": [
+        "div.flex items-center gap-x-2 overflow-x-auto text-xs  386>285",
+        "div.inline-flex max-w-full overflow-x-auto rounded-lg  333>325",
+        "div.-mx-6 mt-4 flex gap-2 overflow-x-auto px-6 pb-2 sm 2169>375",
+        "pre.overflow-x-auto px-4 pb-3.5 font-mono text-[13px]  352>325"
+      ]
+    },
+    "consoleErrors": []
+  },
+  "design-mode light-768": {
+    "pressed": "true",
+    "toggleCovered": true,
+    "coveredBy": "div.flex items-baseline justify-between gap-2",
+    "overflow": {
+      "over": false,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "offenders": [],
+      "scrollers": []
+    },
+    "consoleErrors": []
+  },
+  "design-mode light-1440": {
+    "pressed": "true",
+    "toggleCovered": true,
+    "coveredBy": "div.flex items-baseline justify-between gap-2",
+    "overflow": {
+      "over": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "offenders": [],
+      "scrollers": []
+    },
+    "consoleErrors": []
+  },
+  "design-mode dark-375": {
+    "pressed": "true",
+    "toggleCovered": false,
+    "coveredBy": null,
+    "overflow": {
+      "over": false,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "offenders": [],
+      "scrollers": [
+        "div.flex items-center gap-x-2 overflow-x-auto text-xs  386>285",
+        "div.inline-flex max-w-full overflow-x-auto rounded-lg  333>325",
+        "div.-mx-6 mt-4 flex gap-2 overflow-x-auto px-6 pb-2 sm 2169>375",
+        "pre.overflow-x-auto px-4 pb-3.5 font-mono text-[13px]  352>325"
+      ]
+    },
+    "consoleErrors": []
+  },
+  "design-mode dark-768": {
+    "pressed": "true",
+    "toggleCovered": true,
+    "coveredBy": "div.flex items-baseline justify-between gap-2",
+    "overflow": {
+      "over": false,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "offenders": [],
+      "scrollers": []
+    },
+    "consoleErrors": []
+  },
+  "design-mode dark-1440": {
+    "pressed": "true",
+    "toggleCovered": true,
+    "coveredBy": "div.flex items-baseline justify-between gap-2",
+    "overflow": {
+      "over": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "offenders": [],
+      "scrollers": []
+    },
+    "consoleErrors": []
+  },
+  "probes": {
+    "firstTabStop": "a href=/ text=\"\"",
+    "headerNavLabel": null,
+    "ariaCurrentLinks": 0,
+    "typewriterUnderReducedMotion": {
+      "reducedMotion": true,
+      "valuesOver3600ms": [
+        "lunch wi",
+        "lunch with sam@acme.com ",
+        "lunch with sam@acme.com tomorrow 1pm at",
+        "lunch with sam@acme.com tomorrow 1pm at Padella"
+      ],
+      "stillTyping": true
+    },
+    "liveRegionOnPreview": "polite",
+    "installTablist": {
+      "focusedAfterArrowRight": "npm",
+      "tabindex": [
+        null,
+        null
+      ],
+      "ariaControls": [
+        null,
+        null
+      ],
+      "tabpanels": 0
+    },
+    "surfaces": [
+      {
+        "label": "spring card",
+        "radius": "14px",
+        "shadow": "oklab(0 0 0 / 0.05) 0px 10px 15px -3px | oklab(0 0 0 / 0.05) 0px 4px 6px -4px"
+      },
+      {
+        "label": "quick-add surface",
+        "radius": "18px",
+        "shadow": "oklab(0 0 0 / 0.05) 0px 10px 15px -3px | oklab(0 0 0 / 0.05) 0px 4px 6px -4px"
+      },
+      {
+        "label": "keyboard",
+        "radius": "14px",
+        "shadow": "none"
+      },
+      {
+        "label": "specimen calendar",
+        "radius": "14px",
+        "shadow": "rgba(0, 0, 0, 0.1) 0px 1px 3px 0px | rgba(0, 0, 0, 0.1) 0px 1px 2px -1px"
+      },
+      {
+        "label": "tier cards",
+        "radius": "14px",
+        "shadow": "rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+      },
+      {
+        "label": "install code",
+        "radius": "14px",
+        "shadow": "rgba(0, 0, 0, 0.1) 0px 10px 15px -3px | rgba(0, 0, 0, 0.1) 0px 4px 6px -4px"
+      },
+      {
+        "label": "sample calendar",
+        "radius": "14px",
+        "shadow": "rgba(0, 0, 0, 0.1) 0px 10px 15px -3px | rgba(0, 0, 0, 0.1) 0px 4px 6px -4px"
+      },
+      {
+        "label": "install tablist",
+        "radius": "10px",
+        "shadow": "rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+      },
+      {
+        "label": "outro fragment",
+        "radius": "14px",
+        "shadow": "oklab(0 0 0 / 0.05) 0px 10px 15px -3px | oklab(0 0 0 / 0.05) 0px 4px 6px -4px"
+      }
+    ],
+    "handRolledFocusOutline": "oklab(0.707999 -0.00000712276 0.0000166297 / 0.5) 1px"
+  }
+}

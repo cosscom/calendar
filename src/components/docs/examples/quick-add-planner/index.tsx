@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   Kloq,
+  QUICK_ADD_KINDS,
   formatInstant,
   highlightSegments,
   newEventId,
@@ -13,12 +14,15 @@ import {
   useKloqStore,
   type CalEvent,
 } from "kloq";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
 import { cn } from "@/lib/utils";
+import { Bar } from "../parts";
 import { EVENTS, PHRASES } from "./data";
 
-// the input and the mirror under it must share these metrics exactly
-const TYPE = "px-4 py-2.5 font-sans text-sm leading-6 tracking-normal";
+// each kind's own underline style and tint come from `QUICK_ADD_KINDS[kind].mark`
+const MARK = "rounded-xs underline decoration-2 underline-offset-4";
 
 const dayAfter = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
 
@@ -26,6 +30,7 @@ function Planner() {
   const store = useKloqStore();
   const k = useKloq();
   const inputRef = useRef<HTMLInputElement>(null);
+  const mirrorRef = useRef<HTMLDivElement>(null);
   const [text, setText] = useState("");
   const [added, setAdded] = useState<string | null>(null);
 
@@ -34,7 +39,38 @@ function Planner() {
     const result = parseQuickAdd(text, now, { defaultDurationMin: 60 });
     return { result, preview: quickAddPreview(result, now) };
   }, [text]);
-  const segments = highlightSegments(text, result.tokens);
+  const segments = highlightSegments(text, result.tokens, result.ignored);
+
+  // the mirror takes its box and type from the input it lies on, so it tracks whatever the Input renders
+  useLayoutEffect(() => {
+    const input = inputRef.current;
+    const mirror = mirrorRef.current;
+    if (!input || !mirror) return;
+    const fit = () => {
+      const s = getComputedStyle(input);
+      const frame = mirror.offsetParent?.getBoundingClientRect();
+      const box = input.getBoundingClientRect();
+      Object.assign(mirror.style, {
+        left: `${box.left - (frame?.left ?? 0)}px`,
+        top: `${box.top - (frame?.top ?? 0)}px`,
+        width: `${box.width}px`,
+        height: `${box.height}px`,
+        padding: s.padding,
+        font: s.font,
+        letterSpacing: s.letterSpacing,
+        lineHeight: s.lineHeight,
+      });
+    };
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(input);
+    return () => watch.disconnect();
+  }, []);
+
+  // a sentence wider than the box scrolls inside the input; the mirror has to follow it
+  const follow = () => {
+    if (mirrorRef.current && inputRef.current) mirrorRef.current.scrollLeft = inputRef.current.scrollLeft;
+  };
 
   const commit = () => {
     if (!result.start || !result.end) return;
@@ -56,25 +92,16 @@ function Planner() {
   };
 
   return (
-    <div className="border-b">
-      <div className="relative">
-        <div
-          aria-hidden
-          className={cn("pointer-events-none absolute inset-0 overflow-hidden whitespace-pre text-transparent", TYPE)}
-        >
-          {segments.map((s, i) => (
-            <span
-              key={i}
-              className={cn(s.kind && "rounded-[3px] bg-red-500/10 underline decoration-red-500 decoration-2 underline-offset-4")}
-            >
-              {s.text}
-            </span>
-          ))}
-        </div>
-        <input
+    <>
+      <div className="relative border-b px-4 py-2.5">
+        <Input
           ref={inputRef}
+          nativeInput
           value={text}
           onChange={(e) => setText(e.target.value)}
+          onScroll={follow}
+          onKeyUp={follow}
+          onSelect={follow}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.nativeEvent.isComposing) {
               e.preventDefault();
@@ -85,10 +112,28 @@ function Planner() {
           aria-label="Plan an event in plain English"
           autoComplete="off"
           spellCheck={false}
-          className={cn("relative w-full bg-transparent text-foreground caret-red-500 outline-none placeholder:text-muted-foreground", TYPE)}
         />
+        <div
+          ref={mirrorRef}
+          aria-hidden
+          className="pointer-events-none absolute overflow-hidden whitespace-pre text-transparent"
+        >
+          {segments.map((s, i) => (
+            <span
+              key={i}
+              className={cn(
+                // read, then overruled — a length beside an explicit range, say — is struck through, in no kind's colour
+                s.ignored && "rounded-xs bg-muted line-through decoration-muted-foreground decoration-2",
+                !s.ignored && s.kind && MARK,
+                !s.ignored && s.kind && QUICK_ADD_KINDS[s.kind].mark,
+              )}
+            >
+              {s.text}
+            </span>
+          ))}
+        </div>
       </div>
-      <div className="flex min-h-9 flex-wrap items-center gap-x-4 gap-y-1 border-t px-4 py-1.5 font-mono text-xs text-muted-foreground tabular-nums">
+      <Bar className="tabular-nums">
         {text.trim() ? (
           <>
             <span className="text-foreground">{preview.title}</span>
@@ -98,47 +143,56 @@ function Planner() {
             ))}
             {result.tokens.map((t) => (
               <span key={t.start}>
-                {t.kind} <span className="text-foreground">“{t.text}”</span>
+                <span className={cn("px-0.5", MARK, QUICK_ADD_KINDS[t.kind].mark)}>{QUICK_ADD_KINDS[t.kind].label}</span>{" "}
+                <span className="text-foreground">“{t.text}”</span>
               </span>
             ))}
-            <span className="ml-auto inline-flex items-center gap-1.5">
+            {result.ignored.map((t) => (
+              <span key={t.start}>
+                ignored <s>“{t.text}”</s>
+              </span>
+            ))}
+            <span className="ms-auto inline-flex items-center gap-1.5">
               <Kbd>↵</Kbd> add
             </span>
           </>
         ) : (
           <>
             {PHRASES.map((phrase) => (
-              <button
+              <Button
                 key={phrase}
-                type="button"
+                variant="outline"
+                size="xs"
+                className="max-w-full"
                 onClick={() => {
                   setText(phrase);
                   inputRef.current?.focus();
                 }}
-                className="whitespace-nowrap rounded-md border px-2 py-0.5 transition-colors hover:text-foreground"
               >
-                {phrase}
-              </button>
+                <span className="min-w-0 truncate">{phrase}</span>
+              </Button>
             ))}
             {added ? (
-              <span className="ml-auto truncate text-foreground" aria-live="polite">
-                <span className="text-red-500">✓</span> {added}
+              <span role="status" className="ms-auto text-foreground">
+                <span className="text-success-foreground">✓</span> {added}
               </span>
             ) : null}
           </>
         )}
-      </div>
-    </div>
+      </Bar>
+    </>
   );
 }
 
 export default function QuickAddPlannerExample() {
   return (
-    <div className="h-[34rem]">
-      <Kloq defaultEvents={EVENTS} persistence={false} designMode={false} storage={false}>
-        <Kloq.Toolbar />
-        <Planner />
-      </Kloq>
+    <div className="@container flex flex-col">
+      <div className="h-136">
+        <Kloq defaultEvents={EVENTS} persistence={false} designMode={false} storage={false}>
+          <Planner />
+          <Kloq.Toolbar />
+        </Kloq>
+      </div>
     </div>
   );
 }

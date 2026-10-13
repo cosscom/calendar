@@ -1,11 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   buildClipboardPayload,
   eventsToICS,
   eventsToText,
   looksLikeICS,
   parseClipboardEvents,
+  readEventsFromClipboard,
   rebaseEvents,
+  writeEventsToClipboard,
 } from "./clipboard";
 import {
   formatInstant,
@@ -403,5 +405,129 @@ describe("buildClipboardPayload", () => {
   it("is empty in every flavour for an empty selection", () => {
     const payload = buildClipboardPayload([]);
     expect(payload).toEqual({ events: [], ics: "", text: "" });
+  });
+});
+
+describe("the system clipboard: a readable summary plus the calendar", () => {
+  const events = [timed("a", at(2026, 8, 7, 9), at(2026, 8, 7, 10), { title: "Standup" })];
+  const REAL = "text/calendar";
+  const WEB = "web text/calendar";
+
+  /** Records what was written and hands it back to `read`. `supports: null` is a browser without the method. */
+  const fakeClipboard = (opts: { supports: string[] | null; accepts?: string[] }) => {
+    const accepts = opts.accepts ?? opts.supports ?? [];
+    const writes: Record<string, string>[] = [];
+    const writeText = vi.fn(async (text: string) => void text);
+    class Item {
+      static supports = opts.supports
+        ? (t: string) => t === "text/plain" || opts.supports!.includes(t)
+        : undefined;
+      readonly types: string[];
+      constructor(readonly parts: Record<string, Blob>) {
+        this.types = Object.keys(parts);
+      }
+      getType = async (t: string) => this.parts[t];
+    }
+    let held: Item[] = [];
+    vi.stubGlobal("ClipboardItem", Item);
+    vi.stubGlobal("navigator", {
+      clipboard: {
+        writeText,
+        write: async ([item]: Item[]) => {
+          const refused = item.types.find((t) => t !== "text/plain" && !accepts.includes(t));
+          if (refused) throw new Error(`Type ${refused} not supported on write`);
+          const flat: Record<string, string> = {};
+          for (const t of item.types) flat[t] = await item.parts[t].text();
+          writes.push(flat);
+          held = [item];
+        },
+        read: async () => held,
+      },
+    });
+    const hold = (parts: Record<string, string>) => {
+      held = [new Item(Object.fromEntries(Object.entries(parts).map(([t, data]) => [t, new Blob([data], { type: t })])))];
+    };
+    return { writes, writeText, hold };
+  };
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each([
+    ["only the web type is supported (Chromium)", [WEB], WEB],
+    ["`text/calendar` is supported", [REAL], REAL],
+    ["both are supported", [REAL, WEB], REAL],
+  ])("writes the summary as plain text and the iCalendar in one calendar flavour when %s", async (_, supports, flavour) => {
+    const { writes, writeText } = fakeClipboard({ supports });
+    expect(await writeEventsToClipboard(events)).toBe("rich");
+    expect(writes).toHaveLength(1);
+    expect(Object.keys(writes[0]).sort()).toEqual(["text/plain", flavour].sort());
+    expect(writes[0]["text/plain"]).toContain("Standup");
+    expect(looksLikeICS(writes[0]["text/plain"])).toBe(false);
+    expect(looksLikeICS(writes[0][flavour])).toBe(true);
+    expect(writeText).not.toHaveBeenCalled();
+  });
+
+  it("writes only the summary when neither calendar flavour is supported", async () => {
+    const { writes, writeText } = fakeClipboard({ supports: [] });
+    expect(await writeEventsToClipboard(events)).toBe("text");
+    expect(writes).toEqual([]);
+    expect(writeText).toHaveBeenCalledTimes(1);
+    expect(writeText.mock.calls[0][0]).toContain("Standup");
+    expect(looksLikeICS(writeText.mock.calls[0][0])).toBe(false);
+  });
+
+  it.each([
+    ["accepts `text/calendar`", [REAL, WEB], REAL],
+    ["rejects `text/calendar`", [WEB], WEB],
+  ])("tries each spelling in turn without `supports`, on a browser that %s", async (_, accepts, flavour) => {
+    const { writes } = fakeClipboard({ supports: null, accepts });
+    expect(await writeEventsToClipboard(events)).toBe("rich");
+    expect(writes).toHaveLength(1);
+    expect(Object.keys(writes[0]).sort()).toEqual(["text/plain", flavour].sort());
+  });
+
+  it("writes only the summary when there is no ClipboardItem", async () => {
+    const writeText = vi.fn(async (text: string) => void text);
+    vi.stubGlobal("ClipboardItem", undefined);
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+    expect(await writeEventsToClipboard(events)).toBe("text");
+    const text = writeText.mock.calls[0][0];
+    expect(text).toContain("Standup");
+    expect(looksLikeICS(text)).toBe(false);
+  });
+
+  it.each([[REAL], [WEB]])("pastes its own copy back from %s, not from the summary", async (flavour) => {
+    fakeClipboard({ supports: [flavour] });
+    await writeEventsToClipboard(events);
+    const back = await readEventsFromClipboard();
+    expect(back.source).toBe("system");
+    expect(back.events.map((e) => e.title)).toEqual(["Standup"]);
+    expect(back.events[0].id).not.toBe("a");
+  });
+
+  it("prefers the calendar flavour to iCalendar-looking plain text and to its own buffer", async () => {
+    const ics = (title: string) =>
+      eventsToICS([timed(title, at(2026, 8, 7, 9), at(2026, 8, 7, 10))]);
+    for (const flavour of [REAL, WEB]) {
+      const { hold } = fakeClipboard({ supports: [] });
+      await writeEventsToClipboard(events);
+      hold({ "text/plain": ics("Plain"), [flavour]: ics("Calendar") });
+      const back = await readEventsFromClipboard();
+      expect(back.source, flavour).toBe("system");
+      expect(back.events.map((e) => e.title), flavour).toEqual(["Calendar"]);
+    }
+    const { hold } = fakeClipboard({ supports: [] });
+    hold({ [WEB]: ics("Web"), [REAL]: ics("Real") });
+    expect((await readEventsFromClipboard()).events.map((e) => e.title)).toEqual(["Real"]);
+  });
+
+  it("falls back to its own buffer when the system clipboard holds no calendar", async () => {
+    const { hold } = fakeClipboard({ supports: [] });
+    await writeEventsToClipboard(events);
+    hold({ "text/plain": "Standup\nFri 7 Aug" });
+    const back = await readEventsFromClipboard();
+    expect(back.source).toBe("internal");
+    expect(back.events.map((e) => e.title)).toEqual(["Standup"]);
+    expect(back.events[0].id).not.toBe("a");
   });
 });

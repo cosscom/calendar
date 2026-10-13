@@ -1,0 +1,283 @@
+{
+ "OVL-42": {
+  "status": "fixed",
+  "how": "The palette's own restore is gone: the command primitive (foundation) now records the origin and stands down when focus has moved or another dialog is open. A command that selects an event (quick add, search hit) focuses that event's block itself. Probe, motion and reduced motion: Settings and Keyboard shortcuts opened from ⌘K hold focus at 100 ms and 1 s; closing them returns to the event block; after a quick add focus is on the new event; Escape from the palette returns to where it was opened.",
+  "files": [
+   "packages/kloq/src/calendar/kloq-command.tsx",
+   "packages/kloq/src/calendar/use-return-focus.ts"
+  ],
+  "evidence": [
+   "_probe-r3.json: OVL-42 focus after ⌘K",
+   "_probe-r3.json: OVL-42 focus after ⌘K (reduced motion)",
+   "55-settings-general--light-rm-1440.png"
+  ]
+ },
+ "OVL-60": {
+  "status": "fixed",
+  "how": "Focus is handed back in a layout-effect cleanup, while the panel is still attached: to the event block, or to the grid when the event was deleted. Probe: Escape and ⌘↵ in the title, Escape in the description, click on Done → the event block; Delete from inside the panel → the next focusable block.",
+  "files": [
+   "packages/kloq/src/calendar/use-panel-keys.ts"
+  ],
+  "evidence": [
+   "_probe-r3.json: OVL-60 focus after closing the panel"
+  ]
+ },
+ "OVL-61": {
+  "status": "fixed",
+  "how": "Escape in the inline time editor is preventDefault-ed, which the panel's document listener honours. Probe: existing event → panel stays open, editor closes; new event → panel stays, the typed event survives (16 → 17 blocks). The calendar menu was checked the same way; the reminder and recurrence popups already capture Escape.",
+  "files": [
+   "packages/kloq/src/calendar/event-panel.tsx"
+  ],
+  "evidence": [
+   "_probe-r3.json: OVL-61 Escape in the time editor"
+  ]
+ },
+ "OVL-62": {
+  "status": "fixed",
+  "how": "Parser invariant enforced and tested: every highlighted token is applied and nothing unhighlighted is. A day plus a length starts on that day (09:00, or the default slot when the day is today); a rejected inverted range highlights only its start; 'in 10 minutes' / 'in an hour' is an offset from now; a bare 1–7 reads as afternoon/evening (no test pinned the old reading for those hours; zero-padded hours stay literal). The auditor's 34 phrases are an it.each, plus a property test over 78 phrases. Parser work was delegated; I ran the suite and spot-checked nine phrases but did not review every case.",
+  "files": [
+   "packages/kloq/src/lib/quick-add.ts",
+   "packages/kloq/src/lib/quick-add-view.ts",
+   "packages/kloq/src/lib/quick-add.test.ts",
+   "packages/kloq/src/lib/quick-add-view.test.ts"
+  ],
+  "evidence": [
+   "packages/kloq/src/lib/quick-add.test.ts (describe: the audited phrases)",
+   "51-cmd-quickadd-parsed-crop--light-1440.png"
+  ]
+ },
+ "OVL-63": {
+  "status": "fixed",
+  "how": "The range stays authoritative; the overruled length is no longer left in the title. It is returned in a new `ignored` list, struck through in the field in no kind's colour, and named beside the preview ('ignored: for 90 minutes').",
+  "files": [
+   "packages/kloq/src/lib/quick-add.ts",
+   "packages/kloq/src/lib/quick-add-view.ts",
+   "packages/kloq/src/calendar/quick-add-input.tsx"
+  ],
+  "evidence": [
+   "77-cmd-quickadd-ignored-length-crop--light-1440.png",
+   "_probe-r3.json: OVL-63 OVL-69 quick add marks"
+  ]
+ },
+ "OVL-25": {
+  "status": "fixed",
+  "how": "Bulk copy writes text/plain + web text/calendar where text/calendar is not accepted (probe in Chromium: types ['web text/calendar','text/plain'], both iCalendar, 15 VEVENTs); the plain text is the ICS, so the readable summary is no longer on the system clipboard and the sheet now says 'Copy the selection as .ics'. Bulk labels count what will change and say what is skipped: '15 events selected · skips 1 read-only, 7 repeating', 'Delete 7 events'. The skipping of repeating occurrences is how use-selection.ts resolves a selection (not my file); the menu now tells the truth about it.",
+  "files": [
+   "packages/kloq/src/lib/clipboard.ts",
+   "packages/kloq/src/calendar/context-menu-shared.tsx",
+   "packages/kloq/src/calendar/shortcuts-overlay.tsx"
+  ],
+  "evidence": [
+   "_probe-r3.json: OVL-25 bulk copy and labels",
+   "40-ctx-multi-selection-crop--light-1440.png"
+  ]
+ },
+ "OVL-34": {
+  "status": "fixed",
+  "how": "Below sm the section switcher is a Select and the sheet has one height (the full sheet area); the pane scrolls inside it. Probe at 320 and 375: every section top 48, same height, bottom at the viewport edge, no sideways scroll.",
+  "files": [
+   "packages/kloq/src/calendar/settings-dialog.tsx"
+  ],
+  "evidence": [
+   "55-settings-general--light-320.png",
+   "55b-settings-section-select-open--light-320.png",
+   "57-settings-conferencing--dark-320.png",
+   "_probe-r3.json: OVL-34 settings at 320"
+  ]
+ },
+ "OVL-64": {
+  "status": "fixed",
+  "how": "On the sheet the custom-recurrence editor renders inside the sheet (a slot under the rows), not as a second popup; beside-the-panel popovers are capped to the available width. Probe at 320: inside the sheet, no document overflow, no control outside the editor, the sheet's Done reachable.",
+  "files": [
+   "packages/kloq/src/calendar/rrule-builder.tsx",
+   "packages/kloq/src/calendar/event-panel.tsx"
+  ],
+  "evidence": [
+   "21-rrule-custom-weekly--light-320.png",
+   "25-rrule-ends-on-date--dark-320.png",
+   "_probe-r3.json: OVL-64 custom recurrence at 320"
+  ]
+ },
+ "OVL-69": {
+  "status": "fixed",
+  "how": "Each kind now has its own underline style as well as its colour (date solid, time double, duration dotted, location dashed, person wavy), carried in `mark`, so two kinds that a theme colours alike still differ. The field's legend shows the real mark. QUICK_ADD_KINDS keeps its shape ({ label, mark, swatch }).",
+  "files": [
+   "packages/kloq/src/lib/quick-add-kinds.ts",
+   "packages/kloq/src/calendar/quick-add-input.tsx"
+  ],
+  "evidence": [
+   "78-cmd-quickadd-theme-terminal--dark-1440.png",
+   "78-cmd-quickadd-theme-paper--dark-1440.png",
+   "_probe-r3.json: OVL-63 OVL-69 quick add marks"
+  ]
+ },
+ "OVL-41": {
+  "status": "fixed",
+  "how": "The 350 ms dead window is gone. Only the opening tap's trailing mouse events are swallowed, and the guard ends at the next touchstart. Probe: after the opening tap focus stays on the event block; a tap on Close at +160, +250 and +400 ms closes.",
+  "files": [
+   "packages/kloq/src/calendar/use-anchored-panel.ts"
+  ],
+  "evidence": [
+   "_probe-r3.json: OVL-41 touch sheet taps",
+   "73-touch-panel-recurring--light-375.png"
+  ]
+ },
+ "OVL-68": {
+  "status": "fixed",
+  "how": "Avatar initials are mostly foreground ink tinted by the hue: 7.9–9.6:1 light, 9.0:1 dark. The ⌘ ↵ chips in the primary button are outlined, not filled, so the glyphs sit on the primary fill: 14.5:1 light, 13.9:1 dark. Measured in the default theme only; in other themes the chips now inherit the primary / primary-foreground pair that the theme contrast test guards.",
+  "files": [
+   "packages/kloq/src/calendar/attendee-chip.tsx",
+   "packages/kloq/src/calendar/event-panel.tsx"
+  ],
+  "evidence": [
+   "_probe-r3.json: OVL-68 OVL-20 panel measures (light)",
+   "_probe-r3.json: OVL-68 OVL-20 panel measures (dark)",
+   "07-panel-existing-guests-reminders-crop--dark-1440.png"
+  ]
+ },
+ "OVL-20": {
+  "status": "partial",
+  "how": "Every property row measures 24px with the control centred on its label (offset 0) — input rows included. Left: on phones the Busy/Free control is 12px beside 14px row values, because SegmentedControl size=xs is 12px at every width.",
+  "files": [
+   "packages/kloq/src/calendar/event-panel.tsx",
+   "packages/kloq/src/calendar/panel-rows.tsx"
+  ],
+  "evidence": [
+   "_probe-r3.json: OVL-68 OVL-20 panel measures (light)",
+   "03-panel-new-filled-crop--dark-1440.png"
+  ]
+ },
+ "OVL-22": {
+  "status": "fixed",
+  "how": "Gestures and the range dash are plain text between chips; ⌘ / ⌥ render as Ctrl / Alt off Apple platforms, resolved after mount (no hydration error on reload); the three ⌘K surfaces all carry an esc hint.",
+  "files": [
+   "packages/kloq/src/calendar/kbd-keys.tsx",
+   "packages/kloq/src/calendar/kloq-command.tsx",
+   "packages/kloq/src/calendar/quick-add-input.tsx",
+   "packages/kloq/src/calendar/move-to-input.tsx"
+  ],
+  "evidence": [
+   "_probe-r3.json: OVL-22 key hints off Apple platforms",
+   "61-shortcuts-top--dark-375.png",
+   "42-cmd-empty-crop--light-1440.png"
+  ]
+ },
+ "OVL-70": {
+  "status": "fixed",
+  "how": "'Custom…' writes nothing on open. A control change commits as before; Done on an untouched editor commits the default; Escape and Back leave the event not repeating. Probe: nothing stored on open, after Escape, after Back; FREQ=WEEKLY;BYDAY=FR after Done.",
+  "files": [
+   "packages/kloq/src/calendar/rrule-builder.tsx"
+  ],
+  "evidence": [
+   "_probe-r3.json: OVL-70 custom recurrence commits on confirm"
+  ]
+ },
+ "OVL-72": {
+  "status": "fixed",
+  "how": "For an all-day event a time or a shift under a day is not a destination: the preview says 'all-day events move by date' and Enter does nothing. Both lines use one format.",
+  "files": [
+   "packages/kloq/src/calendar/move-to-input.tsx"
+  ],
+  "evidence": [
+   "_probe-r3.json: OVL-72 move an all-day event",
+   "54-cmd-move-to-parsed--light-375.png"
+  ]
+ },
+ "OVL-33": {
+  "status": "partial",
+  "how": "The sheet's title and footer are pinned, so Close/Discard, Done and Delete are on screen at 320×640. When the panel becomes a sheet — and again whenever it grows — the grid is scrolled so the block sits above it: 0% covered at 768 and 640. Left: at 320×640 the sheet leaves no grid visible, so the block is necessarily covered. The scroll is done from my hook with scrollBy on the grid's scroller; the views owner may prefer to expose a hook for it.",
+  "files": [
+   "packages/kloq/src/calendar/use-anchored-panel.ts",
+   "packages/kloq/src/calendar/event-panel.tsx"
+  ],
+  "evidence": [
+   "_probe-r3.json: OVL-33 sheet at 768x1024",
+   "_probe-r3.json: OVL-33 sheet at 320x640",
+   "03-panel-new-filled--dark-768.png",
+   "03-panel-new-filled--light-320.png"
+  ]
+ },
+ "OVL-71": {
+  "status": "fixed",
+  "how": "Switch rows keep label and switch on one line at every width; only wide controls stack.",
+  "files": [
+   "packages/kloq/src/calendar/settings-dialog.tsx"
+  ],
+  "evidence": [
+   "55-settings-general--light-375.png",
+   "58-settings-notifications--light-320.png"
+  ]
+ },
+ "OVL-13": {
+  "status": "fixed",
+  "how": "The six duration-150 classes use duration-(--overlay-enter); use-history uses EASE_OUT; the delete fade uses the overlay exit duration and EASE_OUT.",
+  "files": [
+   "packages/kloq/src/calendar/panel-rows.tsx",
+   "packages/kloq/src/calendar/calendar-field.tsx",
+   "packages/kloq/src/calendar/reminder-field.tsx",
+   "packages/kloq/src/calendar/rrule-builder.tsx",
+   "packages/kloq/src/calendar/context-menu-shared.tsx",
+   "packages/kloq/src/calendar/recurrence-scope-dialog.tsx",
+   "packages/kloq/src/calendar/use-history.ts"
+  ],
+  "evidence": []
+ },
+ "OVL-52": {
+  "status": "fixed",
+  "how": "The panel no longer subscribes to the event array. useConflicts reads the store through a selector that rescans only when something a conflict depends on changed and keeps its result's identity otherwise. Test: typing a title or description triggers no scan and no re-render through that subscription.",
+  "files": [
+   "packages/kloq/src/calendar/use-conflicts.ts",
+   "packages/kloq/src/calendar/use-conflicts.test.tsx",
+   "packages/kloq/src/calendar/event-panel.tsx"
+  ],
+  "evidence": [
+   "packages/kloq/src/calendar/use-conflicts.test.tsx"
+  ]
+ },
+ "OVL-66": {
+  "status": "deferred",
+  "how": "Routed, not mine: calendar-list.tsx (views fixer).",
+  "files": [],
+  "evidence": []
+ },
+ "OVL-65": {
+  "status": "deferred",
+  "how": "Routed, not mine: calendar-list.tsx (views fixer).",
+  "files": [],
+  "evidence": []
+ },
+ "OVL-24": {
+  "status": "deferred",
+  "how": "Routed, not mine: the panel's mount point, calendar-app.tsx (views fixer).",
+  "files": [],
+  "evidence": []
+ },
+ "OVL-54": {
+  "status": "deferred",
+  "how": "Routed, not mine: the import site, calendar-app.tsx (views fixer).",
+  "files": [],
+  "evidence": []
+ },
+ "OVL-67": {
+  "status": "deferred",
+  "how": "Routed, not mine: ui/input placeholder colour (foundation; the coordinator reports it done).",
+  "files": [],
+  "evidence": []
+ },
+ "VERIFICATION": {
+  "typecheck": "npm run typecheck — 0 errors (root + kloq workspace).",
+  "unit": "npm test — 68 files, 3,808 tests pass. New this round in my area: use-conflicts.test.tsx (5, mine) and the parser tests (delegated: the 34 audited phrases, a 78-phrase property test, offsets, bare hours).",
+  "lint": "Every file I touched or added is clean when linted on its own, apart from errors identical to HEAD: event-panel.tsx (2), event-context-menu.tsx (1), use-history.ts (3), use-event-store.ts (6), onboarding.tsx (1), and one pre-existing warning in use-panel-keys.ts.",
+  "e2e": "calendar + recurrence against :3217, uniquely named logs: 19/20. calendar:66 timed out waiting for /demo to render events, then passed 2/2 alone in 4.9 s; one of my own saves landed during that run and a hot reload is the likely cause. calendar:231 (the month-drag failure I reported last round) now passes.",
+  "sweep": "ROUND=3, re-run in full after the last code change: 14 configs, 1,070 shots, 0 flow failures, 0 covered-target or layout-collision notes. Configs: 320, 375, 768, 1440 in light and dark; 1024 for the panel/settings flows; 2x crops at 1440; reduced-motion passes at 375 and 1440. _report.json records one hydration error and one 'state update on a component that hasn't mounted yet' on three phone configs (dark-320, light-320, light-375). They are the three that ran concurrently in the first batch, and 16 clean loads afterwards (plain, touch-emulated, first-visit, at 320 and 375) produced none, so a hot reload from another save landing mid-hydration is the likely cause; I could not prove it.",
+  "census": "5 hits in my files, all deliberate: event-panel role=dialog; two px-[calc(--spacing(n)-1px)] matching the primitives' inner padding; the quick-add <input> (mirror overlay); settings max-sm:h-[calc(100dvh-(--spacing(12)))] (fills the dialog primitive's phone inset).",
+  "not verified": "No production build, so PERF-10 timings are not re-measured. Contrast was measured in the default theme only. Exit animations are stills only."
+ },
+ "NOTES": {
+  "parser consequences": "Bare hours 1–7 now read as pm, so 'standup 7:30' is 19:30 and 'from 7 to 9' is 19:00–21:00; zero-padded hours ('07:30') are literal. 'gym for 1h for 2h' keeps the first length and ignores the second. '1 hour 30 minutes sync' is 60 minutes with '30 minutes' struck through — coherent, but summing adjacent lengths would be the right reading and is not done.",
+  "lib/move-to.ts (not mine)": "With offsets now parsed, ⌘K move 'in 2 hours' sets the clock to now+2h on the event's existing date (it returned no target before). It should count as a date-and-time change. One line in parseMoveTarget.",
+  "docs now stale": "content/docs/quick-add.mdx (no `ignored`; line 40 says unrecognised text stays in the title); src/components/docs/examples/quick-add-planner/index.tsx:41 should pass result.ignored to highlightSegments.",
+  "bulk operations": "use-selection.ts resolves a selection to store events and drops occurrences of a series, so bulk duplicate / cut / delete skip them. The menu now says so; the behaviour itself is the views owner's.",
+  "sweep script": "emptySlot now looks for a genuinely empty cell: the date rolled over mid-round and the fixed 11:00 slot landed on a seed event. All round-3 shots were retaken after that fix."
+ }
+}

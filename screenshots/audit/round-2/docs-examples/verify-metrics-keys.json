@@ -1,0 +1,2403 @@
+{
+ "booking-page|1440": {
+  "stops": [
+   {
+    "el": "button[tabs-tab](tab)",
+    "name": "Preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "62x20",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Restart preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div[tabs-content](tabpanel)",
+    "name": "book a call withPriya RamanIntro cal",
+    "inCal": false,
+    "inKloq": false,
+    "size": "910x544",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ancestor/paint"
+   },
+   {
+    "el": "button[button]",
+    "name": "Previous",
+    "inCal": false,
+    "inKloq": true,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Next",
+    "inCal": false,
+    "inKloq": true,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div",
+    "name": "10 AM11 AM12 PM1 PM2 PM3 PM4 PM5 PMU",
+    "inCal": true,
+    "inKloq": true,
+    "size": "654x431",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "outline 1px"
+   }
+  ],
+  "count": 6,
+  "noIndicator": [],
+  "offscreen": []
+ },
+ "team-schedule|1440": {
+  "stops": [
+   {
+    "el": "button[tabs-tab](tab)",
+    "name": "Preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "62x20",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Restart preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div[tabs-content](tabpanel)",
+    "name": "4/5 calendars shownyou · sam@lumen.d",
+    "inCal": false,
+    "inKloq": false,
+    "size": "910x721",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ancestor/paint"
+   },
+   {
+    "el": "span[checkbox](checkbox)",
+    "name": "",
+    "inCal": false,
+    "inKloq": false,
+    "size": "16x16",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "span[checkbox](checkbox)",
+    "name": "",
+    "inCal": false,
+    "inKloq": false,
+    "size": "16x16",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "span[checkbox](checkbox)",
+    "name": "",
+    "inCal": false,
+    "inKloq": false,
+    "size": "16x16",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "span[checkbox](checkbox)",
+    "name": "",
+    "inCal": false,
+    "inKloq": false,
+    "size": "16x16",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "span[checkbox](checkbox)",
+    "name": "",
+    "inCal": false,
+    "inKloq": false,
+    "size": "16x16",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Previous week",
+    "inCal": false,
+    "inKloq": true,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Next week",
+    "inCal": false,
+    "inKloq": true,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Today",
+    "inCal": false,
+    "inKloq": true,
+    "size": "51x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[popover-trigger]",
+    "name": "October 2026 — jump to a month",
+    "inCal": false,
+    "inKloq": true,
+    "size": "96x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[menu-trigger]",
+    "name": "Week, calendar view",
+    "inCal": false,
+    "inKloq": true,
+    "size": "96x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Reset",
+    "inCal": false,
+    "inKloq": true,
+    "size": "62x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div(button)",
+    "name": "Platform standup, 9:30 AM – 9:45 AM,",
+    "inCal": true,
+    "inKloq": true,
+    "size": "116x14",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Now",
+    "inCal": false,
+    "inKloq": true,
+    "size": "56x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   }
+  ],
+  "count": 16,
+  "noIndicator": [],
+  "offscreen": []
+ },
+ "room-booking|1440": {
+  "stops": [
+   {
+    "el": "button[tabs-tab](tab)",
+    "name": "Preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "62x20",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Restart preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div[tabs-content](tabpanel)",
+    "name": "TodayMonday, October 12, 2026Timelin",
+    "inCal": false,
+    "inKloq": false,
+    "size": "910x544",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ancestor/paint"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Previous timeline",
+    "inCal": false,
+    "inKloq": true,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Next timeline",
+    "inCal": false,
+    "inKloq": true,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Today",
+    "inCal": false,
+    "inKloq": true,
+    "size": "51x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[popover-trigger]",
+    "name": "Monday, October 12, 2026 — jump to a",
+    "inCal": false,
+    "inKloq": true,
+    "size": "167x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[menu-trigger]",
+    "name": "Timeline, calendar view",
+    "inCal": false,
+    "inKloq": true,
+    "size": "96x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div(button)",
+    "name": "1:1: Priya, 2 PM – 2:30 PM",
+    "inCal": true,
+    "inKloq": true,
+    "size": "40x28",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   }
+  ],
+  "count": 9,
+  "noIndicator": [],
+  "offscreen": []
+ },
+ "shift-roster|1440": {
+  "stops": [
+   {
+    "el": "button[tabs-tab](tab)",
+    "name": "Preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "62x20",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Restart preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div[tabs-content](tabpanel)",
+    "name": "Fernhill Café · this weekAda Okoye40",
+    "inCal": false,
+    "inKloq": false,
+    "size": "910x588",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ancestor/paint"
+   },
+   {
+    "el": "div(button)",
+    "name": "Ada off, All day, Saturday",
+    "inCal": true,
+    "inKloq": true,
+    "size": "768x24",
+    "visibleInFrame": false,
+    "matchesFV": true,
+    "indicator": "ring"
+   }
+  ],
+  "count": 4,
+  "noIndicator": [],
+  "offscreen": []
+ },
+ "conference-agenda|1440": {
+  "stops": [
+   {
+    "el": "button[tabs-tab](tab)",
+    "name": "Preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "62x20",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Restart preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div[tabs-content](tabpanel)",
+    "name": "KinetiConfBerlin · 2 daysProgrammeTi",
+    "inCal": false,
+    "inKloq": false,
+    "size": "910x544",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ancestor/paint"
+   },
+   {
+    "el": "span[segmented-control-item](radio)",
+    "name": "Programme",
+    "inCal": false,
+    "inKloq": true,
+    "size": "94x26",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "outline 2px"
+   },
+   {
+    "el": "button[button]",
+    "name": "Open Wednesday, 14 October 2026",
+    "inCal": false,
+    "inKloq": true,
+    "size": "175x28",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button",
+    "name": "09:00 – 09:30, Registration & coffee",
+    "inCal": false,
+    "inKloq": true,
+    "size": "768x32",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   }
+  ],
+  "count": 6,
+  "noIndicator": [],
+  "offscreen": []
+ },
+ "app-shell|1440": {
+  "stops": [
+   {
+    "el": "button[tabs-tab](tab)",
+    "name": "Preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "62x20",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Restart preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div[tabs-content](tabpanel)",
+    "name": "OrbitInboxProjectsCalendarReportsacm",
+    "inCal": false,
+    "inKloq": false,
+    "size": "910x544",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ancestor/paint"
+   },
+   {
+    "el": "button[button]",
+    "name": "Inbox",
+    "inCal": false,
+    "inKloq": false,
+    "size": "159x28",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Projects",
+    "inCal": false,
+    "inKloq": false,
+    "size": "159x28",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Calendar",
+    "inCal": false,
+    "inKloq": false,
+    "size": "159x28",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Reports",
+    "inCal": false,
+    "inKloq": false,
+    "size": "159x28",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Previous",
+    "inCal": false,
+    "inKloq": true,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Next",
+    "inCal": false,
+    "inKloq": true,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "span[segmented-control-item](radio)",
+    "name": "3 days",
+    "inCal": false,
+    "inKloq": true,
+    "size": "61x26",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "outline 2px"
+   },
+   {
+    "el": "button[button]",
+    "name": "Share",
+    "inCal": false,
+    "inKloq": true,
+    "size": "77x28",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div(button)",
+    "name": "Standup, 9 AM – 9:15 AM, Mon",
+    "inCal": true,
+    "inKloq": true,
+    "size": "218x14",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Now",
+    "inCal": false,
+    "inKloq": true,
+    "size": "56x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   }
+  ],
+  "count": 13,
+  "noIndicator": [],
+  "offscreen": []
+ },
+ "server-sync|1440": {
+  "stops": [
+   {
+    "el": "button[tabs-tab](tab)",
+    "name": "Preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "62x20",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Restart preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div[tabs-content](tabpanel)",
+    "name": "Latency600 msReject writesidleTodayO",
+    "inCal": false,
+    "inKloq": false,
+    "size": "910x561",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ancestor/paint"
+   },
+   {
+    "el": "input",
+    "name": "",
+    "inCal": false,
+    "inKloq": false,
+    "size": "14x14",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "outline 2px"
+   },
+   {
+    "el": "span[switch](switch)",
+    "name": "",
+    "inCal": false,
+    "inKloq": false,
+    "size": "30x18",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Previous week",
+    "inCal": false,
+    "inKloq": true,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Next week",
+    "inCal": false,
+    "inKloq": true,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Today",
+    "inCal": false,
+    "inKloq": true,
+    "size": "51x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[popover-trigger]",
+    "name": "October 2026 — jump to a month",
+    "inCal": false,
+    "inKloq": true,
+    "size": "96x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[menu-trigger]",
+    "name": "Week, calendar view",
+    "inCal": false,
+    "inKloq": true,
+    "size": "96x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Reset",
+    "inCal": false,
+    "inKloq": true,
+    "size": "62x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div(button)",
+    "name": "Standup, 9 AM – 9:30 AM, Mon",
+    "inCal": true,
+    "inKloq": true,
+    "size": "116x30",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Now",
+    "inCal": false,
+    "inKloq": true,
+    "size": "56x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   }
+  ],
+  "count": 13,
+  "noIndicator": [],
+  "offscreen": []
+ },
+ "range-fetching|1440": {
+  "stops": [
+   {
+    "el": "button[tabs-tab](tab)",
+    "name": "Preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "62x20",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Restart preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div[tabs-content](tabpanel)",
+    "name": "TodayOctober 2026WeekResetMon12Tue13",
+    "inCal": false,
+    "inKloq": false,
+    "size": "910x528",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ancestor/paint"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Previous week",
+    "inCal": false,
+    "inKloq": true,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Next week",
+    "inCal": false,
+    "inKloq": true,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Today",
+    "inCal": false,
+    "inKloq": true,
+    "size": "51x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[popover-trigger]",
+    "name": "October 2026 — jump to a month",
+    "inCal": false,
+    "inKloq": true,
+    "size": "96x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[menu-trigger]",
+    "name": "Week, calendar view",
+    "inCal": false,
+    "inKloq": true,
+    "size": "96x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Reset",
+    "inCal": false,
+    "inKloq": true,
+    "size": "62x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div(button)",
+    "name": "Customer call, 8:30 AM – 10 AM, Mon",
+    "inCal": true,
+    "inKloq": true,
+    "size": "116x94",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Now",
+    "inCal": false,
+    "inKloq": true,
+    "size": "56x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   }
+  ],
+  "count": 11,
+  "noIndicator": [],
+  "offscreen": []
+ },
+ "url-state|1440": {
+  "stops": [
+   {
+    "el": "button[tabs-tab](tab)",
+    "name": "Preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "62x20",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Restart preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div[tabs-content](tabpanel)",
+    "name": "TodayOctober 2026WeekResetMon12Tue13",
+    "inCal": false,
+    "inKloq": false,
+    "size": "910x461",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ancestor/paint"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Previous week",
+    "inCal": false,
+    "inKloq": true,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Next week",
+    "inCal": false,
+    "inKloq": true,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Today",
+    "inCal": false,
+    "inKloq": true,
+    "size": "51x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[popover-trigger]",
+    "name": "October 2026 — jump to a month",
+    "inCal": false,
+    "inKloq": true,
+    "size": "96x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[menu-trigger]",
+    "name": "Week, calendar view",
+    "inCal": false,
+    "inKloq": true,
+    "size": "96x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Reset",
+    "inCal": false,
+    "inKloq": true,
+    "size": "62x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div(button)",
+    "name": "Standup, 9 AM – 9:30 AM, Mon",
+    "inCal": true,
+    "inKloq": true,
+    "size": "116x30",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Now",
+    "inCal": false,
+    "inKloq": true,
+    "size": "56x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Copy link",
+    "inCal": false,
+    "inKloq": false,
+    "size": "83x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   }
+  ],
+  "count": 12,
+  "noIndicator": [],
+  "offscreen": []
+ },
+ "custom-persistence|1440": {
+  "stops": [
+   {
+    "el": "button[tabs-tab](tab)",
+    "name": "Preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "62x20",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Restart preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div[tabs-content](tabpanel)",
+    "name": "acmeglobexsessionStorage · kloq-exam",
+    "inCal": false,
+    "inKloq": false,
+    "size": "910x595",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ancestor/paint"
+   },
+   {
+    "el": "span[segmented-control-item](radio)",
+    "name": "acme",
+    "inCal": false,
+    "inKloq": false,
+    "size": "53x26",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "outline 2px"
+   },
+   {
+    "el": "button[button]",
+    "name": "Clear this tenant",
+    "inCal": false,
+    "inKloq": false,
+    "size": "110x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Previous week",
+    "inCal": false,
+    "inKloq": true,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Next week",
+    "inCal": false,
+    "inKloq": true,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Today",
+    "inCal": false,
+    "inKloq": true,
+    "size": "51x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[popover-trigger]",
+    "name": "October 2026 — jump to a month",
+    "inCal": false,
+    "inKloq": true,
+    "size": "96x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[menu-trigger]",
+    "name": "Week, calendar view",
+    "inCal": false,
+    "inKloq": true,
+    "size": "96x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Reset",
+    "inCal": false,
+    "inKloq": true,
+    "size": "62x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div(button)",
+    "name": "Standup, 9 AM – 9:30 AM, Mon",
+    "inCal": true,
+    "inKloq": true,
+    "size": "116x30",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Now",
+    "inCal": false,
+    "inKloq": true,
+    "size": "56x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   }
+  ],
+  "count": 13,
+  "noIndicator": [],
+  "offscreen": []
+ },
+ "ics-import-export|1440": {
+  "stops": [
+   {
+    "el": "button[tabs-tab](tab)",
+    "name": "Preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "62x20",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Restart preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div[tabs-content](tabpanel)",
+    "name": "Import sample feedOpen your own .ics",
+    "inCal": false,
+    "inKloq": false,
+    "size": "910x512",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ancestor/paint"
+   },
+   {
+    "el": "button[button]",
+    "name": "Import sample feed",
+    "inCal": false,
+    "inKloq": true,
+    "size": "127x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Open your own .ics",
+    "inCal": false,
+    "inKloq": true,
+    "size": "127x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Export visible week",
+    "inCal": false,
+    "inKloq": true,
+    "size": "127x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Previous week",
+    "inCal": false,
+    "inKloq": true,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Next week",
+    "inCal": false,
+    "inKloq": true,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Today",
+    "inCal": false,
+    "inKloq": true,
+    "size": "51x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[popover-trigger]",
+    "name": "October 2026 — jump to a month",
+    "inCal": false,
+    "inKloq": true,
+    "size": "96x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[menu-trigger]",
+    "name": "Week, calendar view",
+    "inCal": false,
+    "inKloq": true,
+    "size": "96x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Reset",
+    "inCal": false,
+    "inKloq": true,
+    "size": "62x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div",
+    "name": "1 AM2 AM3 AM4 AM5 AM6 AM7 AM8 AM9 AM",
+    "inCal": true,
+    "inKloq": true,
+    "size": "910x258",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "outline 1px"
+   },
+   {
+    "el": "button[button]",
+    "name": "Now",
+    "inCal": false,
+    "inKloq": true,
+    "size": "56x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   }
+  ],
+  "count": 14,
+  "noIndicator": [],
+  "offscreen": []
+ },
+ "custom-event-block|1440": {
+  "stops": [
+   {
+    "el": "button[tabs-tab](tab)",
+    "name": "Preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "62x20",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Restart preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div[tabs-content](tabpanel)",
+    "name": "TodayOctober 20263 dayspassedrunning",
+    "inCal": false,
+    "inKloq": false,
+    "size": "910x544",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ancestor/paint"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Previous 3 days",
+    "inCal": false,
+    "inKloq": true,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Next 3 days",
+    "inCal": false,
+    "inKloq": true,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Today",
+    "inCal": false,
+    "inKloq": true,
+    "size": "51x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[popover-trigger]",
+    "name": "October 2026 — jump to a month",
+    "inCal": false,
+    "inKloq": true,
+    "size": "96x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[menu-trigger]",
+    "name": "3 days, calendar view",
+    "inCal": false,
+    "inKloq": true,
+    "size": "96x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div(button)",
+    "name": "api, passed, Mon, 8:30 AM – 9:10 AM",
+    "inCal": true,
+    "inKloq": true,
+    "size": "136x41",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Now",
+    "inCal": false,
+    "inKloq": true,
+    "size": "56x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   }
+  ],
+  "count": 10,
+  "noIndicator": [],
+  "offscreen": []
+ },
+ "multi-timezone|1440": {
+  "stops": [
+   {
+    "el": "button[tabs-tab](tab)",
+    "name": "Preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "62x20",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Restart preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div[tabs-content](tabpanel)",
+    "name": "Display zoneLondongutterLondonNew Yo",
+    "inCal": false,
+    "inKloq": false,
+    "size": "910x593",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ancestor/paint"
+   },
+   {
+    "el": "button[select-trigger](combobox)",
+    "name": "London",
+    "inCal": false,
+    "inKloq": false,
+    "size": "128x28",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "span[checkbox](checkbox)",
+    "name": "",
+    "inCal": false,
+    "inKloq": false,
+    "size": "16x16",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "span[checkbox](checkbox)",
+    "name": "",
+    "inCal": false,
+    "inKloq": false,
+    "size": "16x16",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "span[checkbox](checkbox)",
+    "name": "",
+    "inCal": false,
+    "inKloq": false,
+    "size": "16x16",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Previous 3 days",
+    "inCal": false,
+    "inKloq": true,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Next 3 days",
+    "inCal": false,
+    "inKloq": true,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Today",
+    "inCal": false,
+    "inKloq": true,
+    "size": "51x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[popover-trigger]",
+    "name": "October 2026 — jump to a month",
+    "inCal": false,
+    "inKloq": true,
+    "size": "96x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[menu-trigger]",
+    "name": "3 days, calendar view",
+    "inCal": false,
+    "inKloq": true,
+    "size": "96x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Change time zones",
+    "inCal": false,
+    "inKloq": true,
+    "size": "156x18",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div(button)",
+    "name": "Tokyo standup, 1 AM – 1:30 AM, Mon",
+    "inCal": true,
+    "inKloq": true,
+    "size": "246x30",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Now",
+    "inCal": false,
+    "inKloq": true,
+    "size": "56x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   }
+  ],
+  "count": 15,
+  "noIndicator": [],
+  "offscreen": []
+ },
+ "linked-calendars|1440": {
+  "stops": [
+   {
+    "el": "button[tabs-tab](tab)",
+    "name": "Preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "62x20",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Restart preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div[tabs-content](tabpanel)",
+    "name": "shared dateMon, Oct 12, 202613 event",
+    "inCal": false,
+    "inKloq": false,
+    "size": "910x460",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ancestor/paint"
+   },
+   {
+    "el": "button[button]",
+    "name": "Previous",
+    "inCal": false,
+    "inKloq": true,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Next",
+    "inCal": false,
+    "inKloq": true,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button",
+    "name": "Open Monday, October 12, 2026",
+    "inCal": false,
+    "inKloq": true,
+    "size": "20x20",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Previous",
+    "inCal": false,
+    "inKloq": true,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Next",
+    "inCal": false,
+    "inKloq": true,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div(button)",
+    "name": "Standup, 9 AM – 9:15 AM, Mon",
+    "inCal": true,
+    "inKloq": true,
+    "size": "386x14",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Now",
+    "inCal": false,
+    "inKloq": true,
+    "size": "56x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   }
+  ],
+  "count": 10,
+  "noIndicator": [],
+  "offscreen": []
+ },
+ "recurring-events|1440": {
+  "stops": [
+   {
+    "el": "button[tabs-tab](tab)",
+    "name": "Preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "62x20",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Restart preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div[tabs-content](tabpanel)",
+    "name": "StandupSprint reviewPaydayEvery week",
+    "inCal": false,
+    "inKloq": false,
+    "size": "910x544",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ancestor/paint"
+   },
+   {
+    "el": "span[segmented-control-item](radio)",
+    "name": "Standup",
+    "inCal": false,
+    "inKloq": true,
+    "size": "72x26",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "outline 2px"
+   },
+   {
+    "el": "button[menu-trigger]",
+    "name": "Recurrence — Every weekday",
+    "inCal": false,
+    "inKloq": true,
+    "size": "288x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Previous week",
+    "inCal": false,
+    "inKloq": true,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Next week",
+    "inCal": false,
+    "inKloq": true,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Today",
+    "inCal": false,
+    "inKloq": true,
+    "size": "51x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[popover-trigger]",
+    "name": "October 2026 — jump to a month",
+    "inCal": false,
+    "inKloq": true,
+    "size": "96x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[menu-trigger]",
+    "name": "Week, calendar view",
+    "inCal": false,
+    "inKloq": true,
+    "size": "96x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Reset",
+    "inCal": false,
+    "inKloq": true,
+    "size": "62x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div(button)",
+    "name": "Standup, 9 AM – 9:15 AM, Mon",
+    "inCal": true,
+    "inKloq": true,
+    "size": "116x14",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Now",
+    "inCal": false,
+    "inKloq": true,
+    "size": "56x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   }
+  ],
+  "count": 13,
+  "noIndicator": [],
+  "offscreen": []
+ },
+ "commands-and-keys|1440": {
+  "stops": [
+   {
+    "el": "button[tabs-tab](tab)",
+    "name": "Preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "62x20",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Restart preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div[tabs-content](tabpanel)",
+    "name": "press ⌘K · try “focus”G today H L ra",
+    "inCal": false,
+    "inKloq": false,
+    "size": "910x617",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ancestor/paint"
+   },
+   {
+    "el": "span[checkbox](checkbox)",
+    "name": "",
+    "inCal": false,
+    "inKloq": false,
+    "size": "16x16",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Bindings",
+    "inCal": false,
+    "inKloq": false,
+    "size": "66x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Previous week",
+    "inCal": false,
+    "inKloq": true,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Next week",
+    "inCal": false,
+    "inKloq": true,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Today",
+    "inCal": false,
+    "inKloq": true,
+    "size": "51x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[popover-trigger]",
+    "name": "October 2026 — jump to a month",
+    "inCal": false,
+    "inKloq": true,
+    "size": "96x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[menu-trigger]",
+    "name": "Week, calendar view",
+    "inCal": false,
+    "inKloq": true,
+    "size": "96x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Reset",
+    "inCal": false,
+    "inKloq": true,
+    "size": "62x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div(button)",
+    "name": "Standup, 9:30 AM – 9:45 AM, Mon",
+    "inCal": true,
+    "inKloq": true,
+    "size": "116x14",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Now",
+    "inCal": false,
+    "inKloq": true,
+    "size": "56x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   }
+  ],
+  "count": 13,
+  "noIndicator": [],
+  "offscreen": []
+ },
+ "quick-add-planner|1440": {
+  "stops": [
+   {
+    "el": "button[tabs-tab](tab)",
+    "name": "Preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "62x20",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Restart preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div[tabs-content](tabpanel)",
+    "name": "Deep work tomorrow from 9 to 11Lunch",
+    "inCal": false,
+    "inKloq": false,
+    "size": "910x544",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ancestor/paint"
+   },
+   {
+    "el": "input[input]",
+    "name": "Plan an event in plain English",
+    "inCal": false,
+    "inKloq": true,
+    "size": "900x30",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ancestor/paint"
+   },
+   {
+    "el": "button[button]",
+    "name": "Deep work tomorrow from 9 to 11",
+    "inCal": false,
+    "inKloq": true,
+    "size": "211x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Lunch with Sam friday 1pm at Dishoom",
+    "inCal": false,
+    "inKloq": true,
+    "size": "241x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Sync tuesday 2-3pm with jo@acme.com",
+    "inCal": false,
+    "inKloq": true,
+    "size": "251x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Previous week",
+    "inCal": false,
+    "inKloq": true,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Next week",
+    "inCal": false,
+    "inKloq": true,
+    "size": "24x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Today",
+    "inCal": false,
+    "inKloq": true,
+    "size": "51x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[popover-trigger]",
+    "name": "October 2026 — jump to a month",
+    "inCal": false,
+    "inKloq": true,
+    "size": "96x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[menu-trigger]",
+    "name": "Week, calendar view",
+    "inCal": false,
+    "inKloq": true,
+    "size": "96x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Reset",
+    "inCal": false,
+    "inKloq": true,
+    "size": "62x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div(button)",
+    "name": "Standup, 9:30 AM – 9:45 AM, Mon",
+    "inCal": true,
+    "inKloq": true,
+    "size": "116x14",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Now",
+    "inCal": false,
+    "inKloq": true,
+    "size": "56x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   }
+  ],
+  "count": 15,
+  "noIndicator": [],
+  "offscreen": []
+ },
+ "booking-page|375": {
+  "stops": [
+   {
+    "el": "button[tabs-tab](tab)",
+    "name": "Preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "62x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Restart preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "28x28",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div[tabs-content](tabpanel)",
+    "name": "book a call withPriya RamanIntro cal",
+    "inCal": false,
+    "inKloq": false,
+    "size": "333x915",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ancestor/paint"
+   },
+   {
+    "el": "button[button]",
+    "name": "Previous",
+    "inCal": false,
+    "inKloq": true,
+    "size": "28x28",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Next",
+    "inCal": false,
+    "inKloq": true,
+    "size": "28x28",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   }
+  ],
+  "count": 5,
+  "noIndicator": [],
+  "offscreen": []
+ },
+ "team-schedule|375": {
+  "stops": [
+   {
+    "el": "button[tabs-tab](tab)",
+    "name": "Preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "62x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Restart preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "28x28",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div[tabs-content](tabpanel)",
+    "name": "4/5 calendars shownyou · sam@lumen.d",
+    "inCal": false,
+    "inKloq": false,
+    "size": "333x813",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ancestor/paint"
+   },
+   {
+    "el": "span[checkbox](checkbox)",
+    "name": "",
+    "inCal": false,
+    "inKloq": false,
+    "size": "18x18",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "span[checkbox](checkbox)",
+    "name": "",
+    "inCal": false,
+    "inKloq": false,
+    "size": "18x18",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "span[checkbox](checkbox)",
+    "name": "",
+    "inCal": false,
+    "inKloq": false,
+    "size": "18x18",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "span[checkbox](checkbox)",
+    "name": "",
+    "inCal": false,
+    "inKloq": false,
+    "size": "18x18",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "span[checkbox](checkbox)",
+    "name": "",
+    "inCal": false,
+    "inKloq": false,
+    "size": "18x18",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Previous day",
+    "inCal": false,
+    "inKloq": true,
+    "size": "28x28",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Next day",
+    "inCal": false,
+    "inKloq": true,
+    "size": "28x28",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[popover-trigger]",
+    "name": "Mon, Oct 12 — jump to a month",
+    "inCal": false,
+    "inKloq": true,
+    "size": "85x28",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[menu-trigger]",
+    "name": "Day, calendar view",
+    "inCal": false,
+    "inKloq": true,
+    "size": "58x28",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Reset",
+    "inCal": false,
+    "inKloq": true,
+    "size": "70x28",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Now",
+    "inCal": false,
+    "inKloq": true,
+    "size": "62x28",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div(button)",
+    "name": "Platform standup, 9:30 AM – 9:45 AM,",
+    "inCal": true,
+    "inKloq": true,
+    "size": "264x14",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   }
+  ],
+  "count": 15,
+  "noIndicator": [],
+  "offscreen": []
+ },
+ "room-booking|375": {
+  "stops": [
+   {
+    "el": "button[tabs-tab](tab)",
+    "name": "Preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "62x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Restart preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "28x28",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div[tabs-content](tabpanel)",
+    "name": "Mon, Oct 12Timeline4 rooms · 7 AM–7 ",
+    "inCal": false,
+    "inKloq": false,
+    "size": "333x544",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ancestor/paint"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Previous timeline",
+    "inCal": false,
+    "inKloq": true,
+    "size": "28x28",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[tooltip-trigger]",
+    "name": "Next timeline",
+    "inCal": false,
+    "inKloq": true,
+    "size": "28x28",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[popover-trigger]",
+    "name": "Mon, Oct 12 — jump to a month",
+    "inCal": false,
+    "inKloq": true,
+    "size": "16x28",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[menu-trigger]",
+    "name": "Timeline, calendar view",
+    "inCal": false,
+    "inKloq": true,
+    "size": "89x28",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div(button)",
+    "name": "1:1: Priya, 2 PM – 2:30 PM",
+    "inCal": true,
+    "inKloq": true,
+    "size": "40x28",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   }
+  ],
+  "count": 8,
+  "noIndicator": [],
+  "offscreen": []
+ },
+ "shift-roster|375": {
+  "stops": [
+   {
+    "el": "button[tabs-tab](tab)",
+    "name": "Preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "62x24",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "button[button]",
+    "name": "Restart preview",
+    "inCal": false,
+    "inKloq": false,
+    "size": "28x28",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ring"
+   },
+   {
+    "el": "div[tabs-content](tabpanel)",
+    "name": "Fernhill Café · this weekAda Okoye40",
+    "inCal": false,
+    "inKloq": false,
+    "size": "333x645",
+    "visibleInFrame": true,
+    "matchesFV": true,
+    "indicator": "ancestor/paint"
+   },
+   {
+    "el": "div(button)",
+    "name": "Ada off, All day, Saturday",
+    "inCal": true,
+    "inKloq": true,
+    "size": "768x24",
+    "visibleInFrame": false,
+    "matchesFV": true,
+    "indicator": "ring"
+   }
+  ],
+  "count": 4,
+  "noIndicator": [],
+  "offscreen": []
+ },
+ "conference-agenda|375": {
+  "stops": [],
+  "FAILED": "page.evaluate: Target page, context or browser has been closed"
+ }
+}

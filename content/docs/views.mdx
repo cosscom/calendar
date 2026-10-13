@@ -42,6 +42,7 @@ which can be tied to the anchor date the way every other view's range is, or
 pinned independently of it. It's also the one view the [responsive
 collapse](#the-responsive-collapse) leaves alone — there's no narrower n-day
 span to fall back to, so a timeline just scrolls instead of collapsing.
+Passing `lanes` is also what puts it in the stock view switcher, as "Timeline".
 Reach for it when the axis your host cares about is a resource, not a day —
 see [Resource timeline](/docs/timeline) and [Resources & lanes](/docs/resources).
 
@@ -80,9 +81,10 @@ a cursor that always moves one day. `PageUp`/`PageDown` always page — they mea
 A seven-column week squeezed into 360px is unusable — a column is ~43px,
 narrower than a fingertip. So below 640px of the *component's own box* (a
 ResizeObserver, not a media query — a 400px calendar in a desktop sidebar is
-narrow no matter the viewport) the time-grid views collapse to a single day,
-the month draws a dot per event instead of titled chips, and the year becomes a
-month. Between 640px and 900px a week squeezes to three days instead. On by
+narrow no matter the viewport) the time-grid views collapse to a single day
+and the month draws a dot per event instead of titled chips. The year view
+stays a year: it lays its twelve months out in one to four columns to fit
+the box. Between 640px and 900px a week squeezes to three days instead. On by
 default; `responsive={false}` opts out, and
 `responsive={{ breakpoint, mediumBreakpoint, mediumDays, collapseTo }}` tunes
 the tiers.

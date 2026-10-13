@@ -1,27 +1,27 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
-import { Kloq, type KloqView } from "kloq";
-import { mockSeedEvents, registerMockAccounts } from "@/demo/mock-accounts";
+import dynamic from "next/dynamic";
+import { LazyMount } from "@/components/docs/ui/lazy-mount";
+import { Frame, FramePanel } from "@/components/ui/frame";
 import { cn } from "@/lib/utils";
-import { busyWeekday } from "./hero-calendar";
+import { CalendarFrame, THREE_FROM_WED } from "./calendar-frame";
 
-/** A seeded, ephemeral calendar for the install section — what the snippet above it produces. */
-export function SampleCalendar({ view = 3, className }: { view?: KloqView; className?: string }) {
-  useEffect(() => registerMockAccounts(), []);
-  const events = useMemo(() => mockSeedEvents(), []);
+const frame = <CalendarFrame phone={THREE_FROM_WED} narrow={THREE_FROM_WED} wide={THREE_FROM_WED} className="h-full" />;
+
+const Live = dynamic(() => import("./sample-calendar-live").then((m) => m.SampleCalendarLive), {
+  ssr: false,
+  loading: () => frame,
+});
+
+/** A seeded three-day calendar for the install section: what the snippet beside it produces. Loads when it nears the viewport. */
+export function SampleCalendar({ className }: { className?: string }) {
   return (
-    <div className={cn("h-104 overflow-hidden rounded-xl border bg-card shadow-lg", className)}>
-      <Kloq
-        defaultEvents={events}
-        persistence={false}
-        defaultView={view}
-        defaultDate={busyWeekday()}
-        responsive={false}
-        designMode={false}
-      >
-        <Kloq.Toolbar />
-      </Kloq>
-    </div>
+    <Frame className={cn("h-104", className)}>
+      <FramePanel className="min-h-0 flex-1 overflow-clip p-0">
+        <LazyMount className="h-full" near="600px 0px" far="100000px 0px" placeholder={frame}>
+          <Live />
+        </LazyMount>
+      </FramePanel>
+    </Frame>
   );
 }

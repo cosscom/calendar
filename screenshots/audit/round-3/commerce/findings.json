@@ -1,0 +1,317 @@
+{
+ "area": "commerce",
+ "round": 3,
+ "scores": {
+  "primitives": 10.0,
+  "tokens": 10.0,
+  "consistency": 7.0,
+  "responsive_dark": 9.5,
+  "a11y": 10.0,
+  "perf": 10.0
+ },
+ "pass": false,
+ "findings": [
+  {
+   "id": "COM-36",
+   "dimension": "consistency",
+   "severity": "high",
+   "title": "R3- The card no longer strands, but the fix refuses every calendar edit by silently discarding it: a drag leaves the invite labelled with the time it was dropped at, a resize leaves it stuck at the dragged size, the calendar announces 'deleted' / 'moved to …' / 'resized to …' / 'Undone' for changes that never happened, and every edit control in the panel and context menu is enabled and dead",
+   "evidence": [
+    "src/components/pricing/invite.tsx:71-76 (onEventsChange keeps only the RSVP and drops everything else about the invite; kloq is still told the change succeeded) and :159 ('or click the event and answer in the panel — same store')",
+    "packages/kloq/src/lib/calendar-store.ts controlledStore (the controlled contract: the host applies onEventsChange; a refusal is meant to go through onCommit rejecting, which reverts and springs the block home)",
+    "verify-invite.json pointer and pointer-motion (identical with motion reduced and allowed; reproduced a third time at the end of the audit): blockInitial '4:04 PM – 4:34 PM' top 467 h 38 → blockAfterDrag text '5:15 PM – 5:45 PM' top 467 h 38 (still so 3s later; aria-label still says 4:04 – 4:34) → blockAfterResize text '4:04 PM – 5:30 PM' h 111, inline style height 111.233px → blockAfterPanel text back to 4:04 – 4:34 but h still 111",
+    "verify-73-invite-after-resize--light-1440.png (block spans 4:04 to 5:30 beside a card that says 4:04 PM – 4:34 PM; it stays until reload)",
+    "verify-73-invite-after-drag--light-1440.png (block at the 4:04 slot reading '5:15 PM …')",
+    "verify-74-invite-context-menu--light-1440.png (stuck block; Cut, five colours and Delete offered, none does anything)",
+    "verify-invite.json keyboard / panel: live region said 'kloq Source — your copy lands deleted' (panel Delete, Delete, Backspace, phone sheet), '… moved to Wednesday, 4:19 PM – 4:49 PM' (⌥↓), '… moved to Thursday' (⌥→), '… resized to 4:04 PM – 4:49 PM' (⌥⇧↓), 'Undone' / 'Redone' (⌘Z / ⇧⌘Z) — the event never changed in any of them",
+    "verify-invite.json panel.panelControls: title, time, all-day, 5 colours, busy/free, location, video link, repeat, remind, description, optional ×2, remove guest ×2, add guest, Delete event — all enabled; titleEdit: typed 'Renamed by a visitor', field still 'kloq Source — your copy lands'; 2-after-remove-you: 'You' still listed",
+    "verify-70-invite-panel-open--light-1440.png, verify-76-invite-panel-motion--dark-375.png (the full editor, nothing marked read-only)",
+    "verify-invite.json palette-motion 'query move': ⌘K → Move “kloq Source…” to… → 'tomorrow 9am' navigates the calendar to Oct 15–17 with events [] — the invite did not move, so the calendar is empty under 'Your invite is on the calendar.' (verify-75-invite-palette-move-after--light-1440.png)",
+    "what does work: verify-invite.json panelRsvp (Yes / Maybe / No in the panel drive the card), 7-yes-after-all-that and yes-after (the card answers after every attempt); ⌘D, context-menu Duplicate and paste make a second, ordinary event",
+    "not driven (needs a paid session): src/components/registry/landed.tsx:28 hands the welcome page's calendar `events` with no onEventsChange — check it for the same stuck block"
+   ],
+   "instances": 11,
+   "fix": "Refuse through the seam kloq has for it instead of swallowing the change: return a rejecting promise from onCommit for any change to INVITE_ID that is not an RSVP (the block springs home and nothing is announced as done), or mark the invite readOnly and render the RSVP yourself. Either way the panel must not offer Delete / title / time / guests it will ignore. Ask the kloq owner to clear imperatively written height / time text on settle when a controlled host hands back unchanged events.",
+   "files": [
+    "src/components/pricing/invite.tsx",
+    "src/components/pricing/invite-calendar.tsx"
+   ],
+   "touches_shared": true
+  },
+  {
+   "id": "COM-43",
+   "dimension": "consistency",
+   "severity": "low",
+   "title": "R3- The waitlist's share card and confirmation still speak the tier vocabulary the page dropped: the OG image says 'Source is invite-only.', its alt is 'kloq Source waitlist', and the success message says 'your copy of Source' — the page itself says kloq is coming soon and that both npm and the registry are opening in batches",
+   "evidence": [
+    "src/app/waitlist/opengraph-image.tsx:3,9 (unchanged since fa3e1dc; the page copy changed in 109eaec)",
+    "src/components/waitlist/form.tsx:63 (fallback message)",
+    "src/app/waitlist/page.tsx:13-15,46 ('Waitlist — kloq is coming soon', 'We’re opening both in small batches')",
+    "verify-80-og-waitlist-flag-on--light-1200.png",
+    "verify-40-sticky-waitlist-success-568--light-320.png",
+    "verify-copy.json 'on /waitlist' ogImageAlt"
+   ],
+   "instances": 3,
+   "fix": "Title the card from the page ('kloq is coming soon. Get on the calendar.'), alt 'kloq waitlist', and say 'when your copy is ready' in the fallback.",
+   "files": [
+    "src/app/waitlist/opengraph-image.tsx",
+    "src/components/waitlist/form.tsx"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "COM-44",
+   "dimension": "consistency",
+   "severity": "low",
+   "title": "R3- The react-big-calendar page says its numbers were read 'from npm or from react-big-calendar's own pricing page'; there is no such page and the sources listed at its foot are GitHub and npm",
+   "evidence": [
+    "src/components/compare/compare-page.tsx:102 (one template for all three competitors)",
+    "src/lib/compare.ts:370-373 (sources) and :229 ('There is no pricing argument to make against it')",
+    "verify-copy.json 'on /compare/react-big-calendar' and 'off /compare/react-big-calendar' offerSentences"
+   ],
+   "instances": 1,
+   "fix": "Build the sentence from the competitor's sources (or add a per-competitor `sourced` string): 'read from npm and the project's repository' for react-big-calendar.",
+   "files": [
+    "src/components/compare/compare-page.tsx",
+    "src/lib/compare.ts"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "COM-45",
+   "dimension": "consistency",
+   "severity": "low",
+   "title": "R3- The server-painted invite frame does not match the calendar that replaces it: 'All-day' against 'All day' at every width, and below 640px the frame shows a 'Today' button the live day view does not have",
+   "evidence": [
+    "src/components/pricing/invite-frame.tsx:18,25",
+    "verify-extra.json frame-vs-live 375 / 1440 (frame text 'Today All-day …'; live 'Wed, Oct 14 Day Wed 14 All day …' at 375, 'Today October 2026 3 days … All day' at 1440)",
+    "verify-90-invite-frame-nojs--light-375.png vs verify-90-invite-live--light-375.png"
+   ],
+   "instances": 2,
+   "fix": "'All day'; hide the frame's Today below the container breakpoint the grid already switches on.",
+   "files": [
+    "src/components/pricing/invite-frame.tsx"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "COM-46",
+   "dimension": "consistency",
+   "severity": "low",
+   "title": "R3- The invite's panel shows the raw checkout endpoint as its video link ('Meet  https://…/api/checkout') and 'Join call' opens checkout in a new tab — a second way to pay that carries neither the price nor the 'By continuing, you agree to the Kloq Source License' line the card puts on its own checkout button",
+   "evidence": [
+    "src/components/pricing/invite.tsx:61 (meetingUrl) against :180-188 (the licence line, accepted outcome only)",
+    "verify-invite.json panelRsvp.joinLinks (' -> http://localhost:3217/api/checkout target=_blank')",
+    "verify-70-invite-panel-open--light-1440.png, verify-76-invite-panel-motion--dark-375.png"
+   ],
+   "instances": 1,
+   "fix": "Drop meetingUrl (the card is the way to checkout), or point it at /pricing#invite so the price and licence line are on the path.",
+   "files": [
+    "src/components/pricing/invite.tsx"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "COM-47",
+   "dimension": "responsive_dark",
+   "severity": "low",
+   "title": "R3- At 320 the 'what lands' table is 3px wider than its card, so the card scrolls sideways inside itself and the right inset is 9px against 12px on the left",
+   "evidence": [
+    "src/app/pricing/page.tsx:128-150 (auto layout; the first column cannot go below 'LICENSE.kloq.md' in mono)",
+    "verify-table.json pricing 320: containerScrolls true, colWidths [150, 0, 52, 73] = 275 in a 272px card, every 'lines' cell reported outside the card; 375 and up: containerScrolls false",
+    "verify-61-table-pricing--light-320.png"
+   ],
+   "instances": 1,
+   "fix": "wrap-anywhere on the path cell (or text-xs below sm) so the column can give up 3px.",
+   "files": [
+    "src/app/pricing/page.tsx"
+   ],
+   "touches_shared": false
+  },
+  {
+   "id": "COM-48",
+   "dimension": "responsive_dark",
+   "severity": "low",
+   "title": "R3- Restacked comparison table at 320: the in-cell column name 'react-big-calendar' wraps to two lines while 'kloq' takes one, so the two answers in every row start 16px apart",
+   "evidence": [
+    "src/components/compare/compare-page.tsx:55-61 (CellLabel) and :124-131",
+    "62-compare-react-big-calendar-table--light-320.png (the fixer's own shot)",
+    "verify-60-table-react-big-calendar--light-320.png, verify-60-table-react-big-calendar--dark-320.png",
+    "not at 375: verify-60-table-react-big-calendar--light-375.png"
+   ],
+   "instances": 1,
+   "fix": "Give CellLabel a fixed two-line box (min-h-8) or `truncate`, or label the column 'them' below 360px.",
+   "files": [
+    "src/components/compare/compare-page.tsx"
+   ],
+   "touches_shared": false
+  }
+ ],
+ "verification": [
+  {
+   "id": "COM-34",
+   "claimed": "fixed",
+   "verdict": "fixed",
+   "evidence": [
+    "src/components/compare/compare-page.tsx:39-51 (one Reveal outside PanelGrid)",
+    "src/components/compare/ruled.tsx:8,13 (overflow-clip)",
+    "verify-grids.json: 56 page × width × scheme × flag combinations, 685 readings, 2,595 cell readings, motion allowed — read at reading speed, after a one-frame jump, from below (End), after a wheel flick, after reload with scroll restored, after history back, after a hash change: bad []; every grid computes overflow: clip and holds no per-cell Reveal",
+    "verify-20-grid-compare-fullcalendar-g0-in-view--light-1440.png, …-g1-in-view--dark-375.png, verify-20-grid-compare-schedule-x-g1-in-view--light-1440.png",
+    "verify-sweep-*.json: 240 motion-allowed loads, every Reveal brought fully into view rests at opacity 1 with no translate (dim [] everywhere)"
+   ],
+   "note": "The only sub-1 readings are /compare's cards at scrollY 0 when just their top 40–120px are above the fold (mid-entry by design)."
+  },
+  {
+   "id": "COM-04",
+   "claimed": "fixed",
+   "verdict": "fixed",
+   "evidence": [
+    "src/components/pricing/invite.tsx:142,149",
+    "verify-rsvp.json light and dark at 430 / 390 / 375 / 360 / 320: docScrollWidth = viewport, overhang 0, labelCut false, metaCut false; tightest gap 10px ('No — stay on npm' / 'free, forever' at 320)",
+    "verify-30-rsvp-pending--light-320.png, --dark-320.png, --light-360.png"
+   ],
+   "note": ""
+  },
+  {
+   "id": "COM-38",
+   "claimed": "fixed",
+   "verdict": "fixed",
+   "evidence": [
+    "src/components/waitlist/focus-result.ts",
+    "verify-sticky.json at 375×667, 320×568, 375×812, 1440×900: waitlist success (three ways of submitting), 429 failure, RSVP outcome and 'change answer' with the button at the bottom of the screen and directly under the header, token 'Check your inbox': underHeader 0, belowFold 0, focused true in all 40 readings (header bottom 57, result top ≥ 80)",
+    "verify-40-sticky-waitlist-success-568--light-320.png, verify-41-sticky-rsvp-accepted-568--light-320.png, verify-42-sticky-token-sent-568--light-320.png"
+   ],
+   "note": ""
+  },
+  {
+   "id": "COM-36",
+   "claimed": "fixed",
+   "verdict": "partial",
+   "evidence": [
+    "fixed half: verify-invite.json — after panel Delete, Delete / Backspace, context-menu Delete, ⌘X, drag, resize, ⌘K move, undo and redo the invite is still in the store and 'Yes — license the source' still reaches 'You're in.'",
+    "new half: see finding COM-36 (verify-73-invite-after-resize--light-1440.png, verify-73-invite-after-drag--light-1440.png, live-region transcript in verify-invite.json)"
+   ],
+   "note": "The stranded card is gone. The way it was removed — swallowing the change after kloq has already applied it on screen and announced it — leaves the calendar showing and saying things the store does not hold. Re-rated high: it is the hero of /pricing and the breakage follows from the one gesture the page asks for ('Drag things around')."
+  },
+  {
+   "id": "COM-37",
+   "claimed": "fixed",
+   "verdict": "fixed",
+   "evidence": [
+    "verify-copy.json, flag on, /compare and all three competitor pages, main text + title + description + og/twitter + JSON-LD: no '$', '€', 'free', 'paid', 'price', 'tier', 'purchase', 'charge' about kloq; the remaining offer words are about the other library ('react-big-calendar is free', 'Premium plugins', 'a support contract you can buy', 'their own pricing page') or are 'licence' ('Core licence: MIT', 'kloq's source licence covers the team')",
+    "counts agree in each flag state — index card / hero stat / verdict cells: on 1-3, 4-2, 6-1; off 2-3, 4-3, 7-1; 'Four cases' sections hold four cells in both; caption 'kloq and X, side by side'",
+    "flag off: '$299 once, per team', 'Free on npm', 'source tier' present and agree with /pricing ('$299 one-time · per team', 'two tiers')",
+    "verify-80-og-compare-*-flag-on--light-1200.png (no counts, no price; identical bytes in both flag states)",
+    "e2e/waitlist.spec.ts:55-63, :79-85"
+   ],
+   "note": "Left as wording, not scored: the Schedule-X page's 'You license per team, not per project' cell still says kloq's source carries a licence."
+  },
+  {
+   "id": "COM-39",
+   "claimed": "fixed",
+   "verdict": "fixed",
+   "evidence": [
+    "src/components/registry/token-request.tsx:20-23,46,51",
+    "verify-token.json pending at 1440 / 375 dark / 320 (action held with page.route): form aria-busy 'true', submit disabled + aria-disabled + data-loading + spinner, opacity 0.64; postsWhilePending 1 after a forced second click and Enter",
+    "verify-50-token-pending--light-1440.png, --dark-375.png",
+    "Rotate: src/components/registry/rotate-token.tsx (ui/alert-dialog, destructive-outline trigger, solid destructive confirm with loading, cancel 'Keep this token') and the fixer's 94-registry-preview-rotate-confirm--light-1440.png / 94-registry-preview-rotate-pending--dark-375.png, preview-metrics.json (initial focus on 'Keep this token')"
+   ],
+   "note": "The Rotate half is source and the fixer's shots only — the state needs a licensed Stripe customer. Whether the dialog is gone after a successful rotation was checked in Next's source, not in a browser: an action redirect remounts the subtree under the segment's RedirectBoundary (redirect-boundary.js, 'so that we can remount the subtree'), so its open state should not survive."
+  },
+  {
+   "id": "COM-16",
+   "claimed": "fixed",
+   "verdict": "fixed",
+   "evidence": [
+    "src/components/compare/ruled.tsx:22-55 (Table variant=\"prose\" + roles + sr-only caption; no class overrides)",
+    "verify-table.json: data-variant 'prose' on both tables; cell padding 12px, head 10px 12px, vertical-align top, line-height 22.75px on /compare/* and /pricing alike; aria snapshot table → caption → rowgroup → row → columnheader / rowheader / cell at 1440 and 375; AX tree at 320: table 1, row 10, columnheader 4, rowheader 9, cell 27",
+    "restack at 767 / 430 / 375 / 360 / 320 on all three pages: clipped [], outside [], overlaps []",
+    "verify-60-table-fullcalendar--light-375.png, verify-60-table-schedule-x--dark-375.png, verify-61-table-pricing--light-1440.png"
+   ],
+   "note": "Two 320-only nits found while checking: COM-47, COM-48."
+  },
+  {
+   "id": "COM-21",
+   "claimed": "fixed",
+   "verdict": "fixed",
+   "evidence": [
+    "src/components/registry/token-request.tsx:25-28,32",
+    "verify-token.json sent (after the stubbed action redirect) and sent-direct (a plain load of ?sent=1) at three sizes: active element = the role=status alert, tabindex -1, focus-visible ring solid 2px",
+    "verify-50-token-sent--light-1440.png"
+   ],
+   "note": "A stubbed redirect has no Flight data, so the router hard-navigates; the real action soft-navigates and remounts. Both paths mount the alert with sent=true, so the effect runs either way."
+  },
+  {
+   "id": "COM-40",
+   "claimed": "fixed",
+   "verdict": "fixed",
+   "evidence": [
+    "src/components/compare/compare-page.tsx:124,128 (wrap-anywhere)",
+    "verify-table.json react-big-calendar 320 and 360, light and dark: clipped []",
+    "verify-60-table-react-big-calendar--light-320.png"
+   ],
+   "note": ""
+  },
+  {
+   "id": "COM-41",
+   "claimed": "fixed",
+   "verdict": "fixed",
+   "evidence": [
+    "src/app/waitlist/page.tsx:33, src/app/pricing/page.tsx:78",
+    "verify-redirects.json: off /waitlist → 307 → 200 /pricing; on /pricing → 307 → 200 /waitlist; /registry/welcome → /pricing (→ /waitlist when on); never more than two hops, no loop",
+    "verify-extra.json softOff (docs link 'join the waitlist' clicked in selling mode → /pricing, Back → /docs/installation), softOn (soft navigation to /pricing → /waitlist, Back → /compare)",
+    "verify-redirects.json links: every header / footer / main link to either page points at the page that exists in that flag state, except the two docs links in shared_requests"
+   ],
+   "note": "The redirect drops the query string (/pricing?ref=x#faq → /waitlist#faq). Nothing in package.json or the root layout reads campaign parameters today; not scored."
+  },
+  {
+   "id": "COM-42",
+   "claimed": "fixed",
+   "verdict": "fixed",
+   "evidence": [
+    "src/components/registry/landed.tsx:18,28 (useMediaQuery('lg') gates the only render of the dynamic InviteCalendar; the module itself imports no kloq runtime code)",
+    "fixer's preview-metrics.json cal.kloqMounted false at 375 / 768, true at 1440"
+   ],
+   "note": "Source and the fixer's numbers only — the state needs a paid Stripe session and the preview route is gone."
+  },
+  {
+   "id": "COM-33",
+   "claimed": "fixed",
+   "verdict": "fixed",
+   "evidence": [
+    "src/components/landing/tier-cards.tsx:55-56 (plain <a> when sourceHref is set)",
+    "verify-redirects.json 'off links' /pricing: main 'Get the source' -> /api/checkout"
+   ],
+   "note": "Landing owner's file."
+  },
+  {
+   "id": "COM-32",
+   "claimed": "deferred",
+   "verdict": "not-fixed",
+   "evidence": [
+    "src/flags.ts:18-20; src/app/compare/page.tsx:28, src/app/compare/[competitor]/page.tsx:12,31, src/app/waitlist/page.tsx:33, src/app/pricing/page.tsx:78 now each await the flag as well as the chrome"
+   ],
+   "note": "Unchanged, routed, not scored (as in round 2)."
+  }
+ ],
+ "shared_requests": [
+  "Owner decision — /registry/token while the waitlist flag is ON still says 'Enter the email you bought with', 'Purchase email' and 'If that email bought kloq Source' (src/components/registry/views.tsx:59, token-request.tsx:34,48,55). It is the buyers' recovery page, noindex, linked only from the welcome page and the licence email, and the header above it says 'Join waitlist'. Leave, or reword to 'the email on your licence'. Not scored.",
+  "packages/kloq (kloq-views / overlays owner): (1) when a controlled host hands back unchanged events after a drop or resize, the block keeps the imperatively written height and time text (verify-invite.json pointer-motion; verify-73-invite-after-resize--light-1440.png) — clear them on settle; (2) announce() fires before the host has accepted the change; (3) a per-event switch for 'locked but RSVP-able' would let the pricing invite be honest without hand-rolling the RSVP; (4) the ⌘K palette offers 'Reset sample events' in an embed that has none (verify-75-invite-palette--light-1440.png); (5) round 2's now-line note stands: red on load, dark grey after the first drag (verify-73-invite-after-drag--light-1440.png vs verify-70-invite-after-panel-delete--light-1440.png).",
+  "Docs owner: content/docs/installation.mdx:40 and content/docs/registry.mdx:14 hard-code '[join the waitlist](/waitlist)'. In selling mode the sentence still says waitlist and the link lands on /pricing through the redirect (verify-extra.json softOff).",
+  "src/flags.ts + site chrome (COM-32, unchanged): every commerce page is rendered per request because the flag reads cookies/headers; the compare pages and /waitlist now read it themselves too. Precompute would cover all of them.",
+  "Site chrome / dev server: 'Can't perform a React state update on a component that hasn't mounted yet' in 9 of 240 sweep loads and 1 of 56 re-run loads, plus one 'Hydration failed' (/pricing → /waitlist, flag on, light, 1440) and one 'No link element found for chunk' on the 404. Every occurrence falls in a window where other agents were writing source files (00:43–00:59 and 01:16–01:20 by mtime); the 130 loads before 00:43 and the 48 reduced-motion loads have none. Consistent with the documented refresh race; not scored, not proven absent.",
+  "src/components/ui/table.tsx is still a 'use client' module with no state, so every row and cell of both tables is a client component (round 2's note)."
+ ],
+ "notes": [
+  "Tests, from source. e2e/waitlist.spec.ts: the only real POSTs to /api/waitlist are the four in the last test — unparseable body (route.ts:16-20 → 400), {email:'nope'} and {name} with no address (:25-26 → 400), honeypot set (:22 → 202). Each returns before rateLimit (:28) and before calConfigured / submitRoutingForm (:40-51), whatever the environment holds. The form test fulfils **/api/waitlist in the browser; the link crawls are GETs to routes with no POST side effects. No request in the spec can reach Cal.com.",
+  "e2e/pricing.spec.ts: beforeEach skips without FLAGS_SECRET, fulfils **/api/checkout** in the page, and skips if the server ignored the override. The link crawl uses the `request` fixture, which page.route does not cover; it is safe because the exact string '/api/checkout' is deleted from the set first (and asserted present). A checkout href with a query string would slip through — worth a startsWith. '/r/kloq.json' with no Authorization header returns 401 at src/app/r/[name]/route.ts before licenseState. Nothing in the spec reaches Stripe.",
+  "The rate limiter (src/lib/rate-limit.ts) now has no e2e coverage and there is no unit test file for it either.",
+  "No temporary preview route was left behind: `git status --short src/app` shows no untracked path under src/app/registry or anywhere else in this area; src/app/registry holds token/ and welcome/ only.",
+  "Not driven, audited from source and the fixer's 94-registry-preview-* shots: TokenReady (valid and rotated), the Rotate dialog, WelcomeReady, WelcomePending. They need a licensed Stripe customer or a paid Checkout session.",
+  "Sweep: 240 motion-allowed loads (12 URLs × flag on/off × light/dark × 320 / 375 / 768 / 1024 / 1440) + 48 reduced-motion loads: no document overflow, exactly one h1 and one main on every page, no skipped heading level, no text under 4.5:1 (3:1 large) in main, header or footer, no non-inline target under 24px, CLS ≤ 0.02, every Reveal at rest when fully in view. With JavaScript off, /compare, /compare/fullcalendar, /waitlist and /pricing still serve their h1, every Reveal block and the waitlist form's six controls (verify-nojs.json); Reveal is CSS-only, so its rest state does not depend on script.",
+  "Census of this area's files: no raw colour, palette class or alpha-on-text; one raw control (the waitlist honeypot <input hidden>); arbitrary values limited to the invite frame's container breakpoint and the hero's animation delay.",
+  "A probe that came back empty: /registry/token keeps client state across a query-only soft navigation (verify-token.json searchParamNavigationKeepsState), which would leave the Rotate dialog open after its redirect — but action redirects remount the subtree (see COM-39), so it was not raised.",
+  "Round 2's request that scripts/build-registry.mjs generate what-lands.json has landed (build-registry.mjs:142 WHAT_LANDS_PATH)."
+ ],
+ "screenshots": 306
+}

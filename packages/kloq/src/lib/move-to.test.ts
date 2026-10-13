@@ -14,7 +14,7 @@ const NOW = local(2026, 8, 7, 10, 12);
 /** A 90-minute event on Wednesday 5 Aug, 13:00–14:30. */
 const EVENT = { start: local(2026, 8, 5, 13, 0), end: local(2026, 8, 5, 14, 30) };
 
-const move = (input: string, event = EVENT, now = NOW) =>
+const move = (input: string, event: Parameters<typeof parseMoveTarget>[1] = EVENT, now = NOW) =>
   parseMoveTarget(input, event, now);
 
 describe("nothing understood", () => {
@@ -139,5 +139,95 @@ describe("all-day and edge cases", () => {
     };
     const r = move("yesterday", future)!;
     expect(r.start.getTime()).toBeLessThan(future.start.getTime());
+  });
+});
+
+describe("offsets from now", () => {
+  it("moves to that moment, on the day it lands — not the event's own day", () => {
+    const r = move("in 2 hours")!;
+    expect(r.start).toEqual(local(2026, 8, 7, 12, 12));
+    expect(r.end).toEqual(local(2026, 8, 7, 13, 42));
+    expect(r.changed).toEqual({ date: true, time: true });
+    expect(r.relative).toBe(false);
+  });
+
+  it("reads `in an hour` and `in 30 minutes` the same way", () => {
+    expect(move("in an hour")!.start).toEqual(local(2026, 8, 7, 11, 12));
+    expect(move("in 30 minutes")!.start).toEqual(local(2026, 8, 7, 10, 42));
+  });
+
+  it("crosses midnight onto the next day", () => {
+    const late = local(2026, 8, 7, 23, 30);
+    const r = move("in 2 hours", EVENT, late)!;
+    expect(r.start).toEqual(local(2026, 8, 8, 1, 30));
+    expect(r.changed.date).toBe(true);
+  });
+
+  it("leaves a plain clock time on the event's own day", () => {
+    const r = move("3pm")!;
+    expect(r.start).toEqual(local(2026, 8, 5, 15, 0));
+    expect(r.changed).toEqual({ date: false, time: true });
+  });
+
+  it("keeps `+2h` a shift from the event, not from now", () => {
+    const r = move("+2h")!;
+    expect(r.start).toEqual(local(2026, 8, 5, 15, 0));
+    expect(r.relative).toBe(true);
+  });
+});
+
+describe("an all-day event moves by whole days", () => {
+  const DAY = { start: local(2026, 8, 5), end: local(2026, 8, 6), allDay: true };
+  const TODAY = { start: local(2026, 8, 7), end: local(2026, 8, 8), allDay: true };
+
+  it("takes the day and drops the clock", () => {
+    const r = move("tomorrow 3pm", DAY)!;
+    expect([r.start, r.end]).toEqual([local(2026, 8, 8), local(2026, 8, 9)]);
+    expect(r.changed).toEqual({ date: true, time: false });
+    expect(r.tokens.map((t) => t.text)).toEqual(["tomorrow"]);
+  });
+
+  it("moves to the day an offset from now lands on", () => {
+    const r = move("in 2 hours", DAY)!;
+    expect([r.start, r.end]).toEqual([local(2026, 8, 7), local(2026, 8, 8)]);
+    expect(r.changed).toEqual({ date: true, time: false });
+    expect(r.tokens.map((t) => t.text)).toEqual(["in 2 hours"]);
+  });
+
+  it("follows an offset across midnight", () => {
+    const r = move("in 2 hours", TODAY, local(2026, 8, 7, 23, 30))!;
+    expect([r.start, r.end]).toEqual([local(2026, 8, 8), local(2026, 8, 9)]);
+  });
+
+  it.each(["in 2 hours", "today", "today 3pm", "friday"])(
+    "refuses %o when the event is already on that day, rather than commit a no-op",
+    (input) => {
+      expect(move(input, TODAY)).toBeNull();
+    },
+  );
+
+  it.each(["3pm", "+2h", "30 minutes earlier", "noon"])("refuses %o: a time alone names no day", (input) => {
+    expect(move(input, DAY)).toBeNull();
+  });
+
+  it("keeps a multi-day span in whole days", () => {
+    const trip = { start: local(2026, 8, 5), end: local(2026, 8, 8), allDay: true };
+    const r = move("next monday 9am", trip)!;
+    expect([r.start, r.end]).toEqual([local(2026, 8, 17), local(2026, 8, 20)]);
+  });
+
+  it("shifts by whole days on every day of the year, DST changes included", () => {
+    for (let n = 0; n < 366; n++) {
+      const event = { start: local(2026, 1, 1 + n), end: local(2026, 1, 2 + n), allDay: true };
+      expect(move("a day later", event)!.start, String(n)).toEqual(local(2026, 1, 2 + n));
+      expect(move("1 day earlier", event)!.start, String(n)).toEqual(local(2026, 1, n));
+      expect(move("+2 days", event)!.start, String(n)).toEqual(local(2026, 1, 3 + n));
+    }
+  });
+
+  it("leaves a timed event's offset move alone", () => {
+    const r = move("in 2 hours", { ...EVENT, allDay: false })!;
+    expect(r.start).toEqual(local(2026, 8, 7, 12, 12));
+    expect(r.changed).toEqual({ date: true, time: true });
   });
 });

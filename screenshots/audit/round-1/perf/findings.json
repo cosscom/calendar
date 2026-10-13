@@ -1,0 +1,575 @@
+{
+  "area": "perf",
+  "round": 1,
+  "scores": {
+    "primitives": null,
+    "tokens": null,
+    "consistency": null,
+    "responsive_dark": null,
+    "a11y": null,
+    "perf": 1.0
+  },
+  "perf_by_sub_area": {
+    "site": 2.3,
+    "library-runtime": 1.0,
+    "library-bundle": 5.8
+  },
+  "scoring_note": "10 - 2/high - 1/medium - 0.25/low per sub-area, floor 0, one decimal. site: 2 high, 3 medium, 3 low. library-runtime: 2 high, 4 medium, 4 low. library-bundle: 1 high, 2 medium, 1 low. `scores.perf` is the lowest sub-area. Other dimensions are not this agent's to score.",
+  "pass": false,
+  "baseline": "screenshots/audit/round-1/perf/metrics.json (site, library_runtime, library_stress, lighthouse, build, library_static, server), bundle.json (analyzer breakdown per route), react.json (commits/renders per scenario from a --profile --no-mangling build)",
+  "findings": [
+    {
+      "id": "PERF-01",
+      "dimension": "perf",
+      "sub_area": "site",
+      "severity": "high",
+      "category": "larger-refactor",
+      "title": "Every HTML route is server-rendered per request: the root layout's metadata reads the waitlist flag",
+      "measured": "next build marks 23 routes dynamic, including /, /docs/[[...slug]] (44 pages that have generateStaticParams), /compare, /compare/[competitor], /tools/*, /waitlist and /_not-found. Every HTML response carries `Cache-Control: private, no-cache, no-store`. Local server render: / 25 ms, /docs 15 ms median (300 ms for the first / after boot, shiki warming up). The landing page re-runs shiki `codeToHtml` for the install snippets on every request.",
+      "evidence": [
+        "src/app/layout.tsx:27-28 (generateMetadata awaits sourceCta())",
+        "src/flags.ts:6-21 (flag() from flags/next, which reads next/headers — node_modules/flags/dist/next.js:550-551)",
+        "src/components/landing/site-chrome.tsx:8,39",
+        "src/components/landing/upsell.tsx:8",
+        "src/components/landing/tier-cards.tsx:8",
+        "src/components/landing/plan-copy.tsx:6",
+        "src/app/page.tsx:131",
+        "src/app/demo/page.tsx:27 (await searchParams)",
+        "src/components/landing/install-data.tsx:87 (codeToHtml per request)",
+        "metrics.json: build.routes, build.route_counts, server.html_cache_control, server.ttfb_ms_median"
+      ],
+      "instances": 23,
+      "fix": "1) Take the flag read out of the root generateMetadata (make the root description flag-independent or set it per page). 2) Keep the flag but precompute it: add a `proxy.ts` (Next 16's file convention, see node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/proxy.md) that runs the Flags SDK `precompute([waitlist])` and rewrites to a `[code]` segment with `generateStaticParams` from `generatePermutations` — two static variants per page, flips stay instant. Cheaper alternative if a redeploy per flip is acceptable: resolve the flag from an env var at build time. 3) /demo: parse `?events=` on the client inside a Suspense boundary so the page shell is static.",
+      "files": [
+        "src/app/layout.tsx",
+        "src/flags.ts",
+        "src/app/page.tsx",
+        "src/app/demo/page.tsx",
+        "src/components/landing/site-chrome.tsx",
+        "src/components/landing/upsell.tsx",
+        "src/components/landing/tier-cards.tsx",
+        "src/components/landing/plan-copy.tsx",
+        "src/app/pricing/page.tsx",
+        "src/proxy.ts (new)"
+      ],
+      "expected_gain": "Build table shows static/SSG for /, all docs pages, /compare/*, /tools/*, /waitlist (about 13 of 23 dynamic routes become static). HTML becomes CDN-cacheable (`s-maxage`), TTFB drops to edge-cache latency, no function invocation or shiki run per page view.",
+      "risk": "Medium. Routing changes (a rewrite segment) touch every page path; e2e/pricing.spec.ts and e2e/waitlist.spec.ts depend on flag behaviour and /pricing's redirect. No library, drag-engine or store code involved.",
+      "touches_shared": true
+    },
+    {
+      "id": "PERF-02",
+      "dimension": "perf",
+      "sub_area": "site",
+      "severity": "high",
+      "category": "safe-mechanical",
+      "title": "The `landing-rise` entrance animation delays LCP by about 860 ms on every marketing page",
+      "measured": "Unthrottled desktop: /compare FCP 68 ms, LCP 928 ms; /tools/timezones 64 / 928; /tools/spring-easing 64 / 936; /waitlist 68 / 932. LCP lands exactly at FCP + 160 ms delay + 700 ms animation. Mobile profile: /compare FCP 1276, LCP 2176 ms. Lighthouse mobile: /compare FCP 1.2 s, LCP 3.3 s; / LCP 5.1 s. The LCP element in each case is a `.landing-rise` paragraph or its child.",
+      "evidence": [
+        "src/app/globals.css:42-53 (keyframes from opacity 0, 0.7s, fill backwards)",
+        "src/app/compare/page.tsx:33-54",
+        "src/app/tools/page.tsx:33-54",
+        "src/app/waitlist/page.tsx:36-63",
+        "src/app/page.tsx:144-225",
+        "src/app/pricing/page.tsx (5 uses)",
+        "src/components/tools/tool-shell.tsx (3 uses)",
+        "src/components/compare/compare-page.tsx (4 uses)",
+        "metrics.json: site['/compare'].desktop.fcp_ms / lcp_ms / lcp_el, lighthouse['/compare']"
+      ],
+      "instances": 32,
+      "fix": "Stop animating opacity from 0 on hero text. Keep the rise as a `translate`-only animation (opacity stays 1), or apply `landing-rise` only to secondary rows (meta line, CTA row) and let the h1 and lede paint immediately.",
+      "files": [
+        "src/app/globals.css",
+        "src/app/page.tsx",
+        "src/app/compare/page.tsx",
+        "src/app/tools/page.tsx",
+        "src/app/waitlist/page.tsx",
+        "src/app/pricing/page.tsx",
+        "src/components/tools/tool-shell.tsx",
+        "src/components/compare/compare-page.tsx"
+      ],
+      "expected_gain": "LCP equals FCP on the text-led pages: about 930 -> 70 ms desktop, 2.2 s -> 1.3 s on the mobile profile; Lighthouse /compare LCP 3.3 s -> under 2 s.",
+      "risk": "Low. Visual only: the hero no longer fades, it only slides. The landing agent should agree the look.",
+      "touches_shared": true
+    },
+    {
+      "id": "PERF-03",
+      "dimension": "perf",
+      "sub_area": "site",
+      "severity": "medium",
+      "category": "safe-mechanical",
+      "title": "The landing page ships and hydrates three calendars up front; the hero's dynamic import does not split",
+      "measured": "/ loads 391 kB gzip / 1,248 kB decoded JS in 14 initial script tags (a text page such as /compare needs 153 / 498 kB). The 627 kB shared calendar chunk (base-ui 217, kloq/calendar 216, kloq/lib 77, kloq/ui 37, design-mode 30, timeline 29) is in the initial HTML. Main-thread script 163 ms desktop, 634 ms at 4x CPU, 1,271 ms mobile profile; TBT 210-219 ms; hydration finishes at 3.7 s on the mobile profile; 1,666 DOM nodes, 762 listeners. Lighthouse mobile 79, LCP 5.1 s, 157 kB unused JS.",
+      "evidence": [
+        "src/components/landing/hero-calendar-lazy.tsx:4 (static `import { HeroFrame } from \"./hero-calendar\"` next to the dynamic import of the same module on line 8)",
+        "src/app/page.tsx:215,253,279,322,378,406 (HeroCalendarLazy, SpringLab, QuickAddLab, Keyboard, Specimen, SampleCalendar all rendered eagerly)",
+        "src/components/landing/specimen.tsx:115",
+        "src/components/landing/sample-calendar.tsx:15",
+        "metrics.json: site['/'], server.initial_script_tags, lighthouse['/']",
+        "bundle.json: routes['/']"
+      ],
+      "instances": 3,
+      "fix": "Move `HeroFrame` (and `busyWeekday`) into a file that does not import `kloq`, so `dynamic(() => import('./hero-calendar'))` produces a real split. Load Specimen, SampleCalendar and QuickAddLab with `next/dynamic` behind the existing `LazyMount` (src/components/docs/ui/lazy-mount.tsx) with a fixed-height placeholder, so they mount when scrolled near.",
+      "files": [
+        "src/components/landing/hero-calendar-lazy.tsx",
+        "src/components/landing/hero-calendar.tsx",
+        "src/components/landing/sample-calendar.tsx",
+        "src/components/landing/specimen.tsx",
+        "src/app/page.tsx"
+      ],
+      "expected_gain": "Initial JS on / falls to roughly the 160-200 kB gzip of the text pages; the calendar chunk loads after first paint. TBT and hydration time drop by about the calendar's share (script 634 -> about 250 ms at 4x); two of three calendars never mount unless scrolled to.",
+      "risk": "Low to medium. e2e/landing.spec.ts interacts with the hero calendar and may need to wait for it; placeholders must reserve height or this trades TBT for CLS.",
+      "touches_shared": false
+    },
+    {
+      "id": "PERF-04",
+      "dimension": "perf",
+      "sub_area": "site",
+      "severity": "medium",
+      "category": "safe-mechanical",
+      "title": "Every docs page downloads the calendar and all demo components, including text-only pages",
+      "measured": "/docs/api (a reference page with no live calendar) loads 601 kB gzip / 1,875 kB decoded JS in 22 script tags and 59 requests — byte-for-byte the same JS as /docs, which does render a calendar. Mobile profile: hydration at 3.9 s, script 1,172 ms. Lighthouse /docs: 253 kB unused JS, TTI 6.4 s.",
+      "evidence": [
+        "src/components/docs/mdx.tsx:15-22,53-60 (ConstraintsDemo, QuickAddInputDemo, DocDemo, Playground, PropsReference, Example, ExampleGallery, DocsHome imported statically into the one MDX component map every docs page uses)",
+        "metrics.json: site['/docs/api'], site['/docs'], server.initial_script_tags",
+        "bundle.json: routes['/docs/[[...slug]]']"
+      ],
+      "instances": 44,
+      "fix": "In mdx.tsx, load the interactive components through `next/dynamic` (DocDemo, Playground, ConstraintsDemo, QuickAddInputDemo, DocsHome's calendar, ExampleGallery previews) so their chunks are only referenced by pages whose MDX renders them.",
+      "files": [
+        "src/components/docs/mdx.tsx",
+        "src/components/docs/home/docs-home.tsx"
+      ],
+      "expected_gain": "Text docs pages drop to about 250 kB gzip JS (framework + fumadocs shell + search), roughly -350 kB gzip per page view; pages with a demo are unchanged.",
+      "risk": "Low. Demo components get a loading state; give each a fixed-height placeholder. e2e/docs.spec.ts should be re-run.",
+      "touches_shared": false
+    },
+    {
+      "id": "PERF-05",
+      "dimension": "perf",
+      "sub_area": "site",
+      "severity": "medium",
+      "category": "larger-refactor",
+      "title": "One 488 kB stylesheet is render-blocking on every route",
+      "measured": "The global stylesheet is 491,522 bytes raw, 60.5 kB gzip, 46.0 kB brotli, and is loaded by all routes including /_not-found and 190-node pages such as /compare. It holds 2,497 utility rules (328 kB), 20 theme token blocks, the fumadocs preset, 296 `:has()` selectors and 948 `color-mix()` uses. It is the largest decoded resource on the text pages (491 kB against a 229 kB largest script on /compare) and the second-largest on calendar pages.",
+      "evidence": [
+        "src/app/globals.css:1-13 (tailwind + fumadocs preset + @source of packages/kloq/src + kloq.css, all in the root layout's CSS)",
+        "packages/kloq/src/styles/kloq.css:471-1765 (theme blocks)",
+        "metrics.json: build.static_chunks.css, site[*].desktop.network.css"
+      ],
+      "instances": 1,
+      "fix": "Split what is not needed everywhere: move the fumadocs preset imports and docs-only utilities to the docs layout's CSS, and move the non-default theme blocks to a stylesheet loaded on demand (when a theme is chosen, and on the landing Specimen). Exclude tests and benches from the Tailwind `@source` of packages/kloq/src.",
+      "files": [
+        "src/app/globals.css",
+        "src/app/docs/docs.css",
+        "packages/kloq/src/styles/kloq.css"
+      ],
+      "expected_gain": "Roughly 100-150 kB raw (10-15 kB gzip) off the non-docs pages' blocking CSS, and a smaller selector set for every style recalculation. Needs measuring; Tailwind may not split cleanly across two entry points.",
+      "risk": "Medium. Two Tailwind entry points can duplicate or drop utilities; theme switching must load its sheet before applying the attribute or it flashes. Token files are shared with every other audit area.",
+      "touches_shared": true
+    },
+    {
+      "id": "PERF-06",
+      "dimension": "perf",
+      "sub_area": "site",
+      "severity": "low",
+      "category": "safe-mechanical",
+      "title": "Three fonts are preloaded on every page; Geist Sans is only used by one opt-in theme",
+      "measured": "101.7 kB of woff2 in three preloaded files (48.7, 29.6 and 23.4 kB) on every route — 31% of /compare's 326 kB total transfer. `--font-geist-sans` is referenced only by one theme block; Inter is instantiated twice for `--font-sans` and `--font-heading`.",
+      "evidence": [
+        "src/app/layout.tsx:9-21",
+        "packages/kloq/src/styles/kloq.css:1183-1212 (the only use of --font-geist-sans)",
+        "metrics.json: site['/compare'].desktop.network.font, .biggest"
+      ],
+      "instances": 1,
+      "fix": "Set `preload: false` on Geist (sans) so it loads only when that theme is applied; use one Inter instance and point `--font-heading` at `--font-sans` in CSS.",
+      "files": ["src/app/layout.tsx", "src/app/globals.css"],
+      "expected_gain": "About 25-30 kB less preloaded per page view and one fewer high-priority request competing with the stylesheet.",
+      "risk": "Low. The Geist-based theme shows fallback text briefly the first time it is selected.",
+      "touches_shared": true
+    },
+    {
+      "id": "PERF-07",
+      "dimension": "perf",
+      "sub_area": "site",
+      "severity": "low",
+      "category": "safe-mechanical",
+      "title": "`Reveal` keeps below-the-fold sections at opacity 0 until hydration and an IntersectionObserver callback",
+      "measured": "Sections wrapped in <Reveal> are invisible until JS runs; on the mobile profile hydration completes at 2.2-3.7 s (/, /compare, /waitlist). The landing page has 14 Reveal wrappers and the site 44. With JS disabled or failed the content never appears under motion-safe.",
+      "evidence": [
+        "src/components/landing/reveal.tsx:6-33",
+        "src/app/globals.css:57-69",
+        "src/app/page.tsx:238-441 and 30 more across waitlist, tools, compare and pricing pages",
+        "metrics.json: site['/'].mobile.hydrated_ms"
+      ],
+      "instances": 44,
+      "fix": "Make the hidden state opt-in from JS: render visible by default and add the pre-reveal class in an effect only for elements that are below the viewport at mount, or use the CSS `animation-timeline: view()` path the comment already describes with a visible fallback.",
+      "files": ["src/components/landing/reveal.tsx", "src/app/globals.css"],
+      "expected_gain": "Content is visible as soon as HTML and CSS arrive; removes a hydration dependency for anything a fast scroller reaches.",
+      "risk": "Low. Visual timing only.",
+      "touches_shared": true
+    },
+    {
+      "id": "PERF-08",
+      "dimension": "perf",
+      "sub_area": "site",
+      "severity": "low",
+      "category": "safe-mechanical",
+      "title": "The playground pulls shiki's full client bundle for one tsx snippet",
+      "measured": "The docs route's reachable client graph is 14.6 MB: shiki languages 10.2 MB in about 330 lazy chunks, themes 1.3 MB, core 0.77 MB including a 608 kB inlined oniguruma WASM chunk. Build output is 15.5 MB of JS in 394 files. /docs/playground loads 696 kB gzip / 2,303 kB decoded JS (95 kB gzip more than other docs pages) and has the worst TBT on the site: 475 ms at 4x CPU, 561 ms on the mobile profile.",
+      "evidence": [
+        "src/components/docs/playground.tsx:6,184 (DynamicCodeBlock from fumadocs-ui)",
+        "metrics.json: site['/docs/playground'], build.static_chunks",
+        "bundle.json: routes['/docs/[[...slug]]'].by_package"
+      ],
+      "instances": 1,
+      "fix": "Highlight the generated snippet with a fine-grained shiki instance (`shiki/core` + the JavaScript regex engine + the tsx grammar + one theme), or render the snippet with a small token colouriser; either way drop DynamicCodeBlock's full bundle.",
+      "files": ["src/components/docs/playground.tsx"],
+      "expected_gain": "About -95 kB gzip and most of the extra 300 ms TBT on the playground; about 12 MB less build output.",
+      "risk": "Low. Snippet colours must match the server-highlighted blocks.",
+      "touches_shared": false
+    },
+    {
+      "id": "PERF-09",
+      "dimension": "perf",
+      "sub_area": "library-runtime",
+      "severity": "high",
+      "category": "safe-mechanical",
+      "title": "The theme/scheme crossfade puts a 200 ms transition on every element under [data-kloq-root]",
+      "measured": "One click on the scheme toggle on the landing page (1,666 nodes): 33 style recalculations costing 676 ms, 2 long tasks totalling 727 ms, INP 376 ms. At 4x CPU: 2,931 ms of style recalculation, 4 long tasks totalling 3,512 ms, INP 1,480 ms. /docs: INP 168 ms desktop, 688 ms at 4x. Even /compare (194 nodes) spends 220 ms in style. Because the site puts data-kloq-root on <body>, the rule matches the whole page plus ::before and ::after.",
+      "evidence": [
+        "packages/kloq/src/styles/kloq.css:457-468",
+        "packages/kloq/src/lib/themes.ts:69-73,113-117",
+        "packages/kloq/src/calendar/calendar-app.tsx:336-340",
+        "src/app/layout.tsx:73 (<body data-kloq-root>)",
+        "metrics.json: site[*].desktop.scheme_toggle, site[*].cpu4x.scheme_toggle"
+      ],
+      "instances": 3,
+      "fix": "Replace the per-element transition with one compositor crossfade: wrap the class/attribute swap in `document.startViewTransition()` where supported (root snapshot fade, 200 ms) and swap instantly otherwise. Delete the `.kloq-theme-fading … *` rule.",
+      "files": [
+        "packages/kloq/src/styles/kloq.css",
+        "packages/kloq/src/lib/themes.ts",
+        "packages/kloq/src/calendar/calendar-app.tsx"
+      ],
+      "expected_gain": "One style recalculation instead of about 33: toggle INP 376 -> about 60-90 ms on the landing page, 1,480 -> about 250-350 ms at 4x CPU.",
+      "risk": "Low for behaviour: no drag-engine or store code, and no test references `kloq-theme-fading`. The crossfade looks slightly different (whole-surface fade instead of per-property). A view transition briefly blocks pointer input while it runs; keep it at 200 ms or less.",
+      "touches_shared": true
+    },
+    {
+      "id": "PERF-10",
+      "dimension": "perf",
+      "sub_area": "library-runtime",
+      "severity": "high",
+      "category": "safe-mechanical",
+      "title": "The command palette rebuilds a 'Jump to' action for every visible day on every keystroke",
+      "measured": "Opening the palette and typing 21 characters over the year view: 882 ms of script (about 42 ms per key), INP 216 ms, 2 long tasks. At 4x CPU: 3,870 ms of script (about 184 ms per key), 22 long tasks totalling 4,440 ms, worst frame 983 ms, INP 1,000 ms. The same typing over the week view costs 66 ms (255 ms at 4x). React: 50 commits and 2,910 component mounts over the year view against 38 commits and 67 mounts over the week view.",
+      "evidence": [
+        "packages/kloq/src/calendar/kloq-command.tsx:254-538 (`commandActions` memo keyed on `query`)",
+        "packages/kloq/src/calendar/kloq-command.tsx:394-404 (`days.forEach` pushes one action per day — 365 in year view, 42 in month view)",
+        "packages/kloq/src/calendar/kloq-command.tsx:579-590 (same in dateActions)",
+        "packages/kloq/src/lib/event-search.ts:113-120 (formatDayLabel: an uncached toLocaleDateString per day per keystroke)",
+        "packages/kloq/src/calendar/calendar-app.tsx:1322 (`days={view.days}`)",
+        "metrics.json: library_runtime.*.g3_palette_open_and_type_21_chars_over_year_view vs g2_type_palette_21_chars",
+        "react.json: demo.g3_palette_open_and_type_21_chars_over_year_view"
+      ],
+      "instances": 2,
+      "fix": "Split the memo: build the query-independent actions once per open (deps without `query`), and compute only the quick-add and event-search rows per keystroke. Emit per-day jump actions only when the view has 14 or fewer days (year and month already have 'Go to date'). Format day labels through one cached Intl.DateTimeFormat.",
+      "files": [
+        "packages/kloq/src/calendar/kloq-command.tsx",
+        "packages/kloq/src/lib/event-search.ts"
+      ],
+      "expected_gain": "Typing over the year or month view costs the same as over the week view: about 3 ms per key instead of 42 (12 instead of 184 at 4x); INP under 80 ms.",
+      "risk": "Low. No drag-engine or store code. The palette no longer lists 'Jump to <day>' rows in month and year views — a small behaviour change to confirm; unit tests for the command model should still pass.",
+      "touches_shared": false
+    },
+    {
+      "id": "PERF-11",
+      "dimension": "perf",
+      "sub_area": "library-runtime",
+      "severity": "medium",
+      "category": "safe-mechanical",
+      "title": "Year view: every prev/next re-renders all 365 day cells through cn() and an Intl format",
+      "measured": "Six year steps: 270 ms script, 2 long tasks (about 45 ms per step); at 4x CPU 1,154 ms, 6 long tasks totalling 1,321 ms, worst frame 258 ms, INP 272 ms. React: 2,508 component renders for 6 steps (418 per step). Switching month -> year: INP 296 ms and one 265 ms long task at 4x.",
+      "evidence": [
+        "packages/kloq/src/calendar/year-view.tsx:265-309 (YearDay: fullDate() and cn() with tailwind-merge per cell per render)",
+        "packages/kloq/src/lib/event-text.ts:17-18",
+        "metrics.json: library_runtime.*.c_year_nav_3_next_3_prev, b2_view_month_to_year",
+        "react.json: demo.c_year_nav_3_next_3_prev"
+      ],
+      "instances": 1,
+      "fix": "Precompute the two class strings (today / not today) as constants instead of calling cn() per cell; build the aria-label from a cached formatter (formatToParts once per month, or a cached DateTimeFormat). Key cells by day-of-year index so a year step updates text and colour instead of remounting.",
+      "files": ["packages/kloq/src/calendar/year-view.tsx", "packages/kloq/src/lib/event-text.ts"],
+      "expected_gain": "About half the per-step script (target under 25 ms desktop, under 100 ms at 4x), no long task on a year step.",
+      "risk": "Low. Rendering only; aria-labels must stay identical (year-view tests assert them).",
+      "touches_shared": false
+    },
+    {
+      "id": "PERF-12",
+      "dimension": "perf",
+      "sub_area": "library-runtime",
+      "severity": "medium",
+      "category": "larger-refactor",
+      "title": "Any store change re-renders every visible event block and all static chrome",
+      "measured": "Typing 20 characters in the event panel title: 21 commits, 4,179 component renders (199 per keystroke), of which 1,428 had identical props, state and context. All 14 visible EventBlocks re-render on each keystroke although one event changed, because projection and layout hand back new `event` and `layout` objects (EventBlock.event x294, EventBlock.layout x294 changed identity only). Cost today: 78 ms script for 20 keys desktop, 329 ms at 4x (16 ms per key) with 16 events on screen; it grows with the number of visible blocks (the 20k stress set shows 320 per week). The same full pass runs after every drag commit and on opening the panel. Components that re-render with nothing changed: DayHeader (x7 per commit), TimeShade, NowIndicator, GutterZoneLabels, JumpToNow, LiveRegions, ShortcutsOverlay, DesignModeOverlay, DesignModeHint, MonthYearPicker, StepButton, Kbd and the lucide icons; MonthChipBar and AllDayChip re-render for unstable `chip` / `event` props.",
+      "evidence": [
+        "packages/kloq/src/calendar/event-block.tsx:52 (memo with default shallow compare)",
+        "packages/kloq/src/calendar/week-grid.tsx:93-103 (layouts Map rebuilt), 239-262",
+        "packages/kloq/src/calendar/calendar-app.tsx:660-671 (projectEvents re-run on every events change), 1024-1031 (`select` recreated every render), 1121-1244 (MonthView, AgendaView, WeekGrid, AllDayLane, ShortcutsOverlay not memoised)",
+        "packages/kloq/src/calendar/month-view.tsx:240,431 (MonthWeekRow, MonthChipBar not memoised)",
+        "react.json: demo.f2_type_title_20_chars, demo.d_drag_2s, demo.f1_open_event_panel"
+      ],
+      "instances": 14,
+      "fix": "Smallest safe step: give EventBlock, AllDayChip and MonthChipBar a comparator that compares the placed event's fields and `layout.col/cols` by value, and wrap DayHeader, TimeShade, NowIndicator, GutterZoneLabels, JumpToNow, LiveRegions and ShortcutsOverlay in memo. Larger step: have projectEvents reuse the previous PlacedEvent object when its source event and view are unchanged.",
+      "files": [
+        "packages/kloq/src/calendar/event-block.tsx",
+        "packages/kloq/src/calendar/all-day-lane.tsx",
+        "packages/kloq/src/calendar/month-view.tsx",
+        "packages/kloq/src/calendar/week-grid.tsx",
+        "packages/kloq/src/calendar/calendar-app.tsx",
+        "packages/kloq/src/lib/projection.ts"
+      ],
+      "expected_gain": "A title keystroke re-renders the edited block and the panel only: about 199 -> under 40 component renders per keystroke; cost per keystroke stops scaling with the number of visible events.",
+      "risk": "Comparators and memo wrappers: low, but a comparator that forgets a field leaves a stale block, and the slot API lets consumers pass their own EventBlock. Structural sharing in projectEvents: medium to high — it changes object identity that the drag engine reads through `projectedRef` and that 2,800 unit tests may assume; do it only with the full unit suite and e2e (calendar.spec, recurrence.spec) green.",
+      "touches_shared": false
+    },
+    {
+      "id": "PERF-13",
+      "dimension": "perf",
+      "sub_area": "library-runtime",
+      "severity": "medium",
+      "category": "safe-mechanical",
+      "title": "The view-morph FLIP reads and writes per element, forcing one layout per event",
+      "measured": "Year -> Schedule with 20,000 events in the store: 1,451 forced layouts in one switch, 93 ms layout + 333 ms style, one 365 ms long task on desktop; at 4x CPU 423 ms layout + 1,047 ms style and 1,755 ms of long tasks. With 2,000 events: 165 layouts, one 188 ms long task at 4x. With the 16 demo events: 12 layouts.",
+      "evidence": [
+        "packages/kloq/src/calendar/view-morph.ts:43-77 (per element: getAnimations(), getBoundingClientRect(), then el.animate() before the next element is read)",
+        "metrics.json: library_stress['20000'].*.b3_view_year_to_agenda, library_stress['2000'].*.b3_view_year_to_agenda"
+      ],
+      "instances": 1,
+      "fix": "Two passes: read every rect first, then start the animations. Skip the morph entirely above a cap (about 150 elements) and for elements outside the viewport.",
+      "files": ["packages/kloq/src/calendar/view-morph.ts"],
+      "expected_gain": "Forced layouts per switch drop from N to 1; the 20k-event switch goes from a 365 ms long task to roughly the cost of mounting the list.",
+      "risk": "Low. Animation only; no test references playViewMorph. Check the commit-morph path (`before.commit`) still skips the dragged block.",
+      "touches_shared": false
+    },
+    {
+      "id": "PERF-14",
+      "dimension": "perf",
+      "sub_area": "library-runtime",
+      "severity": "medium",
+      "category": "larger-refactor",
+      "title": "The responsive collapse happens after hydration: the server-rendered week grid is replaced by a day view",
+      "measured": "/demo at 390 px: CLS 0.35 in the mobile profile, 0.117 in Lighthouse, one shift at the moment hydration completes (3.8 s). The server HTML is a seven-column week grid scrolled to midnight with a two-row toolbar and no events; after hydration it is a one-column day view scrolled to 8 AM with a one-row toolbar. The same route's LCP element is an event title, so LCP equals hydration time: 3.8 s in the mobile profile, 4.6 s in Lighthouse. /docs/playground shows CLS 0.06 on the mobile profile for the same reason.",
+      "evidence": [
+        "01-demo-server-html-before-hydration--light-390.png",
+        "02-demo-after-hydration--light-390.png",
+        "packages/kloq/src/lib/responsive.ts:103-125 (an unmeasured box resolves to the intent view)",
+        "packages/kloq/src/calendar/calendar-app.tsx:622-623 (events wait for the client)",
+        "src/components/landing/hero-calendar.tsx:26-37 (the hero already works around it with useMediaQuery + key)",
+        "metrics.json: site['/demo'].mobile.cls / top_shifts / lcp_el, lighthouse['/demo']"
+      ],
+      "instances": 2,
+      "fix": "Do not paint a view the client will immediately replace: when `responsive` is on and the width is unknown, render a neutral skeleton (toolbar row and empty surface with reserved height) until the first measurement, or drive the column count from a container query so server and client markup agree. On /demo specifically, render the calendar client-only behind a fixed-height frame as the landing hero does.",
+      "files": [
+        "packages/kloq/src/calendar/calendar-app.tsx",
+        "packages/kloq/src/calendar/use-view-navigation.ts",
+        "packages/kloq/src/lib/responsive.ts",
+        "src/demo/demo-calendar.tsx"
+      ],
+      "expected_gain": "CLS 0.35 -> under 0.05 on phones for /demo and the docs demos.",
+      "risk": "Medium. Changes first-render output of the library for every consumer that uses `responsive` with SSR; the responsive-collapse e2e tests and hydration-mismatch behaviour need checking. The demo-only variant is low risk.",
+      "touches_shared": false
+    },
+    {
+      "id": "PERF-15",
+      "dimension": "perf",
+      "sub_area": "library-runtime",
+      "severity": "low",
+      "category": "larger-refactor",
+      "title": "The drag frame loop reads geometry after it has written, and rewrites unchanged text and attributes each frame",
+      "measured": "A 2.6 s move drag over the demo data: 313 layouts and 378 style recalculations (more than one of each per frame), 33 ms layout + 73 ms style on desktop, 82 + 196 ms at 4x CPU, with no frame over 33 ms and 3 React commits. It only becomes visible at scale: on the 20,000-event set at 4x CPU the same drag spends 291 ms in layout and 572 ms in style, with 3 long tasks. Resize: 194 layouts per 1.4 s.",
+      "evidence": [
+        "packages/kloq/src/calendar/use-drag-engine.ts:80-85 (geom() calls getBoundingClientRect), 210-216 (autoScroll reads, then writes scrollTop), 719-737 (moveFrame calls geom() again after renderMove wrote), 811-830 (textContent written every frame), 661-679 (guide top / data-time written every frame), 1145-1151 (order inside tick)",
+        "metrics.json: library_runtime.*.d_drag_2s, e_resize_1s; library_stress['20000'].cpu4x.d_drag_2s"
+      ],
+      "instances": 3,
+      "fix": "Read the canvas and scroll rects once at the top of each tick and pass them down; write `timeEl.textContent`, guide `top` and `data-time` only when the snapped target changes; skip building the craft-bus frame when nothing subscribes.",
+      "files": ["packages/kloq/src/calendar/use-drag-engine.ts"],
+      "expected_gain": "At most one layout per frame; layout + style time during a drag roughly halves. No visible change at normal data sizes.",
+      "risk": "High relative to the gain. This is the drag engine: hand-tuned easing, auto-scroll and snap behaviour that calendar.spec.ts and recurrence.spec.ts exercise. A rect cached across an auto-scroll write is exactly the kind of bug this invites. Do it last, alone, with e2e and the engine unit tests.",
+      "touches_shared": false
+    },
+    {
+      "id": "PERF-16",
+      "dimension": "perf",
+      "sub_area": "library-runtime",
+      "severity": "low",
+      "category": "larger-refactor",
+      "title": "Mount takes several synchronous passes",
+      "measured": "/demo mount: 5 React commits before idle; 91 ms script on desktop, 404 ms at 4x CPU with 3 long tasks totalling 362 ms; first event block visible at 186 ms desktop, 728 ms at 4x. Switching to month view runs MonthView twice (default slots, then measured slots).",
+      "evidence": [
+        "packages/kloq/src/calendar/calendar-app.tsx:307-316 (portal element created in a layout effect, then setPortalEl)",
+        "packages/kloq/src/calendar/calendar-app.tsx:622-623 (useIsClient gate re-renders the event layer)",
+        "packages/kloq/src/calendar/month-view.tsx:77-94 (setSlots from a layout effect)",
+        "metrics.json: library_runtime.*.a_mount",
+        "react.json: demo.a_mount"
+      ],
+      "instances": 3,
+      "fix": "Create the portal container lazily on first portal use rather than through state at mount; fold the client gate and the first measurement into one pass where possible.",
+      "files": ["packages/kloq/src/calendar/calendar-app.tsx", "packages/kloq/src/ui/portal-container.tsx", "packages/kloq/src/calendar/month-view.tsx"],
+      "expected_gain": "One fewer full render at mount: roughly 15-25% of mount script.",
+      "risk": "Medium. Portals carry the scoped theme and scheme; getting the order wrong shows unthemed popovers.",
+      "touches_shared": false
+    },
+    {
+      "id": "PERF-17",
+      "dimension": "perf",
+      "sub_area": "library-runtime",
+      "severity": "low",
+      "category": "larger-refactor",
+      "title": "Recurrence expansion is recomputed on every projection",
+      "measured": "vitest bench, projectEvents for a week: 0.12 ms at 1,000 events, 1.27 ms at 10,000, 6.4 ms at 50,000. With 10% recurring masters: 3.96 ms, 36.7 ms and 167 ms — about 30 times slower. Projection re-runs on every store change, including each keystroke in the event panel.",
+      "evidence": [
+        "packages/kloq/src/bench/pure.bench.ts:95-124",
+        "packages/kloq/src/calendar/calendar-app.tsx:660-671",
+        "metrics.json: library_static.benches"
+      ],
+      "instances": 1,
+      "fix": "Cache expanded occurrences per (master event object, range) in a WeakMap so unchanged series are not re-expanded.",
+      "files": ["packages/kloq/src/lib/projection.ts", "packages/kloq/src/lib/recurrence.ts"],
+      "expected_gain": "Projection with recurring events approaches the non-recurring cost after the first pass (36.7 -> about 2 ms at 10,000 events).",
+      "risk": "Medium. Touches the projection the store and drag engine depend on; the recurrence unit tests and recurrence.spec.ts must pass. Cache invalidation must follow exdates and overrides.",
+      "touches_shared": false
+    },
+    {
+      "id": "PERF-18",
+      "dimension": "perf",
+      "sub_area": "library-runtime",
+      "severity": "low",
+      "category": "larger-refactor",
+      "title": "The week grid mounts every block in range; at 20,000 events a week step is a long task on slow CPUs",
+      "measured": "20,000 events spread over a year gives 320 blocks in the visible week. Ten week steps: 167 ms script and 279 ms style on desktop (6 long tasks); at 4x CPU 737 ms script, 1,218 ms style, 10 long tasks totalling 2,305 ms (about 230 ms per step). Mount: first block at 343 ms desktop, 1,175 ms at 4x. Month and year views stay flat at that size.",
+      "evidence": [
+        "packages/kloq/src/bench/counts.test.ts:1-13 (the repo's own census names the week grid as the one unbounded surface)",
+        "metrics.json: library_stress['20000'].*.c_nav_next_x10, a_mount"
+      ],
+      "instances": 1,
+      "fix": "Leave as is unless large stores are a target. If they are: render only blocks intersecting the scroll viewport plus a margin.",
+      "files": ["packages/kloq/src/calendar/week-grid.tsx"],
+      "expected_gain": "Step cost bounded by what is on screen.",
+      "risk": "High. The drag engine, marquee and view morph address blocks through the DOM registry; windowing changes what exists. Not recommended in this audit.",
+      "touches_shared": false
+    },
+    {
+      "id": "PERF-19",
+      "dimension": "perf",
+      "sub_area": "library-bundle",
+      "severity": "high",
+      "category": "larger-refactor",
+      "title": "The published bundle does not tree-shake: importing one helper from `kloq` costs as much as importing the calendar",
+      "measured": "From the built dist, `import { formatInstant } from \"kloq\"` bundles to 405.0 kB min / 128.3 kB gzip with esbuild — identical to `import { Kloq }` — and to 163.9 kB / 52.3 kB gzip with Rollup (Kloq: 393.9 / 124.5). With dependencies bundled: 703.7 kB / 228.1 kB gzip. `useKloqStore`, `parseQuickAdd` and `QuickAddInput` cost the same. The subpaths do shake: kloq/themes 3.0 kB, kloq/design-mode 13.7 kB, kloq/settings 41.1 kB. dist/index.js is one 329 kB module (105 kB gzip) with 320 runtime exports; total dist JS 439.7 kB / 145.0 kB gzip. By contrast the site, which consumes TypeScript source, pulls only 5-31 kB of kloq/lib into its tool pages.",
+      "evidence": [
+        "packages/kloq/tsup.config.ts:4-23 (four bundled entries, minified, `\"use client\"` banner on every chunk)",
+        "packages/kloq/package.json:7-9 (sideEffects flags CSS only, but there is only one JS module to prune)",
+        "packages/kloq/src/index.ts (578 lines, 68 export statements)",
+        "metrics.json: library_static.tree_shaking, library_static.files, library_static.barrel",
+        "bundle.json: routes['/tools/timezones'].by_package"
+      ],
+      "instances": 1,
+      "fix": "Publish per-module ESM instead of one bundle (tsup `bundle: false`, or Rollup `preserveModules`) so the `sideEffects` flag lets bundlers drop unused files; or add pure subpath entries for the non-React layers (`kloq/quick-add`, `kloq/recurrence`, `kloq/ics`, `kloq/time`). Keep `\"use client\"` only on files that use React.",
+      "files": [
+        "packages/kloq/tsup.config.ts",
+        "packages/kloq/package.json",
+        "packages/kloq/src/index.ts"
+      ],
+      "expected_gain": "A single helper import falls from 128 kB gzip to a few kB; `import { Kloq }` is unchanged.",
+      "risk": "Medium. Packaging only — no runtime code changes — but the exports map, the registry build (scripts/build-registry.mjs) and the cal.com vendored copy consume the current shape. Module-level side effects (SEED_EVENTS built at import, DEFAULT_SETTINGS, the density singleton) must not be relied on once files can be dropped. Verify with the tree-shaking test in perf-static.mjs.",
+      "touches_shared": false
+    },
+    {
+      "id": "PERF-20",
+      "dimension": "perf",
+      "sub_area": "library-bundle",
+      "severity": "medium",
+      "category": "larger-refactor",
+      "title": "`<Kloq>` statically imports every view and overlay",
+      "measured": "The calendar's client chunk on the site is 627 kB (199 kB gzip): base-ui 217 kB, kloq/calendar 216, kloq/lib 77, kloq/ui 37, design-mode 30, timeline 29, lucide 10. From dist, `Kloq` alone is 394 kB min / 124.5 kB gzip of own code. Timeline (use-timeline-drag 13.2 kB + app), the design-mode overlay, EventPanel (17.8 kB) with RRuleBuilder (11.5 kB), the command menu (11.3 kB plus base-ui combobox) and the shortcuts overlay are all in the initial module graph though none render at mount.",
+      "evidence": [
+        "packages/kloq/src/calendar/calendar-app.tsx:14-17,89-94,118 (DesignModeOverlay, AgendaView, MonthView, YearView, KloqCommandMenu, ShortcutsOverlay, TimelineApp imported statically)",
+        "packages/kloq/src/calendar/slots.ts:36 (EventPanel)",
+        "packages/kloq/src/design-mode/kloq-design-mode.tsx:7-8 (a lazy overlay exists but <Kloq> does not use it)",
+        "bundle.json: routes['/demo'].top_modules"
+      ],
+      "instances": 6,
+      "fix": "Load on first use with React.lazy: the design-mode overlay (already written in kloq-design-mode.tsx), TimelineApp, the command menu, the shortcuts overlay and the event panel. Preload the panel and palette chunks on idle or on first pointer-over so the first open is not delayed.",
+      "files": [
+        "packages/kloq/src/calendar/calendar-app.tsx",
+        "packages/kloq/src/calendar/slots.ts"
+      ],
+      "expected_gain": "Roughly 100-150 kB min (30-45 kB gzip) off the initial calendar chunk, more once base-ui's combobox and dialog go with them.",
+      "risk": "Medium. Lazy boundaries change timing: e2e opens the panel and palette immediately after load, focus management runs on mount, and tests render synchronously. Keeps drag engine and store untouched.",
+      "touches_shared": false
+    },
+    {
+      "id": "PERF-21",
+      "dimension": "perf",
+      "sub_area": "library-bundle",
+      "severity": "medium",
+      "category": "larger-refactor",
+      "title": "dist/styles.css is 254 kB and carries all twenty themes",
+      "measured": "253,923 bytes raw, 29.3 kB gzip, 23.2 kB brotli (it was 223 kB in the 30 Aug build). About 1,300 of kloq.css's 1,765 source lines are theme blocks, each with a two-selector light block and a five-selector dark block.",
+      "evidence": [
+        "packages/kloq/src/styles/entry.css:1-6",
+        "packages/kloq/src/styles/kloq.css:471-1765",
+        "metrics.json: library_static.files['styles.css']"
+      ],
+      "instances": 1,
+      "fix": "Ship the default theme in styles.css and each additional theme as its own file (`kloq/themes/<id>.css`), plus an `all-themes.css` for convenience.",
+      "files": [
+        "packages/kloq/src/styles/kloq.css",
+        "packages/kloq/src/styles/entry.css",
+        "packages/kloq/package.json"
+      ],
+      "expected_gain": "About 60-70 kB raw (5-7 kB gzip) off the default stylesheet for consumers who use one theme.",
+      "risk": "Medium. A packaging and docs change; `setTheme()` and the ⌘K theme list assume every theme's CSS is present. Token files are shared with the foundation audit area.",
+      "touches_shared": true
+    },
+    {
+      "id": "PERF-22",
+      "dimension": "perf",
+      "sub_area": "library-bundle",
+      "severity": "low",
+      "category": "safe-mechanical",
+      "title": "tailwind-merge is bundled for cn() and runs inside per-cell renders",
+      "measured": "tailwind-merge is 53.7 kB raw in every page's client JS (26-52 kB reported per route by the analyzer). cn() is called per render in EventBlock (5 calls) and per cell in YearDay (365 cells per year step).",
+      "evidence": [
+        "packages/kloq/src/lib/utils.ts",
+        "packages/kloq/src/calendar/event-block.tsx:120-133",
+        "packages/kloq/src/calendar/year-view.tsx:286-294",
+        "bundle.json: routes['/demo'].by_package"
+      ],
+      "instances": 2,
+      "fix": "In the hot cells, build class names with plain concatenation or clsx (no merge is needed where the class list is fixed). Keep cn() for components that accept a consumer className.",
+      "files": [
+        "packages/kloq/src/calendar/event-block.tsx",
+        "packages/kloq/src/calendar/year-view.tsx"
+      ],
+      "expected_gain": "Small per-render saving in the two hottest components; no bundle change unless cn() is removed everywhere.",
+      "risk": "Low. Class output must be identical; no engine or store code.",
+      "touches_shared": false
+    }
+  ],
+  "shared_requests": [
+    "src/app/layout.tsx + src/flags.ts + src/components/landing/site-chrome.tsx: remove the flag read from the root metadata and precompute the flag (PERF-01). This decides whether any page can be static, so it should be agreed before other site work.",
+    "src/app/globals.css: change `landing-rise` so hero text is not animated from opacity 0 (PERF-02); make `landing-reveal` visible by default (PERF-07).",
+    "packages/kloq/src/styles/kloq.css:457-468: delete the `.kloq-theme-fading … *` rule in favour of a view-transition crossfade in lib/themes.ts (PERF-09).",
+    "src/app/layout.tsx: `preload: false` on Geist sans, one Inter instance (PERF-06).",
+    "src/app/globals.css / kloq.css theme blocks: split fumadocs CSS and non-default themes out of the global sheet (PERF-05, PERF-21) — coordinate with the foundation/tokens area, which owns those files."
+  ],
+  "not_captured": [
+    "Paint and raster cost. Headless Chromium rasterises in software, so frame times around the palette and dialog backdrops (backdrop-blur in packages/kloq/src/ui/dialog.tsx:40 and ui/command.tsx:48) and the animated box-shadow on a dragged block are not trustworthy here; opening the palette showed 3-4 frames over 33 ms with only 11 ms of script. This needs a headed run with GPU.",
+    "The waitlist-on variant of the site. The flag has no definitions locally and fell back to off.",
+    "Real network conditions on Vercel (brotli, HTTP/2 or 3, edge cache). Local `next start` serves gzip over HTTP/1.1.",
+    "Touch input. All gestures were mouse-driven; the long-press path in the drag engine was not exercised.",
+    "Lighthouse ran once per route from a cached 12.8.2 binary; treat its numbers as indicative."
+  ],
+  "screenshots": 2
+}

@@ -1,0 +1,552 @@
+{
+ "light-375": {
+  "errors": [],
+  "stops": [
+   {
+    "name": "Collapse all sections",
+    "slot": "button",
+    "ring": "ring 1px on button",
+    "fv": true,
+    "inView": true,
+    "size": "28x28"
+   },
+   {
+    "name": "Collapse panel",
+    "slot": "button",
+    "ring": "ring 1px on button",
+    "fv": true,
+    "inView": true,
+    "size": "28x28"
+   },
+   {
+    "name": "Close design mode",
+    "slot": "button",
+    "ring": "ring 1px on button",
+    "fv": true,
+    "inView": true,
+    "size": "28x28"
+   },
+   {
+    "name": "Inspect",
+    "slot": "button",
+    "ring": "ring 1px on button",
+    "fv": true,
+    "inView": true,
+    "size": "349x32"
+   },
+   {
+    "name": "Freeze ⌥ click",
+    "slot": "switch",
+    "ring": "ring 1px on switch",
+    "fv": true,
+    "inView": true,
+    "size": "38x22"
+   },
+   {
+    "name": "Motion",
+    "slot": "button",
+    "ring": "ring 1px on button",
+    "fv": true,
+    "inView": true,
+    "size": "349x32"
+   },
+   {
+    "name": "1×",
+    "slot": "segmented-control-item",
+    "ring": "outline 2px lab(48.496 0 0) offset 2px on segmented-control-item",
+    "fv": true,
+    "inView": true,
+    "size": "33x30"
+   },
+   {
+    "name": "Simulate reduced motion",
+    "slot": "switch",
+    "ring": "ring 1px on switch",
+    "fv": true,
+    "inView": true,
+    "size": "38x22"
+   },
+   {
+    "name": "stiffness",
+    "slot": "slider-thumb",
+    "ring": "outline 2px lab(48.496 0 0) offset 2px on INPUT",
+    "fv": true,
+    "inView": true,
+    "size": "18x18"
+   },
+   {
+    "name": "damping",
+    "slot": "slider-thumb",
+    "ring": "outline 2px lab(48.496 0 0) offset 2px on INPUT",
+    "fv": true,
+    "inView": true,
+    "size": "18x18"
+   },
+   {
+    "name": "duration",
+    "slot": "slider-thumb",
+    "ring": "outline 2px lab(48.496 0 0) offset 2px on INPUT",
+    "fv": true,
+    "inView": true,
+    "size": "18x18"
+   },
+   {
+    "name": "stiffness",
+    "slot": "slider-thumb",
+    "ring": "outline 2px lab(48.496 0 0) offset 2px on INPUT",
+    "fv": true,
+    "inView": true,
+    "size": "18x18"
+   },
+   {
+    "name": "damping",
+    "slot": "slider-thumb",
+    "ring": "outline 2px lab(48.496 0 0) offset 2px on INPUT",
+    "fv": true,
+    "inView": true,
+    "size": "18x18"
+   },
+   {
+    "name": "duration",
+    "slot": "slider-thumb",
+    "ring": "outline 2px lab(48.496 0 0) offset 2px on INPUT",
+    "fv": true,
+    "inView": true,
+    "size": "18x18"
+   },
+   {
+    "name": "stiffness",
+    "slot": "slider-thumb",
+    "ring": "outline 2px lab(48.496 0 0) offset 2px on INPUT",
+    "fv": true,
+    "inView": true,
+    "size": "18x18"
+   },
+   {
+    "name": "damping",
+    "slot": "slider-thumb",
+    "ring": "outline 2px lab(48.496 0 0) offset 2px on INPUT",
+    "fv": true,
+    "inView": true,
+    "size": "18x18"
+   },
+   {
+    "name": "duration",
+    "slot": "slider-thumb",
+    "ring": "outline 2px lab(48.496 0 0) offset 2px on INPUT",
+    "fv": true,
+    "inView": true,
+    "size": "18x18"
+   },
+   {
+    "name": "Overlays",
+    "slot": "button",
+    "ring": "ring 1px on button",
+    "fv": true,
+    "inView": true,
+    "size": "349x32"
+   },
+   {
+    "name": "8pt grid",
+    "slot": "switch",
+    "ring": "ring 1px on switch",
+    "fv": true,
+    "inView": true,
+    "size": "38x22"
+   },
+   {
+    "name": "Snap lines",
+    "slot": "switch",
+    "ring": "ring 1px on switch",
+    "fv": true,
+    "inView": true,
+    "size": "38x22"
+   },
+   {
+    "name": "Hit areas (resize handles)",
+    "slot": "switch",
+    "ring": "ring 1px on switch",
+    "fv": true,
+    "inView": true,
+    "size": "38x22"
+   },
+   {
+    "name": "Dim page",
+    "slot": "switch",
+    "ring": "ring 1px on switch",
+    "fv": true,
+    "inView": true,
+    "size": "38x22"
+   },
+   {
+    "name": "width",
+    "slot": "slider-thumb",
+    "ring": "outline 2px lab(48.496 0 0) offset 2px on INPUT",
+    "fv": true,
+    "inView": true,
+    "size": "18x18"
+   },
+   {
+    "name": "375px, phone",
+    "slot": "toggle",
+    "ring": "ring 1px on toggle",
+    "fv": true,
+    "inView": true,
+    "size": "38x28"
+   },
+   {
+    "name": "Theme",
+    "slot": "button",
+    "ring": "ring 1px on button",
+    "fv": true,
+    "inView": true,
+    "size": "349x32"
+   },
+   {
+    "name": "Light",
+    "slot": "segmented-control-item",
+    "ring": "outline 2px lab(48.496 0 0) offset 2px on segmented-control-item",
+    "fv": true,
+    "inView": true,
+    "size": "54x30"
+   },
+   {
+    "name": "Coss",
+    "slot": "toggle",
+    "ring": "ring 1px on toggle",
+    "fv": true,
+    "inView": true,
+    "size": "62x28"
+   },
+   {
+    "name": "Dracula",
+    "slot": "toggle",
+    "ring": "ring 1px on toggle",
+    "fv": true,
+    "inView": true,
+    "size": "79x28"
+   },
+   {
+    "name": "Cal.com",
+    "slot": "toggle",
+    "ring": "ring 1px on toggle",
+    "fv": true,
+    "inView": true,
+    "size": "83x28"
+   },
+   {
+    "name": "Network",
+    "slot": "button",
+    "ring": "ring 1px on button",
+    "fv": true,
+    "inView": true,
+    "size": "349x32"
+   },
+   {
+    "name": "Async server",
+    "slot": "switch",
+    "ring": "ring 1px on switch",
+    "fv": true,
+    "inView": true,
+    "size": "38x22"
+   },
+   {
+    "name": "latency",
+    "slot": "slider-thumb",
+    "ring": "outline 2px lab(48.496 0 0) offset 2px on INPUT",
+    "fv": true,
+    "inView": true,
+    "size": "18x18"
+   },
+   {
+    "name": "25%",
+    "slot": "segmented-control-item",
+    "ring": "outline 2px lab(48.496 0 0) offset 2px on segmented-control-item",
+    "fv": true,
+    "inView": true,
+    "size": "51x30"
+   }
+  ],
+  "noRing": [],
+  "outOfView": []
+ },
+ "dark-1440": {
+  "errors": [],
+  "stops": [
+   {
+    "name": "Move panel to the next corne",
+    "slot": "button",
+    "ring": "ring 1px on button",
+    "fv": true,
+    "inView": true,
+    "size": "24x24"
+   },
+   {
+    "name": "Collapse all sections",
+    "slot": "button",
+    "ring": "ring 1px on button",
+    "fv": true,
+    "inView": true,
+    "size": "24x24"
+   },
+   {
+    "name": "Collapse panel",
+    "slot": "button",
+    "ring": "ring 1px on button",
+    "fv": true,
+    "inView": true,
+    "size": "24x24"
+   },
+   {
+    "name": "Close design mode",
+    "slot": "button",
+    "ring": "ring 1px on button",
+    "fv": true,
+    "inView": true,
+    "size": "24x24"
+   },
+   {
+    "name": "Inspect",
+    "slot": "button",
+    "ring": "ring 1px on button",
+    "fv": true,
+    "inView": true,
+    "size": "278x28"
+   },
+   {
+    "name": "Freeze ⌥ click",
+    "slot": "switch",
+    "ring": "ring 1px on switch",
+    "fv": true,
+    "inView": true,
+    "size": "30x18"
+   },
+   {
+    "name": "Motion",
+    "slot": "button",
+    "ring": "ring 1px on button",
+    "fv": true,
+    "inView": true,
+    "size": "278x28"
+   },
+   {
+    "name": "1×",
+    "slot": "segmented-control-item",
+    "ring": "outline 2px lab(48.496 0 0) offset 2px on segmented-control-item",
+    "fv": true,
+    "inView": true,
+    "size": "31x26"
+   },
+   {
+    "name": "Simulate reduced motion",
+    "slot": "switch",
+    "ring": "ring 1px on switch",
+    "fv": true,
+    "inView": true,
+    "size": "30x18"
+   },
+   {
+    "name": "stiffness",
+    "slot": "slider-thumb",
+    "ring": "outline 2px lab(48.496 0 0) offset 2px on INPUT",
+    "fv": true,
+    "inView": true,
+    "size": "14x14"
+   },
+   {
+    "name": "damping",
+    "slot": "slider-thumb",
+    "ring": "outline 2px lab(48.496 0 0) offset 2px on INPUT",
+    "fv": true,
+    "inView": true,
+    "size": "14x14"
+   },
+   {
+    "name": "duration",
+    "slot": "slider-thumb",
+    "ring": "outline 2px lab(48.496 0 0) offset 2px on INPUT",
+    "fv": true,
+    "inView": true,
+    "size": "14x14"
+   },
+   {
+    "name": "stiffness",
+    "slot": "slider-thumb",
+    "ring": "outline 2px lab(48.496 0 0) offset 2px on INPUT",
+    "fv": true,
+    "inView": true,
+    "size": "14x14"
+   },
+   {
+    "name": "damping",
+    "slot": "slider-thumb",
+    "ring": "outline 2px lab(48.496 0 0) offset 2px on INPUT",
+    "fv": true,
+    "inView": true,
+    "size": "14x14"
+   },
+   {
+    "name": "duration",
+    "slot": "slider-thumb",
+    "ring": "outline 2px lab(48.496 0 0) offset 2px on INPUT",
+    "fv": true,
+    "inView": true,
+    "size": "14x14"
+   },
+   {
+    "name": "stiffness",
+    "slot": "slider-thumb",
+    "ring": "outline 2px lab(48.496 0 0) offset 2px on INPUT",
+    "fv": true,
+    "inView": true,
+    "size": "14x14"
+   },
+   {
+    "name": "damping",
+    "slot": "slider-thumb",
+    "ring": "outline 2px lab(48.496 0 0) offset 2px on INPUT",
+    "fv": true,
+    "inView": true,
+    "size": "14x14"
+   },
+   {
+    "name": "duration",
+    "slot": "slider-thumb",
+    "ring": "outline 2px lab(48.496 0 0) offset 2px on INPUT",
+    "fv": true,
+    "inView": true,
+    "size": "14x14"
+   },
+   {
+    "name": "Overlays",
+    "slot": "button",
+    "ring": "ring 1px on button",
+    "fv": true,
+    "inView": true,
+    "size": "278x28"
+   },
+   {
+    "name": "8pt grid",
+    "slot": "switch",
+    "ring": "ring 1px on switch",
+    "fv": true,
+    "inView": true,
+    "size": "30x18"
+   },
+   {
+    "name": "Snap lines",
+    "slot": "switch",
+    "ring": "ring 1px on switch",
+    "fv": true,
+    "inView": true,
+    "size": "30x18"
+   },
+   {
+    "name": "Hit areas (resize handles)",
+    "slot": "switch",
+    "ring": "ring 1px on switch",
+    "fv": true,
+    "inView": true,
+    "size": "30x18"
+   },
+   {
+    "name": "Dim page",
+    "slot": "switch",
+    "ring": "ring 1px on switch",
+    "fv": true,
+    "inView": true,
+    "size": "30x18"
+   },
+   {
+    "name": "width",
+    "slot": "slider-thumb",
+    "ring": "outline 2px lab(48.496 0 0) offset 2px on INPUT",
+    "fv": true,
+    "inView": true,
+    "size": "14x14"
+   },
+   {
+    "name": "375px, phone",
+    "slot": "toggle",
+    "ring": "ring 1px on toggle",
+    "fv": true,
+    "inView": true,
+    "size": "34x24"
+   },
+   {
+    "name": "Theme",
+    "slot": "button",
+    "ring": "ring 1px on button",
+    "fv": true,
+    "inView": true,
+    "size": "278x28"
+   },
+   {
+    "name": "Dark",
+    "slot": "segmented-control-item",
+    "ring": "outline 2px lab(48.496 0 0) offset 2px on segmented-control-item",
+    "fv": true,
+    "inView": true,
+    "size": "48x26"
+   },
+   {
+    "name": "Coss",
+    "slot": "toggle",
+    "ring": "ring 1px on toggle",
+    "fv": true,
+    "inView": true,
+    "size": "57x24"
+   },
+   {
+    "name": "Dracula",
+    "slot": "toggle",
+    "ring": "ring 1px on toggle",
+    "fv": true,
+    "inView": true,
+    "size": "72x24"
+   },
+   {
+    "name": "Cal.com",
+    "slot": "toggle",
+    "ring": "ring 1px on toggle",
+    "fv": true,
+    "inView": true,
+    "size": "75x24"
+   },
+   {
+    "name": "Network",
+    "slot": "button",
+    "ring": "ring 1px on button",
+    "fv": true,
+    "inView": true,
+    "size": "278x28"
+   },
+   {
+    "name": "Async server",
+    "slot": "switch",
+    "ring": "ring 1px on switch",
+    "fv": true,
+    "inView": true,
+    "size": "30x18"
+   },
+   {
+    "name": "latency",
+    "slot": "slider-thumb",
+    "ring": "outline 2px lab(48.496 0 0) offset 2px on INPUT",
+    "fv": true,
+    "inView": true,
+    "size": "14x14"
+   },
+   {
+    "name": "25%",
+    "slot": "segmented-control-item",
+    "ring": "outline 2px lab(48.496 0 0) offset 2px on segmented-control-item",
+    "fv": true,
+    "inView": true,
+    "size": "47x26"
+   }
+  ],
+  "noRing": [],
+  "outOfView": []
+ }
+}

@@ -1,0 +1,270 @@
+{
+ "light-375": {
+  "triggerVisible": true,
+  "trigger": {
+   "name": "Open Sidebar",
+   "expanded": "false",
+   "haspopup": null,
+   "controls": "nd-sidebar-mobile",
+   "w": 32,
+   "h": 32
+  },
+  "dialog": {
+   "id": "nd-sidebar-mobile",
+   "role": "dialog",
+   "modal": null,
+   "name": "Docs",
+   "focusInside": true,
+   "focused": "button \"Switch to dark\"",
+   "rect": [
+    48,
+    0,
+    327,
+    812
+   ],
+   "vw": 375,
+   "links": 44,
+   "activeLink": {
+    "text": "Theming",
+    "top": 398,
+    "visible": true,
+    "ariaCurrent": null
+   },
+   "rowH": [
+    32,
+    32,
+    32,
+    32,
+    32
+   ],
+   "outsideInert": [
+    "div:inert",
+    "div:inert",
+    "header:inert",
+    "div#nd-docs-layout:inert",
+    "script#_R_:live",
+    "script:live",
+    "script:live",
+    "script:live"
+   ],
+   "closeBtn": {
+    "name": "Close navigation",
+    "w": 36,
+    "h": 36,
+    "top": 8,
+    "headerH": 53,
+    "headerMid": 27,
+    "mid": 26
+   }
+  },
+  "tabEscapes": 0,
+  "tabStopsSeen": 46,
+  "rowFocus": {
+   "el": "Events",
+   "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0",
+   "outline": "none 2px"
+  },
+  "scrollYBefore": 600,
+  "scrollYAfterWheel": 600,
+  "htmlOverflow": [
+   "visible",
+   "hidden"
+  ],
+  "afterEscape": {
+   "open": false,
+   "focusOnTrigger": true,
+   "focused": "BUTTON",
+   "scrollY": 600
+  },
+  "afterBackdropClick": {
+   "open": false
+  },
+  "afterNavigate": {
+   "url": "/docs/slots",
+   "open": false,
+   "scrollY": 0,
+   "focus": "BUTTON"
+  },
+  "errors": []
+ },
+ "dark-375": {
+  "triggerVisible": true,
+  "trigger": {
+   "name": "Open Sidebar",
+   "expanded": "false",
+   "haspopup": null,
+   "controls": "nd-sidebar-mobile",
+   "w": 32,
+   "h": 32
+  },
+  "dialog": {
+   "id": "nd-sidebar-mobile",
+   "role": "dialog",
+   "modal": null,
+   "name": "Docs",
+   "focusInside": true,
+   "focused": "button \"Switch to light\"",
+   "rect": [
+    48,
+    0,
+    327,
+    812
+   ],
+   "vw": 375,
+   "links": 44,
+   "activeLink": {
+    "text": "Theming",
+    "top": 398,
+    "visible": true,
+    "ariaCurrent": null
+   },
+   "rowH": [
+    32,
+    32,
+    32,
+    32,
+    32
+   ],
+   "outsideInert": [
+    "div:inert",
+    "div:inert",
+    "header:inert",
+    "div#nd-docs-layout:inert",
+    "script#_R_:live",
+    "script:live",
+    "script:live",
+    "script:live"
+   ],
+   "closeBtn": {
+    "name": "Close navigation",
+    "w": 36,
+    "h": 36,
+    "top": 8,
+    "headerH": 53,
+    "headerMid": 27,
+    "mid": 26
+   }
+  },
+  "tabEscapes": 0,
+  "tabStopsSeen": 46,
+  "rowFocus": {
+   "el": "Events",
+   "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0",
+   "outline": "none 2px"
+  },
+  "scrollYBefore": 600,
+  "scrollYAfterWheel": 600,
+  "htmlOverflow": [
+   "visible",
+   "hidden"
+  ],
+  "afterEscape": {
+   "open": false,
+   "focusOnTrigger": true,
+   "focused": "BUTTON",
+   "scrollY": 600
+  },
+  "afterBackdropClick": {
+   "open": false
+  },
+  "afterNavigate": {
+   "url": "/docs/slots",
+   "open": false,
+   "scrollY": 0,
+   "focus": "BUTTON"
+  },
+  "errors": []
+ },
+ "light-767": {
+  "triggerVisible": true,
+  "trigger": {
+   "name": "Open Sidebar",
+   "expanded": "false",
+   "haspopup": null,
+   "controls": "nd-sidebar-mobile",
+   "w": 28,
+   "h": 28
+  },
+  "dialog": {
+   "id": "nd-sidebar-mobile",
+   "role": "dialog",
+   "modal": null,
+   "name": "Docs",
+   "focusInside": true,
+   "focused": "button \"Switch to dark\"",
+   "rect": [
+    383,
+    0,
+    384,
+    900
+   ],
+   "vw": 767,
+   "links": 44,
+   "activeLink": {
+    "text": "Theming",
+    "top": 440,
+    "visible": true,
+    "ariaCurrent": null
+   },
+   "rowH": [
+    32,
+    32,
+    32,
+    32,
+    32
+   ],
+   "outsideInert": [
+    "div:inert",
+    "div:inert",
+    "header:inert",
+    "div#nd-docs-layout:inert",
+    "script#_R_:live",
+    "script:live",
+    "script:live",
+    "script:live"
+   ],
+   "closeBtn": {
+    "name": "Close navigation",
+    "w": 32,
+    "h": 32,
+    "top": 8,
+    "headerH": 49,
+    "headerMid": 25,
+    "mid": 24
+   }
+  },
+  "tabEscapes": 0,
+  "tabStopsSeen": 46,
+  "rowFocus": {
+   "el": "Events",
+   "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0",
+   "outline": "none 2px"
+  },
+  "scrollYBefore": 600,
+  "scrollYAfterWheel": 600,
+  "htmlOverflow": [
+   "visible",
+   "hidden"
+  ],
+  "afterEscape": {
+   "open": false,
+   "focusOnTrigger": true,
+   "focused": "BUTTON",
+   "scrollY": 600
+  },
+  "afterBackdropClick": {
+   "open": false
+  },
+  "afterNavigate": {
+   "url": "/docs/slots",
+   "open": false,
+   "scrollY": 0,
+   "focus": "BUTTON"
+  },
+  "errors": []
+ },
+ "light-768": {
+  "triggerVisible": false,
+  "sidebarInline": true
+ }
+}

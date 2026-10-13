@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
+import { KloqNav, KloqToolbar } from "./chrome";
 import { CalendarApp as Kloq, type KloqProps } from "./calendar-app";
 import { parseInstant, type CalEvent } from "../lib/calendar-types";
 import { BUILT_IN_COMMANDS } from "../lib/command-model";
@@ -320,5 +322,95 @@ describe("<Kloq> scoped theme and scheme", () => {
     const { root } = mount([], { theme: "coss" });
     expect(root.hasAttribute("data-kloq-theme")).toBe(false);
     expect(portal().hasAttribute("data-kloq-theme")).toBe(false);
+  });
+});
+
+describe("<Kloq> on the server", () => {
+  const bar = (
+    <KloqToolbar>
+      <KloqNav />
+    </KloqToolbar>
+  );
+  // what a visitor or a screen reader is given: text nodes and accessible names, not class strings
+  const spoken = (html: string) =>
+    [
+      html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " "),
+      ...[...html.matchAll(/aria-label="([^"]*)"/g)].map((m) => m[1]),
+    ].join(" ");
+  // every way a date can leak: a month or weekday name, a day-of-month, a year
+  const DATED =
+    /January|February|March|April|May|June|July|August|September|October|November|December|\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b|\b20\d\d\b|\b\d{1,2}\b(?! ?(?:[AP]M|days))/;
+
+  it("prints nothing date-dependent when the host gave it no date", () => {
+    for (const view of ["week", "day", "month", "year", "agenda"] as const) {
+      const html = renderToString(
+        <Kloq defaultView={view} defaultEvents={[timed("a", 2, 9, 10)]} persistence={false}>
+          {bar}
+        </Kloq>,
+      );
+      expect(spoken(html), view).not.toMatch(DATED);
+      expect(html, view).not.toContain("data-cal-day-header");
+      expect(html, view).not.toContain("data-cal-event");
+      // the shell is there: toolbar, switcher and the surface
+      expect(html, view).toContain("calendar view");
+      expect(html, view).toContain('role="region"');
+    }
+  });
+
+  it("keeps the hour axis in the neutral time grid, so the frame is not blank", () => {
+    const html = renderToString(<Kloq persistence={false} />);
+    expect(html).toContain("8 AM");
+    expect(html).toContain("All day");
+    expect(html).toContain("cal-hour-lines");
+  });
+
+  it("a date without a locale is still neutral: the server's default locale is not the visitor's", () => {
+    const html = renderToString(
+      <Kloq defaultDate={ANCHOR} persistence={false}>
+        {bar}
+      </Kloq>,
+    );
+    expect(spoken(html)).not.toMatch(DATED);
+  });
+
+  it("renders the dated calendar in full when the host pins the date and the locale", () => {
+    for (const props of [{ defaultDate: ANCHOR }, { date: ANCHOR }]) {
+      const html = renderToString(
+        <Kloq {...props} locale="en-US" persistence={false}>
+          {bar}
+        </Kloq>,
+      );
+      expect(html).toContain("August 2026");
+      expect(html.match(/data-cal-day-header/g)).toHaveLength(7);
+      expect(html).toContain("Week view, August 10 to August 16");
+    }
+  });
+
+  it("never marks today on the server, whatever the host pinned", () => {
+    const html = renderToString(<Kloq defaultDate={new Date()} locale="en-US" persistence={false} />);
+    expect(html).toContain("data-cal-day-header");
+    expect(html).not.toContain("rounded-full bg-primary");
+  });
+
+  it("with `ssr`, events are server-rendered only once the date is pinned", () => {
+    const events = [timed("a", 2, 9, 10)];
+    expect(
+      renderToString(<Kloq ssr defaultEvents={events} persistence={false} />),
+    ).not.toContain("data-cal-event");
+    expect(
+      renderToString(
+        <Kloq ssr defaultEvents={events} defaultDate={ANCHOR} locale="en-US" persistence={false} />,
+      ),
+    ).toContain('data-cal-event="a"');
+  });
+
+  it("is fully dated on a client-only render", () => {
+    const { container } = render(
+      <div style={{ height: 800 }}>
+        <Kloq persistence={false}>{bar}</Kloq>
+      </div>,
+    );
+    expect(container.querySelectorAll("[data-cal-day-header]")).toHaveLength(7);
+    cleanup();
   });
 });

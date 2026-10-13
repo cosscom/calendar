@@ -1,101 +1,140 @@
 "use client";
 
-/**
- * timeline-app — composes the header, the scroller and the grid, and owns the
- * timeline's drag engine.
- *
- * Everything else comes from the contexts the calendar already provides, so
- * persistence, the optimistic commit seam, constraints and design mode all work
- * here with no extra wiring.
- *
- * Zoom is driven by the calendar's existing zoom control: `zoomWindow`
- * scales `window`'s `pxPerSlot` off `useKloqSettings().zoom`, the same
- * ladder the calendar's own hour height uses. Everything downstream
- * (`projectTimeline`, `useTimelineDrag`, the grid) reads the zoomed window,
- * never the raw prop.
- */
+/** timeline-app — one scroll container holding the sticky header and the grid; owns the drag engine. */
 
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type React from "react";
+import { flushSync } from "react-dom";
 import { useKloqSettings } from "../calendar/settings-context";
 import { useKloqStore } from "../calendar/store-context";
 import { useConstraints } from "../calendar/constraints-context";
-import { useStoreEvents } from "../lib/calendar-store";
+import { useKloqSelection } from "../calendar/use-selection";
+import { useStoreEvents, type KloqBatchOp } from "../lib/calendar-store";
 import type { CommitResult } from "../lib/drag-engine/types";
-import type { CalEvent } from "../lib/event-types";
+import type { CalEvent, CalEventPatch } from "../lib/event-types";
 import type { PlacedEvent } from "../lib/calendar-types";
-import { formatInstant } from "../lib/instant";
+import type { PlacedOccurrence } from "../lib/projection";
+import {
+  addDays,
+  displayDate,
+  formatInstant,
+  isDateOnly,
+  parseInstant,
+  startOfLocalDay,
+  toDateOnlyString,
+} from "../lib/instant";
+import { readEventsFromClipboard, rebaseEvents } from "../lib/clipboard";
 import { allows, NO_CONSTRAINTS } from "../lib/constraints";
+import { registerConflictScope } from "../lib/conflicts";
 import { projectTimeline } from "../lib/timeline-projection";
-import { createHorizontalAxis, defaultBookingSpan, instantAtMinute, zoomWindow, type TimelineWindow } from "../lib/timeline-window";
-import type { Lane, LaneAdapter } from "../lib/lane";
+import {
+  createHorizontalAxis,
+  defaultBookingSpan,
+  instantAtMinute,
+  minutesFromStart,
+  zoomWindow,
+  type TimelineWindow,
+} from "../lib/timeline-window";
+import { bucketByLane, laneIndexOf, type Lane, type LaneAdapter } from "../lib/lane";
+import { layoutLane, maxSubRows } from "../lib/timeline-layout";
+import type { Keymap } from "../lib/keymap";
+import { useLatest } from "../lib/use-latest";
 import type { WorkingHours } from "../calendar/time-shade";
 import { GUTTER_WIDTH, TimelineGrid } from "./timeline-grid";
-import { formatBarRange } from "./timeline-block";
+import { ALL_DAY_LABEL, formatBarRange } from "./timeline-block";
 import { DEFAULT_WORKING_HOURS } from "./timeline-shade";
-import { announceCreated } from "../lib/announce";
+import {
+  announceColor,
+  announceCreated,
+  announceMoved,
+  announceRefused,
+  announceResized,
+  count,
+  eventName,
+} from "../lib/announce";
 import { DEFAULT_QUICK_ADD_MIN } from "../calendar/kloq-command";
+import { COLOR_KEYS } from "../calendar/context-menu-shared";
 import { useSlots } from "../calendar/slots";
 import {
+  clampDayResize,
+  clampDayShift,
+  rawSpanOf,
   slotForGesture,
   useTimelineDrag,
   type TimelineCreateInput,
 } from "./use-timeline-drag";
+import { focusBar, useTimelineKeys, type MoveStep } from "./use-timeline-keys";
 
-/**
- * How many overlapping bookings the DEFAULT row height shows before the rest
- * collapse into "+N more" — matches `all-day-lane.tsx`'s `MAX_ROWS`. A
- * module constant, not a prop: it and `ROW_HEIGHT` must stay in lockstep
- * (`maxSubRows` derives the cap FROM the height), and the one lever a host
- * already has for "show more overlaps on this lane" is `Lane.height` —
- * raising `Lane.height` raises this lane's own cap without touching every
- * other lane's row height. A separate cap prop would let the two drift and
- * break that relationship.
- */
+/** Overlapping bookings a default-height lane shows before "+N more"; a taller `Lane.height` raises it. */
 const DEFAULT_LANE_SUBROWS = 3;
+
+const NARROW_HOST_PX = 480;
+const NARROW_GUTTER_WIDTH = 112;
+const TIGHT_HOST_PX = 360;
+const TIGHT_GUTTER_WIDTH = 96;
+const DAY_MIN = 1440;
+
+/** The gutter gives way on a phone-width host so the track keeps most of the surface. */
+function gutterFor(hostWidth: number): number {
+  if (hostWidth <= 0 || hostWidth >= NARROW_HOST_PX) return GUTTER_WIDTH;
+  return hostWidth <= TIGHT_HOST_PX ? TIGHT_GUTTER_WIDTH : NARROW_GUTTER_WIDTH;
+}
+
+/** An all-day edge moves by calendar days and keeps its own spelling, date-only or not. */
+function shiftDays(instant: string, days: number): string {
+  const at = addDays(new Date(parseInstant(instant)), days);
+  return isDateOnly(instant) ? toDateOnlyString(at) : formatInstant(at);
+}
+
+/** A stable function that always calls the latest `fn`, so memoised children don't re-render for it. */
+function useStableCallback<A extends unknown[], R>(fn: (...args: A) => R): (...args: A) => R {
+  const ref = useLatest(fn);
+  const [stable] = useState(() => (...args: A) => ref.current(...args));
+  return stable;
+}
+
+function useGutterWidth(ref: React.RefObject<HTMLElement | null>): number {
+  const [width, setWidth] = useState(GUTTER_WIDTH);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const measure = () => setWidth(gutterFor(el.clientWidth));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+  return width;
+}
 
 export interface TimelineAppProps {
   lanes: readonly Lane[];
   adapter: LaneAdapter;
   window: TimelineWindow;
   selectedId: string | null;
-  onSelect?: (id: string | null, opts?: { isNew?: boolean }) => void;
+  /** `open: false` selects without opening the editor */
+  onSelect?: (id: string | null, opts?: { isNew?: boolean; open?: boolean }) => void;
   /** false = no working-hours tint, mirroring `Kloq`'s own `workingHours` prop */
   workingHours?: WorkingHours | false;
-  /**
-   * the SHELL's own node registry (`calendar-app.tsx`'s `registry`/`registerNode`),
-   * not a private one — the event panel's `getAnchor` (`calendar-app.tsx:1227`)
-   * looks a placement's node up in the shell's registry, and `useRevertAnimation`/
-   * `useHistory` read the same map. A timeline that registered into its own
-   * `Map` left every one of those blind to timeline bars; there is exactly
-   * one registry per `<Kloq>` instance, and this is it.
-   */
+  /** the shell's node registry: the event panel, revert animation and history all look bars up in it */
   registerNode: (id: string, node: HTMLElement | null) => void;
-  /**
-   * the shell's single roving tab stop (`calendar-app.tsx:705`'s
-   * `rovingId`), shared across every view so Tab always lands on the same
-   * logical stop the shell's focus-follow machinery (`useFocusFollow`) is
-   * tracking. Omit for a standalone `TimelineApp` (outside `<Kloq>`) and it
-   * falls back to the selection, then the first visible bar.
-   */
+  /** the shell's roving tab stop; standalone it falls back to the selection, then the first bar */
   rovingId?: string | null;
-  /**
-   * spread into every create path (drag-create, double-click, the "New
-   * booking here" menu item), same as every calendar create path
-   * (`use-placement-commits.ts`'s `commitCreate`, `use-quick-create.ts`) —
-   * without it a timeline booking has no source colour/attribution and
-   * can't be toggled with its calendar. Omit and creates carry neither,
-   * same as omitting it anywhere else in the shell.
-   */
+  /** spread into every created booking, as on every calendar create path */
   onDefaultCalendar?: { calendarId?: string };
-  /** stamped onto every create path's instants, mirroring the calendar's own authored-zone claim. */
+  /** stamped onto every created booking's instants */
   authoredZone?: { timeZone: string };
+  announce?: (message: string, politeness?: "polite" | "assertive") => void;
   /**
-   * announces created bookings the same way every calendar create path
-   * does (`announceCreated`) — omit and creates on the timeline are silent
-   * to screen readers, unlike everywhere else in the shell.
+   * The window's placements, when the host already projected them (the shell
+   * does, so selection and the keyboard see every bar). Omit and the timeline
+   * projects the store itself.
    */
-  announce?: (message: string) => void;
+  events?: PlacedOccurrence[];
+  /** the host's key overrides, for the create key */
+  keymap?: Keymap;
+  /** the view's anchor date; landing on today brings the now line back into view */
+  anchorDate?: Date;
 }
 
 export function TimelineApp({
@@ -110,35 +149,51 @@ export function TimelineApp({
   onDefaultCalendar,
   authoredZone,
   announce,
+  events: placed,
+  keymap,
+  anchorDate,
 }: TimelineAppProps) {
   const C = useSlots();
   const g = useKloqSettings();
   const store = useKloqStore();
-  const events = useStoreEvents(store);
+  const storeEvents = useStoreEvents(store);
+  const selection = useKloqSelection();
   const { constraints } = useConstraints();
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const draftRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
 
-  // bar/row geometry responds to density, like the calendar's own event
-  // blocks do (`densityTokens.chipHeight` is the built-in single-line-chip
-  // analogue). `DEFAULT_LANE_SUBROWS` is the default height's stacking cap
-  // (`maxSubRows`, `lib/timeline-layout.ts`) — how many overlapping bookings
-  // a lane shows before the rest collapse into "+N more". 3 matches the
-  // calendar's own all-day lane (`all-day-lane.tsx`'s `MAX_ROWS`); a room or
-  // shift that's routinely double- or triple-booked should get a taller
-  // `Lane.height` rather than a bespoke cap — there is deliberately no
-  // separate "max overlaps" knob (see `Lane.height`'s own doc).
   const BAR_HEIGHT = g.densityTokens.chipHeight + 8;
   const ROW_HEIGHT = BAR_HEIGHT * DEFAULT_LANE_SUBROWS + 6;
+  const gutterWidth = useGutterWidth(scrollRef);
 
-  const zoomed = useMemo(() => zoomWindow(window, g.zoom), [window, g.zoom]);
+  // keyed on the window's values: a host passing an inline `timelineWindow` must not re-project every render
+  const startMs = window.start.getTime();
+  const endMs = window.end.getTime();
+  const zoomed = useMemo(
+    () => zoomWindow(window, g.zoom),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [startMs, endMs, window.slotMinutes, window.pxPerSlot, g.zoom],
+  );
+  const axis = useMemo(() => createHorizontalAxis(zoomed), [zoomed]);
+  const total = minutesFromStart(zoomed, zoomed.end);
 
-  const projected = useMemo(
-    () => projectTimeline(events, lanes, zoomed, adapter),
-    [events, lanes, zoomed, adapter],
+  const all = useMemo(
+    () => placed ?? projectTimeline(storeEvents, lanes, zoomed, adapter).all,
+    [placed, storeEvents, lanes, zoomed, adapter],
+  );
+
+  // two bookings only collide when they share a lane
+  useEffect(
+    () =>
+      registerConflictScope(
+        store,
+        (a, b) => laneIndexOf(adapter, lanes, a) === laneIndexOf(adapter, lanes, b),
+      ),
+    [store, adapter, lanes],
   );
 
   const commitCreate = useCallback(
@@ -153,10 +208,6 @@ export function TimelineApp({
         end: formatInstant(input.end),
       } as CalEvent;
       store.add({ ...draft, ...adapter.assign(draft, input.laneId) } as CalEvent);
-      // the one create path every gesture (drag, double-click, "New booking
-      // here") funnels through — announcing here, once, is what makes all
-      // three shell-consistent with `use-placement-commits.ts`'s own
-      // `commitCreate` instead of each needing its own announce call.
       const lane = lanes.find((l) => l.id === input.laneId);
       announce?.(
         announceCreated(
@@ -195,7 +246,49 @@ export function TimelineApp({
     [store, zoomed],
   );
 
+  const allDayPatch = useCallback(
+    (ev: CalEvent, patch: { laneId: string; startDays: number; endDays: number }): CalEventPatch => ({
+      ...adapter.assign(ev, patch.laneId),
+      start: shiftDays(ev.start, patch.startDays),
+      end: shiftDays(ev.end, patch.endDays),
+    }),
+    [adapter],
+  );
+
+  const commitAllDay = useCallback(
+    (
+      id: string,
+      patch: { laneId: string; startDays: number; endDays: number },
+    ): CommitResult => {
+      const ev = store.get(id);
+      if (ev) store.update(id, allDayPatch(ev, patch));
+    },
+    [store, allDayPatch],
+  );
+
+  // the draft previews the sub-row a new booking will take: the first one free across its span
+  const buckets = useMemo(() => bucketByLane(all, lanes.length), [all, lanes.length]);
+  const draftBand = (laneIndex: number, span: { startMin: number; endMin: number }) => {
+    const lane = lanes[laneIndex];
+    if (!lane) return null;
+    const inLane = buckets[laneIndex] ?? [];
+    const cap = maxSubRows(lane, ROW_HEIGHT, BAR_HEIGHT);
+    const taken = new Set<number>();
+    if (inLane.some((e) => e.startMin < span.endMin && e.endMin > span.startMin)) {
+      const layout = layoutLane(inLane, cap);
+      for (const e of inLane) {
+        if (e.startMin >= span.endMin || e.endMin <= span.startMin) continue;
+        const slot = layout.get(e.id);
+        if (slot && !slot.hidden) taken.add(slot.row);
+      }
+    }
+    let row = 0;
+    while (row < cap - 1 && taken.has(row)) row += 1;
+    return { top: row * BAR_HEIGHT, height: BAR_HEIGHT - 2 };
+  };
+
   const { onCanvasPointerDown, onEventPointerDown } = useTimelineDrag({
+    draftBand,
     lanes,
     from: 0,
     to: lanes.length,
@@ -211,41 +304,330 @@ export function TimelineApp({
     commitCreate,
     commitMove,
     commitResize,
-    // the SAME conversion the static render uses (`TimelineBlock`'s
-    // `formatBarRange`) — the drag engine's own `startMin`/`endMin` are also
-    // window-relative, so this must go through `instantAtMinute` too, or the
-    // live label would disagree with the committed one.
-    formatBarTime: (startMin, endMin) =>
-      formatBarRange(zoomed, g, startMin, endMin),
+    commitAllDay,
+    formatBarTime: (startMin, endMin) => formatBarRange(zoomed, g, startMin, endMin),
     openEditor: (id) => onSelect?.(id),
     onCanvasClick: () => onSelect?.(null),
+    announce,
   });
 
-  const onEventActivate = useCallback(
-    (event: PlacedEvent) => onSelect?.(event.id),
-    [onSelect],
-  );
-  // roving tabindex: the shell's own single tab stop when it's threaded in
-  // (`calendar-app.tsx`'s `rovingId`, kept in step with `useFocusFollow`);
-  // otherwise the selected bar, else the first visible one, mirroring
-  // `WeekGrid`'s standalone fallback.
-  const rovingId = rovingIdProp ?? selectedId ?? projected.all[0]?.id ?? null;
+  const onEventActivate = useStableCallback((event: PlacedEvent) => onSelect?.(event.id));
+  const rovingId = rovingIdProp ?? selectedId ?? all[0]?.id ?? null;
 
-  // Double-click-to-create: the canvas equivalent of the calendar's
-  // `onCanvasDoubleClick` (`use-quick-create.ts`), but resolved against a
-  // lane + window-relative minute instead of a day column. Mirrors
-  // `quickCreate`'s own constraint check (silently refuses rather than
-  // creating outside what the host allows).
-  const onCanvasDoubleClick = useCallback(
+  type Span = { startMin: number; endMin: number };
+
+  /** the same constraint check a drag ends with */
+  const allowed = (
+    gesture: "lane-move" | "lane-resize",
+    event: PlacedOccurrence,
+    target: Span,
+    origin: Span,
+  ) => {
+    const allDay = event.allDay === true;
+    return allows(constraints ?? NO_CONSTRAINTS, {
+      gesture,
+      target: { ...slotForGesture(zoomed, target.startMin, target.endMin), allDay },
+      origin: { ...slotForGesture(zoomed, origin.startMin, origin.endMin), allDay },
+      event: event.source,
+    });
+  };
+
+  const weekdayAt = (min: number) =>
+    displayDate(instantAtMinute(zoomed, min), g.displayZone).toLocaleDateString(g.locale, {
+      weekday: "long",
+    });
+
+  /** one bar's keyboard move, or null when it cannot make the step */
+  const planMove = (event: PlacedOccurrence, step: MoveStep) => {
+    const lane = lanes[event.laneIndex + (step.lanes ?? 0)];
+    const source = store.get(event.id);
+    if (event.readOnly || !lane || !source) return null;
+    const slots = step.slots ?? 0;
+    if (event.allDay) {
+      const raw = rawSpanOf(zoomed, event);
+      if (clampDayShift(raw, slots, total) !== slots) return null;
+      const target = {
+        startMin: raw.startMin + slots * DAY_MIN,
+        endMin: raw.endMin + slots * DAY_MIN,
+      };
+      if (!allowed("lane-move", event, target, raw)) return null;
+      return {
+        event,
+        patch: allDayPatch(source, { laneId: lane.id, startDays: slots, endDays: slots }),
+        when: { day: `${lane.label}, ${weekdayAt(Math.max(0, target.startMin))}`, allDay: true },
+      };
+    }
+    const startMin = event.startMin + slots * zoomed.slotMinutes;
+    const endMin = event.endMin + slots * zoomed.slotMinutes;
+    if (startMin < 0 || endMin > total) return null;
+    if (!allowed("lane-move", event, { startMin, endMin }, event)) return null;
+    return {
+      event,
+      patch: {
+        ...adapter.assign(source, lane.id),
+        start: formatInstant(instantAtMinute(zoomed, startMin)),
+        end: formatInstant(instantAtMinute(zoomed, endMin)),
+      } as CalEventPatch,
+      when: { day: lane.label, time: formatBarRange(zoomed, g, startMin, endMin) },
+    };
+  };
+
+  /** ⌥-arrows: every selected bar takes the step, or none does */
+  const keyMove = (targets: readonly PlacedOccurrence[], step: MoveStep): boolean => {
+    // a day and a slot are different steps: a mixed selection has no common one along time
+    const mixed =
+      !!step.slots && targets.some((t) => t.allDay) && targets.some((t) => !t.allDay);
+    const plans = mixed ? [] : targets.map((t) => planMove(t, step));
+    const ready = plans.filter((p) => p !== null);
+    if (ready.length === 0 || ready.length !== targets.length) {
+      announce?.(
+        targets.length > 1
+          ? `${count(targets.length, "event")} cannot be moved there`
+          : announceRefused("move", targets[0]),
+        "assertive",
+      );
+      return false;
+    }
+    if (ready.length === 1) store.update(ready[0].event.id, ready[0].patch);
+    else
+      store.batch(
+        ready.map((p): KloqBatchOp => ({ type: "update", id: p.event.id, patch: p.patch })),
+      );
+    announce?.(
+      ready.length === 1
+        ? announceMoved(ready[0].event, ready[0].when)
+        : `${count(ready.length, "event")} moved`,
+    );
+    return true;
+  };
+
+  /** ⌥⇧-arrows: one edge, one slot — a day for an all-day bar */
+  const keyResize = (
+    event: PlacedOccurrence,
+    edge: "start" | "end",
+    slots: number,
+    selected: number,
+  ): boolean => {
+    const refuse = (message = announceRefused("resize", event)) => {
+      announce?.(message, "assertive");
+      return false;
+    };
+    if (selected > 1) return refuse(`${count(selected, "event")} selected, resize one at a time`);
+    const lane = lanes[event.laneIndex];
+    const source = store.get(event.id);
+    if (event.readOnly || !lane || !source) return refuse();
+    if (event.allDay) {
+      const raw = rawSpanOf(zoomed, event);
+      if (clampDayResize(raw, edge, slots, total) !== slots) return refuse();
+      const startDays = edge === "start" ? slots : 0;
+      const endDays = edge === "end" ? slots : 0;
+      const target = {
+        startMin: raw.startMin + startDays * DAY_MIN,
+        endMin: raw.endMin + endDays * DAY_MIN,
+      };
+      if (!allowed("lane-resize", event, target, raw)) return refuse();
+      void commitAllDay(event.id, { laneId: lane.id, startDays, endDays });
+      const days = Math.round((target.endMin - target.startMin) / DAY_MIN);
+      announce?.(
+        announceResized(event, { day: `${lane.label}, ${count(days, "day")}`, allDay: true }),
+      );
+      return true;
+    }
+    const delta = slots * zoomed.slotMinutes;
+    const startMin = edge === "start" ? event.startMin + delta : event.startMin;
+    const endMin = edge === "end" ? event.endMin + delta : event.endMin;
+    if (startMin < 0 || endMin > total || endMin - startMin < zoomed.slotMinutes) return refuse();
+    if (!allowed("lane-resize", event, { startMin, endMin }, event)) return refuse();
+    void commitResize(event.id, { startMin, endMin });
+    announce?.(
+      announceResized(event, {
+        day: lane.label,
+        time: formatBarRange(zoomed, g, startMin, endMin),
+      }),
+    );
+    return true;
+  };
+
+  const createOnLane = (laneId: string, rawMin: number) => {
+    const { startMin, endMin } = defaultBookingSpan(zoomed, rawMin, DEFAULT_QUICK_ADD_MIN);
+    const span = slotForGesture(zoomed, startMin, endMin);
+    if (!allows(constraints ?? NO_CONSTRAINTS, { gesture: "create", target: span })) {
+      announce?.(announceRefused("create"), "assertive");
+      return;
+    }
+    const id = commitCreate({ laneId, startMin, endMin, start: span.start, end: span.end });
+    onSelect?.(id, { isNew: true });
+  };
+
+  /** the first slot the scroller shows */
+  const firstVisibleMin = () => {
+    const step = zoomed.slotMinutes;
+    const left = axis.pxToMinutes(scrollRef.current?.scrollLeft ?? 0);
+    return Math.max(0, Math.min(total - step, Math.ceil(left / step) * step));
+  };
+
+  /** slides a timed span later, a step at a time, to where nothing on the lane overlaps it */
+  const nextFree = (laneIndex: number, startMin: number, duration: number): number | null => {
+    const taken = (buckets[laneIndex] ?? []).filter((e) => !e.allDay);
+    for (let at = startMin; at + duration <= total; at += zoomed.slotMinutes)
+      if (!taken.some((e) => e.startMin < at + duration && e.endMin > at)) return at;
+    return null;
+  };
+
+  /** ⌘V: onto the cursor's lane and time, slid along to the first gap so a copy never hides its source */
+  const paste = (cursor: PlacedOccurrence | null) => {
+    void readEventsFromClipboard().then(({ events: clip }) => {
+      const copied = clip
+        .filter((e) => !Number.isNaN(parseInstant(e.start)))
+        .sort((a, b) => parseInstant(a.start) - parseInstant(b.start));
+      if (copied.length === 0 || lanes.length === 0) return;
+      const firstLane = laneIndexOf(adapter, lanes, copied[0]);
+      const baseLane = cursor?.laneIndex ?? Math.max(0, firstLane);
+      const laneIndexes = copied.map((e) => {
+        const own = laneIndexOf(adapter, lanes, e);
+        const at = own < 0 || firstLane < 0 ? baseLane : baseLane + own - firstLane;
+        return Math.max(0, Math.min(lanes.length - 1, at));
+      });
+      const spanOf = (e: CalEvent) => ({
+        startMin: minutesFromStart(zoomed, parseInstant(e.start)),
+        endMin: minutesFromStart(zoomed, parseInstant(e.end)),
+      });
+      const placeAt = (atMin: number) =>
+        rebaseEvents(copied, {
+          target: formatInstant(instantAtMinute(zoomed, atMin)),
+          newId: g.makeId,
+        }).map(
+          (e, i) => ({ ...e, ...adapter.assign(e, lanes[laneIndexes[i]].id) }) as CalEvent,
+        );
+      const clear = (set: CalEvent[]) =>
+        set.every((e, i) => {
+          const span = spanOf(e);
+          if (!e.allDay && span.endMin > total) return false;
+          return !(buckets[laneIndexes[i]] ?? []).some(
+            (b) =>
+              (b.allDay === true) === (e.allDay === true) &&
+              b.startMin < span.endMin &&
+              b.endMin > span.startMin,
+          );
+        });
+
+      const step = copied.every((e) => e.allDay) ? DAY_MIN : zoomed.slotMinutes;
+      const anchor = cursor ? cursor.startMin : firstVisibleMin();
+      let pasted = placeAt(anchor);
+      for (let at = anchor; at < total && !clear(pasted); at += step) {
+        const next = placeAt(at + step);
+        if (clear(next)) pasted = next;
+      }
+
+      const refused = pasted.find(
+        (e) =>
+          !allows(constraints ?? NO_CONSTRAINTS, {
+            gesture: "paste",
+            target: {
+              start: new Date(parseInstant(e.start)),
+              end: new Date(parseInstant(e.end)),
+              allDay: e.allDay === true,
+            },
+          }),
+      );
+      if (refused) {
+        announce?.(announceRefused("paste", refused), "assertive");
+        return;
+      }
+
+      store.batch(pasted.map((event): KloqBatchOp => ({ type: "add", event })));
+      const ids = pasted.map((e) => e.id);
+      if (selection) selection.replace(ids);
+      else onSelect?.(ids[0], { open: false });
+      const first = pasted[0];
+      const span = spanOf(first);
+      announce?.(
+        pasted.length > 1
+          ? `${count(pasted.length, "event")} pasted`
+          : `${eventName(first)} pasted to ${lanes[laneIndexes[0]].label}, ${
+              first.allDay
+                ? ALL_DAY_LABEL.toLowerCase()
+                : formatBarRange(zoomed, g, span.startMin, span.endMin)
+            }`,
+      );
+      focusBar(canvasRef.current, ids[0]);
+    });
+  };
+
+  useTimelineKeys({
+    canvasRef,
+    events: all,
+    lanes,
+    window: zoomed,
+    selectedId,
+    selectedIds: selection?.ids,
+    keymap,
+    select: (id, extend) => {
+      if (extend && selection) selection.extendTo(id);
+      else if (selection) selection.setLead(id);
+      else onSelect?.(id, { open: false });
+    },
+    adopt: (id) =>
+      flushSync(() => {
+        if (selection) selection.setLead(id);
+        else onSelect?.(id, { open: false });
+      }),
+    move: keyMove,
+    resize: keyResize,
+    recolor: (targets, index) => {
+      const color = COLOR_KEYS[index];
+      const editable = targets.filter((t) => !t.readOnly);
+      if (!color || editable.length === 0) return;
+      if (editable.length === 1) store.update(editable[0].source.id, { color });
+      else
+        store.batch(
+          editable.map((t): KloqBatchOp => ({ type: "update", id: t.source.id, patch: { color } })),
+        );
+      announce?.(announceColor(editable, color));
+    },
+    create: (cursor) => {
+      const lane = lanes[cursor?.laneIndex ?? 0];
+      if (!lane) return;
+      const now = minutesFromStart(zoomed, Date.now());
+      // with now off the axis: beside the bar in hand, else the first slot in view
+      const at =
+        now >= 0 && now < total
+          ? now
+          : cursor
+            ? (nextFree(cursor.laneIndex, cursor.startMin, DEFAULT_QUICK_ADD_MIN) ??
+              cursor.startMin)
+            : firstVisibleMin();
+      createOnLane(lane.id, at);
+    },
+    clipboard: selection
+      ? (action, targets, cursor) => {
+          const named = (list: readonly PlacedOccurrence[]) =>
+            list.length === 1 ? eventName(list[0]) : count(list.length, "event");
+          const ids = targets.map((t) => t.id);
+          if (action === "paste") {
+            paste(cursor);
+            return true;
+          }
+          if (action === "copy") {
+            selection.copy(ids);
+            announce?.(`${named(targets)} copied`);
+            return true;
+          }
+          const editable = targets.filter((t) => !t.readOnly);
+          if (editable.length === 0) {
+            announce?.(`${named(targets)} cannot be cut`, "assertive");
+            return "refused";
+          }
+          selection.cut(ids);
+          announce?.(`${named(editable)} cut`);
+          return true;
+        }
+      : undefined,
+  });
+
+  const onCanvasDoubleClick = useStableCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
-      // The FIRST click of this double-click already ran a pointerdown
-      // through the drag engine, which sets pointer capture on the canvas
-      // for the tap-to-deselect gesture; a captured element becomes the
-      // `target` of every subsequent pointer/mouse event in that gesture,
-      // including this synthesised `dblclick` — so `e.target` can be the
-      // canvas root itself rather than the row or bar actually under the
-      // pointer. `elementFromPoint` is a real hit-test, unaffected by
-      // capture, so fall back to it only when the direct target misses.
+      // the first click's pointer capture can retarget this event to the canvas: hit-test instead
       const direct = e.target as HTMLElement;
       const hit = direct.closest('[data-slot="timeline-row"], [data-cal-event]')
         ? direct
@@ -255,69 +637,84 @@ export function TimelineApp({
       const laneId = row?.dataset.lane;
       if (!row || !laneId) return;
 
-      // `trackRef` is the drag engine's SOLE horizontal origin
-      // (`TimelineDragOpts.trackRef`'s doc) — reading the row's own rect
-      // happened to agree today only because every row shares the track's
-      // left edge; falling back to it only when `trackRef` is unset matches
-      // the engine's own `trackRect()` degrade.
-      const rowAxis = createHorizontalAxis(zoomed);
       const rect = trackRef.current?.getBoundingClientRect() ?? row.getBoundingClientRect();
-      const rawMin = rowAxis.pxToMinutes(e.clientX - rect.left);
+      const rawMin = createHorizontalAxis(zoomed).pxToMinutes(e.clientX - rect.left);
       const { startMin, endMin } = defaultBookingSpan(zoomed, rawMin, DEFAULT_QUICK_ADD_MIN);
       const span = slotForGesture(zoomed, startMin, endMin);
-      if (!allows(constraints ?? NO_CONSTRAINTS, { gesture: "create", target: span }))
-        return;
+      if (!allows(constraints ?? NO_CONSTRAINTS, { gesture: "create", target: span })) return;
 
-      const start = instantAtMinute(zoomed, startMin);
-      const end = instantAtMinute(zoomed, endMin);
-      const id = commitCreate({ laneId, startMin, endMin, start, end });
+      const id = commitCreate({ laneId, startMin, endMin, start: span.start, end: span.end });
       onSelect?.(id, { isNew: true });
     },
-    [zoomed, constraints, commitCreate, onSelect],
   );
 
+  const revealNow = useStableCallback(() => {
+    const scroll = scrollRef.current;
+    if (!scroll || scroll.clientWidth === 0) return;
+    const now = minutesFromStart(zoomed, Date.now());
+    if (now < 0 || now > total) return;
+    const visible = scroll.clientWidth - gutterFor(scroll.clientWidth);
+    if (axis.extentPx <= visible) return;
+    scroll.scrollLeft = Math.max(0, axis.toPx(now) - visible / 3);
+  });
+  // a window opens on the present, and so does landing back on today
+  const anchorDay = anchorDate ? startOfLocalDay(anchorDate).getTime() : null;
+  useLayoutEffect(() => {
+    if (anchorDay !== null && anchorDay !== startOfLocalDay(new Date()).getTime()) return;
+    revealNow();
+  }, [startMs, endMs, anchorDay, revealNow]);
+
+  // sticky header and gutter cover the scroller's top-left: keep focused bars clear of them
+  const [headerHeight, setHeaderHeight] = useState(32);
+  useLayoutEffect(() => {
+    const h = headerRef.current?.offsetHeight;
+    if (h) setHeaderHeight(h);
+  }, [zoomed, gutterWidth]);
+
   return (
-    <div className="flex h-full flex-col" data-slot="timeline">
-      <C.TimelineHeader
-        window={zoomed}
-        locale={g.locale}
-        gutterWidth={GUTTER_WIDTH}
-      />
-      <div ref={scrollRef} className="relative flex-1 overflow-auto">
-        <TimelineGrid
-          lanes={lanes}
-          from={0}
-          to={lanes.length}
-          events={projected.all}
-          window={zoomed}
-          rowHeight={ROW_HEIGHT}
-          barHeight={BAR_HEIGHT}
-          canvasRef={canvasRef}
-          trackRef={trackRef}
-          registerNode={registerNode}
-          onCanvasPointerDown={onCanvasPointerDown}
-          onCanvasDoubleClick={onCanvasDoubleClick}
-          onEventPointerDown={onEventPointerDown}
-          onEventActivate={onEventActivate}
-          selectedId={selectedId}
-          workingHours={workingHours}
-          rovingId={rovingId}
-          onSelect={onSelect}
-          commitCreate={commitCreate}
-        />
-        {/*
-          The draft's containing block must reproduce `trackRef`'s horizontal
-          origin (the track starts `GUTTER_WIDTH` px into the canvas — see
-          `TimelineDragOpts.trackRef`'s doc) and `canvasRef`'s vertical origin
-          (the canvas's own top, since nothing sits above it inside the
-          scroller). This wrapper is that frame; the engine writes plain
-          track/canvas-relative `left`/`top`/`width`/`height` onto `draftRef`
-          itself, same as `week-grid.tsx`'s draft.
-        */}
-        <div className="absolute" style={{ left: GUTTER_WIDTH, top: 0 }}>
-          <div ref={draftRef} hidden data-cal-draft className="absolute z-30">
-            <span aria-hidden data-slot="draft-bar" />
-            <span data-slot="draft-label" />
+    <div className="flex h-full flex-col" data-slot="timeline" data-kloq-density={g.density}>
+      <div
+        ref={scrollRef}
+        className="relative flex-1 overflow-auto"
+        style={{ scrollPaddingLeft: gutterWidth, scrollPaddingTop: headerHeight }}
+        data-slot="timeline-scroll"
+      >
+        <div className="relative min-w-full" style={{ width: gutterWidth + axis.extentPx }}>
+          <div ref={headerRef} className="sticky top-0 z-10 bg-background">
+            <C.TimelineHeader window={zoomed} locale={g.locale} gutterWidth={gutterWidth} />
+          </div>
+          {/* its own stacking context: bars, the draft and a lifted bar all stay under the sticky gutter */}
+          <div className="relative z-0">
+            <TimelineGrid
+              lanes={lanes}
+              from={0}
+              to={lanes.length}
+              events={all}
+              window={zoomed}
+              rowHeight={ROW_HEIGHT}
+              barHeight={BAR_HEIGHT}
+              canvasRef={canvasRef}
+              trackRef={trackRef}
+              registerNode={registerNode}
+              onCanvasPointerDown={onCanvasPointerDown}
+              onCanvasDoubleClick={onCanvasDoubleClick}
+              onEventPointerDown={onEventPointerDown}
+              onEventActivate={onEventActivate}
+              selectedId={selectedId}
+              workingHours={workingHours}
+              rovingId={rovingId}
+              onSelect={onSelect}
+              commitCreate={commitCreate}
+              gutterWidth={gutterWidth}
+              gutterNarrow={gutterWidth < GUTTER_WIDTH}
+            />
+            {/* the draft's frame: the track's left edge, the canvas's top */}
+            <div className="absolute top-0" style={{ left: gutterWidth }}>
+              <div ref={draftRef} hidden data-cal-draft className="absolute z-30">
+                <span aria-hidden data-slot="draft-bar" />
+                <span data-slot="draft-label" />
+              </div>
+            </div>
           </div>
         </div>
       </div>

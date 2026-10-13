@@ -8,6 +8,8 @@ interface DesignModeContextValue {
   enabled: boolean;
   setEnabled: (on: boolean) => void;
   toggle: () => void;
+  /** the calendar this instance belongs to; `null` = the whole page */
+  scopeRef: React.RefObject<HTMLElement | null> | null;
 }
 
 const DesignModeContext = React.createContext<DesignModeContextValue | null>(
@@ -71,8 +73,8 @@ export function DesignModeProvider({
   }, [toggle, scopeRef, isGlobal]);
 
   const value = React.useMemo(
-    () => ({ enabled, setEnabled, toggle }),
-    [enabled, setEnabled, toggle],
+    () => ({ enabled, setEnabled, toggle, scopeRef: scopeRef ?? null }),
+    [enabled, setEnabled, toggle, scopeRef],
   );
 
   return (

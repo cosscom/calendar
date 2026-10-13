@@ -3,7 +3,7 @@
 import { Dialog as CommandDialogPrimitive } from "@base-ui/react/dialog";
 import { ScopedPortal } from "./portal-container";
 import { SearchIcon } from "lucide-react";
-import type * as React from "react";
+import * as React from "react";
 import { cn } from "../lib/utils";
 import {
   Autocomplete,
@@ -44,8 +44,7 @@ export function CommandDialogBackdrop({
   return (
     <CommandDialogPrimitive.Backdrop
       className={cn(
-        // barely a tint: the calendar behind must stay legible
-        "fixed inset-0 z-50 bg-black/12 backdrop-blur-[1px] transition-all duration-200 dark:bg-black/32 data-ending-style:opacity-0 data-starting-style:opacity-0",
+        "fixed inset-0 z-50 bg-scrim-subtle transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0 supports-[-webkit-touch-callout:none]:absolute",
         className,
       )}
       data-slot="command-dialog-backdrop"
@@ -70,9 +69,79 @@ export function CommandDialogViewport({
   );
 }
 
-export function CommandDialogPopup({
+/**
+ * Mounted with the portal, so its first render sees what had focus before the palette's
+ * autofocused input takes it. Base UI records the origin after that and would restore to the input.
+ *
+ * Focus returns there on close (or wherever `finalFocus` says; `finalFocus={false}` turns it off),
+ * unless the command that closed the palette already put focus somewhere or opened another dialog.
+ */
+function CommandDialogSurface({
   className,
   children,
+  finalFocus,
+  ref,
+  ...props
+}: CommandDialogPrimitive.Popup.Props): React.ReactElement {
+  const [origin] = React.useState<Element | null>(() =>
+    typeof document === "undefined" ? null : document.activeElement,
+  );
+  const popupRef = React.useRef<HTMLDivElement | null>(null);
+  const setPopup = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      popupRef.current = node;
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref],
+  );
+  const resolveFinalFocus = React.useCallback<
+    Extract<CommandDialogPrimitive.Popup.Props["finalFocus"], (...args: never[]) => unknown>
+  >(
+    (closeType) => {
+      if (finalFocus === false) return false;
+      const popup = popupRef.current;
+      const active = document.activeElement;
+      const movedOn =
+        active instanceof HTMLElement &&
+        active !== document.body &&
+        !popup?.contains(active);
+      const otherDialog = [
+        ...document.querySelectorAll("[role='dialog'][data-open], [role='alertdialog'][data-open]"),
+      ].some((el) => el !== popup);
+      if (movedOn || otherDialog) return false;
+      if (typeof finalFocus === "function") return finalFocus(closeType);
+      if (finalFocus && typeof finalFocus === "object") return finalFocus.current;
+      return origin instanceof HTMLElement &&
+        origin !== document.body &&
+        origin.isConnected
+        ? origin
+        : true;
+    },
+    [finalFocus, origin],
+  );
+  return (
+    <>
+      <CommandDialogBackdrop />
+      <CommandDialogViewport>
+        <CommandDialogPrimitive.Popup
+          className={cn(
+            "relative row-start-2 flex max-h-105 min-h-0 w-full min-w-0 max-w-xl -translate-y-[calc(1.25rem*var(--nested-dialogs))] scale-[calc(1-0.1*var(--nested-dialogs))] flex-col rounded-2xl border bg-popover not-dark:bg-clip-padding text-popover-foreground opacity-[calc(1-0.1*var(--nested-dialogs))] shadow-(--shadow-lg) outline-none transition-[scale,opacity,translate] duration-(--overlay-enter) data-ending-style:duration-(--overlay-exit) ease-(--overlay-ease) will-change-transform before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-2xl)-1px)] before:bg-muted/72 before:shadow-[0_1px_--theme(--color-black/4%)] data-nested:data-ending-style:translate-y-8 data-nested:data-starting-style:translate-y-8 data-nested-dialog-open:origin-top data-ending-style:scale-98 data-starting-style:scale-98 data-ending-style:opacity-0 data-starting-style:opacity-0 **:data-[slot=scroll-area-viewport]:data-has-overflow-y:pe-1 dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+            className,
+          )}
+          data-slot="command-dialog-popup"
+          finalFocus={resolveFinalFocus}
+          ref={setPopup}
+          {...props}
+        >
+          {children}
+        </CommandDialogPrimitive.Popup>
+      </CommandDialogViewport>
+    </>
+  );
+}
+
+export function CommandDialogPopup({
   portalProps,
   ...props
 }: CommandDialogPrimitive.Popup.Props & {
@@ -80,19 +149,7 @@ export function CommandDialogPopup({
 }): React.ReactElement {
   return (
     <ScopedPortal as={CommandDialogPortal} {...portalProps}>
-      <CommandDialogBackdrop />
-      <CommandDialogViewport>
-        <CommandDialogPrimitive.Popup
-          className={cn(
-            "relative row-start-2 flex max-h-105 min-h-0 w-full min-w-0 max-w-xl -translate-y-[calc(1.25rem*var(--nested-dialogs))] scale-[calc(1-0.1*var(--nested-dialogs))] flex-col rounded-2xl border bg-popover not-dark:bg-clip-padding text-popover-foreground opacity-[calc(1-0.1*var(--nested-dialogs))] shadow-(--shadow-lg) outline-none transition-[scale,opacity,translate] duration-200 ease-in-out will-change-transform before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-2xl)-1px)] before:bg-muted/72 before:shadow-[0_1px_--theme(--color-black/4%)] data-nested:data-ending-style:translate-y-8 data-nested:data-starting-style:translate-y-8 data-nested-dialog-open:origin-top data-ending-style:scale-98 data-starting-style:scale-98 data-ending-style:opacity-0 data-starting-style:opacity-0 **:data-[slot=scroll-area-viewport]:data-has-overflow-y:pe-1 dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
-            className,
-          )}
-          data-slot="command-dialog-popup"
-          {...props}
-        >
-          {children}
-        </CommandDialogPrimitive.Popup>
-      </CommandDialogViewport>
+      <CommandDialogSurface {...props} />
     </ScopedPortal>
   );
 }
@@ -236,7 +293,7 @@ export function CommandShortcut({
   return (
     <kbd
       className={cn(
-        "ms-auto font-medium font-sans text-muted-foreground/72 text-xs tracking-widest",
+        "ms-auto font-medium font-sans text-muted-foreground text-xs tracking-widest",
         className,
       )}
       data-slot="command-shortcut"

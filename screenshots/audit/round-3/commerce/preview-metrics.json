@@ -1,0 +1,158 @@
+{
+  "light-375": {
+    "trigger": {
+      "h": 36,
+      "color": "lab(40.4273 67.2623 53.7441)"
+    },
+    "dlg": {
+      "open": true,
+      "title": "Rotate this token?",
+      "focus": "Keep this token"
+    },
+    "pend": {
+      "disabled": true,
+      "loading": true,
+      "busy": "true"
+    },
+    "cal": {
+      "kloqMounted": false,
+      "frame": true,
+      "overflow": false,
+      "h1": 1,
+      "calendarChunkRequests": 1
+    },
+    "errs": [
+      "Failed to load resource: net::ERR_FAILED"
+    ]
+  },
+  "light-768": {
+    "trigger": {
+      "h": 32,
+      "color": "lab(40.4273 67.2623 53.7441)"
+    },
+    "dlg": {
+      "open": true,
+      "title": "Rotate this token?",
+      "focus": "Keep this token"
+    },
+    "pend": {
+      "disabled": true,
+      "loading": true,
+      "busy": "true"
+    },
+    "cal": {
+      "kloqMounted": false,
+      "frame": true,
+      "overflow": false,
+      "h1": 1,
+      "calendarChunkRequests": 1
+    },
+    "errs": [
+      "Failed to load resource: net::ERR_FAILED"
+    ]
+  },
+  "light-1440": {
+    "trigger": {
+      "h": 32,
+      "color": "lab(40.4273 67.2623 53.7441)"
+    },
+    "dlg": {
+      "open": true,
+      "title": "Rotate this token?",
+      "focus": "Keep this token"
+    },
+    "pend": {
+      "disabled": true,
+      "loading": true,
+      "busy": "true"
+    },
+    "cal": {
+      "kloqMounted": true,
+      "frame": true,
+      "overflow": false,
+      "h1": 1,
+      "calendarChunkRequests": 2
+    },
+    "errs": [
+      "Failed to load resource: net::ERR_FAILED"
+    ]
+  },
+  "dark-375": {
+    "trigger": {
+      "h": 36,
+      "color": "lab(63.7053 60.745 31.3109)"
+    },
+    "dlg": {
+      "open": true,
+      "title": "Rotate this token?",
+      "focus": "Keep this token"
+    },
+    "pend": {
+      "disabled": true,
+      "loading": true,
+      "busy": "true"
+    },
+    "cal": {
+      "kloqMounted": false,
+      "frame": true,
+      "overflow": false,
+      "h1": 1,
+      "calendarChunkRequests": 1
+    },
+    "errs": [
+      "Failed to load resource: net::ERR_FAILED"
+    ]
+  },
+  "dark-768": {
+    "trigger": {
+      "h": 32,
+      "color": "lab(63.7053 60.745 31.3109)"
+    },
+    "dlg": {
+      "open": true,
+      "title": "Rotate this token?",
+      "focus": "Keep this token"
+    },
+    "pend": {
+      "disabled": true,
+      "loading": true,
+      "busy": "true"
+    },
+    "cal": {
+      "kloqMounted": false,
+      "frame": true,
+      "overflow": false,
+      "h1": 1,
+      "calendarChunkRequests": 1
+    },
+    "errs": [
+      "Failed to load resource: net::ERR_FAILED"
+    ]
+  },
+  "dark-1440": {
+    "trigger": {
+      "h": 32,
+      "color": "lab(63.7053 60.745 31.3109)"
+    },
+    "dlg": {
+      "open": true,
+      "title": "Rotate this token?",
+      "focus": "Keep this token"
+    },
+    "pend": {
+      "disabled": true,
+      "loading": true,
+      "busy": "true"
+    },
+    "cal": {
+      "kloqMounted": true,
+      "frame": true,
+      "overflow": false,
+      "h1": 1,
+      "calendarChunkRequests": 2
+    },
+    "errs": [
+      "Failed to load resource: net::ERR_FAILED"
+    ]
+  }
+}

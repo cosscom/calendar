@@ -1,0 +1,387 @@
+{
+ "OVL-42 focus after ⌘K": {
+  "settingsAt100ms": "IN-DIALOG button[General]",
+  "settingsAt1000ms": "IN-DIALOG button[General]",
+  "afterSettingsClosed": "EVENT div[Lunch with Sam, 12 PM – 1 PM]",
+  "shortcutsAt1000ms": "IN-DIALOG button[Close]",
+  "afterShortcutsClosed": "EVENT div[Lunch with Sam, 12 PM – 1 PM]",
+  "afterQuickAdd": "EVENT div[probe, 3 PM – 3:30 PM, Tue]",
+  "quickAddPanel": "probe — event details",
+  "afterPaletteEscape": "EVENT div[probe, 3 PM – 3:30 PM, Tue]"
+ },
+ "OVL-42 focus after ⌘K (reduced motion)": {
+  "settingsAt100ms": "IN-DIALOG button[General]",
+  "settingsAt1000ms": "IN-DIALOG button[General]",
+  "afterSettingsClosed": "EVENT div[Lunch with Sam, 12 PM – 1 PM]",
+  "shortcutsAt1000ms": "IN-DIALOG button[Close]",
+  "afterShortcutsClosed": "EVENT div[Lunch with Sam, 12 PM – 1 PM]",
+  "afterQuickAdd": "EVENT div[probe, 3 PM – 3:30 PM, Tue]",
+  "quickAddPanel": "probe — event details",
+  "afterPaletteEscape": "EVENT div[probe, 3 PM – 3:30 PM, Tue]"
+ },
+ "OVL-60 focus after closing the panel": {
+  "escapeInTitle": "EVENT div[Lunch with Sam, 12 PM – 1 PM]",
+  "modEnterInTitle": "EVENT div[Lunch with Sam, 12 PM – 1 PM]",
+  "escapeInDescription": "EVENT div[Lunch with Sam, 12 PM – 1 PM]",
+  "clickDone": "EVENT div[Lunch with Sam, 12 PM – 1 PM]",
+  "afterDelete": "EVENT div[Bank holiday, Mon, all day]"
+ },
+ "OVL-61 Escape in the time editor": {
+  "existing": {
+   "panelStillOpen": true,
+   "editorClosed": true
+  },
+  "newEvent": {
+   "panelStillOpen": true,
+   "blocksBefore": 16,
+   "blocksAfter": 17,
+   "typedEventSurvives": true
+  },
+  "nested": {
+   "calendar menu": {
+    "panelStillOpen": true
+   }
+  }
+ },
+ "OVL-25 bulk copy and labels": {
+  "menuRows": [
+   "15 events selected · skips 1 read-only, 7 repeating Duplicate 7 events ⌘ D",
+   "15 events selected · skips 1 read-only, 7 repeating",
+   "Duplicate 7 events ⌘ D",
+   "Copy 15 events ⌘ C",
+   "Cut 7 events ⌘ X",
+   "1 – 5",
+   "Delete 7 events ⌫"
+  ],
+  "clip": {
+   "types": [
+    "web text/calendar",
+    "text/plain"
+   ],
+   "plainIsICS": true,
+   "vevents": 15,
+   "webIsICS": true,
+   "supportsTextCalendar": false
+  }
+ },
+ "OVL-70 custom recurrence commits on confirm": {
+  "onOpen": "(nothing stored)",
+  "afterEscape": "(nothing stored)",
+  "triggerAfterEscape": "Recurrence — Does not repeat",
+  "panelStillOpen": true,
+  "afterBack": "(nothing stored)",
+  "afterDone": "FREQ=WEEKLY;BYDAY=FR"
+ },
+ "OVL-64 custom recurrence at 320": {
+  "insideSheet": true,
+  "editorRect": [
+   13,
+   457,
+   294,
+   243
+  ],
+  "docOverflow": false,
+  "controlsOutsideEditor": 0,
+  "sheetDoneReachable": true
+ },
+ "OVL-34 settings at 320": {
+  "sections": {
+   "General": {
+    "top": 48,
+    "height": 592,
+    "switchesBesideLabel": true,
+    "scrollsSideways": false
+   },
+   "Calendar accounts": {
+    "top": 48,
+    "height": 592,
+    "switchesBesideLabel": "none",
+    "scrollsSideways": false
+   },
+   "Conferencing": {
+    "top": 48,
+    "height": 592,
+    "switchesBesideLabel": "none",
+    "scrollsSideways": false
+   },
+   "Notifications": {
+    "top": 48,
+    "height": 592,
+    "switchesBesideLabel": true,
+    "scrollsSideways": false
+   }
+  },
+  "switcher": "select"
+ },
+ "OVL-34 settings at 375": {
+  "sections": {
+   "General": {
+    "top": 48,
+    "height": 764,
+    "switchesBesideLabel": true,
+    "scrollsSideways": false
+   },
+   "Calendar accounts": {
+    "top": 48,
+    "height": 764,
+    "switchesBesideLabel": "none",
+    "scrollsSideways": false
+   },
+   "Conferencing": {
+    "top": 48,
+    "height": 764,
+    "switchesBesideLabel": "none",
+    "scrollsSideways": false
+   },
+   "Notifications": {
+    "top": 48,
+    "height": 764,
+    "switchesBesideLabel": true,
+    "scrollsSideways": false
+   }
+  },
+  "switcher": "select"
+ },
+ "OVL-41 touch sheet taps": {
+  "focusAfterOpeningTap": "EVENT div[Standup, 9 AM – 9:30 AM, Mon]",
+  "tapCloseAt+250ms": "closes",
+  "tapCloseAt+400ms": "closes",
+  "tapCloseAt+160ms": "closes"
+ },
+ "OVL-72 move an all-day event": {
+  "previews": {
+   "3pm": "Fri, Oct 16 · All day all-day events move by date",
+   "+2h": "Fri, Oct 16 · All day all-day events move by date",
+   "next tuesday": "Fri, Oct 16 · All day Tue, Oct 20 · All day",
+   "next tuesday 3pm": "Fri, Oct 16 · All day Tue, Oct 20 · All day"
+  },
+  "allDaySeedCount": 1,
+  "enterOn3pm": {
+   "paletteStillOpen": true,
+   "labelUnchanged": true
+  }
+ },
+ "OVL-68 OVL-20 panel measures (light)": {
+  "initials": [
+   [
+    "RP",
+    9.6
+   ],
+   [
+    "JO",
+    7.95
+   ],
+   [
+    "DI",
+    7.92
+   ],
+   [
+    "DN",
+    9.57
+   ]
+  ],
+  "kbdInPrimaryButton": [
+   [
+    "⌘",
+    14.5
+   ],
+   [
+    "↵",
+    14.5
+   ]
+  ],
+  "rows_label_height_centreOffset": [
+   [
+    "Calendar",
+    24,
+    0
+   ],
+   [
+    "Color",
+    24,
+    0
+   ],
+   [
+    "Show as",
+    24,
+    0
+   ],
+   [
+    "Remind",
+    24,
+    0
+   ],
+   [
+    "Meet",
+    24,
+    0
+   ],
+   [
+    "Add",
+    24,
+    0
+   ]
+  ]
+ },
+ "OVL-68 OVL-20 panel measures (dark)": {
+  "initials": [
+   [
+    "RP",
+    9.01
+   ],
+   [
+    "JO",
+    9.04
+   ],
+   [
+    "DI",
+    9.04
+   ],
+   [
+    "DN",
+    9.01
+   ]
+  ],
+  "kbdInPrimaryButton": [
+   [
+    "⌘",
+    13.88
+   ],
+   [
+    "↵",
+    13.88
+   ]
+  ],
+  "rows_label_height_centreOffset": [
+   [
+    "Calendar",
+    24,
+    0
+   ],
+   [
+    "Color",
+    24,
+    0
+   ],
+   [
+    "Show as",
+    24,
+    0
+   ],
+   [
+    "Remind",
+    24,
+    0
+   ],
+   [
+    "Meet",
+    24,
+    0
+   ],
+   [
+    "Add",
+    24,
+    0
+   ]
+  ]
+ },
+ "OVL-22 key hints off Apple platforms": {
+  "contextMenu": [
+   "[Alt]",
+   "drag",
+   "[Ctrl]",
+   "[C]",
+   "[Ctrl]",
+   "[X]",
+   "[⌫]"
+  ],
+  "shortcutsSheetSample": [
+   "drag",
+   "[C]",
+   "dbl-click",
+   "[↵]",
+   "[Ctrl]",
+   "[↵]",
+   "[esc]",
+   "[1]",
+   "–",
+   "[5]",
+   "[⇧]",
+   "[Ctrl]",
+   "[E]",
+   "[Ctrl]",
+   "drag",
+   "[Ctrl]"
+  ],
+  "anyAppleGlyphLeft": false,
+  "gesturesAsChips": [],
+  "hydrationErrorsOnReload": []
+ },
+ "OVL-33 sheet at 768x1024": {
+  "sheet": true,
+  "anchorCoveredPct": 0,
+  "anchorAboveSheetTop": 172,
+  "cardScrolls": false,
+  "footerReachable": {
+   "create": true,
+   "discard": true,
+   "del": true
+  }
+ },
+ "OVL-33 sheet at 640x900": {
+  "sheet": true,
+  "anchorCoveredPct": 0,
+  "anchorAboveSheetTop": 110,
+  "cardScrolls": false,
+  "footerReachable": {
+   "create": true,
+   "discard": true,
+   "del": true
+  }
+ },
+ "OVL-33 sheet at 320x640": {
+  "sheet": true,
+  "anchorCoveredPct": 100,
+  "anchorAboveSheetTop": -94,
+  "cardScrolls": false,
+  "footerReachable": {
+   "create": true,
+   "discard": true,
+   "del": true
+  }
+ },
+ "OVL-63 OVL-69 quick add marks": {
+  "highlighted": [
+   "tomorrow",
+   "3-4pm"
+  ],
+  "ignoredText": "for 90 minutes",
+  "ignoredDecoration": "line-through",
+  "previewTitle": "Design sync",
+  "previewNote": "ignored: for 90 minutes",
+  "kindStyles": {
+   "default": [
+    "with sam@acme.: wavy lab(15.204 0 -0.00000596046)",
+    "tomorrow: solid lab(54.1736 13.3369 -74.6839)",
+    "1pm: double lab(55.4814 75.0732 48.8528)",
+    "for 45 minutes: dotted lab(66.9756 -58.27 19.5419)",
+    "at Padella: dashed lab(72.7183 31.8672 97.9407)"
+   ],
+   "terminal": [
+    "with sam@acme.: wavy lab(47.0329 -47.0239 31.4788)",
+    "tomorrow: solid lab(54.1736 13.3369 -74.6839)",
+    "1pm: double lab(55.4814 75.0732 48.8528)",
+    "for 45 minutes: dotted lab(66.9756 -58.27 19.5419)",
+    "at Padella: dashed lab(72.7183 31.8672 97.9407)"
+   ],
+   "paper": [
+    "with sam@acme.: wavy color(srgb 0.213039 0.154959 0.119368)",
+    "tomorrow: solid lab(54.1736 13.3369 -74.6839)",
+    "1pm: double lab(55.4814 75.0732 48.8528)",
+    "for 45 minutes: dotted lab(66.9756 -58.27 19.5419)",
+    "at Padella: dashed lab(72.7183 31.8672 97.9407)"
+   ]
+  },
+  "distinctUnderlineStyles": 5
+ }
+}

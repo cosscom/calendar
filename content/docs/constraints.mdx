@@ -36,10 +36,10 @@ Every field is optional; pass any one and the grid goes active. A
 
 <TypeTable
   type={{
-    minDate: { type: "Date", description: "Nothing may start before this instant. All-day slots compare at day granularity." },
-    maxDate: { type: "Date", description: "Nothing may end after this instant; an all-day slot may run to the end of its day." },
-    isSlotDisabled: { type: "(slot: ConstraintSlot) => boolean", description: "Return true to refuse a window of time. Called with whole spans and with sampled sub-slices to paint the hatch — keep it cheap and pure." },
-    canDrop: { type: "(event: CalEvent, target: ConstraintSlot) => boolean", description: "Whole-drop veto about the event, not the time. Called once with the full target, after the cheap rules pass — never on create." },
+    minDate: { optional: true, type: "Date", description: "Nothing may start before this instant. All-day slots compare at day granularity." },
+    maxDate: { optional: true, type: "Date", description: "Nothing may end after this instant; an all-day slot may run to the end of its day." },
+    isSlotDisabled: { optional: true, type: "(slot: ConstraintSlot) => boolean", description: "Return true to refuse a window of time. Called with whole spans and with sampled sub-slices to paint the hatch — keep it cheap and pure." },
+    canDrop: { optional: true, type: "(event: CalEvent, target: ConstraintSlot) => boolean", description: "Whole-drop veto about the event, not the time. Called once with the full target, after the cheap rules pass — never on create." },
   }}
 />
 

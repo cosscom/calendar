@@ -1,145 +1,284 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { type ReactNode, useId, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   describeRRule,
   expandRecurrence,
+  parseRRule,
   presetsFor,
   serializeRRule,
-  WEEKDAY_CODES,
   withEnd,
   type RRuleByDay,
   type RRuleFreq,
   type RRuleParts,
   type RRuleWeekday,
 } from "kloq";
-import Link from "next/link";
+import { CodePanes } from "@/components/site/code-panes";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  NumberField,
+  NumberFieldDecrement,
+  NumberFieldGroup,
+  NumberFieldIncrement,
+  NumberFieldInput,
+} from "@/components/ui/number-field";
+import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
+import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Occurrences, occurrencesLabel, Pane, PaneStack, TOOL_SPLIT, ToolCard } from "./tool-parts";
+import { useNow } from "./use-now";
 
-/**
- * The inverse of the explainer: controls in, an RRULE string out.
- *
- * `serializeRRule` does the writing and `describeRRule` reads the result back,
- * so the English under the rule is generated from the rule rather than from the
- * form — if the two ever disagree, the bug is visible on the page.
- */
+type Option<T> = { value: T; label: string };
 
-const FREQS: { id: RRuleFreq; label: string; unit: string }[] = [
-  { id: "DAILY", label: "Daily", unit: "days" },
-  { id: "WEEKLY", label: "Weekly", unit: "weeks" },
-  { id: "MONTHLY", label: "Monthly", unit: "months" },
-  { id: "YEARLY", label: "Yearly", unit: "years" },
+const FREQS: (Option<RRuleFreq> & { unit: string })[] = [
+  { value: "DAILY", label: "Day", unit: "days" },
+  { value: "WEEKLY", label: "Week", unit: "weeks" },
+  { value: "MONTHLY", label: "Month", unit: "months" },
+  { value: "YEARLY", label: "Year", unit: "years" },
 ];
 
-// Monday-first for the picker; WEEKDAY_CODES is Sunday-first to match Date#getDay()
-const WEEK_ORDER: RRuleWeekday[] = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"];
-const DAY_LABEL: Record<RRuleWeekday, string> = {
-  MO: "Mon", TU: "Tue", WE: "Wed", TH: "Thu", FR: "Fri", SA: "Sat", SU: "Sun",
-};
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const ORDINALS = [
-  { value: 1, label: "first" },
-  { value: 2, label: "second" },
-  { value: 3, label: "third" },
-  { value: 4, label: "fourth" },
-  { value: -1, label: "last" },
+const WEEKDAYS: Option<RRuleWeekday>[] = [
+  { value: "MO", label: "Monday" },
+  { value: "TU", label: "Tuesday" },
+  { value: "WE", label: "Wednesday" },
+  { value: "TH", label: "Thursday" },
+  { value: "FR", label: "Friday" },
+  { value: "SA", label: "Saturday" },
+  { value: "SU", label: "Sunday" },
 ];
 
-const DATE_FMT = new Intl.DateTimeFormat("en-GB", {
-  weekday: "short", day: "numeric", month: "short", year: "numeric",
-});
+const MONTHS: Option<number>[] = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+].map((label, i) => ({ value: i + 1, label }));
+
+const ORDINALS: Option<number>[] = [
+  { value: 1, label: "First" },
+  { value: 2, label: "Second" },
+  { value: 3, label: "Third" },
+  { value: 4, label: "Fourth" },
+  { value: 5, label: "Fifth" },
+  { value: -1, label: "Last" },
+];
 
 type MonthlyMode = "day-of-month" | "nth-weekday";
 type EndMode = "never" | "count" | "until";
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+const MONTHLY_MODES: Option<MonthlyMode>[] = [
+  { value: "day-of-month", label: "Date" },
+  { value: "nth-weekday", label: "Weekday" },
+];
+
+const END_MODES: Option<EndMode>[] = [
+  { value: "never", label: "Never" },
+  { value: "count", label: "After N" },
+  { value: "until", label: "On date" },
+];
+
+const SLOTS = 6;
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/* the whole number in 1…max a rule can carry; an emptied field counts as 1 */
+const whole = (value: number | null, max: number) => Math.min(max, Math.max(1, Math.round(value ?? 1)));
+
+function Choice<T extends string>({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: T;
+  onChange: (v: T) => void;
+  options: Option<T>[];
+}) {
+  const id = useId();
   return (
-    <div className="flex flex-col gap-2">
-      <span className="font-mono text-xs text-muted-foreground">{label}</span>
-      {children}
+    <div className="@container flex flex-col gap-2">
+      <Label id={id} render={<span />}>
+        {label}
+      </Label>
+      <SegmentedControl
+        fill
+        size="sm"
+        aria-labelledby={id}
+        className={options.length > 3 ? "@max-3xs:grid @max-3xs:grid-cols-2" : undefined}
+        value={value}
+        onValueChange={(v) => onChange(v as T)}
+      >
+        {options.map((o) => (
+          <SegmentedControlItem key={o.value} value={o.value}>
+            {o.label}
+          </SegmentedControlItem>
+        ))}
+      </SegmentedControl>
     </div>
   );
 }
 
-/** A row of mutually exclusive chips — the same control shape the calendar's own panel uses. */
-function Chips<T extends string | number>({
-  options,
+function Pick<T extends string | number>({
+  label,
   value,
   onChange,
+  options,
 }: {
-  options: { value: T; label: string }[];
+  label: string;
   value: T;
   onChange: (v: T) => void;
+  options: Option<T>[];
 }) {
   return (
-    <div className="flex flex-wrap gap-1.5">
-      {options.map((o) => (
-        <button
-          key={String(o.value)}
-          type="button"
-          aria-pressed={o.value === value}
-          onClick={() => onChange(o.value)}
-          className={cn(
-            "rounded-md border px-2.5 py-1 font-mono text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/24",
-            o.value === value
-              ? "border-foreground/30 bg-accent text-foreground"
-              : "text-muted-foreground hover:border-foreground/30 hover:text-foreground",
-          )}
-        >
-          {o.label}
-        </button>
-      ))}
+    <Field className="min-w-36 flex-1 items-stretch">
+      <FieldLabel>{label}</FieldLabel>
+      <Select items={options} value={value} onValueChange={(v) => onChange(v as T)}>
+        <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectPopup>
+          {options.map((o) => (
+            <SelectItem key={o.value} value={o.value}>
+              {o.label}
+            </SelectItem>
+          ))}
+        </SelectPopup>
+      </Select>
+    </Field>
+  );
+}
+
+/* `null` is a field being retyped; leaving it puts back the number the rule is using */
+function Count({
+  label,
+  value,
+  onChange,
+  max,
+}: {
+  label: string;
+  value: number | null;
+  onChange: (v: number | null) => void;
+  max: number;
+}) {
+  return (
+    <Field>
+      <FieldLabel>{label}</FieldLabel>
+      <NumberField
+        className="w-32"
+        min={1}
+        max={max}
+        step={1}
+        format={{ maximumFractionDigits: 0 }}
+        value={value}
+        onValueChange={onChange}
+        onValueCommitted={(v) => onChange(whole(v, max))}
+      >
+        <NumberFieldGroup>
+          <NumberFieldDecrement />
+          <NumberFieldInput />
+          <NumberFieldIncrement />
+        </NumberFieldGroup>
+      </NumberField>
+    </Field>
+  );
+}
+
+function Days({ value, onChange }: { value: RRuleWeekday[]; onChange: (v: RRuleWeekday[]) => void }) {
+  const id = useId();
+  return (
+    <div className="@container flex flex-col gap-2">
+      <Label id={id} render={<span />}>
+        On these days
+      </Label>
+      <ToggleGroup
+        multiple
+        fill
+        variant="outline"
+        aria-labelledby={id}
+        value={value}
+        onValueChange={(next) =>
+          onChange(WEEKDAYS.map((d) => d.value).filter((d) => next.includes(d)))
+        }
+      >
+        {WEEKDAYS.map((d) => (
+          <ToggleGroupItem key={d.value} value={d.value} aria-label={d.label}>
+            {d.label.slice(0, 1)}
+            <span className="@max-3xs:hidden">{d.label.slice(1, 2)}</span>
+            <span className="@max-xs:hidden">{d.label.slice(2, 3)}</span>
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+      {value.length === 0 && (
+        <p className="text-xs text-muted-foreground">
+          With no days selected the rule falls back to the start date&rsquo;s weekday.
+        </p>
+      )}
     </div>
   );
+}
+
+function Note({ children }: { children: ReactNode }) {
+  return <p className="mt-3 text-xs text-muted-foreground">{children}</p>;
 }
 
 export function RRuleBuilder() {
   const [freq, setFreq] = useState<RRuleFreq>("WEEKLY");
-  const [interval, setInterval] = useState(1);
+  const [every, setEvery] = useState<number | null>(1);
   const [byDay, setByDay] = useState<RRuleWeekday[]>(["MO", "WE", "FR"]);
   const [monthlyMode, setMonthlyMode] = useState<MonthlyMode>("day-of-month");
-  const [monthDay, setMonthDay] = useState(1);
+  const [monthDay, setMonthDay] = useState<number | null>(1);
   const [ordinal, setOrdinal] = useState(1);
   const [nthWeekday, setNthWeekday] = useState<RRuleWeekday>("MO");
   const [byMonth, setByMonth] = useState(1);
   const [endMode, setEndMode] = useState<EndMode>("never");
-  const [count, setCount] = useState(10);
-  const [untilDate, setUntilDate] = useState(() => {
-    const d = new Date();
-    d.setFullYear(d.getFullYear() + 1);
-    return d.toISOString().slice(0, 10);
-  });
-  const [copied, setCopied] = useState(false);
+  const [count, setCount] = useState<number | null>(10);
+  const [untilDraft, setUntilDraft] = useState<string | null>(null);
 
-  const built = useMemo(() => {
+  const now = useNow();
+  const until =
+    untilDraft ?? (now ? `${now.getFullYear() + 1}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}` : "");
+
+  const rule = useMemo(() => {
     let parts: RRuleParts = { freq };
-    if (interval > 1) parts.interval = interval;
+    if (whole(every, 99) > 1) parts.interval = whole(every, 99);
 
     if (freq === "WEEKLY" && byDay.length) {
       parts.byDay = byDay.map((weekday): RRuleByDay => ({ weekday }));
     }
     if (freq === "MONTHLY") {
-      if (monthlyMode === "day-of-month") parts.byMonthDay = [monthDay];
+      if (monthlyMode === "day-of-month") parts.byMonthDay = [whole(monthDay, 31)];
       else parts.byDay = [{ weekday: nthWeekday, ordinal }];
     }
     if (freq === "YEARLY") {
       parts.byMonth = [byMonth];
-      parts.byMonthDay = [monthDay];
+      parts.byMonthDay = [whole(monthDay, 31)];
     }
 
     if (endMode === "count") {
-      parts = withEnd(parts, { type: "count", count: Math.max(1, count) });
+      parts = withEnd(parts, { type: "count", count: whole(count, 999) });
     } else if (endMode === "until") {
-      const [y, m, d] = untilDate.split("-").map(Number);
+      const [y, m, d] = until.split("-").map(Number);
       if (y && m && d) parts = withEnd(parts, { type: "until", until: { year: y, month: m, day: d } });
     }
+    return { text: serializeRRule(parts), english: describeRRule(parts) };
+  }, [freq, every, byDay, monthlyMode, monthDay, ordinal, nthWeekday, byMonth, endMode, count, until]);
 
-    const rule = serializeRRule(parts);
-
-    // the series is anchored today so the dates below are ones you recognise
-    const start = new Date();
+  const dates = useMemo(() => {
+    if (!now) return [];
+    const start = new Date(now);
     start.setHours(9, 0, 0, 0);
     const horizon = new Date(start);
     horizon.setFullYear(horizon.getFullYear() + 5);
@@ -149,241 +288,135 @@ export function RRuleBuilder() {
         title: "Occurrence",
         start: start.toISOString(),
         end: new Date(start.getTime() + 30 * 60_000).toISOString(),
-        rrule: rule,
+        rrule: rule.text,
       },
       { start, end: horizon },
-      { limit: 6 },
+      { limit: SLOTS },
     );
+    return occurrences.map((o) => new Date(o.start));
+  }, [rule.text, now]);
 
-    return { rule, english: describeRRule(parts), dates: occurrences.map((o) => new Date(o.start)) };
-  }, [freq, interval, byDay, monthlyMode, monthDay, ordinal, nthWeekday, byMonth, endMode, count, untilDate]);
+  const presets = useMemo(() => (now ? presetsFor(now).filter((p) => p.rule) : null), [now]);
 
-  const presets = useMemo(() => presetsFor(new Date()).filter((p) => p.rule), []);
-
-  const toggleDay = (day: RRuleWeekday) =>
-    setByDay((prev) =>
-      prev.includes(day)
-        ? prev.filter((d) => d !== day)
-        : // keep the list in week order so the serialised rule is stable
-          WEEK_ORDER.filter((d) => d === day || prev.includes(d)),
-    );
-
-  const copy = async () => {
-    await navigator.clipboard.writeText(built.rule);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1600);
+  const load = (text: string) => {
+    const parts = parseRRule(text);
+    if (!parts) return;
+    setFreq(parts.freq);
+    setEvery(parts.interval ?? 1);
+    const nth = parts.byDay?.find((d) => d.ordinal);
+    if (parts.freq === "WEEKLY") setByDay(parts.byDay?.map((d) => d.weekday) ?? []);
+    if (parts.freq === "MONTHLY") {
+      setMonthlyMode(nth ? "nth-weekday" : "day-of-month");
+      if (nth) {
+        setOrdinal(nth.ordinal ?? 1);
+        setNthWeekday(nth.weekday);
+      } else setMonthDay(parts.byMonthDay?.[0] ?? 1);
+    }
+    if (parts.freq === "YEARLY") {
+      setByMonth(parts.byMonth?.[0] ?? 1);
+      setMonthDay(parts.byMonthDay?.[0] ?? 1);
+    }
+    setEndMode(parts.count ? "count" : parts.until ? "until" : "never");
+    if (parts.count) setCount(parts.count);
+    if (parts.until) setUntilDraft(`${parts.until.year}-${pad(parts.until.month)}-${pad(parts.until.day)}`);
   };
 
-  const unit = FREQS.find((f) => f.id === freq)!.unit;
+  const unit = FREQS.find((f) => f.value === freq)!.unit;
+  const day = whole(monthDay, 31);
+  const ended = endMode === "until" && now !== null && until !== "" && new Date(`${until}T23:59:59`) < now;
+  const nothing = ended
+    ? "The end date has already passed, so there is nothing left to list."
+    : freq === "YEARLY" && day > 28
+      ? `No year in the next five has a ${day} ${MONTHS[byMonth - 1].label}.`
+      : "This rule produces nothing in the next five years.";
 
   return (
-    <div className="grid gap-px overflow-hidden rounded-xl border bg-border lg:grid-cols-[minmax(0,23rem)_minmax(0,1fr)]">
-      <div className="flex flex-col gap-6 bg-card p-6">
-        <Field label="repeats">
-          <Chips
-            options={FREQS.map((f) => ({ value: f.id, label: f.label }))}
-            value={freq}
-            onChange={(v) => setFreq(v)}
-          />
-        </Field>
+    <ToolCard className={TOOL_SPLIT}>
+      <Pane className="flex flex-col gap-6">
+        <Choice label="Repeats every" value={freq} onChange={setFreq} options={FREQS} />
+        <Count label={`Every N ${unit}`} value={every} onChange={setEvery} max={99} />
 
-        <Field label={`every N ${unit}`}>
-          <input
-            type="number"
-            min={1}
-            max={99}
-            value={interval}
-            onChange={(e) => setInterval(Math.max(1, Number(e.target.value) || 1))}
-            className="w-24 rounded-lg border bg-background px-3 py-2 font-mono text-sm tabular-nums outline-none focus-visible:border-input focus-visible:ring-[3px] focus-visible:ring-ring/24"
-          />
-        </Field>
-
-        {freq === "WEEKLY" && (
-          <Field label="on these days">
-            <div className="flex flex-wrap gap-1.5">
-              {WEEK_ORDER.map((day) => (
-                <button
-                  key={day}
-                  type="button"
-                  aria-pressed={byDay.includes(day)}
-                  onClick={() => toggleDay(day)}
-                  className={cn(
-                    "rounded-md border px-2.5 py-1 font-mono text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/24",
-                    byDay.includes(day)
-                      ? "border-foreground/30 bg-accent text-foreground"
-                      : "text-muted-foreground hover:border-foreground/30 hover:text-foreground",
-                  )}
-                >
-                  {DAY_LABEL[day]}
-                </button>
-              ))}
-            </div>
-            {byDay.length === 0 && (
-              <p className="text-xs text-muted-foreground">
-                With no days selected the rule falls back to the start date&rsquo;s weekday.
-              </p>
-            )}
-          </Field>
-        )}
+        {freq === "WEEKLY" && <Days value={byDay} onChange={setByDay} />}
 
         {freq === "MONTHLY" && (
           <>
-            <Field label="by">
-              <Chips
-                options={[
-                  { value: "day-of-month" as MonthlyMode, label: "day of month" },
-                  { value: "nth-weekday" as MonthlyMode, label: "nth weekday" },
-                ]}
-                value={monthlyMode}
-                onChange={setMonthlyMode}
-              />
-            </Field>
+            <Choice label="By" value={monthlyMode} onChange={setMonthlyMode} options={MONTHLY_MODES} />
             {monthlyMode === "day-of-month" ? (
-              <Field label="day">
-                <input
-                  type="number"
-                  min={1}
-                  max={31}
-                  value={monthDay}
-                  onChange={(e) => setMonthDay(Math.min(31, Math.max(1, Number(e.target.value) || 1)))}
-                  className="w-24 rounded-lg border bg-background px-3 py-2 font-mono text-sm tabular-nums outline-none focus-visible:border-input focus-visible:ring-[3px] focus-visible:ring-ring/24"
-                />
-              </Field>
+              <Count label="Day" value={monthDay} onChange={setMonthDay} max={31} />
             ) : (
-              <>
-                <Field label="which">
-                  <Chips options={ORDINALS} value={ordinal} onChange={setOrdinal} />
-                </Field>
-                <Field label="weekday">
-                  <Chips
-                    options={WEEK_ORDER.map((d) => ({ value: d, label: DAY_LABEL[d] }))}
-                    value={nthWeekday}
-                    onChange={setNthWeekday}
-                  />
-                </Field>
-              </>
+              <div className="flex flex-wrap gap-3">
+                <Pick label="Which" value={ordinal} onChange={setOrdinal} options={ORDINALS} />
+                <Pick label="Weekday" value={nthWeekday} onChange={setNthWeekday} options={WEEKDAYS} />
+              </div>
             )}
           </>
         )}
 
         {freq === "YEARLY" && (
-          <>
-            <Field label="month">
-              <Chips
-                options={MONTHS.map((m, i) => ({ value: i + 1, label: m }))}
-                value={byMonth}
-                onChange={setByMonth}
-              />
-            </Field>
-            <Field label="day">
-              <input
-                type="number"
-                min={1}
-                max={31}
-                value={monthDay}
-                onChange={(e) => setMonthDay(Math.min(31, Math.max(1, Number(e.target.value) || 1)))}
-                className="w-24 rounded-lg border bg-background px-3 py-2 font-mono text-sm tabular-nums outline-none focus-visible:border-input focus-visible:ring-[3px] focus-visible:ring-ring/24"
-              />
-            </Field>
-          </>
+          <div className="flex flex-wrap items-start gap-3">
+            <Pick label="Month" value={byMonth} onChange={setByMonth} options={MONTHS} />
+            <Count label="Day" value={monthDay} onChange={setMonthDay} max={31} />
+          </div>
         )}
 
-        <Field label="ends">
-          <Chips
-            options={[
-              { value: "never" as EndMode, label: "never" },
-              { value: "count" as EndMode, label: "after N" },
-              { value: "until" as EndMode, label: "on a date" },
-            ]}
-            value={endMode}
-            onChange={setEndMode}
-          />
-          {endMode === "count" && (
-            <input
-              type="number"
-              min={1}
-              max={999}
-              value={count}
-              onChange={(e) => setCount(Math.max(1, Number(e.target.value) || 1))}
-              className="mt-1 w-24 rounded-lg border bg-background px-3 py-2 font-mono text-sm tabular-nums outline-none focus-visible:border-input focus-visible:ring-[3px] focus-visible:ring-ring/24"
-            />
-          )}
-          {endMode === "until" && (
-            <input
+        <Choice label="Ends" value={endMode} onChange={setEndMode} options={END_MODES} />
+        {endMode === "count" && <Count label="Occurrences" value={count} onChange={setCount} max={999} />}
+        {endMode === "until" && (
+          <Field>
+            <FieldLabel>Last date</FieldLabel>
+            <Input
               type="date"
-              value={untilDate}
-              onChange={(e) => setUntilDate(e.target.value)}
-              className="mt-1 rounded-lg border bg-background px-3 py-2 font-mono text-sm outline-none focus-visible:border-input focus-visible:ring-[3px] focus-visible:ring-ring/24"
+              className="w-44"
+              value={until}
+              onChange={(e) => setUntilDraft(e.target.value)}
             />
-          )}
-        </Field>
-      </div>
+          </Field>
+        )}
+      </Pane>
 
-      <div className="flex flex-col gap-px bg-border">
-        <div className="bg-card p-6">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-xs text-muted-foreground">your rule</span>
-            <Button size="sm" variant="ghost" onClick={copy}>
-              {copied ? <Check className="size-3.5" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
-              {copied ? "Copied" : "Copy"}
-            </Button>
-          </div>
-          <pre className="mt-3 overflow-x-auto rounded-lg border bg-background p-4 font-mono text-sm">
-            <code>RRULE:{built.rule}</code>
-          </pre>
-          <p className="mt-3 font-heading text-xl font-semibold tracking-tight text-balance">
-            {built.english}
+      <PaneStack>
+        <Pane>
+          <CodePanes
+            panes={[{ title: "your rule", code: rule.text, copyLabel: "Copy rule", wrap: true }]}
+          />
+          <p role="status" className="mt-4 font-heading text-xl font-semibold tracking-tight text-balance">
+            {rule.english}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Written by <code className="font-mono">serializeRRule()</code>, then read back by{" "}
-            <code className="font-mono">describeRRule()</code> — the sentence comes from the rule,
-            not from the form.
+            Written by <code>serializeRRule()</code>, then read back by <code>describeRRule()</code> — the sentence
+            comes from the rule, not from the form.
           </p>
-        </div>
+        </Pane>
 
-        <div className="bg-card p-6">
-          <span className="font-mono text-xs text-muted-foreground">
-            the next {built.dates.length} occurrences, from today
-          </span>
-          <ol className="mt-3 grid gap-x-8 gap-y-1.5 sm:grid-cols-2">
-            {built.dates.map((d, i) => (
-              <li key={d.toISOString()} className="flex items-baseline gap-3 font-mono text-sm tabular-nums">
-                <span className="w-5 shrink-0 text-right text-muted-foreground">{i + 1}</span>
-                <span>{DATE_FMT.format(d)}</span>
-              </li>
-            ))}
-          </ol>
-          {built.dates.length === 0 && (
-            <p className="mt-3 text-sm text-muted-foreground">
-              This rule produces nothing in the next five years. A 31st in a short month is the
-              usual reason.
-            </p>
-          )}
-        </div>
+        <Pane label={occurrencesLabel(dates.length, !now)}>
+          <Occurrences
+            dates={dates}
+            pending={!now}
+            slots={SLOTS}
+            empty={nothing}
+          />
+        </Pane>
 
-        <div className="bg-card p-6">
-          <span className="font-mono text-xs text-muted-foreground">start from a preset</span>
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {presets.map((p) => (
-              <Link
-                key={p.id}
-                href={`/tools/rrule#${encodeURIComponent(p.rule!)}`}
-                className="rounded-md border px-2.5 py-1 font-mono text-[11px] text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
-              >
-                {p.label}
-              </Link>
-            ))}
+        <Pane label="start from a preset">
+          <div className="flex flex-wrap gap-2">
+            {presets
+              ? presets.map((p) => (
+                  <Button key={p.id} size="xs" variant="outline" onClick={() => load(p.rule!)}>
+                    {p.label}
+                  </Button>
+                ))
+              : Array.from({ length: SLOTS }, (_, i) => <Skeleton key={i} className="h-7 w-28 rounded-md sm:h-6" />)}
           </div>
-          <p className="mt-3 text-xs text-muted-foreground">
-            These are the presets kloq&rsquo;s own recurrence menu offers, from{" "}
-            <code className="font-mono">presetsFor()</code>. Already have a rule?{" "}
-            <Link href="/tools/rrule" className="underline underline-offset-4 hover:text-foreground">
+          <Note>
+            The presets kloq&rsquo;s own recurrence menu offers, from <code>presetsFor()</code>; picking one sets
+            the controls. Already have a rule?{" "}
+            <Link href="/tools/rrule" className="rounded-xs text-foreground underline underline-offset-4">
               Explain it instead
             </Link>
             .
-          </p>
-        </div>
-      </div>
-    </div>
+          </Note>
+        </Pane>
+      </PaneStack>
+    </ToolCard>
   );
 }

@@ -126,25 +126,98 @@ const read = (key: string): unknown => {
   return raw ? JSON.parse(raw) : undefined;
 };
 
+const write = (key: string, events: CalEvent[]) => {
+  const payload: PayloadV2 = { v: PAYLOAD_VERSION, events };
+  localStorage.setItem(key, JSON.stringify(payload));
+};
+
+const SAVE_DELAY_MS = 300;
+/** A steady stream of commits still writes this often. */
+const SAVE_MAX_WAIT_MS = 2000;
+
+// Batching belongs to the built-in adapter alone. The queue is per storage key and shared by
+// every adapter instance, so a remount on the same key always reads what the last one saved.
+const queued = new Map<
+  string,
+  { events: CalEvent[]; since: number; timer: ReturnType<typeof setTimeout> }
+>();
+let listening = false;
+
+function listen() {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  const want = queued.size > 0;
+  if (want === listening) return;
+  listening = want;
+  const method = want ? "addEventListener" : "removeEventListener";
+  window[method]("pagehide", flushWrites);
+  document[method]("visibilitychange", flushIfHidden);
+}
+
+function dropWrite(key: string) {
+  const q = queued.get(key);
+  if (!q) return;
+  clearTimeout(q.timer);
+  queued.delete(key);
+  listen();
+}
+
+function flushWrite(key: string) {
+  const q = queued.get(key);
+  if (!q) return;
+  dropWrite(key);
+  try {
+    write(key, q.events);
+  } catch {
+    // quota / private mode — non-fatal
+  }
+}
+
+function flushWrites() {
+  for (const key of [...queued.keys()]) flushWrite(key);
+}
+
+function flushIfHidden() {
+  if (document.visibilityState === "hidden") flushWrites();
+}
+
+function queueWrite(key: string, events: CalEvent[]) {
+  const now = Date.now();
+  const prev = queued.get(key);
+  if (prev) clearTimeout(prev.timer);
+  const since = prev?.since ?? now;
+  const wait = Math.max(0, Math.min(SAVE_DELAY_MS, since + SAVE_MAX_WAIT_MS - now));
+  queued.set(key, { events, since, timer: setTimeout(() => flushWrite(key), wait) });
+  listen();
+}
+
+/**
+ * The store's per-commit path for an adapter that batches. Only the built-in adapter is in
+ * here; any other adapter gets `save` called synchronously on every commit.
+ */
+const batchers = new WeakMap<
+  PersistenceAdapter,
+  { queue(events: CalEvent[]): void; flush(): void }
+>();
+
 /**
  * localStorage persistence with a one-way v1 → v2 migration (see `lib/migrate`).
  * A migrated payload is written back immediately so the reinterpret happens once.
+ * Calling `save` yourself writes at once; behind `<Kloq>` a burst of commits is one
+ * write of the latest state, flushed when the page hides or the calendar unmounts.
  */
 export function localStorageAdapter(key?: string): PersistenceAdapter {
   const k = () => key ?? eventsStorageKey();
-  const write = (events: CalEvent[]) => {
-    const payload: PayloadV2 = { v: PAYLOAD_VERSION, events };
-    localStorage.setItem(k(), JSON.stringify(payload));
-  };
-  return {
+  const mine = new Set<string>();
+  const adapter: PersistenceAdapter = {
     load() {
       if (!storageEnabled()) return null;
+      flushWrite(k());
       try {
         const result = readPayload(read(k()));
         if (result === null) return null;
         if (result.migrated) {
           try {
-            write(result.events);
+            write(k(), result.events);
           } catch {
             // quota / private mode — the migration still applies in memory
           }
@@ -156,13 +229,15 @@ export function localStorageAdapter(key?: string): PersistenceAdapter {
     },
     save(events) {
       if (!storageEnabled()) return;
+      dropWrite(k());
       try {
-        write(events);
+        write(k(), events);
       } catch {
         // quota / private mode — non-fatal
       }
     },
     clear() {
+      dropWrite(k());
       try {
         localStorage.removeItem(k());
       } catch {
@@ -170,6 +245,19 @@ export function localStorageAdapter(key?: string): PersistenceAdapter {
       }
     },
   };
+  batchers.set(adapter, {
+    queue(events) {
+      if (!storageEnabled()) return;
+      // the key is fixed now, so a write queued under one prefix can't land under the next
+      mine.add(k());
+      queueWrite(k(), events);
+    },
+    flush() {
+      for (const key of mine) flushWrite(key);
+      mine.clear();
+    },
+  });
+  return adapter;
 }
 
 // cast: TS can't see a patch flipping `allDay` and `start` together across the union
@@ -298,8 +386,17 @@ export class InternalStore implements KloqStore {
 
   private set(next: CalEvent[]) {
     this.events = next;
-    if (this.adapter) void this.adapter.save(next);
+    if (this.adapter) {
+      const batcher = batchers.get(this.adapter);
+      if (batcher) batcher.queue(next);
+      else void this.adapter.save(next);
+    }
     this.notify();
+  }
+
+  /** Write anything the built-in adapter still has queued; called on unmount. */
+  flush() {
+    if (this.adapter) batchers.get(this.adapter)?.flush();
   }
 
   private commit(change: KloqChange, revert: CalEvent[], ids: string[]) {

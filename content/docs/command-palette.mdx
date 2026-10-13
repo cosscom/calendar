@@ -3,7 +3,7 @@ title: Command palette
 description: ⌘K ships with the component — an open command registry, whole-store event search, and a natural-language "move to…". Your commands rank alongside the built-ins.
 ---
 
-<kbd>⌘K</kbd> ships with the component, built on one rule borrowed from Notion
+<Kbd>⌘K</Kbd> ships with the component, built on one rule borrowed from Notion
 Calendar: *if it's an action, it's in ⌘K*. The registry is open — your
 commands appear grouped alongside the built-ins, and registering one is a
 plain function call, no provider, no prop threading.
@@ -38,12 +38,12 @@ command from jumping around as you use it.
   type={{
     id: { type: "string", description: "Stable identity — re-registering the same id replaces it in place." },
     label: { type: "string", description: "What the row says. For a toggle, describe the action (“Hide weekends”), not the state." },
-    keywords: { type: "string", description: "Extra words to match on that aren't in the label — synonyms, whatever the user might actually type." },
-    hint: { type: "string", description: "Shortcut hint rendered on the right, e.g. `\"⌘K\"`. Purely cosmetic — it binds nothing." },
-    group: { type: "string", description: "Group heading. Unknown groups render after the built-in ones, in registration order." },
-    order: { type: "number", description: "Sort key within a group; lower first, default 0. The sort is stable, so untouched commands hold their slot." },
-    checked: { type: "boolean", description: "Live state for toggle-ish commands — the row renders a check when present." },
-    disabled: { type: "boolean", description: "Rendered dimmed and non-selectable." },
+    keywords: { optional: true, type: "string", description: "Extra words to match on that aren't in the label — synonyms, whatever the user might actually type." },
+    hint: { optional: true, type: "string", description: "Shortcut hint rendered on the right, e.g. `\"⌘K\"`. Purely cosmetic — it binds nothing." },
+    group: { optional: true, type: "string", description: "Group heading. Unknown groups render after the built-in ones, in registration order." },
+    order: { optional: true, type: "number", description: "Sort key within a group; lower first, default 0. The sort is stable, so untouched commands hold their slot." },
+    checked: { optional: true, type: "boolean", description: "Live state for toggle-ish commands — the row renders a check when present." },
+    disabled: { optional: true, type: "boolean", description: "Rendered dimmed and non-selectable." },
     run: { type: "() => void", description: "The action." },
   }}
 />
@@ -84,12 +84,12 @@ import {
 <Callout>
   The registry is module-level, like the design-mode network sim: one per
   page, shared by every `<Kloq>` on it. That is the point — a page has one
-  <kbd>⌘K</kbd>, and everything actionable belongs in it.
+  <Kbd>⌘K</Kbd>, and everything actionable belongs in it.
 </Callout>
 
 ## Removing, replacing, turning it off
 
-The `commandPalette` prop owns all three. `false` removes <kbd>⌘K</kbd>
+The `commandPalette` prop owns all three. `false` removes <Kbd>⌘K</Kbd>
 entirely: the binding is never claimed — an app shell's own palette keeps the
 key even with focus in the grid — the menu never mounts,
 `useKloq().openCommand` becomes a no-op, and the shortcuts sheet stops
@@ -128,7 +128,7 @@ commands: you added them, they show.
 Typing doesn't just filter commands — the same query runs over every event in
 the store (the whole store, not the visible range) and matches land in the
 Events group with a when-line each. Picking one jumps to its date, selects it,
-and opens the panel, so <kbd>⌘K</kbd> is also "take me to that meeting in
+and opens the panel, so <Kbd>⌘K</Kbd> is also "take me to that meeting in
 March". The ranking is `searchEvents`, pure and exported:
 
 ```tsx
@@ -178,6 +178,6 @@ understood — Enter stays inert instead of guessing.
 
 The field inside the menu is exported too: `MoveToInput` — controlled value,
 the live before → after preview with its inherited-half badge, `onCommit`
-handing you the resolved `MoveTarget` on <kbd>↵</kbd>. Like
+handing you the resolved `MoveTarget` on <Kbd>↵</Kbd>. Like
 [`QuickAddInput`](/docs/quick-add-input), it's there for hosts mounting the
 surface outside the menu.

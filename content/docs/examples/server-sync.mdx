@@ -4,7 +4,7 @@ description: Every change is committed to a fake server with latency and a rejec
 ---
 
 Drag an event. It lands at once, pulses while the commit is on the wire, and
-settles when the server answers. Now flip **reject writes** and drag again: the
+settles when the server answers. Now flip **Reject writes** and drag again: the
 server refuses, the block springs back, and the log underneath records the
 `KloqChange` that was sent and what came of it. The latency slider is the
 round-trip; at 2000 ms you can move three things before the first one lands.

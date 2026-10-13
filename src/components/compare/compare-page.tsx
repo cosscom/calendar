@@ -1,45 +1,69 @@
 import Link from "next/link";
-import { Check, Minus, X } from "lucide-react";
+import { ArrowRight, Check, Minus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { PlanCopy } from "@/components/landing/plan-copy";
+import { InstallCta } from "@/components/landing/plan-copy";
 import { Reveal } from "@/components/landing/reveal";
-import { Row, Section, SectionHead, Sheet } from "@/components/landing/section";
 import { SiteFooter, SiteHeader } from "@/components/landing/site-chrome";
-import { CHECKED, type Competitor } from "@/lib/compare";
+import { PageHero } from "@/components/site/page-hero";
+import { Mono, Section, SectionHead } from "@/components/site/section";
+import { TEXT_LINK } from "@/components/site/text-link";
+import { CHECKED, sourcedFrom, type Competitor } from "@/lib/compare";
 import { cn } from "@/lib/utils";
+import { Panel, PanelCell, PanelGrid, RuledBody, RuledCell, RuledColumn, RuledHeader, RuledRow, RuledRowHead, RuledTable } from "./ruled";
 
-/**
- * One comparison page, from the data in `src/lib/compare.ts`.
- *
- * The structural decision: the section that says when to pick *them* comes
- * before the section that says when to pick kloq. A comparison page that only
- * argues one way is an advert, and readers know it on sight.
- */
-
-/** Row verdict, drawn rather than implied — a claim you can see the shape of. */
 function Verdict({ win, loss }: { win?: boolean; loss?: boolean }) {
-  if (win)
-    return (
-      <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-emerald-600 dark:text-emerald-400">
-        <Check className="size-3.5" aria-hidden />
-        kloq
-      </span>
-    );
-  if (loss)
-    return (
-      <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-amber-600 dark:text-amber-500">
-        <X className="size-3.5" aria-hidden />
-        them
-      </span>
-    );
+  const [Icon, label, tone] = win
+    ? ([Check, "kloq", "text-success-foreground"] as const)
+    : loss
+      ? ([X, "them", "text-warning-foreground"] as const)
+      : ([Minus, "even", "text-muted-foreground"] as const);
   return (
-    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
-      <Minus className="size-3.5" aria-hidden />
-      even
+    <span className={cn("inline-flex items-center gap-1.5 font-mono text-xs", tone)}>
+      <Icon className="size-3.5" aria-hidden />
+      {label}
     </span>
   );
 }
 
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt>
+        <Mono>{label}</Mono>
+      </dt>
+      <dd className="mt-1 font-heading text-lg font-semibold tabular-nums">{value}</dd>
+    </div>
+  );
+}
+
+function Choices({ items }: { items: Competitor["chooseThem"] }) {
+  return (
+    <Reveal delay={80} className="mt-12">
+      <PanelGrid className="sm:grid-cols-2">
+        {items.map((item) => (
+          <PanelCell key={item.title}>
+            <h3 className="font-heading text-lg font-semibold tracking-tight text-balance">{item.title}</h3>
+            <p className="mt-2 text-pretty text-sm text-muted-foreground">{item.body}</p>
+          </PanelCell>
+        ))}
+      </PanelGrid>
+    </Reveal>
+  );
+}
+
+/** A column's name, shown inside the cell once the header row is gone on a phone. */
+function CellLabel({ children }: { children: string }) {
+  return (
+    <span aria-hidden className="mb-1 block font-mono text-xs text-muted-foreground md:hidden">
+      {children}
+    </span>
+  );
+}
+
+/** Restacked, both answers share one label row and one answer row, however a label wraps. */
+const ANSWER = "wrap-anywhere max-md:row-span-2 max-md:grid max-md:grid-rows-subgrid";
+
+/** The section that says when to pick them comes before the one that says when to pick kloq. */
 export function ComparePage({ competitor: c }: { competitor: Competitor }) {
   const wins = c.rows.filter((r) => r.win).length;
   const losses = c.rows.filter((r) => r.loss).length;
@@ -49,52 +73,28 @@ export function ComparePage({ competitor: c }: { competitor: Competitor }) {
       <SiteHeader />
 
       <main className="flex flex-1 flex-col">
-        {/* Hero — the verdict first, because that is what the reader came for */}
-        <section className="mt-8 sm:mt-12">
-          <Sheet>
-            <Row>
-              <p className="landing-rise flex flex-wrap items-center gap-x-2 py-3 font-mono text-xs text-muted-foreground">
-                <Link href="/compare" className="hover:text-foreground">
-                  compare
-                </Link>
-                <span aria-hidden>·</span>
-                <span className="text-foreground">kloq vs {c.name}</span>
-                <span aria-hidden>·</span>
-                <span>checked {CHECKED}</span>
-              </p>
-            </Row>
-            <Row>
-              <h1 className="landing-rise py-5 font-heading text-[clamp(1.9rem,4vw,3.25rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-balance [animation-delay:80ms] sm:py-7">
-                {c.verdict}
-              </h1>
-            </Row>
-            <Row flush inner="grid divide-y xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] xl:divide-x xl:divide-y-0">
-              <p className="landing-rise max-w-3xl px-6 py-6 text-pretty text-lg text-muted-foreground [animation-delay:160ms]">
-                {c.lede}
-              </p>
-              <dl className="landing-rise grid grid-cols-2 gap-x-6 gap-y-4 px-6 py-6 [animation-delay:200ms]">
-                <div>
-                  <dt className="font-mono text-[11px] text-muted-foreground">{c.pkg}</dt>
-                  <dd className="mt-1 font-heading text-lg font-semibold tabular-nums">v{c.version}</dd>
-                </div>
-                <div>
-                  <dt className="font-mono text-[11px] text-muted-foreground">npm, last week</dt>
-                  <dd className="mt-1 font-heading text-lg font-semibold tabular-nums">
-                    {c.downloads.toLocaleString("en-US")}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-mono text-[11px] text-muted-foreground">rows kloq wins</dt>
-                  <dd className="mt-1 font-heading text-lg font-semibold tabular-nums">{wins}</dd>
-                </div>
-                <div>
-                  <dt className="font-mono text-[11px] text-muted-foreground">rows kloq loses</dt>
-                  <dd className="mt-1 font-heading text-lg font-semibold tabular-nums">{losses}</dd>
-                </div>
-              </dl>
-            </Row>
-          </Sheet>
-        </section>
+        <PageHero
+          size="sm"
+          eyebrow={[
+            <Link key="compare" href="/compare" className="-my-1 inline-block py-1 hover:text-foreground">
+              compare
+            </Link>,
+            <span key="pair" className="text-foreground">
+              kloq vs {c.name}
+            </span>,
+            `checked ${CHECKED}`,
+          ]}
+          title={c.verdict}
+          lede={c.lede}
+          aside={
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-4">
+              <Stat label={c.pkg} value={`v${c.version}`} />
+              <Stat label="npm, last week" value={c.downloads.toLocaleString("en-US")} />
+              <Stat label="rows kloq wins" value={String(wins)} />
+              <Stat label="rows kloq loses" value={String(losses)} />
+            </dl>
+          }
+        />
 
         <Section>
           <Reveal>
@@ -102,45 +102,46 @@ export function ComparePage({ competitor: c }: { competitor: Competitor }) {
               index="01"
               label="side by side"
               title="The table, with the losses left in."
-              lede={`Every number below was read from npm or from ${c.name}'s own pricing page on ${CHECKED}. Sources are at the foot of the page — check them.`}
+              lede={`Every number below was read from ${sourcedFrom(c)} on ${CHECKED}. Sources are at the foot of the page — check them.`}
             />
           </Reveal>
-          <Reveal delay={80}>
-            <div className="mt-12 overflow-x-auto rounded-xl border bg-card">
-              <table className="w-full min-w-[46rem] text-sm">
-                <thead className="font-mono text-xs text-muted-foreground">
-                  <tr className="border-b">
-                    <th scope="col" className="px-5 py-3 text-left font-normal"> </th>
-                    <th scope="col" className="px-5 py-3 text-left font-normal text-foreground">kloq</th>
-                    <th scope="col" className="px-5 py-3 text-left font-normal">{c.name}</th>
-                    <th scope="col" className="px-5 py-3 text-right font-normal">verdict</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {c.rows.map((row) => (
-                    <tr key={row.label} className="border-b last:border-b-0 align-top">
-                      <th scope="row" className="px-5 py-4 text-left font-medium">
-                        {row.label}
-                        {row.note && (
-                          <span className="mt-1 block text-xs font-normal text-muted-foreground">{row.note}</span>
-                        )}
-                      </th>
-                      <td className={cn("px-5 py-4", row.win && "text-foreground")}>{row.kloq}</td>
-                      <td className={cn("px-5 py-4 text-muted-foreground", row.loss && "text-foreground")}>
-                        {row.them}
-                      </td>
-                      <td className="whitespace-nowrap px-5 py-4 text-right">
-                        <Verdict win={row.win} loss={row.loss} />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+          <Reveal delay={80} className="mt-12">
+            <RuledTable caption={`kloq and ${c.name}, side by side`} className="md:table-fixed">
+              <RuledHeader className="max-md:sr-only">
+                <RuledRow>
+                  <RuledColumn className="md:w-1/3 xl:w-2/5">
+                    <span className="sr-only">Compared</span>
+                  </RuledColumn>
+                  <RuledColumn className="md:w-1/4">kloq</RuledColumn>
+                  <RuledColumn>{c.name}</RuledColumn>
+                  <RuledColumn className="text-right md:w-28">verdict</RuledColumn>
+                </RuledRow>
+              </RuledHeader>
+              <RuledBody>
+                {c.rows.map((row) => (
+                  <RuledRow key={row.label} className="max-md:grid max-md:grid-cols-2">
+                    <RuledRowHead className="max-md:col-span-2">
+                      <span className="block font-medium max-md:pr-20">{row.label}</span>
+                      {row.note && <span className="mt-1 block text-xs text-muted-foreground">{row.note}</span>}
+                    </RuledRowHead>
+                    <RuledCell className={ANSWER}>
+                      <CellLabel>kloq</CellLabel>
+                      <span>{row.kloq}</span>
+                    </RuledCell>
+                    <RuledCell className={cn(ANSWER, !row.loss && "text-muted-foreground")}>
+                      <CellLabel>{c.name}</CellLabel>
+                      <span>{row.them}</span>
+                    </RuledCell>
+                    <RuledCell className="text-right max-md:absolute max-md:top-0 max-md:right-0">
+                      <Verdict win={row.win} loss={row.loss} />
+                    </RuledCell>
+                  </RuledRow>
+                ))}
+              </RuledBody>
+            </RuledTable>
           </Reveal>
         </Section>
 
-        {/* Them first. This is the section that makes the next one credible. */}
         <Section>
           <Reveal>
             <SectionHead
@@ -150,16 +151,7 @@ export function ComparePage({ competitor: c }: { competitor: Competitor }) {
               lede="Four cases where we would tell you to install theirs. If one of them is your case, stop reading — you have your answer and it isn't us."
             />
           </Reveal>
-          <div className="mt-12 grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2">
-            {c.chooseThem.map((item, i) => (
-              <Reveal key={item.title} delay={i * 60}>
-                <div className="h-full bg-card p-6">
-                  <h3 className="font-heading text-lg font-semibold tracking-tight text-balance">{item.title}</h3>
-                  <p className="mt-2 text-pretty text-sm text-muted-foreground">{item.body}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
+          <Choices items={c.chooseThem} />
         </Section>
 
         <Section>
@@ -171,16 +163,7 @@ export function ComparePage({ competitor: c }: { competitor: Competitor }) {
               lede="The narrower case — but it is the one this whole library was built for."
             />
           </Reveal>
-          <div className="mt-12 grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2">
-            {c.chooseKloq.map((item, i) => (
-              <Reveal key={item.title} delay={i * 60}>
-                <div className="h-full bg-card p-6">
-                  <h3 className="font-heading text-lg font-semibold tracking-tight text-balance">{item.title}</h3>
-                  <p className="mt-2 text-pretty text-sm text-muted-foreground">{item.body}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
+          <Choices items={c.chooseKloq} />
         </Section>
 
         <Section>
@@ -192,25 +175,20 @@ export function ComparePage({ competitor: c }: { competitor: Competitor }) {
               lede="Not a codemod — an honest sketch of which concept becomes which. Most of the work is deleting things."
             />
           </Reveal>
-          <Reveal delay={80}>
-            <div className="mt-12 overflow-hidden rounded-xl border bg-card">
+          <Reveal delay={80} className="mt-12">
+            <Panel>
               {c.migration.map((step) => (
-                <div key={step.from} className="grid gap-x-6 gap-y-2 border-b p-6 last:border-b-0 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-                  <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-3">
-                    <code className="rounded-md border bg-background px-2 py-1 font-mono text-xs text-muted-foreground">
-                      {step.from}
-                    </code>
-                    <span aria-hidden className="font-mono text-xs text-red-500 max-md:hidden">
-                      →
-                    </span>
-                    <code className="rounded-md border bg-background px-2 py-1 font-mono text-xs text-foreground">
-                      {step.to}
-                    </code>
+                <div key={step.from} className="grid gap-x-6 gap-y-3 border-b p-6 last:border-b-0 md:grid-cols-2">
+                  <div className="flex flex-col items-start gap-2 md:flex-row md:items-center md:gap-3">
+                    <code className="rounded-md border bg-background px-2 py-1 font-mono text-xs text-muted-foreground">{step.from}</code>
+                    <ArrowRight aria-hidden className="size-3.5 shrink-0 text-brand-foreground max-md:ml-2 max-md:rotate-90" />
+                    <span className="sr-only">becomes</span>
+                    <code className="rounded-md border bg-background px-2 py-1 font-mono text-xs text-foreground">{step.to}</code>
                   </div>
                   <p className="text-sm text-muted-foreground">{step.note}</p>
                 </div>
               ))}
-            </div>
+            </Panel>
           </Reveal>
         </Section>
 
@@ -224,13 +202,13 @@ export function ComparePage({ competitor: c }: { competitor: Competitor }) {
             />
           </Reveal>
           <Reveal delay={80}>
-            <ul className="mt-10 flex flex-col gap-3">
+            <ul className="mt-10 flex flex-col items-start gap-3">
               {c.sources.map((source) => (
                 <li key={source.href}>
                   <a
                     href={source.href}
                     rel="nofollow noopener"
-                    className="font-mono text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                    className={cn(TEXT_LINK, "font-mono text-sm")}
                   >
                     {source.label}
                   </a>
@@ -238,11 +216,11 @@ export function ComparePage({ competitor: c }: { competitor: Competitor }) {
               ))}
             </ul>
             <div className="mt-12 flex flex-wrap gap-3">
-              <Button render={<Link href="/demo" />}>Try the calendar</Button>
-              <Button variant="outline" render={<Link href="/docs/installation" />}>
-                <PlanCopy of="installCta" />
+              <Button size="lg" render={<Link href="/demo" />}>
+                Try the calendar
               </Button>
-              <Button variant="ghost" render={<Link href="/compare" />}>
+              <InstallCta size="lg" variant="outline" />
+              <Button size="lg" variant="ghost" render={<Link href="/compare" />}>
                 All comparisons
               </Button>
             </div>

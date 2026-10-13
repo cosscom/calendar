@@ -45,10 +45,13 @@ The clipboard layer reuses the same format: `eventsToICS` / `eventsToText` build
 
 ## Exports
 
-| Export | Type | Notes |
-| --- | --- | --- |
-| `toICS(event, opts?)` | `(PlacedEvent, ToICSOptions?) => string` | Full `VCALENDAR` text. `opts.prodId` sets the `PRODID` owner. |
-| `downloadICS(event, opts?)` | `(PlacedEvent, ToICSOptions?) => void` | Browser download of the same, named from the title. |
-| `parseICS(text, opts?)` | `(string, ICSImportOptions?) => ICSImportResult` | Events in, skips reported. Never throws. |
-| unfoldICS / parseContentLine / unescapeText | functions | The structural layer under parseICS. |
-| parseICSDateValue / parseICSDuration | functions | RFC 5545 date/date-time and `DURATION` values. |
+<TypeTable
+  label="export"
+  type={{
+    "toICS(event, opts?)": { type: "(PlacedEvent, ToICSOptions?) => string", description: "Full `VCALENDAR` text. `opts.prodId` sets the `PRODID` owner." },
+    "downloadICS(event, opts?)": { type: "(PlacedEvent, ToICSOptions?) => void", description: "Browser download of the same, named from the title." },
+    "parseICS(text, opts?)": { type: "(string, ICSImportOptions?) => ICSImportResult", description: "Events in, skips reported. Never throws." },
+    "unfoldICS / parseContentLine / unescapeText": { type: "functions", description: "The structural layer under parseICS." },
+    "parseICSDateValue / parseICSDuration": { type: "functions", description: "RFC 5545 date/date-time and `DURATION` values." },
+  }}
+/>

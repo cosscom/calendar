@@ -1,0 +1,4827 @@
+{
+ "store-typing": {
+  "immediately": 0,
+  "storedBeforeFlush": null,
+  "writesAfter600ms": 1,
+  "storedAfter": "Lunch with Sam and the team!!",
+  "afterUndoInInput": "Lunch with Sam and th",
+  "storeAfterUndoInInput": null,
+  "labelAfterEsc": "Lunch with Sam and th, 12 PM – 1 PM, Fri",
+  "labelAfterUndoOnGrid": "Lunch with Sam, 12 PM – 1 PM, Fri"
+ },
+ "store-flush-reload": {
+  "reload+0ms": {
+   "storedBeforeReload": null,
+   "storedAfterReload": "Lunch with SamX",
+   "label": "Lunch with SamX, 12 PM – 1 PM, Fri"
+  },
+  "reload+120ms": {
+   "storedBeforeReload": null,
+   "storedAfterReload": "Lunch with SamX",
+   "label": "Lunch with SamX, 12 PM – 1 PM, Fri"
+  },
+  "reload+250ms": {
+   "storedBeforeReload": null,
+   "storedAfterReload": "Lunch with SamX",
+   "label": "Lunch with SamX, 12 PM – 1 PM, Fri"
+  }
+ },
+ "store-flush-clientnav": {
+  "navMs": 3927,
+  "storedOnDocs": "Lunch with SamQ",
+  "writesSurvivedNav": 1,
+  "labelAfterBack": "Lunch with SamQ, 12 PM – 1 PM, Fri"
+ },
+ "store-flush-hide": {
+  "before": null,
+  "after": "Lunch with SamH"
+ },
+ "undo-mixed": {
+  "steps": [
+   [
+    "title+AAA",
+    "Lunch with Sam AAA, 12 PM – 1 PM, Fri"
+   ],
+   [
+    "time 2-3",
+    "Lunch with Sam AAA, 2 PM – 3 PM, Fri"
+   ],
+   [
+    "title+BBB",
+    "Lunch with Sam AAA BBB, 2 PM – 3 PM, Fri"
+   ],
+   [
+    "location+!!",
+    null
+   ]
+  ],
+  "undos": [
+   "Lunch with Sam AAA BBB, 2 PM – 3 PM, Fri",
+   "Lunch with Sam AAA, 2 PM – 3 PM, Fri",
+   "Lunch with Sam AAA, 12 PM – 1 PM, Fri",
+   "Lunch with Sam, 12 PM – 1 PM, Fri",
+   "Lunch with Sam, 12 PM – 1 PM, Fri"
+  ],
+  "redos": [
+   "Lunch with Sam AAA, 12 PM – 1 PM, Fri",
+   "Lunch with Sam AAA, 2 PM – 3 PM, Fri",
+   "Lunch with Sam AAA BBB, 2 PM – 3 PM, Fri",
+   "Lunch with Sam AAA BBB, 2 PM – 3 PM, Fri",
+   "Lunch with Sam AAA BBB, 2 PM – 3 PM, Fri"
+  ],
+  "finalStored": {
+   "title": "Lunch with Sam AAA BBB",
+   "location": "Padella, Borough Market!!",
+   "start": "2026-10-16T14:00:00+01:00"
+  }
+ },
+ "undo-two-events": {
+  "before": [
+   "Lunch with Sam13, 12 PM – 1 PM, Fri",
+   "Deep work24, 10 AM – 11:30 AM, Wed"
+  ],
+  "undos": [
+   [
+    "Lunch with Sam13, 12 PM – 1 PM, Fri",
+    "Deep work2, 10 AM – 11:30 AM, Wed"
+   ],
+   [
+    "Lunch with Sam1, 12 PM – 1 PM, Fri",
+    "Deep work2, 10 AM – 11:30 AM, Wed"
+   ],
+   [
+    "Lunch with Sam1, 12 PM – 1 PM, Fri",
+    "Deep work, 10 AM – 11:30 AM, Wed"
+   ],
+   [
+    "Lunch with Sam, 12 PM – 1 PM, Fri",
+    "Deep work, 10 AM – 11:30 AM, Wed"
+   ]
+  ]
+ },
+ "undo-pause": {
+  "undos": [
+   "Lunch with Sam one, 12 PM – 1 PM, Fri",
+   "Lunch with Sam, 12 PM – 1 PM, Fri"
+  ]
+ },
+ "correct-readonly-move": {
+  "before": "OOO — Croatia, Thu – Fri, all day",
+  "panelHasTitleInput": 0,
+  "moveInFullList": [],
+  "filteredForMove": [
+   "Quick add “move”Mon, Oct 12 · 11 PM – 11:30 PM · 30m"
+  ],
+  "moveFieldAfterEnter": null
+ },
+ "correct-allday-move": {
+  "created": {
+   "id": "ev-a84e3229-1fd6-4eaf-bc89-077f41ab21d2",
+   "title": "Offsite",
+   "calendarId": "personal-default",
+   "allDay": true,
+   "start": "2026-10-16",
+   "end": "2026-10-17"
+  },
+  "offered": [
+   "Move “Offsite” to…“next tuesday”, “3pm”, “+2h”"
+  ],
+  "previews": {
+   "next tuesday": "Fri, Oct 16 · All day Tue, Oct 20 · All day",
+   "3pm": "Fri, Oct 16 · All day Fri, Oct 16 · All day",
+   "tomorrow 3pm": "Fri, Oct 16 · All day Tue, Oct 13 · All day",
+   "+2h": "Fri, Oct 16 · All day Fri, Oct 16 · All day",
+   "a day later": "Fri, Oct 16 · All day Sat, Oct 17 · All day"
+  },
+  "after3pm": {
+   "id": "ev-a84e3229-1fd6-4eaf-bc89-077f41ab21d2",
+   "title": "Offsite",
+   "calendarId": "personal-default",
+   "allDay": true,
+   "start": "2026-10-16",
+   "end": "2026-10-17"
+  }
+ },
+ "correct-bulk-copy": {
+  "selectedCount": 14,
+  "label": [
+   "15 events selected"
+  ],
+  "items": [
+   "Duplicate 15 events⌘D",
+   "Copy 15 events⌘C",
+   "Cut 15 events⌘X",
+   "Event color — blue",
+   "Delete 15 events⌫"
+  ],
+  "clipboardTypes": [
+   "text/plain"
+  ],
+  "isICS": false,
+  "vevents": 0,
+  "summaries": [],
+  "head": "Bank holiday\nMon, Oct 12, 2026 · all day\n\nStandup\nMon, Oct 12, 2026 · 9:00 AM – "
+ },
+ "quickadd-phrases": {
+  "now": "Mon Oct 12 2026 22:39:06 GMT+0100 (British Summer Time)",
+  "rows": [
+   {
+    "phrase": "Design sync tomorrow 3-4pm for 90 minutes",
+    "tokens": "date:\"tomorrow\" time:\"3-4pm\"",
+    "mirrorMatches": true,
+    "preview": "Design sync for 90 minutes Tue, Oct 13 · 3 PM – 4 PM · 1h",
+    "made": {
+     "title": "Bank holiday",
+     "start": "2026-10-12",
+     "end": "2026-10-13",
+     "allDay": true
+    }
+   },
+   {
+    "phrase": "lunch with sam@acme.com tomorrow 1pm at Padella",
+    "tokens": "attendee:\"with sam@acme.com\" date:\"tomorrow\" time:\"1pm\" location:\"at Padella\"",
+    "mirrorMatches": true,
+    "preview": "lunch Tue, Oct 13 · 1 PM – 1:30 PM · 30m Padella sam@acme.com",
+    "made": {
+     "title": "lunch",
+     "start": "2026-10-13T13:00:00+01:00",
+     "end": "2026-10-13T13:30:00+01:00",
+     "location": "Padella",
+     "attendees": [
+      "sam@acme.com"
+     ]
+    }
+   },
+   {
+    "phrase": "review 1-2pm for 30min",
+    "tokens": "time:\"1-2pm\"",
+    "mirrorMatches": true,
+    "preview": "review for 30min partial match Tue, Oct 13 · 1 PM – 2 PM · 1h",
+    "made": {
+     "title": "review for 30min",
+     "start": "2026-10-13T13:00:00+01:00",
+     "end": "2026-10-13T14:00:00+01:00"
+    }
+   },
+   {
+    "phrase": "standup in the Blue Room friday 9am",
+    "tokens": "location:\"in the Blue Room\" date:\"friday\" time:\"9am\"",
+    "mirrorMatches": true,
+    "preview": "standup Fri, Oct 16 · 9 AM – 9:30 AM · 30m the Blue Room",
+    "made": {
+     "title": "standup",
+     "start": "2026-10-16T09:00:00+01:00",
+     "end": "2026-10-16T09:30:00+01:00",
+     "location": "the Blue Room"
+    }
+   },
+   {
+    "phrase": "training in Python tomorrow 10am",
+    "tokens": "date:\"tomorrow\" time:\"10am\"",
+    "mirrorMatches": true,
+    "preview": "training in Python Tue, Oct 13 · 10 AM – 10:30 AM · 30m",
+    "made": {
+     "title": "training in Python",
+     "start": "2026-10-13T10:00:00+01:00",
+     "end": "2026-10-13T10:30:00+01:00"
+    }
+   },
+   {
+    "phrase": "sync in 10 minutes",
+    "tokens": "duration:\"10 minutes\"",
+    "mirrorMatches": true,
+    "preview": "sync partial match Mon, Oct 12 · 11 PM – 11:10 PM · 10m",
+    "made": {
+     "title": "sync",
+     "start": "2026-10-12T23:00:00+01:00",
+     "end": "2026-10-12T23:10:00+01:00"
+    }
+   },
+   {
+    "phrase": "lunch in London friday noon",
+    "tokens": "date:\"friday\" time:\"noon\"",
+    "mirrorMatches": true,
+    "preview": "lunch in London Fri, Oct 16 · 12 PM – 12:30 PM · 30m",
+    "made": {
+     "title": "lunch in London",
+     "start": "2026-10-16T12:00:00+01:00",
+     "end": "2026-10-16T12:30:00+01:00"
+    }
+   },
+   {
+    "phrase": "offsite in Berlin office next monday",
+    "tokens": "location:\"in Berlin office\" date:\"next monday\"",
+    "mirrorMatches": true,
+    "preview": "offsite Mon, Oct 19 · All day Berlin office",
+    "made": {
+     "title": "offsite",
+     "start": "2026-10-19",
+     "end": "2026-10-20",
+     "allDay": true,
+     "location": "Berlin office"
+    }
+   },
+   {
+    "phrase": "dinner at 7",
+    "tokens": "time:\"at 7\"",
+    "mirrorMatches": true,
+    "preview": "dinner partial match Tue, Oct 13 · 7 AM – 7:30 AM · 30m",
+    "made": {
+     "title": "dinner",
+     "start": "2026-10-13T07:00:00+01:00",
+     "end": "2026-10-13T07:30:00+01:00"
+    }
+   },
+   {
+    "phrase": "call mom 2pm-1pm",
+    "tokens": "time:\"2pm-1pm\"",
+    "mirrorMatches": true,
+    "preview": "call mom partial match Tue, Oct 13 · 2 PM – 2:30 PM · 30m",
+    "made": {
+     "title": "call mom",
+     "start": "2026-10-13T14:00:00+01:00",
+     "end": "2026-10-13T14:30:00+01:00"
+    }
+   },
+   {
+    "phrase": "flight 11pm-5am friday",
+    "tokens": "time:\"11pm-5am\" date:\"friday\"",
+    "mirrorMatches": true,
+    "preview": "flight Fri, Oct 16 · 11 PM – 5 AM (Sat, Oct 17) · 6h",
+    "made": {
+     "title": "flight",
+     "start": "2026-10-16T23:00:00+01:00",
+     "end": "2026-10-17T05:00:00+01:00"
+    }
+   },
+   {
+    "phrase": "Q3 planning 12 aug 2-4",
+    "tokens": "date:\"12 aug\"",
+    "mirrorMatches": true,
+    "preview": "Q3 planning 2-4 Thu, Aug 12, 2027 · All day",
+    "made": {
+     "title": "Q3 planning 2-4",
+     "start": "2027-08-12",
+     "end": "2027-08-13",
+     "allDay": true
+    }
+   },
+   {
+    "phrase": "coffee @Padella 3pm for 45 minutes",
+    "tokens": "location:\"@Padella\" time:\"3pm\" duration:\"for 45 minutes\"",
+    "mirrorMatches": true,
+    "preview": "coffee partial match Tue, Oct 13 · 3 PM – 3:45 PM · 45m Padella",
+    "made": {
+     "title": "coffee",
+     "start": "2026-10-13T15:00:00+01:00",
+     "end": "2026-10-13T15:45:00+01:00",
+     "location": "Padella"
+    }
+   },
+   {
+    "phrase": "all day conference 10/15",
+    "tokens": "date:\"all day\" date:\"10/15\"",
+    "mirrorMatches": true,
+    "preview": "conference Thu, Oct 15 · All day",
+    "made": {
+     "title": "conference",
+     "start": "2026-10-15",
+     "end": "2026-10-16",
+     "allDay": true
+    }
+   },
+   {
+    "phrase": "meeting in room 4b at 3pm",
+    "tokens": "location:\"in room 4b\" time:\"at 3pm\"",
+    "mirrorMatches": true,
+    "preview": "meeting partial match Tue, Oct 13 · 3 PM – 3:30 PM · 30m room 4b",
+    "made": {
+     "title": "meeting",
+     "start": "2026-10-13T15:00:00+01:00",
+     "end": "2026-10-13T15:30:00+01:00",
+     "location": "room 4b"
+    }
+   },
+   {
+    "phrase": "1:1 with ryan@example.com thursday 9:30",
+    "tokens": "attendee:\"with ryan@example.com\" date:\"thursday\" time:\"9:30\"",
+    "mirrorMatches": true,
+    "preview": "1:1 Thu, Oct 15 · 9:30 AM – 10 AM · 30m ryan@example.com",
+    "made": {
+     "title": "1:1",
+     "start": "2026-10-15T09:30:00+01:00",
+     "end": "2026-10-15T10:00:00+01:00",
+     "attendees": [
+      "ryan@example.com"
+     ]
+    }
+   },
+   {
+    "phrase": "gym tonight",
+    "tokens": "date:\"tonight\"",
+    "mirrorMatches": true,
+    "preview": "gym Mon, Oct 12 · 7 PM – 7:30 PM · 30m",
+    "made": {
+     "title": "gym",
+     "start": "2026-10-12T19:00:00+01:00",
+     "end": "2026-10-12T19:30:00+01:00"
+    }
+   },
+   {
+    "phrase": "review 5m docs tomorrow",
+    "tokens": "duration:\"5m\" date:\"tomorrow\"",
+    "mirrorMatches": true,
+    "preview": "review docs partial match Mon, Oct 12 · 11 PM – 11:05 PM · 5m",
+    "made": {
+     "title": "review docs",
+     "start": "2026-10-12T23:00:00+01:00",
+     "end": "2026-10-12T23:05:00+01:00"
+    }
+   },
+   {
+    "phrase": "pick up kids at 3 at school",
+    "tokens": "time:\"at 3\" location:\"at school\"",
+    "mirrorMatches": true,
+    "preview": "pick up kids partial match Tue, Oct 13 · 3 PM – 3:30 PM · 30m school",
+    "made": {
+     "title": "pick up kids",
+     "start": "2026-10-13T15:00:00+01:00",
+     "end": "2026-10-13T15:30:00+01:00",
+     "location": "school"
+    }
+   },
+   {
+    "phrase": "team lunch 12:30 for 1.5 hours at the office",
+    "tokens": "time:\"12:30\" duration:\"for 1.5 hours\" location:\"at the office\"",
+    "mirrorMatches": true,
+    "preview": "team lunch partial match Tue, Oct 13 · 12:30 PM – 2 PM · 1h 30m the office",
+    "made": {
+     "title": "team lunch",
+     "start": "2026-10-13T12:30:00+01:00",
+     "end": "2026-10-13T14:00:00+01:00",
+     "location": "the office"
+    }
+   },
+   {
+    "phrase": "Demo for 20 people friday 2pm",
+    "tokens": "date:\"friday\" time:\"2pm\"",
+    "mirrorMatches": true,
+    "preview": "Demo for 20 people Fri, Oct 16 · 2 PM – 2:30 PM · 30m",
+    "made": {
+     "title": "Demo for 20 people",
+     "start": "2026-10-16T14:00:00+01:00",
+     "end": "2026-10-16T14:30:00+01:00"
+    }
+   },
+   {
+    "phrase": "May review may 5 at 10am",
+    "tokens": "date:\"may 5\" time:\"at 10am\"",
+    "mirrorMatches": true,
+    "preview": "May review Wed, May 5, 2027 · 10 AM – 10:30 AM · 30m",
+    "made": {
+     "title": "May review",
+     "start": "2027-05-05T10:00:00+01:00",
+     "end": "2027-05-05T10:30:00+01:00"
+    }
+   },
+   {
+    "phrase": "Budget 2025 review tomorrow at 9",
+    "tokens": "date:\"tomorrow\" time:\"at 9\"",
+    "mirrorMatches": true,
+    "preview": "Budget 2025 review Tue, Oct 13 · 9 AM – 9:30 AM · 30m",
+    "made": {
+     "title": "Budget 2025 review",
+     "start": "2026-10-13T09:00:00+01:00",
+     "end": "2026-10-13T09:30:00+01:00"
+    }
+   },
+   {
+    "phrase": "call at 9 tomorrow for an hour",
+    "tokens": "time:\"at 9\" date:\"tomorrow\" duration:\"for an hour\"",
+    "mirrorMatches": true,
+    "preview": "call Tue, Oct 13 · 9 AM – 10 AM · 1h",
+    "made": {
+     "title": "call",
+     "start": "2026-10-13T09:00:00+01:00",
+     "end": "2026-10-13T10:00:00+01:00"
+    }
+   },
+   {
+    "phrase": "watch 2h movie saturday 8pm",
+    "tokens": "duration:\"2h\" date:\"saturday\" time:\"8pm\"",
+    "mirrorMatches": true,
+    "preview": "watch movie Sat, Oct 17 · 8 PM – 10 PM · 2h",
+    "made": {
+     "title": "watch movie",
+     "start": "2026-10-17T20:00:00+01:00",
+     "end": "2026-10-17T22:00:00+01:00"
+    }
+   },
+   {
+    "phrase": "board meeting tomorrow 3pm-4pm 1 hour",
+    "tokens": "date:\"tomorrow\" time:\"3pm-4pm\"",
+    "mirrorMatches": true,
+    "preview": "board meeting 1 hour Tue, Oct 13 · 3 PM – 4 PM · 1h",
+    "made": {
+     "title": "board meeting 1 hour",
+     "start": "2026-10-13T15:00:00+01:00",
+     "end": "2026-10-13T16:00:00+01:00"
+    }
+   },
+   {
+    "phrase": "lunch in an hour",
+    "tokens": "duration:\"an hour\"",
+    "mirrorMatches": true,
+    "preview": "lunch partial match Mon, Oct 12 · 11 PM – 12 AM (Tue, Oct 13) · 1h",
+    "made": {
+     "title": "lunch",
+     "start": "2026-10-12T23:00:00+01:00",
+     "end": "2026-10-13T00:00:00+01:00"
+    }
+   },
+   {
+    "phrase": "kickoff next week",
+    "tokens": "date:\"next week\"",
+    "mirrorMatches": true,
+    "preview": "kickoff Mon, Oct 19 · All day",
+    "made": {
+     "title": "kickoff",
+     "start": "2026-10-19",
+     "end": "2026-10-20",
+     "allDay": true
+    }
+   },
+   {
+    "phrase": "retro friday afternoon",
+    "tokens": "date:\"friday\" date:\"afternoon\"",
+    "mirrorMatches": true,
+    "preview": "retro Fri, Oct 16 · 2 PM – 2:30 PM · 30m",
+    "made": {
+     "title": "retro",
+     "start": "2026-10-16T14:00:00+01:00",
+     "end": "2026-10-16T14:30:00+01:00"
+    }
+   },
+   {
+    "phrase": "sprint 2 to 4 planning tomorrow",
+    "tokens": "date:\"tomorrow\"",
+    "mirrorMatches": true,
+    "preview": "sprint 2 to 4 planning Tue, Oct 13 · All day",
+    "made": {
+     "title": "sprint 2 to 4 planning",
+     "start": "2026-10-13",
+     "end": "2026-10-14",
+     "allDay": true
+    }
+   },
+   {
+    "phrase": "interview at Sat Bains saturday 7pm",
+    "tokens": "location:\"at Sat Bains\" date:\"saturday\" time:\"7pm\"",
+    "mirrorMatches": true,
+    "preview": "interview Sat, Oct 17 · 7 PM – 7:30 PM · 30m Sat Bains",
+    "made": {
+     "title": "interview",
+     "start": "2026-10-17T19:00:00+01:00",
+     "end": "2026-10-17T19:30:00+01:00",
+     "location": "Sat Bains"
+    }
+   },
+   {
+    "phrase": "deploy from 10 to 11:30 tomorrow in the main conference room",
+    "tokens": "time:\"from 10 to 11:30\" date:\"tomorrow\" location:\"in the main conference room\"",
+    "mirrorMatches": true,
+    "preview": "deploy Tue, Oct 13 · 10 AM – 11:30 AM · 1h 30m the main conference room",
+    "made": {
+     "title": "deploy",
+     "start": "2026-10-13T10:00:00+01:00",
+     "end": "2026-10-13T11:30:00+01:00",
+     "location": "the main conference room"
+    }
+   }
+  ],
+  "errors": []
+ },
+ "correct-clipboard-types": {
+  "plain+text/calendar+web": "NotAllowedError: Failed to execute 'write' on 'Clipboard': Type text/calendar not supported on write.",
+  "plain+web only": "ok",
+  "supportsCalendar": false,
+  "supportsWeb": true
+ },
+ "settings-light-375": {
+  "res": {
+   "general": {
+    "dlg": [
+     0,
+     48,
+     375,
+     712
+    ],
+    "vw": 375,
+    "vh": 760,
+    "docOverflow": false,
+    "paneScrollsX": false,
+    "paneScrollsY": true,
+    "strip": {
+     "scrollW": 570,
+     "clientW": 327
+    },
+    "tabs": [
+     {
+      "label": "General",
+      "visiblePx": 100,
+      "w": 100,
+      "h": 34
+     },
+     {
+      "label": "Calendar accounts",
+      "visiblePx": 184,
+      "w": 184,
+      "h": 34
+     },
+     {
+      "label": "Conferencing",
+      "visiblePx": 40,
+      "w": 144,
+      "h": 34
+     },
+     {
+      "label": "Notifications",
+      "visiblePx": 0,
+      "w": 137,
+      "h": 34
+     }
+    ],
+    "bad": [],
+    "overlapping": [],
+    "stackedRows": [
+     "Show weekendsSaturday ",
+     "Show declined eventsEv",
+     "Show week numbersISO w",
+     "Start week on",
+     "Arrow keys move byWhat",
+     "LanguageDates, times a"
+    ]
+   },
+   "accounts": {
+    "dlg": [
+     0,
+     149,
+     375,
+     611
+    ],
+    "vw": 375,
+    "vh": 760,
+    "docOverflow": false,
+    "paneScrollsX": false,
+    "paneScrollsY": false,
+    "strip": {
+     "scrollW": 570,
+     "clientW": 327
+    },
+    "tabs": [
+     {
+      "label": "General",
+      "visiblePx": 70,
+      "w": 100,
+      "h": 34
+     },
+     {
+      "label": "Calendar accounts",
+      "visiblePx": 184,
+      "w": 184,
+      "h": 34
+     },
+     {
+      "label": "Conferencing",
+      "visiblePx": 70,
+      "w": 144,
+      "h": 34
+     },
+     {
+      "label": "Notifications",
+      "visiblePx": 0,
+      "w": 137,
+      "h": 34
+     }
+    ],
+    "bad": [],
+    "overlapping": [],
+    "stackedRows": []
+   },
+   "conferencing": {
+    "dlg": [
+     0,
+     247,
+     375,
+     513
+    ],
+    "vw": 375,
+    "vh": 760,
+    "docOverflow": false,
+    "paneScrollsX": false,
+    "paneScrollsY": false,
+    "strip": {
+     "scrollW": 570,
+     "clientW": 327
+    },
+    "tabs": [
+     {
+      "label": "General",
+      "visiblePx": 0,
+      "w": 100,
+      "h": 34
+     },
+     {
+      "label": "Calendar accounts",
+      "visiblePx": 89,
+      "w": 184,
+      "h": 34
+     },
+     {
+      "label": "Conferencing",
+      "visiblePx": 144,
+      "w": 144,
+      "h": 34
+     },
+     {
+      "label": "Notifications",
+      "visiblePx": 90,
+      "w": 137,
+      "h": 34
+     }
+    ],
+    "bad": [],
+    "overlapping": [],
+    "stackedRows": [
+     "sean@cal.comGoogle Cal",
+     "Cal.comMicrosoft 365"
+    ]
+   },
+   "notifications": {
+    "dlg": [
+     0,
+     79,
+     375,
+     681
+    ],
+    "vw": 375,
+    "vh": 760,
+    "docOverflow": false,
+    "paneScrollsX": false,
+    "paneScrollsY": false,
+    "strip": {
+     "scrollW": 570,
+     "clientW": 327
+    },
+    "tabs": [
+     {
+      "label": "General",
+      "visiblePx": 0,
+      "w": 100,
+      "h": 34
+     },
+     {
+      "label": "Calendar accounts",
+      "visiblePx": 42,
+      "w": 184,
+      "h": 34
+     },
+     {
+      "label": "Conferencing",
+      "visiblePx": 144,
+      "w": 144,
+      "h": 34
+     },
+     {
+      "label": "Notifications",
+      "visiblePx": 137,
+      "w": 137,
+      "h": 34
+     }
+    ],
+    "bad": [],
+    "overlapping": [],
+    "stackedRows": [
+     "Desktop notificationsT",
+     "Event remindersAlert b",
+     "Default reminderStampe",
+     "Daily agendaOne summar"
+    ]
+   }
+  },
+  "errors": []
+ },
+ "settings-dark-375": {
+  "res": {
+   "general": {
+    "dlg": [
+     0,
+     48,
+     375,
+     712
+    ],
+    "vw": 375,
+    "vh": 760,
+    "docOverflow": false,
+    "paneScrollsX": false,
+    "paneScrollsY": true,
+    "strip": {
+     "scrollW": 570,
+     "clientW": 327
+    },
+    "tabs": [
+     {
+      "label": "General",
+      "visiblePx": 100,
+      "w": 100,
+      "h": 34
+     },
+     {
+      "label": "Calendar accounts",
+      "visiblePx": 184,
+      "w": 184,
+      "h": 34
+     },
+     {
+      "label": "Conferencing",
+      "visiblePx": 40,
+      "w": 144,
+      "h": 34
+     },
+     {
+      "label": "Notifications",
+      "visiblePx": 0,
+      "w": 137,
+      "h": 34
+     }
+    ],
+    "bad": [],
+    "overlapping": [],
+    "stackedRows": [
+     "Show weekendsSaturday ",
+     "Show declined eventsEv",
+     "Show week numbersISO w",
+     "Start week on",
+     "Arrow keys move byWhat",
+     "LanguageDates, times a"
+    ]
+   },
+   "accounts": {
+    "dlg": [
+     0,
+     149,
+     375,
+     611
+    ],
+    "vw": 375,
+    "vh": 760,
+    "docOverflow": false,
+    "paneScrollsX": false,
+    "paneScrollsY": false,
+    "strip": {
+     "scrollW": 570,
+     "clientW": 327
+    },
+    "tabs": [
+     {
+      "label": "General",
+      "visiblePx": 70,
+      "w": 100,
+      "h": 34
+     },
+     {
+      "label": "Calendar accounts",
+      "visiblePx": 184,
+      "w": 184,
+      "h": 34
+     },
+     {
+      "label": "Conferencing",
+      "visiblePx": 70,
+      "w": 144,
+      "h": 34
+     },
+     {
+      "label": "Notifications",
+      "visiblePx": 0,
+      "w": 137,
+      "h": 34
+     }
+    ],
+    "bad": [],
+    "overlapping": [],
+    "stackedRows": []
+   },
+   "conferencing": {
+    "dlg": [
+     0,
+     247,
+     375,
+     513
+    ],
+    "vw": 375,
+    "vh": 760,
+    "docOverflow": false,
+    "paneScrollsX": false,
+    "paneScrollsY": false,
+    "strip": {
+     "scrollW": 570,
+     "clientW": 327
+    },
+    "tabs": [
+     {
+      "label": "General",
+      "visiblePx": 0,
+      "w": 100,
+      "h": 34
+     },
+     {
+      "label": "Calendar accounts",
+      "visiblePx": 89,
+      "w": 184,
+      "h": 34
+     },
+     {
+      "label": "Conferencing",
+      "visiblePx": 144,
+      "w": 144,
+      "h": 34
+     },
+     {
+      "label": "Notifications",
+      "visiblePx": 90,
+      "w": 137,
+      "h": 34
+     }
+    ],
+    "bad": [],
+    "overlapping": [],
+    "stackedRows": [
+     "sean@cal.comGoogle Cal",
+     "Cal.comMicrosoft 365"
+    ]
+   },
+   "notifications": {
+    "dlg": [
+     0,
+     79,
+     375,
+     681
+    ],
+    "vw": 375,
+    "vh": 760,
+    "docOverflow": false,
+    "paneScrollsX": false,
+    "paneScrollsY": false,
+    "strip": {
+     "scrollW": 570,
+     "clientW": 327
+    },
+    "tabs": [
+     {
+      "label": "General",
+      "visiblePx": 0,
+      "w": 100,
+      "h": 34
+     },
+     {
+      "label": "Calendar accounts",
+      "visiblePx": 42,
+      "w": 184,
+      "h": 34
+     },
+     {
+      "label": "Conferencing",
+      "visiblePx": 144,
+      "w": 144,
+      "h": 34
+     },
+     {
+      "label": "Notifications",
+      "visiblePx": 137,
+      "w": 137,
+      "h": 34
+     }
+    ],
+    "bad": [],
+    "overlapping": [],
+    "stackedRows": [
+     "Desktop notificationsT",
+     "Event remindersAlert b",
+     "Default reminderStampe",
+     "Daily agendaOne summar"
+    ]
+   }
+  },
+  "errors": []
+ },
+ "settings-light-320": {
+  "res": {
+   "general": {
+    "dlg": [
+     0,
+     48,
+     320,
+     712
+    ],
+    "vw": 320,
+    "vh": 760,
+    "docOverflow": false,
+    "paneScrollsX": false,
+    "paneScrollsY": true,
+    "strip": {
+     "scrollW": 570,
+     "clientW": 272
+    },
+    "tabs": [
+     {
+      "label": "General",
+      "visiblePx": 100,
+      "w": 100,
+      "h": 34
+     },
+     {
+      "label": "Calendar accounts",
+      "visiblePx": 170,
+      "w": 184,
+      "h": 34
+     },
+     {
+      "label": "Conferencing",
+      "visiblePx": 0,
+      "w": 144,
+      "h": 34
+     },
+     {
+      "label": "Notifications",
+      "visiblePx": 0,
+      "w": 137,
+      "h": 34
+     }
+    ],
+    "bad": [],
+    "overlapping": [],
+    "stackedRows": [
+     "Show weekendsSaturday ",
+     "Show declined eventsEv",
+     "Show week numbersISO w",
+     "Start week on",
+     "Arrow keys move byWhat",
+     "LanguageDates, times a"
+    ]
+   },
+   "accounts": {
+    "dlg": [
+     0,
+     149,
+     320,
+     611
+    ],
+    "vw": 320,
+    "vh": 760,
+    "docOverflow": false,
+    "paneScrollsX": false,
+    "paneScrollsY": false,
+    "strip": {
+     "scrollW": 570,
+     "clientW": 272
+    },
+    "tabs": [
+     {
+      "label": "General",
+      "visiblePx": 43,
+      "w": 100,
+      "h": 34
+     },
+     {
+      "label": "Calendar accounts",
+      "visiblePx": 184,
+      "w": 184,
+      "h": 34
+     },
+     {
+      "label": "Conferencing",
+      "visiblePx": 42,
+      "w": 144,
+      "h": 34
+     },
+     {
+      "label": "Notifications",
+      "visiblePx": 0,
+      "w": 137,
+      "h": 34
+     }
+    ],
+    "bad": [],
+    "overlapping": [],
+    "stackedRows": []
+   },
+   "conferencing": {
+    "dlg": [
+     0,
+     247,
+     320,
+     513
+    ],
+    "vw": 320,
+    "vh": 760,
+    "docOverflow": false,
+    "paneScrollsX": false,
+    "paneScrollsY": false,
+    "strip": {
+     "scrollW": 570,
+     "clientW": 272
+    },
+    "tabs": [
+     {
+      "label": "General",
+      "visiblePx": 0,
+      "w": 100,
+      "h": 34
+     },
+     {
+      "label": "Calendar accounts",
+      "visiblePx": 62,
+      "w": 184,
+      "h": 34
+     },
+     {
+      "label": "Conferencing",
+      "visiblePx": 144,
+      "w": 144,
+      "h": 34
+     },
+     {
+      "label": "Notifications",
+      "visiblePx": 62,
+      "w": 137,
+      "h": 34
+     }
+    ],
+    "bad": [],
+    "overlapping": [],
+    "stackedRows": [
+     "sean@cal.comGoogle Cal",
+     "Cal.comMicrosoft 365"
+    ]
+   },
+   "notifications": {
+    "dlg": [
+     0,
+     79,
+     320,
+     681
+    ],
+    "vw": 320,
+    "vh": 760,
+    "docOverflow": false,
+    "paneScrollsX": false,
+    "paneScrollsY": false,
+    "strip": {
+     "scrollW": 570,
+     "clientW": 272
+    },
+    "tabs": [
+     {
+      "label": "General",
+      "visiblePx": 0,
+      "w": 100,
+      "h": 34
+     },
+     {
+      "label": "Calendar accounts",
+      "visiblePx": 0,
+      "w": 184,
+      "h": 34
+     },
+     {
+      "label": "Conferencing",
+      "visiblePx": 133,
+      "w": 144,
+      "h": 34
+     },
+     {
+      "label": "Notifications",
+      "visiblePx": 137,
+      "w": 137,
+      "h": 34
+     }
+    ],
+    "bad": [],
+    "overlapping": [],
+    "stackedRows": [
+     "Desktop notificationsT",
+     "Event remindersAlert b",
+     "Default reminderStampe",
+     "Daily agendaOne summar"
+    ]
+   }
+  },
+  "errors": []
+ },
+ "settings-dark-320": {
+  "res": {
+   "general": {
+    "dlg": [
+     0,
+     48,
+     320,
+     712
+    ],
+    "vw": 320,
+    "vh": 760,
+    "docOverflow": false,
+    "paneScrollsX": false,
+    "paneScrollsY": true,
+    "strip": {
+     "scrollW": 570,
+     "clientW": 272
+    },
+    "tabs": [
+     {
+      "label": "General",
+      "visiblePx": 100,
+      "w": 100,
+      "h": 34
+     },
+     {
+      "label": "Calendar accounts",
+      "visiblePx": 170,
+      "w": 184,
+      "h": 34
+     },
+     {
+      "label": "Conferencing",
+      "visiblePx": 0,
+      "w": 144,
+      "h": 34
+     },
+     {
+      "label": "Notifications",
+      "visiblePx": 0,
+      "w": 137,
+      "h": 34
+     }
+    ],
+    "bad": [],
+    "overlapping": [],
+    "stackedRows": [
+     "Show weekendsSaturday ",
+     "Show declined eventsEv",
+     "Show week numbersISO w",
+     "Start week on",
+     "Arrow keys move byWhat",
+     "LanguageDates, times a"
+    ]
+   },
+   "accounts": {
+    "dlg": [
+     0,
+     149,
+     320,
+     611
+    ],
+    "vw": 320,
+    "vh": 760,
+    "docOverflow": false,
+    "paneScrollsX": false,
+    "paneScrollsY": false,
+    "strip": {
+     "scrollW": 570,
+     "clientW": 272
+    },
+    "tabs": [
+     {
+      "label": "General",
+      "visiblePx": 43,
+      "w": 100,
+      "h": 34
+     },
+     {
+      "label": "Calendar accounts",
+      "visiblePx": 184,
+      "w": 184,
+      "h": 34
+     },
+     {
+      "label": "Conferencing",
+      "visiblePx": 42,
+      "w": 144,
+      "h": 34
+     },
+     {
+      "label": "Notifications",
+      "visiblePx": 0,
+      "w": 137,
+      "h": 34
+     }
+    ],
+    "bad": [],
+    "overlapping": [],
+    "stackedRows": []
+   },
+   "conferencing": {
+    "dlg": [
+     0,
+     247,
+     320,
+     513
+    ],
+    "vw": 320,
+    "vh": 760,
+    "docOverflow": false,
+    "paneScrollsX": false,
+    "paneScrollsY": false,
+    "strip": {
+     "scrollW": 570,
+     "clientW": 272
+    },
+    "tabs": [
+     {
+      "label": "General",
+      "visiblePx": 0,
+      "w": 100,
+      "h": 34
+     },
+     {
+      "label": "Calendar accounts",
+      "visiblePx": 62,
+      "w": 184,
+      "h": 34
+     },
+     {
+      "label": "Conferencing",
+      "visiblePx": 144,
+      "w": 144,
+      "h": 34
+     },
+     {
+      "label": "Notifications",
+      "visiblePx": 62,
+      "w": 137,
+      "h": 34
+     }
+    ],
+    "bad": [],
+    "overlapping": [],
+    "stackedRows": [
+     "sean@cal.comGoogle Cal",
+     "Cal.comMicrosoft 365"
+    ]
+   },
+   "notifications": {
+    "dlg": [
+     0,
+     79,
+     320,
+     681
+    ],
+    "vw": 320,
+    "vh": 760,
+    "docOverflow": false,
+    "paneScrollsX": false,
+    "paneScrollsY": false,
+    "strip": {
+     "scrollW": 570,
+     "clientW": 272
+    },
+    "tabs": [
+     {
+      "label": "General",
+      "visiblePx": 0,
+      "w": 100,
+      "h": 34
+     },
+     {
+      "label": "Calendar accounts",
+      "visiblePx": 0,
+      "w": 184,
+      "h": 34
+     },
+     {
+      "label": "Conferencing",
+      "visiblePx": 133,
+      "w": 144,
+      "h": 34
+     },
+     {
+      "label": "Notifications",
+      "visiblePx": 137,
+      "w": 137,
+      "h": 34
+     }
+    ],
+    "bad": [],
+    "overlapping": [],
+    "stackedRows": [
+     "Desktop notificationsT",
+     "Event remindersAlert b",
+     "Default reminderStampe",
+     "Daily agendaOne summar"
+    ]
+   }
+  },
+  "errors": []
+ },
+ "settings-light-768": {
+  "res": {
+   "general": {
+    "dlg": [
+     48,
+     117,
+     672,
+     466
+    ],
+    "vw": 768,
+    "vh": 900,
+    "docOverflow": false,
+    "paneScrollsX": false,
+    "paneScrollsY": false,
+    "strip": {
+     "scrollW": 176,
+     "clientW": 176
+    },
+    "tabs": [
+     {
+      "label": "General",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Calendar accounts",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Conferencing",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Notifications",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     }
+    ],
+    "bad": [],
+    "overlapping": [],
+    "stackedRows": []
+   },
+   "accounts": {
+    "dlg": [
+     48,
+     116,
+     672,
+     470
+    ],
+    "vw": 768,
+    "vh": 900,
+    "docOverflow": false,
+    "paneScrollsX": false,
+    "paneScrollsY": false,
+    "strip": {
+     "scrollW": 176,
+     "clientW": 176
+    },
+    "tabs": [
+     {
+      "label": "General",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Calendar accounts",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Conferencing",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Notifications",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     }
+    ],
+    "bad": [],
+    "overlapping": [],
+    "stackedRows": []
+   },
+   "conferencing": {
+    "dlg": [
+     48,
+     117,
+     672,
+     466
+    ],
+    "vw": 768,
+    "vh": 900,
+    "docOverflow": false,
+    "paneScrollsX": false,
+    "paneScrollsY": false,
+    "strip": {
+     "scrollW": 176,
+     "clientW": 176
+    },
+    "tabs": [
+     {
+      "label": "General",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Calendar accounts",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Conferencing",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Notifications",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     }
+    ],
+    "bad": [],
+    "overlapping": [],
+    "stackedRows": []
+   },
+   "notifications": {
+    "dlg": [
+     48,
+     117,
+     672,
+     466
+    ],
+    "vw": 768,
+    "vh": 900,
+    "docOverflow": false,
+    "paneScrollsX": false,
+    "paneScrollsY": false,
+    "strip": {
+     "scrollW": 176,
+     "clientW": 176
+    },
+    "tabs": [
+     {
+      "label": "General",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Calendar accounts",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Conferencing",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Notifications",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     }
+    ],
+    "bad": [],
+    "overlapping": [],
+    "stackedRows": []
+   }
+  },
+  "errors": []
+ },
+ "settings-dark-768": {
+  "res": {
+   "general": {
+    "dlg": [
+     48,
+     117,
+     672,
+     466
+    ],
+    "vw": 768,
+    "vh": 900,
+    "docOverflow": false,
+    "paneScrollsX": false,
+    "paneScrollsY": false,
+    "strip": {
+     "scrollW": 176,
+     "clientW": 176
+    },
+    "tabs": [
+     {
+      "label": "General",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Calendar accounts",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Conferencing",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Notifications",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     }
+    ],
+    "bad": [],
+    "overlapping": [],
+    "stackedRows": []
+   },
+   "accounts": {
+    "dlg": [
+     48,
+     116,
+     672,
+     470
+    ],
+    "vw": 768,
+    "vh": 900,
+    "docOverflow": false,
+    "paneScrollsX": false,
+    "paneScrollsY": false,
+    "strip": {
+     "scrollW": 176,
+     "clientW": 176
+    },
+    "tabs": [
+     {
+      "label": "General",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Calendar accounts",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Conferencing",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Notifications",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     }
+    ],
+    "bad": [],
+    "overlapping": [],
+    "stackedRows": []
+   },
+   "conferencing": {
+    "dlg": [
+     48,
+     117,
+     672,
+     466
+    ],
+    "vw": 768,
+    "vh": 900,
+    "docOverflow": false,
+    "paneScrollsX": false,
+    "paneScrollsY": false,
+    "strip": {
+     "scrollW": 176,
+     "clientW": 176
+    },
+    "tabs": [
+     {
+      "label": "General",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Calendar accounts",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Conferencing",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Notifications",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     }
+    ],
+    "bad": [],
+    "overlapping": [],
+    "stackedRows": []
+   },
+   "notifications": {
+    "dlg": [
+     48,
+     117,
+     672,
+     466
+    ],
+    "vw": 768,
+    "vh": 900,
+    "docOverflow": false,
+    "paneScrollsX": false,
+    "paneScrollsY": false,
+    "strip": {
+     "scrollW": 176,
+     "clientW": 176
+    },
+    "tabs": [
+     {
+      "label": "General",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Calendar accounts",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Conferencing",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Notifications",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     }
+    ],
+    "bad": [],
+    "overlapping": [],
+    "stackedRows": []
+   }
+  },
+  "errors": []
+ },
+ "settings-light-1440": {
+  "res": {
+   "general": {
+    "dlg": [
+     384,
+     117,
+     672,
+     466
+    ],
+    "vw": 1440,
+    "vh": 900,
+    "docOverflow": false,
+    "paneScrollsX": false,
+    "paneScrollsY": false,
+    "strip": {
+     "scrollW": 176,
+     "clientW": 176
+    },
+    "tabs": [
+     {
+      "label": "General",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Calendar accounts",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Conferencing",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Notifications",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     }
+    ],
+    "bad": [],
+    "overlapping": [],
+    "stackedRows": []
+   },
+   "accounts": {
+    "dlg": [
+     384,
+     116,
+     672,
+     470
+    ],
+    "vw": 1440,
+    "vh": 900,
+    "docOverflow": false,
+    "paneScrollsX": false,
+    "paneScrollsY": false,
+    "strip": {
+     "scrollW": 176,
+     "clientW": 176
+    },
+    "tabs": [
+     {
+      "label": "General",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Calendar accounts",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Conferencing",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Notifications",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     }
+    ],
+    "bad": [],
+    "overlapping": [],
+    "stackedRows": []
+   },
+   "conferencing": {
+    "dlg": [
+     384,
+     117,
+     672,
+     466
+    ],
+    "vw": 1440,
+    "vh": 900,
+    "docOverflow": false,
+    "paneScrollsX": false,
+    "paneScrollsY": false,
+    "strip": {
+     "scrollW": 176,
+     "clientW": 176
+    },
+    "tabs": [
+     {
+      "label": "General",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Calendar accounts",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Conferencing",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Notifications",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     }
+    ],
+    "bad": [],
+    "overlapping": [],
+    "stackedRows": []
+   },
+   "notifications": {
+    "dlg": [
+     384,
+     117,
+     672,
+     466
+    ],
+    "vw": 1440,
+    "vh": 900,
+    "docOverflow": false,
+    "paneScrollsX": false,
+    "paneScrollsY": false,
+    "strip": {
+     "scrollW": 176,
+     "clientW": 176
+    },
+    "tabs": [
+     {
+      "label": "General",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Calendar accounts",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Conferencing",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Notifications",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     }
+    ],
+    "bad": [],
+    "overlapping": [],
+    "stackedRows": []
+   }
+  },
+  "errors": []
+ },
+ "settings-dark-1440": {
+  "res": {
+   "general": {
+    "dlg": [
+     384,
+     117,
+     672,
+     466
+    ],
+    "vw": 1440,
+    "vh": 900,
+    "docOverflow": false,
+    "paneScrollsX": false,
+    "paneScrollsY": false,
+    "strip": {
+     "scrollW": 176,
+     "clientW": 176
+    },
+    "tabs": [
+     {
+      "label": "General",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Calendar accounts",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Conferencing",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Notifications",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     }
+    ],
+    "bad": [],
+    "overlapping": [],
+    "stackedRows": []
+   },
+   "accounts": {
+    "dlg": [
+     384,
+     116,
+     672,
+     470
+    ],
+    "vw": 1440,
+    "vh": 900,
+    "docOverflow": false,
+    "paneScrollsX": false,
+    "paneScrollsY": false,
+    "strip": {
+     "scrollW": 176,
+     "clientW": 176
+    },
+    "tabs": [
+     {
+      "label": "General",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Calendar accounts",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Conferencing",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Notifications",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     }
+    ],
+    "bad": [],
+    "overlapping": [],
+    "stackedRows": []
+   },
+   "conferencing": {
+    "dlg": [
+     384,
+     117,
+     672,
+     466
+    ],
+    "vw": 1440,
+    "vh": 900,
+    "docOverflow": false,
+    "paneScrollsX": false,
+    "paneScrollsY": false,
+    "strip": {
+     "scrollW": 176,
+     "clientW": 176
+    },
+    "tabs": [
+     {
+      "label": "General",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Calendar accounts",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Conferencing",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Notifications",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     }
+    ],
+    "bad": [],
+    "overlapping": [],
+    "stackedRows": []
+   },
+   "notifications": {
+    "dlg": [
+     384,
+     117,
+     672,
+     466
+    ],
+    "vw": 1440,
+    "vh": 900,
+    "docOverflow": false,
+    "paneScrollsX": false,
+    "paneScrollsY": false,
+    "strip": {
+     "scrollW": 176,
+     "clientW": 176
+    },
+    "tabs": [
+     {
+      "label": "General",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Calendar accounts",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Conferencing",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     },
+     {
+      "label": "Notifications",
+      "visiblePx": 168,
+      "w": 168,
+      "h": 30
+     }
+    ],
+    "bad": [],
+    "overlapping": [],
+    "stackedRows": []
+   }
+  },
+  "errors": []
+ },
+ "panel-place-320": {
+  "existing": {
+   "id": "seed-standup#2026-10-12T09:00:00+01:00",
+   "vw": 320,
+   "vh": 640,
+   "sheet": true,
+   "side": null,
+   "card": [
+    0,
+    96,
+    320,
+    544
+   ],
+   "clipped": false,
+   "cardScrolls": true,
+   "covered": [
+    "Mark Mo Haddad as optional OFFSCREEN (233,651)",
+    "Set RSVP for Mo Haddad — cur OFFSCREEN (261,651)",
+    "Remove Mo Haddad OFFSCREEN (289,651)",
+    "Add guest by email OFFSCREEN (173,688)",
+    "Delete event OFFSCREEN (31,737)",
+    "Export .ics OFFSCREEN (67,737)",
+    "Close OFFSCREEN (116,737)",
+    "Done⌘↵ OFFSCREEN (247,737)"
+   ],
+   "hintOverlapPx": 0,
+   "hintZ": null,
+   "dismissVisible": true,
+   "dismissText": "Close",
+   "escHintVisible": false,
+   "anchor": [
+    {
+     "block": [
+      66,
+      213,
+      251,
+      30
+     ],
+     "coveredPct": 100,
+     "onScreen": true
+    }
+   ]
+  },
+  "created": {
+   "newId": "ev-4e9cfb9f-4c47-4176-a1b5-3f6c363f6cdd",
+   "vw": 320,
+   "vh": 640,
+   "sheet": true,
+   "side": null,
+   "card": [
+    0,
+    285,
+    320,
+    355
+   ],
+   "clipped": false,
+   "cardScrolls": false,
+   "covered": [],
+   "hintOverlapPx": 0,
+   "hintZ": null,
+   "dismissVisible": true,
+   "dismissText": "Discard",
+   "escHintVisible": false,
+   "anchor": [
+    {
+     "block": [
+      66,
+      569,
+      251,
+      30
+     ],
+     "coveredPct": 100,
+     "onScreen": true
+    }
+   ],
+   "focus": "input{input}[Event title] inPanel"
+  },
+  "discard": {
+   "clicked": true,
+   "panelGone": true,
+   "blocksBefore": 3,
+   "blocksAfter": 2
+  },
+  "errors": []
+ },
+ "panel-place-375": {
+  "existing": {
+   "id": "seed-standup#2026-10-12T09:00:00+01:00",
+   "vw": 375,
+   "vh": 812,
+   "sheet": true,
+   "side": null,
+   "card": [
+    0,
+    163,
+    375,
+    649
+   ],
+   "clipped": false,
+   "cardScrolls": false,
+   "covered": [],
+   "hintOverlapPx": 0,
+   "hintZ": null,
+   "dismissVisible": true,
+   "dismissText": "Close",
+   "escHintVisible": false,
+   "anchor": [
+    {
+     "block": [
+      66,
+      213,
+      306,
+      30
+     ],
+     "coveredPct": 100,
+     "onScreen": true
+    }
+   ]
+  },
+  "created": {
+   "newId": "ev-77e759b2-25c0-486d-a15f-a2a6d1234b70",
+   "vw": 375,
+   "vh": 812,
+   "sheet": true,
+   "side": null,
+   "card": [
+    0,
+    473,
+    375,
+    339
+   ],
+   "clipped": false,
+   "cardScrolls": false,
+   "covered": [],
+   "hintOverlapPx": 0,
+   "hintZ": null,
+   "dismissVisible": true,
+   "dismissText": "Discard",
+   "escHintVisible": false,
+   "anchor": [
+    {
+     "block": [
+      66,
+      741,
+      306,
+      30
+     ],
+     "coveredPct": 100,
+     "onScreen": true
+    }
+   ],
+   "focus": "input{input}[Event title] inPanel"
+  },
+  "discard": {
+   "clicked": true,
+   "panelGone": true,
+   "blocksBefore": 3,
+   "blocksAfter": 2
+  },
+  "errors": []
+ },
+ "panel-place-640": {
+  "existing": {
+   "id": "seed-standup#2026-10-12T09:00:00+01:00",
+   "vw": 640,
+   "vh": 900,
+   "sheet": true,
+   "side": null,
+   "card": [
+    96,
+    304,
+    448,
+    596
+   ],
+   "clipped": false,
+   "cardScrolls": false,
+   "covered": [],
+   "hintOverlapPx": 0,
+   "hintZ": null,
+   "dismissVisible": true,
+   "dismissText": "Close",
+   "escHintVisible": false,
+   "anchor": [
+    {
+     "block": [
+      66,
+      213,
+      187,
+      30
+     ],
+     "coveredPct": 0,
+     "onScreen": true
+    }
+   ]
+  },
+  "created": {
+   "newId": "ev-ad721df6-2609-4804-8e2f-bd29df086ebc",
+   "vw": 640,
+   "vh": 900,
+   "sheet": true,
+   "side": null,
+   "card": [
+    96,
+    621,
+    448,
+    279
+   ],
+   "clipped": false,
+   "cardScrolls": false,
+   "covered": [],
+   "hintOverlapPx": 0,
+   "hintZ": null,
+   "dismissVisible": true,
+   "dismissText": "Discard",
+   "escHintVisible": false,
+   "anchor": [
+    {
+     "block": [
+      66,
+      833,
+      187,
+      30
+     ],
+     "coveredPct": 84,
+     "onScreen": true
+    }
+   ],
+   "focus": "input{input}[Event title] inPanel"
+  },
+  "discard": {
+   "clicked": true,
+   "panelGone": true,
+   "blocksBefore": 9,
+   "blocksAfter": 8
+  },
+  "errors": []
+ },
+ "panel-place-700": {
+  "existing": {
+   "id": "seed-standup#2026-10-12T09:00:00+01:00",
+   "vw": 700,
+   "vh": 900,
+   "sheet": true,
+   "side": null,
+   "card": [
+    126,
+    304,
+    448,
+    596
+   ],
+   "clipped": false,
+   "cardScrolls": false,
+   "covered": [],
+   "hintOverlapPx": 0,
+   "hintZ": null,
+   "dismissVisible": true,
+   "dismissText": "Close",
+   "escHintVisible": false,
+   "anchor": [
+    {
+     "block": [
+      66,
+      213,
+      207,
+      30
+     ],
+     "coveredPct": 0,
+     "onScreen": true
+    }
+   ]
+  },
+  "created": {
+   "newId": "ev-bb6392b1-edd9-4db0-98db-69cc233f1f6f",
+   "vw": 700,
+   "vh": 900,
+   "sheet": true,
+   "side": null,
+   "card": [
+    126,
+    621,
+    448,
+    279
+   ],
+   "clipped": false,
+   "cardScrolls": false,
+   "covered": [],
+   "hintOverlapPx": 0,
+   "hintZ": null,
+   "dismissVisible": true,
+   "dismissText": "Discard",
+   "escHintVisible": false,
+   "anchor": [
+    {
+     "block": [
+      66,
+      833,
+      207,
+      30
+     ],
+     "coveredPct": 71,
+     "onScreen": true
+    }
+   ],
+   "focus": "input{input}[Event title] inPanel"
+  },
+  "discard": {
+   "clicked": true,
+   "panelGone": true,
+   "blocksBefore": 9,
+   "blocksAfter": 8
+  },
+  "errors": []
+ },
+ "panel-place-768": {
+  "existing": {
+   "id": "seed-standup#2026-10-12T09:00:00+01:00",
+   "vw": 768,
+   "vh": 1024,
+   "sheet": true,
+   "side": null,
+   "card": [
+    160,
+    428,
+    448,
+    596
+   ],
+   "clipped": false,
+   "cardScrolls": false,
+   "covered": [],
+   "hintOverlapPx": 0,
+   "hintZ": null,
+   "dismissVisible": true,
+   "dismissText": "Close",
+   "escHintVisible": false,
+   "anchor": [
+    {
+     "block": [
+      66,
+      213,
+      230,
+      30
+     ],
+     "coveredPct": 0,
+     "onScreen": true
+    }
+   ]
+  },
+  "created": {
+   "newId": "ev-aa7e61e8-8e31-462a-b808-ca91d7d16bef",
+   "vw": 768,
+   "vh": 1024,
+   "sheet": true,
+   "side": null,
+   "card": [
+    160,
+    745,
+    448,
+    279
+   ],
+   "clipped": false,
+   "cardScrolls": false,
+   "covered": [],
+   "hintOverlapPx": 0,
+   "hintZ": null,
+   "dismissVisible": true,
+   "dismissText": "Discard",
+   "escHintVisible": false,
+   "anchor": [
+    {
+     "block": [
+      66,
+      957,
+      230,
+      30
+     ],
+     "coveredPct": 59,
+     "onScreen": true
+    }
+   ],
+   "focus": "input{input}[Event title] inPanel"
+  },
+  "discard": {
+   "clicked": true,
+   "panelGone": true,
+   "blocksBefore": 9,
+   "blocksAfter": 8
+  },
+  "errors": []
+ },
+ "panel-place-900": {
+  "existing": {
+   "id": "seed-standup#2026-10-12T09:00:00+01:00",
+   "vw": 900,
+   "vh": 800,
+   "sheet": false,
+   "side": "right",
+   "card": [
+    190,
+    195,
+    320,
+    597
+   ],
+   "clipped": false,
+   "cardScrolls": false,
+   "covered": [],
+   "hintOverlapPx": 0,
+   "hintZ": null,
+   "dismissVisible": false,
+   "dismissText": "Close",
+   "escHintVisible": true,
+   "anchor": [
+    {
+     "block": [
+      66,
+      213,
+      114,
+      30
+     ],
+     "coveredPct": 0,
+     "onScreen": true
+    }
+   ]
+  },
+  "created": {
+   "newId": "ev-5364b506-6c4e-4f1b-9c77-dbaa9fd27259",
+   "vw": 900,
+   "vh": 800,
+   "sheet": false,
+   "side": "right",
+   "card": [
+    190,
+    472,
+    320,
+    320
+   ],
+   "clipped": false,
+   "cardScrolls": false,
+   "covered": [],
+   "hintOverlapPx": 0,
+   "hintZ": null,
+   "dismissVisible": false,
+   "dismissText": "Discard",
+   "escHintVisible": true,
+   "anchor": [
+    {
+     "block": [
+      66,
+      733,
+      114,
+      30
+     ],
+     "coveredPct": 0,
+     "onScreen": true
+    }
+   ],
+   "focus": "input{input}[Event title] inPanel"
+  },
+  "errors": []
+ },
+ "panel-place-1023": {
+  "existing": {
+   "id": "seed-standup#2026-10-12T09:00:00+01:00",
+   "vw": 1023,
+   "vh": 768,
+   "sheet": false,
+   "side": "right",
+   "card": [
+    208,
+    163,
+    320,
+    597
+   ],
+   "clipped": false,
+   "cardScrolls": false,
+   "covered": [],
+   "hintOverlapPx": 0,
+   "hintZ": null,
+   "dismissVisible": false,
+   "dismissText": "Close",
+   "escHintVisible": true,
+   "anchor": [
+    {
+     "block": [
+      66,
+      213,
+      132,
+      30
+     ],
+     "coveredPct": 0,
+     "onScreen": true
+    }
+   ]
+  },
+  "created": {
+   "newId": "ev-e3b84d05-9295-4593-8fb0-7612424f8e95",
+   "vw": 1023,
+   "vh": 768,
+   "sheet": false,
+   "side": "right",
+   "card": [
+    208,
+    440,
+    320,
+    320
+   ],
+   "clipped": false,
+   "cardScrolls": false,
+   "covered": [],
+   "hintOverlapPx": 0,
+   "hintZ": null,
+   "dismissVisible": false,
+   "dismissText": "Discard",
+   "escHintVisible": true,
+   "anchor": [
+    {
+     "block": [
+      66,
+      701,
+      132,
+      30
+     ],
+     "coveredPct": 0,
+     "onScreen": true
+    }
+   ],
+   "focus": "input{input}[Event title] inPanel"
+  },
+  "errors": []
+ },
+ "panel-place-1024": {
+  "existing": {
+   "id": "seed-standup#2026-10-12T09:00:00+01:00",
+   "vw": 1024,
+   "vh": 768,
+   "sheet": false,
+   "side": "right",
+   "card": [
+    208,
+    163,
+    320,
+    597
+   ],
+   "clipped": false,
+   "cardScrolls": false,
+   "covered": [],
+   "hintOverlapPx": 0,
+   "hintZ": null,
+   "dismissVisible": false,
+   "dismissText": "Close",
+   "escHintVisible": true,
+   "anchor": [
+    {
+     "block": [
+      66,
+      213,
+      132,
+      30
+     ],
+     "coveredPct": 0,
+     "onScreen": true
+    }
+   ]
+  },
+  "created": {
+   "newId": "ev-e17dc500-85d5-445f-8d08-7e0f8af5863a",
+   "vw": 1024,
+   "vh": 768,
+   "sheet": false,
+   "side": "right",
+   "card": [
+    208,
+    440,
+    320,
+    320
+   ],
+   "clipped": false,
+   "cardScrolls": false,
+   "covered": [],
+   "hintOverlapPx": 0,
+   "hintZ": null,
+   "dismissVisible": false,
+   "dismissText": "Discard",
+   "escHintVisible": true,
+   "anchor": [
+    {
+     "block": [
+      66,
+      701,
+      132,
+      30
+     ],
+     "coveredPct": 0,
+     "onScreen": true
+    }
+   ],
+   "focus": "input{input}[Event title] inPanel"
+  },
+  "errors": []
+ },
+ "panel-place-1280": {
+  "existing": {
+   "id": "seed-standup#2026-10-12T09:00:00+01:00",
+   "vw": 1280,
+   "vh": 800,
+   "sheet": false,
+   "side": "right",
+   "card": [
+    245,
+    195,
+    320,
+    597
+   ],
+   "clipped": false,
+   "cardScrolls": false,
+   "covered": [],
+   "hintOverlapPx": 0,
+   "hintZ": null,
+   "dismissVisible": false,
+   "dismissText": "Close",
+   "escHintVisible": true,
+   "anchor": [
+    {
+     "block": [
+      66,
+      213,
+      169,
+      30
+     ],
+     "coveredPct": 0,
+     "onScreen": true
+    }
+   ]
+  },
+  "created": {
+   "newId": "ev-af040fc8-ca79-42e3-ac1c-dfc09e45556b",
+   "vw": 1280,
+   "vh": 800,
+   "sheet": false,
+   "side": "right",
+   "card": [
+    245,
+    472,
+    320,
+    320
+   ],
+   "clipped": false,
+   "cardScrolls": false,
+   "covered": [],
+   "hintOverlapPx": 0,
+   "hintZ": null,
+   "dismissVisible": false,
+   "dismissText": "Discard",
+   "escHintVisible": true,
+   "anchor": [
+    {
+     "block": [
+      66,
+      733,
+      169,
+      30
+     ],
+     "coveredPct": 0,
+     "onScreen": true
+    }
+   ],
+   "focus": "input{input}[Event title] inPanel"
+  },
+  "errors": []
+ },
+ "touch-375": {
+  "media": {
+   "coarse": true,
+   "hoverNone": true
+  },
+  "ghost": {
+   "id": "seed-standup#2026-10-12T09:00:00+01:00",
+   "panelFirstSeenMs": 87,
+   "cardOpaqueMs": 203,
+   "pointerEventsBackMs": 429,
+   "deadWindowAfterVisibleMs": 226
+  },
+  "state": {
+   "vw": 375,
+   "vh": 812,
+   "sheet": true,
+   "side": null,
+   "card": [
+    0,
+    163,
+    375,
+    649
+   ],
+   "clipped": false,
+   "cardScrolls": false,
+   "covered": [],
+   "hintOverlapPx": 0,
+   "hintZ": null,
+   "dismissVisible": true,
+   "dismissText": "Close",
+   "escHintVisible": false,
+   "anchor": [
+    {
+     "block": [
+      66,
+      215,
+      306,
+      30
+     ],
+     "coveredPct": 100,
+     "onScreen": true
+    }
+   ]
+  },
+  "guestActions": {
+   "opacity": "1",
+   "buttons": [
+    "Mark Ryan Patel as o 28x28 after:44px/44px",
+    "Set RSVP for Ryan Pa 28x28 after:44px/44px",
+    "Remove Ryan Patel 28x28 after:44px/44px"
+   ]
+  },
+  "afterReveal": {
+   "vw": 375,
+   "vh": 812,
+   "sheet": true,
+   "side": null,
+   "card": [
+    0,
+    143,
+    375,
+    669
+   ],
+   "clipped": false,
+   "cardScrolls": false,
+   "covered": [],
+   "hintOverlapPx": 0,
+   "hintZ": null,
+   "dismissVisible": true,
+   "dismissText": "Close",
+   "escHintVisible": false
+  },
+  "closedByDismiss": true,
+  "drops": {
+   "tapCloseAt+160ms": "dropped",
+   "tapCloseAt+250ms": "dropped",
+   "tapCloseAt+400ms": "closed"
+  }
+ },
+ "touch-768": {
+  "media": {
+   "coarse": true,
+   "hoverNone": true
+  },
+  "ghost": {
+   "id": "seed-standup#2026-10-12T09:00:00+01:00",
+   "panelFirstSeenMs": 87,
+   "cardOpaqueMs": 206,
+   "pointerEventsBackMs": 423,
+   "deadWindowAfterVisibleMs": 217
+  },
+  "state": {
+   "vw": 768,
+   "vh": 1024,
+   "sheet": true,
+   "side": null,
+   "card": [
+    160,
+    430,
+    448,
+    594
+   ],
+   "clipped": false,
+   "cardScrolls": false,
+   "covered": [],
+   "hintOverlapPx": 0,
+   "hintZ": null,
+   "dismissVisible": true,
+   "dismissText": "Close",
+   "escHintVisible": false,
+   "anchor": [
+    {
+     "block": [
+      66,
+      215,
+      230,
+      30
+     ],
+     "coveredPct": 0,
+     "onScreen": true
+    }
+   ]
+  },
+  "guestActions": {
+   "opacity": "1",
+   "buttons": [
+    "Mark Ryan Patel as o 24x24 after:44px/44px",
+    "Set RSVP for Ryan Pa 24x24 after:44px/44px",
+    "Remove Ryan Patel 24x24 after:44px/44px"
+   ]
+  },
+  "afterReveal": {
+   "vw": 768,
+   "vh": 1024,
+   "sheet": true,
+   "side": null,
+   "card": [
+    160,
+    408,
+    448,
+    616
+   ],
+   "clipped": false,
+   "cardScrolls": false,
+   "covered": [],
+   "hintOverlapPx": 0,
+   "hintZ": null,
+   "dismissVisible": true,
+   "dismissText": "Close",
+   "escHintVisible": false
+  },
+  "closedByDismiss": true,
+  "drops": {
+   "tapCloseAt+160ms": "dropped",
+   "tapCloseAt+250ms": "dropped",
+   "tapCloseAt+400ms": "closed"
+  }
+ },
+ "focus-tab-panel": {
+  "start": "div{button}[Design review, 1 PM – 2 PM, Tu]",
+  "stops": [
+   "1:P input{input}[Event title]",
+   "2:P button{button}[Change time, currently 1 PM – ]",
+   "3:P button{toggle}[All day]",
+   "4:P button{menu-trigger}[Calendar — Work]",
+   "5:P span{radio}[violet]",
+   "6:P span{segmented-control-item}[Busy]",
+   "7:P button{popover-trigger}[Reminders — 2 reminders]",
+   "8:P input{input}[Video call link]",
+   "9:P a{tooltip-trigger}[Join call]",
+   "10:P button{button}[Add recurrence]",
+   "11:P button{button}[Add location]",
+   "12:P textarea{textarea}[Event description]",
+   "13:P button{tooltip-trigger}[Mark Ryan Patel as optional]",
+   "14:P button{tooltip-trigger}[Set RSVP for Ryan Patel — curr]",
+   "15:P button{tooltip-trigger}[Remove Ryan Patel]",
+   "16:P button{tooltip-trigger}[Mark Jules Okafor as optional]",
+   "17:P button{tooltip-trigger}[Set RSVP for Jules Okafor — cu]",
+   "18:P button{tooltip-trigger}[Remove Jules Okafor]",
+   "19:P button{tooltip-trigger}[Mark Dana Ito as optional]",
+   "20:P button{tooltip-trigger}[Set RSVP for Dana Ito — curren]",
+   "21:P button{tooltip-trigger}[Remove Dana Ito]",
+   "22:P button{tooltip-trigger}[Mark Design notes as required]",
+   "23:P button{tooltip-trigger}[Set RSVP for Design notes — cu]",
+   "24:P button{tooltip-trigger}[Remove Design notes]",
+   "25:P input{input}[Add guest by email]",
+   "26:P button{tooltip-trigger}[Delete event]",
+   "27:P button{tooltip-trigger}[Export .ics]",
+   "28:P button{button}[Done⌘↵]",
+   "29:- button{button}[⌥Ddesign mode]",
+   "30:- NO-RING body"
+  ],
+  "noRing": [
+   "body :: undefined"
+  ]
+ },
+ "focus-return": {
+  "afterPanelEscape": "div[event][Design review, 1 PM – 2 PM, Tue]",
+  "afterCmdEscape": "div[event][Design review, 1 PM – 2 PM, Tue]",
+  "shortcutsInitial": "button{button}[Close]",
+  "afterShortcutsEscape": "div[event][Design review, 1 PM – 2 PM, Tue]",
+  "settingsInitial": "div[event][Design review, 1 PM – 2 PM, Tue]",
+  "afterSettingsEscape": "div[event][Design review, 1 PM – 2 PM, Tue]",
+  "afterContextMenuEscape": "div[event][Design review, 1 PM – 2 PM, Tue]",
+  "calendarOpen": "div{menu-radio-item}[Personal — sean@cal.com]",
+  "calendarAfterEscape": "button{menu-trigger}[Calendar — Work] inPanel",
+  "calendarPanelStillOpen": true,
+  "recurrenceOpen": "div{menu-radio-item}[Does not repeat]",
+  "recurrenceAfterEscape": "button{menu-trigger}[Recurrence — Does not repeat] inPanel",
+  "recurrencePanelStillOpen": true,
+  "remindersOpen": "span{checkbox}[]",
+  "remindersAfterEscape": "button{popover-trigger}[Reminders — 2 reminders] inPanel",
+  "remindersPanelStillOpen": true,
+  "customOpen": "button{button}[Back]",
+  "customRuleCommittedOnOpen": "FREQ=WEEKLY;BYDAY=TU",
+  "customAfterEscape": "button{menu-trigger}[Recurrence — Every week on Tue] inPanel",
+  "ruleAfterEscapingCustom": "FREQ=WEEKLY;BYDAY=TU",
+  "afterDoneClick": "body[kloqTodayOctober 2026WeekResetInstallEve]",
+  "scopeInitial": "span{radio}[]",
+  "afterScopeEscape": "div[event][Standup, 9 AM – 9:30 AM, Mon]"
+ },
+ "scan-default-light": {
+  "panel": {
+   "low": [
+    "3.25 10px \"JO\"",
+    "1.83 10px \"DI\"",
+    "3.11 placeholder \"Add location\"",
+    "3.11 placeholder \"Add guest by email\""
+   ],
+   "small": []
+  },
+  "timeInvalid": {
+   "low": [
+    "3.25 10px \"JO\"",
+    "1.83 10px \"DI\"",
+    "3.11 placeholder \"Add location\"",
+    "3.11 placeholder \"Add guest by email\""
+   ],
+   "small": []
+  },
+  "guestInvalid": {
+   "low": [
+    "3.25 10px \"JO\"",
+    "1.83 10px \"DI\"",
+    "3.11 placeholder \"Add location\""
+   ],
+   "small": []
+  },
+  "reminders": {
+   "low": [
+    "3.25 10px \"JO\"",
+    "1.83 10px \"DI\"",
+    "3.11 placeholder \"Add location\"",
+    "3.11 placeholder \"Add guest by email\"",
+    "3.11 placeholder \"15\""
+   ],
+   "small": [
+    "Location 224x22 [input]",
+    "Video call link 189x22 [input]"
+   ]
+  },
+  "calendarMenu": {
+   "low": [
+    "3.25 10px \"JO\"",
+    "1.83 10px \"DI\"",
+    "3.11 placeholder \"Add location\"",
+    "3.11 placeholder \"Add guest by email\""
+   ],
+   "small": [
+    "Busy 40x20 [segmented-control-item]",
+    "Free 37x20 [segmented-control-item]",
+    "Location 224x22 [input]",
+    "Video call link 189x22 [input]"
+   ]
+  },
+  "recurrenceMenu": {
+   "low": [
+    "3.25 10px \"JO\"",
+    "1.83 10px \"DI\"",
+    "3.11 placeholder \"Add location\"",
+    "3.11 placeholder \"Add guest by email\""
+   ],
+   "small": [
+    "Location 224x22 [input]",
+    "Video call link 189x22 [input]"
+   ]
+  },
+  "custom-month": {
+   "low": [
+    "3.25 10px \"JO\"",
+    "1.83 10px \"DI\"",
+    "3.11 placeholder \"Add guest by email\""
+   ],
+   "small": [
+    "SPAN 16x16 [radio]"
+   ]
+  },
+  "custom-year": {
+   "low": [
+    "3.25 10px \"JO\"",
+    "1.83 10px \"DI\"",
+    "3.11 placeholder \"Add guest by email\""
+   ],
+   "small": [
+    "SPAN 16x16 [radio]"
+   ]
+  },
+  "customOnDate": {
+   "low": [
+    "3.25 10px \"JO\"",
+    "1.83 10px \"DI\"",
+    "3.11 placeholder \"Add guest by email\""
+   ],
+   "small": [
+    "SPAN 16x16 [radio]"
+   ]
+  },
+  "dateInput": "clean",
+  "readOnlyPanel": "clean",
+  "ctxEvent": "clean",
+  "ctxReadOnly": {
+   "low": [
+    "2.56 12px (disabled) \"⌘\"",
+    "2.56 12px (disabled) \"X\"",
+    "2.56 12px (disabled) \"1\"",
+    "2.56 12px (disabled) \"–\"",
+    "2.56 12px (disabled) \"5\"",
+    "3.75 14px (disabled) \"Delete\"",
+    "2.56 12px (disabled) \"⌫\""
+   ],
+   "small": [],
+   "items": [
+    "Edit",
+    "Duplicate⌥drag",
+    "Copy⌘C",
+    "Cut⌘X (disabled)",
+    "Event color — blue (disabled)",
+    "Copy as ICS",
+    "Delete⌫ (disabled)"
+   ]
+  },
+  "cmd": {
+   "low": [
+    "3.11 placeholder \"Search or type a comma\""
+   ],
+   "small": []
+  },
+  "cmdQuery": "clean",
+  "quickAddEmpty": "clean",
+  "quickAddParsed": "clean",
+  "shortcuts": "clean",
+  "scope": {
+   "low": [
+    "3.81 14px \"Delete this event\""
+   ],
+   "small": []
+  },
+  "settings-General": "clean",
+  "settings-Calendar accounts": {
+   "low": [
+    "1 12px \"Set default\""
+   ],
+   "small": []
+  },
+  "settings-Conferencing": "clean",
+  "settings-Notifications": "clean"
+ },
+ "scan-default-dark": {
+  "panel": {
+   "low": [
+    "3.54 10px \"RP\"",
+    "3.23 10px \"DI\"",
+    "3.56 10px \"DN\"",
+    "3 placeholder \"Add location\"",
+    "3.16 placeholder \"Add guest by email\""
+   ],
+   "small": []
+  },
+  "timeInvalid": {
+   "low": [
+    "3.54 10px \"RP\"",
+    "3.23 10px \"DI\"",
+    "3.56 10px \"DN\"",
+    "3.16 placeholder \"Add location\"",
+    "3.16 placeholder \"Add guest by email\""
+   ],
+   "small": []
+  },
+  "guestInvalid": {
+   "low": [
+    "3.54 10px \"RP\"",
+    "3.23 10px \"DI\"",
+    "3.56 10px \"DN\"",
+    "3.16 placeholder \"Add location\""
+   ],
+   "small": []
+  },
+  "reminders": {
+   "low": [
+    "3.54 10px \"RP\"",
+    "3.23 10px \"DI\"",
+    "3.56 10px \"DN\"",
+    "3.16 placeholder \"Add location\"",
+    "3.16 placeholder \"Add guest by email\"",
+    "3.16 placeholder \"15\""
+   ],
+   "small": [
+    "Location 224x22 [input]",
+    "Video call link 189x22 [input]"
+   ]
+  },
+  "calendarMenu": {
+   "low": [
+    "3.54 10px \"RP\"",
+    "3.23 10px \"DI\"",
+    "3.56 10px \"DN\"",
+    "3.16 placeholder \"Add location\"",
+    "3.16 placeholder \"Add guest by email\""
+   ],
+   "small": [
+    "Busy 40x20 [segmented-control-item]",
+    "Free 37x20 [segmented-control-item]",
+    "Location 224x22 [input]",
+    "Video call link 189x22 [input]"
+   ]
+  },
+  "recurrenceMenu": {
+   "low": [
+    "3.54 10px \"RP\"",
+    "3.23 10px \"DI\"",
+    "3.56 10px \"DN\"",
+    "3.16 placeholder \"Add location\"",
+    "3.16 placeholder \"Add guest by email\""
+   ],
+   "small": [
+    "Location 224x22 [input]",
+    "Video call link 189x22 [input]"
+   ]
+  },
+  "custom-month": {
+   "low": [
+    "3.54 10px \"RP\"",
+    "3.23 10px \"DI\"",
+    "3.56 10px \"DN\"",
+    "3.16 placeholder \"Add guest by email\""
+   ],
+   "small": [
+    "SPAN 16x16 [radio]"
+   ]
+  },
+  "custom-year": {
+   "low": [
+    "3.54 10px \"RP\"",
+    "3.23 10px \"DI\"",
+    "3.56 10px \"DN\"",
+    "3.16 placeholder \"Add guest by email\""
+   ],
+   "small": [
+    "SPAN 16x16 [radio]"
+   ]
+  },
+  "customOnDate": {
+   "low": [
+    "3.54 10px \"RP\"",
+    "3.23 10px \"DI\"",
+    "3.56 10px \"DN\"",
+    "3.16 placeholder \"Add guest by email\""
+   ],
+   "small": [
+    "SPAN 16x16 [radio]"
+   ]
+  },
+  "dateInput": "clean",
+  "readOnlyPanel": "clean",
+  "ctxEvent": "clean",
+  "ctxReadOnly": {
+   "low": [
+    "2.73 12px (disabled) \"⌘\"",
+    "2.73 12px (disabled) \"X\"",
+    "2.73 12px (disabled) \"1\"",
+    "2.73 12px (disabled) \"–\"",
+    "2.73 12px (disabled) \"5\"",
+    "3.16 14px (disabled) \"Delete\"",
+    "2.73 12px (disabled) \"⌫\""
+   ],
+   "small": [],
+   "items": [
+    "Edit",
+    "Duplicate⌥drag",
+    "Copy⌘C",
+    "Cut⌘X (disabled)",
+    "Event color — blue (disabled)",
+    "Copy as ICS",
+    "Delete⌫ (disabled)"
+   ]
+  },
+  "cmd": {
+   "low": [
+    "4.12 12px \"C\"",
+    "3.31 placeholder \"Search or type a comma\""
+   ],
+   "small": []
+  },
+  "cmdQuery": "clean",
+  "quickAddEmpty": "clean",
+  "quickAddParsed": "clean",
+  "shortcuts": "clean",
+  "scope": {
+   "low": [
+    "3.53 14px \"Delete this event\""
+   ],
+   "small": []
+  },
+  "settings-General": "clean",
+  "settings-Calendar accounts": {
+   "low": [
+    "1 12px \"Set default\""
+   ],
+   "small": []
+  },
+  "settings-Conferencing": "clean",
+  "settings-Notifications": "clean"
+ },
+ "theme-midnight-light": {
+  "applied": "midnight light",
+  "panel": {
+   "low": [
+    "3.47 10px \"JO\"",
+    "1.91 10px \"DI\"",
+    "4.37 12px \"⌘\"",
+    "4.37 12px \"↵\"",
+    "3.01 placeholder \"Add location\"",
+    "3.01 placeholder \"Add guest by email\""
+   ],
+   "small": []
+  },
+  "reminders": {
+   "low": [
+    "3.47 10px \"JO\"",
+    "1.91 10px \"DI\"",
+    "4.37 12px \"⌘\"",
+    "4.37 12px \"↵\"",
+    "3.01 placeholder \"Add location\"",
+    "3.01 placeholder \"Add guest by email\"",
+    "3.01 placeholder \"15\""
+   ],
+   "small": [
+    "Location 224x22 [input]",
+    "Video call link 189x22 [input]"
+   ]
+  },
+  "ctx": "clean",
+  "cmd": "clean",
+  "quickAdd": "clean",
+  "settings": "clean",
+  "errors": []
+ },
+ "theme-midnight-dark": {
+  "applied": "midnight dark",
+  "panel": {
+   "low": [
+    "3.88 10px \"RP\"",
+    "3.52 10px \"DI\"",
+    "3.9 10px \"DN\"",
+    "4.02 12px \"⌘\"",
+    "4.02 12px \"↵\"",
+    "4.24 placeholder \"Add location\"",
+    "4.39 placeholder \"Add guest by email\""
+   ],
+   "small": []
+  },
+  "reminders": {
+   "low": [
+    "3.88 10px \"RP\"",
+    "3.52 10px \"DI\"",
+    "3.9 10px \"DN\"",
+    "4.02 12px \"⌘\"",
+    "4.02 12px \"↵\"",
+    "4.39 placeholder \"Add location\"",
+    "4.39 placeholder \"Add guest by email\"",
+    "4.39 placeholder \"15\""
+   ],
+   "small": [
+    "Location 224x22 [input]",
+    "Video call link 189x22 [input]"
+   ]
+  },
+  "ctx": "clean",
+  "cmd": "clean",
+  "quickAdd": "clean",
+  "settings": "clean",
+  "errors": []
+ },
+ "theme-paper-light": {
+  "applied": "paper light",
+  "panel": {
+   "low": [
+    "3.1 10px \"JO\"",
+    "1.8 10px \"DI\"",
+    "3.06 placeholder \"Add location\"",
+    "3.06 placeholder \"Add guest by email\""
+   ],
+   "small": []
+  },
+  "reminders": {
+   "low": [
+    "3.1 10px \"JO\"",
+    "1.8 10px \"DI\"",
+    "3.06 placeholder \"Add location\"",
+    "3.06 placeholder \"Add guest by email\"",
+    "3.06 placeholder \"15\""
+   ],
+   "small": [
+    "Location 224x22 [input]",
+    "Video call link 189x22 [input]"
+   ]
+  },
+  "ctx": "clean",
+  "cmd": "clean",
+  "quickAdd": "clean",
+  "settings": "clean",
+  "errors": []
+ },
+ "theme-paper-dark": {
+  "applied": "paper dark",
+  "panel": {
+   "low": [
+    "3.1 10px \"RP\"",
+    "2.96 10px \"DI\"",
+    "3.12 10px \"DN\"",
+    "3.23 placeholder \"Add location\"",
+    "3.52 placeholder \"Add guest by email\""
+   ],
+   "small": []
+  },
+  "reminders": {
+   "low": [
+    "3.1 10px \"RP\"",
+    "2.96 10px \"DI\"",
+    "3.12 10px \"DN\"",
+    "3.52 placeholder \"Add location\"",
+    "3.52 placeholder \"Add guest by email\"",
+    "3.52 placeholder \"15\""
+   ],
+   "small": [
+    "Location 224x22 [input]",
+    "Video call link 189x22 [input]"
+   ]
+  },
+  "ctx": "clean",
+  "cmd": "clean",
+  "quickAdd": "clean",
+  "settings": "clean",
+  "errors": []
+ },
+ "theme-terminal-light": {
+  "applied": "terminal light",
+  "panel": {
+   "low": [
+    "3.25 10px \"JO\"",
+    "1.85 10px \"DI\"",
+    "3.59 12px \"⌘\"",
+    "3.59 12px \"↵\"",
+    "3.01 placeholder \"Add location\"",
+    "3.01 placeholder \"Add guest by email\""
+   ],
+   "small": []
+  },
+  "reminders": {
+   "low": [
+    "3.25 10px \"JO\"",
+    "1.85 10px \"DI\"",
+    "3.59 12px \"⌘\"",
+    "3.59 12px \"↵\"",
+    "3.01 placeholder \"Add location\"",
+    "3.01 placeholder \"Add guest by email\"",
+    "3.01 placeholder \"15\""
+   ],
+   "small": [
+    "Location 224x22 [input]",
+    "Video call link 189x22 [input]"
+   ]
+  },
+  "ctx": "clean",
+  "cmd": "clean",
+  "quickAdd": "clean",
+  "settings": "clean",
+  "errors": []
+ },
+ "theme-terminal-dark": {
+  "applied": "terminal dark",
+  "panel": {
+   "low": [
+    "3.51 10px \"RP\"",
+    "3.24 10px \"DI\"",
+    "3.53 10px \"DN\"",
+    "3.01 placeholder \"Add location\"",
+    "3.19 placeholder \"Add guest by email\""
+   ],
+   "small": []
+  },
+  "reminders": {
+   "low": [
+    "3.51 10px \"RP\"",
+    "3.24 10px \"DI\"",
+    "3.53 10px \"DN\"",
+    "3.19 placeholder \"Add location\"",
+    "3.19 placeholder \"Add guest by email\"",
+    "3.19 placeholder \"15\""
+   ],
+   "small": [
+    "Location 224x22 [input]",
+    "Video call link 189x22 [input]"
+   ]
+  },
+  "ctx": "clean",
+  "cmd": "clean",
+  "quickAdd": "clean",
+  "settings": "clean",
+  "errors": []
+ },
+ "theme-dracula-light": {
+  "applied": "dracula light",
+  "panel": {
+   "low": [
+    "3.32 10px \"JO\"",
+    "1.85 10px \"DI\"",
+    "4.33 12px \"⌘\"",
+    "4.33 12px \"↵\"",
+    "3.09 placeholder \"Add location\"",
+    "3.09 placeholder \"Add guest by email\""
+   ],
+   "small": []
+  },
+  "reminders": {
+   "low": [
+    "3.32 10px \"JO\"",
+    "1.85 10px \"DI\"",
+    "4.33 12px \"⌘\"",
+    "4.33 12px \"↵\"",
+    "3.09 placeholder \"Add location\"",
+    "3.09 placeholder \"Add guest by email\"",
+    "3.09 placeholder \"15\""
+   ],
+   "small": [
+    "Location 224x22 [input]",
+    "Video call link 189x22 [input]"
+   ]
+  },
+  "ctx": "clean",
+  "cmd": "clean",
+  "quickAdd": "clean",
+  "settings": "clean",
+  "errors": []
+ },
+ "theme-dracula-dark": {
+  "applied": "dracula dark",
+  "panel": {
+   "low": [
+    "2.74 10px \"RP\"",
+    "2.7 10px \"DI\"",
+    "2.76 10px \"DN\"",
+    "3.13 placeholder \"Add location\"",
+    "3.5 placeholder \"Add guest by email\""
+   ],
+   "small": []
+  },
+  "reminders": {
+   "low": [
+    "2.74 10px \"RP\"",
+    "2.7 10px \"DI\"",
+    "2.76 10px \"DN\"",
+    "3.5 placeholder \"Add location\"",
+    "3.5 placeholder \"Add guest by email\"",
+    "3.5 placeholder \"15\""
+   ],
+   "small": [
+    "Location 224x22 [input]",
+    "Video call link 189x22 [input]"
+   ]
+  },
+  "ctx": "clean",
+  "cmd": "clean",
+  "quickAdd": "clean",
+  "settings": "clean",
+  "errors": []
+ },
+ "theme-solarized-light": {
+  "applied": "solarized light",
+  "panel": {
+   "low": [
+    "2.99 10px \"JO\"",
+    "1.79 10px \"DI\"",
+    "4.27 12px \"Dana Ito\"",
+    "3.49 12px \"⌘\"",
+    "3.49 12px \"↵\"",
+    "3.29 placeholder \"Add location\"",
+    "3.29 placeholder \"Add guest by email\""
+   ],
+   "small": []
+  },
+  "reminders": {
+   "low": [
+    "2.99 10px \"JO\"",
+    "1.79 10px \"DI\"",
+    "4.27 12px \"Dana Ito\"",
+    "3.49 12px \"⌘\"",
+    "3.49 12px \"↵\"",
+    "3.29 placeholder \"Add location\"",
+    "3.29 placeholder \"Add guest by email\"",
+    "3.29 placeholder \"15\""
+   ],
+   "small": [
+    "Location 224x22 [input]",
+    "Video call link 189x22 [input]"
+   ]
+  },
+  "ctx": "clean",
+  "cmd": "clean",
+  "quickAdd": "clean",
+  "settings": "clean",
+  "errors": []
+ },
+ "theme-solarized-dark": {
+  "applied": "solarized dark",
+  "panel": {
+   "low": [
+    "2.7 10px \"RP\"",
+    "2.6 10px \"DI\"",
+    "2.68 10px \"DN\"",
+    "3.71 12px \"⌘\"",
+    "3.71 12px \"↵\"",
+    "3.2 placeholder \"Add location\"",
+    "3.55 placeholder \"Add guest by email\""
+   ],
+   "small": []
+  },
+  "reminders": {
+   "low": [
+    "2.7 10px \"RP\"",
+    "2.6 10px \"DI\"",
+    "2.68 10px \"DN\"",
+    "3.71 12px \"⌘\"",
+    "3.71 12px \"↵\"",
+    "3.55 placeholder \"Add location\"",
+    "3.55 placeholder \"Add guest by email\"",
+    "3.55 placeholder \"15\""
+   ],
+   "small": [
+    "Location 224x22 [input]",
+    "Video call link 189x22 [input]"
+   ]
+  },
+  "ctx": "clean",
+  "cmd": "clean",
+  "quickAdd": "clean",
+  "settings": "clean",
+  "errors": []
+ },
+ "theme-calcom-light": {
+  "applied": "calcom light",
+  "panel": {
+   "low": [
+    "3.47 10px \"JO\"",
+    "1.9 10px \"DI\"",
+    "2.98 placeholder \"Add location\"",
+    "2.98 placeholder \"Add guest by email\""
+   ],
+   "small": []
+  },
+  "reminders": {
+   "low": [
+    "3.47 10px \"JO\"",
+    "1.9 10px \"DI\"",
+    "2.98 placeholder \"Add location\"",
+    "2.98 placeholder \"Add guest by email\"",
+    "2.98 placeholder \"15\""
+   ],
+   "small": [
+    "Location 224x22 [input]",
+    "Video call link 189x22 [input]"
+   ]
+  },
+  "ctx": "clean",
+  "cmd": "clean",
+  "quickAdd": "clean",
+  "settings": "clean",
+  "errors": []
+ },
+ "theme-calcom-dark": {
+  "applied": "calcom dark",
+  "panel": {
+   "low": [
+    "3.72 10px \"RP\"",
+    "3.35 10px \"DI\"",
+    "3.7 10px \"DN\"",
+    "3.45 placeholder \"Add location\"",
+    "3.88 placeholder \"Add guest by email\""
+   ],
+   "small": []
+  },
+  "reminders": {
+   "low": [
+    "3.72 10px \"RP\"",
+    "3.35 10px \"DI\"",
+    "3.7 10px \"DN\"",
+    "3.88 placeholder \"Add location\"",
+    "3.88 placeholder \"Add guest by email\"",
+    "3.73 placeholder \"15\""
+   ],
+   "small": [
+    "Location 224x22 [input]",
+    "Video call link 189x22 [input]"
+   ]
+  },
+  "ctx": "clean",
+  "cmd": "clean",
+  "quickAdd": "clean",
+  "settings": "clean",
+  "errors": []
+ },
+ "perf-keystrokes": {
+  "week": {
+   "paletteDomWhileClosed": 0,
+   "rows": 32,
+   "jumpRows": 7,
+   "typing": {
+    "n": 21,
+    "medianMs": 8.6,
+    "p90Ms": 11.6,
+    "maxMs": 41.7
+   },
+   "panelTitle": {
+    "n": 23,
+    "medianMs": 8.7,
+    "p90Ms": 32.2,
+    "maxMs": 35.7
+   },
+   "panelWrites": 1
+  },
+  "year": {
+   "paletteDomWhileClosed": 0,
+   "rows": 25,
+   "jumpRows": 0,
+   "typing": {
+    "n": 21,
+    "medianMs": 8.1,
+    "p90Ms": 11.9,
+    "maxMs": 27.6
+   }
+  },
+  "week-5k": {
+   "paletteDomWhileClosed": 0,
+   "rows": 32,
+   "jumpRows": 7,
+   "typing": {
+    "n": 21,
+    "medianMs": 11.5,
+    "p90Ms": 17,
+    "maxMs": 43
+   },
+   "panelTitle": {
+    "n": 23,
+    "medianMs": 12,
+    "p90Ms": 37.1,
+    "maxMs": 41.7
+   },
+   "panelWrites": 0
+  },
+  "year-5k": {
+   "paletteDomWhileClosed": 0,
+   "rows": 25,
+   "jumpRows": 0,
+   "typing": {
+    "n": 21,
+    "medianMs": 11,
+    "p90Ms": 14,
+    "maxMs": 29.7
+   }
+  }
+ },
+ "focus-after-cmdk-motion": {
+  "open settings": {
+   "at100ms": "button[General] IN-DIALOG",
+   "at1000ms": "div[Design review, 1 PM – 2 ] (inside aria-hidden)",
+   "tabs": [
+    "button[⌥Ddesign mode] (inside aria-hidden)",
+    "button[Close] IN-DIALOG",
+    "button[General] IN-DIALOG",
+    "div[Show weekendsSaturday an] IN-DIALOG"
+   ]
+  },
+  "keyboard shortcuts": {
+   "at100ms": "button[Close] IN-DIALOG",
+   "at1000ms": "div[Design review, 1 PM – 2 ] (inside aria-hidden)",
+   "tabs": [
+    "button[⌥Ddesign mode] (inside aria-hidden)",
+    "button[Close] IN-DIALOG",
+    "div[Create & editDraw an eve] IN-DIALOG",
+    "button[Close] IN-DIALOG"
+   ]
+  },
+  "afterQuickAdd": {
+   "focus": "div[Design review, 1 PM – 2 ]",
+   "panelFor": "probe — event details"
+  },
+  "panel close: Escape in title": "body[kloqTodayOctober 2026Wee]",
+  "panel close: Meta+Enter in title": "body[kloqTodayOctober 2026Wee]",
+  "panel close: click Done": "body[kloqTodayOctober 2026Wee]",
+  "panel close: Escape in description": "body[kloqTodayOctober 2026Wee]"
+ },
+ "focus-after-cmdk-reduced": {
+  "open settings": {
+   "at100ms": "div[Design review, 1 PM – 2 ] (inside aria-hidden)",
+   "at1000ms": "div[Design review, 1 PM – 2 ] (inside aria-hidden)",
+   "tabs": [
+    "button[⌥Ddesign mode] (inside aria-hidden)",
+    "button[Close] IN-DIALOG",
+    "button[General] IN-DIALOG",
+    "div[Show weekendsSaturday an] IN-DIALOG"
+   ]
+  },
+  "keyboard shortcuts": {
+   "at100ms": "div[Design review, 1 PM – 2 ] (inside aria-hidden)",
+   "at1000ms": "div[Design review, 1 PM – 2 ] (inside aria-hidden)",
+   "tabs": [
+    "button[⌥Ddesign mode] (inside aria-hidden)",
+    "button[Close] IN-DIALOG",
+    "div[Create & editDraw an eve] IN-DIALOG",
+    "button[Close] IN-DIALOG"
+   ]
+  },
+  "afterQuickAdd": {
+   "focus": "div[Design review, 1 PM – 2 ]",
+   "panelFor": "probe — event details"
+  },
+  "panel close: Escape in title": "body[kloqTodayOctober 2026Wee]",
+  "panel close: Meta+Enter in title": "body[kloqTodayOctober 2026Wee]",
+  "panel close: click Done": "body[kloqTodayOctober 2026Wee]",
+  "panel close: Escape in description": "body[kloqTodayOctober 2026Wee]"
+ },
+ "esc-in-time-editor": {
+  "existing": {
+   "panelStillOpen": false
+  },
+  "newEvent": {
+   "panelStillOpen": false,
+   "blocksBefore": 17,
+   "blocksAfter": 16,
+   "typedEventSurvives": false,
+   "undoBringsItBack": true
+  }
+ },
+ "consistency-panel-1440": {
+  "rows": [
+   {
+    "label": "Calendar",
+    "rowH": 24,
+    "labelH": 24,
+    "valueH": 24,
+    "labelFs": "11px",
+    "valueFs": "12px",
+    "dy": -0.5,
+    "valueTextX": 0
+   },
+   {
+    "label": "Color",
+    "rowH": 24,
+    "labelH": 24,
+    "valueH": 24,
+    "labelFs": "11px",
+    "valueFs": "16px",
+    "dy": -124.5,
+    "valueTextX": 0
+   },
+   {
+    "label": "Show as",
+    "rowH": 24,
+    "labelH": 24,
+    "valueH": 24,
+    "labelFs": "11px",
+    "valueFs": "12px",
+    "dy": -0.5,
+    "valueTextX": 8
+   },
+   {
+    "label": "Repeat",
+    "rowH": 24,
+    "labelH": 24,
+    "valueH": 24,
+    "labelFs": "11px",
+    "valueFs": "12px",
+    "dy": -0.5,
+    "valueTextX": 0
+   },
+   {
+    "label": "Remind",
+    "rowH": 24,
+    "labelH": 24,
+    "valueH": 24,
+    "labelFs": "11px",
+    "valueFs": "12px",
+    "dy": -0.5,
+    "valueTextX": 0
+   },
+   {
+    "label": "Place",
+    "rowH": 26,
+    "labelH": 24,
+    "valueH": 26,
+    "labelFs": "11px",
+    "valueFs": "12px",
+    "dy": 2,
+    "valueTextX": 1
+   },
+   {
+    "label": "Meet",
+    "rowH": 27,
+    "labelH": 24,
+    "valueH": 27,
+    "labelFs": "11px",
+    "valueFs": "12px",
+    "dy": 2,
+    "valueTextX": 1
+   }
+  ],
+  "fonts": {
+   "12px/400": 12,
+   "11px/400": 9,
+   "12px/500": 6,
+   "10px/500": 4,
+   "10px/400": 6,
+   "14px/500 (field)": 1,
+   "12px/400 (field)": 4
+  },
+  "footerBtns": [
+   "Delete event 24x24 14px",
+   "Export .ics 24x24 14px",
+   "Done⌘↵ 94x24 12px"
+  ]
+ },
+ "consistency-panel-375": {
+  "rows": [
+   {
+    "label": "Calendar",
+    "rowH": 28,
+    "labelH": 28,
+    "valueH": 28,
+    "labelFs": "11px",
+    "valueFs": "14px",
+    "dy": -0.5,
+    "valueTextX": 0
+   },
+   {
+    "label": "Color",
+    "rowH": 28,
+    "labelH": 28,
+    "valueH": 28,
+    "labelFs": "11px",
+    "valueFs": "16px",
+    "dy": -174.5,
+    "valueTextX": 0
+   },
+   {
+    "label": "Show as",
+    "rowH": 28,
+    "labelH": 28,
+    "valueH": 28,
+    "labelFs": "11px",
+    "valueFs": "12px",
+    "dy": -0.5,
+    "valueTextX": 8
+   },
+   {
+    "label": "Repeat",
+    "rowH": 28,
+    "labelH": 28,
+    "valueH": 28,
+    "labelFs": "11px",
+    "valueFs": "14px",
+    "dy": -0.5,
+    "valueTextX": 0
+   },
+   {
+    "label": "Remind",
+    "rowH": 28,
+    "labelH": 28,
+    "valueH": 28,
+    "labelFs": "11px",
+    "valueFs": "14px",
+    "dy": -0.5,
+    "valueTextX": 0
+   },
+   {
+    "label": "Place",
+    "rowH": 28,
+    "labelH": 28,
+    "valueH": 28,
+    "labelFs": "11px",
+    "valueFs": "14px",
+    "dy": 0,
+    "valueTextX": 1
+   },
+   {
+    "label": "Meet",
+    "rowH": 30,
+    "labelH": 28,
+    "valueH": 30,
+    "labelFs": "11px",
+    "valueFs": "14px",
+    "dy": 1,
+    "valueTextX": 1
+   }
+  ],
+  "fonts": {
+   "14px/400": 7,
+   "12px/400": 5,
+   "11px/400": 10,
+   "12px/500": 7,
+   "10px/500": 3,
+   "10px/400": 5,
+   "14px/500": 1,
+   "16px/500 (field)": 1,
+   "14px/400 (field)": 4
+  },
+  "footerBtns": [
+   "Delete event 28x28 16px",
+   "Export .ics 28x28 16px",
+   "Close 54x28 14px",
+   "Done⌘↵ 99x28 14px"
+  ]
+ },
+ "consistency-cmd-1440": {
+  "main": {
+   "popup": [
+    432,
+    90,
+    576,
+    415
+   ],
+   "inputX": 12,
+   "inputY": 8,
+   "inputH": 34,
+   "inputFs": "14px",
+   "inputPadL": "31px",
+   "textStartX": 43,
+   "header": null,
+   "footer": {
+    "inset": 1,
+    "w": 574,
+    "h": 45,
+    "fs": "12px",
+    "text": "↑ ↓ navigate ↵ run"
+   },
+   "kbds": "C C T T ← ← → → D D 3 3 W W M M Y Y A A ⌥D ⌥ D ? ? ↑↓ ↑ ↓ ↵ ↵"
+  },
+  "mainItemsMove": [
+   "Move “Lunch with Sam” to…“next tuesday”, “3pm”, “+2h”",
+   "Go to todayT",
+   "Go to date…",
+   "Jump to Monday 12",
+   "Jump to Tuesday 13",
+   "Jump to Wednesday 14",
+   "Jump to Thursday 15",
+   "Jump to Friday 16",
+   "Jump to Saturday 17",
+   "Jump to Sunday 18"
+  ],
+  "quickAdd": {
+   "popup": [
+    432,
+    90,
+    576,
+    202
+   ],
+   "inputX": 11,
+   "inputY": 48,
+   "inputH": 34,
+   "inputFs": "14px",
+   "inputPadL": "11px",
+   "textStartX": 22,
+   "header": "41px \"BackQuick add\"",
+   "footer": {
+    "inset": 1,
+    "w": 574,
+    "h": 45,
+    "fs": "12px",
+    "text": "date time duration location person ↵ create"
+   },
+   "kbds": "↵ ↵"
+  },
+  "quickAddParsedH": 202,
+  "moveTo": {
+   "popup": [
+    432,
+    90,
+    576,
+    175
+   ],
+   "inputX": 11,
+   "inputY": 48,
+   "inputH": 34,
+   "inputFs": "14px",
+   "inputPadL": "11px",
+   "textStartX": 22,
+   "header": "41px \"BackMove “Lunch with Sam”\"",
+   "footer": {
+    "inset": 1,
+    "w": 574,
+    "h": 45,
+    "fs": "12px",
+    "text": "↵ move esc back duration is kept"
+   },
+   "kbds": "↵ ↵ esc esc"
+  },
+  "moveParsedH": 175,
+  "date": {
+   "popup": [
+    432,
+    90,
+    576,
+    420
+   ],
+   "inputX": 12,
+   "inputY": 49,
+   "inputH": 34,
+   "inputFs": "14px",
+   "inputPadL": "31px",
+   "textStartX": 43,
+   "header": "41px \"BackGo to date\"",
+   "footer": {
+    "inset": 1,
+    "w": 574,
+    "h": 45,
+    "fs": "12px",
+    "text": "↑ ↓ navigate ↵ run"
+   },
+   "kbds": "↑↓ ↑ ↓ ↵ ↵"
+  },
+  "dateTyped": [
+   "Go to Thu, Aug 12, 2027"
+  ]
+ },
+ "consistency-cmd-375": {
+  "main": {
+   "popup": [
+    16,
+    32,
+    343,
+    419
+   ],
+   "inputX": 12,
+   "inputY": 8,
+   "inputH": 38,
+   "inputFs": "16px",
+   "inputPadL": "33px",
+   "textStartX": 45,
+   "header": null,
+   "footer": {
+    "inset": 1,
+    "w": 341,
+    "h": 45,
+    "fs": "12px",
+    "text": "↑ ↓ navigate ↵ run"
+   },
+   "kbds": "C C T T ← ← → → D D 3 3 W W M M Y Y A A ⌥D ⌥ D ? ? ↑↓ ↑ ↓ ↵ ↵"
+  },
+  "mainItemsMove": [
+   "Move “Standup” to…“next tuesday”, “3pm”, “+2h”",
+   "Go to todayT",
+   "Go to date…",
+   "Jump to Monday 12"
+  ],
+  "quickAdd": {
+   "popup": [
+    16,
+    32,
+    343,
+    226
+   ],
+   "inputX": 11,
+   "inputY": 52,
+   "inputH": 38,
+   "inputFs": "16px",
+   "inputPadL": "11px",
+   "textStartX": 22,
+   "header": "45px \"BackQuick add\"",
+   "footer": {
+    "inset": 1,
+    "w": 341,
+    "h": 61,
+    "fs": "12px",
+    "text": "date time duration location person ↵ create"
+   },
+   "kbds": "↵ ↵"
+  },
+  "quickAddParsedH": 226,
+  "moveTo": {
+   "popup": [
+    16,
+    32,
+    343,
+    183
+   ],
+   "inputX": 11,
+   "inputY": 52,
+   "inputH": 38,
+   "inputFs": "16px",
+   "inputPadL": "11px",
+   "textStartX": 22,
+   "header": "45px \"BackMove “Standup”\"",
+   "footer": {
+    "inset": 1,
+    "w": 341,
+    "h": 45,
+    "fs": "12px",
+    "text": "↵ move esc back duration is kept"
+   },
+   "kbds": "↵ ↵ esc esc"
+  },
+  "moveParsedH": 203,
+  "date": {
+   "popup": [
+    16,
+    32,
+    343,
+    420
+   ],
+   "inputX": 12,
+   "inputY": 53,
+   "inputH": 38,
+   "inputFs": "16px",
+   "inputPadL": "33px",
+   "textStartX": 45,
+   "header": "45px \"BackGo to date\"",
+   "footer": {
+    "inset": 1,
+    "w": 341,
+    "h": 45,
+    "fs": "12px",
+    "text": "↑ ↓ navigate ↵ run"
+   },
+   "kbds": "↑↓ ↑ ↓ ↵ ↵"
+  },
+  "dateTyped": [
+   "Go to Thu, Aug 12, 2027"
+  ]
+ },
+ "consistency-dialogs": {
+  "375": [
+   {
+    "name": "settings",
+    "w": 375,
+    "radius": "0px",
+    "title": "20px/600",
+    "closeX": true,
+    "footer": null,
+    "transition": "scale, opacity, translate 0.2s cubic-bezier(0.4, 0, 0.2, 1)"
+   },
+   {
+    "name": "shortcuts",
+    "w": 375,
+    "radius": "0px",
+    "title": "20px/600",
+    "closeX": true,
+    "footer": null,
+    "transition": "scale, opacity, translate 0.2s cubic-bezier(0.4, 0, 0.2, 1)"
+   },
+   {
+    "name": "scope",
+    "w": 375,
+    "radius": "0px",
+    "title": "20px/600",
+    "closeX": false,
+    "footer": {
+     "bg": "rgba(0, 0, 0, 0)",
+     "borderTop": "0px",
+     "btns": [
+      "Cancel h32 w327 16px",
+      "Delete this event h32 w327 16px"
+     ]
+    },
+    "transition": "scale, opacity, translate 0.2s cubic-bezier(0.4, 0, 0.2, 1)"
+   },
+   {
+    "name": "onboarding-1",
+    "w": 375,
+    "radius": "0px",
+    "title": "20px/600",
+    "closeX": false,
+    "footer": {
+     "bg": "rgba(0, 0, 0, 0)",
+     "borderTop": "0px",
+     "btns": [
+      "Next h32 w327 16px"
+     ]
+    },
+    "transition": "scale, opacity, translate 0.2s cubic-bezier(0.4, 0, 0.2, 1)"
+   },
+   {
+    "name": "onboarding-2",
+    "w": 375,
+    "radius": "0px",
+    "title": "20px/600",
+    "closeX": false,
+    "footer": {
+     "bg": "rgba(0, 0, 0, 0)",
+     "borderTop": "0px",
+     "btns": [
+      "Back h32 w327 16px",
+      "Next h32 w327 16px"
+     ]
+    },
+    "transition": "scale, opacity, translate 0.2s cubic-bezier(0.4, 0, 0.2, 1)"
+   },
+   {
+    "name": "onboarding-3",
+    "w": 375,
+    "radius": "0px",
+    "title": "20px/600",
+    "closeX": false,
+    "footer": {
+     "bg": "rgba(0, 0, 0, 0)",
+     "borderTop": "0px",
+     "btns": [
+      "Back h32 w327 16px",
+      "Next h32 w327 16px"
+     ]
+    },
+    "transition": "scale, opacity, translate 0.2s cubic-bezier(0.4, 0, 0.2, 1)"
+   },
+   {
+    "name": "onboarding-4",
+    "w": 375,
+    "radius": "0px",
+    "title": "20px/600",
+    "closeX": false,
+    "footer": {
+     "bg": "rgba(0, 0, 0, 0)",
+     "borderTop": "0px",
+     "btns": [
+      "Back h32 w327 16px",
+      "Start planning h32 w327 16px"
+     ]
+    },
+    "transition": "scale, opacity, translate 0.2s cubic-bezier(0.4, 0, 0.2, 1)"
+   },
+   {
+    "onboardingScan": {
+     "low": [],
+     "small": []
+    }
+   }
+  ],
+  "1440": [
+   {
+    "name": "settings",
+    "w": 672,
+    "radius": "18px",
+    "title": "20px/600",
+    "closeX": true,
+    "footer": null,
+    "transition": "scale, opacity, translate 0.2s cubic-bezier(0.4, 0, 0.2, 1)"
+   },
+   {
+    "name": "shortcuts",
+    "w": 448,
+    "radius": "18px",
+    "title": "20px/600",
+    "closeX": true,
+    "footer": null,
+    "transition": "scale, opacity, translate 0.2s cubic-bezier(0.4, 0, 0.2, 1)"
+   },
+   {
+    "name": "scope",
+    "w": 384,
+    "radius": "18px",
+    "title": "20px/600",
+    "closeX": false,
+    "footer": {
+     "bg": "rgba(0, 0, 0, 0)",
+     "borderTop": "0px",
+     "btns": [
+      "Cancel h28 w66 14px",
+      "Delete this event h28 w132 14px"
+     ]
+    },
+    "transition": "scale, opacity, translate 0.2s cubic-bezier(0.4, 0, 0.2, 1)"
+   },
+   {
+    "name": "onboarding-1",
+    "w": 448,
+    "radius": "18px",
+    "title": "20px/600",
+    "closeX": false,
+    "footer": {
+     "bg": "rgba(0, 0, 0, 0)",
+     "borderTop": "0px",
+     "btns": [
+      "Next h28 w51 14px"
+     ]
+    },
+    "transition": "scale, opacity, translate 0.2s cubic-bezier(0.4, 0, 0.2, 1)"
+   },
+   {
+    "name": "onboarding-2",
+    "w": 448,
+    "radius": "18px",
+    "title": "20px/600",
+    "closeX": false,
+    "footer": {
+     "bg": "rgba(0, 0, 0, 0)",
+     "borderTop": "0px",
+     "btns": [
+      "Back h28 w53 14px",
+      "Next h28 w51 14px"
+     ]
+    },
+    "transition": "scale, opacity, translate 0.2s cubic-bezier(0.4, 0, 0.2, 1)"
+   },
+   {
+    "name": "onboarding-3",
+    "w": 448,
+    "radius": "18px",
+    "title": "20px/600",
+    "closeX": false,
+    "footer": {
+     "bg": "rgba(0, 0, 0, 0)",
+     "borderTop": "0px",
+     "btns": [
+      "Back h28 w53 14px",
+      "Next h28 w51 14px"
+     ]
+    },
+    "transition": "scale, opacity, translate 0.2s cubic-bezier(0.4, 0, 0.2, 1)"
+   },
+   {
+    "name": "onboarding-4",
+    "w": 448,
+    "radius": "18px",
+    "title": "20px/600",
+    "closeX": false,
+    "footer": {
+     "bg": "rgba(0, 0, 0, 0)",
+     "borderTop": "0px",
+     "btns": [
+      "Back h28 w53 14px",
+      "Start planning h28 w114 14px"
+     ]
+    },
+    "transition": "scale, opacity, translate 0.2s cubic-bezier(0.4, 0, 0.2, 1)"
+   },
+   {
+    "onboardingScan": {
+     "low": [],
+     "small": []
+    }
+   }
+  ]
+ },
+ "motion-allowed": {
+  "panelEnter": {
+   "transition": "all 0s",
+   "anims": "150ms,150ms,150ms,150ms,150ms,150ms"
+  },
+  "panelExit": {
+   "removedAfterMs": 123,
+   "animationsRunningAfterClose": 0
+  },
+  "cmdEnter": {
+   "transition": "scale, opacity, translate 0.2s",
+   "anims": ""
+  },
+  "cmdExit": {
+   "removedAfterMs": 260,
+   "animationsRunningAfterClose": 2
+  },
+  "ctxEnter": {
+   "transition": "none 0s",
+   "anims": ""
+  },
+  "ctxExit": {
+   "removedAfterMs": 24,
+   "animationsRunningAfterClose": 0
+  },
+  "popoverEnter": {
+   "transition": "width, height, scale, opacity 0.15s",
+   "anims": "150ms,150ms"
+  },
+  "popoverExit": {
+   "removedAfterMs": 189,
+   "animationsRunningAfterClose": 2
+  },
+  "menuEnter": {
+   "transition": "scale, opacity 0.15s, 0.15s",
+   "anims": "150ms,150ms"
+  },
+  "menuExit": {
+   "removedAfterMs": 22,
+   "animationsRunningAfterClose": 0
+  },
+  "dialogEnter": {
+   "transition": "scale, opacity, translate 0.2s",
+   "anims": ""
+  },
+  "dialogExit": {
+   "removedAfterMs": 280,
+   "animationsRunningAfterClose": 2
+  }
+ },
+ "motion-reduced": {
+  "panelEnter": {
+   "transition": "all 0s",
+   "anims": "150ms,150ms"
+  },
+  "panelExit": {
+   "removedAfterMs": 19,
+   "animationsRunningAfterClose": 0
+  },
+  "cmdEnter": {
+   "transition": "scale, opacity, translate 0.001s",
+   "anims": ""
+  },
+  "cmdExit": {
+   "removedAfterMs": 53,
+   "animationsRunningAfterClose": 2
+  },
+  "ctxEnter": {
+   "transition": "none 0.001s",
+   "anims": ""
+  },
+  "ctxExit": {
+   "removedAfterMs": 21,
+   "animationsRunningAfterClose": 0
+  },
+  "popoverEnter": {
+   "transition": "width, height, scale, opacity 0.001s",
+   "anims": ""
+  },
+  "popoverExit": {
+   "removedAfterMs": 28,
+   "animationsRunningAfterClose": 2
+  },
+  "menuEnter": {
+   "transition": "scale, opacity 0.001s",
+   "anims": "1ms,1ms"
+  },
+  "menuExit": {
+   "removedAfterMs": 23,
+   "animationsRunningAfterClose": 0
+  },
+  "dialogEnter": {
+   "transition": "scale, opacity, translate 0.001s",
+   "anims": ""
+  },
+  "dialogExit": {
+   "removedAfterMs": 66,
+   "animationsRunningAfterClose": 2
+  }
+ },
+ "rrule-place-1440": {
+  "id": "seed-deep",
+  "menuItems": [
+   "Does not repeat",
+   "Daily",
+   "Weekly on Wednesday",
+   "Every weekday (Mon–Fri)",
+   "Monthly on day 14",
+   "Monthly on the second Wednesda",
+   "Annually on 14 October",
+   "Custom…"
+  ],
+  "pop": [
+   989,
+   277,
+   320,
+   265
+  ],
+  "card": [
+   661,
+   277,
+   320,
+   377
+  ],
+  "overlapPctOfPanel": 0,
+  "popClipped": false,
+  "doneCovered": false,
+  "docOverflow": false,
+  "small": []
+ },
+ "rrule-place-1024": {
+  "id": "seed-deep",
+  "menuItems": [
+   "Does not repeat",
+   "Daily",
+   "Weekly on Wednesday",
+   "Every weekday (Mon–Fri)",
+   "Monthly on day 14",
+   "Monthly on the second Wednesda",
+   "Annually on 14 October",
+   "Custom…"
+  ],
+  "pop": [
+   154,
+   277,
+   320,
+   265
+  ],
+  "card": [
+   482,
+   277,
+   320,
+   377
+  ],
+  "overlapPctOfPanel": 0,
+  "popClipped": false,
+  "doneCovered": false,
+  "docOverflow": false,
+  "small": []
+ },
+ "rrule-place-768": {
+  "id": "seed-deep",
+  "menuItems": [
+   "Does not repeat",
+   "Daily",
+   "Weekly on Wednesday",
+   "Every weekday (Mon–Fri)",
+   "Monthly on day 14",
+   "Monthly on the second Wednesda",
+   "Annually on 14 October",
+   "Custom…"
+  ],
+  "pop": [
+   232,
+   605,
+   320,
+   265
+  ],
+  "card": [
+   160,
+   688,
+   448,
+   336
+  ],
+  "overlapPctOfPanel": 39,
+  "popClipped": false,
+  "doneCovered": false,
+  "docOverflow": false,
+  "small": []
+ },
+ "rrule-place-375": {
+  "id": "seed-standup#2026-10-12T09:00:00+01:00",
+  "menuItems": [
+   "Does not repeat",
+   "Daily",
+   "Weekly on Monday",
+   "Every weekday (Mon–Fri)",
+   "Monthly on day 12",
+   "Monthly on the second Monday",
+   "Annually on 12 October",
+   "Custom…"
+  ],
+  "pop": [
+   32,
+   421,
+   320,
+   289
+  ],
+  "card": [
+   0,
+   163,
+   375,
+   649
+  ],
+  "overlapPctOfPanel": 38,
+  "popClipped": false,
+  "doneCovered": false,
+  "docOverflow": false,
+  "small": []
+ },
+ "rrule-place-320": {
+  "id": "seed-standup#2026-10-12T09:00:00+01:00",
+  "menuItems": [
+   "Does not repeat",
+   "Daily",
+   "Weekly on Monday",
+   "Every weekday (Mon–Fri)",
+   "Monthly on day 12",
+   "Monthly on the second Monday",
+   "Annually on 12 October",
+   "Custom…"
+  ],
+  "pop": [
+   5,
+   370,
+   320,
+   267
+  ],
+  "card": [
+   0,
+   96,
+   320,
+   544
+  ],
+  "overlapPctOfPanel": 48,
+  "popClipped": true,
+  "doneCovered": true,
+  "docOverflow": true,
+  "small": []
+ },
+ "misc-menus": {
+  "slotItems": [
+   "New event heredbl-click",
+   "Paste⌘V",
+   "Jump to now",
+   "Day",
+   "3 days",
+   "Week",
+   "Month",
+   "Year",
+   "Schedule"
+  ],
+  "allDaySlotItems": [
+   "New all-day event here",
+   "Paste⌘V"
+  ],
+  "Month view": {
+   "rows": 25,
+   "jump": 0,
+   "typed": [
+    "Quick add “New event”Thu, Aug 12, 2027 · All day",
+    "Go to Thu, Aug 12, 2027"
+   ]
+  },
+  "Year view": {
+   "rows": 25,
+   "jump": 0,
+   "typed": [
+    "Quick add “New event”Thu, Aug 12, 2027 · All day",
+    "Go to Thu, Aug 12, 2027"
+   ]
+  }
+ },
+ "settings-touch-accounts": {
+  "hiddenUntilHover": [
+   {
+    "name": "Disconnect sean@cal.com",
+    "opacity": "0",
+    "w": 28
+   },
+   {
+    "name": "Set default",
+    "opacity": "0",
+    "w": 89
+   },
+   {
+    "name": "Disconnect Cal.com",
+    "opacity": "0",
+    "w": 28
+   },
+   {
+    "name": "Set default",
+    "opacity": "0",
+    "w": 89
+   },
+   {
+    "name": "Set default",
+    "opacity": "0",
+    "w": 89
+   }
+  ],
+  "dangling": [
+   {
+    "text": "Google Calendar ·",
+    "controlOnNextLine": true
+   },
+   {
+    "text": "Microsoft 365 ·",
+    "controlOnNextLine": true
+   }
+  ]
+ },
+ "panel-exit-trace-motion": {
+  "frames": 1,
+  "first": [
+   [
+    22,
+    "gone",
+    ""
+   ]
+  ],
+  "last": [
+   [
+    22,
+    "gone",
+    ""
+   ]
+  ]
+ },
+ "panel-exit-trace-reduced": {
+  "frames": 1,
+  "first": [
+   [
+    15,
+    "gone",
+    ""
+   ]
+  ],
+  "last": [
+   [
+    15,
+    "gone",
+    ""
+   ]
+  ]
+ },
+ "quickadd-day-plus-duration": [
+  {
+   "phrase": "workshop tomorrow for 2 hours",
+   "today": "Mon Oct 12 2026",
+   "tokens": "date:\"tomorrow\" duration:\"for 2 hours\"",
+   "preview": "workshop partial match Mon, Oct 12 · 11:30 PM – 1:30 AM (Tue, Oct 13) · 2h"
+  },
+  {
+   "phrase": "offsite friday 90 minutes",
+   "today": "Mon Oct 12 2026",
+   "tokens": "date:\"friday\" duration:\"90 minutes\"",
+   "preview": "offsite partial match Mon, Oct 12 · 11:30 PM – 1 AM (Tue, Oct 13) · 1h 30m"
+  },
+  {
+   "phrase": "call mom 2pm-1pm",
+   "today": "Mon Oct 12 2026",
+   "tokens": "time:\"2pm-1pm\"",
+   "preview": "call mom partial match Tue, Oct 13 · 2 PM – 2:30 PM · 30m"
+  }
+ ]
+}

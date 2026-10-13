@@ -66,10 +66,10 @@ test.describe("views and navigation", () => {
   test("the range title opens a month/year picker", async ({ page }) => {
     await ready(page);
     await page.getByRole("button", { name: /jump to a month/i }).click();
-    const pop = page.getByRole("grid", { name: /months of/i });
+    const pop = page.getByRole("group", { name: /months of/i });
     await expect(pop).toBeVisible();
     // picking a month must not change the VIEW, only the anchor
-    await pop.getByRole("gridcell").nth(0).click();
+    await pop.getByRole("button").nth(0).click();
     await expect(pop).toBeHidden();
   });
 });

@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { KEY_ACTIONS } from "kloq";
+import { Frame } from "@/components/ui/frame";
+import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
 import { cn } from "@/lib/utils";
 
 type Mod = "shift" | "alt" | "meta";
@@ -64,13 +66,13 @@ const BIND: Record<Layer, Record<string, string>> = {
   shift: { ...shifted, ArrowLeft: "extend", ArrowRight: "extend", ArrowUpDown: "extend" },
   meta: { KeyK: "palette", KeyZ: "undo", KeyA: "select all", KeyC: "copy", KeyX: "cut", KeyV: "paste", KeyD: "duplicate", Enter: "save" },
   "shift+meta": { KeyZ: "redo", KeyE: "export .ics", Comma: "zoom out", Period: "zoom in", Digit0: "reset zoom" },
-  alt: { KeyD: "design mode", ArrowLeft: "nudge", ArrowRight: "nudge", ArrowUpDown: "nudge" },
+  alt: { KeyD: "design", ArrowLeft: "nudge", ArrowRight: "nudge", ArrowUpDown: "nudge" },
   "alt+shift": { ArrowUpDown: "grow · end" },
   "alt+shift+meta": { ArrowUpDown: "grow · start" },
 };
 
 const LAYERS: { id: Layer; label: string }[] = [
-  { id: "", label: "no modifier" },
+  { id: "", label: "none" },
   { id: "shift", label: "⇧" },
   { id: "alt", label: "⌥" },
   { id: "meta", label: "⌘" },
@@ -165,88 +167,84 @@ export function Keyboard() {
   const active = useMemo(() => new Set<Mod>([...sticky, ...held]), [sticky, held]);
   const layer = layerOf(active);
   const bind = BIND[layer];
-  const setLayer = (l: Layer) => setSticky(modsOf(l));
   const toggle = (m: Mod) =>
     setSticky((s) => { const n = new Set(s); if (n.has(m)) n.delete(m); else n.add(m); return n; });
 
   return (
     <div className="flex flex-col gap-5">
+      {/* a keyboard has a width: on a phone it scrolls rather than shrinking past legibility */}
       <div
         role="group"
+        tabIndex={0}
         aria-label="A keyboard showing which keys are bound in the selected modifier layer"
-        className="@container flex flex-col gap-[3px] rounded-xl border bg-muted/40 p-1.5 select-none sm:gap-1.5 sm:p-3"
+        className="-mx-6 overflow-x-auto px-6 py-1 sm:mx-0 sm:px-0"
       >
-        {ROWS.map((row, r) => (
-          <div key={r} className="flex gap-[3px] sm:gap-1.5">
-            {row.map((k) => {
-              const label = bind[k.code];
-              const isMod = !!k.mod;
-              const on = isMod ? active.has(k.mod!) : !!label;
-              const down = pressed.has(k.code) || (isMod && held.has(k.mod!));
-              const cls = cn(
-                "flex min-w-0 flex-col items-center justify-center border font-mono leading-none transition-[translate,box-shadow,background-color,color] duration-100",
-                // phones: one unit square — 15 units and 14 gaps across the keyboard's own width; from sm: real keycaps
-                "h-[calc((100cqw-54px)/15)] rounded-[4px] text-[8px] sm:h-14 sm:rounded-md sm:text-sm",
-                on
-                  ? "border-foreground bg-foreground text-background shadow-[0_1px_0_0_var(--foreground)] sm:shadow-[0_2px_0_0_var(--foreground)]"
-                  : "border-border bg-card text-muted-foreground shadow-[0_1px_0_0_var(--border)] sm:shadow-[0_2px_0_0_var(--border)]",
-                isMod && on && "ring-1 ring-red-500/70 sm:ring-2 sm:ring-offset-1 sm:ring-offset-background",
-                down && "translate-y-px shadow-none sm:translate-y-0.5",
-              );
-              const style = { flex: `${k.u ?? 1} ${k.u ?? 1} 0%` } as CSSProperties;
-              const body =
-                k.code === "ArrowUpDown" ? (
-                  <>
-                    <span className="sm:hidden">↕</span>
-                    <span className="flex flex-col items-center gap-px max-sm:hidden">
-                      <span>↑</span>
-                      <span>↓</span>
-                    </span>
-                  </>
-                ) : (
-                  <span className={cn(label && "sm:-translate-y-1")}>{k.cap.length === 1 ? k.cap.toUpperCase() : k.cap}</span>
+        <Frame className="min-w-176 gap-1.5 p-3 select-none">
+          {ROWS.map((row, r) => (
+            <div key={r} className="flex gap-1.5">
+              {row.map((k) => {
+                const label = bind[k.code];
+                const isMod = !!k.mod;
+                const on = isMod ? active.has(k.mod!) : !!label;
+                const down = pressed.has(k.code) || (isMod && held.has(k.mod!));
+                const cls = cn(
+                  "flex h-14 min-w-0 flex-col items-center justify-center rounded-md border border-b-2 text-sm leading-none transition duration-100",
+                  on ? "border-foreground bg-foreground text-background" : "bg-card text-muted-foreground",
+                  isMod && on && "ring-2 ring-brand ring-offset-1 ring-offset-background",
+                  down && "translate-y-px border-b",
                 );
-              return isMod ? (
-                <button key={k.code} type="button" aria-pressed={on} aria-label={`${k.cap} layer`} onClick={() => toggle(k.mod!)} style={style} className={cn(cls, "cursor-pointer")}>
-                  {body}
-                </button>
-              ) : (
-                <span key={k.code} style={style} className={cls} title={label}>
-                  {body}
-                  {label && <span className="mt-1 max-w-full truncate px-0.5 font-sans text-[9px] font-medium max-sm:hidden">{label}</span>}
-                </span>
-              );
-            })}
-          </div>
-        ))}
+                const style = { flex: `${k.u ?? 1} ${k.u ?? 1} 0%` } as CSSProperties;
+                const body =
+                  k.code === "ArrowUpDown" ? (
+                    <span className={cn(label && "-translate-y-1")}>↕</span>
+                  ) : (
+                    <span className={cn(label && "-translate-y-1")}>{k.cap.length === 1 ? k.cap.toUpperCase() : k.cap}</span>
+                  );
+                return isMod ? (
+                  <button
+                    key={k.code}
+                    type="button"
+                    aria-pressed={on}
+                    aria-label={`${k.cap} layer`}
+                    onClick={() => toggle(k.mod!)}
+                    style={style}
+                    className={cn(cls, "cursor-pointer text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring")}
+                  >
+                    {body}
+                  </button>
+                ) : (
+                  <span key={k.code} style={style} className={cls} title={label}>
+                    {body}
+                    {label && <span className="mt-1 max-w-full truncate text-3xs font-medium">{label}</span>}
+                  </span>
+                );
+              })}
+            </div>
+          ))}
+        </Frame>
       </div>
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <span className="font-mono text-xs text-muted-foreground">layer</span>
-        <div role="tablist" aria-label="Modifier layer" className="flex flex-wrap gap-1">
+        <span id="keyboard-layer" className="font-mono text-xs text-muted-foreground">layer</span>
+        <SegmentedControl
+          size="sm"
+          aria-labelledby="keyboard-layer"
+          value={layer}
+          onValueChange={(next) => setSticky(modsOf(next as Layer))}
+        >
           {LAYERS.map((l) => (
-            <button
-              key={l.id}
-              role="tab"
-              type="button"
-              aria-selected={layer === l.id}
-              onClick={() => setLayer(l.id)}
-              className={cn(
-                "rounded-md border px-2 py-1 font-mono text-xs transition-colors",
-                layer === l.id ? "border-foreground bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
-              )}
-            >
+            <SegmentedControlItem key={l.id} value={l.id} aria-label={l.id ? `${l.label} layer` : "No modifier"}>
               {l.label}
-            </button>
+            </SegmentedControlItem>
           ))}
-        </div>
+        </SegmentedControl>
         <span className="font-mono text-xs text-muted-foreground max-sm:hidden">or hold the real one</span>
       </div>
 
       <ul aria-label="Bindings" className="grid gap-x-8 gap-y-1.5 text-sm sm:grid-cols-2">
         {LEGEND[layer].map(([keys, label]) => (
           <li key={keys + label} className="flex items-baseline gap-3">
-            <span className="w-20 shrink-0 font-mono text-xs text-foreground">{keys}</span>
+            <span className="w-20 shrink-0 text-foreground">{keys}</span>
             <span className="text-muted-foreground">{label}</span>
           </li>
         ))}

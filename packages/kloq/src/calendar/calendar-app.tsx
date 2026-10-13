@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -10,7 +11,8 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { prefersReducedMotion } from "../lib/springs";
+import { EASE_OUT, prefersReducedMotion } from "../lib/springs";
+import { flushSync } from "react-dom";
 import {
   DesignModeHint,
   DesignModeOverlay,
@@ -20,7 +22,8 @@ import {
   type OnCommit,
   type PersistenceAdapter,
 } from "../lib/calendar-store";
-import { getScheme, watchSystemScheme } from "../lib/themes";
+import { getScheme, themeTransition, watchSystemScheme } from "../lib/themes";
+import { useLatest } from "../lib/use-latest";
 import { StoreProvider } from "./store-context";
 import {
   displayDate,
@@ -89,7 +92,7 @@ import { useIsClient } from "../lib/use-is-client";
 import { AgendaView } from "./agenda-view";
 import { MonthView } from "./month-view";
 import { YearView } from "./year-view";
-import { AllDayLane } from "./all-day-lane";
+import { AllDayLane, AllDayLaneFrame } from "./all-day-lane";
 import { KloqCommandMenu, DEFAULT_QUICK_ADD_MIN } from "./kloq-command";
 import { ShortcutsOverlay } from "./shortcuts-overlay";
 import { useCalendarKeys } from "./use-calendar-keys";
@@ -109,13 +112,15 @@ import { GutterDateProvider, gutterDateFor } from "./time-gutter";
 import { createConstraints, slotAllowed, type KloqConstraints } from "../lib/constraints";
 import { ConstraintsProvider } from "./constraints-context";
 import { GutterZoneLabels } from "./gutter-zone-labels";
-import { GUTTER_WIDTH, multiZoneGutterWidth } from "./multi-tz-gutter";
+import { GUTTER_WIDTH, multiZoneGutterWidth, ZONE_CAPTION } from "./multi-tz-gutter";
 import type { WorkingHours } from "./time-shade";
 import { useDragEngine } from "./use-drag-engine";
-import { WeekGrid } from "./week-grid";
+import { WeekGrid, WeekGridFrame } from "./week-grid";
 import { byResourceId, type Lane, type LaneAdapter } from "../lib/lane";
 import { resolveWindow, type TimelineWindowConfig } from "../lib/timeline-window";
 import { TimelineApp } from "../timeline/timeline-app";
+import { projectTimeline } from "../lib/timeline-projection";
+import { panelPlacement } from "../timeline/panel-placement";
 import { cn } from "../lib/utils";
 import { AnnounceProvider, LiveRegions, useAnnouncer } from "./live-region";
 import {
@@ -276,8 +281,8 @@ function atNoon(day: Date | undefined): Date {
 export function CalendarApp({
   weekStartsOn = 1,
   components,
-  theme,
-  scheme,
+  theme: themeProp,
+  scheme: schemeProp,
   storage,
   persistence,
   designMode = true,
@@ -315,7 +320,20 @@ export function CalendarApp({
       el.remove();
     };
   }, []);
-  // a scoped theme/scheme must reach the portals too — they live under <body>, outside the root
+  // a scoped theme/scheme prop lands through one transition, like a page-level `setTheme()`
+  const [look, setLook] = useState({ theme: themeProp, scheme: schemeProp });
+  useLayoutEffect(() => {
+    if (look.theme === themeProp && look.scheme === schemeProp) return;
+    const next = { theme: themeProp, scheme: schemeProp };
+    let sync = true;
+    themeTransition(() => {
+      if (sync) setLook(next);
+      else flushSync(() => setLook(next));
+    });
+    sync = false;
+  }, [themeProp, schemeProp, look]);
+  const { theme, scheme } = look;
+  // the portals live under <body>, outside the root
   useLayoutEffect(() => {
     if (!portalEl) return;
     if (theme && theme !== "coss") portalEl.setAttribute("data-kloq-theme", theme);
@@ -323,22 +341,6 @@ export function CalendarApp({
     portalEl.classList.toggle("dark", scheme === "dark");
     portalEl.classList.toggle("light", scheme === "light");
   }, [portalEl, theme, scheme]);
-  // same crossfade setTheme() gives a page-level swap
-  const themeSeen = useRef<string | undefined>(undefined);
-  useEffect(() => {
-    const key = `${theme ?? ""}|${scheme ?? ""}`;
-    if (themeSeen.current === undefined) {
-      themeSeen.current = key;
-      return;
-    }
-    if (themeSeen.current === key) return;
-    themeSeen.current = key;
-    if (prefersReducedMotion()) return;
-    const root = document.documentElement;
-    root.classList.add("kloq-theme-fading");
-    const t = window.setTimeout(() => root.classList.remove("kloq-theme-fading"), 260);
-    return () => window.clearTimeout(t);
-  }, [theme, scheme]);
   // during render, not an effect: children hydrate theme/density in their own layout effects, which run first
   const storageSeen = useRef<StorageSetting | symbol>(UNSET);
   if (storageSeen.current !== storage) {
@@ -463,6 +465,91 @@ interface InnerProps
   keymap?: Keymap;
   onCustomizeKeybinds?: () => void;
 }
+
+/** A callback with a fixed identity that always runs the latest closure. */
+function useStable<A extends unknown[], R>(fn: (...args: A) => R): (...args: A) => R {
+  const latest = useLatest(fn);
+  return useCallback((...args: A) => latest.current(...args), [latest]);
+}
+
+const durationMs = (value: string, fallback: number) => {
+  const n = parseFloat(value);
+  if (!Number.isFinite(n)) return fallback;
+  return value.trim().endsWith("ms") ? n : n * 1000;
+};
+
+/**
+ * Lets the event panel leave: when its child unmounts, a static copy fades out over the shared
+ * overlay exit tokens. The copy is inert, and skipped entirely under reduced motion.
+ */
+function ExitPresence({ children }: { children: ReactNode }) {
+  const id = useId();
+  const present = children !== null && children !== undefined && children !== false;
+  const [was, setWas] = useState(present);
+  const [ghost, setGhost] = useState<HTMLElement | null>(null);
+  if (was !== present) {
+    setWas(present);
+    // render phase, on purpose: the panel is still in the document here and gone by the next effect
+    const live =
+      present || prefersReducedMotion() ? null : document.getElementById(id)?.firstElementChild;
+    if (live) {
+      const copy = live.cloneNode(true) as HTMLElement;
+      const fields = live.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea");
+      copy
+        .querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea")
+        .forEach((field, i) => {
+          field.value = fields[i]?.value ?? "";
+        });
+      setGhost(copy);
+    } else setGhost(null);
+  }
+
+  useLayoutEffect(() => {
+    if (!ghost) return;
+    const host = document.getElementById(id);
+    if (!host) return;
+    ghost.setAttribute("inert", "");
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.removeAttribute("role");
+    ghost.removeAttribute("aria-label");
+    ghost.setAttribute("data-exiting", "");
+    host.appendChild(ghost);
+    const tokens = getComputedStyle(host);
+    const card = ghost.querySelector<HTMLElement>('[data-slot="card"]') ?? ghost;
+    const exit = card.animate(
+      [
+        { opacity: 1, transform: "none" },
+        {
+          opacity: 0,
+          transform: ghost.hasAttribute("data-sheet") ? "translateY(1rem)" : "scale(0.98)",
+        },
+      ],
+      {
+        duration: durationMs(tokens.getPropertyValue("--overlay-exit"), 100),
+        easing: tokens.getPropertyValue("--overlay-ease").trim() || EASE_OUT,
+        fill: "forwards",
+      },
+    );
+    let live = true;
+    void exit.finished.then(
+      () => live && setGhost(null),
+      () => {},
+    );
+    return () => {
+      live = false;
+      exit.cancel();
+      ghost.remove();
+    };
+  }, [ghost, id]);
+
+  return (
+    <div id={id} className="contents">
+      {children}
+    </div>
+  );
+}
+
+const CRAMPED_COLUMN = 64;
 
 /** Stable empty density for every view that is not a year. */
 const EMPTY_DENSITY: ReadonlyMap<string, DayLoad> = new Map();
@@ -595,9 +682,13 @@ function CalendarAppInner({
     range,
     rangeLabel,
     pending,
+    ready,
   } = nav;
   const pendingMorph = pending.morph;
   const caps = capabilitiesOf(view.kind);
+  // columns too narrow for a bar, a time and a title: blocks drop to the title alone
+  const cramped =
+    responsiveView.width > 0 && (responsiveView.width - GUTTER_WIDTH) / view.dayCount < CRAMPED_COLUMN;
   const isTimeGrid = caps.timeGrid;
   const resolvedTimelineWindow = useMemo(
     () => resolveWindow(timelineWindow, anchorDate),
@@ -659,7 +750,7 @@ function CalendarAppInner({
   const isYear = caps.projects === "range";
   const projected = useMemo(
     () =>
-      (ssr || isClient) && !isYear
+      (ssr || isClient) && ready && !isYear
         ?
           projectEvents(coloured, view, {
             dayStartMin: g.dayStartMin,
@@ -667,8 +758,27 @@ function CalendarAppInner({
             timeZone: g.displayZone,
           })
         : EMPTY_PROJECTION,
-    [coloured, view, ssr, isClient, isYear, g.dayStartMin, g.dayEndMin, g.displayZone],
+    [coloured, view, ssr, isClient, ready, isYear, g.dayStartMin, g.dayEndMin, g.displayZone],
   );
+  // a timeline's bars are lane placements over its own window, not day columns
+  const timelineStart = resolvedTimelineWindow.start.getTime();
+  const timelineEnd = resolvedTimelineWindow.end.getTime();
+  const timelinePlaced = useMemo(
+    () =>
+      view.kind !== "timeline"
+        ? null
+        : (ssr || isClient) && ready
+          ? projectTimeline(
+              coloured,
+              lanes ?? EMPTY_LANES,
+              resolvedTimelineWindow,
+              laneAdapter ?? DEFAULT_LANE_ADAPTER,
+            ).all
+          : EMPTY_PROJECTION.all,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [view.kind, ssr, isClient, ready, coloured, lanes, laneAdapter, timelineStart, timelineEnd, resolvedTimelineWindow.slotMinutes],
+  );
+  const placed = timelinePlaced ?? projected.all;
 
   // everything below the app bar — the element a range step slides
   const surfaceRef = useRef<HTMLDivElement>(null);
@@ -682,7 +792,7 @@ function CalendarAppInner({
   const selection = useSelectionController({
     store: calendarStore,
     view,
-    projected: projected.all,
+    projected: placed,
     registry,
   });
   const selectionSeen = useRef<readonly string[] | null>(null);
@@ -742,7 +852,7 @@ function CalendarAppInner({
   );
 
   // roving tabindex: one event carries `tabIndex={0}`, the selection lead — see `lib/roving.ts`
-  const order = useMemo(() => selectionOrder(projected.all), [projected.all]);
+  const order = useMemo(() => selectionOrder(placed), [placed]);
   const rovingId = rovingTarget(order, selectedId);
 
   const focusEvent = useFocusFollow({
@@ -761,14 +871,14 @@ function CalendarAppInner({
 
   const density = useMemo(
     () =>
-      (ssr || isClient) && isYear
+      (ssr || isClient) && ready && isYear
         ? densityByDay(coloured, {
             start: range.start,
             end: range.end,
             timeZone: g.displayZone,
           })
         : EMPTY_DENSITY,
-    [ssr, isClient, isYear, coloured, range, g.displayZone],
+    [ssr, isClient, ready, isYear, coloured, range, g.displayZone],
   );
 
   const registerNode = useCallback(
@@ -966,7 +1076,7 @@ function CalendarAppInner({
     globalShortcuts,
     keymap,
     flashEdges,
-    projected: projected.all,
+    projected: placed,
     view,
     selectedId,
     registry,
@@ -1004,8 +1114,13 @@ function CalendarAppInner({
   // when an event starts repeating) or drop it entirely (weekly → monthly).
   // Stay on the same series instead of losing the panel mid-edit.
   const selectedEvent = selectedId
-    ? (projected.all.find((e) => e.id === selectedId) ?? null)
+    ? (placed.find((e) => e.id === selectedId) ?? null)
     : null;
+  // the panel reads day-column placements; a timeline bar is re-expressed as one
+  const timelinePanel =
+    timelinePlaced && selectedEvent
+      ? panelPlacement(selectedEvent, g.displayZone, g.locale)
+      : null;
 
   // the selection follows its series through a rule edit (see use-selection);
   // the panel follows the selection, render-phase so it never unmounts in between
@@ -1021,14 +1136,45 @@ function CalendarAppInner({
   const panelOpen = panelId !== null && panelId === selectedId;
 
   // pointer and Enter selection: opens the panel unless told not to
-  const select = (
-    id: string | null,
-    opts?: { isNew?: boolean; open?: boolean },
-  ) => {
-    setNewId(opts?.isNew ? id : null);
-    selection.setLead(id);
-    setPanelId(opts?.open === false ? null : id);
-  };
+  const select = useStable(
+    (id: string | null, opts?: { isNew?: boolean; open?: boolean }) => {
+      setNewId(opts?.isNew ? id : null);
+      selection.setLead(id);
+      setPanelId(opts?.open === false ? null : id);
+    },
+  );
+  const onMoveByDays = useStable(moveByDays);
+  const resetAll = useStable(() => {
+    selection.clear();
+    calendarStore.reset();
+  });
+  const openShortcuts = useStable(() => setShortcutsOpen(true));
+  const paletteQuickCreate = useStable(() => quickCreate());
+  const paletteSelectEvent = useStable((e: CalEvent) => {
+    pendingMorph.current = captureSnapshot(rootRef.current);
+    setNewId(null);
+    applyDate(new Date(parseInstant(e.start)));
+    selection.setLead(e.id);
+    setPanelId(e.id);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() =>
+        registry.get(e.id)?.scrollIntoView({ block: "center", behavior: "smooth" }),
+      ),
+    );
+  });
+  const closePanel = useStable(() => {
+    setNewId(null);
+    setPanelId(null);
+  });
+  // the panel's discard path: a just-created event is thrown away, anything else just closes
+  const discardPanel = useStable(() => {
+    if (newId !== null && selectedEvent && eventKeyOf(selectedEvent) === newId) {
+      calendarStore.remove(newId);
+      selection.clear();
+    }
+    setNewId(null);
+    setPanelId(null);
+  });
 
   // what the chrome parts and `useKloq()` see; memoised so unrelated state doesn't re-render consumers
   const chrome: KloqChrome = useMemo(
@@ -1036,7 +1182,9 @@ function CalendarAppInner({
       view,
       viewSetting: effectiveView,
       collapsed: responsiveView.collapsed,
-      narrow: responsiveView.narrow,
+      narrow: responsiveView.width > 0 ? responsiveView.narrow : undefined,
+      ready,
+      timeline: lanes !== undefined,
       fits: (v: KloqView) =>
         !resolveEffectiveView(responsiveView.width, v, responsiveView.config).collapsed,
       date: anchorDate,
@@ -1074,6 +1222,8 @@ function CalendarAppInner({
       calendarStore,
       keymap,
       paletteOn,
+      lanes,
+      ready,
     ],
   );
 
@@ -1114,11 +1264,11 @@ function CalendarAppInner({
           ref={surfaceRef}
           role="region"
           tabIndex={-1}
-          suppressHydrationWarning
-          aria-label={`${viewLabel(viewSetting)}, ${rangeLabel}`}
+          aria-label={ready ? `${viewLabel(viewSetting)}, ${rangeLabel}` : viewLabel(viewSetting)}
           /* no focus ring: a landing pad, never tabbed to */
-          className="flex min-h-0 flex-1 flex-col outline-none">
-          {view.kind === "year" ? (
+          className="relative isolate flex min-h-0 flex-1 flex-col outline-none">
+          {/* not ready = no date to print yet: the structure at its final size, nothing that names a day */}
+          {!ready && !isTimeGrid ? null : view.kind === "year" ? (
             <YearView
               view={view}
               weekStartsOn={weekStartsOn}
@@ -1138,7 +1288,7 @@ function CalendarAppInner({
               viewSetting={effectiveView}
               onSwitchView={switchView}
               rovingId={rovingId}
-              onMoveByDays={moveByDays}
+              onMoveByDays={onMoveByDays}
             />
           ) : view.kind === "agenda" ? (
             <AgendaView
@@ -1165,20 +1315,24 @@ function CalendarAppInner({
               onDefaultCalendar={onDefaultCalendar}
               authoredZone={authoredZone}
               announce={announce}
+              events={timelinePlaced ?? undefined}
+              keymap={keymap}
             />
           ) : (
             <GutterDateProvider value={gutterDate}>
+              {!ready ? (
+                <div aria-hidden className="h-9 shrink-0 border-b" />
+              ) : (
               <div
-                className="relative grid shrink-0 border-b pl-[var(--kloq-gutter-width)]"
-                style={{ gridTemplateColumns: `repeat(${view.dayCount}, 1fr)` }}
+                className="relative grid shrink-0 border-b pl-(--kloq-gutter-width)"
+                style={{ gridTemplateColumns: `repeat(${view.dayCount}, minmax(0, 1fr))` }}
               >
                 {/* gutter corner: the ISO week of the first visible day, and the sticky zone labels */}
-                <div className="absolute inset-y-0 left-0 flex w-[var(--kloq-gutter-width)] flex-col items-stretch justify-center gap-0.5">
+                <div className="absolute inset-y-0 left-0 flex w-(--kloq-gutter-width) flex-col items-stretch justify-center gap-0.5">
                   {showWeekNumbers && view.days.length > 0 ? (
                     <abbr
-                      suppressHydrationWarning
                       title={`ISO week ${isoWeek(view.days[0])}`}
-                      className="self-center text-[10px] font-medium uppercase tracking-wide text-muted-foreground/70 no-underline"
+                      className={cn(ZONE_CAPTION, "self-center no-underline")}
                     >
                       W{isoWeek(view.days[0])}
                     </abbr>
@@ -1198,7 +1352,9 @@ function CalendarAppInner({
                   />
                 ))}
               </div>
+              )}
 
+              {!ready ? <AllDayLaneFrame /> : (
               <AllDayLane
                 events={projected.allDay}
                 dayCount={view.dayCount}
@@ -1212,15 +1368,27 @@ function CalendarAppInner({
                 days={view.days}
                 onSelect={select}
                 rovingId={rovingId}
+                cramped={cramped}
               />
+              )}
 
               <div className="relative flex min-h-0 flex-1 flex-col">
+                {/* before the grid in the DOM: its tab stop comes and goes with the time of day,
+                    and must never sit between the grid and the event panel */}
+                {ready ? (
+                  <JumpToNow
+                    scrollRef={scrollRef}
+                    todayIndex={view.todayIndex}
+                    narrow={responsiveView.narrow}
+                  />
+                ) : null}
                 <div
                   ref={scrollRef}
                   data-cal-scroll
                   data-craft="edge-scroll"
                   className="min-h-0 flex-1 overflow-y-auto overscroll-none"
                 >
+                  {!ready ? <WeekGridFrame /> : (
                   <WeekGrid
                     events={projected.timed}
                     dayCount={view.dayCount}
@@ -1241,9 +1409,11 @@ function CalendarAppInner({
                     onSwitchView={switchView}
                     onSelect={select}
                     rovingId={rovingId}
+                    cramped={cramped}
                   />
+                  )}
                 </div>
-                {ssr ? (
+                {ssr || !ready ? (
                   /* pre-paint scroll: the layout effect runs at hydration, after SSR HTML painted at midnight */
                   <script
                     dangerouslySetInnerHTML={{
@@ -1251,65 +1421,55 @@ function CalendarAppInner({
                     }}
                   />
                 ) : null}
-                <JumpToNow scrollRef={scrollRef} todayIndex={view.todayIndex} />
               </div>
             </GutterDateProvider>
           )}
         </div>
 
-        {selectedEvent && panelOpen ? (
-          <C.EventPanel
-            event={selectedEvent}
-            onSelectOccurrence={(id, date) => {
-              const day = startOfLocalDay(date).getTime();
-              if (!view.days.some((d) => startOfLocalDay(d).getTime() === day))
-                applyDate(date);
-              selection.setLead(id);
-              setPanelId(id);
-            }}
-            currentUserEmail={currentUserEmail}
-            dayNamesLong={view.namesLong}
-            dayNamesShort={view.namesShort}
-            /* `eventKeyOf`: a new event can already be split, with lead placement `${id}@0` */
-            isNew={newId !== null && eventKeyOf(selectedEvent) === newId}
-            getAnchor={(id) => nodeFor(registry, id) ?? null}
-            onToggleAllDay={(allDay) => toggleAllDay(selectedEvent, allDay)}
-            onEditTime={(startMin, endMin) => {
-              // minutes are in the event's OWN day (endMin past 1440 = next day), anchored off its real start
-              const was = minutesOfDate(
-                displayDate(parseInstant(selectedEvent.start), g.displayZone),
-              );
-              const start = instantPlus(
-                selectedEvent.start,
-                startMin - was,
-                g.displayZone,
-              );
-              void commitPlacement(
-                selectedEvent.id,
-                {
-                  start,
-                  end: instantPlus(start, endMin - startMin, g.displayZone),
-                },
-                announceResized(selectedEvent.source, {
-                  time: g.formatRange(startMin, endMin),
-                }),
-              );
-            }}
-            onClose={() => {
-              setNewId(null);
-              setPanelId(null);
-            }}
-            onCancel={() => {
-              // Escape on a just-created event throws the draft away
-              if (newId !== null && eventKeyOf(selectedEvent) === newId) {
-                calendarStore.remove(newId);
-                selection.clear();
-              }
-              setNewId(null);
-              setPanelId(null);
-            }}
-          />
-        ) : null}
+        <ExitPresence>
+          {selectedEvent && panelOpen ? (
+            <C.EventPanel
+              event={timelinePanel?.event ?? selectedEvent}
+              onSelectOccurrence={(id, date) => {
+                const day = startOfLocalDay(date).getTime();
+                if (!view.days.some((d) => startOfLocalDay(d).getTime() === day))
+                  applyDate(date);
+                selection.setLead(id);
+                setPanelId(id);
+              }}
+              currentUserEmail={currentUserEmail}
+              dayNamesLong={timelinePanel?.namesLong ?? view.namesLong}
+              dayNamesShort={timelinePanel?.namesShort ?? view.namesShort}
+              /* `eventKeyOf`: a new event can already be split, with lead placement `${id}@0` */
+              isNew={newId !== null && eventKeyOf(selectedEvent) === newId}
+              getAnchor={(id) => nodeFor(registry, id) ?? null}
+              onToggleAllDay={(allDay) => toggleAllDay(selectedEvent, allDay)}
+              onEditTime={(startMin, endMin) => {
+                // minutes are in the event's OWN day (endMin past 1440 = next day), anchored off its real start
+                const was = minutesOfDate(
+                  displayDate(parseInstant(selectedEvent.start), g.displayZone),
+                );
+                const start = instantPlus(
+                  selectedEvent.start,
+                  startMin - was,
+                  g.displayZone,
+                );
+                void commitPlacement(
+                  selectedEvent.id,
+                  {
+                    start,
+                    end: instantPlus(start, endMin - startMin, g.displayZone),
+                  },
+                  announceResized(selectedEvent.source, {
+                    time: g.formatRange(startMin, endMin),
+                  }),
+                );
+              }}
+              onClose={closePanel}
+              onCancel={discardPanel}
+            />
+          ) : null}
+        </ExitPresence>
 
         {paletteOn ? (
         <KloqCommandMenu
@@ -1325,30 +1485,14 @@ function CalendarAppInner({
           onSwitchView={switchView}
           onJumpToDay={jumpToDay}
           onToday={goToday}
-          onQuickCreate={() => quickCreate()}
-          onReset={() => {
-            selection.clear();
-            calendarStore.reset();
-          }}
-          onShortcuts={() => setShortcutsOpen(true)}
+          onQuickCreate={paletteQuickCreate}
+          onReset={resetAll}
+          onShortcuts={openShortcuts}
           /* search reads the whole store, not the visible projection */
           events={events}
           onStepRange={step}
           defaultDurationMin={DEFAULT_QUICK_ADD_MIN}
-          onSelectEvent={(e) => {
-            pendingMorph.current = captureSnapshot(rootRef.current);
-            setNewId(null);
-            applyDate(new Date(parseInstant(e.start)));
-            selection.setLead(e.id);
-            setPanelId(e.id);
-            requestAnimationFrame(() =>
-              requestAnimationFrame(() =>
-                registry
-                  .get(e.id)
-                  ?.scrollIntoView({ block: "center", behavior: "smooth" }),
-              ),
-            );
-          }}
+          onSelectEvent={paletteSelectEvent}
         />
         ) : null}
         <ShortcutsOverlay

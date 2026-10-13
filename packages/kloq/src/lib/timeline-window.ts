@@ -189,6 +189,81 @@ export function ticksOf(w: TimelineWindow, locale?: string): Tick[] {
   return ticks;
 }
 
+/** Minutes of the heavier rules: the same "major" `ticksOf` marks, without formatting a label per slot. */
+export function majorRules(w: TimelineWindow): number[] {
+  if (w.slotMinutes >= 1440) return [];
+  const total = minutesFromStart(w, w.end);
+  const count = Math.ceil(total / w.slotMinutes);
+  const every = w.slotMinutes < 60 ? 60 : 1440;
+  const out: number[] = [];
+  for (let i = 0; i < count; i += 1) {
+    const at = instantAtMinute(w, i * w.slotMinutes);
+    if ((at.getHours() * 60 + at.getMinutes()) % every === 0) out.push(i * w.slotMinutes);
+  }
+  return out;
+}
+
+export interface AxisLabels {
+  /** labelled ticks; `minuteOfDay` is the wall-clock minute, `at` the instant */
+  ticks: { min: number; minuteOfDay: number; at: Date }[];
+  /** one span per calendar day the window touches; empty when it stays inside one day */
+  days: { startMin: number; endMin: number; at: Date }[];
+  /** the slot is a day or longer, so `ticks` name dates rather than times */
+  dated: boolean;
+}
+
+const LABEL_STRIDES = [15, 30, 60, 120, 180, 240, 360, 720, 1440];
+
+/**
+ * What the header prints. Ticks are labelled at the first stride that keeps
+ * `minGapPx` between them; a window touching several days also gets a day tier.
+ * `wallClock` maps an instant onto the display zone's clock (defaults to local).
+ */
+export function axisLabels(
+  w: TimelineWindow,
+  opts: { minGapPx?: number; wallClock?: (at: Date) => Date } = {},
+): AxisLabels {
+  const total = minutesFromStart(w, w.end);
+  const count = Math.ceil(total / w.slotMinutes);
+  const minGap = opts.minGapPx ?? 56;
+  const wall = opts.wallClock ?? ((at: Date) => at);
+  const pxPerMin = w.pxPerSlot / w.slotMinutes;
+  const ticks: AxisLabels["ticks"] = [];
+
+  if (w.slotMinutes >= 1440) {
+    const every = Math.max(1, Math.ceil(minGap / w.pxPerSlot));
+    for (let i = 0; i < count; i += every) {
+      const at = instantAtMinute(w, i * w.slotMinutes);
+      ticks.push({ min: i * w.slotMinutes, minuteOfDay: 0, at });
+    }
+    return { ticks, days: [], dated: true };
+  }
+
+  const stride =
+    LABEL_STRIDES.find(
+      (s) => s >= w.slotMinutes && s % w.slotMinutes === 0 && s * pxPerMin >= minGap,
+    ) ?? 1440;
+  const days: AxisLabels["days"] = [];
+  let dayKey = "";
+  for (let i = 0; i < count; i += 1) {
+    const min = i * w.slotMinutes;
+    const at = instantAtMinute(w, min);
+    const clock = wall(at);
+    const minuteOfDay = clock.getHours() * 60 + clock.getMinutes();
+    const key = `${clock.getFullYear()}-${clock.getMonth()}-${clock.getDate()}`;
+    if (key !== dayKey) {
+      dayKey = key;
+      // the day began `minuteOfDay` minutes before this slot, clipped to the window
+      const startMin = Math.max(0, min - (i === 0 ? 0 : minuteOfDay));
+      const prev = days[days.length - 1];
+      if (prev) prev.endMin = startMin;
+      days.push({ startMin, endMin: total, at });
+    }
+    if (minuteOfDay % stride === 0) ticks.push({ min, minuteOfDay, at });
+  }
+  return { ticks, days: days.length > 1 ? days : [], dated: false };
+}
+
 /**
  * The default-duration span a fresh booking gets, snapped to the window's
  * slot unit and clamped inside it. Pure window/minute math — `durationMin`

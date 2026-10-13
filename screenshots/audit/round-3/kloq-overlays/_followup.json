@@ -1,0 +1,121 @@
+{
+ "quick add": {
+  "now": "Tue Oct 13 2026 01:19:14 GMT+0100 (British Summer Time)",
+  "dinner at 7": {
+   "highlighted": [
+    "at 7"
+   ],
+   "ignored": [],
+   "preview": "dinner partial match Tue, Oct 13 · 7 PM – 7:30 PM · 30m",
+   "created": {
+    "panel": "7 PM – 7:30 PM Tuesday 30min All day Calendar Personal Color Show as Busy Free Add Repeat Remind Place Meet Guests esc close Done ⌘ ↵",
+    "blocks": [
+     "dinner, 7 PM – 7:30 PM, Tue"
+    ]
+   }
+  },
+  "standup 7:30": {
+   "highlighted": [
+    "7:30"
+   ],
+   "ignored": [],
+   "preview": "standup partial match Tue, Oct 13 · 7:30 AM – 8 AM · 30m",
+   "created": {
+    "panel": "7:30 AM – 8 AM Tuesday 30min All day Calendar Personal Color Show as Busy Free Add Repeat Remind Place Meet Guests esc close Done ⌘ ↵",
+    "blocks": [
+     "standup, 7:30 AM – 8 AM, Tue"
+    ]
+   }
+  },
+  "dinner 7-9": {
+   "highlighted": [
+    "7-9"
+   ],
+   "ignored": [],
+   "preview": "dinner partial match Tue, Oct 13 · 7 PM – 9 PM · 2h",
+   "created": {
+    "panel": "7 PM – 9 PM Tuesday 2h All day Overlaps dinner Calendar Personal Color Show as Busy Free Add Repeat Remind Place Meet Guests esc close Done ",
+    "blocks": [
+     "dinner, 7 PM – 9 PM, Tue"
+    ]
+   }
+  },
+  "drinks 8": {
+   "highlighted": [
+    "8"
+   ],
+   "ignored": [],
+   "preview": "drinks partial match Tue, Oct 13 · 8 PM – 8:30 PM · 30m",
+   "created": {
+    "panel": "8 PM – 8:30 PM Tuesday 30min All day Overlaps dinner Calendar Personal Color Show as Busy Free Add Repeat Remind Place Meet Guests esc close",
+    "blocks": [
+     "drinks, 8 PM – 8:30 PM, Tue"
+    ]
+   }
+  },
+  "1 hour 30 minutes sync": {
+   "highlighted": [
+    "1 hour 30 minutes"
+   ],
+   "ignored": [],
+   "preview": "sync partial match Tue, Oct 13 · 1:30 AM – 3 AM · 1h 30m",
+   "created": {
+    "panel": "1:30 AM – 3 AM Tuesday 1h 30min All day Calendar Personal Color Show as Busy Free Add Repeat Remind Place Meet Guests esc close Done ⌘ ↵",
+    "blocks": [
+     "Team sync, 4 PM – 4:30 PM, Thu"
+    ]
+   }
+  },
+  "review 1-2pm for 1 hour 30 minutes": {
+   "highlighted": [
+    "1-2pm"
+   ],
+   "ignored": [
+    "for 1 hour 30 minutes"
+   ],
+   "preview": "review ignored: for 1 hour 30 minutes Tue, Oct 13 · 1 PM – 2 PM · 1h",
+   "created": {
+    "panel": "1 PM – 2 PM Tuesday 1h All day Calendar Personal Color Show as Busy Free Add Repeat Remind Place Meet Guests esc close Done ⌘ ↵",
+    "blocks": [
+     "review, 1 PM – 2 PM, Tue"
+    ]
+   }
+  }
+ },
+ "move to": {
+  "now": "Tue Oct 13 2026 01:19:36 GMT+0100 (British Summer Time)",
+  "in 2 hours": "Back Move “Lunch with Sam” Fri, Oct 16 · 12 PM – 1 PM · 1h Tue, Oct 13 · 3:19 AM – 4:19 AM · 1h ↵ move esc back duration is kept",
+  "3pm": "Back Move “Lunch with Sam” Fri, Oct 16 · 12 PM – 1 PM · 1h Fri, Oct 16 · 3 PM – 4 PM · 1h same day ↵ move esc back duration is kept",
+  "in 30 hours": "Back Move “Lunch with Sam” Fri, Oct 16 · 12 PM – 1 PM · 1h Wed, Oct 14 · 7:19 AM – 8:19 AM · 1h ↵ move esc back duration is kept"
+ },
+ "move to, all-day": {
+  "now": "Tue Oct 13 2026 01:20:47 GMT+0100 (British Summer Time)",
+  "in 2 hours": "Back Move “offsite” Thu, Oct 15 · All day Tue, Oct 13 · All day ↵ move esc back moves by date",
+  "3pm": "Back Move “offsite” Thu, Oct 15 · All day all-day events move by date ↵ move esc back moves by date",
+  "thursday": "Back Move “offsite” Thu, Oct 15 · All day already on that day ↵ move esc back moves by date",
+  "Enter on a no-op keeps the menu open": true,
+  "tomorrow 3pm": "Back Move “offsite” Thu, Oct 15 · All day Wed, Oct 14 · All day ↵ move esc back moves by date"
+ },
+ "clipboard": {
+  "copyLabel": "Copy 15 events ⌘ C",
+  "supports": {
+   "text/calendar": false,
+   "web text/calendar": true
+  },
+  "flavours": {
+   "web text/calendar": {
+    "length": 5407,
+    "head": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//kloq//EN\r\nBEGIN:VEVENT\r\nUID:mock-holiday@kloq\r\nDTS",
+    "isICS": true,
+    "vevents": 15
+   },
+   "text/plain": {
+    "length": 1050,
+    "head": "Bank holiday\nMon, Oct 12, 2026 · all day\n\nStandup\nMon, Oct 12, 2026 · 9:00 AM – 9:30 AM\nht",
+    "isICS": false,
+    "vevents": 0
+   }
+  },
+  "pastedFromCalendarFlavour": 1
+ }
+}

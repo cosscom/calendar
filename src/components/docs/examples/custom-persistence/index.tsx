@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import { Kloq } from "kloq";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
+import { Bar } from "../parts";
 import { seedsFor, sessionAdapter, storageKey, TENANTS, type Tenant } from "./data";
 
 export default function CustomPersistenceExample() {
@@ -18,32 +19,24 @@ export default function CustomPersistenceExample() {
   };
 
   return (
-    <div className="flex flex-col">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-4 py-2.5 font-mono text-xs text-muted-foreground">
-        <span>tenant</span>
-        <div role="group" aria-label="Tenant" className="inline-flex rounded-lg border bg-background p-0.5">
+    <div className="@container flex flex-col">
+      <Bar>
+        <SegmentedControl size="sm" aria-label="Tenant" value={tenant} onValueChange={setTenant}>
           {TENANTS.map((t) => (
-            <button
-              key={t}
-              type="button"
-              aria-pressed={tenant === t}
-              onClick={() => setTenant(t)}
-              className={cn(
-                "rounded-md px-2.5 py-1 transition-colors",
-                tenant === t ? "bg-foreground text-background" : "hover:text-foreground",
-              )}
-            >
+            <SegmentedControlItem key={t} value={t}>
               {t}
-            </button>
+            </SegmentedControlItem>
           ))}
-        </div>
-        <span className="truncate">sessionStorage · {storageKey(tenant)}</span>
-        <Button size="xs" variant="outline" className="ml-auto font-mono text-xs" onClick={clear}>
-          clear this tenant
+        </SegmentedControl>
+        <span className="min-w-0 wrap-anywhere">
+          sessionStorage · <span className="text-foreground">{storageKey(tenant)}</span>
+        </span>
+        <Button size="xs" variant="outline" className="ms-auto" onClick={clear}>
+          Clear this tenant
         </Button>
-      </div>
+      </Bar>
 
-      <div className="h-[26rem]">
+      <div className="h-136">
         {/* the key remounts the store: a new tenant loads its own copy, a clear starts from seeds */}
         <Kloq
           key={`${tenant}:${generation}`}
@@ -51,7 +44,6 @@ export default function CustomPersistenceExample() {
           persistence={adapter}
           defaultEvents={seeds}
           designMode={false}
-          responsive={false}
         >
           <Kloq.Toolbar />
         </Kloq>

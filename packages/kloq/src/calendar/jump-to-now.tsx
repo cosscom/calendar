@@ -3,7 +3,8 @@
 /** "Jump to now" — a pill shown only while the now-line is off-screen. */
 
 import { ArrowDown, ArrowUp } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
+import { cn } from "../lib/utils";
 import { Button } from "../ui/button";
 import { useKloqSettings } from "./settings-context";
 import { useNowMinutes } from "./time-shade";
@@ -13,9 +14,11 @@ interface JumpToNowProps {
   scrollRef: React.RefObject<HTMLDivElement | null>;
   /** -1 hides the pill entirely. */
   todayIndex: number;
+  /** the calendar's own box is phone-width: the pill moves out of the thumb's way */
+  narrow?: boolean;
 }
 
-export function JumpToNow({ scrollRef, todayIndex }: JumpToNowProps) {
+export const JumpToNow = memo(function JumpToNow({ scrollRef, todayIndex, narrow = false }: JumpToNowProps) {
   const g = useKloqSettings();
   const minutes = useNowMinutes();
   const [dir, setDir] = useState<"up" | "down" | null>(null);
@@ -104,11 +107,16 @@ export function JumpToNow({ scrollRef, todayIndex }: JumpToNowProps) {
   };
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-3 z-30 flex justify-center max-sm:justify-end max-sm:pr-3">
+    <div
+      className={cn(
+        "pointer-events-none absolute inset-x-0 bottom-3 z-30 flex",
+        narrow ? "justify-end pr-3" : "justify-center",
+      )}
+    >
       <Button
         variant="outline"
         size="xs"
-        className="pointer-events-auto rounded-full shadow-(--shadow-md)"
+        className="pointer-events-auto rounded-full shadow-md"
         onClick={jump}
       >
         {dir === "up" ? <ArrowUp /> : <ArrowDown />}
@@ -116,4 +124,4 @@ export function JumpToNow({ scrollRef, todayIndex }: JumpToNowProps) {
       </Button>
     </div>
   );
-}
+});

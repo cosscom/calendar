@@ -1,0 +1,507 @@
+{
+  "area": "kloq-timeline-design",
+  "round": 2,
+  "findings": {
+    "TLD-01": {
+      "status": "fixed",
+      "how": "The header now lives inside the one scroll container as a sticky-top row (sticky-left corner cell), so it scrolls with the grid; tick labels are nowrap and the tick strip clips.",
+      "files": [
+        "packages/kloq/src/timeline/timeline-app.tsx",
+        "packages/kloq/src/timeline/timeline-header.tsx",
+        "e2e/timeline.spec.ts"
+      ],
+      "evidence": [
+        "02-timeline-room-scrolled-x--light-1440.png",
+        "02b-timeline-room-scrolled-end--light-375.png",
+        "01-timeline-room-default--light-768.png",
+        "_meta.json measures.headerSync.headerFollowsGrid = true in all 8 combos"
+      ]
+    },
+    "TLD-02": {
+      "status": "fixed",
+      "how": "The scroll content is gutter + track wide (min-w-full); gutter and track are shrink-0 and a filler carries the separator past the track, so rows are the track's real width: the gutter stays sticky, separators run the full width, and double-click, drag-create and the slot menu work at the end of the window. New e2e spec scrolls to the end and books there.",
+      "files": [
+        "packages/kloq/src/timeline/timeline-app.tsx",
+        "packages/kloq/src/timeline/timeline-grid.tsx",
+        "packages/kloq/src/timeline/timeline-row.tsx",
+        "packages/kloq/src/timeline/resource-gutter.tsx",
+        "e2e/timeline.spec.ts"
+      ],
+      "evidence": [
+        "02b-timeline-room-scrolled-end--light-375.png",
+        "13-timeline-roster-scrolled-mid--light-1440.png",
+        "13-timeline-roster-scrolled-mid--dark-375.png",
+        "_meta.json measures.trackEndHitTest {inRow:true, dblclickCreated:1, slotMenuOpened:true}; roomBooking.rowActualWidth 960"
+      ]
+    },
+    "TLD-03": {
+      "status": "fixed",
+      "how": "The grid is its own stacking context with the gutter on top (z-50) of bars (10/20), the now line (20), the draft (30) and a lifted bar (40); the sticky header sits above the whole grid layer. e2e asserts the gutter is the top element where a bar has scrolled under it.",
+      "files": [
+        "packages/kloq/src/timeline/resource-gutter.tsx",
+        "packages/kloq/src/timeline/timeline-app.tsx",
+        "e2e/timeline.spec.ts"
+      ],
+      "evidence": [
+        "02-timeline-room-scrolled-x--light-1440.png",
+        "14-timeline-roster-now-line--light-768.png",
+        "02-timeline-room-scrolled-x--dark-768.png"
+      ]
+    },
+    "TLD-04": {
+      "status": "fixed",
+      "how": "`.dm-switch` / `.dm-range` are deleted; the panel uses the library Switch and Slider, which read the runtime tokens in both schemes and every theme.",
+      "files": [
+        "packages/kloq/src/design-mode/panel.tsx",
+        "packages/kloq/src/styles/kloq.css"
+      ],
+      "evidence": [
+        "27-dm-section-overlays--dark-1440.png",
+        "36-dm-overlay-hitareas--dark-1440.png",
+        "24-dm-panel-all-expanded--dark-375.png",
+        "40-dm-theme-midnight--light-1440.png"
+      ]
+    },
+    "TLD-05": {
+      "status": "fixed",
+      "how": "Every panel control is a library primitive: Button (header actions, section disclosures, reset/fill), Switch, Slider, SegmentedControl (Appearance, Playback, Failure rate), ToggleGroup (theme chips, width presets), Label; the hint is a Button. Census: 0 raw elements in design-mode.",
+      "files": [
+        "packages/kloq/src/design-mode/panel.tsx",
+        "packages/kloq/src/design-mode/theme.tsx",
+        "packages/kloq/src/design-mode/motion.tsx",
+        "packages/kloq/src/design-mode/overlays.tsx",
+        "packages/kloq/src/design-mode/network.tsx",
+        "packages/kloq/src/design-mode/design-mode-hint.tsx"
+      ],
+      "evidence": [
+        "26-dm-section-motion--light-1440.png",
+        "27-dm-section-overlays--light-1440.png",
+        "28-dm-section-theme--light-1440.png",
+        "29-dm-section-network--dark-768.png",
+        "_meta.json measures.section_*.handRolled = 0"
+      ]
+    },
+    "TLD-06": {
+      "status": "fixed",
+      "how": "The forked trigger/popover is gone; the row uses the shared `EventOverflow` (calendar/event-overflow.tsx), with each hidden booking's time as row meta.",
+      "files": [
+        "packages/kloq/src/timeline/timeline-row.tsx"
+      ],
+      "evidence": [
+        "10-timeline-overflow-more--light-1440.png",
+        "10b-timeline-overflow-more-popover--light-1440.png"
+      ]
+    },
+    "TLD-07": {
+      "status": "fixed",
+      "how": "No raw reds left in design-mode: the dot is `bg-brand`, failing contrast is `text-destructive-foreground`, the network fail state and host-width outline read `var(--destructive-foreground)` / `var(--brand)`; foundation moved the CSS literals to `--brand` and the dead pin rules that held the rest are deleted.",
+      "files": [
+        "packages/kloq/src/design-mode/design-mode-hint.tsx",
+        "packages/kloq/src/design-mode/theme.tsx",
+        "packages/kloq/src/design-mode/network.tsx",
+        "packages/kloq/src/design-mode/overlays.tsx",
+        "packages/kloq/src/styles/kloq.css"
+      ],
+      "evidence": [
+        "30-dm-inspect-event--light-1440.png",
+        "36-dm-overlay-hitareas--light-1440.png",
+        "census round-2: design-mode color/palCls/palVar = 0"
+      ]
+    },
+    "TLD-08": {
+      "status": "fixed",
+      "how": "Arbitrary sizes, radii and z-indexes are gone from the panel (text-sm / text-xs / text-2xs / text-3xs, primitive radii, no z-[3]); the inspect outline and badge use `--radius-md` / `--radius-xs`. Census: 0 arbitrary values in design-mode.",
+      "files": [
+        "packages/kloq/src/design-mode/panel.tsx",
+        "packages/kloq/src/design-mode/theme.tsx",
+        "packages/kloq/src/styles/kloq.css"
+      ],
+      "evidence": [
+        "28-dm-section-theme--light-1440.png",
+        "census round-2: design-mode text[]/rnd[]/z[] = 0"
+      ]
+    },
+    "TLD-09": {
+      "status": "fixed",
+      "how": "Now line uses `bg-(--kloq-now)`; bar text is text-sm / text-2xs; header rows are h-6 / h-8; gutter, rows and header share one border weight. Census: 0 hits in timeline.",
+      "files": [
+        "packages/kloq/src/timeline/timeline-now.tsx",
+        "packages/kloq/src/timeline/timeline-block.tsx",
+        "packages/kloq/src/timeline/timeline-header.tsx",
+        "packages/kloq/src/timeline/resource-gutter.tsx"
+      ],
+      "evidence": [
+        "01b-timeline-room-default-crop--light-1440.png",
+        "14-timeline-roster-now-line--light-768.png"
+      ]
+    },
+    "TLD-10": {
+      "status": "fixed",
+      "how": "`axisLabels()` gives the header a day tier (sticky 'Thu 15') whenever the window spans days and labels the time ticks at the first stride that leaves room (hourly for room booking, every 2 h for the roster); labels go through the settings formatter ('9 AM') at 11px tabular muted, like the week gutter.",
+      "files": [
+        "packages/kloq/src/lib/timeline-window.ts",
+        "packages/kloq/src/lib/timeline-window.test.ts",
+        "packages/kloq/src/timeline/timeline-header.tsx"
+      ],
+      "evidence": [
+        "12-timeline-roster-default--light-1440.png",
+        "13-timeline-roster-scrolled-mid--light-1440.png",
+        "13-timeline-roster-scrolled-mid--dark-375.png",
+        "01-timeline-room-default--light-1440.png",
+        "_meta.json measures.roster.headerLabels"
+      ]
+    },
+    "TLD-11": {
+      "status": "fixed",
+      "how": "The shell projects the timeline's own placements (calendar-app.tsx) and feeds them to selection, roving focus, the keyboard layer and the panel, so any bar in the window selects and opens; the panel gets a day-shaped copy of the bar (panel-placement.ts) so its time and weekday are right. Conflicts are lane-scoped: the mounted timeline registers `setConflictScope(store, sameLane)` and lib/conflicts honours it.",
+      "files": [
+        "packages/kloq/src/calendar/calendar-app.tsx",
+        "packages/kloq/src/timeline/panel-placement.ts",
+        "packages/kloq/src/timeline/timeline-app.tsx",
+        "packages/kloq/src/lib/conflicts.ts",
+        "packages/kloq/src/lib/conflicts.test.ts",
+        "packages/kloq/src/calendar/use-selection.ts",
+        "e2e/timeline.spec.ts"
+      ],
+      "evidence": [
+        "13b-timeline-roster-selected-midweek--light-1440.png",
+        "05-timeline-block-selected-panel--light-375.png",
+        "_meta.json measures.rosterMidWeekSelect {selectedCount:1, dialogOpen:true}"
+      ]
+    },
+    "TLD-12": {
+      "status": "fixed",
+      "how": "TimelineBlock sets `data-free` (hatched), prints 'All day' for all-day bookings, and takes a `multi` flag for the multi-select ring; its aria-label names the weekday on multi-day windows.",
+      "files": [
+        "packages/kloq/src/timeline/timeline-block.tsx",
+        "packages/kloq/src/timeline/timeline-row.tsx"
+      ],
+      "evidence": [
+        "13-timeline-roster-scrolled-mid--light-1440.png",
+        "14-timeline-roster-now-line--light-768.png",
+        "_meta.json measures.roster.freeBars[].dataFree = true"
+      ]
+    },
+    "TLD-13": {
+      "status": "fixed",
+      "how": "Done by the views fixer in nav.tsx: the switcher reads 'Timeline' and lists it. Verified here.",
+      "files": [
+        "packages/kloq/src/calendar/nav.tsx"
+      ],
+      "evidence": [
+        "13c-timeline-toolbar-view-menu--light-1440.png",
+        "01-timeline-room-default--light-375.png",
+        "_meta.json measures.viewButtonLabel = 'Timeline'"
+      ]
+    },
+    "TLD-14": {
+      "status": "fixed",
+      "how": "One chip per overlapping cluster, anchored just past the end of the stack it folds (clamped inside the track), instead of one per lane at the row's right edge.",
+      "files": [
+        "packages/kloq/src/timeline/timeline-row.tsx"
+      ],
+      "evidence": [
+        "10-timeline-overflow-more--light-1440.png",
+        "10b-timeline-overflow-more-popover--dark-1440.png"
+      ]
+    },
+    "TLD-15": {
+      "status": "partial",
+      "how": "Implemented: the canvas publishes its axis (`data-window-start` / `data-slot-minutes` / `data-slot-px`); the inspector describes a lane slot (lane, pointer time, snap slot) and a bar's lane; snap lines rule the track at the slot step; the motion readout converts window-relative minutes. Not verified in a browser: both timeline examples still pass `designMode={false}` (docs-examples owns them), so no page mounts a timeline with design mode on.",
+      "files": [
+        "packages/kloq/src/design-mode/inspect.tsx",
+        "packages/kloq/src/design-mode/overlays.tsx",
+        "packages/kloq/src/design-mode/motion.tsx",
+        "packages/kloq/src/design-mode/timeline-axis.ts",
+        "packages/kloq/src/timeline/timeline-grid.tsx",
+        "packages/kloq/src/styles/kloq.css"
+      ],
+      "evidence": [
+        "32-dm-inspect-slot--light-1440.png (calendar path unchanged)",
+        "35-dm-overlay-snaplines--light-1440.png (calendar path unchanged)"
+      ]
+    },
+    "TLD-16": {
+      "status": "fixed",
+      "how": "Sliders are label + value over a full-width track, so no label can run into the track; 'settles in' is its own row under a full-width curve; alpha reads '· 4%'.",
+      "files": [
+        "packages/kloq/src/design-mode/panel.tsx",
+        "packages/kloq/src/design-mode/motion.tsx",
+        "packages/kloq/src/design-mode/theme.tsx",
+        "packages/kloq/src/design-mode/inspect.tsx"
+      ],
+      "evidence": [
+        "26-dm-section-motion--light-1440.png",
+        "26-dm-section-motion--light-375.png",
+        "28-dm-section-theme--dark-768.png"
+      ]
+    },
+    "TLD-17": {
+      "status": "fixed",
+      "how": "The timeline event menu renders the shared `EventMenuItems`; only the lane-shaped duplicate and the slot menu stay local (457 → 200 lines).",
+      "files": [
+        "packages/kloq/src/timeline/timeline-context-menu.tsx"
+      ],
+      "evidence": [
+        "08-timeline-context-menu-event--light-1440.png",
+        "91-ref-calendar-context-menu-event--light-1440.png"
+      ]
+    },
+    "TLD-18": {
+      "status": "fixed",
+      "how": "The draft is drawn at bar height in the first sub-row free across its span (`draftBand`), so it previews where the booking lands and its label no longer sits on an existing bar.",
+      "files": [
+        "packages/kloq/src/timeline/use-timeline-drag.ts",
+        "packages/kloq/src/timeline/timeline-app.tsx"
+      ],
+      "evidence": [
+        "07-timeline-drag-create-in-progress--light-1440.png"
+      ]
+    },
+    "TLD-19": {
+      "status": "partial",
+      "how": "The dead `.dm-pin*` / `[data-dm-anchor]` rules, the orphaned comment and the 'pins' wording in kloq-design-mode.tsx are deleted. The docs page still lists a Tour section — content/docs/design-mode.mdx belongs to docs-shell (shared request).",
+      "files": [
+        "packages/kloq/src/styles/kloq.css",
+        "packages/kloq/src/design-mode/kloq-design-mode.tsx"
+      ],
+      "evidence": [
+        "24-dm-panel-all-expanded--light-1440.png"
+      ]
+    },
+    "TLD-20": {
+      "status": "fixed",
+      "how": "Panel state goes through `storageEnabled()` / `storageKey(\"design-panel\")`, so `storage={false}` and prefixes apply. The key changes from `kloq:design-panel:v1` to `<prefix>-design-panel`.",
+      "files": [
+        "packages/kloq/src/design-mode/panel-state.ts"
+      ],
+      "evidence": [
+        "packages/kloq/src/design-mode/panel-state.ts"
+      ]
+    },
+    "TLD-21": {
+      "status": "fixed",
+      "how": "The gutter is 112px when the timeline's own box is under 480px wide (160px otherwise), measured with a ResizeObserver: 221 of 333px is track at 375 (was 173).",
+      "files": [
+        "packages/kloq/src/timeline/timeline-app.tsx",
+        "packages/kloq/src/timeline/timeline-grid.tsx"
+      ],
+      "evidence": [
+        "01-timeline-room-default--light-375.png",
+        "01-timeline-room-default--light-320.png",
+        "12-timeline-roster-default--dark-375.png",
+        "_meta.json measures.roomBooking.gutterW 112 / trackVisibleW 221 at 375"
+      ]
+    },
+    "TLD-22": {
+      "status": "fixed",
+      "how": "The dot sits at the top of the line inside the grid, under the sticky header's edge, no longer cut by the scroller.",
+      "files": [
+        "packages/kloq/src/timeline/timeline-now.tsx"
+      ],
+      "evidence": [
+        "14-timeline-roster-now-line--light-768.png",
+        "14-timeline-roster-now-line--dark-1440.png"
+      ]
+    },
+    "TLD-23": {
+      "status": "fixed",
+      "how": "The panel opens with Inspect only, and its frame keeps 56px clear at the top of the calendar and 48px at the bottom, so even fully expanded it never covers the toolbar row or the hint bar.",
+      "files": [
+        "packages/kloq/src/design-mode/panel-state.ts",
+        "packages/kloq/src/design-mode/panel.tsx"
+      ],
+      "evidence": [
+        "21-dm-panel-default--light-1440.png",
+        "24-dm-panel-all-expanded--light-1440.png",
+        "21-dm-panel-default--dark-768.png"
+      ]
+    },
+    "TLD-24": {
+      "status": "fixed",
+      "how": "Dropping `role=grid` lets the shell's keys reach the timeline (Tab roving, Enter, Escape, Delete, ⌘A/C/X/D, with their announcements); use-timeline-keys.ts adds lane-shaped arrows: ←/→ walk a lane, ↑/↓ change lane, ⇧ extends, ⌥ arrows move by a slot or reassign the lane, ⌥⇧ / ⌥⇧⌘ resize end / start, 1–5 recolour, the create key books on the current lane — each through the drag engine's constraint check and commit, announced. Remaining gaps: ⌥-move acts on the lead bar only (no bulk move), all-day and read-only bars don't move, ⌘V pastes at the lead's time on the copied bookings' own lanes.",
+      "files": [
+        "packages/kloq/src/timeline/use-timeline-keys.ts",
+        "packages/kloq/src/timeline/timeline-app.tsx",
+        "packages/kloq/src/timeline/timeline-grid.tsx",
+        "packages/kloq/src/calendar/use-selection.ts",
+        "e2e/timeline.spec.ts"
+      ],
+      "evidence": [
+        "04-timeline-block-focus-visible--light-1440.png",
+        "_meta.json measures.keyboardNav (focus moves lane and bar)",
+        "e2e/timeline.spec.ts › keyboard (2 specs)"
+      ]
+    },
+    "TLD-25": {
+      "status": "fixed",
+      "how": "The invalid grid is replaced with a labelled group per lane inside a `Timeline` group (bars are buttons inside their lane's group); the visual axis is aria-hidden like the week gutter.",
+      "files": [
+        "packages/kloq/src/timeline/timeline-grid.tsx",
+        "packages/kloq/src/timeline/timeline-header.tsx",
+        "packages/kloq/src/timeline/timeline-grid.test.tsx"
+      ],
+      "evidence": [
+        "_meta.json measures.roomBooking.canvasRole = 'group', laneGroups ['group:Sunroom', …]"
+      ]
+    },
+    "TLD-26": {
+      "status": "fixed",
+      "how": "The panel is `role=region` named 'Design mode'; all controls carry the primitives' focus rings and ≥24px targets; a 'Move panel to the next corner' button gives the keyboard the corner change; the inert 'Filling' button is disabled; the sparkline is `role=img`; the corner transition is gone.",
+      "files": [
+        "packages/kloq/src/design-mode/panel.tsx",
+        "packages/kloq/src/design-mode/overlays.tsx",
+        "packages/kloq/src/design-mode/motion.tsx"
+      ],
+      "evidence": [
+        "39-dm-focus-icon-button--light-1440.png",
+        "39-dm-focus-section-header--dark-1440.png",
+        "39-dm-focus-range--light-1440.png",
+        "_meta.json measures.panelDefault {role:'region', ariaLabel:'Design mode'}; measures.section_* sizes"
+      ]
+    },
+    "TLD-27": {
+      "status": "fixed",
+      "how": "The shared EventOverflow trigger is 18px tall (was 11px) with the primitives' focus ring.",
+      "files": [
+        "packages/kloq/src/timeline/timeline-row.tsx"
+      ],
+      "evidence": [
+        "10-timeline-overflow-more--light-1440.png",
+        "_meta.json measures.moreButton {w:51,h:18}"
+      ]
+    },
+    "TLD-28": {
+      "status": "fixed",
+      "how": "TimelineBlock, TimelineRow, ResourceGutter and TimelineHeader are memoised with stable props (stable ref callback, stable activate/double-click handlers, shared empty bucket); the zoomed window is keyed on its values, and the shell's timeline projection on the window's ms/slot, so an inline `timelineWindow` no longer re-projects every render.",
+      "files": [
+        "packages/kloq/src/timeline/timeline-block.tsx",
+        "packages/kloq/src/timeline/timeline-row.tsx",
+        "packages/kloq/src/timeline/resource-gutter.tsx",
+        "packages/kloq/src/timeline/timeline-header.tsx",
+        "packages/kloq/src/timeline/timeline-app.tsx",
+        "packages/kloq/src/timeline/timeline-grid.tsx",
+        "packages/kloq/src/calendar/calendar-app.tsx"
+      ],
+      "evidence": [
+        "packages/kloq/src/timeline/timeline-block.tsx",
+        "packages/kloq/src/timeline/timeline-app.tsx"
+      ]
+    },
+    "TLD-29": {
+      "status": "partial",
+      "how": "Slot rules are one repeating gradient on the canvas (`.tl-slot-lines`) plus one element per major rule for the whole grid: the roster goes from 840 tick nodes to 7 and from 1,403 DOM nodes to ~590; ticks are no longer computed per row. Row windowing is still not implemented (every lane renders).",
+      "files": [
+        "packages/kloq/src/timeline/timeline-grid.tsx",
+        "packages/kloq/src/timeline/timeline-row.tsx",
+        "packages/kloq/src/lib/timeline-window.ts",
+        "packages/kloq/src/styles/kloq.css"
+      ],
+      "evidence": [
+        "12-timeline-roster-default--light-1440.png",
+        "_meta.json measures.roster {tickNodes:7, domNodes:~590}; measures.roomBooking {tickNodes:12, domNodes:~140}"
+      ]
+    },
+    "TLD-30": {
+      "status": "fixed",
+      "how": "Snap lines watch the calendar root for structure and zoom changes (childList + two data attributes) and its size, not every style/class write under <body>.",
+      "files": [
+        "packages/kloq/src/design-mode/overlays.tsx"
+      ],
+      "evidence": [
+        "35-dm-overlay-snaplines--light-1440.png",
+        "_meta.json measures.rafPerSecIdleSnapLines = 0"
+      ]
+    },
+    "TLD-31": {
+      "status": "wontfix",
+      "how": "Left as is: the non-passive touchmove has to exist before a touch starts or the browser commits to its own pan and the long-press create loses the race; the other listeners return on their first line when no gesture is live. Same contract as the calendar engine.",
+      "files": [
+        "packages/kloq/src/timeline/use-timeline-drag.ts"
+      ],
+      "evidence": [
+        "packages/kloq/src/timeline/use-timeline-drag.ts"
+      ]
+    }
+  },
+  "routed": {
+    "OVL-30": {
+      "status": "fixed",
+      "how": "The hint is no longer a fixed pill: it is a slim footer bar in the calendar's own layout (opaque `bg-background`, border-top), so it cannot sit on content at any width, and it is `visibility: hidden` (space kept, no layout shift) whenever `[data-event-panel][data-sheet]` is present. Probed at 375 / 700 / 1440: hidden under the sheet at 375 and 700, visible beside the anchored panel at 1440.",
+      "files": [
+        "packages/kloq/src/design-mode/design-mode-hint.tsx",
+        "packages/kloq/src/styles/kloq.css"
+      ],
+      "evidence": [
+        "20-dm-closed-hint--light-375.png",
+        "20-dm-closed-hint--dark-320.png",
+        "20-dm-closed-hint--light-1440.png",
+        "_meta.json measures.panelDefault.hintOverlaps = 0"
+      ]
+    },
+    "LAND-21": {
+      "status": "fixed",
+      "how": "The overlay's frame tracks the visible part of the calendar root it belongs to (scopeRef), so the panel opens inside the calendar — below a host header, clear of the calendar's toolbar row — and the inspector, dim/grid layers, host-width and theme readouts are scoped to that root instead of `<body data-kloq-root>`.",
+      "files": [
+        "packages/kloq/src/design-mode/design-mode-overlay.tsx",
+        "packages/kloq/src/design-mode/design-mode-provider.tsx",
+        "packages/kloq/src/design-mode/inspect.tsx",
+        "packages/kloq/src/design-mode/overlays.tsx",
+        "packages/kloq/src/design-mode/theme.tsx",
+        "packages/kloq/src/design-mode/resolve-color.ts",
+        "packages/kloq/src/styles/kloq.css"
+      ],
+      "evidence": [
+        "probe on / at 1440 and 768: panel rect inside the hero calendar's root, inspector outline hidden over the site header (landing's own 66-hero-design-mode-viewport shots should confirm)"
+      ]
+    },
+    "PERF-12": {
+      "status": "fixed",
+      "how": "DesignModeOverlay and DesignModeHint are memoised and take no props; the overlay body only mounts while design mode is on.",
+      "files": [
+        "packages/kloq/src/design-mode/design-mode-overlay.tsx",
+        "packages/kloq/src/design-mode/design-mode-hint.tsx"
+      ],
+      "evidence": [
+        "packages/kloq/src/design-mode/design-mode-overlay.tsx"
+      ]
+    },
+    "views re-audit: hint pill over content / see-through in dark": {
+      "status": "fixed",
+      "how": "Same change as OVL-30: a footer bar in the layout with an opaque token surface.",
+      "files": [
+        "packages/kloq/src/design-mode/design-mode-hint.tsx"
+      ],
+      "evidence": [
+        "20-dm-closed-hint--dark-375.png",
+        "20-dm-closed-hint--light-320.png"
+      ]
+    },
+    "US spelling (overlays re-audit)": {
+      "status": "fixed",
+      "how": "'Color scheme', the inspector's 'color' row and hint copy, the motion readout's 'canceled', and the comments in design-mode/** and timeline/** use US spelling.",
+      "files": [
+        "packages/kloq/src/design-mode/theme.tsx",
+        "packages/kloq/src/design-mode/inspect.tsx",
+        "packages/kloq/src/design-mode/motion.tsx",
+        "packages/kloq/src/design-mode/resolve-color.ts",
+        "packages/kloq/src/timeline/timeline-grid.tsx",
+        "packages/kloq/src/timeline/use-timeline-keys.ts"
+      ],
+      "evidence": [
+        "25-dm-section-inspect--light-1440.png"
+      ]
+    },
+    "SSR / hydration (views fixer, item 4)": {
+      "status": "fixed",
+      "how": "The shell's timeline projection is gated like the calendar's (`(ssr || isClient) && ready`), and the shell renders no timeline until `ready`; the now line was already client-only (null until its first effect). Nothing in timeline/** reads the clock during render.",
+      "files": [
+        "packages/kloq/src/calendar/calendar-app.tsx",
+        "packages/kloq/src/timeline/timeline-now.tsx"
+      ],
+      "evidence": [
+        "_meta.json: no hydration errors on /docs/examples/room-booking, /docs/examples/shift-roster, /docs/timeline"
+      ]
+    }
+  }
+}

@@ -1,51 +1,28 @@
 "use client";
 
-import { useMemo, useSyncExternalStore } from "react";
-import { Kloq, type CalEvent } from "kloq";
-import { ME } from "@/components/pricing/invite";
-import { localInstant } from "@/lib/local-instant";
+import { useMemo } from "react";
+import dynamic from "next/dynamic";
+import { inviteEvent, useNow } from "@/components/pricing/invite-event";
+import { InviteFrame } from "@/components/pricing/invite-frame";
+import { useMediaQuery } from "@/hooks/use-media-query";
 
-let clientNow: Date | null = null;
-const noop = () => () => {};
-const useNow = () => useSyncExternalStore(noop, () => (clientNow ??= new Date()), () => null);
+const InviteCalendar = dynamic(() => import("@/components/pricing/invite-calendar").then((m) => m.InviteCalendar), {
+  ssr: false,
+  loading: () => <InviteFrame toolbar={false} />,
+});
 
-/** The pricing invite, accepted — same event, now on your calendar. */
-function landed(now: Date): CalEvent {
-  const start = new Date(now);
-  start.setHours(16, 4, 0, 0);
-  const end = new Date(start);
-  end.setMinutes(34);
-  return {
-    id: "kloq-source",
-    title: "kloq Source — your copy lands",
-    color: "emerald",
-    start: localInstant(start),
-    end: localInstant(end),
-    location: "components/kloq/",
-    description: "Accepted. The whole calendar as files in your repo — edit anything.",
-    attendees: [
-      { email: "hello@kloq.dev", name: "kloq", status: "accepted" },
-      { email: ME, name: "You", status: "accepted" },
-    ],
-  };
-}
-
+/** The pricing invite, accepted: the same event, now on your calendar. */
 export function Landed() {
   const now = useNow();
-  const events = useMemo(() => (now ? [landed(now)] : null), [now]);
+  // the column is hidden below lg: don't fetch or mount the calendar there
+  const shown = useMediaQuery("lg");
+  const invite = useMemo(
+    () => (now ? inviteEvent(now, { rsvp: "accepted", description: "Accepted. The whole calendar as files in your repo, yours to edit." }) : null),
+    [now],
+  );
   return (
-    <div className="h-full min-h-[24rem] bg-card [&_[data-craft=edge-scroll]]:overscroll-auto">
-      {now && events && (
-        <Kloq
-          events={events}
-          currentUserEmail={ME}
-          defaultView="day"
-          dayStartHour={14}
-          dayEndHour={19}
-          persistence={false}
-          designMode={false}
-        />
-      )}
+    <div data-slot="invite-calendar" className="relative h-full min-h-96 bg-card [&_[data-craft=edge-scroll]]:overscroll-auto">
+      {shown && now && invite ? <InviteCalendar now={now} invite={invite} toolbar={false} /> : <InviteFrame toolbar={false} />}
     </div>
   );
 }

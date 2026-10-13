@@ -14,9 +14,12 @@ import {
   type KloqStore,
 } from "../lib/calendar-store";
 import type { CalEvent } from "../lib/calendar-types";
-import { SPRING, ms, prefersReducedMotion } from "../lib/springs";
+import { SPRING, ms, prefersReducedMotion, EASE_OUT } from "../lib/springs";
 
 const LIMIT = 100;
+/** Keystrokes in one text field closer together than this share an undo step. */
+const TYPING_WINDOW_MS = 1000;
+const TEXT_FIELDS = new Set(["title", "description", "location", "meetingUrl"]);
 
 interface Entry {
   before: CalEvent[];
@@ -38,6 +41,19 @@ function idsOf(change: KloqChange): string[] {
   }
 }
 
+interface Typing {
+  id: string;
+  fields: string;
+  at: number;
+}
+
+function typingOf(change: KloqChange, at: number): Typing | null {
+  if (change.type !== "update") return null;
+  const keys = Object.keys(change.patch);
+  if (keys.length === 0 || !keys.every((k) => TEXT_FIELDS.has(k))) return null;
+  return { id: change.id, fields: keys.sort().join(), at };
+}
+
 interface HistoryHandle {
   undo(): void;
   redo(): void;
@@ -49,14 +65,32 @@ export function useHistory(
 ): HistoryHandle {
   const past = useRef<Entry[]>([]).current;
   const future = useRef<Entry[]>([]).current;
+  // the open typing run, always describing the newest `past` entry
+  const typing = useRef<Typing | null>(null);
 
   useEffect(() => {
     past.length = 0;
     future.length = 0;
+    typing.current = null;
     if (!isHistoryCapable(store)) return;
     store.setChangeListener((change, before, after) => {
-      past.push({ before, after, ids: idsOf(change) });
-      if (past.length > LIMIT) past.shift();
+      const next = typingOf(change, Date.now());
+      const open = typing.current;
+      const last = past[past.length - 1];
+      if (
+        next &&
+        open &&
+        last?.after === before &&
+        open.id === next.id &&
+        open.fields === next.fields &&
+        next.at - open.at <= TYPING_WINDOW_MS
+      ) {
+        last.after = after;
+      } else {
+        past.push({ before, after, ids: idsOf(change) });
+        if (past.length > LIMIT) past.shift();
+      }
+      typing.current = next;
       future.length = 0;
     });
     return () => store.setChangeListener(null);
@@ -89,7 +123,7 @@ export function useHistory(
               { opacity: 0, transform: "scale(0.94)" },
               { opacity: 1, transform: "none" },
             ],
-            { duration: ms(180), easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+            { duration: ms(180), easing: EASE_OUT },
           );
           continue;
         }
@@ -116,6 +150,7 @@ export function useHistory(
   const undo = useCallback(() => {
     const entry = past.pop();
     if (!entry) return;
+    typing.current = null;
     future.push(entry);
     replay(entry, entry.before);
   }, [past, future, replay]);
@@ -123,6 +158,7 @@ export function useHistory(
   const redo = useCallback(() => {
     const entry = future.pop();
     if (!entry) return;
+    typing.current = null;
     past.push(entry);
     replay(entry, entry.after);
   }, [past, future, replay]);

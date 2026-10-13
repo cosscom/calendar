@@ -1,0 +1,854 @@
+{
+ "light-1440": {
+  "errors": [],
+  "roster": [
+   {
+    "frac": 0,
+    "target": {
+     "id": "eli-0",
+     "x": 773,
+     "y": 599.75,
+     "label": "Eli · Mid, 10 AM – 6 PM, Monday",
+     "allDay": false,
+     "free": false,
+     "bg": "none"
+    },
+    "after": {
+     "selected": [
+      "eli-0"
+     ],
+     "dialog": true,
+     "sheet": false,
+     "dialogRect": [
+      1027,
+      588,
+      320,
+      279
+     ],
+     "inViewport": true,
+     "overlapsBarPx": 0,
+     "gapToBar": 10,
+     "ring": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.645008 0.2",
+     "text": "10 AM – 6 PM Monday 8h All day Color Show as Busy Free Add Repeat Remind Place Meet Guests esc close Done ⌘ ↵"
+    }
+   },
+   {
+    "frac": 0.3,
+    "target": {
+     "id": "eli-2",
+     "x": 921,
+     "y": 599.75,
+     "label": "Eli · Mid, 10 AM – 6 PM, Wednesday",
+     "allDay": false,
+     "free": false,
+     "bg": "none"
+    },
+    "after": {
+     "selected": [
+      "eli-2"
+     ],
+     "dialog": true,
+     "sheet": false,
+     "dialogRect": [
+      579,
+      588,
+      320,
+      279
+     ],
+     "inViewport": true,
+     "overlapsBarPx": 0,
+     "gapToBar": 10,
+     "ring": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.645008 0.2",
+     "text": "10 AM – 6 PM Wednesday 8h All day Color Show as Busy Free Add Repeat Remind Place Meet Guests esc close Done ⌘ ↵"
+    }
+   },
+   {
+    "frac": 0.6,
+    "target": {
+     "id": "eli-off-4",
+     "x": 749,
+     "y": 599.75,
+     "label": "Eli off, All day, Friday",
+     "allDay": true,
+     "free": true,
+     "bg": "repeating-linear-gradient(-45deg, rgba(0"
+    },
+    "after": {
+     "selected": [
+      "eli-off-4"
+     ],
+     "dialog": true,
+     "sheet": false,
+     "dialogRect": [
+      407,
+      588,
+      320,
+      279
+     ],
+     "inViewport": true,
+     "overlapsBarPx": 0,
+     "gapToBar": 10,
+     "ring": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.645008 0.2",
+     "text": "Fri All day All day Color Show as Busy Free Add Repeat Remind Place Meet Guests esc close Done ⌘ ↵"
+    }
+   },
+   {
+    "frac": 1,
+    "target": {
+     "id": "eli-6",
+     "x": 755,
+     "y": 599.75,
+     "label": "Eli · Mid, 10 AM – 6 PM, Sunday",
+     "allDay": false,
+     "free": false,
+     "bg": "none"
+    },
+    "after": {
+     "selected": [
+      "eli-6"
+     ],
+     "dialog": true,
+     "sheet": false,
+     "dialogRect": [
+      1009,
+      588,
+      320,
+      279
+     ],
+     "inViewport": true,
+     "overlapsBarPx": 0,
+     "gapToBar": 10,
+     "ring": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.645008 0.2",
+     "text": "10 AM – 6 PM Sunday 8h All day Color Show as Busy Free Add Repeat Remind Place Meet Guests esc close Done ⌘ ↵"
+    }
+   }
+  ],
+  "room": {
+   "rb-focus": {
+    "dialog": true,
+    "overlaps": null,
+    "text": "8 AM – 12 PM Tuesday 4h All day Color Show as Busy Free Add Repeat Remind Place Meet Guests esc close Done ⌘ ↵"
+   },
+   "rb-interview": {
+    "dialog": true,
+    "overlaps": "Overlaps Budget review Color Show as ",
+    "text": "10 AM – 10:45 AM Tuesday 45min All day Overlaps Budget review Color Show as Busy Free Add Repeat Remind Place Meet Guests esc close Done ⌘ ↵"
+   },
+   "rb-standup": {
+    "dialog": true,
+    "overlaps": null,
+    "text": "9 AM – 9:15 AM Tuesday 15min All day Color Show as Busy Free Add Repeat Remind Place Meet Guests esc close Done ⌘ ↵"
+   }
+  }
+ },
+ "light-375": {
+  "errors": [],
+  "roster": [
+   {
+    "frac": 0,
+    "target": {
+     "id": "chloe-off-0",
+     "x": 145,
+     "y": 389.5,
+     "label": "Chloé off, All day, Monday",
+     "allDay": true,
+     "free": true,
+     "bg": "repeating-linear-gradient(-45deg, rgba(0"
+    },
+    "after": {
+     "selected": [
+      "chloe-off-0"
+     ],
+     "dialog": true,
+     "sheet": true,
+     "dialogRect": [
+      0,
+      498,
+      375,
+      314
+     ],
+     "inViewport": true,
+     "overlapsBarPx": 0,
+     "gapToBar": 97,
+     "ring": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.695996 -0.",
+     "text": "Mon All day All day Color Show as Busy Free Add Repeat Remind Place Meet Guests Close Done ⌘ ↵"
+    }
+   },
+   {
+    "frac": 0.3,
+    "target": {
+     "id": "dev-off-2",
+     "x": 145,
+     "y": 473.5,
+     "label": "Dev off, All day, Wednesday",
+     "allDay": true,
+     "free": true,
+     "bg": "repeating-linear-gradient(-45deg, rgba(0"
+    },
+    "after": {
+     "selected": [
+      "dev-off-2"
+     ],
+     "dialog": true,
+     "sheet": true,
+     "dialogRect": [
+      0,
+      498,
+      375,
+      314
+     ],
+     "inViewport": true,
+     "overlapsBarPx": 0,
+     "gapToBar": 13,
+     "ring": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.769006 0.0",
+     "text": "Wed All day All day Color Show as Busy Free Add Repeat Remind Place Meet Guests Close Done ⌘ ↵"
+    }
+   },
+   {
+    "frac": 0.6,
+    "target": {
+     "id": "eli-off-4",
+     "x": 145,
+     "y": 557.5,
+     "label": "Eli off, All day, Friday",
+     "allDay": true,
+     "free": true,
+     "bg": "repeating-linear-gradient(-45deg, rgba(0"
+    },
+    "after": {
+     "selected": [
+      "eli-off-4"
+     ],
+     "dialog": true,
+     "sheet": true,
+     "dialogRect": [
+      0,
+      498,
+      375,
+      314
+     ],
+     "inViewport": true,
+     "overlapsBarPx": 6312,
+     "gapToBar": -71,
+     "ring": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.645008 0.2",
+     "text": "Fri All day All day Color Show as Busy Free Add Repeat Remind Place Meet Guests Close Done ⌘ ↵"
+    }
+   },
+   {
+    "frac": 1,
+    "target": {
+     "id": "eli-6",
+     "x": 145,
+     "y": 557.5,
+     "label": "Eli · Mid, 10 AM – 6 PM, Sunday",
+     "allDay": false,
+     "free": false,
+     "bg": "none"
+    },
+    "after": {
+     "selected": [
+      "eli-6"
+     ],
+     "dialog": true,
+     "sheet": true,
+     "dialogRect": [
+      0,
+      498,
+      375,
+      314
+     ],
+     "inViewport": true,
+     "overlapsBarPx": 3888,
+     "gapToBar": -71,
+     "ring": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.645008 0.2",
+     "text": "10 AM – 6 PM Sunday 8h All day Color Show as Busy Free Add Repeat Remind Place Meet Guests Close Done ⌘ ↵"
+    }
+   }
+  ],
+  "room": {
+   "rb-focus": {
+    "dialog": true,
+    "overlaps": null,
+    "text": "8 AM – 12 PM Tuesday 4h All day Color Show as Busy Free Add Repeat Remind Place Meet Guests Close Done ⌘ ↵"
+   },
+   "rb-interview": {
+    "dialog": true,
+    "overlaps": "Overlaps Budget review Color Show as ",
+    "text": "10 AM – 10:45 AM Tuesday 45min All day Overlaps Budget review Color Show as Busy Free Add Repeat Remind Place Meet Guests Close Done ⌘ ↵"
+   },
+   "rb-standup": {
+    "dialog": true,
+    "overlaps": null,
+    "text": "9 AM – 9:15 AM Tuesday 15min All day Color Show as Busy Free Add Repeat Remind Place Meet Guests Close Done ⌘ ↵"
+   }
+  }
+ },
+ "light-768": {
+  "errors": [],
+  "roster": [
+   {
+    "frac": 0,
+    "target": {
+     "id": "eli-0",
+     "x": 725,
+     "y": 661.125,
+     "label": "Eli · Mid, 10 AM – 6 PM, Monday",
+     "allDay": false,
+     "free": false,
+     "bg": "none"
+    },
+    "after": {
+     "selected": [
+      "eli-0"
+     ],
+     "dialog": true,
+     "sheet": true,
+     "dialogRect": [
+      160,
+      766,
+      448,
+      258
+     ],
+     "inViewport": true,
+     "overlapsBarPx": 0,
+     "gapToBar": 105,
+     "ring": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.645008 0.2",
+     "text": "10 AM – 6 PM Monday 8h All day Color Show as Busy Free Add Repeat Remind Place Meet Guests Close Done ⌘ ↵"
+    }
+   },
+   {
+    "frac": 0.3,
+    "target": {
+     "id": "dev-off-2",
+     "x": 433,
+     "y": 577.125,
+     "label": "Dev off, All day, Wednesday",
+     "allDay": true,
+     "free": true,
+     "bg": "repeating-linear-gradient(-45deg, rgba(0"
+    },
+    "after": {
+     "selected": [
+      "dev-off-2"
+     ],
+     "dialog": true,
+     "sheet": true,
+     "dialogRect": [
+      160,
+      766,
+      448,
+      258
+     ],
+     "inViewport": true,
+     "overlapsBarPx": 0,
+     "gapToBar": 177,
+     "ring": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.769006 0.0",
+     "text": "Wed All day All day Color Show as Busy Free Add Repeat Remind Place Meet Guests Close Done ⌘ ↵"
+    }
+   },
+   {
+    "frac": 0.6,
+    "target": {
+     "id": "eli-off-4",
+     "x": 461,
+     "y": 661.125,
+     "label": "Eli off, All day, Friday",
+     "allDay": true,
+     "free": true,
+     "bg": "repeating-linear-gradient(-45deg, rgba(0"
+    },
+    "after": {
+     "selected": [
+      "eli-off-4"
+     ],
+     "dialog": true,
+     "sheet": true,
+     "dialogRect": [
+      160,
+      766,
+      448,
+      258
+     ],
+     "inViewport": true,
+     "overlapsBarPx": 0,
+     "gapToBar": 93,
+     "ring": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.645008 0.2",
+     "text": "Fri All day All day Color Show as Busy Free Add Repeat Remind Place Meet Guests Close Done ⌘ ↵"
+    }
+   },
+   {
+    "frac": 1,
+    "target": {
+     "id": "eli-6",
+     "x": 405,
+     "y": 661.125,
+     "label": "Eli · Mid, 10 AM – 6 PM, Sunday",
+     "allDay": false,
+     "free": false,
+     "bg": "none"
+    },
+    "after": {
+     "selected": [
+      "eli-6"
+     ],
+     "dialog": true,
+     "sheet": true,
+     "dialogRect": [
+      160,
+      766,
+      448,
+      258
+     ],
+     "inViewport": true,
+     "overlapsBarPx": 0,
+     "gapToBar": 93,
+     "ring": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.645008 0.2",
+     "text": "10 AM – 6 PM Sunday 8h All day Color Show as Busy Free Add Repeat Remind Place Meet Guests Close Done ⌘ ↵"
+    }
+   }
+  ],
+  "room": {
+   "rb-focus": {
+    "dialog": true,
+    "overlaps": null,
+    "text": "8 AM – 12 PM Tuesday 4h All day Color Show as Busy Free Add Repeat Remind Place Meet Guests Close Done ⌘ ↵"
+   },
+   "rb-interview": {
+    "dialog": true,
+    "overlaps": "Overlaps Budget review Color Show as ",
+    "text": "10 AM – 10:45 AM Tuesday 45min All day Overlaps Budget review Color Show as Busy Free Add Repeat Remind Place Meet Guests esc close Done ⌘ ↵"
+   },
+   "rb-standup": {
+    "dialog": true,
+    "overlaps": null,
+    "text": "9 AM – 9:15 AM Tuesday 15min All day Color Show as Busy Free Add Repeat Remind Place Meet Guests esc close Done ⌘ ↵"
+   }
+  }
+ },
+ "dark-375": {
+  "errors": [],
+  "roster": [
+   {
+    "frac": 0,
+    "target": {
+     "id": "chloe-off-0",
+     "x": 145,
+     "y": 389.5,
+     "label": "Chloé off, All day, Monday",
+     "allDay": true,
+     "free": true,
+     "bg": "repeating-linear-gradient(-45deg, rgba(0"
+    },
+    "after": {
+     "selected": [
+      "chloe-off-0"
+     ],
+     "dialog": true,
+     "sheet": true,
+     "dialogRect": [
+      0,
+      498,
+      375,
+      314
+     ],
+     "inViewport": true,
+     "overlapsBarPx": 0,
+     "gapToBar": 97,
+     "ring": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.764996 -0.",
+     "text": "Mon All day All day Color Show as Busy Free Add Repeat Remind Place Meet Guests Close Done ⌘ ↵"
+    }
+   },
+   {
+    "frac": 0.3,
+    "target": {
+     "id": "dev-off-2",
+     "x": 145,
+     "y": 473.5,
+     "label": "Dev off, All day, Wednesday",
+     "allDay": true,
+     "free": true,
+     "bg": "repeating-linear-gradient(-45deg, rgba(0"
+    },
+    "after": {
+     "selected": [
+      "dev-off-2"
+     ],
+     "dialog": true,
+     "sheet": true,
+     "dialogRect": [
+      0,
+      498,
+      375,
+      314
+     ],
+     "inViewport": true,
+     "overlapsBarPx": 0,
+     "gapToBar": 13,
+     "ring": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.828004 0.0",
+     "text": "Wed All day All day Color Show as Busy Free Add Repeat Remind Place Meet Guests Close Done ⌘ ↵"
+    }
+   },
+   {
+    "frac": 0.6,
+    "target": {
+     "id": "eli-off-4",
+     "x": 145,
+     "y": 557.5,
+     "label": "Eli off, All day, Friday",
+     "allDay": true,
+     "free": true,
+     "bg": "repeating-linear-gradient(-45deg, rgba(0"
+    },
+    "after": {
+     "selected": [
+      "eli-off-4"
+     ],
+     "dialog": true,
+     "sheet": true,
+     "dialogRect": [
+      0,
+      498,
+      375,
+      314
+     ],
+     "inViewport": true,
+     "overlapsBarPx": 6312,
+     "gapToBar": -71,
+     "ring": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.712006 0.1",
+     "text": "Fri All day All day Color Show as Busy Free Add Repeat Remind Place Meet Guests Close Done ⌘ ↵"
+    }
+   },
+   {
+    "frac": 1,
+    "target": {
+     "id": "eli-6",
+     "x": 145,
+     "y": 557.5,
+     "label": "Eli · Mid, 10 AM – 6 PM, Sunday",
+     "allDay": false,
+     "free": false,
+     "bg": "none"
+    },
+    "after": {
+     "selected": [
+      "eli-6"
+     ],
+     "dialog": true,
+     "sheet": true,
+     "dialogRect": [
+      0,
+      498,
+      375,
+      314
+     ],
+     "inViewport": true,
+     "overlapsBarPx": 3888,
+     "gapToBar": -71,
+     "ring": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.712006 0.1",
+     "text": "10 AM – 6 PM Sunday 8h All day Color Show as Busy Free Add Repeat Remind Place Meet Guests Close Done ⌘ ↵"
+    }
+   }
+  ],
+  "room": {
+   "rb-focus": {
+    "dialog": true,
+    "overlaps": null,
+    "text": "8 AM – 12 PM Tuesday 4h All day Color Show as Busy Free Add Repeat Remind Place Meet Guests Close Done ⌘ ↵"
+   },
+   "rb-interview": {
+    "dialog": true,
+    "overlaps": "Overlaps Budget review Color Show as ",
+    "text": "10 AM – 10:45 AM Tuesday 45min All day Overlaps Budget review Color Show as Busy Free Add Repeat Remind Place Meet Guests Close Done ⌘ ↵"
+   },
+   "rb-standup": {
+    "dialog": true,
+    "overlaps": null,
+    "text": "9 AM – 9:15 AM Tuesday 15min All day Color Show as Busy Free Add Repeat Remind Place Meet Guests Close Done ⌘ ↵"
+   }
+  }
+ },
+ "dark-768": {
+  "errors": [],
+  "roster": [
+   {
+    "frac": 0,
+    "target": {
+     "id": "eli-0",
+     "x": 725,
+     "y": 661.125,
+     "label": "Eli · Mid, 10 AM – 6 PM, Monday",
+     "allDay": false,
+     "free": false,
+     "bg": "none"
+    },
+    "after": {
+     "selected": [
+      "eli-0"
+     ],
+     "dialog": true,
+     "sheet": true,
+     "dialogRect": [
+      160,
+      766,
+      448,
+      258
+     ],
+     "inViewport": true,
+     "overlapsBarPx": 0,
+     "gapToBar": 105,
+     "ring": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.712006 0.1",
+     "text": "10 AM – 6 PM Monday 8h All day Color Show as Busy Free Add Repeat Remind Place Meet Guests Close Done ⌘ ↵"
+    }
+   },
+   {
+    "frac": 0.3,
+    "target": {
+     "id": "dev-off-2",
+     "x": 433,
+     "y": 577.125,
+     "label": "Dev off, All day, Wednesday",
+     "allDay": true,
+     "free": true,
+     "bg": "repeating-linear-gradient(-45deg, rgba(0"
+    },
+    "after": {
+     "selected": [
+      "dev-off-2"
+     ],
+     "dialog": true,
+     "sheet": true,
+     "dialogRect": [
+      160,
+      766,
+      448,
+      258
+     ],
+     "inViewport": true,
+     "overlapsBarPx": 0,
+     "gapToBar": 177,
+     "ring": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.828004 0.0",
+     "text": "Wed All day All day Color Show as Busy Free Add Repeat Remind Place Meet Guests Close Done ⌘ ↵"
+    }
+   },
+   {
+    "frac": 0.6,
+    "target": {
+     "id": "eli-off-4",
+     "x": 461,
+     "y": 661.125,
+     "label": "Eli off, All day, Friday",
+     "allDay": true,
+     "free": true,
+     "bg": "repeating-linear-gradient(-45deg, rgba(0"
+    },
+    "after": {
+     "selected": [
+      "eli-off-4"
+     ],
+     "dialog": true,
+     "sheet": true,
+     "dialogRect": [
+      160,
+      766,
+      448,
+      258
+     ],
+     "inViewport": true,
+     "overlapsBarPx": 0,
+     "gapToBar": 93,
+     "ring": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.712006 0.1",
+     "text": "Fri All day All day Color Show as Busy Free Add Repeat Remind Place Meet Guests Close Done ⌘ ↵"
+    }
+   },
+   {
+    "frac": 1,
+    "target": {
+     "id": "eli-6",
+     "x": 405,
+     "y": 661.125,
+     "label": "Eli · Mid, 10 AM – 6 PM, Sunday",
+     "allDay": false,
+     "free": false,
+     "bg": "none"
+    },
+    "after": {
+     "selected": [
+      "eli-6"
+     ],
+     "dialog": true,
+     "sheet": true,
+     "dialogRect": [
+      160,
+      766,
+      448,
+      258
+     ],
+     "inViewport": true,
+     "overlapsBarPx": 0,
+     "gapToBar": 93,
+     "ring": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.712006 0.1",
+     "text": "10 AM – 6 PM Sunday 8h All day Color Show as Busy Free Add Repeat Remind Place Meet Guests Close Done ⌘ ↵"
+    }
+   }
+  ],
+  "room": {
+   "rb-focus": {
+    "dialog": true,
+    "overlaps": null,
+    "text": "8 AM – 12 PM Tuesday 4h All day Color Show as Busy Free Add Repeat Remind Place Meet Guests Close Done ⌘ ↵"
+   },
+   "rb-interview": {
+    "dialog": true,
+    "overlaps": "Overlaps Budget review Color Show as ",
+    "text": "10 AM – 10:45 AM Tuesday 45min All day Overlaps Budget review Color Show as Busy Free Add Repeat Remind Place Meet Guests esc close Done ⌘ ↵"
+   },
+   "rb-standup": {
+    "dialog": true,
+    "overlaps": null,
+    "text": "9 AM – 9:15 AM Tuesday 15min All day Color Show as Busy Free Add Repeat Remind Place Meet Guests esc close Done ⌘ ↵"
+   }
+  }
+ },
+ "dark-1440": {
+  "errors": [],
+  "roster": [
+   {
+    "frac": 0,
+    "target": {
+     "id": "eli-0",
+     "x": 773,
+     "y": 599.75,
+     "label": "Eli · Mid, 10 AM – 6 PM, Monday",
+     "allDay": false,
+     "free": false,
+     "bg": "none"
+    },
+    "after": {
+     "selected": [
+      "eli-0"
+     ],
+     "dialog": true,
+     "sheet": false,
+     "dialogRect": [
+      1027,
+      588,
+      320,
+      279
+     ],
+     "inViewport": true,
+     "overlapsBarPx": 0,
+     "gapToBar": 10,
+     "ring": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.712006 0.1",
+     "text": "10 AM – 6 PM Monday 8h All day Color Show as Busy Free Add Repeat Remind Place Meet Guests esc close Done ⌘ ↵"
+    }
+   },
+   {
+    "frac": 0.3,
+    "target": {
+     "id": "eli-2",
+     "x": 921,
+     "y": 599.75,
+     "label": "Eli · Mid, 10 AM – 6 PM, Wednesday",
+     "allDay": false,
+     "free": false,
+     "bg": "none"
+    },
+    "after": {
+     "selected": [
+      "eli-2"
+     ],
+     "dialog": true,
+     "sheet": false,
+     "dialogRect": [
+      579,
+      588,
+      320,
+      279
+     ],
+     "inViewport": true,
+     "overlapsBarPx": 0,
+     "gapToBar": 10,
+     "ring": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.712006 0.1",
+     "text": "10 AM – 6 PM Wednesday 8h All day Color Show as Busy Free Add Repeat Remind Place Meet Guests esc close Done ⌘ ↵"
+    }
+   },
+   {
+    "frac": 0.6,
+    "target": {
+     "id": "eli-off-4",
+     "x": 749,
+     "y": 599.75,
+     "label": "Eli off, All day, Friday",
+     "allDay": true,
+     "free": true,
+     "bg": "repeating-linear-gradient(-45deg, rgba(0"
+    },
+    "after": {
+     "selected": [
+      "eli-off-4"
+     ],
+     "dialog": true,
+     "sheet": false,
+     "dialogRect": [
+      407,
+      588,
+      320,
+      279
+     ],
+     "inViewport": true,
+     "overlapsBarPx": 0,
+     "gapToBar": 10,
+     "ring": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.712006 0.1",
+     "text": "Fri All day All day Color Show as Busy Free Add Repeat Remind Place Meet Guests esc close Done ⌘ ↵"
+    }
+   },
+   {
+    "frac": 1,
+    "target": {
+     "id": "eli-6",
+     "x": 755,
+     "y": 599.75,
+     "label": "Eli · Mid, 10 AM – 6 PM, Sunday",
+     "allDay": false,
+     "free": false,
+     "bg": "none"
+    },
+    "after": {
+     "selected": [
+      "eli-6"
+     ],
+     "dialog": true,
+     "sheet": false,
+     "dialogRect": [
+      1009,
+      588,
+      320,
+      279
+     ],
+     "inViewport": true,
+     "overlapsBarPx": 0,
+     "gapToBar": 10,
+     "ring": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.712006 0.1",
+     "text": "10 AM – 6 PM Sunday 8h All day Color Show as Busy Free Add Repeat Remind Place Meet Guests esc close Done ⌘ ↵"
+    }
+   }
+  ],
+  "room": {
+   "rb-focus": {
+    "dialog": true,
+    "overlaps": null,
+    "text": "8 AM – 12 PM Tuesday 4h All day Color Show as Busy Free Add Repeat Remind Place Meet Guests esc close Done ⌘ ↵"
+   },
+   "rb-interview": {
+    "dialog": true,
+    "overlaps": "Overlaps Budget review Color Show as ",
+    "text": "10 AM – 10:45 AM Tuesday 45min All day Overlaps Budget review Color Show as Busy Free Add Repeat Remind Place Meet Guests esc close Done ⌘ ↵"
+   },
+   "rb-standup": {
+    "dialog": true,
+    "overlaps": null,
+    "text": "9 AM – 9:15 AM Tuesday 15min All day Color Show as Busy Free Add Repeat Remind Place Meet Guests esc close Done ⌘ ↵"
+   }
+  }
+ }
+}

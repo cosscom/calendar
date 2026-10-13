@@ -1,0 +1,267 @@
+{
+ "/docs/playground@1440": {
+  "soft": true,
+  "cls": 0,
+  "shifts": [],
+  "frames": [
+   {
+    "t": 23339,
+    "path": "/docs/playground",
+    "h": 678,
+    "pending": true,
+    "nextTop": 1125
+   },
+   {
+    "t": 27033,
+    "path": "/docs/playground",
+    "h": 815,
+    "pending": false,
+    "nextTop": 1262
+   }
+  ]
+ },
+ "/docs/playground@390": {
+  "soft": true,
+  "cls": 0,
+  "shifts": [],
+  "frames": [
+   {
+    "t": 11352,
+    "path": "/docs/playground",
+    "h": 678,
+    "pending": true,
+    "nextTop": 1172
+   },
+   {
+    "t": 12779,
+    "path": "/docs/playground",
+    "h": 1914,
+    "pending": false,
+    "nextTop": 2408
+   }
+  ]
+ },
+ "/docs/views@1440": {
+  "soft": true,
+  "cls": 0,
+  "shifts": [],
+  "frames": [
+   {
+    "t": 1832,
+    "path": "/docs/views",
+    "h": 518,
+    "pending": true,
+    "nextTop": 1163
+   },
+   {
+    "t": 3297,
+    "path": "/docs/views",
+    "h": 655,
+    "pending": false,
+    "nextTop": 1300
+   }
+  ]
+ },
+ "/docs/quick-start@1440": {
+  "soft": true,
+  "cls": 0,
+  "shifts": [],
+  "frames": [
+   {
+    "t": 2021,
+    "path": "/docs/quick-start",
+    "h": 518,
+    "pending": true,
+    "nextTop": 1909
+   },
+   {
+    "t": 3318,
+    "path": "/docs/quick-start",
+    "h": 518,
+    "pending": false,
+    "nextTop": 1909
+   }
+  ]
+ },
+ "/docs/quick-start@390": {
+  "soft": true,
+  "cls": 0,
+  "shifts": [],
+  "frames": [
+   {
+    "t": 2618,
+    "path": "/docs/quick-start",
+    "h": 518,
+    "pending": true,
+    "nextTop": 2212
+   },
+   {
+    "t": 3955,
+    "path": "/docs/quick-start",
+    "h": 518,
+    "pending": false,
+    "nextTop": 2212
+   }
+  ]
+ },
+ "/docs/quick-add-input@1440": {
+  "soft": true,
+  "cls": 0.0002,
+  "shifts": [],
+  "frames": [
+   {
+    "t": 16168,
+    "path": "/docs/quick-add-input",
+    "h": 230,
+    "pending": true,
+    "nextTop": 865
+   },
+   {
+    "t": 16466,
+    "path": "/docs/quick-add-input",
+    "h": 242,
+    "pending": false,
+    "nextTop": 877
+   }
+  ]
+ },
+ "/docs/constraints@1440": {
+  "soft": true,
+  "cls": 0,
+  "shifts": [],
+  "frames": [
+   {
+    "t": 25483,
+    "path": "/docs/constraints",
+    "h": 518,
+    "pending": true,
+    "nextTop": 1431
+   },
+   {
+    "t": 27671,
+    "path": "/docs/constraints",
+    "h": 518,
+    "pending": false,
+    "nextTop": 1431
+   }
+  ]
+ },
+ "nojs:/docs/playground@1440": null,
+ "nojs:/docs/playground@375": null,
+ "nojs:/docs/quick-start@375": null,
+ "nojs:/docs/views@375": null,
+ "nojs:/docs@375": {
+  "sel": "h-104 overflow-hidden rounded-xl border ",
+  "h": 416,
+  "w": 335,
+  "dayHeaders": 0,
+  "hasCalendar": false,
+  "text": "",
+  "children": 1
+ },
+ "nojs:/docs@1440": {
+  "sel": "h-104 overflow-hidden rounded-xl border ",
+  "h": 416,
+  "w": 1136,
+  "dayHeaders": 0,
+  "hasCalendar": false,
+  "text": "",
+  "children": 1
+ },
+ "nojs:/docs/constraints@375": null,
+ "js:/docs/playground@375": {
+  "timeline": [
+   {
+    "t": 1067,
+    "n": -1,
+    "h": -1
+   },
+   {
+    "t": 1383,
+    "n": 7,
+    "h": 1931
+   },
+   {
+    "t": 1669,
+    "n": -1,
+    "h": -1
+   },
+   {
+    "t": 2081,
+    "n": 1,
+    "h": 1931
+   }
+  ],
+  "errors": []
+ },
+ "js:/docs/quick-start@375": {
+  "timeline": [
+   {
+    "t": 433,
+    "n": 7,
+    "h": 518
+   },
+   {
+    "t": 828,
+    "n": -1,
+    "h": -1
+   },
+   {
+    "t": 960,
+    "n": 1,
+    "h": 518
+   }
+  ],
+  "errors": []
+ },
+ "js:/docs/views@375": {
+  "timeline": [
+   {
+    "t": 1305,
+    "n": 7,
+    "h": 927
+   },
+   {
+    "t": 1934,
+    "n": -1,
+    "h": -1
+   },
+   {
+    "t": 2163,
+    "n": 1,
+    "h": 927
+   }
+  ],
+  "errors": []
+ },
+ "js:/docs@375": {
+  "timeline": [
+   {
+    "t": 856,
+    "n": 0,
+    "h": 416
+   },
+   {
+    "t": 20120,
+    "n": 1,
+    "h": 416
+   }
+  ],
+  "errors": []
+ },
+ "js:/docs@1440": {
+  "timeline": [
+   {
+    "t": 2452,
+    "n": 0,
+    "h": 416
+   },
+   {
+    "t": 5964,
+    "n": 7,
+    "h": 416
+   }
+  ],
+  "errors": []
+ }
+}

@@ -2,8 +2,11 @@
 
 /** gutter-zone-labels — zone captions for the hour axis, in the sticky header corner. */
 
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { cn } from "../lib/utils";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
+import { FOCUS_RING } from "./cell-classes";
+import { ZONE_CAPTION } from "./multi-tz-gutter";
 import { useIsClient } from "../lib/use-is-client";
 import { localZone, zoneAbbr } from "../lib/timezone";
 import { useKloqSettings } from "./settings-context";
@@ -16,7 +19,7 @@ interface GutterZoneLabelsProps {
   onPress?: () => void;
 }
 
-export function GutterZoneLabels({ day, onPress }: GutterZoneLabelsProps) {
+export const GutterZoneLabels = memo(function GutterZoneLabels({ day, onPress }: GutterZoneLabelsProps) {
   const g = useKloqSettings();
   const contextDay = useGutterDate();
   const isClient = useIsClient();
@@ -54,44 +57,46 @@ export function GutterZoneLabels({ day, onPress }: GutterZoneLabelsProps) {
     columns.length > 0 ? (
       <span className="flex w-full items-baseline justify-between px-2">
         {columns.map((c) => (
-          <span key={c.timeZone} suppressHydrationWarning>
+          <span key={c.timeZone}>
             {c.label ?? (instant === null ? "" : zoneAbbr(instant, c.timeZone))}
           </span>
         ))}
-        <span suppressHydrationWarning>{mainLabel}</span>
+        <span>{mainLabel}</span>
       </span>
     ) : (
       <span
-        suppressHydrationWarning
         className="flex w-full justify-end pr-2.5"
       >
         {mainLabel}
       </span>
     );
 
-  const caption =
-    "text-[9px] font-medium uppercase tracking-wide text-muted-foreground/50";
-
   if (!onPress) {
     return (
-      <span aria-hidden className={cn("select-none", caption)}>
+      <span aria-hidden className={cn("select-none", ZONE_CAPTION)}>
         {row}
       </span>
     );
   }
   return (
-    <button
-      type="button"
-      onClick={onPress}
-      aria-label="Change time zones"
-      title="Time zones"
-      className={cn(
-        caption,
-        "cursor-pointer rounded-sm outline-none transition-colors",
-        "hover:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring",
-      )}
-    >
-      {row}
-    </button>
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <button
+            type="button"
+            onClick={onPress}
+            aria-label="Change time zones"
+            className={cn(
+              ZONE_CAPTION,
+              "flex min-h-6 cursor-pointer items-center rounded-sm transition-colors hover:bg-accent hover:text-foreground",
+              FOCUS_RING,
+            )}
+          />
+        }
+      >
+        {row}
+      </TooltipTrigger>
+      <TooltipPopup>Time zones</TooltipPopup>
+    </Tooltip>
   );
-}
+});

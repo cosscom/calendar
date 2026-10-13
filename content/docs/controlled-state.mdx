@@ -83,8 +83,8 @@ Controlled, the component cannot know what "undo" means in your store — provid
     "view / defaultView / onViewChange": { type: "KloqView", description: "The current view. Controlled when view is set." },
     "date / defaultDate / onDateChange": { type: "Date", description: "The anchor date. Controlled when date is set." },
     "events / defaultEvents / onEventsChange": { type: "CalEvent[]", description: "The store. Controlled when events is set — persistence off." },
-    onRangeChange: { type: "(start: Date, end: Date) => void", description: "Visible [start, end); fires on mount and every view/date change." },
-    rangePadding: { type: "number | { before, after }", description: "Days to widen the reported range by, so a fetch prefetches the neighbouring page. Default 0." },
+    onRangeChange: { optional: true, type: "(start: Date, end: Date) => void", description: "Visible [start, end); fires on mount and every view/date change." },
+    rangePadding: { optional: true, type: "number | { before, after }", description: "Days to widen the reported range by, so a fetch prefetches the neighbouring page. Default 0." },
     "onUndo / onRedo": { type: "() => void", description: "⌘Z/⇧⌘Z targets in controlled mode; ignored when uncontrolled." },
   }}
 />

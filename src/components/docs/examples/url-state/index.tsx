@@ -11,7 +11,8 @@ import {
   toDateOnlyString,
   type KloqView,
 } from "kloq";
-import { Button } from "@/components/ui/button";
+import { CopyButton } from "@/components/site/copy-button";
+import { Bar } from "../parts";
 
 const NAMED: KloqView[] = ["day", "week", "month", "agenda", "year"];
 
@@ -44,7 +45,6 @@ export default function UrlStateExample() {
   const [search, setSearch] = useState<string | null>(null);
   const { view, date } = useMemo(() => fromQuery(search ?? ""), [search]);
   const [seeds] = useState(() => buildSeedEvents());
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const read = () => setSearch(window.location.search);
@@ -56,26 +56,19 @@ export default function UrlStateExample() {
     return () => window.removeEventListener("popstate", read);
   }, []);
 
+  // a date is somewhere you went, so it gets a history entry; a view is how you are looking at it —
+  // and a narrow box reports the view it collapsed to — so it rewrites the entry it is on
   const navigate = (next: { view?: KloqView; date?: Date }) => {
     const query = toQuery(next.view ?? view, next.date ?? date);
     if (query === search) return;
-    window.history.pushState(null, "", query);
+    if (next.date) window.history.pushState(null, "", query);
+    else window.history.replaceState(null, "", query);
     setSearch(query);
   };
 
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      // clipboard unavailable — the URL is on screen anyway
-    }
-  };
-
   return (
-    <div className="flex flex-col">
-      <div className="h-[26rem]">
+    <div className="@container flex flex-col">
+      <div className="h-104">
         <Kloq
           view={view}
           onViewChange={(v) => navigate({ view: v })}
@@ -85,20 +78,24 @@ export default function UrlStateExample() {
           persistence={false}
           storage={false}
           designMode={false}
-          responsive={false}
         >
           <Kloq.Toolbar />
         </Kloq>
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t px-4 py-2 font-mono text-xs text-muted-foreground">
-        <span className="min-w-0 flex-1 truncate">
-          url <span className="text-foreground">{pathname}{search ?? ""}</span>
+      <Bar edge="top">
+        <span className="min-w-0 flex-1 wrap-anywhere">
+          {pathname}
+          <span className="text-foreground">{search ?? ""}</span>
         </span>
-        <Button size="xs" variant="outline" className="font-mono text-xs" onClick={copyLink}>
-          {copied ? "copied" : "copy link"}
-        </Button>
-      </div>
+        <CopyButton
+          size="xs"
+          variant="outline"
+          showLabel
+          label="Copy link"
+          text={() => window.location.href}
+        />
+      </Bar>
     </div>
   );
 }

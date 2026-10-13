@@ -21,11 +21,11 @@ export interface KloqTheme {
 
 export const THEMES: KloqTheme[] = [
   { id: "coss", name: "Coss", family: "coss", swatch: ["#ffffff", "#262626", "#a3a3a3"] },
-  { id: "midnight", name: "Midnight", family: "coss", swatch: ["#0a0f1e", "#6366f1", "#38bdf8"] },
+  { id: "midnight", name: "Midnight", family: "coss", origin: "dark", swatch: ["#0a0f1e", "#6366f1", "#38bdf8"] },
   { id: "paper", name: "Paper", family: "coss", swatch: ["#f7f2e9", "#3f3428", "#b45309"] },
   { id: "forest", name: "Forest", family: "coss", swatch: ["#f4f7f4", "#166534", "#65a30d"] },
   { id: "ultraviolet", name: "Ultraviolet", family: "coss", swatch: ["#f5f1fe", "#7c3aed", "#d946ef"] },
-  { id: "terminal", name: "Terminal", family: "coss", swatch: ["#0a0f0a", "#22c55e", "#86efac"] },
+  { id: "terminal", name: "Terminal", family: "coss", origin: "dark", swatch: ["#0a0f0a", "#22c55e", "#86efac"] },
   { id: "rose", name: "Rosé", family: "coss", swatch: ["#fdf4f6", "#be185d", "#fb7185"] },
 
   // editor ports: published palettes mapped onto coss tokens in styles/kloq.css
@@ -57,23 +57,62 @@ export const THEMES: KloqTheme[] = [
     credit: "Inspired by ChatGPT", swatch: ["#f9f9f9", "#0d0d0d", "#b4b4b4"] },
 ];
 
-export function getTheme(): string {
-  if (typeof document === "undefined") return "coss";
-  return document.documentElement.getAttribute("data-kloq-theme") ?? "coss";
+// What the last setter asked for and <html> does not show yet: a view transition
+// writes the DOM a frame later, the getters answer from here in the meantime.
+let pendingTheme: string | null = null;
+let pendingDark: boolean | null = null;
+
+function flushPending(): void {
+  const root = document.documentElement;
+  if (pendingTheme !== null) {
+    if (pendingTheme === "coss") root.removeAttribute("data-kloq-theme");
+    else root.setAttribute("data-kloq-theme", pendingTheme);
+    pendingTheme = null;
+  }
+  if (pendingDark !== null) {
+    root.classList.toggle("dark", pendingDark);
+    pendingDark = null;
+  }
 }
 
-/** Applies a theme: stamps <html data-kloq-theme>, persists, and crossfades unless motion is reduced. */
-export function setTheme(id: string): void {
-  const root = document.documentElement;
-  const reduced = prefersReducedMotion();
+export function getTheme(): string {
+  if (typeof document === "undefined") return "coss";
+  return pendingTheme ?? document.documentElement.getAttribute("data-kloq-theme") ?? "coss";
+}
 
-  if (!reduced) {
-    root.classList.add("kloq-theme-fading");
-    window.setTimeout(() => root.classList.remove("kloq-theme-fading"), 260);
+type ViewTransitionDocument = Document & {
+  startViewTransition?: (update: () => void) => { finished: Promise<void> };
+};
+
+/**
+ * Runs `apply` inside one root view transition, so a theme or scheme swap is a single crossfade.
+ * Where the API is missing or motion is reduced, `apply` runs synchronously.
+ */
+export function themeTransition(apply: () => void): void {
+  const doc = document as ViewTransitionDocument;
+  if (typeof doc.startViewTransition !== "function" || prefersReducedMotion()) {
+    apply();
+    return;
   }
+  const root = document.documentElement;
+  root.setAttribute("data-kloq-swapping", "");
+  const done = () => root.removeAttribute("data-kloq-swapping");
+  try {
+    doc.startViewTransition(apply).finished.then(done, done);
+  } catch {
+    done();
+    apply();
+  }
+}
 
-  if (id === "coss") root.removeAttribute("data-kloq-theme");
-  else root.setAttribute("data-kloq-theme", id);
+/**
+ * Applies a theme: stamps <html data-kloq-theme>, persists, and crossfades unless motion is reduced.
+ * `getTheme()` and storage reflect it as soon as this returns; under a crossfade the attribute
+ * itself lands a frame later.
+ */
+export function setTheme(id: string): void {
+  pendingTheme = id;
+  themeTransition(flushPending);
 
   if (!storageEnabled()) return;
   try {
@@ -107,16 +146,10 @@ export function resolveScheme(pref: KloqScheme = getScheme()): "light" | "dark" 
   return pref === "system" ? (systemPrefersDark() ? "dark" : "light") : pref;
 }
 
-/** Applies a scheme; "system" clears the stored preference and follows the OS. */
+/** Applies a scheme; "system" clears the stored preference and follows the OS. Synchronous like `setTheme`. */
 export function setScheme(pref: KloqScheme): void {
-  const root = document.documentElement;
-
-  if (!prefersReducedMotion()) {
-    root.classList.add("kloq-theme-fading");
-    window.setTimeout(() => root.classList.remove("kloq-theme-fading"), 260);
-  }
-
-  root.classList.toggle("dark", resolveScheme(pref) === "dark");
+  pendingDark = resolveScheme(pref) === "dark";
+  themeTransition(flushPending);
 
   if (!storageEnabled()) return;
   try {

@@ -1,0 +1,246 @@
+{
+ "url-state|1440": {
+  "bare": {
+   "url": "?view=week&date=2026-10-13",
+   "switcher": "Week",
+   "title": "October 2026",
+   "cols": 7,
+   "month": false,
+   "readout": "/docs/examples/url-state?view=week&date=2026-10-13",
+   "len": 3,
+   "calls": [
+    "replace ?view=week&date=2026-10-13",
+    "replace ?view=week&date=2026-10-13"
+   ],
+   "box": 910
+  },
+  "bareQuiet": 0,
+  "steps": [
+   {
+    "url": "?view=week&date=2026-10-20",
+    "title": "October 2026",
+    "len": 4
+   },
+   {
+    "url": "?view=week&date=2026-10-27",
+    "title": "Oct – Nov 2026",
+    "len": 5
+   },
+   {
+    "url": "?view=week&date=2026-11-03",
+    "title": "November 2026",
+    "len": 6
+   }
+  ],
+  "backs": [
+   {
+    "url": "?view=week&date=2026-10-27",
+    "title": "Oct – Nov 2026",
+    "switcher": "Week",
+    "path": "/docs/examples/url-state"
+   },
+   {
+    "url": "?view=week&date=2026-10-20",
+    "title": "October 2026",
+    "switcher": "Week",
+    "path": "/docs/examples/url-state"
+   },
+   {
+    "url": "?view=week&date=2026-10-13",
+    "title": "October 2026",
+    "switcher": "Week",
+    "path": "/docs/examples/url-state"
+   }
+  ],
+  "fourthBack": "/docs/examples",
+  "forwardAgain": {
+   "url": "?view=week&date=2026-10-13",
+   "switcher": "Week",
+   "title": "October 2026",
+   "cols": 7,
+   "month": false,
+   "readout": "/docs/examples/url-state?view=week&date=2026-10-13",
+   "len": 6,
+   "calls": [
+    "replace ?view=week&date=2026-10-13",
+    "replace ?view=week&date=2026-10-13"
+   ],
+   "box": 910
+  },
+  "viewSwitch": {
+   "before": {
+    "url": "?view=week&date=2026-10-13",
+    "len": 4
+   },
+   "picked": true,
+   "after": {
+    "url": "?view=month&date=2026-10-13",
+    "len": 4,
+    "switcher": "Month"
+   },
+   "afterNext": {
+    "url": "?view=month&date=2026-11-01",
+    "len": 5,
+    "switcher": "Month"
+   },
+   "afterBack": {
+    "url": "?view=month&date=2026-10-13",
+    "len": 5,
+    "switcher": "Month",
+    "title": "October 2026"
+   }
+  },
+  "reloads": {
+   "?view=week&date=2026-11-04": {
+    "url": "?view=week&date=2026-11-04",
+    "switcher": "Week",
+    "title": "November 2026",
+    "cols": 7,
+    "calls": [
+     "replace ?view=week&date=2026-11-04",
+     "replace ?view=week&date=2026-11-04"
+    ]
+   },
+   "?view=day&date=2026-11-04": {
+    "url": "?view=day&date=2026-11-04",
+    "switcher": "Day",
+    "title": "Wednesday, November 4, 2026",
+    "cols": 1,
+    "calls": [
+     "replace ?view=day&date=2026-11-04",
+     "replace ?view=day&date=2026-11-04"
+    ]
+   },
+   "?view=month&date=2026-11-04": {
+    "url": "?view=month&date=2026-11-04",
+    "switcher": "Month",
+    "title": "November 2026",
+    "cols": 7,
+    "calls": [
+     "replace ?view=month&date=2026-11-04",
+     "replace ?view=month&date=2026-11-04"
+    ]
+   },
+   "?view=3&date=2026-11-04": {
+    "url": "?view=3&date=2026-11-04",
+    "switcher": "3 days",
+    "title": "November 2026",
+    "cols": 3,
+    "calls": [
+     "replace ?view=3&date=2026-11-04",
+     "replace ?view=3&date=2026-11-04"
+    ]
+   },
+   "?view=agenda&date=2026-11-04": {
+    "url": "?view=agenda&date=2026-11-04",
+    "switcher": "Schedule",
+    "title": "Nov – Dec 2026",
+    "cols": null,
+    "calls": [
+     "replace ?view=agenda&date=2026-11-04",
+     "replace ?view=agenda&date=2026-11-04"
+    ]
+   },
+   "?view=bogus&date=2026-02-31": {
+    "url": "?view=week&date=2026-10-13",
+    "switcher": "Week",
+    "title": "October 2026",
+    "cols": 7,
+    "calls": [
+     "replace ?view=week&date=2026-10-13",
+     "replace ?view=week&date=2026-10-13"
+    ]
+   }
+  },
+  "resize": {
+   "start": {
+    "url": "?view=week&date=2026-11-04",
+    "switcher": "Week",
+    "title": "November 2026",
+    "cols": 7,
+    "readout": "/docs/examples/url-state?view=week&date=2026-11-04",
+    "len": 11,
+    "box": 910
+   },
+   "afterNext": {
+    "url": "?view=week&date=2026-11-11",
+    "switcher": "Week",
+    "title": "November 2026",
+    "cols": 7,
+    "readout": "/docs/examples/url-state?view=week&date=2026-11-11",
+    "len": 12,
+    "box": 910
+   },
+   "resized": {
+    "url": "?view=day&date=2026-11-11",
+    "switcher": "Day",
+    "title": "Wed, Nov 11",
+    "cols": 1,
+    "readout": "/docs/examples/url-state?view=day&date=2026-11-11",
+    "len": 12,
+    "box": 333
+   },
+   "back": {
+    "url": "?view=week&date=2026-11-04",
+    "switcher": "Day",
+    "title": "Wed, Nov 4",
+    "cols": 1,
+    "readout": "/docs/examples/url-state?view=week&date=2026-11-04",
+    "len": 12,
+    "box": 333
+   },
+   "backSettled": {
+    "url": "?view=week&date=2026-11-04",
+    "switcher": "Day",
+    "title": "Wed, Nov 4",
+    "cols": 1,
+    "readout": "/docs/examples/url-state?view=week&date=2026-11-04",
+    "len": 12,
+    "box": 333
+   },
+   "forward": {
+    "url": "?view=day&date=2026-11-11",
+    "switcher": "Day",
+    "title": "Wed, Nov 11",
+    "cols": 1,
+    "readout": "/docs/examples/url-state?view=day&date=2026-11-11",
+    "len": 12,
+    "box": 333
+   },
+   "resizedHome": {
+    "url": "?view=week&date=2026-11-11",
+    "switcher": "Week",
+    "title": "November 2026",
+    "cols": 7,
+    "readout": "/docs/examples/url-state?view=week&date=2026-11-11",
+    "len": 12,
+    "box": 910
+   },
+   "backHome": {
+    "url": "?view=week&date=2026-11-04",
+    "switcher": "Week",
+    "title": "November 2026",
+    "cols": 7,
+    "readout": "/docs/examples/url-state?view=week&date=2026-11-04",
+    "len": 12,
+    "box": 910
+   },
+   "calls": [
+    "replace ?view=week&date=2026-11-04",
+    "replace ?view=week&date=2026-11-04",
+    "push ?view=week&date=2026-11-11",
+    "replace ?view=day&date=2026-11-11",
+    "replace ?view=week&date=2026-11-11"
+   ]
+  },
+  "copied": {
+   "clip": "http://localhost:3217/docs/examples/url-state?view=week&date=2026-10-13",
+   "href": "http://localhost:3217/docs/examples/url-state?view=week&date=2026-10-13"
+  },
+  "errors": [
+   "./packages/kloq/src/timeline/timeline-app.tsx:18:1\nError: Export setConflictScope doesn't exist in target module\n  16 | import { formatInstant } from \"../lib/instant\";\n  17 | import { allows, NO_CONSTRAINTS } from \"../lib/constraints\";\n> 18 | import { setConflictScope } from \"../lib/conflicts\";\n    ",
+   "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+   "pageerror: ./packages/kloq/src/timeline/timeline-app.tsx:18:1\nError: Export setConflictScope doesn't exist in target module\n  16 | import { formatInstant } from \"../lib/instant\";\n  17 | import { allows, NO_CONSTRAINTS } from \"../lib/constraints\";\n> 18 | import { setConflictScope } from \"../lib/conflicts\";\n    "
+  ]
+ }
+}

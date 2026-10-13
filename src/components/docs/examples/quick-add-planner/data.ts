@@ -1,10 +1,11 @@
 import { instantAt, resolveView, type CalEvent } from "kloq";
 
-/** Each phrase exercises a different part of the grammar; all three parse with full confidence. */
+/** Each phrase exercises a different part of the grammar; the last one has a length the range overrules. */
 export const PHRASES = [
   "Deep work tomorrow from 9 to 11",
   "Lunch with Sam friday 1pm at Dishoom",
-  "Review tuesday 2-3pm with jules@acme.com",
+  "Sync tuesday 2-3pm with jo@acme.com",
+  "Retro thursday 2-3pm for 45 mins",
 ];
 
 /** A light week so the planner has something to slot around. */

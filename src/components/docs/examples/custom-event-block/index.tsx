@@ -7,13 +7,12 @@ import {
   EVENT_COLORS,
   formatDurationShort,
   Kloq,
-  KloqNav,
-  KloqToolbar,
   useKloqSettings,
   type EventBlockProps,
 } from "kloq";
 import { CircleCheck, CircleX, Clock, LoaderCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Dot } from "../parts";
 import { deployById, deployEvents, STATUS_COLOR, type DeployStatus } from "./data";
 
 const STATUS_ICON = {
@@ -22,8 +21,6 @@ const STATUS_ICON = {
   failed: CircleX,
   queued: Clock,
 } satisfies Record<DeployStatus, typeof Clock>;
-
-const PROGRESS_KEYFRAMES = "@keyframes deploy-progress{from{width:15%}to{width:85%}}";
 
 function DeployBlock({
   event,
@@ -87,7 +84,7 @@ function DeployBlock({
       }}
     >
       {/* text and the stripe clip here; the resize zones below sit outside the box */}
-      <div className="absolute inset-0 overflow-hidden rounded-[inherit]">
+      <div className="@container absolute inset-0 overflow-hidden rounded-[inherit]">
         <span aria-hidden className={cn("absolute inset-y-0 left-0 w-1", c.bar)} />
         <div
           className={cn(
@@ -100,15 +97,19 @@ function DeployBlock({
               aria-hidden
               className={cn("size-3 shrink-0", status === "running" && "motion-safe:animate-spin")}
             />
-            <span className="truncate text-xs font-medium leading-none">{event.title}</span>
+            <span className="min-w-0 truncate text-xs font-medium leading-none">{event.title}</span>
+            {/* a short block has one line: the time gives way to the title until the block is wide enough for both */}
             {compact ? (
-              <span data-slot="event-time" className="ml-auto shrink-0 font-mono text-[10px] text-muted-foreground tabular-nums">
+              <span
+                data-slot="event-time"
+                className="ml-auto hidden shrink-0 font-mono text-3xs text-muted-foreground tabular-nums @3xs:inline"
+              >
                 {time}
               </span>
             ) : null}
           </div>
           {compact ? null : (
-            <div className="flex items-baseline justify-between gap-2 font-mono text-[10px] text-muted-foreground tabular-nums">
+            <div className="flex items-baseline justify-between gap-2 font-mono text-3xs text-muted-foreground tabular-nums">
               <span data-slot="event-time" className="truncate">
                 {time}
               </span>
@@ -117,17 +118,9 @@ function DeployBlock({
           )}
         </div>
         {status === "running" ? (
-          <>
-            <style href="deploy-progress" precedence="default">
-              {PROGRESS_KEYFRAMES}
-            </style>
-            <span aria-hidden className="absolute inset-x-0 bottom-0 h-0.5 bg-border">
-              <span
-                className={cn("block h-full", c.bar)}
-                style={{ animation: "deploy-progress 4s ease-in-out infinite alternate" }}
-              />
-            </span>
-          </>
+          <span aria-hidden className="absolute inset-x-0 bottom-0 h-0.5 bg-border">
+            <span className={cn("block h-full w-3/5 motion-safe:animate-pulse", c.bar)} />
+          </span>
         ) : null}
       </div>
 
@@ -151,10 +144,10 @@ function DeployBlock({
 
 function Legend() {
   return (
-    <ul className="flex items-center gap-3 font-mono text-xs text-muted-foreground">
+    <ul className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted-foreground">
       {(Object.keys(STATUS_COLOR) as DeployStatus[]).map((status) => (
         <li key={status} className="flex items-center gap-1.5">
-          <span className={cn("size-1.5 rounded-full", EVENT_COLORS[STATUS_COLOR[status]].bar)} />
+          <Dot className={EVENT_COLORS[STATUS_COLOR[status]].bar} />
           {status}
         </li>
       ))}
@@ -162,24 +155,28 @@ function Legend() {
   );
 }
 
+const SLOTS = { EventBlock: DeployBlock };
+
 export default function CustomEventBlockExample() {
   const [events] = useState(() => deployEvents(new Date()));
   return (
-    <div className="h-[28rem]">
-      <Kloq
-        defaultEvents={events}
-        defaultView={3}
-        components={{ EventBlock: DeployBlock }}
-        workingHours={false}
-        persistence={false}
-        designMode={false}
-        storage={false}
-      >
-        <KloqToolbar>
-          <KloqNav />
-          <Legend />
-        </KloqToolbar>
-      </Kloq>
+    <div className="@container flex flex-col">
+      <div className="h-136">
+        <Kloq
+          defaultEvents={events}
+          defaultView={3}
+          components={SLOTS}
+          workingHours={false}
+          persistence={false}
+          designMode={false}
+          storage={false}
+        >
+          <Kloq.Toolbar>
+            <Kloq.Nav />
+            <Legend />
+          </Kloq.Toolbar>
+        </Kloq>
+      </div>
     </div>
   );
 }

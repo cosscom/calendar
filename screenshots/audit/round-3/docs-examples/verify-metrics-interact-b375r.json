@@ -1,0 +1,67 @@
+{
+ "server-sync|375": {
+  "idle": {
+   "status": "idle",
+   "syncing": 0,
+   "log": [
+    "no commits yet — drag an event, then flip the switch and drag again"
+   ],
+   "blocks": 2,
+   "switcher": "Day",
+   "sliderFont": "\"Geist Mono\""
+  },
+  "dragged": true,
+  "timeline": [
+   "idle|0"
+  ],
+  "committed": {
+   "status": "idle",
+   "syncing": 0,
+   "log": [
+    "no commits yet — drag an event, then flip the switch and drag again"
+   ],
+   "blocks": 2,
+   "switcher": "Day",
+   "sliderFont": "\"Geist Mono\""
+  },
+  "FAILED": "locator.click: Timeout 8000ms exceeded. | Call log: | \u001b[2m  - waiting for locator('[data-example=\"server-sync\"]').getByRole('switch')\u001b[22m",
+  "errors": []
+ },
+ "custom-persistence|375": {
+  "keysBefore": [],
+  "switcher": "Day",
+  "blocks": 2,
+  "keysAfterDrag": [],
+  "FAILED": "locator.click: Timeout 8000ms exceeded. | Call log: | \u001b[2m  - waiting for locator('[data-example=\"custom-persistence\"]').getByRole('radio', { name: 'globex' })\u001b[22m",
+  "errors": []
+ },
+ "commands-and-keys|375": {
+  "switcher": "Day",
+  "palette": true,
+  "focusOptions": [
+   "▶ Quick add “focus”Tue, Oct 13 · 2 AM – 2:30 A",
+   "Book a focus block"
+  ],
+  "focusStatus": "click inside the calendar first — keys are scoped to it",
+  "focusCreated": [],
+  "options": [
+   "Optimistic sync",
+   "An async load pulls the server copy in a",
+   "Try it live on the demo: open design mod",
+   "The demo app ships a FakeServer (src/dem",
+   "Custom ⌘K commands"
+  ],
+  "status": "click inside the calendar first — keys are scoped to it",
+  "clip": {
+   "vevents": 0,
+   "summaries": []
+  },
+  "sheet": {
+   "customize": [
+    "Customize shortcuts…"
+   ]
+  },
+  "bindingsOpened": 1,
+  "errors": []
+ }
+}

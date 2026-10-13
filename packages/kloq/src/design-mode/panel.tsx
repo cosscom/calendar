@@ -1,11 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { ChevronDown, ChevronsDownUp, ChevronsUpDown, GripHorizontal, X } from "lucide-react";
+import { ChevronDown, ChevronsDownUp, ChevronsUpDown, GripHorizontal, Move, X } from "lucide-react";
 import { cn } from "../lib/utils";
+import { Button } from "../ui/button";
+import { Label } from "../ui/label";
+import { SegmentedControl, SegmentedControlItem } from "../ui/segmented-control";
+import { Slider } from "../ui/slider";
+import { Switch } from "../ui/switch";
 import type { Corner, PanelState } from "./panel-state";
-
-/* ── frame ───────────────────────────────────────────────────────── */
 
 interface PanelContextValue {
   open: Record<string, boolean>;
@@ -14,11 +17,12 @@ interface PanelContextValue {
 const PanelContext = React.createContext<PanelContextValue | null>(null);
 
 const CORNER_CLASS: Record<Corner, string> = {
-  tl: "top-4 left-4",
-  tr: "top-4 right-4",
-  bl: "bottom-4 left-4",
-  br: "bottom-4 right-4",
+  tl: "items-start justify-start",
+  tr: "items-start justify-end",
+  bl: "items-end justify-start",
+  br: "items-end justify-end",
 };
+const NEXT_CORNER: Record<Corner, Corner> = { tl: "tr", tr: "br", br: "bl", bl: "tl" };
 
 interface PanelProps {
   state: PanelState;
@@ -36,9 +40,10 @@ export const Panel = React.forwardRef<HTMLDivElement, PanelProps>(function Panel
   const [drag, setDrag] = React.useState<{ dx: number; dy: number } | null>(null);
 
   const onHandleDown = (e: React.PointerEvent) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || (e.target as Element).closest("button")) return;
     e.preventDefault();
     const el = innerRef.current!;
+    const frame = el.parentElement!.getBoundingClientRect();
     const start = { x: e.clientX, y: e.clientY };
     const rect = el.getBoundingClientRect();
     el.setPointerCapture(e.pointerId);
@@ -49,7 +54,8 @@ export const Panel = React.forwardRef<HTMLDivElement, PanelProps>(function Panel
       el.removeEventListener("pointerup", up);
       const cx = rect.left + rect.width / 2 + (ev.clientX - start.x);
       const cy = rect.top + rect.height / 2 + (ev.clientY - start.y);
-      const corner: Corner = `${cy < innerHeight / 2 ? "t" : "b"}${cx < innerWidth / 2 ? "l" : "r"}` as Corner;
+      const corner =
+        `${cy < frame.top + frame.height / 2 ? "t" : "b"}${cx < frame.left + frame.width / 2 ? "l" : "r"}` as Corner;
       setDrag(null);
       patch({ corner });
     };
@@ -69,75 +75,70 @@ export const Panel = React.forwardRef<HTMLDivElement, PanelProps>(function Panel
   return (
     <PanelContext.Provider value={ctx}>
       <div
-        ref={innerRef}
-        data-dm-panel
         className={cn(
-          "pointer-events-auto fixed z-[3] flex w-72 max-h-[calc(100dvh-2rem)] flex-col overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-(--shadow-lg)",
+          // clear of the calendar's own toolbar row at the top and the hint bar at the bottom
+          "pointer-events-none absolute inset-x-4 top-14 bottom-12 z-20 flex max-sm:inset-x-2 max-sm:items-end",
           CORNER_CLASS[state.corner],
-          drag ? "transition-none" : "transition-[top,left,right,bottom] duration-200",
         )}
-        style={drag ? { transform: `translate(${drag.dx}px, ${drag.dy}px)` } : undefined}
       >
         <div
-          className="flex shrink-0 cursor-grab select-none items-center gap-1 border-b px-2 py-1.5 active:cursor-grabbing"
-          onPointerDown={onHandleDown}
+          ref={innerRef}
+          data-dm-panel
+          role="region"
+          aria-label="Design mode"
+          className="pointer-events-auto flex max-h-full w-72 flex-col overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-lg max-sm:max-h-3/5 max-sm:w-full"
+          style={drag ? { transform: `translate(${drag.dx}px, ${drag.dy}px)` } : undefined}
         >
-          <GripHorizontal className="size-3.5 text-muted-foreground" aria-hidden />
-          <span className="ml-1 flex-1 font-sans text-[0.8125rem] font-semibold">Design</span>
-          <IconButton
-            label={allOpen ? "Collapse all sections" : "Expand all sections"}
-            onClick={() =>
-              patch({
-                open: Object.fromEntries(Object.keys(state.open).map((k) => [k, !allOpen])),
-              })
-            }
+          <div
+            className="flex shrink-0 cursor-grab select-none items-center gap-1 border-b py-1 pr-1 pl-2 active:cursor-grabbing"
+            onPointerDown={onHandleDown}
           >
-            {allOpen ? <ChevronsDownUp className="size-3.5" /> : <ChevronsUpDown className="size-3.5" />}
-          </IconButton>
-          <IconButton
-            label={state.collapsed ? "Expand panel" : "Collapse panel"}
-            onClick={() => patch({ collapsed: !state.collapsed })}
-          >
-            <ChevronDown className={cn("size-3.5 transition-transform", state.collapsed && "-rotate-90")} />
-          </IconButton>
-          <IconButton label="Close design mode (⌥D)" onClick={onClose}>
-            <X className="size-3.5" />
-          </IconButton>
-        </div>
-        {state.collapsed ? null : (
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain font-mono text-xs">
-            {children}
+            <GripHorizontal className="size-3.5 text-muted-foreground" aria-hidden />
+            <span className="ml-1 flex-1 font-sans text-sm font-semibold">Design</span>
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              className="max-sm:hidden"
+              aria-label="Move panel to the next corner"
+              onClick={() => patch({ corner: NEXT_CORNER[state.corner] })}
+            >
+              <Move />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label={allOpen ? "Collapse all sections" : "Expand all sections"}
+              onClick={() =>
+                patch({
+                  open: Object.fromEntries(Object.keys(state.open).map((k) => [k, !allOpen])),
+                })
+              }
+            >
+              {allOpen ? <ChevronsDownUp /> : <ChevronsUpDown />}
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label={state.collapsed ? "Expand panel" : "Collapse panel"}
+              aria-expanded={!state.collapsed}
+              onClick={() => patch({ collapsed: !state.collapsed })}
+            >
+              <ChevronDown className={cn("transition-transform", state.collapsed && "-rotate-90")} />
+            </Button>
+            <Button variant="ghost" size="icon-xs" aria-label="Close design mode" onClick={onClose}>
+              <X />
+            </Button>
           </div>
-        )}
+          {state.collapsed ? null : (
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain font-mono text-xs">
+              {children}
+            </div>
+          )}
+        </div>
       </div>
     </PanelContext.Provider>
   );
 });
-
-function IconButton({
-  label,
-  onClick,
-  children,
-}: {
-  label: string;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      onClick={onClick}
-      onPointerDown={(e) => e.stopPropagation()}
-      className="flex size-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
-    >
-      {children}
-    </button>
-  );
-}
-
-/* ── sections ────────────────────────────────────────────────────── */
 
 export function Section({
   id,
@@ -153,24 +154,35 @@ export function Section({
 }) {
   const ctx = React.useContext(PanelContext)!;
   const open = ctx.open[id] ?? false;
+  const bodyId = `dm-section-${id}`;
   return (
     <section className="border-b last:border-b-0">
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => ctx.toggle(id)}
-        className="flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left hover:bg-accent/50"
-      >
-        <ChevronDown
-          className={cn("size-3.5 shrink-0 text-muted-foreground transition-transform", !open && "-rotate-90")}
-          aria-hidden
-        />
-        <span className="font-sans text-xs font-semibold">{title}</span>
-        {!open && summary ? (
-          <span className="ml-auto truncate text-muted-foreground tabular-nums">{summary}</span>
-        ) : null}
-      </button>
-      {open ? <div className="flex flex-col gap-2 px-3 pb-3">{children}</div> : null}
+      <div className="p-1">
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-expanded={open}
+          aria-controls={open ? bodyId : undefined}
+          onClick={() => ctx.toggle(id)}
+          className="w-full justify-start"
+        >
+          <ChevronDown
+            className={cn("text-muted-foreground transition-transform", !open && "-rotate-90")}
+            aria-hidden
+          />
+          <span className="font-semibold">{title}</span>
+          {!open && summary ? (
+            <span className="ml-auto min-w-0 truncate font-mono text-xs font-normal text-muted-foreground tabular-nums">
+              {summary}
+            </span>
+          ) : null}
+        </Button>
+      </div>
+      {open ? (
+        <div id={bodyId} className="flex flex-col gap-2 px-3 pb-3">
+          {children}
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -204,17 +216,12 @@ export function Toggle({
   onChange: (on: boolean) => void;
 }) {
   return (
-    <label htmlFor={id} className="flex cursor-pointer items-center justify-between gap-3">
-      <span className="font-sans text-xs">{label}</span>
-      <input
-        id={id}
-        type="checkbox"
-        role="switch"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        className="dm-switch"
-      />
-    </label>
+    <div className="flex min-h-6 items-center justify-between gap-3">
+      <Label htmlFor={id} size="sm" className="cursor-pointer font-normal">
+        {label}
+      </Label>
+      <Switch id={id} checked={checked} onCheckedChange={(v) => onChange(v === true)} />
+    </div>
   );
 }
 
@@ -230,22 +237,18 @@ export function Segmented<T extends string | number>({
   onChange: (v: T) => void;
 }) {
   return (
-    <div role="group" aria-label={label} className="flex items-center rounded-md border p-0.5">
+    <SegmentedControl<T>
+      size="sm"
+      aria-label={label}
+      value={value}
+      onValueChange={(v) => onChange(v as T)}
+    >
       {options.map((o) => (
-        <button
-          key={String(o.value)}
-          type="button"
-          aria-pressed={value === o.value}
-          onClick={() => onChange(o.value)}
-          className={cn(
-            "flex-1 cursor-pointer rounded-[5px] px-1.5 py-0.5 font-sans text-[11px] text-muted-foreground transition-colors",
-            value === o.value && "bg-accent text-foreground",
-          )}
-        >
+        <SegmentedControlItem<T> key={String(o.value)} value={o.value}>
           {o.label}
-        </button>
+        </SegmentedControlItem>
       ))}
-    </div>
+    </SegmentedControl>
   );
 }
 
@@ -266,22 +269,26 @@ export function Range({
   unit?: string;
   onChange: (v: number) => void;
 }) {
+  const id = React.useId();
   return (
-    <label className="flex items-center gap-2">
-      <span className="w-14 shrink-0 text-muted-foreground">{label}</span>
-      <input
-        type="range"
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-baseline justify-between gap-2">
+        <span id={id} className="text-muted-foreground">
+          {label}
+        </span>
+        <span className="tabular-nums">
+          {value}
+          {unit}
+        </span>
+      </div>
+      <Slider
+        aria-labelledby={id}
+        value={value}
         min={min}
         max={max}
         step={step}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className="dm-range min-w-0 flex-1"
+        onValueChange={(v) => onChange(Array.isArray(v) ? v[0] : v)}
       />
-      <span className="w-12 shrink-0 text-right tabular-nums">
-        {value}
-        {unit}
-      </span>
-    </label>
+    </div>
   );
 }

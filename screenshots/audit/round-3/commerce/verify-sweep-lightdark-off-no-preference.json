@@ -1,0 +1,2817 @@
+[
+ {
+  "name": "waitlist",
+  "url": "/waitlist",
+  "flag": "off",
+  "scheme": "light",
+  "w": 320,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [
+   "/waitlist"
+  ],
+  "finalPath": "/pricing",
+  "dim": [],
+  "revealCount": 7,
+  "probe": {
+   "vw": 320,
+   "overflow": false,
+   "scrollWidth": 320,
+   "wide": [],
+   "title": "Pricing — free on npm, or license the source · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Your invite is on the calendar.",
+    "size": "36px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:36px/600": 1,
+    "h2:24px/600": 1,
+    "h2:30px/600": 3,
+    "h3:18px/600": 2,
+    "h2:36px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free' -> /docs/installation",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'npm install kloq' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "pricing",
+  "url": "/pricing",
+  "flag": "off",
+  "scheme": "light",
+  "w": 320,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/pricing",
+  "dim": [],
+  "revealCount": 7,
+  "probe": {
+   "vw": 320,
+   "overflow": false,
+   "scrollWidth": 320,
+   "wide": [],
+   "title": "Pricing — free on npm, or license the source · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Your invite is on the calendar.",
+    "size": "36px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:36px/600": 1,
+    "h2:24px/600": 1,
+    "h2:30px/600": 3,
+    "h3:18px/600": 2,
+    "h2:36px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free' -> /docs/installation",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'npm install kloq' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "compare",
+  "url": "/compare",
+  "flag": "off",
+  "scheme": "light",
+  "w": 320,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/compare",
+  "dim": [],
+  "revealCount": 4,
+  "probe": {
+   "vw": 320,
+   "overflow": false,
+   "scrollWidth": 320,
+   "wide": [],
+   "title": "kloq compared — FullCalendar, react-big-calendar and Schedule-X",
+   "h1Count": 1,
+   "h1": {
+    "text": "We left the losses in.",
+    "size": "36px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:36px/600": 1,
+    "h2:30px/600": 2,
+    "h3:24px/600": 3
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free from npm' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "compare-fullcalendar",
+  "url": "/compare/fullcalendar",
+  "flag": "off",
+  "scheme": "light",
+  "w": 320,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/compare/fullcalendar",
+  "dim": [],
+  "revealCount": 10,
+  "probe": {
+   "vw": 320,
+   "overflow": false,
+   "scrollWidth": 320,
+   "wide": [],
+   "title": "kloq vs FullCalendar — an honest FullCalendar alternative for React",
+   "h1Count": 1,
+   "h1": {
+    "text": "FullCalendar is the safer choice for most teams. kloq is the",
+    "size": "32px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:32px/600": 1,
+    "h2:30px/600": 5,
+    "h3:18px/600": 8
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Install' -> /docs/installation",
+    "main: 'FullCalendar pricing' -> https://fullcalendar.io/pricing",
+    "main: 'Install free from npm' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "compare-react-big-calendar",
+  "url": "/compare/react-big-calendar",
+  "flag": "off",
+  "scheme": "light",
+  "w": 320,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/compare/react-big-calendar",
+  "dim": [],
+  "revealCount": 10,
+  "probe": {
+   "vw": 320,
+   "overflow": false,
+   "scrollWidth": 320,
+   "wide": [],
+   "title": "kloq vs react-big-calendar — an honest react-big-calendar alternative",
+   "h1Count": 1,
+   "h1": {
+    "text": "react-big-calendar is free, complete and everywhere. kloq is",
+    "size": "32px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:32px/600": 1,
+    "h2:30px/600": 5,
+    "h3:18px/600": 8
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free from npm' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "compare-schedule-x",
+  "url": "/compare/schedule-x",
+  "flag": "off",
+  "scheme": "light",
+  "w": 320,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/compare/schedule-x",
+  "dim": [],
+  "revealCount": 10,
+  "probe": {
+   "vw": 320,
+   "overflow": false,
+   "scrollWidth": 320,
+   "wide": [],
+   "title": "kloq vs Schedule-X — an honest Schedule-X alternative for React",
+   "h1Count": 1,
+   "h1": {
+    "text": "Schedule-X charges for dragging. kloq gives every interactio",
+    "size": "32px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:32px/600": 1,
+    "h2:30px/600": 5,
+    "h3:18px/600": 8
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free from npm' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "compare-unknown",
+  "url": "/compare/nope",
+  "flag": "off",
+  "scheme": "light",
+  "w": 320,
+  "motion": "no-preference",
+  "status": 404,
+  "chain": [],
+  "finalPath": "/compare/nope",
+  "dim": [],
+  "revealCount": 0,
+  "probe": {
+   "vw": 320,
+   "overflow": false,
+   "scrollWidth": 320,
+   "wide": [],
+   "title": "Page not found · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "404 — page not found\n4:\n4",
+    "size": "16px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:16px/400": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Install' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+ },
+ {
+  "name": "token-ask",
+  "url": "/registry/token",
+  "flag": "off",
+  "scheme": "light",
+  "w": 320,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/registry/token",
+  "dim": [],
+  "revealCount": 0,
+  "probe": {
+   "vw": 320,
+   "overflow": false,
+   "scrollWidth": 320,
+   "wide": [],
+   "title": "kloq — your token · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Get a sign-in link.",
+    "size": "36px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:36px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Install' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "token-sent",
+  "url": "/registry/token?sent=1",
+  "flag": "off",
+  "scheme": "light",
+  "w": 320,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/registry/token?sent=1",
+  "dim": [],
+  "revealCount": 0,
+  "probe": {
+   "vw": 320,
+   "overflow": false,
+   "scrollWidth": 320,
+   "wide": [],
+   "title": "kloq — your token · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Get a sign-in link.",
+    "size": "36px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:36px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Install' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "token-expired",
+  "url": "/registry/token?expired=1",
+  "flag": "off",
+  "scheme": "light",
+  "w": 320,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/registry/token?expired=1",
+  "dim": [],
+  "revealCount": 0,
+  "probe": {
+   "vw": 320,
+   "overflow": false,
+   "scrollWidth": 320,
+   "wide": [],
+   "title": "kloq — your token · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Get a sign-in link.",
+    "size": "36px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:36px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Install' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "token-badkey",
+  "url": "/registry/token?k=not.a-key",
+  "flag": "off",
+  "scheme": "light",
+  "w": 320,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/registry/token?k=not.a-key",
+  "dim": [],
+  "revealCount": 0,
+  "probe": {
+   "vw": 320,
+   "overflow": false,
+   "scrollWidth": 320,
+   "wide": [],
+   "title": "kloq — your token · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Get a sign-in link.",
+    "size": "36px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:36px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Install' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "welcome-nosession",
+  "url": "/registry/welcome",
+  "flag": "off",
+  "scheme": "light",
+  "w": 320,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [
+   "/registry/welcome"
+  ],
+  "finalPath": "/pricing",
+  "dim": [],
+  "revealCount": 7,
+  "probe": {
+   "vw": 320,
+   "overflow": false,
+   "scrollWidth": 320,
+   "wide": [],
+   "title": "Pricing — free on npm, or license the source · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Your invite is on the calendar.",
+    "size": "36px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:36px/600": 1,
+    "h2:24px/600": 1,
+    "h2:30px/600": 3,
+    "h3:18px/600": 2,
+    "h2:36px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free' -> /docs/installation",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'npm install kloq' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "waitlist",
+  "url": "/waitlist",
+  "flag": "off",
+  "scheme": "light",
+  "w": 375,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [
+   "/waitlist"
+  ],
+  "finalPath": "/pricing",
+  "dim": [],
+  "revealCount": 7,
+  "probe": {
+   "vw": 375,
+   "overflow": false,
+   "scrollWidth": 375,
+   "wide": [],
+   "title": "Pricing — free on npm, or license the source · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Your invite is on the calendar.",
+    "size": "36px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:36px/600": 1,
+    "h2:24px/600": 1,
+    "h2:30px/600": 3,
+    "h3:18px/600": 2,
+    "h2:36px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free' -> /docs/installation",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'npm install kloq' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "pricing",
+  "url": "/pricing",
+  "flag": "off",
+  "scheme": "light",
+  "w": 375,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/pricing",
+  "dim": [],
+  "revealCount": 7,
+  "probe": {
+   "vw": 375,
+   "overflow": false,
+   "scrollWidth": 375,
+   "wide": [],
+   "title": "Pricing — free on npm, or license the source · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Your invite is on the calendar.",
+    "size": "36px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:36px/600": 1,
+    "h2:24px/600": 1,
+    "h2:30px/600": 3,
+    "h3:18px/600": 2,
+    "h2:36px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free' -> /docs/installation",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'npm install kloq' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "compare",
+  "url": "/compare",
+  "flag": "off",
+  "scheme": "light",
+  "w": 375,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/compare",
+  "dim": [],
+  "revealCount": 4,
+  "probe": {
+   "vw": 375,
+   "overflow": false,
+   "scrollWidth": 375,
+   "wide": [],
+   "title": "kloq compared — FullCalendar, react-big-calendar and Schedule-X",
+   "h1Count": 1,
+   "h1": {
+    "text": "We left the losses in.",
+    "size": "36px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:36px/600": 1,
+    "h2:30px/600": 2,
+    "h3:24px/600": 3
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free from npm' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "compare-fullcalendar",
+  "url": "/compare/fullcalendar",
+  "flag": "off",
+  "scheme": "light",
+  "w": 375,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/compare/fullcalendar",
+  "dim": [],
+  "revealCount": 10,
+  "probe": {
+   "vw": 375,
+   "overflow": false,
+   "scrollWidth": 375,
+   "wide": [],
+   "title": "kloq vs FullCalendar — an honest FullCalendar alternative for React",
+   "h1Count": 1,
+   "h1": {
+    "text": "FullCalendar is the safer choice for most teams. kloq is the",
+    "size": "32px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:32px/600": 1,
+    "h2:30px/600": 5,
+    "h3:18px/600": 8
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Install' -> /docs/installation",
+    "main: 'FullCalendar pricing' -> https://fullcalendar.io/pricing",
+    "main: 'Install free from npm' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "compare-react-big-calendar",
+  "url": "/compare/react-big-calendar",
+  "flag": "off",
+  "scheme": "light",
+  "w": 375,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/compare/react-big-calendar",
+  "dim": [],
+  "revealCount": 10,
+  "probe": {
+   "vw": 375,
+   "overflow": false,
+   "scrollWidth": 375,
+   "wide": [],
+   "title": "kloq vs react-big-calendar — an honest react-big-calendar alternative",
+   "h1Count": 1,
+   "h1": {
+    "text": "react-big-calendar is free, complete and everywhere. kloq is",
+    "size": "32px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:32px/600": 1,
+    "h2:30px/600": 5,
+    "h3:18px/600": 8
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free from npm' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "compare-schedule-x",
+  "url": "/compare/schedule-x",
+  "flag": "off",
+  "scheme": "light",
+  "w": 375,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/compare/schedule-x",
+  "dim": [],
+  "revealCount": 10,
+  "probe": {
+   "vw": 375,
+   "overflow": false,
+   "scrollWidth": 375,
+   "wide": [],
+   "title": "kloq vs Schedule-X — an honest Schedule-X alternative for React",
+   "h1Count": 1,
+   "h1": {
+    "text": "Schedule-X charges for dragging. kloq gives every interactio",
+    "size": "32px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:32px/600": 1,
+    "h2:30px/600": 5,
+    "h3:18px/600": 8
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free from npm' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "compare-unknown",
+  "url": "/compare/nope",
+  "flag": "off",
+  "scheme": "light",
+  "w": 375,
+  "motion": "no-preference",
+  "status": 404,
+  "chain": [],
+  "finalPath": "/compare/nope",
+  "dim": [],
+  "revealCount": 0,
+  "probe": {
+   "vw": 375,
+   "overflow": false,
+   "scrollWidth": 375,
+   "wide": [],
+   "title": "Page not found · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "404 — page not found\n4:\n4",
+    "size": "16px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:16px/400": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Install' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+ },
+ {
+  "name": "token-ask",
+  "url": "/registry/token",
+  "flag": "off",
+  "scheme": "light",
+  "w": 375,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/registry/token",
+  "dim": [],
+  "revealCount": 0,
+  "probe": {
+   "vw": 375,
+   "overflow": false,
+   "scrollWidth": 375,
+   "wide": [],
+   "title": "kloq — your token · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Get a sign-in link.",
+    "size": "36px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:36px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Install' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "token-sent",
+  "url": "/registry/token?sent=1",
+  "flag": "off",
+  "scheme": "light",
+  "w": 375,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/registry/token?sent=1",
+  "dim": [],
+  "revealCount": 0,
+  "probe": {
+   "vw": 375,
+   "overflow": false,
+   "scrollWidth": 375,
+   "wide": [],
+   "title": "kloq — your token · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Get a sign-in link.",
+    "size": "36px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:36px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Install' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "token-expired",
+  "url": "/registry/token?expired=1",
+  "flag": "off",
+  "scheme": "light",
+  "w": 375,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/registry/token?expired=1",
+  "dim": [],
+  "revealCount": 0,
+  "probe": {
+   "vw": 375,
+   "overflow": false,
+   "scrollWidth": 375,
+   "wide": [],
+   "title": "kloq — your token · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Get a sign-in link.",
+    "size": "36px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:36px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Install' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "token-badkey",
+  "url": "/registry/token?k=not.a-key",
+  "flag": "off",
+  "scheme": "light",
+  "w": 375,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/registry/token?k=not.a-key",
+  "dim": [],
+  "revealCount": 0,
+  "probe": {
+   "vw": 375,
+   "overflow": false,
+   "scrollWidth": 375,
+   "wide": [],
+   "title": "kloq — your token · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Get a sign-in link.",
+    "size": "36px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:36px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Install' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "welcome-nosession",
+  "url": "/registry/welcome",
+  "flag": "off",
+  "scheme": "light",
+  "w": 375,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [
+   "/registry/welcome"
+  ],
+  "finalPath": "/pricing",
+  "dim": [],
+  "revealCount": 7,
+  "probe": {
+   "vw": 375,
+   "overflow": false,
+   "scrollWidth": 375,
+   "wide": [],
+   "title": "Pricing — free on npm, or license the source · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Your invite is on the calendar.",
+    "size": "36px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:36px/600": 1,
+    "h2:24px/600": 1,
+    "h2:30px/600": 3,
+    "h3:18px/600": 2,
+    "h2:36px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free' -> /docs/installation",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'npm install kloq' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "waitlist",
+  "url": "/waitlist",
+  "flag": "off",
+  "scheme": "light",
+  "w": 768,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [
+   "/waitlist"
+  ],
+  "finalPath": "/pricing",
+  "dim": [],
+  "revealCount": 7,
+  "probe": {
+   "vw": 768,
+   "overflow": false,
+   "scrollWidth": 768,
+   "wide": [],
+   "title": "Pricing — free on npm, or license the source · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Your invite is on the calendar.",
+    "size": "46.08px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:46.08px/600": 1,
+    "h2:24px/600": 1,
+    "h2:36px/600": 3,
+    "h3:18px/600": 2,
+    "h2:48px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free' -> /docs/installation",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'npm install kloq' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "pricing",
+  "url": "/pricing",
+  "flag": "off",
+  "scheme": "light",
+  "w": 768,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/pricing",
+  "dim": [],
+  "revealCount": 7,
+  "probe": {
+   "vw": 768,
+   "overflow": false,
+   "scrollWidth": 768,
+   "wide": [],
+   "title": "Pricing — free on npm, or license the source · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Your invite is on the calendar.",
+    "size": "46.08px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:46.08px/600": 1,
+    "h2:24px/600": 1,
+    "h2:36px/600": 3,
+    "h3:18px/600": 2,
+    "h2:48px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free' -> /docs/installation",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'npm install kloq' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "compare",
+  "url": "/compare",
+  "flag": "off",
+  "scheme": "light",
+  "w": 768,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/compare",
+  "dim": [],
+  "revealCount": 4,
+  "probe": {
+   "vw": 768,
+   "overflow": false,
+   "scrollWidth": 768,
+   "wide": [],
+   "title": "kloq compared — FullCalendar, react-big-calendar and Schedule-X",
+   "h1Count": 1,
+   "h1": {
+    "text": "We left the losses in.",
+    "size": "46.08px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:46.08px/600": 1,
+    "h2:36px/600": 2,
+    "h3:24px/600": 3
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free from npm' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "compare-fullcalendar",
+  "url": "/compare/fullcalendar",
+  "flag": "off",
+  "scheme": "light",
+  "w": 768,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/compare/fullcalendar",
+  "dim": [],
+  "revealCount": 10,
+  "probe": {
+   "vw": 768,
+   "overflow": false,
+   "scrollWidth": 768,
+   "wide": [],
+   "title": "kloq vs FullCalendar — an honest FullCalendar alternative for React",
+   "h1Count": 1,
+   "h1": {
+    "text": "FullCalendar is the safer choice for most teams. kloq is the",
+    "size": "44.544px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:44.544px/600": 1,
+    "h2:36px/600": 5,
+    "h3:18px/600": 8
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "main: 'FullCalendar pricing' -> https://fullcalendar.io/pricing",
+    "main: 'Install free from npm' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "compare-react-big-calendar",
+  "url": "/compare/react-big-calendar",
+  "flag": "off",
+  "scheme": "light",
+  "w": 768,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/compare/react-big-calendar",
+  "dim": [],
+  "revealCount": 10,
+  "probe": {
+   "vw": 768,
+   "overflow": false,
+   "scrollWidth": 768,
+   "wide": [],
+   "title": "kloq vs react-big-calendar — an honest react-big-calendar alternative",
+   "h1Count": 1,
+   "h1": {
+    "text": "react-big-calendar is free, complete and everywhere. kloq is",
+    "size": "44.544px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:44.544px/600": 1,
+    "h2:36px/600": 5,
+    "h3:18px/600": 8
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free from npm' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "compare-schedule-x",
+  "url": "/compare/schedule-x",
+  "flag": "off",
+  "scheme": "light",
+  "w": 768,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/compare/schedule-x",
+  "dim": [],
+  "revealCount": 10,
+  "probe": {
+   "vw": 768,
+   "overflow": false,
+   "scrollWidth": 768,
+   "wide": [],
+   "title": "kloq vs Schedule-X — an honest Schedule-X alternative for React",
+   "h1Count": 1,
+   "h1": {
+    "text": "Schedule-X charges for dragging. kloq gives every interactio",
+    "size": "44.544px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:44.544px/600": 1,
+    "h2:36px/600": 5,
+    "h3:18px/600": 8
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free from npm' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "compare-unknown",
+  "url": "/compare/nope",
+  "flag": "off",
+  "scheme": "light",
+  "w": 768,
+  "motion": "no-preference",
+  "status": 404,
+  "chain": [],
+  "finalPath": "/compare/nope",
+  "dim": [],
+  "revealCount": 0,
+  "probe": {
+   "vw": 768,
+   "overflow": false,
+   "scrollWidth": 768,
+   "wide": [],
+   "title": "Page not found · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "404 — page not found\n4:\n4",
+    "size": "16px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:16px/400": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+ },
+ {
+  "name": "token-ask",
+  "url": "/registry/token",
+  "flag": "off",
+  "scheme": "light",
+  "w": 768,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/registry/token",
+  "dim": [],
+  "revealCount": 0,
+  "probe": {
+   "vw": 768,
+   "overflow": false,
+   "scrollWidth": 768,
+   "wide": [],
+   "title": "kloq — your token · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Get a sign-in link.",
+    "size": "46.08px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:46.08px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "token-sent",
+  "url": "/registry/token?sent=1",
+  "flag": "off",
+  "scheme": "light",
+  "w": 768,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/registry/token?sent=1",
+  "dim": [],
+  "revealCount": 0,
+  "probe": {
+   "vw": 768,
+   "overflow": false,
+   "scrollWidth": 768,
+   "wide": [],
+   "title": "kloq — your token · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Get a sign-in link.",
+    "size": "46.08px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:46.08px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "token-expired",
+  "url": "/registry/token?expired=1",
+  "flag": "off",
+  "scheme": "light",
+  "w": 768,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/registry/token?expired=1",
+  "dim": [],
+  "revealCount": 0,
+  "probe": {
+   "vw": 768,
+   "overflow": false,
+   "scrollWidth": 768,
+   "wide": [],
+   "title": "kloq — your token · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Get a sign-in link.",
+    "size": "46.08px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:46.08px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "token-badkey",
+  "url": "/registry/token?k=not.a-key",
+  "flag": "off",
+  "scheme": "light",
+  "w": 768,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/registry/token?k=not.a-key",
+  "dim": [],
+  "revealCount": 0,
+  "probe": {
+   "vw": 768,
+   "overflow": false,
+   "scrollWidth": 768,
+   "wide": [],
+   "title": "kloq — your token · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Get a sign-in link.",
+    "size": "46.08px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:46.08px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "welcome-nosession",
+  "url": "/registry/welcome",
+  "flag": "off",
+  "scheme": "light",
+  "w": 768,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [
+   "/registry/welcome"
+  ],
+  "finalPath": "/pricing",
+  "dim": [],
+  "revealCount": 7,
+  "probe": {
+   "vw": 768,
+   "overflow": false,
+   "scrollWidth": 768,
+   "wide": [],
+   "title": "Pricing — free on npm, or license the source · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Your invite is on the calendar.",
+    "size": "46.08px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:46.08px/600": 1,
+    "h2:24px/600": 1,
+    "h2:36px/600": 3,
+    "h3:18px/600": 2,
+    "h2:48px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free' -> /docs/installation",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'npm install kloq' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "waitlist",
+  "url": "/waitlist",
+  "flag": "off",
+  "scheme": "light",
+  "w": 1024,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [
+   "/waitlist"
+  ],
+  "finalPath": "/pricing",
+  "dim": [],
+  "revealCount": 7,
+  "probe": {
+   "vw": 1024,
+   "overflow": false,
+   "scrollWidth": 1024,
+   "wide": [],
+   "title": "Pricing — free on npm, or license the source · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Your invite is on the calendar.",
+    "size": "60px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:60px/600": 1,
+    "h2:24px/600": 1,
+    "h2:36px/600": 3,
+    "h3:18px/600": 2,
+    "h2:48px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free' -> /docs/installation",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'npm install kloq' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "pricing",
+  "url": "/pricing",
+  "flag": "off",
+  "scheme": "light",
+  "w": 1024,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/pricing",
+  "dim": [],
+  "revealCount": 7,
+  "probe": {
+   "vw": 1024,
+   "overflow": false,
+   "scrollWidth": 1024,
+   "wide": [],
+   "title": "Pricing — free on npm, or license the source · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Your invite is on the calendar.",
+    "size": "60px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:60px/600": 1,
+    "h2:24px/600": 1,
+    "h2:36px/600": 3,
+    "h3:18px/600": 2,
+    "h2:48px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free' -> /docs/installation",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'npm install kloq' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "compare",
+  "url": "/compare",
+  "flag": "off",
+  "scheme": "light",
+  "w": 1024,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/compare",
+  "dim": [],
+  "revealCount": 4,
+  "probe": {
+   "vw": 1024,
+   "overflow": false,
+   "scrollWidth": 1024,
+   "wide": [],
+   "title": "kloq compared — FullCalendar, react-big-calendar and Schedule-X",
+   "h1Count": 1,
+   "h1": {
+    "text": "We left the losses in.",
+    "size": "60px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:60px/600": 1,
+    "h2:36px/600": 2,
+    "h3:24px/600": 3
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free from npm' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "compare-fullcalendar",
+  "url": "/compare/fullcalendar",
+  "flag": "off",
+  "scheme": "light",
+  "w": 1024,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/compare/fullcalendar",
+  "dim": [],
+  "revealCount": 10,
+  "probe": {
+   "vw": 1024,
+   "overflow": false,
+   "scrollWidth": 1024,
+   "wide": [],
+   "title": "kloq vs FullCalendar — an honest FullCalendar alternative for React",
+   "h1Count": 1,
+   "h1": {
+    "text": "FullCalendar is the safer choice for most teams. kloq is the",
+    "size": "52px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:52px/600": 1,
+    "h2:36px/600": 5,
+    "h3:18px/600": 8
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "main: 'FullCalendar pricing' -> https://fullcalendar.io/pricing",
+    "main: 'Install free from npm' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "compare-react-big-calendar",
+  "url": "/compare/react-big-calendar",
+  "flag": "off",
+  "scheme": "light",
+  "w": 1024,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/compare/react-big-calendar",
+  "dim": [],
+  "revealCount": 10,
+  "probe": {
+   "vw": 1024,
+   "overflow": false,
+   "scrollWidth": 1024,
+   "wide": [],
+   "title": "kloq vs react-big-calendar — an honest react-big-calendar alternative",
+   "h1Count": 1,
+   "h1": {
+    "text": "react-big-calendar is free, complete and everywhere. kloq is",
+    "size": "52px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:52px/600": 1,
+    "h2:36px/600": 5,
+    "h3:18px/600": 8
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free from npm' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "compare-schedule-x",
+  "url": "/compare/schedule-x",
+  "flag": "off",
+  "scheme": "light",
+  "w": 1024,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/compare/schedule-x",
+  "dim": [],
+  "revealCount": 10,
+  "probe": {
+   "vw": 1024,
+   "overflow": false,
+   "scrollWidth": 1024,
+   "wide": [],
+   "title": "kloq vs Schedule-X — an honest Schedule-X alternative for React",
+   "h1Count": 1,
+   "h1": {
+    "text": "Schedule-X charges for dragging. kloq gives every interactio",
+    "size": "52px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:52px/600": 1,
+    "h2:36px/600": 5,
+    "h3:18px/600": 8
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free from npm' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "compare-unknown",
+  "url": "/compare/nope",
+  "flag": "off",
+  "scheme": "light",
+  "w": 1024,
+  "motion": "no-preference",
+  "status": 404,
+  "chain": [],
+  "finalPath": "/compare/nope",
+  "dim": [],
+  "revealCount": 0,
+  "probe": {
+   "vw": 1024,
+   "overflow": false,
+   "scrollWidth": 1024,
+   "wide": [],
+   "title": "Page not found · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "404 — page not found\n4:\n4",
+    "size": "16px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:16px/400": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+ },
+ {
+  "name": "token-ask",
+  "url": "/registry/token",
+  "flag": "off",
+  "scheme": "light",
+  "w": 1024,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/registry/token",
+  "dim": [],
+  "revealCount": 0,
+  "probe": {
+   "vw": 1024,
+   "overflow": false,
+   "scrollWidth": 1024,
+   "wide": [],
+   "title": "kloq — your token · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Get a sign-in link.",
+    "size": "60px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:60px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "token-sent",
+  "url": "/registry/token?sent=1",
+  "flag": "off",
+  "scheme": "light",
+  "w": 1024,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/registry/token?sent=1",
+  "dim": [],
+  "revealCount": 0,
+  "probe": {
+   "vw": 1024,
+   "overflow": false,
+   "scrollWidth": 1024,
+   "wide": [],
+   "title": "kloq — your token · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Get a sign-in link.",
+    "size": "60px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:60px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "token-expired",
+  "url": "/registry/token?expired=1",
+  "flag": "off",
+  "scheme": "light",
+  "w": 1024,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/registry/token?expired=1",
+  "dim": [],
+  "revealCount": 0,
+  "probe": {
+   "vw": 1024,
+   "overflow": false,
+   "scrollWidth": 1024,
+   "wide": [],
+   "title": "kloq — your token · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Get a sign-in link.",
+    "size": "60px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:60px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "token-badkey",
+  "url": "/registry/token?k=not.a-key",
+  "flag": "off",
+  "scheme": "light",
+  "w": 1024,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/registry/token?k=not.a-key",
+  "dim": [],
+  "revealCount": 0,
+  "probe": {
+   "vw": 1024,
+   "overflow": false,
+   "scrollWidth": 1024,
+   "wide": [],
+   "title": "kloq — your token · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Get a sign-in link.",
+    "size": "60px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:60px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "welcome-nosession",
+  "url": "/registry/welcome",
+  "flag": "off",
+  "scheme": "light",
+  "w": 1024,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [
+   "/registry/welcome"
+  ],
+  "finalPath": "/pricing",
+  "dim": [],
+  "revealCount": 7,
+  "probe": {
+   "vw": 1024,
+   "overflow": false,
+   "scrollWidth": 1024,
+   "wide": [],
+   "title": "Pricing — free on npm, or license the source · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Your invite is on the calendar.",
+    "size": "60px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:60px/600": 1,
+    "h2:24px/600": 1,
+    "h2:36px/600": 3,
+    "h3:18px/600": 2,
+    "h2:48px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free' -> /docs/installation",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'npm install kloq' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "waitlist",
+  "url": "/waitlist",
+  "flag": "off",
+  "scheme": "light",
+  "w": 1440,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [
+   "/waitlist"
+  ],
+  "finalPath": "/pricing",
+  "dim": [],
+  "revealCount": 7,
+  "probe": {
+   "vw": 1440,
+   "overflow": false,
+   "scrollWidth": 1440,
+   "wide": [],
+   "title": "Pricing — free on npm, or license the source · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Your invite is on the calendar.",
+    "size": "60px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:60px/600": 1,
+    "h2:24px/600": 1,
+    "h2:36px/600": 3,
+    "h3:18px/600": 2,
+    "h2:48px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free' -> /docs/installation",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'npm install kloq' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "pricing",
+  "url": "/pricing",
+  "flag": "off",
+  "scheme": "light",
+  "w": 1440,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/pricing",
+  "dim": [],
+  "revealCount": 7,
+  "probe": {
+   "vw": 1440,
+   "overflow": false,
+   "scrollWidth": 1440,
+   "wide": [],
+   "title": "Pricing — free on npm, or license the source · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Your invite is on the calendar.",
+    "size": "60px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:60px/600": 1,
+    "h2:24px/600": 1,
+    "h2:36px/600": 3,
+    "h3:18px/600": 2,
+    "h2:48px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free' -> /docs/installation",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'npm install kloq' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "compare",
+  "url": "/compare",
+  "flag": "off",
+  "scheme": "light",
+  "w": 1440,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/compare",
+  "dim": [],
+  "revealCount": 4,
+  "probe": {
+   "vw": 1440,
+   "overflow": false,
+   "scrollWidth": 1440,
+   "wide": [],
+   "title": "kloq compared — FullCalendar, react-big-calendar and Schedule-X",
+   "h1Count": 1,
+   "h1": {
+    "text": "We left the losses in.",
+    "size": "60px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:60px/600": 1,
+    "h2:36px/600": 2,
+    "h3:24px/600": 3
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free from npm' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "compare-fullcalendar",
+  "url": "/compare/fullcalendar",
+  "flag": "off",
+  "scheme": "light",
+  "w": 1440,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/compare/fullcalendar",
+  "dim": [],
+  "revealCount": 10,
+  "probe": {
+   "vw": 1440,
+   "overflow": false,
+   "scrollWidth": 1440,
+   "wide": [],
+   "title": "kloq vs FullCalendar — an honest FullCalendar alternative for React",
+   "h1Count": 1,
+   "h1": {
+    "text": "FullCalendar is the safer choice for most teams. kloq is the",
+    "size": "52px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:52px/600": 1,
+    "h2:36px/600": 5,
+    "h3:18px/600": 8
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "main: 'FullCalendar pricing' -> https://fullcalendar.io/pricing",
+    "main: 'Install free from npm' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "compare-react-big-calendar",
+  "url": "/compare/react-big-calendar",
+  "flag": "off",
+  "scheme": "light",
+  "w": 1440,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/compare/react-big-calendar",
+  "dim": [],
+  "revealCount": 10,
+  "probe": {
+   "vw": 1440,
+   "overflow": false,
+   "scrollWidth": 1440,
+   "wide": [],
+   "title": "kloq vs react-big-calendar — an honest react-big-calendar alternative",
+   "h1Count": 1,
+   "h1": {
+    "text": "react-big-calendar is free, complete and everywhere. kloq is",
+    "size": "52px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:52px/600": 1,
+    "h2:36px/600": 5,
+    "h3:18px/600": 8
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free from npm' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "compare-schedule-x",
+  "url": "/compare/schedule-x",
+  "flag": "off",
+  "scheme": "light",
+  "w": 1440,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/compare/schedule-x",
+  "dim": [],
+  "revealCount": 10,
+  "probe": {
+   "vw": 1440,
+   "overflow": false,
+   "scrollWidth": 1440,
+   "wide": [],
+   "title": "kloq vs Schedule-X — an honest Schedule-X alternative for React",
+   "h1Count": 1,
+   "h1": {
+    "text": "Schedule-X charges for dragging. kloq gives every interactio",
+    "size": "52px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:52px/600": 1,
+    "h2:36px/600": 5,
+    "h3:18px/600": 8
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free from npm' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "compare-unknown",
+  "url": "/compare/nope",
+  "flag": "off",
+  "scheme": "light",
+  "w": 1440,
+  "motion": "no-preference",
+  "status": 404,
+  "chain": [],
+  "finalPath": "/compare/nope",
+  "dim": [],
+  "revealCount": 0,
+  "probe": {
+   "vw": 1440,
+   "overflow": false,
+   "scrollWidth": 1440,
+   "wide": [],
+   "title": "Page not found · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "404 — page not found\n4:\n4",
+    "size": "16px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:16px/400": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+ },
+ {
+  "name": "token-ask",
+  "url": "/registry/token",
+  "flag": "off",
+  "scheme": "light",
+  "w": 1440,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/registry/token",
+  "dim": [],
+  "revealCount": 0,
+  "probe": {
+   "vw": 1440,
+   "overflow": false,
+   "scrollWidth": 1440,
+   "wide": [],
+   "title": "kloq — your token · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Get a sign-in link.",
+    "size": "60px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:60px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "token-sent",
+  "url": "/registry/token?sent=1",
+  "flag": "off",
+  "scheme": "light",
+  "w": 1440,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/registry/token?sent=1",
+  "dim": [],
+  "revealCount": 0,
+  "probe": {
+   "vw": 1440,
+   "overflow": false,
+   "scrollWidth": 1440,
+   "wide": [],
+   "title": "kloq — your token · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Get a sign-in link.",
+    "size": "60px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:60px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": [
+   "error: Can't perform a React state update on a component that hasn't mounted yet. This indicates that you have a side-effect in your render function that asynchronously tries to update the component. Move this work to useEffect instead."
+  ]
+ },
+ {
+  "name": "token-expired",
+  "url": "/registry/token?expired=1",
+  "flag": "off",
+  "scheme": "light",
+  "w": 1440,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/registry/token?expired=1",
+  "dim": [],
+  "revealCount": 0,
+  "probe": {
+   "vw": 1440,
+   "overflow": false,
+   "scrollWidth": 1440,
+   "wide": [],
+   "title": "kloq — your token · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Get a sign-in link.",
+    "size": "60px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:60px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "token-badkey",
+  "url": "/registry/token?k=not.a-key",
+  "flag": "off",
+  "scheme": "light",
+  "w": 1440,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/registry/token?k=not.a-key",
+  "dim": [],
+  "revealCount": 0,
+  "probe": {
+   "vw": 1440,
+   "overflow": false,
+   "scrollWidth": 1440,
+   "wide": [],
+   "title": "kloq — your token · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Get a sign-in link.",
+    "size": "60px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:60px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "welcome-nosession",
+  "url": "/registry/welcome",
+  "flag": "off",
+  "scheme": "light",
+  "w": 1440,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [
+   "/registry/welcome"
+  ],
+  "finalPath": "/pricing",
+  "dim": [],
+  "revealCount": 7,
+  "probe": {
+   "vw": 1440,
+   "overflow": false,
+   "scrollWidth": 1440,
+   "wide": [],
+   "title": "Pricing — free on npm, or license the source · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Your invite is on the calendar.",
+    "size": "60px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:60px/600": 1,
+    "h2:24px/600": 1,
+    "h2:36px/600": 3,
+    "h3:18px/600": 2,
+    "h2:48px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Pricing' -> /pricing",
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free' -> /docs/installation",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'npm install kloq' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "waitlist",
+  "url": "/waitlist",
+  "flag": "off",
+  "scheme": "dark",
+  "w": 320,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [
+   "/waitlist"
+  ],
+  "finalPath": "/pricing",
+  "dim": [],
+  "revealCount": 7,
+  "probe": {
+   "vw": 320,
+   "overflow": false,
+   "scrollWidth": 320,
+   "wide": [],
+   "title": "Pricing — free on npm, or license the source · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Your invite is on the calendar.",
+    "size": "36px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:36px/600": 1,
+    "h2:24px/600": 1,
+    "h2:30px/600": 3,
+    "h3:18px/600": 2,
+    "h2:36px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free' -> /docs/installation",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'npm install kloq' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "pricing",
+  "url": "/pricing",
+  "flag": "off",
+  "scheme": "dark",
+  "w": 320,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/pricing",
+  "dim": [],
+  "revealCount": 7,
+  "probe": {
+   "vw": 320,
+   "overflow": false,
+   "scrollWidth": 320,
+   "wide": [],
+   "title": "Pricing — free on npm, or license the source · kloq",
+   "h1Count": 1,
+   "h1": {
+    "text": "Your invite is on the calendar.",
+    "size": "36px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:36px/600": 1,
+    "h2:24px/600": 1,
+    "h2:30px/600": 3,
+    "h3:18px/600": 2,
+    "h2:36px/600": 1
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free' -> /docs/installation",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'Get the source' -> /api/checkout",
+    "main: 'npm install kloq' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "compare",
+  "url": "/compare",
+  "flag": "off",
+  "scheme": "dark",
+  "w": 320,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/compare",
+  "dim": [],
+  "revealCount": 4,
+  "probe": {
+   "vw": 320,
+   "overflow": false,
+   "scrollWidth": 320,
+   "wide": [],
+   "title": "kloq compared — FullCalendar, react-big-calendar and Schedule-X",
+   "h1Count": 1,
+   "h1": {
+    "text": "We left the losses in.",
+    "size": "36px"
+   },
+   "headingSkips": [],
+   "headingSizes": {
+    "h1:36px/600": 1,
+    "h2:30px/600": 2,
+    "h3:24px/600": 3
+   },
+   "mainCount": 1,
+   "lowContrast": [],
+   "smallTargets": [],
+   "inlineSmall": [],
+   "ctas": [
+    "header: 'Install' -> /docs/installation",
+    "main: 'Install free from npm' -> /docs/installation",
+    "footer: 'Pricing' -> /pricing"
+   ],
+   "cls": 0
+  },
+  "console": []
+ },
+ {
+  "name": "compare-fullcalendar",
+  "url": "/compare/fullcalendar",
+  "flag": "off",
+  "scheme": "dark",
+  "w": 320,
+  "motion": "no-preference",
+  "status": 200,
+  "chain": [],
+  "finalPath": "/compare/fullcalendar",
+  "error": "Error: page.evaluate: Target page, context or browser has been closed"
+ },
+ {
+  "name": "compare-react-big-calendar",
+  "url": "/compare/react-big-calendar",
+  "flag": "off",
+  "scheme": "dark",
+  "w": 320,
+  "motion": "no-preference",
+  "error": "Error: page.waitForTimeout: Target page, context or browser has been closed"
+ },
+ {
+  "name": "compare-schedule-x",
+  "url": "/compare/schedule-x",
+  "flag": "off",
+  "scheme": "dark",
+  "w": 320,
+  "motion": "no-preference",
+  "error": "Error: page.waitForTimeout: Target page, context or browser has been closed"
+ },
+ {
+  "name": "compare-unknown",
+  "url": "/compare/nope",
+  "flag": "off",
+  "scheme": "dark",
+  "w": 320,
+  "motion": "no-preference",
+  "error": "Error: page.waitForTimeout: Target page, context or browser has been closed"
+ },
+ {
+  "name": "token-ask",
+  "url": "/registry/token",
+  "flag": "off",
+  "scheme": "dark",
+  "w": 320,
+  "motion": "no-preference",
+  "error": "Error: page.waitForTimeout: Target page, context or browser has been closed"
+ },
+ {
+  "name": "token-sent",
+  "url": "/registry/token?sent=1",
+  "flag": "off",
+  "scheme": "dark",
+  "w": 320,
+  "motion": "no-preference",
+  "error": "Error: page.waitForTimeout: Target page, context or browser has been closed"
+ },
+ {
+  "name": "token-expired",
+  "url": "/registry/token?expired=1",
+  "flag": "off",
+  "scheme": "dark",
+  "w": 320,
+  "motion": "no-preference",
+  "error": "Error: page.waitForTimeout: Target page, context or browser has been closed"
+ },
+ {
+  "name": "token-badkey",
+  "url": "/registry/token?k=not.a-key",
+  "flag": "off",
+  "scheme": "dark",
+  "w": 320,
+  "motion": "no-preference",
+  "error": "Error: page.waitForTimeout: Target page, context or browser has been closed"
+ },
+ {
+  "name": "welcome-nosession",
+  "url": "/registry/welcome",
+  "flag": "off",
+  "scheme": "dark",
+  "w": 320,
+  "motion": "no-preference",
+  "error": "Error: page.waitForTimeout: Target page, context or browser has been closed"
+ }
+]

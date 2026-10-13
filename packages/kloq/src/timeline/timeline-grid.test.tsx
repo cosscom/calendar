@@ -66,12 +66,12 @@ describe("TimelineGrid", () => {
 
   it("renders one row per lane in the slice", () => {
     renderGrid();
-    expect(screen.getAllByRole("row")).toHaveLength(3);
+    expect(document.querySelectorAll('[data-slot="timeline-lane"]')).toHaveLength(3);
   });
 
   it("renders only the requested slice, so windowing needs no new props", () => {
     renderGrid(1, 3);
-    expect(screen.getAllByRole("row")).toHaveLength(2);
+    expect(document.querySelectorAll('[data-slot="timeline-lane"]')).toHaveLength(2);
     expect(screen.queryByText("Room A")).toBeNull();
   });
 
@@ -81,8 +81,8 @@ describe("TimelineGrid", () => {
     // bucket `i` instead, "Standup" (room-b, bucket index 1) would render
     // under the room-c row once from=1 shifts every row down by one.
     renderGrid(1, 3);
-    const roomBRow = screen.getByText("Room B").closest('[role="row"]') as HTMLElement;
-    const roomCRow = screen.getByText("Room C").closest('[role="row"]') as HTMLElement;
+    const roomBRow = screen.getByText("Room B").closest('[data-slot="timeline-lane"]') as HTMLElement;
+    const roomCRow = screen.getByText("Room C").closest('[data-slot="timeline-lane"]') as HTMLElement;
     const bar = screen.getByText("Standup").closest("[data-cal-event]") as HTMLElement;
     expect(roomBRow.contains(bar)).toBe(true);
     expect(roomCRow.contains(bar)).toBe(false);

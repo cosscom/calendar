@@ -2,12 +2,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderHook, cleanup } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { useCalendarKeys } from "./use-calendar-keys";
+import { firstEvent, useCalendarKeys, walkEvents, type WalkStep } from "./use-calendar-keys";
 import { SettingsProvider } from "./settings-context";
 import { createSettings, type KloqConfig } from "../lib/calendar-config";
 import { getDensityState, resetDensityStore } from "../lib/density";
 import { keydown, place, timed, week } from "../test/fixtures";
-import type { CalEvent } from "../lib/calendar-types";
+import type { CalEvent, PlacedEvent } from "../lib/calendar-types";
+import { resolveView } from "../lib/calendar-types";
+import { projectEvents } from "../lib/projection";
 
 function mount(
   events: CalEvent[],
@@ -222,5 +224,115 @@ describe("useCalendarKeys — everything else", () => {
     keydown(input, "ArrowDown", { altKey: true });
     keydown(input, "3");
     expect(opts.updateEvent).not.toHaveBeenCalled();
+  });
+});
+
+const allDay = (id: string, from: number, to = from): CalEvent =>
+  ({
+    id,
+    title: id,
+    allDay: true,
+    start: `2026-08-${String(10 + from).padStart(2, "0")}`,
+    end: `2026-08-${String(11 + to).padStart(2, "0")}`,
+  }) as CalEvent;
+
+const idOf = (step: WalkStep) => (step && "event" in step ? step.event.id : step);
+
+describe("walkEvents — every event is reachable", () => {
+  const weekView = week();
+  const find = (all: PlacedEvent[], id: string) => all.find((e) => e.id === id)!;
+
+  it("a time grid climbs from the top of a column into the all-day lane and back down", () => {
+    const all = place([allDay("trip", 1, 2), timed("a", 2, 9, 10), timed("b", 2, 11, 12)]).all;
+    expect(idOf(walkEvents(all, weekView, find(all, "a"), "ArrowUp"))).toBe("trip");
+    expect(idOf(walkEvents(all, weekView, find(all, "trip"), "ArrowDown"))).toBe("a");
+  });
+
+  it("←/→ walk the lane's chips in order", () => {
+    const all = place([allDay("x", 0), allDay("y", 2), allDay("z", 4)]).all;
+    expect(idOf(walkEvents(all, weekView, find(all, "x"), "ArrowRight"))).toBe("y");
+    expect(idOf(walkEvents(all, weekView, find(all, "z"), "ArrowLeft"))).toBe("y");
+  });
+
+  it("with only all-day events, a first arrow lands on one", () => {
+    const all = place([allDay("x", 3)]).all;
+    expect(firstEvent(all, weekView)?.id).toBe("x");
+  });
+
+  it("stops on the lane's overflow trigger instead of selecting a hidden chip", () => {
+    const all = place([allDay("x", 0), allDay("y", 1)]).all;
+    const drawn = (e: PlacedEvent) => e.id !== "y";
+    expect(walkEvents(all, weekView, find(all, "x"), "ArrowRight", drawn)).toEqual({ more: "lane" });
+    expect(walkEvents(all, weekView, find(all, "x"), "ArrowRight", drawn, "lane")).toBeNull();
+  });
+
+  const monthView = resolveView("month", 1, new Date(2026, 7, 12));
+  const inMonth = (events: CalEvent[]) =>
+    projectEvents(events, monthView, { expand: false }).all;
+
+  it("month: ↓ walks a day's list, all-day first, then into the next day", () => {
+    const all = inMonth([timed("a", 2, 9, 10), allDay("ban", 2), timed("b", 2, 11, 12), timed("c", 3, 9, 10)]);
+    const order: (string | null)[] = [];
+    let cur: PlacedEvent | undefined = find(all, "ban");
+    while (cur) {
+      order.push(cur.id);
+      const step = walkEvents(all, monthView, cur, "ArrowDown");
+      cur = step && "event" in step ? step.event : undefined;
+    }
+    expect(order).toEqual(["ban", "a", "b", "c"]);
+  });
+
+  it("month: an event behind '+N more' is never selected — the trigger is the stop", () => {
+    const all = inMonth([timed("a", 2, 9, 10), timed("b", 2, 11, 12), timed("c", 3, 9, 10)]);
+    const drawn = (e: PlacedEvent) => e.id !== "b";
+    const day = find(all, "a").dayIndex;
+    expect(walkEvents(all, monthView, find(all, "a"), "ArrowDown", drawn)).toEqual({ more: day });
+    // a second press, from the trigger, steps over what it hides
+    expect(idOf(walkEvents(all, monthView, find(all, "a"), "ArrowDown", drawn, day))).toBe("c");
+  });
+
+  it("agenda: ↑/↓ cross day boundaries and include all-day rows", () => {
+    const agenda = resolveView("agenda", 1, new Date(2026, 7, 10));
+    const all = projectEvents(
+      [timed("mon", 0, 9, 10), allDay("tue-all", 1), timed("tue", 1, 9, 10)],
+      agenda,
+      { expand: false },
+    ).all;
+    expect(idOf(walkEvents(all, agenda, find(all, "mon"), "ArrowDown"))).toBe("tue-all");
+    expect(idOf(walkEvents(all, agenda, find(all, "tue-all"), "ArrowDown"))).toBe("tue");
+    expect(idOf(walkEvents(all, agenda, find(all, "tue-all"), "ArrowUp"))).toBe("mon");
+  });
+});
+
+describe("useCalendarKeys — overflow triggers", () => {
+  afterEach(() => {
+    cleanup();
+    document.body.innerHTML = "";
+  });
+
+  it("focuses the lane's '+N more' rather than selecting a chip that was not drawn", () => {
+    const { opts, focusable, root } = mount([allDay("x", 0), allDay("y", 1)], "x");
+    const lane = document.createElement("div");
+    lane.setAttribute("data-cal-lane", "");
+    const more = document.createElement("button");
+    more.setAttribute("data-cal-more", "");
+    lane.appendChild(more);
+    root.appendChild(lane);
+    // only `x` has a node: `y` sits behind the trigger
+    opts.registry.set("x", document.createElement("div"));
+    keydown(focusable, "ArrowRight");
+    expect(opts.select).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(more);
+  });
+
+  it("Enter on a focused '+N more' is left to the trigger", () => {
+    const { opts, root } = mount([timed("a", 2, 9, 10)], "a");
+    const more = document.createElement("button");
+    more.setAttribute("data-cal-more", "");
+    root.appendChild(more);
+    more.focus();
+    const e = keydown(more, "Enter");
+    expect(opts.openPanel).not.toHaveBeenCalled();
+    expect(e.defaultPrevented).toBe(false);
   });
 });

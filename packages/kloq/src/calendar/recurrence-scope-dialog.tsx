@@ -7,7 +7,7 @@
 
 import { useState } from "react";
 import { Repeat } from "lucide-react";
-import { useRovingRadioGroup } from "./use-roving-radiogroup";
+import { useReturnFocus } from "./use-return-focus";
 import {
   Dialog,
   DialogDescription,
@@ -18,6 +18,8 @@ import {
   DialogTitle,
 } from "../ui/dialog";
 import { Button } from "../ui/button";
+import { Label } from "../ui/label";
+import { Radio, RadioGroup } from "../ui/radio-group";
 import { cn } from "../lib/utils";
 import {
   RECURRENCE_SCOPES,
@@ -77,14 +79,14 @@ function Strip({
   active: boolean;
 }) {
   return (
-    <span aria-hidden className="flex shrink-0 items-center gap-[5px]">
+    <span aria-hidden className="flex shrink-0 items-center gap-1">
       {Array.from({ length: DOTS }, (_, i) => {
         const hit = affected(scope, i);
         return (
           <span
             key={i}
             className={cn(
-              "rounded-full transition-[background-color,box-shadow,scale] duration-150",
+              "rounded-full transition-[background-color,box-shadow,scale] duration-(--overlay-enter)",
               i === THIS ? "size-2.5" : "size-2",
               hit
                 ? action === "delete"
@@ -153,12 +155,7 @@ export function RecurrenceScopeDialog({
   const label = title?.trim() || "Untitled";
   const destructive = action === "delete";
 
-  const radioProps = useRovingRadioGroup({
-    values: scopes,
-    checked: scope,
-    onCheck: setScope,
-    orientation: "vertical",
-  });
+  const finalFocus = useReturnFocus(open);
 
   return (
     <Dialog
@@ -171,6 +168,7 @@ export function RecurrenceScopeDialog({
       <DialogPopup
         className="max-w-sm"
         showCloseButton={false}
+        finalFocus={finalFocus}
         onKeyDown={(e) => {
           // Enter on a radio confirms it; Space still just selects
           if (e.key !== "Enter" || e.defaultPrevented) return;
@@ -179,8 +177,8 @@ export function RecurrenceScopeDialog({
           confirm();
         }}
       >
-        <DialogHeader className="gap-1.5">
-          <DialogTitle className="text-base">
+        <DialogHeader>
+          <DialogTitle>
             {destructive ? "Delete recurring event" : "Edit recurring event"}
           </DialogTitle>
           <DialogDescription className="flex min-w-0 items-center gap-1.5">
@@ -193,65 +191,30 @@ export function RecurrenceScopeDialog({
         </DialogHeader>
 
         <DialogPanel>
-          <div
-            role="radiogroup"
+          <RadioGroup
             aria-label={destructive ? "Delete scope" : "Edit scope"}
-            className="flex flex-col overflow-hidden rounded-xl border bg-background"
+            className="gap-0 overflow-hidden rounded-xl border bg-background"
+            value={scope}
+            onValueChange={(next) => setScope(next as RecurrenceScope)}
           >
-            {scopes.map((value) => {
-              const checked = scope === value;
-              return (
-                <button
-                  key={value}
-                  type="button"
-                  role="radio"
-                  aria-checked={checked}
-                  onClick={() => setScope(value)}
-                  {...radioProps(value)}
-                  className={cn(
-                    "group/scope flex cursor-pointer items-center gap-3 px-3.5 py-3 text-left outline-none transition-colors",
-                    "not-first:border-t",
-                    // rows carry the group's inner radius so the inset focus
-                    // ring reads as a rounded highlight, not a stray square
-                    // border cutting across the rounded container
-                    "rounded-[calc(var(--radius-xl)-1px)]",
-                    "focus-visible:relative focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                    checked ? "bg-accent/70" : "hover:bg-accent/40",
-                  )}
-                >
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "grid size-4 shrink-0 place-items-center rounded-full border transition-colors",
-                      checked
-                        ? destructive
-                          ? "border-destructive bg-destructive"
-                          : "border-primary bg-primary"
-                        : "border-input bg-background group-hover/scope:border-muted-foreground/60",
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "size-1.5 rounded-full bg-background transition-[scale] duration-150",
-                        checked ? "scale-100" : "scale-0",
-                      )}
-                    />
+            {scopes.map((value) => (
+              <Label
+                key={value}
+                className="cursor-pointer gap-3 px-3.5 py-3 font-normal transition-colors not-first:border-t hover:bg-accent/40 has-data-checked:bg-accent/70"
+              >
+                <Radio value={value} />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-medium text-sm text-foreground">
+                    {LABELS[value]}
                   </span>
-
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium text-foreground">
-                      {LABELS[value]}
-                    </span>
-                    <span className="block text-xs text-muted-foreground">
-                      {HINTS[action][value]}
-                    </span>
+                  <span className="block text-xs text-muted-foreground">
+                    {HINTS[action][value]}
                   </span>
-
-                  <Strip scope={value} action={action} active={checked} />
-                </button>
-              );
-            })}
-          </div>
+                </span>
+                <Strip scope={value} action={action} active={scope === value} />
+              </Label>
+            ))}
+          </RadioGroup>
         </DialogPanel>
 
         <DialogFooter variant="bare">

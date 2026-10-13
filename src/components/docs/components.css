@@ -1,96 +1,75 @@
-/* Docs MDX/component styling. Rules here are unlayered on purpose: they must
-   win over the prose plugin's (0,2,0) selectors without `!important`. */
+/* Unlayered on purpose: these must win over the prose plugin's (0,2,0) selectors without `!important`. */
 @reference "../../app/globals.css";
 
-/* inline code, kbd */
 .docs-inline-code {
-  @apply rounded-md border-0 bg-muted px-1.5 py-0.5 font-mono text-[0.85em] font-normal text-foreground;
-}
-/* literal <kbd> in MDX bypasses the component map, so the Kbd look lives here too */
-.docs-kbd,
-.prose kbd {
-  @apply inline-flex h-5 min-w-5 items-center justify-center rounded-[0.25rem] border-0 bg-muted px-1 py-0 font-sans text-xs font-medium text-muted-foreground shadow-none;
+  @apply rounded-md border-0 bg-muted px-1.5 py-0.5 font-mono font-normal text-foreground;
+  font-size: 0.875em;
 }
 
 /* code blocks: shiki notation lines */
 .docs-code .highlighted {
-  @apply bg-red-500/8;
+  @apply bg-code-highlight;
 }
 .docs-code .highlighted::after {
-  @apply border-red-500/60;
+  @apply border-brand;
 }
 .docs-code .highlighted-word {
-  @apply border-red-500/30 bg-red-500/8;
+  @apply border-border bg-code-highlight;
 }
 .docs-code[data-line-numbers] .line::after {
-  @apply text-muted-foreground/60;
-}
-
-/* callouts, tab panels, steps: prose content without its outer margins.
-   `!important` because docs.css addresses prose children from `#nd-page`. */
-.docs-prose-body > :first-child {
-  margin-top: 0 !important;
-}
-.docs-prose-body > :last-child {
-  margin-bottom: 0 !important;
-}
-.docs-prose-body > p {
-  @apply my-2!;
-}
-.docs-tab-panel > figure:only-child {
-  @apply -m-4 rounded-none border-0 shadow-none;
-}
-
-/* steps: red pins on a hairline rail */
-.docs-steps {
-  counter-reset: step;
-  @apply relative my-6 ms-2.5 border-s ps-7;
-}
-.docs-step {
-  counter-increment: step;
-  @apply relative pb-6 last:pb-0;
-}
-.docs-step::before {
-  content: counter(step);
-  @apply absolute -start-[calc(1.75rem+0.625rem)] top-0.5 grid size-5 place-items-center rounded-full bg-red-500 font-mono text-[10px] font-semibold leading-none text-white tabular-nums;
-}
-.docs-step > :first-child {
-  margin-top: 0 !important;
-}
-.docs-step > :last-child {
-  margin-bottom: 0 !important;
-}
-
-/* cards: optional running index */
-.docs-cards {
-  counter-reset: card;
-}
-.docs-cards[data-numbered] > .docs-card::before {
-  counter-increment: card;
-  content: counter(card, decimal-leading-zero);
-  @apply mb-3 block font-mono text-xs text-red-500 tabular-nums;
-}
-
-/* markdown tables */
-.docs-table {
-  @apply my-6 overflow-x-auto;
-}
-.docs-table table {
-  @apply w-full border-collapse text-sm leading-relaxed;
-}
-.docs-table th,
-.docs-table td {
-  @apply border-b py-2.5 pr-4 text-left align-top last:pr-0;
-}
-.docs-table thead th {
-  @apply py-2 font-mono text-xs font-normal text-muted-foreground;
-}
-.docs-table tbody td {
   @apply text-muted-foreground;
 }
-.docs-table tbody td:first-child {
-  @apply text-foreground;
+/* the figure clips, so the scroller's ring is drawn inside it */
+.docs-code [data-slot="scroll-area-viewport"]:focus-visible {
+  @apply ring-inset ring-offset-0;
 }
-.docs-table code {
+/* github-dark comments are 3.6:1 on the code surface; github-light parameters are 3.5:1 */
+.dark figure.docs-code code span[style*="--shiki-dark:#6A737D" i] {
+  color: var(--muted-foreground);
+}
+:root:not(.dark) figure.docs-code code span[style*="--shiki-light:#E36209" i] {
+  color: var(--warning-foreground);
+}
+
+/* callout bodies: prose content without its outer margins. The extra `.prose` outranks docs.css,
+   which addresses prose children from `#nd-page`. */
+#nd-page .prose .docs-prose-body > :first-child {
+  margin-top: 0;
+}
+#nd-page .prose .docs-prose-body > :last-child {
+  margin-bottom: 0;
+}
+#nd-page .prose .docs-prose-body > p {
+  @apply my-2;
+}
+
+/* Tables (markdown and TypeTable) are the table primitive's prose variant. Below 36rem of column
+   a row becomes one stacked block: first cell as its title, the header row left to assistive tech. */
+.docs-table {
+  container-type: inline-size;
+  @apply my-6;
+}
+.docs-table :is(th, td):first-child code {
   @apply whitespace-nowrap;
+}
+@container (width < 36rem) {
+  .docs-table :is(table, tbody, tr, tbody th, td) {
+    display: block;
+  }
+  .docs-table thead {
+    @apply sr-only;
+  }
+  .docs-table tr {
+    @apply py-3;
+  }
+  .docs-table tbody :is(th, td) {
+    @apply w-auto p-0;
+  }
+  .docs-table tbody :is(th, td) + td {
+    @apply pt-1;
+  }
+  .docs-table :is(th, td):first-child code,
+  .docs-table code {
+    @apply whitespace-normal wrap-anywhere;
+  }
 }

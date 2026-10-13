@@ -142,7 +142,7 @@ export function mockSeedEvents(now: Date = new Date()): CalEvent[] {
   const feeds: CalEvent[] = [
     {
       id: "mock-holiday",
-      title: "Summer bank holiday",
+      title: "Bank holiday",
       allDay: true,
       // exclusive end: a one-day banner ends the following morning
       start: dateOnlyAt(week, 0),

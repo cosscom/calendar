@@ -29,7 +29,7 @@ export function NetworkSection(): React.ReactElement | null {
         if (lastRef.current) {
           const last = s.getLastResult();
           lastRef.current.textContent = last ?? "—";
-          lastRef.current.style.color = last === "fail" ? "var(--color-red-500)" : "";
+          lastRef.current.style.color = last === "fail" ? "var(--destructive-foreground)" : "";
         }
         const nextLatency = s.getLatency();
         const nextFailureRate = s.getFailureRate();
@@ -67,11 +67,9 @@ export function NetworkSection(): React.ReactElement | null {
         <span ref={lastRef}>{sim.getLastResult() ?? "—"}</span>
       </Row>
       <Range label="latency" value={sim.getLatency()} min={0} max={2000} step={50} unit="ms" onChange={(v) => sim.setLatency(v)} />
-      <div className="flex items-center gap-2">
-        <span className="w-14 shrink-0 text-muted-foreground">failure</span>
-        <div className="flex-1">
-          <Segmented label="Failure rate" value={sim.getFailureRate()} options={FAILURE_STEPS} onChange={(rate) => sim.setFailureRate(rate)} />
-        </div>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-muted-foreground">failure</span>
+        <Segmented label="Failure rate" value={sim.getFailureRate()} options={FAILURE_STEPS} onChange={(rate) => sim.setFailureRate(rate)} />
       </div>
     </Section>
   );

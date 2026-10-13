@@ -522,6 +522,26 @@ describe("zone lists", () => {
     expect(searchZones("australia").every((z) => z.id.startsWith("Australia/"))).toBe(true);
     // underscores and spaces are the same query
     expect(searchZones("lord howe")[0].id).toBe("Australia/Lord_Howe");
+    // ICU still lists this one as Asia/Saigon; both spellings have to find it
+    expect(searchZones("ho chi minh")[0]?.id).toBe("Asia/Ho_Chi_Minh");
+    expect(searchZones("saigon")[0]?.id).toBe("Asia/Ho_Chi_Minh");
+    // a browser that reports the old id still reads as the current city
+    expect(zoneCityLabel("Asia/Calcutta")).toBe("Kolkata");
+    expect(zoneCityLabel("Asia/Katmandu")).toBe("Kathmandu");
+    expect(zoneCityLabel("Asia/Saigon")).toBe("Ho Chi Minh City");
+    expect(zoneCityLabel("Asia/Ho_Chi_Minh")).toBe("Ho Chi Minh City");
+    expect(zoneCityLabel("Europe/Kiev")).toBe("Kyiv");
+    expect(zoneCityLabel("America/New_York")).toBe("New York");
+    // accents on either side do not matter
+    expect(searchZones("São")[0]?.id).toBe("America/Sao_Paulo");
+    expect(searchZones("sao paulo")[0]?.id).toBe("America/Sao_Paulo");
+    // an abbreviation finds the zones that go by it at some point in the year
+    expect(searchZones("pst").map((z) => z.id)).toContain("America/Los_Angeles");
+    expect(searchZones("bst").map((z) => z.id)).toContain("Europe/London");
+    // a UTC offset, in the spellings people type
+    for (const q of ["+5:30", "utc+5:30", "GMT +0530"])
+      expect(searchZones(q).map((z) => z.id)).toContain("Asia/Kolkata");
+    expect(searchZones("-3").every((z) => z.id !== "Asia/Kolkata")).toBe(true);
     expect(searchZones("lord_howe")[0].id).toBe("Australia/Lord_Howe");
   });
 

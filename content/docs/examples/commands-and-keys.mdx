@@ -1,17 +1,17 @@
 ---
 title: Custom ⌘K commands
-description: Domain commands in the palette, a remapped key, and a button that opens the shortcut sheet.
+description: Domain commands in the palette, Vim-style keys on the keymap, and a row that lists the effective bindings.
 ---
 
 Four commands that belong to this calendar and nowhere else — book a focus
 block, jump to the next standup, toggle the working-hours shading, copy the
-week as ICS — registered into the same <kbd>⌘K</kbd> the built-ins live in.
-The keymap is Vim-flavoured: <kbd>G</kbd> for today, <kbd>H</kbd> and
-<kbd>L</kbd> for the previous and next range.
+week as ICS — registered into the same <Kbd>⌘K</Kbd> the built-ins live in.
+The keymap is Vim-flavoured: <Kbd>G</Kbd> for today, <Kbd>H</Kbd> and
+<Kbd>L</Kbd> for the previous and next range.
 
-Click inside the calendar, press <kbd>⌘K</kbd> and type "focus". Press
-<kbd>?</kbd> for the shortcut sheet; its "Customize shortcuts…" button opens
-the bindings row above the grid.
+Click inside the calendar, press <Kbd>⌘K</Kbd> and type "focus". Press
+<Kbd>?</Kbd> for the shortcut sheet; its "Customize shortcuts…" button opens
+the bindings row under the grid.
 
 <Example name="commands-and-keys" />
 
@@ -35,16 +35,16 @@ the bindings row above the grid.
 - `keymap` takes overrides exactly as a settings screen would store them:
   `{ today: "g", "prev-period": "h", "next-period": "l" }`. The bindings row
   reads the effective table back through `resolveKeymap(KEYMAP).byAction` and
-  renders each key with `displayKey`; the remapped ones are in red. See
+  renders each key with `displayKey`; the remapped ones are the brighter labels. See
   [Keyboard](/docs/keyboard) for what is fixed and why.
 - `onCustomizeKeybinds` puts a "Customize shortcuts…" button in the
-  <kbd>?</kbd> sheet. kloq ships no editor of its own — the callback opens
+  <Kbd>?</Kbd> sheet. kloq ships no editor of its own — the callback opens
   whatever you build.
 - Keys are scoped: the calendar claims them only when the last pointer press
-  landed inside it. `globalShortcuts` widens <kbd>⌘K</kbd>, <kbd>⌘Z</kbd> and
-  <kbd>⌥D</kbd> to the whole page, which is right for an app whose screen is
+  landed inside it. `globalShortcuts` widens <Kbd>⌘K</Kbd>, <Kbd>⌘Z</Kbd> and
+  <Kbd>⌥D</Kbd> to the whole page, which is right for an app whose screen is
   the calendar. It is off here by default because this page already owns
-  <kbd>⌘K</kbd> for search; the checkbox lets you feel the difference.
+  <Kbd>⌘K</Kbd> for search; the checkbox lets you feel the difference.
 
 ## Take it further
 

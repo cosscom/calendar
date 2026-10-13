@@ -8,12 +8,17 @@
 import { ArrowRight, CalendarClock } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
 import { parseMoveTarget, type MoveTarget } from "../lib/move-to";
-import { formatEventWhen } from "../lib/event-search";
-import type { CalEvent } from "../lib/calendar-types";
+import { formatEventWhen, formatWhen } from "../lib/event-search";
+import { movePatch } from "../lib/command-model";
+import { parseInstant, type CalEvent } from "../lib/calendar-types";
 import { useKloqSettings } from "./settings-context";
 import { cn } from "../lib/utils";
-import { Kbd } from "../ui/kbd";
+import { Badge } from "../ui/badge";
+import { CommandFooter } from "../ui/command";
+import { Input } from "../ui/input";
 import { eventTitle } from "../lib/event-text";
+import { KbdKeys } from "./kbd-keys";
+import { COMMAND_FIELD_ROW, useSpoken } from "./quick-add-input";
 
 interface MoveToInputProps {
   value: string;
@@ -24,6 +29,8 @@ interface MoveToInputProps {
   onCommit: (target: MoveTarget) => void;
   onBack: () => void;
   autoFocus?: boolean;
+  /** `false` keeps the preview out of the live region, for a demo that drives `value`. */
+  announce?: boolean;
 }
 
 export function MoveToInput({
@@ -34,6 +41,7 @@ export function MoveToInput({
   onCommit,
   onBack,
   autoFocus = true,
+  announce = true,
 }: MoveToInputProps) {
   const g = useKloqSettings();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -42,87 +50,106 @@ export function MoveToInput({
     if (autoFocus) inputRef.current?.focus();
   }, [autoFocus]);
 
-  const target = useMemo(() => {
-    const start = new Date(g.toDisplay?.(event.start) ?? Date.parse(event.start));
-    const end = new Date(g.toDisplay?.(event.end) ?? Date.parse(event.end));
-    return parseMoveTarget(value, { start, end }, now);
+  const allDay = event.allDay === true;
+  const { target, refused } = useMemo(() => {
+    // an all-day event's dates are calendar days, not moments in the display zone
+    const read = (t: string) =>
+      allDay ? new Date(parseInstant(t)) : new Date(g.toDisplay?.(t) ?? Date.parse(t));
+    const current = { start: read(event.start), end: read(event.end) };
+    const target = parseMoveTarget(value, { ...current, allDay }, now);
+    // understood, but nowhere an all-day event can go
+    const refused = allDay && !target ? parseMoveTarget(value, current, now) : null;
+    return { target, refused };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value, event.start, event.end, now]);
-
-  const inherited = target
-    ? target.relative
+  }, [value, event.start, event.end, allDay, now]);
+  const inherited =
+    !target || target.relative || allDay
       ? null
       : !target.changed.date
         ? "same day"
         : !target.changed.time
           ? "same time"
-          : null
-    : null;
+          : null;
+
+  const from = formatEventWhen(event, now);
+  const to = !target
+    ? null
+    : allDay
+      ? formatEventWhen({ ...event, ...movePatch(event, target) }, now)
+      : formatWhen(target.start, target.end, false, now);
+  const spoken = useSpoken(to ? `Moves to ${to}` : "", announce);
 
   return (
-    <div className="flex flex-col gap-2 p-3">
-      <input
-        ref={inputRef}
-        value={value}
-        onChange={(e) => onValueChange(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && target) {
-            e.preventDefault();
-            onCommit(target);
-          } else if (e.key === "Escape") {
-            e.preventDefault();
-            e.stopPropagation();
-            onBack();
-          }
-        }}
-        placeholder="next tuesday · 3pm · +2h · a day later"
-        aria-label={`Move ${eventTitle(event)} to`}
-        className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground/60"
-      />
+    <div className="flex flex-col">
+      <div className={COMMAND_FIELD_ROW}>
+        <Input
+          ref={inputRef}
+          unstyled
+          size="lg"
+          value={value}
+          onChange={(e) => onValueChange(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && target) {
+              e.preventDefault();
+              onCommit(target);
+            } else if (e.key === "Escape") {
+              e.preventDefault();
+              e.stopPropagation();
+              onBack();
+            }
+          }}
+          placeholder="next tuesday · 3pm · +2h · a day later"
+          aria-label={`Move ${eventTitle(event)} to`}
+          autoComplete="off"
+          spellCheck={false}
+          className="flex w-full text-base sm:text-sm"
+        />
+      </div>
 
-      <div
-        className="flex items-center gap-2 text-xs"
-        aria-live="polite"
-        suppressHydrationWarning
-      >
-        <CalendarClock aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
-        <span className="truncate text-muted-foreground line-through">
-          {formatEventWhen(event, now)}
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t px-5 py-3 text-xs">
+        <span className="flex min-w-0 items-center gap-2">
+          <CalendarClock aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+          <span className="text-muted-foreground line-through">{from}</span>
         </span>
-        <ArrowRight aria-hidden className="size-3.5 shrink-0 text-muted-foreground/60" />
-        <span
-          className={cn(
-            "truncate font-medium",
-            target ? "text-foreground" : "text-muted-foreground/60",
-          )}
-        >
-          {target
-            ? `${g.formatRange(
-                target.start.getHours() * 60 + target.start.getMinutes(),
-                target.end.getHours() * 60 + target.end.getMinutes(),
-              )} · ${target.start.toLocaleDateString(g.locale, {
-                weekday: "short",
-                day: "numeric",
-                month: "short",
-              })}`
-            : "—"}
-        </span>
-        {inherited ? (
-          <span className="shrink-0 rounded bg-muted px-1 py-0.5 text-[10px] text-muted-foreground">
-            {inherited}
+        <span className="flex min-w-0 items-center gap-2">
+          <ArrowRight aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+          <span
+            className={cn(
+              "font-medium",
+              to ? "text-foreground" : "text-muted-foreground",
+            )}
+          >
+            {to ??
+              (!refused
+                ? "—"
+                : refused.changed.date
+                  ? "already on that day"
+                  : "all-day events move by date")}
           </span>
-        ) : null}
+          {inherited ? (
+            <Badge variant="secondary" size="sm">
+              {inherited}
+            </Badge>
+          ) : null}
+        </span>
+        <span className="sr-only" aria-live="polite">
+          {spoken}
+        </span>
       </div>
 
-      <div className="flex items-center gap-3 border-t pt-2 text-[11px] text-muted-foreground">
-        <span className="flex items-center gap-1">
-          <Kbd>↵</Kbd> move
+      <CommandFooter>
+        <span className="flex items-center gap-3">
+          <span className="flex items-center gap-1.5">
+            <KbdKeys keys={["↵"]} />
+            move
+          </span>
+          <span className="flex items-center gap-1.5">
+            <KbdKeys keys={["esc"]} />
+            back
+          </span>
         </span>
-        <span className="flex items-center gap-1">
-          <Kbd>esc</Kbd> back
-        </span>
-        <span className="ms-auto">duration is kept</span>
-      </div>
+        <span>{allDay ? "moves by date" : "duration is kept"}</span>
+      </CommandFooter>
     </div>
   );
 }

@@ -7,7 +7,14 @@
  * the package's public API.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import {
   Kloq,
   registerCommands,
@@ -18,7 +25,7 @@ import { registerNetworkSim } from "kloq/design-mode";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { KloqWordmark } from "@/components/kloq-wordmark";
+import { KloqMark, KloqWordmark } from "@/components/kloq-wordmark";
 import { ToastProvider, toastManager } from "@/components/ui/toast";
 import { OnboardingDemo } from "./onboarding";
 import { FakeServer } from "./fake-server";
@@ -36,7 +43,7 @@ import {
   toggleCalendarVisible,
 } from "kloq";
 import { mockSeedEvents, registerMockAccounts } from "./mock-accounts";
-import { stressEvents, type StressOptions } from "./stress";
+import { parseStress, stressEvents, type StressOptions } from "./stress";
 
 /** ids whose blocks are on the wire for a given change */
 const idsOf = (change: KloqChange): string[] => {
@@ -58,7 +65,30 @@ const setSyncing = (id: string, on: boolean) => {
     );
 };
 
-export function DemoCalendar({ stress }: { stress?: StressOptions | null }) {
+/**
+ * `?events=50000` seeds a stress store; add `&paged=1` to serve it through
+ * onRangeChange a page at a time, `&pad=14` to widen each fetch by N days.
+ * Read after mount so the route stays static; the calendar remounts onto it.
+ */
+let stressSeen: { search: string; value: StressOptions | null } | null = null;
+const readStress = () => {
+  const search = location.search;
+  if (stressSeen?.search !== search)
+    stressSeen = {
+      search,
+      value: parseStress(Object.fromEntries(new URLSearchParams(search))),
+    };
+  return stressSeen.value;
+};
+const noStress = () => null;
+const never = () => () => {};
+
+function useStress(): StressOptions | null {
+  return useSyncExternalStore(never, readStress, noStress);
+}
+
+export function DemoCalendar() {
+  const stress = useStress();
   const server = useRef<FakeServer | null>(null);
   if (server.current === null) server.current = new FakeServer();
   /* Zones you can actually pick, rather than a hardcoded UTC column.
@@ -66,8 +96,6 @@ export function DemoCalendar({ stress }: { stress?: StressOptions | null }) {
      the local one. Empty string = "off" / "local". */
   const [displayZone, setDisplayZone] = useState("");
   const [gutterZones, setGutterZones] = useState<string[]>([]);
-  // The calendar sidebar is built and wired, but off by default for now —
-  // flip this (or use ⌘K → "Show calendar sidebar") to bring it back.
 
   /*
    * Preferences live HERE, not in the dialog: "show weekends" and "start week
@@ -193,6 +221,7 @@ export function DemoCalendar({ stress }: { stress?: StressOptions | null }) {
       <div className="flex h-dvh">
         <div className="flex min-w-0 flex-1 flex-col">
           <Kloq
+            key={stress ? `stress:${stress.count}:${stress.paged}` : "demo"}
             {...(paged
               ? { events: pageEvents, onEventsChange: setPageEvents }
               : { defaultEvents: seedEvents })}
@@ -227,22 +256,26 @@ export function DemoCalendar({ stress }: { stress?: StressOptions | null }) {
                 embeddable split. The parts read shared state via useKloq(). */}
             <Kloq.Toolbar>
               <h1 className="shrink-0">
-                <KloqWordmark className="h-5" />
+                <KloqMark className="size-5 sm:hidden" />
+                <span className="sr-only sm:hidden">kloq</span>
+                <span className="hidden sm:inline-flex">
+                  <KloqWordmark className="h-5" />
+                </span>
               </h1>
-              {stress && (
-                <p className="text-muted-foreground text-xs tabular-nums">
-                  {paged
-                    ? `${pageEvents.length.toLocaleString()} of ${stress.count.toLocaleString()} loaded` +
-                      (fetched
-                        ? ` · fetched ${fetched.start.toLocaleDateString()} – ${fetched.end.toLocaleDateString()} (±${stress.padding}d)`
-                        : " · fetching…")
-                    : `${stress.count.toLocaleString()} events in store`}
-                </p>
-              )}
-              <div className="flex items-center gap-2">
+              <div className="flex flex-auto items-center gap-2">
                 <Kloq.Nav />
+                {stress && (
+                  <p className="hidden shrink-0 text-muted-foreground text-xs tabular-nums md:block">
+                    {paged
+                      ? `${pageEvents.length.toLocaleString()} of ${stress.count.toLocaleString()} loaded` +
+                        (fetched
+                          ? ` · fetched ${fetched.start.toLocaleDateString()} – ${fetched.end.toLocaleDateString()} (±${stress.padding}d)`
+                          : " · fetching…")
+                      : `${stress.count.toLocaleString()} events in store`}
+                  </p>
+                )}
                 {/* reset lives in ⌘K too, and install is a docs link — neither earns phone width */}
-                <div className="hidden items-center gap-2 min-[480px]:flex">
+                <div className="hidden items-center gap-2 sm:flex">
                   <Kloq.Reset />
                   <Separator orientation="vertical" className="mx-1 h-5" />
                   <Button size="sm" render={<Link href="/docs/installation" />}>

@@ -1,0 +1,10096 @@
+{
+ "sweep": {
+  "index--light-320": {
+   "vw": 320,
+   "scrollWidth": 320,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "32px",
+    "h1Weight": "600",
+    "h1Lh": "32.64px",
+    "h1Track": "-0.96px",
+    "toolCard": null,
+    "footer": 24
+   },
+   "log": []
+  },
+  "quickadd--light-320": {
+   "vw": 320,
+   "scrollWidth": 320,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [
+    "span.min-w-0.truncate x+178 ellipsis=true text=\"lunch with sam@acme.com tomorr\"",
+    "span.min-w-0.truncate x+120 ellipsis=true text=\"standup every weekday at 9:30 \"",
+    "span.min-w-0.truncate x+10 ellipsis=true text=\"flight to Lisbon on 14 Nov all\"",
+    "span.min-w-0.truncate x+83 ellipsis=true text=\"1:1 with jo@team.dev next Thur\""
+   ],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "30.4px",
+    "h1Weight": "600",
+    "h1Lh": "31.616px",
+    "h1Track": "-0.912px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "builder--light-320": {
+   "vw": 320,
+   "scrollWidth": 320,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [
+    "span.min-w-0.truncate x+6 ellipsis=true text=\"Month\"",
+    "span.min-w-0.truncate x+6 ellipsis=true text=\"Mon\"",
+    "span.min-w-0.truncate x+7 ellipsis=true text=\"Wed\"",
+    "span.min-w-0.truncate x+12 ellipsis=true text=\"On a date\""
+   ],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "30.4px",
+    "h1Weight": "600",
+    "h1Lh": "31.616px",
+    "h1Track": "-0.912px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "explainer--light-320": {
+   "vw": 320,
+   "scrollWidth": 320,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "30.4px",
+    "h1Weight": "600",
+    "h1Lh": "31.616px",
+    "h1Track": "-0.912px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "spring--light-320": {
+   "vw": 320,
+   "scrollWidth": 320,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "30.4px",
+    "h1Weight": "600",
+    "h1Lh": "31.616px",
+    "h1Track": "-0.912px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "tz--light-320": {
+   "vw": 320,
+   "scrollWidth": 320,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "30.4px",
+    "h1Weight": "600",
+    "h1Lh": "31.616px",
+    "h1Track": "-0.912px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "index--light-375": {
+   "vw": 375,
+   "scrollWidth": 375,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "32px",
+    "h1Weight": "600",
+    "h1Lh": "32.64px",
+    "h1Track": "-0.96px",
+    "toolCard": null,
+    "footer": 24
+   },
+   "log": []
+  },
+  "quickadd--light-375": {
+   "vw": 375,
+   "scrollWidth": 375,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [
+    "span.min-w-0.truncate x+123 ellipsis=true text=\"lunch with sam@acme.com tomorr\"",
+    "span.min-w-0.truncate x+65 ellipsis=true text=\"standup every weekday at 9:30 \"",
+    "span.min-w-0.truncate x+28 ellipsis=true text=\"1:1 with jo@team.dev next Thur\""
+   ],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "30.4px",
+    "h1Weight": "600",
+    "h1Lh": "31.616px",
+    "h1Track": "-0.912px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "builder--light-375": {
+   "vw": 375,
+   "scrollWidth": 375,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "30.4px",
+    "h1Weight": "600",
+    "h1Lh": "31.616px",
+    "h1Track": "-0.912px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "explainer--light-375": {
+   "vw": 375,
+   "scrollWidth": 375,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "30.4px",
+    "h1Weight": "600",
+    "h1Lh": "31.616px",
+    "h1Track": "-0.912px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "spring--light-375": {
+   "vw": 375,
+   "scrollWidth": 375,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "30.4px",
+    "h1Weight": "600",
+    "h1Lh": "31.616px",
+    "h1Track": "-0.912px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "tz--light-375": {
+   "vw": 375,
+   "scrollWidth": 375,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "30.4px",
+    "h1Weight": "600",
+    "h1Lh": "31.616px",
+    "h1Track": "-0.912px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "index--light-768": {
+   "vw": 768,
+   "scrollWidth": 768,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "34.56px",
+    "h1Weight": "600",
+    "h1Lh": "35.2512px",
+    "h1Track": "-1.0368px",
+    "toolCard": null,
+    "footer": 24
+   },
+   "log": []
+  },
+  "quickadd--light-768": {
+   "vw": 768,
+   "scrollWidth": 768,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "30.72px",
+    "h1Weight": "600",
+    "h1Lh": "31.9488px",
+    "h1Track": "-0.9216px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "builder--light-768": {
+   "vw": 768,
+   "scrollWidth": 768,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "30.72px",
+    "h1Weight": "600",
+    "h1Lh": "31.9488px",
+    "h1Track": "-0.9216px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "explainer--light-768": {
+   "vw": 768,
+   "scrollWidth": 768,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "30.72px",
+    "h1Weight": "600",
+    "h1Lh": "31.9488px",
+    "h1Track": "-0.9216px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "spring--light-768": {
+   "vw": 768,
+   "scrollWidth": 768,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "30.72px",
+    "h1Weight": "600",
+    "h1Lh": "31.9488px",
+    "h1Track": "-0.9216px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "tz--light-768": {
+   "vw": 768,
+   "scrollWidth": 768,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "30.72px",
+    "h1Weight": "600",
+    "h1Lh": "31.9488px",
+    "h1Track": "-0.9216px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "index--light-1024": {
+   "vw": 1024,
+   "scrollWidth": 1024,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "46.08px",
+    "h1Weight": "600",
+    "h1Lh": "47.0016px",
+    "h1Track": "-1.3824px",
+    "toolCard": null,
+    "footer": 24
+   },
+   "log": []
+  },
+  "quickadd--light-1024": {
+   "vw": 1024,
+   "scrollWidth": 1024,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "40.96px",
+    "h1Weight": "600",
+    "h1Lh": "42.5984px",
+    "h1Track": "-1.2288px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "builder--light-1024": {
+   "vw": 1024,
+   "scrollWidth": 1024,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "40.96px",
+    "h1Weight": "600",
+    "h1Lh": "42.5984px",
+    "h1Track": "-1.2288px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "explainer--light-1024": {
+   "vw": 1024,
+   "scrollWidth": 1024,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "40.96px",
+    "h1Weight": "600",
+    "h1Lh": "42.5984px",
+    "h1Track": "-1.2288px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "spring--light-1024": {
+   "vw": 1024,
+   "scrollWidth": 1024,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "40.96px",
+    "h1Weight": "600",
+    "h1Lh": "42.5984px",
+    "h1Track": "-1.2288px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "tz--light-1024": {
+   "vw": 1024,
+   "scrollWidth": 1024,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "40.96px",
+    "h1Weight": "600",
+    "h1Lh": "42.5984px",
+    "h1Track": "-1.2288px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "index--light-1440": {
+   "vw": 1440,
+   "scrollWidth": 1440,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 104,
+    "h1Font": "60px",
+    "h1Weight": "600",
+    "h1Lh": "61.2px",
+    "h1Track": "-1.8px",
+    "toolCard": null,
+    "footer": 104
+   },
+   "log": []
+  },
+  "quickadd--light-1440": {
+   "vw": 1440,
+   "scrollWidth": 1440,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 104,
+    "h1Font": "52px",
+    "h1Weight": "600",
+    "h1Lh": "54.08px",
+    "h1Track": "-1.56px",
+    "toolCard": 104,
+    "footer": 104
+   },
+   "log": []
+  },
+  "builder--light-1440": {
+   "vw": 1440,
+   "scrollWidth": 1440,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 104,
+    "h1Font": "52px",
+    "h1Weight": "600",
+    "h1Lh": "54.08px",
+    "h1Track": "-1.56px",
+    "toolCard": 104,
+    "footer": 104
+   },
+   "log": []
+  },
+  "explainer--light-1440": {
+   "vw": 1440,
+   "scrollWidth": 1440,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 104,
+    "h1Font": "52px",
+    "h1Weight": "600",
+    "h1Lh": "54.08px",
+    "h1Track": "-1.56px",
+    "toolCard": 104,
+    "footer": 104
+   },
+   "log": []
+  },
+  "spring--light-1440": {
+   "vw": 1440,
+   "scrollWidth": 1440,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 104,
+    "h1Font": "52px",
+    "h1Weight": "600",
+    "h1Lh": "54.08px",
+    "h1Track": "-1.56px",
+    "toolCard": 104,
+    "footer": 104
+   },
+   "log": []
+  },
+  "tz--light-1440": {
+   "vw": 1440,
+   "scrollWidth": 1440,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 104,
+    "h1Font": "52px",
+    "h1Weight": "600",
+    "h1Lh": "54.08px",
+    "h1Track": "-1.56px",
+    "toolCard": 104,
+    "footer": 104
+   },
+   "log": []
+  },
+  "index--dark-320": {
+   "vw": 320,
+   "scrollWidth": 320,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "32px",
+    "h1Weight": "600",
+    "h1Lh": "32.64px",
+    "h1Track": "-0.96px",
+    "toolCard": null,
+    "footer": 24
+   },
+   "log": []
+  },
+  "quickadd--dark-320": {
+   "vw": 320,
+   "scrollWidth": 320,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [
+    "span.min-w-0.truncate x+178 ellipsis=true text=\"lunch with sam@acme.com tomorr\"",
+    "span.min-w-0.truncate x+120 ellipsis=true text=\"standup every weekday at 9:30 \"",
+    "span.min-w-0.truncate x+10 ellipsis=true text=\"flight to Lisbon on 14 Nov all\"",
+    "span.min-w-0.truncate x+83 ellipsis=true text=\"1:1 with jo@team.dev next Thur\""
+   ],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "30.4px",
+    "h1Weight": "600",
+    "h1Lh": "31.616px",
+    "h1Track": "-0.912px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "builder--dark-320": {
+   "vw": 320,
+   "scrollWidth": 320,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [
+    "span.min-w-0.truncate x+6 ellipsis=true text=\"Month\"",
+    "span.min-w-0.truncate x+6 ellipsis=true text=\"Mon\"",
+    "span.min-w-0.truncate x+7 ellipsis=true text=\"Wed\"",
+    "span.min-w-0.truncate x+12 ellipsis=true text=\"On a date\""
+   ],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "30.4px",
+    "h1Weight": "600",
+    "h1Lh": "31.616px",
+    "h1Track": "-0.912px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "explainer--dark-320": {
+   "vw": 320,
+   "scrollWidth": 320,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "30.4px",
+    "h1Weight": "600",
+    "h1Lh": "31.616px",
+    "h1Track": "-0.912px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "spring--dark-320": {
+   "vw": 320,
+   "scrollWidth": 320,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "30.4px",
+    "h1Weight": "600",
+    "h1Lh": "31.616px",
+    "h1Track": "-0.912px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "tz--dark-320": {
+   "vw": 320,
+   "scrollWidth": 320,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "30.4px",
+    "h1Weight": "600",
+    "h1Lh": "31.616px",
+    "h1Track": "-0.912px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "index--dark-375": {
+   "vw": 375,
+   "scrollWidth": 375,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "32px",
+    "h1Weight": "600",
+    "h1Lh": "32.64px",
+    "h1Track": "-0.96px",
+    "toolCard": null,
+    "footer": 24
+   },
+   "log": []
+  },
+  "quickadd--dark-375": {
+   "vw": 375,
+   "scrollWidth": 375,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [
+    "span.min-w-0.truncate x+123 ellipsis=true text=\"lunch with sam@acme.com tomorr\"",
+    "span.min-w-0.truncate x+65 ellipsis=true text=\"standup every weekday at 9:30 \"",
+    "span.min-w-0.truncate x+28 ellipsis=true text=\"1:1 with jo@team.dev next Thur\""
+   ],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "30.4px",
+    "h1Weight": "600",
+    "h1Lh": "31.616px",
+    "h1Track": "-0.912px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "builder--dark-375": {
+   "vw": 375,
+   "scrollWidth": 375,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "30.4px",
+    "h1Weight": "600",
+    "h1Lh": "31.616px",
+    "h1Track": "-0.912px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "explainer--dark-375": {
+   "vw": 375,
+   "scrollWidth": 375,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "30.4px",
+    "h1Weight": "600",
+    "h1Lh": "31.616px",
+    "h1Track": "-0.912px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "spring--dark-375": {
+   "vw": 375,
+   "scrollWidth": 375,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "30.4px",
+    "h1Weight": "600",
+    "h1Lh": "31.616px",
+    "h1Track": "-0.912px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "tz--dark-375": {
+   "vw": 375,
+   "scrollWidth": 375,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "30.4px",
+    "h1Weight": "600",
+    "h1Lh": "31.616px",
+    "h1Track": "-0.912px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "index--dark-768": {
+   "vw": 768,
+   "scrollWidth": 768,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "34.56px",
+    "h1Weight": "600",
+    "h1Lh": "35.2512px",
+    "h1Track": "-1.0368px",
+    "toolCard": null,
+    "footer": 24
+   },
+   "log": []
+  },
+  "quickadd--dark-768": {
+   "vw": 768,
+   "scrollWidth": 768,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "30.72px",
+    "h1Weight": "600",
+    "h1Lh": "31.9488px",
+    "h1Track": "-0.9216px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "builder--dark-768": {
+   "vw": 768,
+   "scrollWidth": 768,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "30.72px",
+    "h1Weight": "600",
+    "h1Lh": "31.9488px",
+    "h1Track": "-0.9216px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "explainer--dark-768": {
+   "vw": 768,
+   "scrollWidth": 768,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "30.72px",
+    "h1Weight": "600",
+    "h1Lh": "31.9488px",
+    "h1Track": "-0.9216px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "spring--dark-768": {
+   "vw": 768,
+   "scrollWidth": 768,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "30.72px",
+    "h1Weight": "600",
+    "h1Lh": "31.9488px",
+    "h1Track": "-0.9216px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "tz--dark-768": {
+   "vw": 768,
+   "scrollWidth": 768,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "30.72px",
+    "h1Weight": "600",
+    "h1Lh": "31.9488px",
+    "h1Track": "-0.9216px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "index--dark-1024": {
+   "vw": 1024,
+   "scrollWidth": 1024,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "46.08px",
+    "h1Weight": "600",
+    "h1Lh": "47.0016px",
+    "h1Track": "-1.3824px",
+    "toolCard": null,
+    "footer": 24
+   },
+   "log": []
+  },
+  "quickadd--dark-1024": {
+   "vw": 1024,
+   "scrollWidth": 1024,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "40.96px",
+    "h1Weight": "600",
+    "h1Lh": "42.5984px",
+    "h1Track": "-1.2288px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "builder--dark-1024": {
+   "vw": 1024,
+   "scrollWidth": 1024,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "40.96px",
+    "h1Weight": "600",
+    "h1Lh": "42.5984px",
+    "h1Track": "-1.2288px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "explainer--dark-1024": {
+   "vw": 1024,
+   "scrollWidth": 1024,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "40.96px",
+    "h1Weight": "600",
+    "h1Lh": "42.5984px",
+    "h1Track": "-1.2288px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "spring--dark-1024": {
+   "vw": 1024,
+   "scrollWidth": 1024,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "40.96px",
+    "h1Weight": "600",
+    "h1Lh": "42.5984px",
+    "h1Track": "-1.2288px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "tz--dark-1024": {
+   "vw": 1024,
+   "scrollWidth": 1024,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 24,
+    "h1Font": "40.96px",
+    "h1Weight": "600",
+    "h1Lh": "42.5984px",
+    "h1Track": "-1.2288px",
+    "toolCard": 24,
+    "footer": 24
+   },
+   "log": []
+  },
+  "index--dark-1440": {
+   "vw": 1440,
+   "scrollWidth": 1440,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 104,
+    "h1Font": "60px",
+    "h1Weight": "600",
+    "h1Lh": "61.2px",
+    "h1Track": "-1.8px",
+    "toolCard": null,
+    "footer": 104
+   },
+   "log": []
+  },
+  "quickadd--dark-1440": {
+   "vw": 1440,
+   "scrollWidth": 1440,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 104,
+    "h1Font": "52px",
+    "h1Weight": "600",
+    "h1Lh": "54.08px",
+    "h1Track": "-1.56px",
+    "toolCard": 104,
+    "footer": 104
+   },
+   "log": []
+  },
+  "builder--dark-1440": {
+   "vw": 1440,
+   "scrollWidth": 1440,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 104,
+    "h1Font": "52px",
+    "h1Weight": "600",
+    "h1Lh": "54.08px",
+    "h1Track": "-1.56px",
+    "toolCard": 104,
+    "footer": 104
+   },
+   "log": []
+  },
+  "explainer--dark-1440": {
+   "vw": 1440,
+   "scrollWidth": 1440,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 104,
+    "h1Font": "52px",
+    "h1Weight": "600",
+    "h1Lh": "54.08px",
+    "h1Track": "-1.56px",
+    "toolCard": 104,
+    "footer": 104
+   },
+   "log": []
+  },
+  "spring--dark-1440": {
+   "vw": 1440,
+   "scrollWidth": 1440,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 104,
+    "h1Font": "52px",
+    "h1Weight": "600",
+    "h1Lh": "54.08px",
+    "h1Track": "-1.56px",
+    "toolCard": 104,
+    "footer": 104
+   },
+   "log": []
+  },
+  "tz--dark-1440": {
+   "vw": 1440,
+   "scrollWidth": 1440,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": [],
+   "low": [],
+   "edges": {
+    "headerLogo": 24,
+    "h1": 104,
+    "h1Font": "52px",
+    "h1Weight": "600",
+    "h1Lh": "54.08px",
+    "h1Track": "-1.56px",
+    "toolCard": 104,
+    "footer": 104
+   },
+   "log": []
+  }
+ },
+ "explainer": {
+  "default": {
+   "value": "FREQ=MONTHLY;BYDAY=-1FR",
+   "english": "in English Every month on the last Friday",
+   "panes": [
+    "in English",
+    "the next 8 occurrences, from today"
+   ],
+   "dates": 8,
+   "codePanes": 1,
+   "invalid": null,
+   "describedby": null,
+   "live": 1
+  },
+  "controls": [
+   {
+    "tag": "input",
+    "role": null,
+    "type": null,
+    "slot": "input",
+    "name": "An RFC 5545 recurrence rule",
+    "w": 1180,
+    "h": 34,
+    "font": "14px",
+    "family": "Geist Mono",
+    "weight": "400",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "every weekday",
+    "w": 103,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "last Friday of the month",
+    "w": 151,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "fortnightly",
+    "w": 75,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "the 1st, twelve times",
+    "w": 132,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "every Christmas",
+    "w": 110,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "every third day, until",
+    "w": 133,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Copy parsed rule",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Geist Mono",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "pre",
+    "role": "region",
+    "type": null,
+    "slot": "code-panes",
+    "name": "what the parser saw code",
+    "w": 1180,
+    "h": 244,
+    "font": "14px",
+    "family": "Geist Mono",
+    "weight": "400",
+    "radius": "0px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   }
+  ],
+  "empty": {
+   "value": "",
+   "english": "in English Paste a rule above.",
+   "panes": [
+    "in English"
+   ],
+   "dates": 0,
+   "codePanes": 0,
+   "invalid": null,
+   "describedby": null,
+   "live": 0
+  },
+  "emptyShot": "verify-20-explainer-empty--light-1440.png",
+  "malformed": {
+   "value": "FREQ=SOMETIMES;BYDAY=XX",
+   "english": "in English That does not parse as an RRULE. Check the FREQ — it is the one part every rule needs.",
+   "panes": [
+    "in English"
+   ],
+   "dates": 0,
+   "codePanes": 0,
+   "invalid": null,
+   "describedby": null,
+   "live": 0
+  },
+  "malformedShot": "verify-20-explainer-malformed--light-1440.png",
+  "garbage": {
+   "value": "hello world",
+   "english": "in English That does not parse as an RRULE. Check the FREQ — it is the one part every rule needs.",
+   "panes": [
+    "in English"
+   ],
+   "dates": 0,
+   "codePanes": 0,
+   "invalid": null,
+   "describedby": null,
+   "live": 0
+  },
+  "noFreq": {
+   "value": "BYDAY=MO",
+   "english": "in English That does not parse as an RRULE. Check the FREQ — it is the one part every rule needs.",
+   "panes": [
+    "in English"
+   ],
+   "dates": 0,
+   "codePanes": 0,
+   "invalid": null,
+   "describedby": null,
+   "live": 0
+  },
+  "prefix": {
+   "value": "RRULE:FREQ=DAILY;COUNT=3",
+   "english": "in English Every day, 3 times",
+   "panes": [
+    "in English",
+    "the next 3 occurrences, from today"
+   ],
+   "dates": 3,
+   "codePanes": 1,
+   "invalid": null,
+   "describedby": null,
+   "live": 1
+  },
+  "lower": {
+   "value": "freq=weekly;byday=mo",
+   "english": "in English Every week on Mon",
+   "panes": [
+    "in English",
+    "the next 8 occurrences, from today"
+   ],
+   "dates": 8,
+   "codePanes": 1,
+   "invalid": null,
+   "describedby": null,
+   "live": 1
+  },
+  "whitespace": {
+   "value": "  FREQ=DAILY  ",
+   "english": "in English Every day",
+   "panes": [
+    "in English",
+    "the next 8 occurrences, from today"
+   ],
+   "dates": 8,
+   "codePanes": 1,
+   "invalid": null,
+   "describedby": null,
+   "live": 1
+  },
+  "long": {
+   "value": "FREQ=MONTHLY;INTERVAL=2;BYDAY=1MO,2TU,3WE,4TH,-1FR;BYMONTH=1,2,3,4,5,6,7,8,9,10,11,12;BYSETPOS=1,2,3;WKST=SU;UNTIL=20301231T235959Z",
+   "english": "in English Every 2 months on Mon, Tue, Wed, Thu and Fri, until 31 Dec 2030",
+   "panes": [
+    "in English",
+    "the next 8 occurrences, from today"
+   ],
+   "dates": 8,
+   "codePanes": 1,
+   "invalid": null,
+   "describedby": null,
+   "live": 1
+  },
+  "longShot": "verify-20-explainer-long--light-1440.png",
+  "fifth": {
+   "value": "FREQ=MONTHLY;BYDAY=5FR",
+   "english": "in English Every month on the fifth Friday",
+   "panes": [
+    "in English",
+    "the next 8 occurrences, from today"
+   ],
+   "dates": 8,
+   "codePanes": 1,
+   "invalid": null,
+   "describedby": null,
+   "live": 1
+  },
+  "past": {
+   "value": "FREQ=DAILY;UNTIL=20200101T000000Z",
+   "english": "in English Every day, until 1 Jan 2020",
+   "panes": [
+    "in English",
+    "the next occurrences, from today"
+   ],
+   "dates": 0,
+   "codePanes": 1,
+   "invalid": null,
+   "describedby": null,
+   "live": 1
+  },
+  "pastShot": "verify-20-explainer-past--light-1440.png",
+  "count1": {
+   "value": "FREQ=DAILY;COUNT=1",
+   "english": "in English Every day, once",
+   "panes": [
+    "in English",
+    "the next 1 occurrences, from today"
+   ],
+   "dates": 1,
+   "codePanes": 1,
+   "invalid": null,
+   "describedby": null,
+   "live": 1
+  },
+  "count1Shot": "verify-20-explainer-count1--light-1440.png",
+  "dtstart": {
+   "value": "DTSTART:20260101T090000Z RRULE:FREQ=DAILY",
+   "english": "in English That does not parse as an RRULE. Check the FREQ — it is the one part every rule needs.",
+   "panes": [
+    "in English"
+   ],
+   "dates": 0,
+   "codePanes": 0,
+   "invalid": null,
+   "describedby": null,
+   "live": 0
+  },
+  "badInterval": {
+   "value": "FREQ=DAILY;INTERVAL=0",
+   "english": "in English That does not parse as an RRULE. Check the FREQ — it is the one part every rule needs.",
+   "panes": [
+    "in English"
+   ],
+   "dates": 0,
+   "codePanes": 0,
+   "invalid": null,
+   "describedby": null,
+   "live": 0
+  },
+  "badDay": {
+   "value": "FREQ=WEEKLY;BYDAY=ZZ",
+   "english": "in English That does not parse as an RRULE. Check the FREQ — it is the one part every rule needs.",
+   "panes": [
+    "in English"
+   ],
+   "dates": 0,
+   "codePanes": 0,
+   "invalid": null,
+   "describedby": null,
+   "live": 0
+  },
+  "exampleUntil": {
+   "value": "FREQ=DAILY;INTERVAL=3;UNTIL=20261231T000000Z",
+   "english": "in English Every 3 days, until 31 Dec 2026",
+   "panes": [
+    "in English",
+    "the next 8 occurrences, from today"
+   ],
+   "dates": 8,
+   "codePanes": 1,
+   "invalid": null,
+   "describedby": null,
+   "live": 1
+  },
+  "copy": "{\n  \"freq\": \"DAILY\",\n  \"interval\": 3,\n  \"until\": {\n    \"year\": 2026,\n    \"month\"",
+  "pre": {
+   "tab": 0,
+   "label": "what the parser saw code",
+   "role": "region",
+   "sw": 1180,
+   "cw": 1180
+  },
+  "hash": {
+   "value": "FREQ=WEEKLY;BYDAY=TU",
+   "english": "in English Every week on Tue",
+   "panes": [
+    "in English",
+    "the next 8 occurrences, from today"
+   ],
+   "dates": 8,
+   "codePanes": 1,
+   "invalid": null,
+   "describedby": null,
+   "live": 1
+  },
+  "hashChange": {
+   "value": "FREQ=YEARLY",
+   "english": "in English Every year",
+   "panes": [
+    "in English",
+    "the next 3 occurrences, from today"
+   ],
+   "dates": 3,
+   "codePanes": 1,
+   "invalid": null,
+   "describedby": null,
+   "live": 1
+  },
+  "badHash": {
+   "value": "FREQ=MONTHLY;BYDAY=-1FR",
+   "english": "in English Every month on the last Friday",
+   "panes": [
+    "in English",
+    "the next 8 occurrences, from today"
+   ],
+   "dates": 8,
+   "codePanes": 1,
+   "invalid": null,
+   "describedby": null,
+   "live": 1
+  },
+  "log": [],
+  "long-measure-dark-375": {
+   "vw": 375,
+   "scrollWidth": 375,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": []
+  },
+  "long-measure-light-375": {
+   "vw": 375,
+   "scrollWidth": 375,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": []
+  },
+  "long-measure-dark-768": {
+   "vw": 768,
+   "scrollWidth": 768,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": []
+  }
+ },
+ "quickadd": {
+  "default": {
+   "facts": "title | lunch | when | Tue 13 Oct, 13:00 | duration | 90 min | attendees | sam@acme.com | location | — | confidence | full — a day and a time",
+   "marked": [
+    "with sam@acme.com (attendee)",
+    "tomorrow (date)",
+    "1pm (time)",
+    "for 90 minutes (duration)"
+   ],
+   "legend": [
+    "attendee",
+    "date",
+    "time",
+    "duration"
+   ]
+  },
+  "controls": [
+   {
+    "tag": "input",
+    "role": null,
+    "type": null,
+    "slot": "input",
+    "name": "Type a sentence",
+    "w": 1180,
+    "h": 34,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "lunch with sam@acme.com tomorrow 1pm for 90 ",
+    "w": 345,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "standup every weekday at 9:30 in the Blue Ro",
+    "w": 296,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "flight to Lisbon on 14 Nov all day",
+    "w": 201,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "1:1 with jo@team.dev next Thursday 3-4pm",
+    "w": 264,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "dentist 12/08 08:45",
+    "w": 128,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   }
+  ],
+  "empty": {
+   "facts": "title | — | when | — | duration | — | attendees | — | location | — | confidence | nothing recognised",
+   "marked": [],
+   "legend": [],
+   "m": []
+  },
+  "emptyShot": "verify-30-quickadd-empty--light-1440.png",
+  "spaces": {
+   "facts": "title | — | when | — | duration | — | attendees | — | location | — | confidence | nothing recognised",
+   "marked": [],
+   "legend": [],
+   "m": []
+  },
+  "spacesShot": "verify-30-quickadd-spaces--light-1440.png",
+  "unrecognised": {
+   "facts": "title | asdf qwerty zxcv | when | Mon 12 Oct, 11:00 | duration | 30 min | attendees | — | location | — | confidence | nothing recognised",
+   "marked": [],
+   "legend": [],
+   "m": []
+  },
+  "allDay": {
+   "facts": "title | flight to Lisbon | when | Sat 14 Nov, all day | duration | — | attendees | — | location | — | confidence | full — a whole day",
+   "marked": [
+    "on 14 Nov (date)",
+    "all day (date)"
+   ],
+   "legend": [
+    "date"
+   ],
+   "m": []
+  },
+  "long": {
+   "facts": "title | quarterly planning | when | Thu 22 Oct, 15:00 | duration | 90 min | attendees | sam@acme.com, jo@team.dev | location | the Blue Room | confidence | full — a day and a time",
+   "marked": [
+    "with sam@acme.com (attendee)",
+    "jo@team.dev (attendee)",
+    "next Thursday (date)",
+    "3-4pm (time)",
+    "in the Blue Room (location)",
+    "for 90 minutes (duration)"
+   ],
+   "legend": [
+    "attendee",
+    "date",
+    "time",
+    "location",
+    "duration"
+   ],
+   "m": []
+  },
+  "emoji": {
+   "facts": "title | 🎉 party | when | Tue 13 Oct, 20:00 | duration | 30 min | attendees | — | location | — | confidence | full — a day and a time",
+   "marked": [
+    "tomorrow (date)",
+    "8pm (time)"
+   ],
+   "legend": [
+    "date",
+    "time"
+   ],
+   "m": []
+  },
+  "veryLong": {
+   "facts": "title | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | when | Tue 13 Oct, 9:00 | duration | 30 min | attendees | — | location | — | confidence | full — a day and a time",
+   "marked": [
+    "tomorrow (date)",
+    "9am (time)"
+   ],
+   "legend": [
+    "date",
+    "time"
+   ],
+   "m": []
+  },
+  "veryLongShot": "verify-30-quickadd-veryLong--light-1440.png",
+  "html": {
+   "facts": "title | <b>x</b> | when | Tue 13 Oct, 9:00 | duration | 30 min | attendees | — | location | — | confidence | full — a day and a time",
+   "marked": [
+    "tomorrow (date)",
+    "9am (time)"
+   ],
+   "legend": [
+    "date",
+    "time"
+   ],
+   "m": []
+  },
+  "status": [
+   {
+    "text": "full — a day and a time",
+    "live": null
+   }
+  ],
+  "log": [],
+  "veryLong-measure-dark-375": {
+   "vw": 375,
+   "scrollWidth": 1464,
+   "pageOverflow": true,
+   "wide": [
+    "div. l=49 r=1464",
+    "dt.font-mono text-2xs text-muted-foreground l=49 r=1464",
+    "dd.mt-0.5 text-sm l=49 r=1464",
+    "div. l=49 r=1464",
+    "dt.font-mono text-2xs text-muted-foreground l=49 r=1464",
+    "dd.mt-0.5 text-sm tabular-nums l=49 r=1464",
+    "div. l=49 r=1464"
+   ],
+   "clipped": [
+    "span.min-w-0.truncate x+123 ellipsis=true text=\"lunch with sam@acme.com tomorr\"",
+    "span.min-w-0.truncate x+65 ellipsis=true text=\"standup every weekday at 9:30 \"",
+    "span.min-w-0.truncate x+28 ellipsis=true text=\"1:1 with jo@team.dev next Thur\""
+   ],
+   "cut": []
+  },
+  "controls-dark-375": [
+   {
+    "tag": "input",
+    "role": null,
+    "type": null,
+    "slot": "input",
+    "name": "Type a sentence",
+    "w": 275,
+    "h": 38,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "lunch with sam@acme.com tomorrow 1pm for 90 ",
+    "w": 277,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "standup every weekday at 9:30 in the Blue Ro",
+    "w": 277,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "flight to Lisbon on 14 Nov all day",
+    "w": 232,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "1:1 with jo@team.dev next Thursday 3-4pm",
+    "w": 277,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "dentist 12/08 08:45",
+    "w": 147,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   }
+  ],
+  "veryLong-measure-light-320": {
+   "vw": 320,
+   "scrollWidth": 1464,
+   "pageOverflow": true,
+   "wide": [
+    "div. l=49 r=1464",
+    "dt.font-mono text-2xs text-muted-foreground l=49 r=1464",
+    "dd.mt-0.5 text-sm l=49 r=1464",
+    "div. l=49 r=1464",
+    "dt.font-mono text-2xs text-muted-foreground l=49 r=1464",
+    "dd.mt-0.5 text-sm tabular-nums l=49 r=1464",
+    "div. l=49 r=1464"
+   ],
+   "clipped": [
+    "span.min-w-0.truncate x+178 ellipsis=true text=\"lunch with sam@acme.com tomorr\"",
+    "span.min-w-0.truncate x+120 ellipsis=true text=\"standup every weekday at 9:30 \"",
+    "span.min-w-0.truncate x+10 ellipsis=true text=\"flight to Lisbon on 14 Nov all\"",
+    "span.min-w-0.truncate x+83 ellipsis=true text=\"1:1 with jo@team.dev next Thur\""
+   ],
+   "cut": []
+  },
+  "controls-light-320": [
+   {
+    "tag": "input",
+    "role": null,
+    "type": null,
+    "slot": "input",
+    "name": "Type a sentence",
+    "w": 220,
+    "h": 38,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "lunch with sam@acme.com tomorrow 1pm for 90 ",
+    "w": 222,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "standup every weekday at 9:30 in the Blue Ro",
+    "w": 222,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "flight to Lisbon on 14 Nov all day",
+    "w": 222,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "1:1 with jo@team.dev next Thursday 3-4pm",
+    "w": 222,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "dentist 12/08 08:45",
+    "w": 147,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   }
+  ]
+ },
+ "builder": {
+  "controls": [
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Day",
+    "w": 81,
+    "h": 26,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Week",
+    "w": 81,
+    "h": 26,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Month",
+    "w": 81,
+    "h": 26,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Year",
+    "w": 81,
+    "h": 26,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "number-field-decrement",
+    "name": "Decrease",
+    "w": 38,
+    "h": 30,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "9px 0px 0px 9px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": null,
+    "type": "text",
+    "slot": "number-field-input",
+    "name": "Every N weeks",
+    "w": 50,
+    "h": 30,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "number-field-increment",
+    "name": "Increase",
+    "w": 38,
+    "h": 30,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px 9px 9px 0px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "toggle",
+    "name": "Monday",
+    "w": 49,
+    "h": 32,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "10px 0px 0px 10px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "toggle",
+    "name": "Tuesday",
+    "w": 48,
+    "h": 32,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "0px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "toggle",
+    "name": "Wednesday",
+    "w": 48,
+    "h": 32,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "0px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "toggle",
+    "name": "Thursday",
+    "w": 48,
+    "h": 32,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "0px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "toggle",
+    "name": "Friday",
+    "w": 48,
+    "h": 32,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "0px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "toggle",
+    "name": "Saturday",
+    "w": 48,
+    "h": 32,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "0px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "toggle",
+    "name": "Sunday",
+    "w": 49,
+    "h": 32,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "0px 10px 10px 0px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Never",
+    "w": 109,
+    "h": 26,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "After N",
+    "w": 109,
+    "h": 26,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "On a date",
+    "w": 109,
+    "h": 26,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Copy rule",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Geist Mono",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Daily",
+    "w": 45,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Weekly on Monday",
+    "w": 125,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Every weekday (Mon–Fri)",
+    "w": 161,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Monthly on day 12",
+    "w": 120,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Monthly on the second Monday",
+    "w": 197,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Annually on 12 October",
+    "w": 149,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "a",
+    "role": null,
+    "type": null,
+    "slot": null,
+    "name": "Explain it instead",
+    "w": 96,
+    "h": 15,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "4px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   }
+  ],
+  "default": {
+   "rule": "RRULE:FREQ=WEEKLY;BYDAY=MO,WE,FR",
+   "english": "Every week on Mon, Wed and Fri"
+  },
+  "toggleStates": {
+   "pressed": "239,239,239",
+   "unpressed": "255,255,255",
+   "ratio": 1.15,
+   "pressedWeight": "500",
+   "unpressedWeight": "500",
+   "pressedColor": "lab(15.204 0 -0.00000596046)",
+   "unpressedColor": "lab(15.204 0 -0.00000596046)"
+  },
+  "groups": [
+   {
+    "role": "radiogroup",
+    "labelledby": "Repeats every",
+    "label": null
+   },
+   {
+    "role": "group",
+    "labelledby": null,
+    "label": null
+   },
+   {
+    "role": "group",
+    "labelledby": "On these days",
+    "label": null
+   },
+   {
+    "role": "radiogroup",
+    "labelledby": "Ends",
+    "label": null
+   }
+  ],
+  "freq": {
+   "Day": {
+    "rule": "RRULE:FREQ=DAILY",
+    "english": "Every day",
+    "dates": 6,
+    "label": "Every N days"
+   },
+   "Week": {
+    "rule": "RRULE:FREQ=WEEKLY;BYDAY=MO,WE,FR",
+    "english": "Every week on Mon, Wed and Fri",
+    "dates": 6,
+    "label": "Every N weeks"
+   },
+   "Month": {
+    "rule": "RRULE:FREQ=MONTHLY;BYMONTHDAY=1",
+    "english": "Every month on day 1",
+    "dates": 6,
+    "label": "Every N months"
+   },
+   "Year": {
+    "rule": "RRULE:FREQ=YEARLY;BYMONTH=1;BYMONTHDAY=1",
+    "english": "Every year on 1 January",
+    "dates": 5,
+    "label": "Every N years"
+   }
+  },
+  "segArrowRight": {
+   "rule": "RRULE:FREQ=MONTHLY;BYMONTHDAY=1",
+   "focused": "Month"
+  },
+  "numberField": {
+   "emptied": {
+    "value": "",
+    "rule": "RRULE:FREQ=WEEKLY;BYDAY=MO,WE,FR",
+    "english": "Every week on Mon, Wed and Fri",
+    "ariaInvalid": null
+   },
+   "emptiedShot": "verify-10-builder-interval-emptied--light-1440.png",
+   "emptiedAfterBlur": {
+    "value": "",
+    "rule": "RRULE:FREQ=WEEKLY;BYDAY=MO,WE,FR"
+   },
+   "emptiedBlurShot": "verify-11-builder-interval-emptied-blurred--light-1440.png",
+   "typed 0": {
+    "during": {
+     "value": "0",
+     "rule": "RRULE:FREQ=WEEKLY;BYDAY=MO,WE,FR",
+     "english": "Every week on Mon, Wed and Fri"
+    },
+    "after": {
+     "value": "1",
+     "rule": "RRULE:FREQ=WEEKLY;BYDAY=MO,WE,FR"
+    }
+   },
+   "typed 500": {
+    "during": {
+     "value": "500",
+     "rule": "RRULE:FREQ=WEEKLY;INTERVAL=99;BYDAY=MO,WE,FR",
+     "english": "Every 99 weeks on Mon, Wed and Fri"
+    },
+    "after": {
+     "value": "99",
+     "rule": "RRULE:FREQ=WEEKLY;INTERVAL=99;BYDAY=MO,WE,FR"
+    }
+   },
+   "typed -3": {
+    "during": {
+     "value": "3",
+     "rule": "RRULE:FREQ=WEEKLY;INTERVAL=3;BYDAY=MO,WE,FR",
+     "english": "Every 3 weeks on Mon, Wed and Fri"
+    },
+    "after": {
+     "value": "3",
+     "rule": "RRULE:FREQ=WEEKLY;INTERVAL=3;BYDAY=MO,WE,FR"
+    }
+   },
+   "typed 2.5": {
+    "during": {
+     "value": "2.5",
+     "rule": "RRULE:FREQ=WEEKLY;INTERVAL=2.5;BYDAY=MO,WE,FR",
+     "english": "Every 2.5 weeks on Mon, Wed and Fri"
+    },
+    "after": {
+     "value": "2.5",
+     "rule": "RRULE:FREQ=WEEKLY;INTERVAL=2.5;BYDAY=MO,WE,FR"
+    }
+   },
+   "typed abc": {
+    "during": {
+     "value": "2.5",
+     "rule": "RRULE:FREQ=WEEKLY;INTERVAL=2.5;BYDAY=MO,WE,FR",
+     "english": "Every 2.5 weeks on Mon, Wed and Fri"
+    },
+    "after": {
+     "value": "2.5",
+     "rule": "RRULE:FREQ=WEEKLY;INTERVAL=2.5;BYDAY=MO,WE,FR"
+    }
+   },
+   "typed 3": {
+    "during": {
+     "value": "3",
+     "rule": "RRULE:FREQ=WEEKLY;INTERVAL=3;BYDAY=MO,WE,FR",
+     "english": "Every 3 weeks on Mon, Wed and Fri"
+    },
+    "after": {
+     "value": "3",
+     "rule": "RRULE:FREQ=WEEKLY;INTERVAL=3;BYDAY=MO,WE,FR"
+    }
+   },
+   "arrowUp": "2",
+   "incClick": {
+    "value": "3",
+    "decDisabled": false
+   },
+   "decimal": {
+    "value": "2.5",
+    "rule": "RRULE:FREQ=WEEKLY;INTERVAL=2.5;BYDAY=MO,WE,FR",
+    "english": "Every 2.5 weeks on Mon, Wed and Fri",
+    "dates": [
+     "1\nMon, 12 Oct 2026"
+    ]
+   },
+   "decimalShot": "verify-19-builder-interval-decimal--light-1440.png",
+   "stepperNames": [
+    "Decrease",
+    "Increase"
+   ]
+  },
+  "noDays": {
+   "rule": "RRULE:FREQ=WEEKLY",
+   "english": "Every week",
+   "dates": [
+    "1\nMon, 12 Oct 2026",
+    "2\nMon, 19 Oct 2026",
+    "3\nMon, 26 Oct 2026",
+    "4\nMon, 2 Nov 2026",
+    "5\nMon, 9 Nov 2026",
+    "6\nMon, 16 Nov 2026"
+   ],
+   "pressed": 0
+  },
+  "dayOrder": {
+   "rule": "RRULE:FREQ=WEEKLY;BYDAY=MO,SU",
+   "english": "Every week on Mon and Sun"
+  },
+  "toggleArrow": "Tuesday",
+  "toggleSpace": "RRULE:FREQ=WEEKLY;BYDAY=MO,TU,SU",
+  "day45": {
+   "during": {
+    "value": "45",
+    "rule": "RRULE:FREQ=MONTHLY;BYMONTHDAY=31",
+    "english": "Every month on day 31"
+   },
+   "after": {
+    "value": "31",
+    "rule": "RRULE:FREQ=MONTHLY;BYMONTHDAY=31",
+    "english": "Every month on day 31",
+    "dates": [
+     "1\nSat, 31 Oct 2026",
+     "2\nThu, 31 Dec 2026",
+     "3\nSun, 31 Jan 2027",
+     "4\nWed, 31 Mar 2027",
+     "5\nMon, 31 May 2027",
+     "6\nSat, 31 Jul 2027"
+    ]
+   }
+  },
+  "nth": {
+   "first": {
+    "rule": "RRULE:FREQ=MONTHLY;BYDAY=1MO",
+    "english": "Every month on the first Monday",
+    "dates": [
+     "1\nMon, 2 Nov 2026",
+     "2\nMon, 7 Dec 2026",
+     "3\nMon, 4 Jan 2027",
+     "4\nMon, 1 Feb 2027",
+     "5\nMon, 1 Mar 2027",
+     "6\nMon, 5 Apr 2027"
+    ]
+   },
+   "fifth": {
+    "rule": "RRULE:FREQ=MONTHLY;BYDAY=5MO",
+    "english": "Every month on the fifth Monday",
+    "dates": [
+     "1\nMon, 30 Nov 2026",
+     "2\nMon, 29 Mar 2027",
+     "3\nMon, 31 May 2027",
+     "4\nMon, 30 Aug 2027",
+     "5\nMon, 29 Nov 2027",
+     "6\nMon, 31 Jan 2028"
+    ]
+   },
+   "last": {
+    "rule": "RRULE:FREQ=MONTHLY;BYDAY=-1MO",
+    "english": "Every month on the last Monday",
+    "dates": [
+     "1\nMon, 26 Oct 2026",
+     "2\nMon, 30 Nov 2026",
+     "3\nMon, 28 Dec 2026",
+     "4\nMon, 25 Jan 2027",
+     "5\nMon, 22 Feb 2027",
+     "6\nMon, 29 Mar 2027"
+    ]
+   },
+   "fifthFriday": {
+    "rule": "RRULE:FREQ=MONTHLY;BYDAY=5FR",
+    "english": "Every month on the fifth Friday",
+    "dates": [
+     "1\nFri, 30 Oct 2026",
+     "2\nFri, 29 Jan 2027",
+     "3\nFri, 30 Apr 2027",
+     "4\nFri, 30 Jul 2027",
+     "5\nFri, 29 Oct 2027",
+     "6\nFri, 31 Dec 2027"
+    ]
+   }
+  },
+  "nthShot": "verify-12-builder-monthly-fifth-friday--light-1440.png",
+  "selectOpenShot": "verify-13-builder-select-open--light-1440.png",
+  "feb30": {
+   "rule": "RRULE:FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=30",
+   "english": "Every year on 30 February",
+   "dates": [],
+   "heading": [
+    "the next occurrences, from today",
+    "start from a preset"
+   ]
+  },
+  "endsCount": {
+   "rule": "RRULE:FREQ=WEEKLY;BYDAY=MO,TU,SU;COUNT=10",
+   "english": "Every week on Mon, Tue and Sun, 10 times",
+   "dates": 6
+  },
+  "endsCount3": {
+   "rule": "RRULE:FREQ=WEEKLY;BYDAY=MO,TU,SU;COUNT=3",
+   "dates": 3,
+   "heading": [
+    "the next 3 occurrences, from today",
+    "start from a preset"
+   ]
+  },
+  "endsCountEmpty": {
+   "value": "",
+   "rule": "RRULE:FREQ=WEEKLY;BYDAY=MO,TU,SU;COUNT=1",
+   "english": "Every week on Mon, Tue and Sun, once"
+  },
+  "endsUntil": {
+   "value": "2027-10-12",
+   "rule": "RRULE:FREQ=WEEKLY;BYDAY=MO,TU,SU;UNTIL=20271012",
+   "english": "Every week on Mon, Tue and Sun, until 12 Oct 2027",
+   "type": "date",
+   "box": {
+    "h": 30,
+    "w": 174,
+    "font": "\"Geist Mono\""
+   }
+  },
+  "endsUntilEmpty": {
+   "value": "",
+   "rule": "RRULE:FREQ=WEEKLY;BYDAY=MO,TU,SU",
+   "english": "Every week on Mon, Tue and Sun"
+  },
+  "endsUntilEmptyShot": "verify-14-builder-until-empty--light-1440.png",
+  "endsUntilPast": {
+   "rule": "RRULE:FREQ=WEEKLY;BYDAY=MO,TU,SU;UNTIL=20200101",
+   "english": "Every week on Mon, Tue and Sun, until 1 Jan 2020",
+   "dates": [],
+   "panes": [
+    "the next occurrences, from today",
+    "start from a preset"
+   ],
+   "emptyText": [
+    "This rule produces nothing in the next five years. A 31st in a short month is the usual reason."
+   ]
+  },
+  "endsUntilPastShot": "verify-15-builder-until-past--light-1440.png",
+  "presets": [
+   {
+    "label": "Daily",
+    "rule": "RRULE:FREQ=DAILY",
+    "english": "Every day",
+    "first": "1\nMon, 12 Oct 2026"
+   },
+   {
+    "label": "Weekly on Monday",
+    "rule": "RRULE:FREQ=WEEKLY;BYDAY=MO",
+    "english": "Every week on Mon",
+    "first": "1\nMon, 12 Oct 2026"
+   },
+   {
+    "label": "Every weekday (Mon–Fri)",
+    "rule": "RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR",
+    "english": "Every weekday",
+    "first": "1\nMon, 12 Oct 2026"
+   },
+   {
+    "label": "Monthly on day 12",
+    "rule": "RRULE:FREQ=MONTHLY;BYMONTHDAY=12",
+    "english": "Every month on day 12",
+    "first": "1\nMon, 12 Oct 2026"
+   },
+   {
+    "label": "Monthly on the second Monday",
+    "rule": "RRULE:FREQ=MONTHLY;BYDAY=2MO",
+    "english": "Every month on the second Monday",
+    "first": "1\nMon, 12 Oct 2026"
+   },
+   {
+    "label": "Annually on 12 October",
+    "rule": "RRULE:FREQ=YEARLY;BYMONTH=10;BYMONTHDAY=12",
+    "english": "Every year on 12 October",
+    "first": "1\nMon, 12 Oct 2026"
+   }
+  ],
+  "presetShot": "verify-16-builder-preset-annual-loaded--light-1440.png",
+  "presetAfterCount": {
+   "rule": "RRULE:FREQ=DAILY"
+  },
+  "copy": {
+   "clipboard": "FREQ=DAILY",
+   "rule": "RRULE:FREQ=DAILY",
+   "nameAfter": "Copied"
+  },
+  "log": [],
+  "controls-dark-375": [
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Day",
+    "w": 67,
+    "h": 30,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Week",
+    "w": 67,
+    "h": 30,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Month",
+    "w": 67,
+    "h": 30,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Year",
+    "w": 67,
+    "h": 30,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "number-field-decrement",
+    "name": "Decrease",
+    "w": 40,
+    "h": 34,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "9px 0px 0px 9px",
+    "tab": -1,
+    "afterH": "44px",
+    "afterW": "44px"
+   },
+   {
+    "tag": "input",
+    "role": null,
+    "type": "text",
+    "slot": "number-field-input",
+    "name": "Every N months",
+    "w": 46,
+    "h": 34,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "number-field-increment",
+    "name": "Increase",
+    "w": 40,
+    "h": 34,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px 9px 9px 0px",
+    "tab": -1,
+    "afterH": "44px",
+    "afterW": "44px"
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Day of month",
+    "w": 136,
+    "h": 30,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Nth weekday",
+    "w": 136,
+    "h": 30,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": "combobox",
+    "type": "button",
+    "slot": "select-trigger",
+    "name": "Which",
+    "w": 277,
+    "h": 36,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "275px"
+   },
+   {
+    "tag": "button",
+    "role": "combobox",
+    "type": "button",
+    "slot": "select-trigger",
+    "name": "Weekday",
+    "w": 277,
+    "h": 36,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "275px"
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Never",
+    "w": 90,
+    "h": 30,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "After N",
+    "w": 90,
+    "h": 30,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "On a date",
+    "w": 90,
+    "h": 30,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": null,
+    "type": "date",
+    "slot": "input",
+    "name": "Last date",
+    "w": 174,
+    "h": 34,
+    "font": "16px",
+    "family": "Geist Mono",
+    "weight": "400",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Copy rule",
+    "w": 28,
+    "h": 28,
+    "font": "16px",
+    "family": "Geist Mono",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "44px"
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Daily",
+    "w": 49,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "47.2656px"
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Weekly on Monday",
+    "w": 144,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "141.719px"
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Every weekday (Mon–Fri)",
+    "w": 185,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "183.297px"
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Monthly on day 12",
+    "w": 137,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "135.484px"
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Monthly on the second Monday",
+    "w": 227,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "225.234px"
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Annually on 12 October",
+    "w": 171,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "169.031px"
+   },
+   {
+    "tag": "a",
+    "role": null,
+    "type": null,
+    "slot": null,
+    "name": "Explain it instead",
+    "w": 96,
+    "h": 15,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "4px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   }
+  ],
+  "measure-dark-375": {
+   "vw": 375,
+   "scrollWidth": 375,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": []
+  },
+  "measure-yearly-dark-375": {
+   "vw": 375,
+   "scrollWidth": 375,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": []
+  },
+  "controls-light-375": [
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Day",
+    "w": 67,
+    "h": 30,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Week",
+    "w": 67,
+    "h": 30,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Month",
+    "w": 67,
+    "h": 30,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Year",
+    "w": 67,
+    "h": 30,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "number-field-decrement",
+    "name": "Decrease",
+    "w": 40,
+    "h": 34,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "9px 0px 0px 9px",
+    "tab": -1,
+    "afterH": "44px",
+    "afterW": "44px"
+   },
+   {
+    "tag": "input",
+    "role": null,
+    "type": "text",
+    "slot": "number-field-input",
+    "name": "Every N months",
+    "w": 46,
+    "h": 34,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "number-field-increment",
+    "name": "Increase",
+    "w": 40,
+    "h": 34,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px 9px 9px 0px",
+    "tab": -1,
+    "afterH": "44px",
+    "afterW": "44px"
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Day of month",
+    "w": 136,
+    "h": 30,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Nth weekday",
+    "w": 136,
+    "h": 30,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": "combobox",
+    "type": "button",
+    "slot": "select-trigger",
+    "name": "Which",
+    "w": 277,
+    "h": 36,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "275px"
+   },
+   {
+    "tag": "button",
+    "role": "combobox",
+    "type": "button",
+    "slot": "select-trigger",
+    "name": "Weekday",
+    "w": 277,
+    "h": 36,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "275px"
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Never",
+    "w": 90,
+    "h": 30,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "After N",
+    "w": 90,
+    "h": 30,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "On a date",
+    "w": 90,
+    "h": 30,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": null,
+    "type": "date",
+    "slot": "input",
+    "name": "Last date",
+    "w": 174,
+    "h": 34,
+    "font": "16px",
+    "family": "Geist Mono",
+    "weight": "400",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Copy rule",
+    "w": 28,
+    "h": 28,
+    "font": "16px",
+    "family": "Geist Mono",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "44px"
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Daily",
+    "w": 49,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "47.2656px"
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Weekly on Monday",
+    "w": 144,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "141.719px"
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Every weekday (Mon–Fri)",
+    "w": 185,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "183.297px"
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Monthly on day 12",
+    "w": 137,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "135.484px"
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Monthly on the second Monday",
+    "w": 227,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "225.234px"
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Annually on 12 October",
+    "w": 171,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "169.031px"
+   },
+   {
+    "tag": "a",
+    "role": null,
+    "type": null,
+    "slot": null,
+    "name": "Explain it instead",
+    "w": 96,
+    "h": 15,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "4px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   }
+  ],
+  "measure-light-375": {
+   "vw": 375,
+   "scrollWidth": 375,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": []
+  },
+  "measure-yearly-light-375": {
+   "vw": 375,
+   "scrollWidth": 375,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": []
+  },
+  "controls-light-768": [
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Day",
+    "w": 165,
+    "h": 26,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Week",
+    "w": 165,
+    "h": 26,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Month",
+    "w": 165,
+    "h": 26,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Year",
+    "w": 165,
+    "h": 26,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "number-field-decrement",
+    "name": "Decrease",
+    "w": 38,
+    "h": 30,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "9px 0px 0px 9px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": null,
+    "type": "text",
+    "slot": "number-field-input",
+    "name": "Every N months",
+    "w": 50,
+    "h": 30,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "number-field-increment",
+    "name": "Increase",
+    "w": 38,
+    "h": 30,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px 9px 9px 0px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Day of month",
+    "w": 332,
+    "h": 26,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Nth weekday",
+    "w": 332,
+    "h": 26,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": "combobox",
+    "type": "button",
+    "slot": "select-trigger",
+    "name": "Which",
+    "w": 329,
+    "h": 32,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": "combobox",
+    "type": "button",
+    "slot": "select-trigger",
+    "name": "Weekday",
+    "w": 329,
+    "h": 32,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Never",
+    "w": 221,
+    "h": 26,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "After N",
+    "w": 221,
+    "h": 26,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "On a date",
+    "w": 221,
+    "h": 26,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": null,
+    "type": "date",
+    "slot": "input",
+    "name": "Last date",
+    "w": 174,
+    "h": 30,
+    "font": "14px",
+    "family": "Geist Mono",
+    "weight": "400",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Copy rule",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Geist Mono",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Daily",
+    "w": 45,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Weekly on Monday",
+    "w": 125,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Every weekday (Mon–Fri)",
+    "w": 161,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Monthly on day 12",
+    "w": 120,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Monthly on the second Monday",
+    "w": 197,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Annually on 12 October",
+    "w": 149,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "a",
+    "role": null,
+    "type": null,
+    "slot": null,
+    "name": "Explain it instead",
+    "w": 96,
+    "h": 15,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "4px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   }
+  ],
+  "measure-light-768": {
+   "vw": 768,
+   "scrollWidth": 768,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": []
+  },
+  "measure-yearly-light-768": {
+   "vw": 768,
+   "scrollWidth": 768,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": []
+  },
+  "controls-dark-1024": [
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Day",
+    "w": 81,
+    "h": 26,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Week",
+    "w": 81,
+    "h": 26,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Month",
+    "w": 81,
+    "h": 26,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Year",
+    "w": 81,
+    "h": 26,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "number-field-decrement",
+    "name": "Decrease",
+    "w": 38,
+    "h": 30,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "9px 0px 0px 9px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": null,
+    "type": "text",
+    "slot": "number-field-input",
+    "name": "Every N months",
+    "w": 50,
+    "h": 30,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "number-field-increment",
+    "name": "Increase",
+    "w": 38,
+    "h": 30,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px 9px 9px 0px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Day of month",
+    "w": 165,
+    "h": 26,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Nth weekday",
+    "w": 165,
+    "h": 26,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": "combobox",
+    "type": "button",
+    "slot": "select-trigger",
+    "name": "Which",
+    "w": 162,
+    "h": 32,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": "combobox",
+    "type": "button",
+    "slot": "select-trigger",
+    "name": "Weekday",
+    "w": 162,
+    "h": 32,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "Never",
+    "w": 109,
+    "h": 26,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "After N",
+    "w": 109,
+    "h": 26,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": -1,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "span",
+    "role": "radio",
+    "type": null,
+    "slot": "segmented-control-item",
+    "name": "On a date",
+    "w": 109,
+    "h": 26,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": null,
+    "type": "date",
+    "slot": "input",
+    "name": "Last date",
+    "w": 174,
+    "h": 30,
+    "font": "14px",
+    "family": "Geist Mono",
+    "weight": "400",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Copy rule",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Geist Mono",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Daily",
+    "w": 45,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Weekly on Monday",
+    "w": 125,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Every weekday (Mon–Fri)",
+    "w": 161,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Monthly on day 12",
+    "w": 120,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Monthly on the second Monday",
+    "w": 197,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Annually on 12 October",
+    "w": 149,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "a",
+    "role": null,
+    "type": null,
+    "slot": null,
+    "name": "Explain it instead",
+    "w": 96,
+    "h": 15,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "4px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   }
+  ],
+  "measure-dark-1024": {
+   "vw": 1024,
+   "scrollWidth": 1024,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": []
+  },
+  "measure-yearly-dark-1024": {
+   "vw": 1024,
+   "scrollWidth": 1024,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": []
+  }
+ },
+ "selftest": {
+  "canaryCaught": true,
+  "low": [
+   {
+    "el": "p||16px|fg 200,200,200|bg 255,255,255",
+    "ratio": 1.67,
+    "sample": "low contrast canary",
+    "n": 1
+   }
+  ]
+ },
+ "spring": {
+  "default": {
+   "overshoot": "overshoot 0.2%",
+   "values": [
+    "380",
+    "30",
+    "40",
+    "420"
+   ],
+   "code": "transition-timing-function: linear(0, 0.1056, 0.2527, 0.4052, 0.5442, 0.6619, 0.7564, 0.82",
+   "codeLen": 297,
+   "svgLabel": "Spring curve at stiffness 380, damping 30: overshoot 0.2%"
+  },
+  "controls": [
+   {
+    "tag": "input",
+    "role": null,
+    "type": "range",
+    "slot": "slider-thumb",
+    "name": "Stiffness",
+    "w": 16,
+    "h": 16,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": null,
+    "type": "range",
+    "slot": "slider-thumb",
+    "name": "Damping",
+    "w": 16,
+    "h": 16,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": null,
+    "type": "range",
+    "slot": "slider-thumb",
+    "name": "Samples",
+    "w": 16,
+    "h": 16,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": null,
+    "type": "range",
+    "slot": "slider-thumb",
+    "name": "Duration (ms)",
+    "w": 16,
+    "h": 16,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "drag settle",
+    "w": 77,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "resize",
+    "w": 51,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "keyboard",
+    "w": 70,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "loose",
+    "w": 47,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Replay",
+    "w": 83,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Copy easing",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Geist Mono",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   }
+  ],
+  "sliders": [
+   {
+    "name": "Stiffness",
+    "labelledby": "base-ui-_R_1eclaatpesnelb_",
+    "now": "380",
+    "value": "380",
+    "min": "40",
+    "max": "800",
+    "step": "1",
+    "valuetext": null
+   },
+   {
+    "name": "Damping",
+    "labelledby": "base-ui-_R_1eklaatpesnelb_",
+    "now": "30",
+    "value": "30",
+    "min": "6",
+    "max": "80",
+    "step": "1",
+    "valuetext": null
+   },
+   {
+    "name": "Samples",
+    "labelledby": "base-ui-_R_1eslaatpesnelb_",
+    "now": "40",
+    "value": "40",
+    "min": "8",
+    "max": "120",
+    "step": "1",
+    "valuetext": null
+   },
+   {
+    "name": "Duration (ms)",
+    "labelledby": "base-ui-_R_1f4laatpesnelb_",
+    "now": "420",
+    "value": "420",
+    "min": "120",
+    "max": "1400",
+    "step": "10",
+    "valuetext": null
+   }
+  ],
+  "focusShot": "verify-40-spring-slider-kbfocus--light-1440.png",
+  "keyboard": {
+   "ArrowRight": "381",
+   "ArrowLeft": "380",
+   "ArrowUp": "381",
+   "PageUp": "391",
+   "PageDown": "381",
+   "Shift+ArrowRight": "391",
+   "Home": "40",
+   "End": "800"
+  },
+  "afterEnd": {
+   "overshoot": "overshoot 8.7%",
+   "values": [
+    "800",
+    "30",
+    "40",
+    "420"
+   ],
+   "code": "transition-timing-function: linear(0, 0.2222, 0.5062, 0.7579, 0.9375, 1.0413, 1.0839, 1.08",
+   "codeLen": 265,
+   "svgLabel": "Spring curve at stiffness 800, damping 30: overshoot 8.7%"
+  },
+  "extreme": {
+   "overshoot": "overshoot 73.3%",
+   "values": [
+    "800",
+    "6",
+    "40",
+    "420"
+   ],
+   "code": "transition-timing-function: linear(0, 0.2222, 1.3990, 1.6439, 0.8333, 0.4984, 1.0248, 1.37",
+   "codeLen": 361,
+   "svgLabel": "Spring curve at stiffness 800, damping 6: overshoot 73.3%"
+  },
+  "extremeShot": "verify-41-spring-extreme--light-1440.png",
+  "demoGeometry": {
+   "anims": 0,
+   "maxRight": 0,
+   "trackRight": 1294,
+   "frameRight": 1311,
+   "restLeft": 530,
+   "trackLeft": 530
+  },
+  "restAfterReplay": {
+   "left": 0,
+   "anims": 0
+  },
+  "restShot": "verify-42-spring-rest-after-replay--light-1440.png",
+  "presets": {
+   "drag settle": {
+    "overshoot": "overshoot 0.2%",
+    "values": [
+     "380",
+     "30",
+     "40",
+     "420"
+    ],
+    "code": "transition-timing-function: linear(0, 0.1056, 0.2527, 0.4052, 0.5442, 0.6619, 0.7564, 0.82",
+    "codeLen": 297,
+    "svgLabel": "Spring curve at stiffness 380, damping 30: overshoot 0.2%",
+    "pressed": null
+   },
+   "resize": {
+    "overshoot": "overshoot 9.6%",
+    "values": [
+     "300",
+     "19",
+     "40",
+     "420"
+    ],
+    "code": "transition-timing-function: linear(0, 0.0833, 0.2167, 0.3731, 0.5322, 0.6799, 0.8075, 0.91",
+    "codeLen": 337,
+    "svgLabel": "Spring curve at stiffness 300, damping 19: overshoot 9.6%",
+    "pressed": null
+   },
+   "keyboard": {
+    "overshoot": "overshoot 1.0%",
+    "values": [
+     "700",
+     "36",
+     "40",
+     "420"
+    ],
+    "code": "transition-timing-function: linear(0, 0.1944, 0.4289, 0.6337, 0.7868, 0.8895, 0.9521, 0.98",
+    "codeLen": 201,
+    "svgLabel": "Spring curve at stiffness 700, damping 36: overshoot 1.0%",
+    "pressed": null
+   },
+   "loose": {
+    "overshoot": "overshoot 13.7%",
+    "values": [
+     "140",
+     "12",
+     "40",
+     "420"
+    ],
+    "code": "transition-timing-function: linear(0, 0.0389, 0.1074, 0.1969, 0.2997, 0.4092, 0.5198, 0.62",
+    "codeLen": 609,
+    "svgLabel": "Spring curve at stiffness 140, damping 12: overshoot 13.7%",
+    "pressed": null
+   }
+  },
+  "overdamped": {
+   "overshoot": "overshoot 0.0%",
+   "values": [
+    "40",
+    "80",
+    "40",
+    "420"
+   ],
+   "code": "transition-timing-function: linear(0, 0.0111, 0.0349, 0.0588, 0.0821, 0.1048, 0.1269, 0.14",
+   "codeLen": 361,
+   "svgLabel": "Spring curve at stiffness 40, damping 80: overshoot 0.0%"
+  },
+  "overdampedShot": "verify-43-spring-overdamped--light-1440.png",
+  "copy": {
+   "head": "transition-timing-function: linear(0, 0.0111, 0.0349, 0.0588",
+   "tail": " 0.6275, 1);",
+   "sameAsShown": true,
+   "validCss": true
+  },
+  "liveRegions": 5,
+  "log": [],
+  "measure-dark-375": {
+   "vw": 375,
+   "scrollWidth": 375,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": []
+  },
+  "controls-dark-375": [
+   {
+    "tag": "input",
+    "role": null,
+    "type": "range",
+    "slot": "slider-thumb",
+    "name": "Stiffness",
+    "w": 20,
+    "h": 20,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": null,
+    "type": "range",
+    "slot": "slider-thumb",
+    "name": "Damping",
+    "w": 20,
+    "h": 20,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": null,
+    "type": "range",
+    "slot": "slider-thumb",
+    "name": "Samples",
+    "w": 20,
+    "h": 20,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": null,
+    "type": "range",
+    "slot": "slider-thumb",
+    "name": "Duration (ms)",
+    "w": 20,
+    "h": 20,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "drag settle",
+    "w": 135,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "132.5px"
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "resize",
+    "w": 135,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "132.5px"
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "keyboard",
+    "w": 135,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "132.5px"
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "loose",
+    "w": 135,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "132.5px"
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Replay",
+    "w": 92,
+    "h": 32,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "89.5156px"
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Copy easing",
+    "w": 28,
+    "h": 28,
+    "font": "16px",
+    "family": "Geist Mono",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "44px"
+   }
+  ],
+  "measure-light-375": {
+   "vw": 375,
+   "scrollWidth": 375,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": []
+  },
+  "controls-light-375": [
+   {
+    "tag": "input",
+    "role": null,
+    "type": "range",
+    "slot": "slider-thumb",
+    "name": "Stiffness",
+    "w": 20,
+    "h": 20,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": null,
+    "type": "range",
+    "slot": "slider-thumb",
+    "name": "Damping",
+    "w": 20,
+    "h": 20,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": null,
+    "type": "range",
+    "slot": "slider-thumb",
+    "name": "Samples",
+    "w": 20,
+    "h": 20,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": null,
+    "type": "range",
+    "slot": "slider-thumb",
+    "name": "Duration (ms)",
+    "w": 20,
+    "h": 20,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "drag settle",
+    "w": 135,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "132.5px"
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "resize",
+    "w": 135,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "132.5px"
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "keyboard",
+    "w": 135,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "132.5px"
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "loose",
+    "w": 135,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "132.5px"
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Replay",
+    "w": 92,
+    "h": 32,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "89.5156px"
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Copy easing",
+    "w": 28,
+    "h": 28,
+    "font": "16px",
+    "family": "Geist Mono",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "44px"
+   }
+  ],
+  "measure-dark-768": {
+   "vw": 768,
+   "scrollWidth": 768,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": []
+  },
+  "controls-dark-768": [
+   {
+    "tag": "input",
+    "role": null,
+    "type": "range",
+    "slot": "slider-thumb",
+    "name": "Stiffness",
+    "w": 16,
+    "h": 16,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": null,
+    "type": "range",
+    "slot": "slider-thumb",
+    "name": "Damping",
+    "w": 16,
+    "h": 16,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": null,
+    "type": "range",
+    "slot": "slider-thumb",
+    "name": "Samples",
+    "w": 16,
+    "h": 16,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": null,
+    "type": "range",
+    "slot": "slider-thumb",
+    "name": "Duration (ms)",
+    "w": 16,
+    "h": 16,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "drag settle",
+    "w": 77,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "resize",
+    "w": 51,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "keyboard",
+    "w": 70,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "loose",
+    "w": 47,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Replay",
+    "w": 83,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Copy easing",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Geist Mono",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   }
+  ],
+  "measure-light-1024": {
+   "vw": 1024,
+   "scrollWidth": 1024,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": []
+  },
+  "controls-light-1024": [
+   {
+    "tag": "input",
+    "role": null,
+    "type": "range",
+    "slot": "slider-thumb",
+    "name": "Stiffness",
+    "w": 16,
+    "h": 16,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": null,
+    "type": "range",
+    "slot": "slider-thumb",
+    "name": "Damping",
+    "w": 16,
+    "h": 16,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": null,
+    "type": "range",
+    "slot": "slider-thumb",
+    "name": "Samples",
+    "w": 16,
+    "h": 16,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": null,
+    "type": "range",
+    "slot": "slider-thumb",
+    "name": "Duration (ms)",
+    "w": 16,
+    "h": 16,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "drag settle",
+    "w": 77,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "resize",
+    "w": 51,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "keyboard",
+    "w": 70,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "loose",
+    "w": 47,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Replay",
+    "w": 83,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Copy easing",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Geist Mono",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   }
+  ],
+  "measure-dark-1440": {
+   "vw": 1440,
+   "scrollWidth": 1440,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": []
+  },
+  "controls-dark-1440": [
+   {
+    "tag": "input",
+    "role": null,
+    "type": "range",
+    "slot": "slider-thumb",
+    "name": "Stiffness",
+    "w": 16,
+    "h": 16,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": null,
+    "type": "range",
+    "slot": "slider-thumb",
+    "name": "Damping",
+    "w": 16,
+    "h": 16,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": null,
+    "type": "range",
+    "slot": "slider-thumb",
+    "name": "Samples",
+    "w": 16,
+    "h": 16,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": null,
+    "type": "range",
+    "slot": "slider-thumb",
+    "name": "Duration (ms)",
+    "w": 16,
+    "h": 16,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "0px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "drag settle",
+    "w": 77,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "resize",
+    "w": 51,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "keyboard",
+    "w": 70,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "loose",
+    "w": 47,
+    "h": 24,
+    "font": "12px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Replay",
+    "w": 83,
+    "h": 28,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Copy easing",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Geist Mono",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   }
+  ],
+  "reduced": {
+   "onMount": 0,
+   "onReplay": 1
+  }
+ },
+ "tz": {
+  "default": {
+   "rows": [
+    "London",
+    "New York",
+    "Sao Paulo",
+    "Berlin"
+   ],
+   "cells": 96,
+   "tabStops": [
+    "London 10:00, working hours",
+    "Remove New York",
+    "Remove Sao Paulo",
+    "Remove Berlin",
+    "Add a time zone"
+   ],
+   "active": "false",
+   "col": "10",
+   "focus": "BODY {\"@context\":\"https:/",
+   "heading": "right now",
+   "overlap": "2hours",
+   "readout": [
+    "London10:30GMT+1",
+    "New York05:30EDT",
+    "Sao Paulo06:30GMT-3",
+    "Berlin11:30GMT+2"
+   ]
+  },
+  "controls": [
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove New York",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove Sao Paulo",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove Berlin",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": "combobox",
+    "type": null,
+    "slot": "combobox-input",
+    "name": "Add a time zone",
+    "w": 286,
+    "h": 30,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   }
+  ],
+  "aria": {
+   "gridLabel": "Each zone's day, hour by hour. Arrow keys move between hours and zones.",
+   "rowcount": null,
+   "colcount": null,
+   "directChildrenRoles": [
+    "hidden",
+    "row",
+    "row",
+    "row",
+    "row",
+    "hidden"
+   ],
+   "cellSample": "London 00:00, asleep",
+   "cellSelected": false,
+   "nowCellMarked": false,
+   "live": [
+    {
+     "live": "off",
+     "atomic": "true",
+     "text": "right nowLondon10:30GMT+1New York05:30EDTSao Paulo"
+    },
+    {
+     "live": "polite",
+     "atomic": "true",
+     "text": "overlapping work hours2hoursHours where every zone"
+    }
+   ],
+   "overlapInGrid": true
+  },
+  "tabOrder": [
+   "gridcell: London 10:00, working hours",
+   "button: Remove New York",
+   "button: Remove Sao Paulo",
+   "button: Remove Berlin",
+   "combobox: Add a time zone",
+   "OUT a Read the docs"
+  ],
+  "nav": {
+   "start": "DIV[gridcell] London 10:00, working hours",
+   "1 ArrowRight": "DIV[gridcell] London 11:00, working hours | col 11 | at 11:00 your time | scrollY 116",
+   "2 ArrowRight": "DIV[gridcell] London 12:00, working hours | col 12 | at 12:00 your time | scrollY 116",
+   "3 ArrowDown": "DIV[gridcell] New York 07:00, awake | col 12 | at 12:00 your time | scrollY 116",
+   "4 ArrowLeft": "DIV[gridcell] New York 06:00, asleep | col 11 | at 11:00 your time | scrollY 116",
+   "5 Home": "DIV[gridcell] New York 19:00, awake | col 0 | at 00:00 your time | scrollY 116",
+   "6 End": "DIV[gridcell] New York 18:00, awake | col 23 | at 23:00 your time | scrollY 116",
+   "7 ArrowRight": "DIV[gridcell] New York 18:00, awake | col 23 | at 23:00 your time | scrollY 116",
+   "8 ArrowUp": "DIV[gridcell] London 23:00, asleep | col 23 | at 23:00 your time | scrollY 116",
+   "9 ArrowUp": "DIV[gridcell] London 23:00, asleep | col 23 | at 23:00 your time | scrollY 116",
+   "10 ArrowUp": "DIV[gridcell] London 23:00, asleep | col 23 | at 23:00 your time | scrollY 116",
+   "11 PageDown": "DIV[gridcell] London 23:00, asleep | col 23 | at 23:00 your time | scrollY 756",
+   "12 Enter": "DIV[gridcell] London 23:00, asleep | col 23 | at 23:00 your time | scrollY 976",
+   "13  ": "DIV[gridcell] London 23:00, asleep | col 23 | at 23:00 your time | scrollY 1324"
+  },
+  "focusState": {
+   "rows": [
+    "London",
+    "New York",
+    "Sao Paulo",
+    "Berlin"
+   ],
+   "cells": 96,
+   "tabStops": [
+    "Remove New York",
+    "New York 09:00, working hours",
+    "Remove Sao Paulo",
+    "Remove Berlin",
+    "Add a time zone"
+   ],
+   "active": "true",
+   "col": "14",
+   "focus": "DIV[gridcell] New York 09:00, working hours",
+   "heading": "at 14:00 your time",
+   "overlap": "2hours",
+   "readout": [
+    "London14:00GMT+1",
+    "New York09:00EDT",
+    "Sao Paulo10:00GMT-3",
+    "Berlin15:00GMT+2"
+   ]
+  },
+  "focusRing": {
+   "outline": "solid 2px lab(48.496 0 0) offset -2px",
+   "bg": "oklab(0.854075 -0.0777878 0.0245805)",
+   "visible": true
+  },
+  "focusShot": "verify-50-tz-cell-kbfocus--light-1440.png",
+  "afterTabOut": {
+   "rows": [
+    "London",
+    "New York",
+    "Sao Paulo",
+    "Berlin"
+   ],
+   "cells": 96,
+   "tabStops": [
+    "Remove New York",
+    "New York 09:00, working hours",
+    "Remove Sao Paulo",
+    "Remove Berlin",
+    "Add a time zone"
+   ],
+   "active": "false",
+   "col": "10",
+   "focus": "BUTTON Remove Sao Paulo",
+   "heading": "right now",
+   "overlap": "2hours",
+   "readout": [
+    "London10:30GMT+1",
+    "New York05:30EDT",
+    "Sao Paulo06:30GMT-3",
+    "Berlin11:30GMT+2"
+   ]
+  },
+  "removeName": "Remove New York",
+  "afterRemove": {
+   "rows": [
+    "London",
+    "Sao Paulo",
+    "Berlin"
+   ],
+   "cells": 72,
+   "tabStops": [
+    "Remove Sao Paulo",
+    "Sao Paulo 10:00, working hours",
+    "Remove Berlin",
+    "Add a time zone"
+   ],
+   "active": "false",
+   "col": "10",
+   "focus": "BODY {\"@context\":\"https:/",
+   "heading": "right now",
+   "overlap": "3hours",
+   "readout": [
+    "London10:30GMT+1",
+    "Sao Paulo06:30GMT-3",
+    "Berlin11:30GMT+2"
+   ]
+  },
+  "single": {
+   "rows": [
+    "London"
+   ],
+   "cells": 24,
+   "tabStops": [
+    "London 14:00, working hours",
+    "Add a time zone"
+   ],
+   "active": "false",
+   "col": "10",
+   "focus": "BODY {\"@context\":\"https:/",
+   "heading": "right now",
+   "overlap": "8hours",
+   "readout": [
+    "London10:30GMT+1"
+   ]
+  },
+  "singleShot": "verify-51-tz-single-zone--light-1440.png",
+  "picker": {
+   "openOptions": 40,
+   "openFirst": [
+    "UTC\n+00:00",
+    "Honolulu\n-10:00",
+    "Anchorage\n-08:00",
+    "Los Angeles\n-07:00"
+   ],
+   "popup": {
+    "w": 284,
+    "h": 368,
+    "left": 131,
+    "right": 415,
+    "vw": 1440
+   },
+   "openShot": "verify-52-tz-picker-open--light-1440.png",
+   "noResults": {
+    "options": 0,
+    "empty": [
+     "No zone matches that. Try a city: Lagos, Auckland, Kathmandu."
+    ],
+    "expanded": "true"
+   },
+   "noResultsShot": "verify-53-tz-picker-no-results--light-1440.png",
+   "enterOnEmpty": [
+    "London"
+   ],
+   "q:tokyo": [
+    "Tokyo\n+09:00"
+   ],
+   "q:ho chi minh": [
+    "Ho Chi Minh\n+07:00"
+   ],
+   "q:kolkata": [
+    "Kolkata\n+05:30"
+   ],
+   "q:new york": [
+    "New York\n-04:00"
+   ],
+   "q:utc": [
+    "UTC\n+00:00"
+   ],
+   "q:pst": [],
+   "q:+5:30": [],
+   "q:São": [],
+   "q:sao paulo": [
+    "Sao Paulo\n-03:00"
+   ],
+   "afterEnter": {
+    "rows": [
+     "London",
+     "Tokyo"
+    ],
+    "cells": 48,
+    "tabStops": [
+     "Remove Tokyo",
+     "Tokyo 22:00, asleep",
+     "Add a time zone"
+    ],
+    "active": "false",
+    "col": "10",
+    "focus": "INPUT[combobox] Add a time zone",
+    "heading": "right now",
+    "overlap": "0hours",
+    "readout": [
+     "London10:30GMT+1",
+     "Tokyo18:30GMT+9"
+    ],
+    "inputValue": "",
+    "expanded": "false"
+   },
+   "afterEscape": {
+    "inputValue": "",
+    "expanded": "false",
+    "focus": "INPUT[combobox] Add a time zone"
+   },
+   "afterClick": {
+    "rows": [
+     "London",
+     "Tokyo",
+     "Auckland"
+    ],
+    "inputValue": "",
+    "focus": "INPUT[combobox] Add a time zone",
+    "expanded": "false"
+   },
+   "ownZone": []
+  },
+  "many": {
+   "rows": [
+    "London",
+    "Tokyo",
+    "Auckland",
+    "Sydney",
+    "Kolkata",
+    "Los Angeles",
+    "Dubai",
+    "Honolulu",
+    "Kathmandu",
+    "Lagos",
+    "Berlin",
+    "New York",
+    "Sao Paulo"
+   ],
+   "cells": 312,
+   "tabStops": [
+    "Remove Tokyo",
+    "Tokyo 22:00, asleep",
+    "Remove Auckland",
+    "Remove Sydney",
+    "Remove Kolkata",
+    "Remove Los Angeles",
+    "Remove Dubai",
+    "Remove Honolulu",
+    "Remove Kathmandu",
+    "Remove Lagos",
+    "Remove Berlin",
+    "Remove New York",
+    "Remove Sao Paulo",
+    "Add a time zone"
+   ],
+   "active": "false",
+   "col": "10",
+   "focus": "INPUT[combobox] Add a time zone",
+   "heading": "right now",
+   "overlap": "0hours",
+   "readout": [
+    "London10:30GMT+1",
+    "Tokyo18:30GMT+9",
+    "Auckland22:30GMT+13",
+    "Sydney20:30GMT+11",
+    "Kolkata15:00GMT+5:30",
+    "Los Angeles02:30PDT",
+    "Dubai13:30GMT+4",
+    "Honolulu23:30HST",
+    "Kathmandu15:15GMT+5:45",
+    "Lagos10:30GMT+1",
+    "Berlin11:30GMT+2",
+    "New York05:30EDT",
+    "Sao Paulo06:30GMT-3"
+   ]
+  },
+  "manyMeasure": {
+   "vw": 1440,
+   "scrollWidth": 1440,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": []
+  },
+  "manyShot": "verify-54-tz-many-zones--light-1440.png",
+  "hover": {
+   "rows": [
+    "London",
+    "Tokyo",
+    "Auckland",
+    "Sydney",
+    "Kolkata",
+    "Los Angeles",
+    "Dubai",
+    "Honolulu",
+    "Kathmandu",
+    "Lagos",
+    "Berlin",
+    "New York",
+    "Sao Paulo"
+   ],
+   "cells": 312,
+   "tabStops": [
+    "Remove Tokyo",
+    "Tokyo 22:00, asleep",
+    "Remove Auckland",
+    "Remove Sydney",
+    "Remove Kolkata",
+    "Remove Los Angeles",
+    "Remove Dubai",
+    "Remove Honolulu",
+    "Remove Kathmandu",
+    "Remove Lagos",
+    "Remove Berlin",
+    "Remove New York",
+    "Remove Sao Paulo",
+    "Add a time zone"
+   ],
+   "active": "true",
+   "col": "20",
+   "focus": "INPUT[combobox] Add a time zone",
+   "heading": "at 20:00 your time",
+   "overlap": "0hours",
+   "readout": [
+    "London20:00GMT+1",
+    "Tokyo04:00GMT+9",
+    "Auckland08:00GMT+13",
+    "Sydney06:00GMT+11",
+    "Kolkata00:30GMT+5:30",
+    "Los Angeles12:00PDT",
+    "Dubai23:00GMT+4",
+    "Honolulu09:00HST",
+    "Kathmandu00:45GMT+5:45",
+    "Lagos20:00GMT+1",
+    "Berlin21:00GMT+2",
+    "New York15:00EDT",
+    "Sao Paulo16:00GMT-3"
+   ]
+  },
+  "hoverShot": "verify-55-tz-many-hover--light-1440.png",
+  "log": [],
+  "bands-light-320": {
+   "card": "255,255,255",
+   "numeral": "38,38,38",
+   "numeralFont": "10px",
+   "numeralsShown": false,
+   "bg-(--tz-night)": {
+    "bg": "197,197,197",
+    "numeralRatio": 8.77,
+    "vsCard": 1.73
+   },
+   "bg-(--tz-fringe)": {
+    "bg": "255,215,166",
+    "numeralRatio": 11.19,
+    "vsCard": 1.35
+   },
+   "bg-(--tz-work)": {
+    "bg": "158,224,191",
+    "numeralRatio": 9.99,
+    "vsCard": 1.51
+   },
+   "cell": {
+    "w": 8.3,
+    "h": 32
+   },
+   "rulerLabels": [
+    "00@49-57",
+    "03@77-85",
+    "06@105-113",
+    "10@142-150",
+    "12@161-169",
+    "15@188-197",
+    "18@216-225",
+    "21@244-252"
+   ],
+   "rulerCollisions": 0,
+   "nowLabel": {
+    "ratio": 4.77,
+    "font": "10px"
+   },
+   "layout": {
+    "headW": 222,
+    "stripW": 222,
+    "stacked": true
+   },
+   "truncated": []
+  },
+  "measure-light-320": {
+   "vw": 320,
+   "scrollWidth": 320,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": []
+  },
+  "controls-light-320": [
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove New York",
+    "w": 28,
+    "h": 28,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "44px"
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove Sao Paulo",
+    "w": 28,
+    "h": 28,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "44px"
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove Berlin",
+    "w": 28,
+    "h": 28,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "44px"
+   },
+   {
+    "tag": "input",
+    "role": "combobox",
+    "type": null,
+    "slot": "combobox-input",
+    "name": "Add a time zone",
+    "w": 220,
+    "h": 34,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   }
+  ],
+  "low-light-320": [],
+  "bands-light-375": {
+   "card": "255,255,255",
+   "numeral": "38,38,38",
+   "numeralFont": "10px",
+   "numeralsShown": false,
+   "bg-(--tz-night)": {
+    "bg": "197,197,197",
+    "numeralRatio": 8.77,
+    "vsCard": 1.73
+   },
+   "bg-(--tz-fringe)": {
+    "bg": "255,215,166",
+    "numeralRatio": 11.19,
+    "vsCard": 1.35
+   },
+   "bg-(--tz-work)": {
+    "bg": "158,224,191",
+    "numeralRatio": 9.99,
+    "vsCard": 1.51
+   },
+   "cell": {
+    "w": 10.6,
+    "h": 32
+   },
+   "rulerLabels": [
+    "00@49-60",
+    "03@84-94",
+    "06@118-129",
+    "10@165-175",
+    "12@188-199",
+    "15@223-233",
+    "18@257-268",
+    "21@292-303"
+   ],
+   "rulerCollisions": 0,
+   "nowLabel": {
+    "ratio": 4.77,
+    "font": "10px"
+   },
+   "layout": {
+    "headW": 277,
+    "stripW": 277,
+    "stacked": true
+   },
+   "truncated": []
+  },
+  "measure-light-375": {
+   "vw": 375,
+   "scrollWidth": 375,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": []
+  },
+  "controls-light-375": [
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove New York",
+    "w": 28,
+    "h": 28,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "44px"
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove Sao Paulo",
+    "w": 28,
+    "h": 28,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "44px"
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove Berlin",
+    "w": 28,
+    "h": 28,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "44px"
+   },
+   {
+    "tag": "input",
+    "role": "combobox",
+    "type": null,
+    "slot": "combobox-input",
+    "name": "Add a time zone",
+    "w": 275,
+    "h": 34,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   }
+  ],
+  "low-light-375": [],
+  "tap-light-375": {
+   "active": "true",
+   "heading": "at 14:00 your time",
+   "focus": "New York 09:00, working hours"
+  },
+  "picker-light-375": {
+   "left": 51,
+   "right": 324,
+   "w": 273,
+   "top": 599,
+   "bottom": 799,
+   "vw": 375,
+   "vh": 1100,
+   "inputW": 275,
+   "inputH": 34,
+   "inputFont": "16px",
+   "optH": 32,
+   "optFont": "16px",
+   "n": 6,
+   "pageOverflow": false
+  },
+  "bands-light-640": {
+   "card": "255,255,255",
+   "numeral": "38,38,38",
+   "numeralFont": "10px",
+   "numeralsShown": false,
+   "bg-(--tz-night)": {
+    "bg": "197,197,197",
+    "numeralRatio": 8.77,
+    "vsCard": 1.73
+   },
+   "bg-(--tz-fringe)": {
+    "bg": "255,215,166",
+    "numeralRatio": 11.19,
+    "vsCard": 1.35
+   },
+   "bg-(--tz-work)": {
+    "bg": "158,224,191",
+    "numeralRatio": 9.99,
+    "vsCard": 1.51
+   },
+   "cell": {
+    "w": 13.8,
+    "h": 32
+   },
+   "rulerLabels": [
+    "00@237-251",
+    "03@281-295",
+    "06@326-340",
+    "10@385-399",
+    "12@415-428",
+    "15@459-473",
+    "18@503-517",
+    "21@548-561"
+   ],
+   "rulerCollisions": 0,
+   "nowLabel": {
+    "ratio": 4.77,
+    "font": "10px"
+   },
+   "layout": {
+    "headW": 176,
+    "stripW": 354,
+    "stacked": false
+   },
+   "truncated": []
+  },
+  "measure-light-640": {
+   "vw": 640,
+   "scrollWidth": 640,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [
+    "span.truncate.text-sm.text-muted-foreground x+9 ellipsis=true text=\"London\"",
+    "span.truncate.text-sm.text-muted-foreground x+11 ellipsis=true text=\"New York\"",
+    "span.truncate.text-sm.text-muted-foreground x+25 ellipsis=true text=\"Sao Paulo\""
+   ],
+   "cut": []
+  },
+  "controls-light-640": [
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove New York",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove Sao Paulo",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove Berlin",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": "combobox",
+    "type": null,
+    "slot": "combobox-input",
+    "name": "Add a time zone",
+    "w": 286,
+    "h": 30,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   }
+  ],
+  "low-light-640": [],
+  "bands-light-768": {
+   "card": "255,255,255",
+   "numeral": "38,38,38",
+   "numeralFont": "10px",
+   "numeralsShown": true,
+   "bg-(--tz-night)": {
+    "bg": "197,197,197",
+    "numeralRatio": 8.77,
+    "vsCard": 1.73
+   },
+   "bg-(--tz-fringe)": {
+    "bg": "255,215,166",
+    "numeralRatio": 11.19,
+    "vsCard": 1.35
+   },
+   "bg-(--tz-work)": {
+    "bg": "158,224,191",
+    "numeralRatio": 9.99,
+    "vsCard": 1.51
+   },
+   "cell": {
+    "w": 19.1,
+    "h": 32
+   },
+   "rulerLabels": [
+    "00@237-256",
+    "03@297-317",
+    "06@358-377",
+    "10@438-457",
+    "12@479-498",
+    "15@539-558",
+    "18@599-618",
+    "21@660-679"
+   ],
+   "rulerCollisions": 0,
+   "nowLabel": {
+    "ratio": 4.77,
+    "font": "10px"
+   },
+   "layout": {
+    "headW": 176,
+    "stripW": 482,
+    "stacked": false
+   },
+   "truncated": []
+  },
+  "measure-light-768": {
+   "vw": 768,
+   "scrollWidth": 768,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": []
+  },
+  "controls-light-768": [
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove New York",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove Sao Paulo",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove Berlin",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": "combobox",
+    "type": null,
+    "slot": "combobox-input",
+    "name": "Add a time zone",
+    "w": 286,
+    "h": 30,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   }
+  ],
+  "low-light-768": [],
+  "low-hover-light-768": [],
+  "picker-light-768": {
+   "left": 51,
+   "right": 335,
+   "w": 284,
+   "top": 511,
+   "bottom": 687,
+   "vw": 768,
+   "vh": 1100,
+   "inputW": 286,
+   "inputH": 30,
+   "inputFont": "14px",
+   "optH": 28,
+   "optFont": "14px",
+   "n": 6,
+   "pageOverflow": false
+  },
+  "bands-light-1024": {
+   "card": "255,255,255",
+   "numeral": "38,38,38",
+   "numeralFont": "10px",
+   "numeralsShown": true,
+   "bg-(--tz-night)": {
+    "bg": "197,197,197",
+    "numeralRatio": 8.77,
+    "vsCard": 1.73
+   },
+   "bg-(--tz-fringe)": {
+    "bg": "255,215,166",
+    "numeralRatio": 11.19,
+    "vsCard": 1.35
+   },
+   "bg-(--tz-work)": {
+    "bg": "158,224,191",
+    "numeralRatio": 9.99,
+    "vsCard": 1.51
+   },
+   "cell": {
+    "w": 29.8,
+    "h": 32
+   },
+   "rulerLabels": [
+    "00@237-267",
+    "03@329-359",
+    "06@422-452",
+    "10@545-575",
+    "12@606-636",
+    "15@699-729",
+    "18@791-821",
+    "21@884-913"
+   ],
+   "rulerCollisions": 0,
+   "nowLabel": {
+    "ratio": 4.77,
+    "font": "10px"
+   },
+   "layout": {
+    "headW": 176,
+    "stripW": 738,
+    "stacked": false
+   },
+   "truncated": []
+  },
+  "measure-light-1024": {
+   "vw": 1024,
+   "scrollWidth": 1024,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": []
+  },
+  "controls-light-1024": [
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove New York",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove Sao Paulo",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove Berlin",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": "combobox",
+    "type": null,
+    "slot": "combobox-input",
+    "name": "Add a time zone",
+    "w": 286,
+    "h": 30,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   }
+  ],
+  "low-light-1024": [],
+  "bands-light-1440": {
+   "card": "255,255,255",
+   "numeral": "38,38,38",
+   "numeralFont": "10px",
+   "numeralsShown": true,
+   "bg-(--tz-night)": {
+    "bg": "197,197,197",
+    "numeralRatio": 8.77,
+    "vsCard": 1.73
+   },
+   "bg-(--tz-fringe)": {
+    "bg": "255,215,166",
+    "numeralRatio": 11.19,
+    "vsCard": 1.35
+   },
+   "bg-(--tz-work)": {
+    "bg": "158,224,191",
+    "numeralRatio": 9.99,
+    "vsCard": 1.51
+   },
+   "cell": {
+    "w": 40.5,
+    "h": 32
+   },
+   "rulerLabels": [
+    "00@317-357",
+    "03@441-482",
+    "06@566-606",
+    "10@732-772",
+    "12@814-855",
+    "15@939-979",
+    "18@1063-1104",
+    "21@1188-1228"
+   ],
+   "rulerCollisions": 0,
+   "nowLabel": {
+    "ratio": 4.77,
+    "font": "10px"
+   },
+   "layout": {
+    "headW": 176,
+    "stripW": 994,
+    "stacked": false
+   },
+   "truncated": []
+  },
+  "measure-light-1440": {
+   "vw": 1440,
+   "scrollWidth": 1440,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": []
+  },
+  "controls-light-1440": [
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove New York",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove Sao Paulo",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove Berlin",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": "combobox",
+    "type": null,
+    "slot": "combobox-input",
+    "name": "Add a time zone",
+    "w": 286,
+    "h": 30,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   }
+  ],
+  "low-light-1440": [],
+  "low-hover-light-1440": [],
+  "picker-light-1440": {
+   "left": 131,
+   "right": 415,
+   "w": 284,
+   "top": 511,
+   "bottom": 687,
+   "vw": 1440,
+   "vh": 1100,
+   "inputW": 286,
+   "inputH": 30,
+   "inputFont": "14px",
+   "optH": 28,
+   "optFont": "14px",
+   "n": 6,
+   "pageOverflow": false
+  },
+  "bands-dark-320": {
+   "card": "27,27,27",
+   "numeral": "245,245,245",
+   "numeralFont": "10px",
+   "numeralsShown": false,
+   "bg-(--tz-night)": {
+    "bg": "72,72,72",
+    "numeralRatio": 8.39,
+    "vsCard": 1.88
+   },
+   "bg-(--tz-fringe)": {
+    "bg": "114,77,30",
+    "numeralRatio": 6.89,
+    "vsCard": 2.29
+   },
+   "bg-(--tz-work)": {
+    "bg": "32,99,71",
+    "numeralRatio": 6.56,
+    "vsCard": 2.41
+   },
+   "cell": {
+    "w": 8.3,
+    "h": 32
+   },
+   "rulerLabels": [
+    "00@49-57",
+    "03@77-85",
+    "06@105-113",
+    "10@142-150",
+    "12@161-169",
+    "15@188-197",
+    "18@216-225",
+    "21@244-252"
+   ],
+   "rulerCollisions": 0,
+   "nowLabel": {
+    "ratio": 5.96,
+    "font": "10px"
+   },
+   "layout": {
+    "headW": 222,
+    "stripW": 222,
+    "stacked": true
+   },
+   "truncated": []
+  },
+  "measure-dark-320": {
+   "vw": 320,
+   "scrollWidth": 320,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": []
+  },
+  "controls-dark-320": [
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove New York",
+    "w": 28,
+    "h": 28,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "44px"
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove Sao Paulo",
+    "w": 28,
+    "h": 28,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "44px"
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove Berlin",
+    "w": 28,
+    "h": 28,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "44px"
+   },
+   {
+    "tag": "input",
+    "role": "combobox",
+    "type": null,
+    "slot": "combobox-input",
+    "name": "Add a time zone",
+    "w": 220,
+    "h": 34,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   }
+  ],
+  "low-dark-320": [],
+  "bands-dark-375": {
+   "card": "27,27,27",
+   "numeral": "245,245,245",
+   "numeralFont": "10px",
+   "numeralsShown": false,
+   "bg-(--tz-night)": {
+    "bg": "72,72,72",
+    "numeralRatio": 8.39,
+    "vsCard": 1.88
+   },
+   "bg-(--tz-fringe)": {
+    "bg": "114,77,30",
+    "numeralRatio": 6.89,
+    "vsCard": 2.29
+   },
+   "bg-(--tz-work)": {
+    "bg": "32,99,71",
+    "numeralRatio": 6.56,
+    "vsCard": 2.41
+   },
+   "cell": {
+    "w": 10.6,
+    "h": 32
+   },
+   "rulerLabels": [
+    "00@49-60",
+    "03@84-94",
+    "06@118-129",
+    "10@165-175",
+    "12@188-199",
+    "15@223-233",
+    "18@257-268",
+    "21@292-303"
+   ],
+   "rulerCollisions": 0,
+   "nowLabel": {
+    "ratio": 5.96,
+    "font": "10px"
+   },
+   "layout": {
+    "headW": 277,
+    "stripW": 277,
+    "stacked": true
+   },
+   "truncated": []
+  },
+  "measure-dark-375": {
+   "vw": 375,
+   "scrollWidth": 375,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": []
+  },
+  "controls-dark-375": [
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove New York",
+    "w": 28,
+    "h": 28,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "44px"
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove Sao Paulo",
+    "w": 28,
+    "h": 28,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "44px"
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove Berlin",
+    "w": 28,
+    "h": 28,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": "44px",
+    "afterW": "44px"
+   },
+   {
+    "tag": "input",
+    "role": "combobox",
+    "type": null,
+    "slot": "combobox-input",
+    "name": "Add a time zone",
+    "w": 275,
+    "h": 34,
+    "font": "16px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   }
+  ],
+  "low-dark-375": [],
+  "tap-dark-375": {
+   "active": "true",
+   "heading": "at 14:00 your time",
+   "focus": "New York 09:00, working hours"
+  },
+  "picker-dark-375": {
+   "left": 51,
+   "right": 324,
+   "w": 273,
+   "top": 599,
+   "bottom": 799,
+   "vw": 375,
+   "vh": 1100,
+   "inputW": 275,
+   "inputH": 34,
+   "inputFont": "16px",
+   "optH": 32,
+   "optFont": "16px",
+   "n": 6,
+   "pageOverflow": false
+  },
+  "bands-dark-640": {
+   "card": "27,27,27",
+   "numeral": "245,245,245",
+   "numeralFont": "10px",
+   "numeralsShown": false,
+   "bg-(--tz-night)": {
+    "bg": "72,72,72",
+    "numeralRatio": 8.39,
+    "vsCard": 1.88
+   },
+   "bg-(--tz-fringe)": {
+    "bg": "114,77,30",
+    "numeralRatio": 6.89,
+    "vsCard": 2.29
+   },
+   "bg-(--tz-work)": {
+    "bg": "32,99,71",
+    "numeralRatio": 6.56,
+    "vsCard": 2.41
+   },
+   "cell": {
+    "w": 13.8,
+    "h": 32
+   },
+   "rulerLabels": [
+    "00@237-251",
+    "03@281-295",
+    "06@326-340",
+    "10@385-399",
+    "12@415-428",
+    "15@459-473",
+    "18@503-517",
+    "21@548-561"
+   ],
+   "rulerCollisions": 0,
+   "nowLabel": {
+    "ratio": 5.96,
+    "font": "10px"
+   },
+   "layout": {
+    "headW": 176,
+    "stripW": 354,
+    "stacked": false
+   },
+   "truncated": []
+  },
+  "measure-dark-640": {
+   "vw": 640,
+   "scrollWidth": 640,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [
+    "span.truncate.text-sm.text-muted-foreground x+9 ellipsis=true text=\"London\"",
+    "span.truncate.text-sm.text-muted-foreground x+11 ellipsis=true text=\"New York\"",
+    "span.truncate.text-sm.text-muted-foreground x+25 ellipsis=true text=\"Sao Paulo\""
+   ],
+   "cut": []
+  },
+  "controls-dark-640": [
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove New York",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove Sao Paulo",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove Berlin",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": "combobox",
+    "type": null,
+    "slot": "combobox-input",
+    "name": "Add a time zone",
+    "w": 286,
+    "h": 30,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   }
+  ],
+  "low-dark-640": [],
+  "bands-dark-768": {
+   "card": "27,27,27",
+   "numeral": "245,245,245",
+   "numeralFont": "10px",
+   "numeralsShown": true,
+   "bg-(--tz-night)": {
+    "bg": "72,72,72",
+    "numeralRatio": 8.39,
+    "vsCard": 1.88
+   },
+   "bg-(--tz-fringe)": {
+    "bg": "114,77,30",
+    "numeralRatio": 6.89,
+    "vsCard": 2.29
+   },
+   "bg-(--tz-work)": {
+    "bg": "32,99,71",
+    "numeralRatio": 6.56,
+    "vsCard": 2.41
+   },
+   "cell": {
+    "w": 19.1,
+    "h": 32
+   },
+   "rulerLabels": [
+    "00@237-256",
+    "03@297-317",
+    "06@358-377",
+    "10@438-457",
+    "12@479-498",
+    "15@539-558",
+    "18@599-618",
+    "21@660-679"
+   ],
+   "rulerCollisions": 0,
+   "nowLabel": {
+    "ratio": 5.96,
+    "font": "10px"
+   },
+   "layout": {
+    "headW": 176,
+    "stripW": 482,
+    "stacked": false
+   },
+   "truncated": []
+  },
+  "measure-dark-768": {
+   "vw": 768,
+   "scrollWidth": 768,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": []
+  },
+  "controls-dark-768": [
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove New York",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove Sao Paulo",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove Berlin",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": "combobox",
+    "type": null,
+    "slot": "combobox-input",
+    "name": "Add a time zone",
+    "w": 286,
+    "h": 30,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   }
+  ],
+  "low-dark-768": [],
+  "low-hover-dark-768": [],
+  "picker-dark-768": {
+   "left": 51,
+   "right": 335,
+   "w": 284,
+   "top": 511,
+   "bottom": 687,
+   "vw": 768,
+   "vh": 1100,
+   "inputW": 286,
+   "inputH": 30,
+   "inputFont": "14px",
+   "optH": 28,
+   "optFont": "14px",
+   "n": 6,
+   "pageOverflow": false
+  },
+  "bands-dark-1024": {
+   "card": "27,27,27",
+   "numeral": "245,245,245",
+   "numeralFont": "10px",
+   "numeralsShown": true,
+   "bg-(--tz-night)": {
+    "bg": "72,72,72",
+    "numeralRatio": 8.39,
+    "vsCard": 1.88
+   },
+   "bg-(--tz-fringe)": {
+    "bg": "114,77,30",
+    "numeralRatio": 6.89,
+    "vsCard": 2.29
+   },
+   "bg-(--tz-work)": {
+    "bg": "32,99,71",
+    "numeralRatio": 6.56,
+    "vsCard": 2.41
+   },
+   "cell": {
+    "w": 29.8,
+    "h": 32
+   },
+   "rulerLabels": [
+    "00@237-267",
+    "03@329-359",
+    "06@422-452",
+    "10@545-575",
+    "12@606-636",
+    "15@699-729",
+    "18@791-821",
+    "21@884-913"
+   ],
+   "rulerCollisions": 0,
+   "nowLabel": {
+    "ratio": 5.96,
+    "font": "10px"
+   },
+   "layout": {
+    "headW": 176,
+    "stripW": 738,
+    "stacked": false
+   },
+   "truncated": []
+  },
+  "measure-dark-1024": {
+   "vw": 1024,
+   "scrollWidth": 1024,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": []
+  },
+  "controls-dark-1024": [
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove New York",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove Sao Paulo",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove Berlin",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": "combobox",
+    "type": null,
+    "slot": "combobox-input",
+    "name": "Add a time zone",
+    "w": 286,
+    "h": 30,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   }
+  ],
+  "low-dark-1024": [],
+  "bands-dark-1440": {
+   "card": "27,27,27",
+   "numeral": "245,245,245",
+   "numeralFont": "10px",
+   "numeralsShown": true,
+   "bg-(--tz-night)": {
+    "bg": "72,72,72",
+    "numeralRatio": 8.39,
+    "vsCard": 1.88
+   },
+   "bg-(--tz-fringe)": {
+    "bg": "114,77,30",
+    "numeralRatio": 6.89,
+    "vsCard": 2.29
+   },
+   "bg-(--tz-work)": {
+    "bg": "32,99,71",
+    "numeralRatio": 6.56,
+    "vsCard": 2.41
+   },
+   "cell": {
+    "w": 40.5,
+    "h": 32
+   },
+   "rulerLabels": [
+    "00@317-357",
+    "03@441-482",
+    "06@566-606",
+    "10@732-772",
+    "12@814-855",
+    "15@939-979",
+    "18@1063-1104",
+    "21@1188-1228"
+   ],
+   "rulerCollisions": 0,
+   "nowLabel": {
+    "ratio": 5.96,
+    "font": "10px"
+   },
+   "layout": {
+    "headW": 176,
+    "stripW": 994,
+    "stacked": false
+   },
+   "truncated": []
+  },
+  "measure-dark-1440": {
+   "vw": 1440,
+   "scrollWidth": 1440,
+   "pageOverflow": false,
+   "wide": [],
+   "clipped": [],
+   "cut": []
+  },
+  "controls-dark-1440": [
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove New York",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove Sao Paulo",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "button",
+    "role": null,
+    "type": "button",
+    "slot": "button",
+    "name": "Remove Berlin",
+    "w": 24,
+    "h": 24,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "500",
+    "radius": "8px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   },
+   {
+    "tag": "input",
+    "role": "combobox",
+    "type": null,
+    "slot": "combobox-input",
+    "name": "Add a time zone",
+    "w": 286,
+    "h": 30,
+    "font": "14px",
+    "family": "Inter",
+    "weight": "400",
+    "radius": "10px",
+    "tab": 0,
+    "afterH": null,
+    "afterW": null
+   }
+  ],
+  "low-dark-1440": [],
+  "low-hover-dark-1440": [],
+  "picker-dark-1440": {
+   "left": 131,
+   "right": 415,
+   "w": 284,
+   "top": 511,
+   "bottom": 687,
+   "vw": 1440,
+   "vh": 1100,
+   "inputW": 286,
+   "inputH": 30,
+   "inputFont": "14px",
+   "optH": 28,
+   "optFont": "14px",
+   "n": 6,
+   "pageOverflow": false
+  },
+  "elsewhere": {
+   "America/Los_Angeles": {
+    "rows": [
+     "Los Angeles",
+     "New York",
+     "Sao Paulo",
+     "London",
+     "Berlin"
+    ],
+    "overlap": "0hours"
+   },
+   "Asia/Tokyo": {
+    "rows": [
+     "Tokyo",
+     "New York",
+     "Sao Paulo",
+     "London",
+     "Berlin"
+    ],
+    "overlap": "0hours"
+   },
+   "Asia/Kolkata": {
+    "rows": [
+     "Calcutta",
+     "New York",
+     "Sao Paulo",
+     "London",
+     "Berlin"
+    ],
+    "overlap": "0hours"
+   },
+   "Australia/Sydney": {
+    "rows": [
+     "Sydney",
+     "New York",
+     "Sao Paulo",
+     "London",
+     "Berlin"
+    ],
+    "overlap": "0hours"
+   },
+   "Europe/Berlin": {
+    "rows": [
+     "Berlin",
+     "New York",
+     "Sao Paulo",
+     "London"
+    ],
+    "overlap": "2hours"
+   },
+   "America/New_York": {
+    "rows": [
+     "New York",
+     "Sao Paulo",
+     "London",
+     "Berlin"
+    ],
+    "overlap": "2hours"
+   },
+   "Pacific/Honolulu": {
+    "rows": [
+     "Honolulu",
+     "New York",
+     "Sao Paulo",
+     "London",
+     "Berlin"
+    ],
+    "overlap": "0hours"
+   },
+   "UTC": {
+    "rows": [
+     "UTC",
+     "New York",
+     "Sao Paulo",
+     "London",
+     "Berlin"
+    ],
+    "overlap": "2hours"
+   }
+  }
+ },
+ "site": {
+  "375": {
+   "/": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 24,
+      "r": 293,
+      "h": 26
+     },
+     "last": {
+      "l": 319,
+      "r": 24,
+      "h": 32
+     },
+     "links": [
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 24,
+     "r": 24,
+     "h": 170,
+     "font": "36px",
+     "lh": "35.28px",
+     "weight": "600",
+     "track": "-1.08px",
+     "cls": ""
+    },
+    "heroTop": 97,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 24
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 24,
+     "w": 327
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 0,
+      "r": 0,
+      "h": 2432
+     }
+    },
+    "codePane": {
+     "radius": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "barH": 36,
+     "barFont": "12px",
+     "preFont": "14px",
+     "preLh": "24px",
+     "prePad": "14px 16px",
+     "copy": null
+    },
+    "footer": {
+     "l": 24,
+     "r": 298,
+     "h": 24
+    }
+   },
+   "/compare": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 24,
+      "r": 293,
+      "h": 26
+     },
+     "last": {
+      "l": 319,
+      "r": 24,
+      "h": 32
+     },
+     "links": [
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 24,
+     "r": 24,
+     "h": 73,
+     "font": "32px",
+     "lh": "32.64px",
+     "weight": "600",
+     "track": "-0.96px",
+     "cls": "page-title"
+    },
+    "heroTop": 89,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 24
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 24,
+     "w": 327
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 0,
+      "r": 0,
+      "h": 1288
+     }
+    },
+    "codePane": null,
+    "footer": {
+     "l": 24,
+     "r": 298,
+     "h": 24
+    }
+   },
+   "/waitlist": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 24,
+      "r": 293,
+      "h": 26
+     },
+     "last": {
+      "l": 319,
+      "r": 24,
+      "h": 32
+     },
+     "links": [
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 24,
+     "r": 24,
+     "h": 73,
+     "font": "32px",
+     "lh": "32.64px",
+     "weight": "600",
+     "track": "-0.96px",
+     "cls": "page-title"
+    },
+    "heroTop": 89,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 24
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 24,
+     "w": 327
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 0,
+      "r": 0,
+      "h": 881
+     }
+    },
+    "codePane": null,
+    "footer": {
+     "l": 24,
+     "r": 298,
+     "h": 24
+    }
+   },
+   "/tools": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 24,
+      "r": 293,
+      "h": 26
+     },
+     "last": {
+      "l": 319,
+      "r": 24,
+      "h": 32
+     },
+     "links": [
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 24,
+     "r": 24,
+     "h": 105,
+     "font": "32px",
+     "lh": "32.64px",
+     "weight": "600",
+     "track": "-0.96px",
+     "cls": "page-title"
+    },
+    "heroTop": 89,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 24
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 24,
+     "w": 327
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 0,
+      "r": 0,
+      "h": 1798
+     }
+    },
+    "codePane": null,
+    "footer": {
+     "l": 24,
+     "r": 298,
+     "h": 24
+    }
+   },
+   "/tools/quick-add": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 24,
+      "r": 293,
+      "h": 26
+     },
+     "last": {
+      "l": 319,
+      "r": 24,
+      "h": 32
+     },
+     "links": [
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 24,
+     "r": 24,
+     "h": 103,
+     "font": "30.4px",
+     "lh": "31.616px",
+     "weight": "600",
+     "track": "-0.912px",
+     "cls": "page-title-sm"
+    },
+    "heroTop": 89,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 24
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 24,
+     "w": 327
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 0,
+      "r": 0,
+      "h": 1090
+     }
+    },
+    "codePane": null,
+    "footer": {
+     "l": 24,
+     "r": 298,
+     "h": 24
+    }
+   },
+   "/tools/rrule-builder": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 24,
+      "r": 293,
+      "h": 26
+     },
+     "last": {
+      "l": 319,
+      "r": 24,
+      "h": 32
+     },
+     "links": [
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 24,
+     "r": 24,
+     "h": 72,
+     "font": "30.4px",
+     "lh": "31.616px",
+     "weight": "600",
+     "track": "-0.912px",
+     "cls": "page-title-sm"
+    },
+    "heroTop": 89,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 24
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 24,
+     "w": 327
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 0,
+      "r": 0,
+      "h": 1373
+     }
+    },
+    "codePane": {
+     "radius": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "barH": 36,
+     "barFont": "12px",
+     "preFont": "14px",
+     "preLh": "24px",
+     "prePad": "14px 16px",
+     "copy": "28x28"
+    },
+    "footer": {
+     "l": 24,
+     "r": 298,
+     "h": 24
+    }
+   },
+   "/tools/rrule": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 24,
+      "r": 293,
+      "h": 26
+     },
+     "last": {
+      "l": 319,
+      "r": 24,
+      "h": 32
+     },
+     "links": [
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 24,
+     "r": 24,
+     "h": 72,
+     "font": "30.4px",
+     "lh": "31.616px",
+     "weight": "600",
+     "track": "-0.912px",
+     "cls": "page-title-sm"
+    },
+    "heroTop": 89,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 24
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 24,
+     "w": 327
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 0,
+      "r": 0,
+      "h": 1235
+     }
+    },
+    "codePane": {
+     "radius": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "barH": 36,
+     "barFont": "12px",
+     "preFont": "14px",
+     "preLh": "24px",
+     "prePad": "14px 16px",
+     "copy": "28x28"
+    },
+    "footer": {
+     "l": 24,
+     "r": 298,
+     "h": 24
+    }
+   },
+   "/tools/spring-easing": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 24,
+      "r": 293,
+      "h": 26
+     },
+     "last": {
+      "l": 319,
+      "r": 24,
+      "h": 32
+     },
+     "links": [
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 24,
+     "r": 24,
+     "h": 103,
+     "font": "30.4px",
+     "lh": "31.616px",
+     "weight": "600",
+     "track": "-0.912px",
+     "cls": "page-title-sm"
+    },
+    "heroTop": 89,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 24
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 24,
+     "w": 327
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 0,
+      "r": 0,
+      "h": 1437
+     }
+    },
+    "codePane": {
+     "radius": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "barH": 36,
+     "barFont": "12px",
+     "preFont": "14px",
+     "preLh": "24px",
+     "prePad": "14px 16px",
+     "copy": "28x28"
+    },
+    "footer": {
+     "l": 24,
+     "r": 298,
+     "h": 24
+    }
+   },
+   "/tools/timezones": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 24,
+      "r": 293,
+      "h": 26
+     },
+     "last": {
+      "l": 319,
+      "r": 24,
+      "h": 32
+     },
+     "links": [
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 24,
+     "r": 24,
+     "h": 72,
+     "font": "30.4px",
+     "lh": "31.616px",
+     "weight": "600",
+     "track": "-0.912px",
+     "cls": "page-title-sm"
+    },
+    "heroTop": 89,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 24
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 24,
+     "w": 327
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 0,
+      "r": 0,
+      "h": 1016
+     }
+    },
+    "codePane": null,
+    "footer": {
+     "l": 24,
+     "r": 298,
+     "h": 24
+    }
+   }
+  },
+  "768": {
+   "/": {
+    "error": "page.goto: Timeout 90000ms exceeded."
+   },
+   "/compare": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 24,
+      "r": 686,
+      "h": 26
+     },
+     "last": {
+      "l": 645,
+      "r": 24,
+      "h": 28
+     },
+     "links": [
+      "Demo",
+      "Docs",
+      "Tools",
+      "Compare*",
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 24,
+     "r": 24,
+     "h": 91,
+     "font": "34.56px",
+     "lh": "35.2512px",
+     "weight": "600",
+     "track": "-1.0368px",
+     "cls": "page-title"
+    },
+    "heroTop": 105,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 24
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 24,
+     "w": 720
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 0,
+      "r": 0,
+      "h": 1160
+     }
+    },
+    "codePane": null,
+    "footer": {
+     "l": 24,
+     "r": 691,
+     "h": 24
+    }
+   },
+   "/waitlist": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 24,
+      "r": 686,
+      "h": 26
+     },
+     "last": {
+      "l": 645,
+      "r": 24,
+      "h": 28
+     },
+     "links": [
+      "Demo",
+      "Docs",
+      "Tools",
+      "Compare",
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 24,
+     "r": 24,
+     "h": 91,
+     "font": "34.56px",
+     "lh": "35.2512px",
+     "weight": "600",
+     "track": "-1.0368px",
+     "cls": "page-title"
+    },
+    "heroTop": 105,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 24
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 24,
+     "w": 720
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 0,
+      "r": 0,
+      "h": 667
+     }
+    },
+    "codePane": null,
+    "footer": {
+     "l": 24,
+     "r": 691,
+     "h": 24
+    }
+   },
+   "/tools": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 24,
+      "r": 686,
+      "h": 26
+     },
+     "last": {
+      "l": 645,
+      "r": 24,
+      "h": 28
+     },
+     "links": [
+      "Demo",
+      "Docs",
+      "Tools*",
+      "Compare",
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 24,
+     "r": 24,
+     "h": 91,
+     "font": "34.56px",
+     "lh": "35.2512px",
+     "weight": "600",
+     "track": "-1.0368px",
+     "cls": "page-title"
+    },
+    "heroTop": 105,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 24
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 24,
+     "w": 720
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 0,
+      "r": 0,
+      "h": 1216
+     }
+    },
+    "codePane": null,
+    "footer": {
+     "l": 24,
+     "r": 691,
+     "h": 24
+    }
+   },
+   "/tools/quick-add": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 24,
+      "r": 686,
+      "h": 26
+     },
+     "last": {
+      "l": 645,
+      "r": 24,
+      "h": 28
+     },
+     "links": [
+      "Demo",
+      "Docs",
+      "Tools*",
+      "Compare",
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 24,
+     "r": 24,
+     "h": 88,
+     "font": "30.72px",
+     "lh": "31.9488px",
+     "weight": "600",
+     "track": "-0.9216px",
+     "cls": "page-title-sm"
+    },
+    "heroTop": 105,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 24
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 24,
+     "w": 720
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 0,
+      "r": 0,
+      "h": 786
+     }
+    },
+    "codePane": null,
+    "footer": {
+     "l": 24,
+     "r": 691,
+     "h": 24
+    }
+   },
+   "/tools/rrule-builder": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 24,
+      "r": 686,
+      "h": 26
+     },
+     "last": {
+      "l": 645,
+      "r": 24,
+      "h": 28
+     },
+     "links": [
+      "Demo",
+      "Docs",
+      "Tools*",
+      "Compare",
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 24,
+     "r": 24,
+     "h": 88,
+     "font": "30.72px",
+     "lh": "31.9488px",
+     "weight": "600",
+     "track": "-0.9216px",
+     "cls": "page-title-sm"
+    },
+    "heroTop": 105,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 24
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 24,
+     "w": 720
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 0,
+      "r": 0,
+      "h": 1135
+     }
+    },
+    "codePane": {
+     "radius": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "barH": 36,
+     "barFont": "12px",
+     "preFont": "14px",
+     "preLh": "24px",
+     "prePad": "14px 16px",
+     "copy": "24x24"
+    },
+    "footer": {
+     "l": 24,
+     "r": 691,
+     "h": 24
+    }
+   },
+   "/tools/rrule": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 24,
+      "r": 686,
+      "h": 26
+     },
+     "last": {
+      "l": 645,
+      "r": 24,
+      "h": 28
+     },
+     "links": [
+      "Demo",
+      "Docs",
+      "Tools*",
+      "Compare",
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 24,
+     "r": 24,
+     "h": 88,
+     "font": "30.72px",
+     "lh": "31.9488px",
+     "weight": "600",
+     "track": "-0.9216px",
+     "cls": "page-title-sm"
+    },
+    "heroTop": 105,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 24
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 24,
+     "w": 720
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 0,
+      "r": 0,
+      "h": 1041
+     }
+    },
+    "codePane": {
+     "radius": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "barH": 36,
+     "barFont": "12px",
+     "preFont": "14px",
+     "preLh": "24px",
+     "prePad": "14px 16px",
+     "copy": "24x24"
+    },
+    "footer": {
+     "l": 24,
+     "r": 691,
+     "h": 24
+    }
+   },
+   "/tools/spring-easing": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 24,
+      "r": 686,
+      "h": 26
+     },
+     "last": {
+      "l": 645,
+      "r": 24,
+      "h": 28
+     },
+     "links": [
+      "Demo",
+      "Docs",
+      "Tools*",
+      "Compare",
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 24,
+     "r": 24,
+     "h": 88,
+     "font": "30.72px",
+     "lh": "31.9488px",
+     "weight": "600",
+     "track": "-0.9216px",
+     "cls": "page-title-sm"
+    },
+    "heroTop": 105,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 24
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 24,
+     "w": 720
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 0,
+      "r": 0,
+      "h": 1247
+     }
+    },
+    "codePane": {
+     "radius": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "barH": 36,
+     "barFont": "12px",
+     "preFont": "14px",
+     "preLh": "24px",
+     "prePad": "14px 16px",
+     "copy": "24x24"
+    },
+    "footer": {
+     "l": 24,
+     "r": 691,
+     "h": 24
+    }
+   },
+   "/tools/timezones": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 24,
+      "r": 686,
+      "h": 26
+     },
+     "last": {
+      "l": 645,
+      "r": 24,
+      "h": 28
+     },
+     "links": [
+      "Demo",
+      "Docs",
+      "Tools*",
+      "Compare",
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 24,
+     "r": 24,
+     "h": 88,
+     "font": "30.72px",
+     "lh": "31.9488px",
+     "weight": "600",
+     "track": "-0.9216px",
+     "cls": "page-title-sm"
+    },
+    "heroTop": 105,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 24
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 24,
+     "w": 720
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 0,
+      "r": 0,
+      "h": 748
+     }
+    },
+    "codePane": null,
+    "footer": {
+     "l": 24,
+     "r": 691,
+     "h": 24
+    }
+   }
+  },
+  "1024": {
+   "/": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 24,
+      "r": 942,
+      "h": 26
+     },
+     "last": {
+      "l": 901,
+      "r": 24,
+      "h": 28
+     },
+     "links": [
+      "Demo",
+      "Docs",
+      "Tools",
+      "Compare",
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 24,
+     "r": 24,
+     "h": 247,
+     "font": "76.8px",
+     "lh": "75.264px",
+     "weight": "600",
+     "track": "-2.304px",
+     "cls": ""
+    },
+    "heroTop": 121,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 24
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 24,
+     "w": 976
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 0,
+      "r": 0,
+      "h": 1218
+     }
+    },
+    "codePane": {
+     "radius": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "barH": 36,
+     "barFont": "12px",
+     "preFont": "14px",
+     "preLh": "24px",
+     "prePad": "14px 16px",
+     "copy": null
+    },
+    "footer": {
+     "l": 24,
+     "r": 947,
+     "h": 24
+    }
+   },
+   "/compare": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 24,
+      "r": 942,
+      "h": 26
+     },
+     "last": {
+      "l": 901,
+      "r": 24,
+      "h": 28
+     },
+     "links": [
+      "Demo",
+      "Docs",
+      "Tools",
+      "Compare*",
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 24,
+     "r": 24,
+     "h": 103,
+     "font": "46.08px",
+     "lh": "47.0016px",
+     "weight": "600",
+     "track": "-1.3824px",
+     "cls": "page-title"
+    },
+    "heroTop": 105,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 24
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 24,
+     "w": 976
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 0,
+      "r": 0,
+      "h": 766
+     }
+    },
+    "codePane": null,
+    "footer": {
+     "l": 24,
+     "r": 947,
+     "h": 24
+    }
+   },
+   "/waitlist": {
+    "error": "page.goto: Timeout 90000ms exceeded."
+   },
+   "/tools": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 24,
+      "r": 942,
+      "h": 26
+     },
+     "last": {
+      "l": 901,
+      "r": 24,
+      "h": 28
+     },
+     "links": [
+      "Demo",
+      "Docs",
+      "Tools*",
+      "Compare",
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 24,
+     "r": 24,
+     "h": 103,
+     "font": "46.08px",
+     "lh": "47.0016px",
+     "weight": "600",
+     "track": "-1.3824px",
+     "cls": "page-title"
+    },
+    "heroTop": 105,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 24
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 24,
+     "w": 976
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 0,
+      "r": 0,
+      "h": 947
+     }
+    },
+    "codePane": null,
+    "footer": {
+     "l": 24,
+     "r": 947,
+     "h": 24
+    }
+   },
+   "/tools/quick-add": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 24,
+      "r": 942,
+      "h": 26
+     },
+     "last": {
+      "l": 901,
+      "r": 24,
+      "h": 28
+     },
+     "links": [
+      "Demo",
+      "Docs",
+      "Tools*",
+      "Compare",
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 24,
+     "r": 24,
+     "h": 99,
+     "font": "40.96px",
+     "lh": "42.5984px",
+     "weight": "600",
+     "track": "-1.2288px",
+     "cls": "page-title-sm"
+    },
+    "heroTop": 105,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 24
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 24,
+     "w": 976
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 0,
+      "r": 0,
+      "h": 786
+     }
+    },
+    "codePane": null,
+    "footer": {
+     "l": 24,
+     "r": 947,
+     "h": 24
+    }
+   },
+   "/tools/rrule-builder": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 24,
+      "r": 942,
+      "h": 26
+     },
+     "last": {
+      "l": 901,
+      "r": 24,
+      "h": 28
+     },
+     "links": [
+      "Demo",
+      "Docs",
+      "Tools*",
+      "Compare",
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 24,
+     "r": 24,
+     "h": 99,
+     "font": "40.96px",
+     "lh": "42.5984px",
+     "weight": "600",
+     "track": "-1.2288px",
+     "cls": "page-title-sm"
+    },
+    "heroTop": 105,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 24
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 24,
+     "w": 976
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 0,
+      "r": 0,
+      "h": 794
+     }
+    },
+    "codePane": {
+     "radius": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "barH": 36,
+     "barFont": "12px",
+     "preFont": "14px",
+     "preLh": "24px",
+     "prePad": "14px 16px",
+     "copy": "24x24"
+    },
+    "footer": {
+     "l": 24,
+     "r": 947,
+     "h": 24
+    }
+   },
+   "/tools/rrule": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 24,
+      "r": 942,
+      "h": 26
+     },
+     "last": {
+      "l": 901,
+      "r": 24,
+      "h": 28
+     },
+     "links": [
+      "Demo",
+      "Docs",
+      "Tools*",
+      "Compare",
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 24,
+     "r": 24,
+     "h": 99,
+     "font": "40.96px",
+     "lh": "42.5984px",
+     "weight": "600",
+     "track": "-1.2288px",
+     "cls": "page-title-sm"
+    },
+    "heroTop": 105,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 24
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 24,
+     "w": 976
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 0,
+      "r": 0,
+      "h": 1009
+     }
+    },
+    "codePane": {
+     "radius": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "barH": 36,
+     "barFont": "12px",
+     "preFont": "14px",
+     "preLh": "24px",
+     "prePad": "14px 16px",
+     "copy": "24x24"
+    },
+    "footer": {
+     "l": 24,
+     "r": 947,
+     "h": 24
+    }
+   },
+   "/tools/spring-easing": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 24,
+      "r": 942,
+      "h": 26
+     },
+     "last": {
+      "l": 901,
+      "r": 24,
+      "h": 28
+     },
+     "links": [
+      "Demo",
+      "Docs",
+      "Tools*",
+      "Compare",
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 24,
+     "r": 24,
+     "h": 99,
+     "font": "40.96px",
+     "lh": "42.5984px",
+     "weight": "600",
+     "track": "-1.2288px",
+     "cls": "page-title-sm"
+    },
+    "heroTop": 105,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 24
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 24,
+     "w": 976
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 0,
+      "r": 0,
+      "h": 938
+     }
+    },
+    "codePane": {
+     "radius": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "barH": 36,
+     "barFont": "12px",
+     "preFont": "14px",
+     "preLh": "24px",
+     "prePad": "14px 16px",
+     "copy": "24x24"
+    },
+    "footer": {
+     "l": 24,
+     "r": 947,
+     "h": 24
+    }
+   },
+   "/tools/timezones": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 24,
+      "r": 942,
+      "h": 26
+     },
+     "last": {
+      "l": 901,
+      "r": 24,
+      "h": 28
+     },
+     "links": [
+      "Demo",
+      "Docs",
+      "Tools*",
+      "Compare",
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 24,
+     "r": 24,
+     "h": 99,
+     "font": "40.96px",
+     "lh": "42.5984px",
+     "weight": "600",
+     "track": "-1.2288px",
+     "cls": "page-title-sm"
+    },
+    "heroTop": 105,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 24
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 24,
+     "w": 976
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 0,
+      "r": 0,
+      "h": 748
+     }
+    },
+    "codePane": null,
+    "footer": {
+     "l": 24,
+     "r": 947,
+     "h": 24
+    }
+   }
+  },
+  "1440": {
+   "/": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 104,
+      "r": 1278,
+      "h": 26
+     },
+     "last": {
+      "l": 1237,
+      "r": 104,
+      "h": 28
+     },
+     "links": [
+      "Demo",
+      "Docs",
+      "Tools",
+      "Compare",
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 104,
+     "r": 104,
+     "h": 292,
+     "font": "100px",
+     "lh": "98px",
+     "weight": "600",
+     "track": "-3px",
+     "cls": ""
+    },
+    "heroTop": 121,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 104
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 104,
+     "w": 1232
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 80,
+      "r": 80,
+      "h": 1168
+     }
+    },
+    "codePane": {
+     "radius": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "barH": 36,
+     "barFont": "12px",
+     "preFont": "14px",
+     "preLh": "24px",
+     "prePad": "14px 16px",
+     "copy": null
+    },
+    "footer": {
+     "l": 104,
+     "r": 1283,
+     "h": 24
+    }
+   },
+   "/compare": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 104,
+      "r": 1278,
+      "h": 26
+     },
+     "last": {
+      "l": 1237,
+      "r": 104,
+      "h": 28
+     },
+     "links": [
+      "Demo",
+      "Docs",
+      "Tools",
+      "Compare*",
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 104,
+     "r": 104,
+     "h": 117,
+     "font": "60px",
+     "lh": "61.2px",
+     "weight": "600",
+     "track": "-1.8px",
+     "cls": "page-title"
+    },
+    "heroTop": 105,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 104
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 104,
+     "w": 1232
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 80,
+      "r": 80,
+      "h": 734
+     }
+    },
+    "codePane": null,
+    "footer": {
+     "l": 104,
+     "r": 1283,
+     "h": 24
+    }
+   },
+   "/waitlist": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 104,
+      "r": 1278,
+      "h": 26
+     },
+     "last": {
+      "l": 1237,
+      "r": 104,
+      "h": 28
+     },
+     "links": [
+      "Demo",
+      "Docs",
+      "Tools",
+      "Compare",
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 104,
+     "r": 104,
+     "h": 117,
+     "font": "60px",
+     "lh": "61.2px",
+     "weight": "600",
+     "track": "-1.8px",
+     "cls": "page-title"
+    },
+    "heroTop": 105,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 104
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 104,
+     "w": 1232
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 80,
+      "r": 80,
+      "h": 619
+     }
+    },
+    "codePane": null,
+    "footer": {
+     "l": 104,
+     "r": 1283,
+     "h": 24
+    }
+   },
+   "/tools": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 104,
+      "r": 1278,
+      "h": 26
+     },
+     "last": {
+      "l": 1237,
+      "r": 104,
+      "h": 28
+     },
+     "links": [
+      "Demo",
+      "Docs",
+      "Tools*",
+      "Compare",
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 104,
+     "r": 104,
+     "h": 117,
+     "font": "60px",
+     "lh": "61.2px",
+     "weight": "600",
+     "track": "-1.8px",
+     "cls": "page-title"
+    },
+    "heroTop": 105,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 104
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 104,
+     "w": 1232
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 80,
+      "r": 80,
+      "h": 859
+     }
+    },
+    "codePane": null,
+    "footer": {
+     "l": 104,
+     "r": 1283,
+     "h": 24
+    }
+   },
+   "/tools/quick-add": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 104,
+      "r": 1278,
+      "h": 26
+     },
+     "last": {
+      "l": 1237,
+      "r": 104,
+      "h": 28
+     },
+     "links": [
+      "Demo",
+      "Docs",
+      "Tools*",
+      "Compare",
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 104,
+     "r": 104,
+     "h": 110,
+     "font": "52px",
+     "lh": "54.08px",
+     "weight": "600",
+     "track": "-1.56px",
+     "cls": "page-title-sm"
+    },
+    "heroTop": 105,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 104
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 104,
+     "w": 1232
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 80,
+      "r": 80,
+      "h": 786
+     }
+    },
+    "codePane": null,
+    "footer": {
+     "l": 104,
+     "r": 1283,
+     "h": 24
+    }
+   },
+   "/tools/rrule-builder": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 104,
+      "r": 1278,
+      "h": 26
+     },
+     "last": {
+      "l": 1237,
+      "r": 104,
+      "h": 28
+     },
+     "links": [
+      "Demo",
+      "Docs",
+      "Tools*",
+      "Compare",
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 104,
+     "r": 104,
+     "h": 110,
+     "font": "52px",
+     "lh": "54.08px",
+     "weight": "600",
+     "track": "-1.56px",
+     "cls": "page-title-sm"
+    },
+    "heroTop": 105,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 104
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 104,
+     "w": 1232
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 80,
+      "r": 80,
+      "h": 762
+     }
+    },
+    "codePane": {
+     "radius": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "barH": 36,
+     "barFont": "12px",
+     "preFont": "14px",
+     "preLh": "24px",
+     "prePad": "14px 16px",
+     "copy": "24x24"
+    },
+    "footer": {
+     "l": 104,
+     "r": 1283,
+     "h": 24
+    }
+   },
+   "/tools/rrule": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 104,
+      "r": 1278,
+      "h": 26
+     },
+     "last": {
+      "l": 1237,
+      "r": 104,
+      "h": 28
+     },
+     "links": [
+      "Demo",
+      "Docs",
+      "Tools*",
+      "Compare",
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 104,
+     "r": 104,
+     "h": 110,
+     "font": "52px",
+     "lh": "54.08px",
+     "weight": "600",
+     "track": "-1.56px",
+     "cls": "page-title-sm"
+    },
+    "heroTop": 105,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 104
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 104,
+     "w": 1232
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 80,
+      "r": 80,
+      "h": 1009
+     }
+    },
+    "codePane": {
+     "radius": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "barH": 36,
+     "barFont": "12px",
+     "preFont": "14px",
+     "preLh": "24px",
+     "prePad": "14px 16px",
+     "copy": "24x24"
+    },
+    "footer": {
+     "l": 104,
+     "r": 1283,
+     "h": 24
+    }
+   },
+   "/tools/spring-easing": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 104,
+      "r": 1278,
+      "h": 26
+     },
+     "last": {
+      "l": 1237,
+      "r": 104,
+      "h": 28
+     },
+     "links": [
+      "Demo",
+      "Docs",
+      "Tools*",
+      "Compare",
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 104,
+     "r": 104,
+     "h": 110,
+     "font": "52px",
+     "lh": "54.08px",
+     "weight": "600",
+     "track": "-1.56px",
+     "cls": "page-title-sm"
+    },
+    "heroTop": 105,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 104
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 104,
+     "w": 1232
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 80,
+      "r": 80,
+      "h": 890
+     }
+    },
+    "codePane": {
+     "radius": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "barH": 36,
+     "barFont": "12px",
+     "preFont": "14px",
+     "preLh": "24px",
+     "prePad": "14px 16px",
+     "copy": "24x24"
+    },
+    "footer": {
+     "l": 104,
+     "r": 1283,
+     "h": 24
+    }
+   },
+   "/tools/timezones": {
+    "header": {
+     "h": 57,
+     "first": {
+      "l": 104,
+      "r": 1278,
+      "h": 26
+     },
+     "last": {
+      "l": 1237,
+      "r": 104,
+      "h": 28
+     },
+     "links": [
+      "Demo",
+      "Docs",
+      "Tools*",
+      "Compare",
+      "Join waitlist"
+     ]
+    },
+    "h1": {
+     "l": 104,
+     "r": 104,
+     "h": 110,
+     "font": "52px",
+     "lh": "54.08px",
+     "weight": "600",
+     "track": "-1.56px",
+     "cls": "page-title-sm"
+    },
+    "heroTop": 105,
+    "heroPad": "0px/0px",
+    "eyebrow": {
+     "font": "12px",
+     "l": 104
+    },
+    "lede": {
+     "font": "12px",
+     "lh": "16px",
+     "l": 104,
+     "w": 1232
+    },
+    "section2": {
+     "pad": "0px/0px",
+     "inner": {
+      "l": 80,
+      "r": 80,
+      "h": 748
+     }
+    },
+    "codePane": null,
+    "footer": {
+     "l": 104,
+     "r": 1283,
+     "h": 24
+    }
+   }
+  }
+ },
+ "hydrate": {
+  "index@Pacific/Auckland": [],
+  "quickadd@Pacific/Auckland": [],
+  "builder@Pacific/Auckland": [],
+  "explainer@Pacific/Auckland": [],
+  "spring@Pacific/Auckland": [],
+  "tz@Pacific/Auckland": [],
+  "index@America/Los_Angeles": [],
+  "quickadd@America/Los_Angeles": [],
+  "builder@America/Los_Angeles": [],
+  "explainer@America/Los_Angeles": [],
+  "spring@America/Los_Angeles": [],
+  "tz@America/Los_Angeles": [],
+  "index@Asia/Kolkata": [],
+  "quickadd@Asia/Kolkata": [],
+  "builder@Asia/Kolkata": [],
+  "explainer@Asia/Kolkata": [],
+  "spring@Asia/Kolkata": [],
+  "tz@Asia/Kolkata": [],
+  "cls-index": {
+   "cls": 0,
+   "shifts": []
+  },
+  "cls-quickadd": {
+   "cls": 0,
+   "shifts": []
+  },
+  "cls-builder": {
+   "cls": 0,
+   "shifts": []
+  },
+  "cls-explainer": {
+   "cls": 0,
+   "shifts": []
+  },
+  "cls-spring": {
+   "cls": 0,
+   "shifts": []
+  },
+  "cls-tz": {
+   "cls": 0,
+   "shifts": []
+  },
+  "cls-index-375": {
+   "cls": 0,
+   "shifts": []
+  },
+  "cls-quickadd-375": {
+   "cls": 0,
+   "shifts": []
+  },
+  "cls-builder-375": {
+   "cls": 0,
+   "shifts": []
+  },
+  "cls-explainer-375": {
+   "cls": 0,
+   "shifts": []
+  },
+  "cls-spring-375": {
+   "cls": 0,
+   "shifts": []
+  },
+  "cls-tz-375": {
+   "cls": 0,
+   "shifts": []
+  }
+ },
+ "stress": {
+  "loads": {
+   "quickadd-plain": {
+    "n": 30,
+    "hits": 0
+   },
+   "quickadd-throttled": {
+    "n": 30,
+    "hits": 0
+   },
+   "quickadd-fixedClock": {
+    "n": 30,
+    "hits": 0
+   },
+   "quickadd-typing": {
+    "n": 30,
+    "hits": 0
+   }
+  },
+  "hits": [],
+  "hmrFrames": 1009
+ },
+ "extras": {
+  "togglePressed-light": {
+   "pressed": "239,239,239",
+   "unpressed": "255,255,255",
+   "ratio": 1.15
+  },
+  "dayDecimal": {
+   "value": "2.5",
+   "rule": "RRULE:FREQ=MONTHLY;BYMONTHDAY=2.5"
+  },
+  "countDecimal": {
+   "value": "2.5",
+   "rule": "RRULE:FREQ=MONTHLY;BYMONTHDAY=1;COUNT=2.5",
+   "english": "Every month on day 1, 2.5 times"
+  },
+  "togglePressed-dark": {
+   "pressed": "45,45,45",
+   "unpressed": "33,33,33",
+   "ratio": 1.17
+  },
+  "builderTruncated320": [
+   "Month 43/49",
+   "Mon 23/29",
+   "Wed 23/30",
+   "On a date 61/73"
+  ],
+  "type": {
+   "/tools/rrule-builder@375": {
+    "h1": "30.4px",
+    "h2": [
+     "36px"
+    ]
+   },
+   "/compare@375": {
+    "h1": "32px",
+    "h2": [
+     "36px"
+    ]
+   },
+   "/tools/rrule-builder@768": {
+    "h1": "30.72px",
+    "h2": [
+     "48px"
+    ]
+   },
+   "/compare@768": {
+    "h1": "34.56px",
+    "h2": [
+     "48px"
+    ]
+   },
+   "/tools/rrule-builder@1024": {
+    "h1": "40.96px",
+    "h2": [
+     "48px"
+    ]
+   },
+   "/compare@1024": {
+    "h1": "46.08px",
+    "h2": [
+     "48px"
+    ]
+   },
+   "/tools/rrule-builder@1440": {
+    "h1": "52px",
+    "h2": [
+     "48px"
+    ]
+   },
+   "/compare@1440": {
+    "h1": "60px",
+    "h2": [
+     "48px"
+    ]
+   }
+  },
+  "quickadd-url-375": {
+   "scrollWidth": 388,
+   "vw": 375,
+   "card": 351,
+   "widest": 388
+  },
+  "quickadd-email-375": {
+   "scrollWidth": 416,
+   "vw": 375,
+   "card": 351,
+   "widest": 416
+  },
+  "quickadd-url-1440": {
+   "scrollWidth": 1440,
+   "vw": 1440,
+   "card": 1336,
+   "widest": 1311
+  },
+  "quickadd-email-1440": {
+   "scrollWidth": 1440,
+   "vw": 1440,
+   "card": 1336,
+   "widest": 1311
+  },
+  "springPeak-default-1440": {
+   "peakRight": 1294,
+   "trackRight": 1294,
+   "frameOverflow": "visible",
+   "restOffset": 0
+  },
+  "springPeak-loose-1440": {
+   "peakRight": 1294,
+   "trackRight": 1294,
+   "frameOverflow": "visible",
+   "restOffset": 0
+  },
+  "springPeak-extreme-1440": {
+   "peakRight": 1255,
+   "trackRight": 1294,
+   "frameOverflow": "visible",
+   "restOffset": 0
+  },
+  "springPeak-default-375": {
+   "peakRight": 309,
+   "trackRight": 309,
+   "frameOverflow": "visible",
+   "restOffset": 0
+  },
+  "springPeak-loose-375": {
+   "peakRight": 309,
+   "trackRight": 309,
+   "frameOverflow": "visible",
+   "restOffset": 0
+  },
+  "springPeak-extreme-375": {
+   "peakRight": 299,
+   "trackRight": 309,
+   "frameOverflow": "visible",
+   "restOffset": 0
+  },
+  "tzReadout-640": [
+   "London: 41/50",
+   "New York: 53/64",
+   "Sao Paulo: 41/66",
+   "Berlin: 38/38"
+  ],
+  "tzPickerRow-640": {
+   "input": "50-336 y945",
+   "wrapper": "49-591 y944",
+   "legend": "49-281 y992",
+   "pane": "25-615 y920"
+  },
+  "tzReadout-700": [
+   "London: 50/50",
+   "New York: 64/64",
+   "Sao Paulo: 66/66",
+   "Berlin: 38/38"
+  ],
+  "tzPickerRow-700": {
+   "input": "50-336 y945",
+   "wrapper": "49-651 y944",
+   "legend": "49-281 y992",
+   "pane": "25-675 y920"
+  },
+  "tzReadout-1440": [
+   "London: 50/50",
+   "New York: 64/64",
+   "Sao Paulo: 66/66",
+   "Berlin: 38/38"
+  ],
+  "tzPickerRow-1440": {
+   "input": "130-416 y939",
+   "wrapper": "129-1311 y938",
+   "legend": "129-361 y986",
+   "pane": "105-1335 y914"
+  },
+  "tzTakenZone": {
+   "options": 0,
+   "empty": [
+    "No zone matches that. Try a city: Lagos, Auckland, Kathmandu."
+   ]
+  },
+  "tzDiacritic": {
+   "options": 0
+  },
+  "tzHoverMutations": {
+   "rows": 0,
+   "grid": 33,
+   "other": 260
+  },
+  "concurrentRepro": {
+   "loads": 63,
+   "hits": []
+  }
+ },
+ "_note": "Merged from separate PART runs of screenshots/audit/_scripts/verify-tools.mjs (sweep; builder; explainer,quickadd; selftest,spring,tz,site,hydrate; stress; extras). Fixed clock 2026-10-12T10:30+01:00 Europe/London unless a part says otherwise."
+}

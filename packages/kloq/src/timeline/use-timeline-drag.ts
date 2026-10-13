@@ -1,17 +1,9 @@
 "use client";
 
 /**
- * use-timeline-drag — the timeline's own pointer state machine, parallel to
- * the calendar's use-drag-engine (`../calendar/use-drag-engine.ts`). Same
- * laws: `pointerdown` + `setPointerCapture`, one state object, one rAF loop,
- * transforms/geometry written straight to DOM nodes so React sees nothing
- * until drop, every frame published to `craft-bus`. It reuses the calendar's
- * primitives (craft-bus, long-press, edge-autoscroll, the timeline axis, the
- * shared drag-engine constants and DOM leaf helpers) but never touches the
- * calendar engine itself.
- *
- * Scope for this task: create, move and resize, plus constraint refusal
- * wired into all three gestures.
+ * use-timeline-drag — the timeline's pointer state machine, parallel to the calendar's
+ * use-drag-engine: one state object, one rAF loop, geometry written straight to DOM nodes
+ * until drop, every frame published to `craft-bus`.
  */
 
 import { useEffect, useState } from "react";
@@ -31,8 +23,12 @@ import { prefersReducedMotion } from "../lib/springs";
 import {
   createHorizontalAxis,
   instantAtMinute,
+  minutesFromStart,
   type TimelineWindow,
 } from "../lib/timeline-window";
+import { parseInstant } from "../lib/instant";
+import type { PlacedOccurrence } from "../lib/projection";
+import { setCramped } from "./timeline-block";
 import type { KloqAxis } from "../lib/axis";
 import type { Lane } from "../lib/lane";
 import { useLatest } from "../lib/use-latest";
@@ -181,6 +177,59 @@ export function slotForGesture(
   };
 }
 
+const DAY_MIN = 1440;
+
+/**
+ * An all-day bar moves by whole days, and only as far as it still shows inside
+ * the window. `raw` is its real span in window minutes (a placement's own is
+ * clipped to the window); returns the day shift actually allowed.
+ */
+export function clampDayShift(
+  raw: { startMin: number; endMin: number },
+  days: number,
+  windowEndMin: number,
+): number {
+  const lo = Math.floor(-raw.endMin / DAY_MIN) + 1;
+  const hi = Math.ceil((windowEndMin - raw.startMin) / DAY_MIN) - 1;
+  if (lo > hi) return 0;
+  return Math.max(lo, Math.min(hi, Math.trunc(days)));
+}
+
+/** An all-day resize: one edge moves by whole days, the bar keeps at least a day and stays in view. */
+export function clampDayResize(
+  raw: { startMin: number; endMin: number },
+  edge: "start" | "end",
+  days: number,
+  windowEndMin: number,
+): number {
+  const want = Math.trunc(days);
+  if (edge === "end") {
+    const lo = Math.max(
+      Math.ceil((raw.startMin + DAY_MIN - raw.endMin) / DAY_MIN),
+      Math.floor(-raw.endMin / DAY_MIN) + 1,
+    );
+    return Math.max(lo, want);
+  }
+  const hi = Math.min(
+    Math.floor((raw.endMin - DAY_MIN - raw.startMin) / DAY_MIN),
+    Math.ceil((windowEndMin - raw.startMin) / DAY_MIN) - 1,
+  );
+  return Math.min(hi, want);
+}
+
+/** A placement's real span in window minutes, before the window clipped it. */
+export function rawSpanOf(
+  window: TimelineWindow,
+  event: PlacedEvent,
+): { startMin: number; endMin: number } {
+  const placed = event as Partial<PlacedOccurrence>;
+  const start = parseInstant(placed.start ?? event.source?.start ?? "");
+  const end = parseInstant(placed.end ?? event.source?.end ?? "");
+  if (Number.isNaN(start) || Number.isNaN(end))
+    return { startMin: event.startMin, endMin: event.endMin };
+  return { startMin: minutesFromStart(window, start), endMin: minutesFromStart(window, end) };
+}
+
 /** The row under a pointer, clamped to the ends rather than reporting -1. */
 export function laneFromY(
   y: number,
@@ -291,6 +340,14 @@ export interface TimelineDragOpts {
     id: string,
     patch: { startMin: number; endMin: number },
   ) => CommitResult;
+  /**
+   * commits an all-day bar: each edge shifts by whole days, never by minutes,
+   * so the booking stays all-day. Omit and all-day bars can only be clicked.
+   */
+  commitAllDay?: (
+    id: string,
+    patch: { laneId: string; startDays: number; endDays: number },
+  ) => CommitResult;
   openEditor: (id: string) => void;
   /** fired on a plain click (no movement) on empty canvas */
   onCanvasClick?: (pos: { clientX: number; clientY: number }) => void;
@@ -301,6 +358,11 @@ export interface TimelineDragOpts {
    * `DragEngineOpts.announce` (`../lib/drag-engine/types.ts`).
    */
   announce?: (message: string, politeness?: "polite" | "assertive") => void;
+  /** where inside its row the draft is drawn — the sub-row the booking will land in; omit to fill the row */
+  draftBand?: (
+    laneIndex: number,
+    span: { startMin: number; endMin: number },
+  ) => { top: number; height: number } | null;
 }
 
 interface CreateDrag {
@@ -367,8 +429,11 @@ interface MoveDrag {
   /** eased (visual) translate delta in px, relative to `originLeft`/`originTop` */
   vDx: number;
   vDy: number;
-  /** the bar's own `[data-slot="event-time"]` node, cached once at pointerdown */
+  /** the bar's own `[data-slot="event-time"]` node; null for an all-day bar, whose label never changes */
   timeEl: HTMLElement | null;
+  allDay: boolean;
+  /** the real span behind a clipped all-day bar */
+  raw: { startMin: number; endMin: number };
 }
 
 interface ResizeDrag {
@@ -407,8 +472,10 @@ interface ResizeDrag {
   vDx: number;
   /** eased (visual) width in px */
   vWidth: number;
-  /** the bar's own `[data-slot="event-time"]` node, cached once at pointerdown */
+  /** the bar's own `[data-slot="event-time"]` node; null for an all-day bar, whose label never changes */
   timeEl: HTMLElement | null;
+  allDay: boolean;
+  raw: { startMin: number; endMin: number };
 }
 
 type Drag = CreateDrag | MoveDrag | ResizeDrag;
@@ -433,6 +500,19 @@ interface MoveGeometry {
   span: { startMin: number; endMin: number };
   laneIndex: number;
   row: RowBand;
+  /** px the bar travels along the axis */
+  dx: number;
+  /** whole days an all-day bar travels; 0 for a timed one */
+  days: number;
+}
+
+/** A resize target: the span drawn, and for an all-day bar the day shift of each edge. */
+interface ResizeGeometry {
+  span: { startMin: number; endMin: number };
+  /** what the constraints judge: `span` before the window clipped it */
+  target: { startMin: number; endMin: number };
+  startDays: number;
+  endDays: number;
 }
 
 function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts }) {
@@ -480,6 +560,15 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     const w = optsRef.current.window;
     const target = slotForGesture(w, span.startMin, span.endMin);
     if (gesture === "create" || !event) return { gesture, target };
+    if (event.allDay) {
+      const raw = rawSpanOf(w, event);
+      return {
+        gesture,
+        target: { ...target, allDay: true },
+        origin: { ...slotForGesture(w, raw.startMin, raw.endMin), allDay: true },
+        event: event.source,
+      };
+    }
     return {
       gesture,
       target,
@@ -570,8 +659,9 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     if (!node) return;
     node.style.left = `${d.vLeft}px`;
     node.style.width = `${d.vWidth}px`;
-    node.style.top = `${d.rowTop}px`;
-    node.style.height = `${d.rowHeight}px`;
+    const band = optsRef.current.draftBand?.(d.laneIndex, span) ?? null;
+    node.style.top = `${d.rowTop + (band?.top ?? 0)}px`;
+    node.style.height = `${band?.height ?? d.rowHeight}px`;
     if (d.labelEl)
       d.labelEl.textContent = optsRef.current.formatBarTime(
         Math.round(span.startMin),
@@ -584,7 +674,6 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
    * exactly once within 0.5px, snapping outright under reduced motion. Create
    * eases `vLeft`/`vWidth`, move eases `vDx`/`vDy` — same channel-at-a-time
    * shape, so this is the single place either one's easing curve lives.
-   * Task 13's resize should reuse this rather than fork a third copy.
    */
   function easeTo(current: number, target: number): number {
     if (s.reduced) return target;
@@ -707,20 +796,32 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     const rawPointerMin = trackR
       ? a.pxToMinutes(s.pointer.x - trackR.left)
       : d.event.startMin + d.grabOffsetMin;
-    const span = moveTarget({
-      grabOffsetMin: d.grabOffsetMin,
-      pointerMin: rawPointerMin,
-      duration: d.duration,
-      snap: optsRef.current.snapMinutes,
-      windowEndMin: a.endMin,
-    });
+    const days = d.allDay
+      ? clampDayShift(
+          d.raw,
+          Math.round((rawPointerMin - d.grabOffsetMin - d.event.startMin) / DAY_MIN),
+          a.endMin,
+        )
+      : 0;
+    const span = d.allDay
+      ? { startMin: d.raw.startMin + days * DAY_MIN, endMin: d.raw.endMin + days * DAY_MIN }
+      : moveTarget({
+          grabOffsetMin: d.grabOffsetMin,
+          pointerMin: rawPointerMin,
+          duration: d.duration,
+          snap: optsRef.current.snapMinutes,
+          windowEndMin: a.endMin,
+        });
+    const dx = d.allDay
+      ? a.durationToPx(days * DAY_MIN)
+      : a.toPx(span.startMin) - originLeftOf(a, d.event.startMin);
     const canvasR = canvasRect();
     const laneTops = d.rows.map((row) => row.top);
     const originRel = d.event.laneIndex - d.from;
     const rel = canvasR && laneTops.length > 0 ? laneFromY(s.pointer.y, canvasR, laneTops) : originRel;
     const row = d.rows[rel] ?? { top: d.originTop, height: optsRef.current.rowHeight };
     setRefused(!allows(constraintsOf(), dropRequest("lane-move", span, d.event)), "move", d.event);
-    return { span, laneIndex: d.from + rel, row };
+    return { span, laneIndex: d.from + rel, row, dx, days };
   }
 
   function moveFrameOf(d: MoveDrag, geo: MoveGeometry, a: KloqAxis): DragFrame {
@@ -763,7 +864,7 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     d.moved = true;
     const a = axis();
     const geo = moveGeometry(d, a);
-    d.vDx = a.toPx(geo.span.startMin) - originLeftOf(a, d.event.startMin);
+    d.vDx = geo.dx;
     d.vDy = geo.row.top - d.originTop;
     d.node.setAttribute("data-dragging", "");
     renderMove(d, geo.span);
@@ -774,7 +875,7 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     autoScroll();
     const a = axis();
     const geo = moveGeometry(d, a);
-    d.vDx = easeTo(d.vDx, a.toPx(geo.span.startMin) - originLeftOf(a, d.event.startMin));
+    d.vDx = easeTo(d.vDx, geo.dx);
     d.vDy = easeTo(d.vDy, geo.row.top - d.originTop);
     renderMove(d, geo.span);
     publish("drag:frame", moveFrameOf(d, geo, a));
@@ -814,18 +915,28 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
 
     const lane = optsRef.current.lanes[geo.laneIndex];
     const ok = allows(constraintsOf(), dropRequest("lane-move", geo.span, d.event));
-    if (!lane || !meetsMinDuration(geo.span, optsRef.current.minDurationMinutes) || !ok) {
+    const commitAllDay = optsRef.current.commitAllDay;
+    const stayed = d.allDay && geo.days === 0 && geo.laneIndex === d.event.laneIndex;
+    if (
+      !lane ||
+      !ok ||
+      stayed ||
+      (d.allDay ? !commitAllDay : !meetsMinDuration(geo.span, optsRef.current.minDurationMinutes))
+    ) {
       restoreMove(d);
       endPublish(frame, true);
-      if (!ok) refuseRelease("move", d.event);
+      if (!ok || (d.allDay && !commitAllDay)) refuseRelease("move", d.event);
       return;
     }
 
-    const result = optsRef.current.commitMove(d.event.id, {
-      laneId: lane.id,
-      startMin: geo.span.startMin,
-      endMin: geo.span.endMin,
-    });
+    const result =
+      d.allDay && commitAllDay
+        ? commitAllDay(d.event.id, { laneId: lane.id, startDays: geo.days, endDays: geo.days })
+        : optsRef.current.commitMove(d.event.id, {
+            laneId: lane.id,
+            startMin: geo.span.startMin,
+            endMin: geo.span.endMin,
+          });
     endPublish(frame, false);
     landCommit(
       result,
@@ -849,8 +960,30 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
    * applied at the call site instead since `resizeTarget`'s signature can't
    * change.
    */
-  function resizeSpan(d: ResizeDrag, a: KloqAxis) {
+  function resizeGeometry(d: ResizeDrag, a: KloqAxis): ResizeGeometry {
     const rect = trackRect();
+    if (d.allDay) {
+      const edgeMin = d.edge === "end" ? d.event.endMin : d.event.startMin;
+      const pointerMin = rect ? a.pxToMinutes(s.pointer.x - rect.left) - d.grabOffsetMin : edgeMin;
+      const days = clampDayResize(
+        d.raw,
+        d.edge,
+        Math.round((pointerMin - edgeMin) / DAY_MIN),
+        a.endMin,
+      );
+      const startDays = d.edge === "start" ? days : 0;
+      const endDays = d.edge === "end" ? days : 0;
+      const target = {
+        startMin: d.raw.startMin + startDays * DAY_MIN,
+        endMin: d.raw.endMin + endDays * DAY_MIN,
+      };
+      setRefused(
+        !allows(constraintsOf(), dropRequest("lane-resize", target, d.event)),
+        "resize",
+        d.event,
+      );
+      return { span: clampSpan(target, a.startMin, a.endMin), target, startDays, endDays };
+    }
     const rawPointerMin = rect
       ? a.pxToMinutes(s.pointer.x - rect.left) - d.grabOffsetMin
       : d.fixedMin;
@@ -867,7 +1000,7 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
       "resize",
       d.event,
     );
-    return span;
+    return { span, target: span, startDays: 0, endDays: 0 };
   }
 
   function resizeFrameOf(
@@ -899,6 +1032,7 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
   function renderResize(d: ResizeDrag, span: { startMin: number; endMin: number }) {
     d.node.style.transform = `translate(${d.vDx}px, 0)`;
     d.node.style.width = `${d.vWidth}px`;
+    setCramped(d.node, d.vWidth);
     if (d.timeEl)
       d.timeEl.textContent = optsRef.current.formatBarTime(
         Math.round(span.startMin),
@@ -909,7 +1043,7 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
   function engageResize(d: ResizeDrag) {
     d.moved = true;
     const a = axis();
-    const span = resizeSpan(d, a);
+    const { span } = resizeGeometry(d, a);
     d.vDx = a.toPx(span.startMin) - originLeftOf(a, d.event.startMin);
     d.vWidth = Math.max(2, a.durationToPx(span.endMin - span.startMin));
     d.node.setAttribute("data-resizing", "");
@@ -920,7 +1054,7 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
   function stepResize(d: ResizeDrag) {
     autoScroll();
     const a = axis();
-    const span = resizeSpan(d, a);
+    const { span } = resizeGeometry(d, a);
     d.vDx = easeTo(d.vDx, a.toPx(span.startMin) - originLeftOf(a, d.event.startMin));
     d.vWidth = easeTo(d.vWidth, Math.max(2, a.durationToPx(span.endMin - span.startMin)));
     renderResize(d, span);
@@ -943,7 +1077,9 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     // re-derived from the live axis, not a px value cached at pointerdown —
     // a rejected commit's restore can land well after a mid-gesture zoom
     // change, and the original width must be drawn at the CURRENT scale
-    d.node.style.width = `${originWidthOf(axis(), d.event.startMin, d.event.endMin)}px`;
+    const width = originWidthOf(axis(), d.event.startMin, d.event.endMin);
+    d.node.style.width = `${width}px`;
+    setCramped(d.node, width);
     d.node.removeAttribute("data-resizing");
     if (d.timeEl)
       d.timeEl.textContent = optsRef.current.formatBarTime(
@@ -954,7 +1090,8 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
 
   function finishResize(d: ResizeDrag, commit: boolean) {
     const a = axis();
-    const span = resizeSpan(d, a);
+    const geo = resizeGeometry(d, a);
+    const span = geo.span;
     const frame = resizeFrameOf(d, span, a);
     const moved = d.moved;
     cleanup(d);
@@ -965,18 +1102,34 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
       return;
     }
 
-    const ok = allows(constraintsOf(), dropRequest("lane-resize", span, d.event));
-    if (!meetsMinDuration(span, optsRef.current.minDurationMinutes) || !ok) {
+    const ok = allows(constraintsOf(), dropRequest("lane-resize", geo.target, d.event));
+    const commitAllDay = optsRef.current.commitAllDay;
+    const lane = optsRef.current.lanes[d.event.laneIndex];
+    const stayed = d.allDay && geo.startDays === 0 && geo.endDays === 0;
+    if (
+      !ok ||
+      stayed ||
+      (d.allDay
+        ? !commitAllDay || !lane
+        : !meetsMinDuration(span, optsRef.current.minDurationMinutes))
+    ) {
       restoreResize(d);
       endPublish(frame, true);
-      if (!ok) refuseRelease("resize", d.event);
+      if (!ok || (d.allDay && !stayed)) refuseRelease("resize", d.event);
       return;
     }
 
-    const result = optsRef.current.commitResize(d.event.id, {
-      startMin: span.startMin,
-      endMin: span.endMin,
-    });
+    const result =
+      d.allDay && commitAllDay && lane
+        ? commitAllDay(d.event.id, {
+            laneId: lane.id,
+            startDays: geo.startDays,
+            endDays: geo.endDays,
+          })
+        : optsRef.current.commitResize(d.event.id, {
+            startMin: span.startMin,
+            endMin: span.endMin,
+          });
     endPublish(frame, false);
     // the concrete committed width — `width` is a React-managed style
     // (`TimelineBlock`'s `style={{ left, width, top, height }}`), and React
@@ -993,6 +1146,7 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
         // own write — `transform` is never React-managed, so "" is safe there
         d.node.style.transform = "";
         d.node.style.width = `${settledWidth}px`;
+        setCramped(d.node, settledWidth);
         d.node.removeAttribute("data-resizing");
       },
       () => restoreResize(d),
@@ -1145,6 +1299,22 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
   const onEventPointerDown = (e: React.PointerEvent<HTMLElement>, event: PlacedEvent) => {
     e.stopPropagation();
     if (e.button !== 0 || e.ctrlKey || s.drag) return;
+    // read-only: a click still selects, nothing drags
+    if (event.readOnly) {
+      const el = e.currentTarget;
+      const downX = e.clientX;
+      const downY = e.clientY;
+      const onUp = (ev: PointerEvent) => {
+        el.removeEventListener("pointerup", onUp);
+        el.removeEventListener("pointercancel", onUp);
+        if (ev.type !== "pointerup") return;
+        if (Math.hypot(ev.clientX - downX, ev.clientY - downY) < DRAG_THRESHOLD_PX)
+          optsRef.current.openEditor(event.id);
+      };
+      el.addEventListener("pointerup", onUp);
+      el.addEventListener("pointercancel", onUp);
+      return;
+    }
     const canvasR = canvasRect();
     if (!canvasR) return;
     const trackR = trackRect();
@@ -1160,12 +1330,16 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     const rel = event.laneIndex - from;
     const row = rows[rel] ?? { top: 0, height: optsRef.current.rowHeight };
     const a = axis();
+    const allDay = event.allDay === true;
+    const raw = rawSpanOf(optsRef.current.window, event);
+    // an all-day bar keeps its label: the engine never writes a clock time into it
+    const timeEl = allDay ? null : node.querySelector<HTMLElement>('[data-slot="event-time"]');
 
     const edgeEl = (e.target as HTMLElement).closest?.("[data-resize-edge]");
     const edge = edgeEl?.getAttribute("data-resize-edge");
     if (edge === "start" || edge === "end") {
       // welds the grabbed point on the handle to the moving edge, same idea
-      // as the move gesture's `grabOffsetMin` — see `resizeSpan`'s doc
+      // as the move gesture's `grabOffsetMin` — see `resizeGeometry`'s doc
       const movingEdgeMin = edge === "end" ? event.endMin : event.startMin;
       const pointerMinAtDown = trackR
         ? a.pxToMinutes(e.clientX - trackR.left)
@@ -1186,7 +1360,9 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
         moved: false,
         vDx: 0,
         vWidth: 0,
-        timeEl: node.querySelector<HTMLElement>('[data-slot="event-time"]'),
+        timeEl,
+        allDay,
+        raw,
       };
       s.drag = r;
       s.press = isTouch()
@@ -1218,7 +1394,9 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
       moved: false,
       vDx: 0,
       vDy: 0,
-      timeEl: node.querySelector<HTMLElement>('[data-slot="event-time"]'),
+      timeEl,
+      allDay,
+      raw,
     };
     s.drag = d;
     s.press = isTouch()
@@ -1289,8 +1467,6 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
       const t = e.target as HTMLElement | null;
       if (!t?.closest) return;
       if (t.closest("[data-cal-event]")) return;
-      const canvas = optsRef.current.canvasRef.current;
-      if (!canvas?.contains(t)) return;
       e.stopPropagation();
     }
 
@@ -1303,8 +1479,10 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
       if (d.moved && e.cancelable) e.preventDefault();
     }
 
-    document.addEventListener("touchstart", onTouchStartCapture, { capture: true });
-    document.addEventListener("touchmove", onTouchMove, { passive: false });
+    // every gesture starts on the canvas, so the non-passive listener lives there, not on the page
+    const canvas = optsRef.current.canvasRef.current;
+    canvas?.addEventListener("touchstart", onTouchStartCapture, { capture: true });
+    canvas?.addEventListener("touchmove", onTouchMove, { passive: false });
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", onCancel);
@@ -1312,8 +1490,8 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     window.addEventListener("keydown", onKey, { capture: true });
 
     return () => {
-      document.removeEventListener("touchstart", onTouchStartCapture, { capture: true });
-      document.removeEventListener("touchmove", onTouchMove);
+      canvas?.removeEventListener("touchstart", onTouchStartCapture, { capture: true });
+      canvas?.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onCancel);

@@ -1,0 +1,738 @@
+{
+  "round": 1,
+  "registry": "https://coss.com/ui/r/{name}.json",
+  "site_vs_upstream": {
+    "identical": 40,
+    "differs": 14,
+    "files": {
+      "accordion": {
+        "status": "identical"
+      },
+      "alert-dialog": {
+        "status": "differs",
+        "upstream_only_lines": 2,
+        "local_only_lines": 5,
+        "dropped": [
+          "supports-[-webkit-touch-callout:none]:absolute",
+          "font-bold"
+        ],
+        "gained": [
+          "font-semibold"
+        ],
+        "needs": []
+      },
+      "alert": {
+        "status": "identical"
+      },
+      "autocomplete": {
+        "status": "identical"
+      },
+      "avatar": {
+        "status": "differs",
+        "upstream_only_lines": 6,
+        "local_only_lines": 3,
+        "dropped": [
+          "relative",
+          "isolate",
+          "absolute",
+          "inset-0",
+          "z-10",
+          "data-error:invisible",
+          "data-loading:invisible"
+        ],
+        "gained": [],
+        "needs": []
+      },
+      "badge": {
+        "status": "identical"
+      },
+      "breadcrumb": {
+        "status": "identical"
+      },
+      "button": {
+        "status": "identical"
+      },
+      "calendar": {
+        "status": "identical"
+      },
+      "card": {
+        "status": "identical"
+      },
+      "checkbox-group": {
+        "status": "identical"
+      },
+      "checkbox": {
+        "status": "identical"
+      },
+      "collapsible": {
+        "status": "identical"
+      },
+      "combobox": {
+        "status": "differs",
+        "upstream_only_lines": 10,
+        "local_only_lines": 4,
+        "dropped": [
+          "Combobox<",
+          "Value",
+          "false",
+          "Item",
+          "Item>",
+          "grid-cols-[1rem_minmax",
+          "1fr",
+          "wrap-anywhere",
+          "min-w-0",
+          "const",
+          "createComboboxItems:",
+          "typeof",
+          "ComboboxPrimitive.createItems"
+        ],
+        "gained": [
+          "Combobox<Value",
+          "false>",
+          "Multiple>",
+          "grid-cols-[1rem_1fr]"
+        ],
+        "needs": [
+          "@coss/input",
+          "@coss/scroll-area"
+        ]
+      },
+      "command": {
+        "status": "differs",
+        "upstream_only_lines": 1,
+        "local_only_lines": 1,
+        "dropped": [
+          "supports-[-webkit-touch-callout:none]:absolute"
+        ],
+        "gained": [],
+        "needs": [
+          "@coss/autocomplete"
+        ]
+      },
+      "context-menu": {
+        "status": "identical"
+      },
+      "dialog": {
+        "status": "differs",
+        "upstream_only_lines": 2,
+        "local_only_lines": 5,
+        "dropped": [
+          "supports-[-webkit-touch-callout:none]:absolute",
+          "font-bold"
+        ],
+        "gained": [
+          "font-semibold"
+        ],
+        "needs": [
+          "@coss/button",
+          "@coss/scroll-area"
+        ]
+      },
+      "drawer": {
+        "status": "differs",
+        "upstream_only_lines": 21,
+        "local_only_lines": 15,
+        "dropped": [
+          "pt-[max",
+          "--spacing",
+          "safe-area-inset-top",
+          "const",
+          "popup",
+          "--keyboard-snap-offset",
+          "max",
+          "--drawer-keyboard-inset",
+          "[--keyboard-snap-offset:max",
+          "-var",
+          "z-1",
+          "<DrawerPrimitive.VirtualKeyboardProvider>",
+          "</DrawerPrimitive.VirtualKeyboardProvider>",
+          "font-bold",
+          "//",
+          "The",
+          "reserves",
+          "keyboard",
+          "space",
+          "extra",
+          "viewport",
+          "padding",
+          "would",
+          "overflow",
+          "the",
+          "panel.",
+          "*:data-[slot=scroll-area-viewport]:pb-0!",
+          "grid-cols-[minmax",
+          "1fr",
+          "_auto]",
+          "grid-cols-[1rem_minmax",
+          "wrap-anywhere",
+          "min-w-0"
+        ],
+        "gained": [
+          "pt-12",
+          "font-semibold",
+          "grid-cols-[1fr_auto]",
+          "grid-cols-[1rem_1fr]"
+        ],
+        "needs": [
+          "@coss/button",
+          "@coss/scroll-area"
+        ]
+      },
+      "empty": {
+        "status": "differs",
+        "upstream_only_lines": 1,
+        "local_only_lines": 1,
+        "dropped": [
+          "font-bold"
+        ],
+        "gained": [
+          "font-semibold"
+        ],
+        "needs": []
+      },
+      "field": {
+        "status": "identical"
+      },
+      "fieldset": {
+        "status": "identical"
+      },
+      "form": {
+        "status": "identical"
+      },
+      "frame": {
+        "status": "identical"
+      },
+      "group": {
+        "status": "identical"
+      },
+      "input-group": {
+        "status": "differs",
+        "upstream_only_lines": 2,
+        "local_only_lines": 1,
+        "dropped": [
+          "Element",
+          "if",
+          "!e.currentTarget.contains",
+          "return"
+        ],
+        "gained": [
+          "HTMLElement"
+        ],
+        "needs": [
+          "@coss/input",
+          "@coss/textarea"
+        ]
+      },
+      "input": {
+        "status": "identical"
+      },
+      "kbd": {
+        "status": "identical"
+      },
+      "label": {
+        "status": "identical"
+      },
+      "menu": {
+        "status": "identical"
+      },
+      "meter": {
+        "status": "identical"
+      },
+      "number-field": {
+        "status": "identical"
+      },
+      "otp-field": {
+        "status": "identical"
+      },
+      "pagination": {
+        "status": "identical"
+      },
+      "popover": {
+        "status": "identical"
+      },
+      "preview-card": {
+        "status": "identical"
+      },
+      "progress": {
+        "status": "identical"
+      },
+      "radio-group": {
+        "status": "identical"
+      },
+      "scroll-area": {
+        "status": "differs",
+        "upstream_only_lines": 1,
+        "local_only_lines": 1,
+        "dropped": [
+          "transition-shadow"
+        ],
+        "gained": [
+          "transition-shadows"
+        ],
+        "needs": []
+      },
+      "select": {
+        "status": "differs",
+        "upstream_only_lines": 2,
+        "local_only_lines": 2,
+        "dropped": [
+          "grid-cols-[1rem_minmax",
+          "1fr",
+          "wrap-anywhere"
+        ],
+        "gained": [
+          "grid-cols-[1rem_1fr]"
+        ],
+        "needs": []
+      },
+      "separator": {
+        "status": "identical"
+      },
+      "sheet": {
+        "status": "differs",
+        "upstream_only_lines": 2,
+        "local_only_lines": 5,
+        "dropped": [
+          "supports-[-webkit-touch-callout:none]:absolute",
+          "font-bold"
+        ],
+        "gained": [
+          "font-semibold"
+        ],
+        "needs": [
+          "@coss/button",
+          "@coss/scroll-area"
+        ]
+      },
+      "sidebar": {
+        "status": "identical"
+      },
+      "skeleton": {
+        "status": "identical"
+      },
+      "slider": {
+        "status": "identical"
+      },
+      "spinner": {
+        "status": "identical"
+      },
+      "switch": {
+        "status": "identical"
+      },
+      "table": {
+        "status": "identical"
+      },
+      "tabs": {
+        "status": "differs",
+        "upstream_only_lines": 32,
+        "local_only_lines": 5,
+        "dropped": [
+          "SegmentedControlSize",
+          "segmentedControlItemLayoutClassName",
+          "segmentedControlItemSizeClassNames",
+          "@/lib/segmented-control",
+          "TabsSize",
+          "const",
+          "TabsListContext:",
+          "React.Context<TabsSize>",
+          "React.createContext<TabsSize>",
+          "size",
+          "size?:",
+          "data-size=",
+          "<TabsListContext.Provider",
+          "value=",
+          "</TabsListContext.Provider>",
+          "contextSize:",
+          "React.useContext",
+          "TabsListContext",
+          "resolvedSize:",
+          "??",
+          "contextSize",
+          "segmentedControlItemSizeClassNames[resolvedSize]",
+          "resolvedSize"
+        ],
+        "gained": [
+          "h-9",
+          "gap-1.5",
+          "px-[calc",
+          "--spacing",
+          "2.5",
+          "-1px",
+          "sm:h-8",
+          "[&_svg:not",
+          "[class*=",
+          "size-",
+          "]:size-4.5",
+          "sm:[&_svg:not",
+          "]:size-4",
+          "[&_svg]:pointer-events-none",
+          "[&_svg]:-mx-0.5",
+          "[&_svg]:shrink-0"
+        ],
+        "needs": [
+          "@coss/segmented-control"
+        ]
+      },
+      "textarea": {
+        "status": "differs",
+        "upstream_only_lines": 1,
+        "local_only_lines": 1,
+        "dropped": [
+          "inline-grid"
+        ],
+        "gained": [
+          "inline-flex"
+        ],
+        "needs": []
+      },
+      "toast": {
+        "status": "differs",
+        "upstream_only_lines": 1,
+        "local_only_lines": 1,
+        "dropped": [
+          "z-60"
+        ],
+        "gained": [
+          "z-50"
+        ],
+        "needs": [
+          "@coss/button"
+        ]
+      },
+      "toggle-group": {
+        "status": "identical"
+      },
+      "toggle": {
+        "status": "identical"
+      },
+      "toolbar": {
+        "status": "identical"
+      },
+      "tooltip": {
+        "status": "identical"
+      }
+    }
+  },
+  "lib_vs_site": {
+    "same": 8,
+    "differs": 11,
+    "library_only": 1,
+    "files": {
+      "autocomplete": {
+        "status": "differs",
+        "site_only_lines": 8,
+        "lib_only_lines": 11,
+        "dropped": [
+          "</AutocompleteClear>",
+          "<AutocompletePrimitive.Portal",
+          "</AutocompletePrimitive.Portal>"
+        ],
+        "gained": [
+          "import",
+          "ScopedPortal",
+          "from",
+          "./portal-container",
+          "const",
+          "inlineButtonClassName",
+          "<ScopedPortal",
+          "as=",
+          "AutocompletePrimitive.Portal",
+          "children",
+          "</ScopedPortal>"
+        ]
+      },
+      "button": {
+        "status": "same as site (imports and shadow tokens aside)"
+      },
+      "card": {
+        "status": "differs",
+        "site_only_lines": 1,
+        "lib_only_lines": 1,
+        "dropped": [
+          "flex",
+          "flex-col"
+        ],
+        "gained": []
+      },
+      "command": {
+        "status": "differs",
+        "site_only_lines": 5,
+        "lib_only_lines": 6,
+        "dropped": [
+          "bg-black/32",
+          "backdrop-blur-sm",
+          "<CommandDialogPortal",
+          "</CommandDialogPortal>",
+          "placeholder",
+          "undefined",
+          "placeholder="
+        ],
+        "gained": [
+          "import",
+          "ScopedPortal",
+          "from",
+          "./portal-container",
+          "//",
+          "barely",
+          "tint:",
+          "the",
+          "calendar",
+          "behind",
+          "must",
+          "stay",
+          "legible",
+          "bg-black/12",
+          "backdrop-blur-[1px]",
+          "dark:bg-black/32",
+          "<ScopedPortal",
+          "as=",
+          "CommandDialogPortal",
+          "</ScopedPortal>",
+          "data-slot=",
+          "command-panel"
+        ]
+      },
+      "context-menu": {
+        "status": "differs",
+        "site_only_lines": 2,
+        "lib_only_lines": 3,
+        "dropped": [
+          "<ContextMenuPortal",
+          "</ContextMenuPortal>"
+        ],
+        "gained": [
+          "import",
+          "ScopedPortal",
+          "from",
+          "./portal-container",
+          "<ScopedPortal",
+          "as=",
+          "ContextMenuPortal",
+          "</ScopedPortal>"
+        ]
+      },
+      "dialog": {
+        "status": "differs",
+        "site_only_lines": 3,
+        "lib_only_lines": 4,
+        "dropped": [
+          "bg-black/32",
+          "backdrop-blur-sm",
+          "<DialogPortal",
+          "</DialogPortal>"
+        ],
+        "gained": [
+          "import",
+          "ScopedPortal",
+          "from",
+          "./portal-container",
+          "bg-black/24",
+          "backdrop-blur-[3px]",
+          "dark:bg-black/40",
+          "<ScopedPortal",
+          "as=",
+          "DialogPortal",
+          "</ScopedPortal>"
+        ]
+      },
+      "input-group": {
+        "status": "differs",
+        "site_only_lines": 0,
+        "lib_only_lines": 4,
+        "dropped": [],
+        "gained": [
+          "onMouseDown",
+          "onMouseDown?.",
+          "if",
+          "e.defaultPrevented",
+          "return",
+          "data-slot=",
+          "input-group-text"
+        ]
+      },
+      "input": {
+        "status": "same as site (imports and shadow tokens aside)"
+      },
+      "kbd": {
+        "status": "same as site (imports and shadow tokens aside)"
+      },
+      "label": {
+        "status": "same as site (imports and shadow tokens aside)"
+      },
+      "menu": {
+        "status": "differs",
+        "site_only_lines": 249,
+        "lib_only_lines": 13,
+        "dropped": [
+          "ChevronRightIcon",
+          "MenuCreateHandle:",
+          "MenuPrimitive.createHandle",
+          "MenuPortal:",
+          "className",
+          "children",
+          "...props",
+          "return",
+          "alignOffset",
+          "MenuPrimitive.Popup.Props",
+          "align?:",
+          "MenuPrimitive.Positioner.Props[",
+          "align",
+          "sideOffset?:",
+          "sideOffset",
+          "alignOffset?:",
+          "React.ReactElement",
+          "<MenuPortal",
+          "align=",
+          "sideOffset=",
+          "cn",
+          "</MenuPortal>",
+          "function",
+          "MenuGroup",
+          "props:",
+          "MenuPrimitive.Group.Props",
+          "<MenuPrimitive.Group",
+          "data-slot=",
+          "menu-group",
+          "MenuItem",
+          "inset",
+          "variant",
+          "default",
+          "MenuPrimitive.Item.Props",
+          "inset?:",
+          "boolean",
+          "variant?:",
+          "destructive",
+          "<MenuPrimitive.Item",
+          "data-inset:ps-8"
+        ],
+        "gained": [
+          "ScopedPortal",
+          "./portal-container",
+          "CheckIcon",
+          "/**",
+          "Dropdown",
+          "menu",
+          "with",
+          "the",
+          "context",
+          "styling.",
+          "*/",
+          "<ScopedPortal",
+          "as=",
+          "</ScopedPortal>",
+          "MenuRadioGroup:",
+          "MenuPrimitive.RadioGroup",
+          "//",
+          "base-ui",
+          "keeps",
+          "open",
+          "on",
+          "radio",
+          "picks",
+          "switcher",
+          "should",
+          "commit",
+          "size-4",
+          "justify-center",
+          "<MenuPrimitive.RadioItemIndicator>",
+          "<CheckIcon"
+        ]
+      },
+      "popover": {
+        "status": "differs",
+        "site_only_lines": 2,
+        "lib_only_lines": 6,
+        "dropped": [
+          "<PopoverPrimitive.Portal",
+          "</PopoverPrimitive.Portal>"
+        ],
+        "gained": [
+          "import",
+          "ScopedPortal",
+          "from",
+          "./portal-container",
+          "collisionAvoidance",
+          "collisionAvoidance?:",
+          "PopoverPrimitive.Positioner.Props[",
+          "<ScopedPortal",
+          "as=",
+          "PopoverPrimitive.Portal",
+          "collisionAvoidance=",
+          "</ScopedPortal>"
+        ]
+      },
+      "portal-container": {
+        "status": "library only"
+      },
+      "scroll-area": {
+        "status": "same as site (imports and shadow tokens aside)"
+      },
+      "separator": {
+        "status": "same as site (imports and shadow tokens aside)"
+      },
+      "slider": {
+        "status": "differs",
+        "site_only_lines": 10,
+        "lib_only_lines": 3,
+        "dropped": [
+          "_values",
+          "React.useMemo",
+          "if",
+          "!==",
+          "undefined",
+          "return",
+          "[value]",
+          "[defaultValue]",
+          "[min]",
+          "[value",
+          "min]",
+          "_values.length"
+        ],
+        "gained": [
+          "values",
+          "??",
+          "thumbCount",
+          "values.length"
+        ]
+      },
+      "spinner": {
+        "status": "same as site (imports and shadow tokens aside)"
+      },
+      "switch": {
+        "status": "same as site (imports and shadow tokens aside)"
+      },
+      "textarea": {
+        "status": "differs",
+        "site_only_lines": 1,
+        "lib_only_lines": 1,
+        "dropped": [
+          "not-has-disabled:has-not-focus-visible:not-has-aria-invalid:before:shadow-[0_1px_--theme",
+          "dark:not-has-disabled:has-not-focus-visible:not-has-aria-invalid:before:shadow-[0_-1px_--theme"
+        ],
+        "gained": [
+          "not-has-disabled:not-has-focus-visible:not-has-aria-invalid:before:shadow-[0_1px_--theme",
+          "dark:not-has-disabled:not-has-focus-visible:not-has-aria-invalid:before:shadow-[0_-1px_--theme"
+        ]
+      },
+      "tooltip": {
+        "status": "differs",
+        "site_only_lines": 2,
+        "lib_only_lines": 3,
+        "dropped": [
+          "<TooltipPrimitive.Portal",
+          "</TooltipPrimitive.Portal>"
+        ],
+        "gained": [
+          "import",
+          "ScopedPortal",
+          "from",
+          "./portal-container",
+          "<ScopedPortal",
+          "as=",
+          "TooltipPrimitive.Portal",
+          "</ScopedPortal>"
+        ]
+      }
+    }
+  }
+}

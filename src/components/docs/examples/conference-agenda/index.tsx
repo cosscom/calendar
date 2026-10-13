@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   EVENT_COLORS,
   Kloq,
@@ -8,135 +8,132 @@ import {
   formatRange,
   initialsFor,
   parseInstant,
-  stepAnchor,
-  useIsClient,
+  useKloq,
   type EventPanelProps,
   type KloqView,
 } from "kloq";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
+import {
+  Sheet,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetPanel,
+  SheetPopup,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { Bar, Dot, Nav } from "../parts";
 import { CONFERENCE, conferenceDays, programme } from "./data";
 
-const CLOCK = { locale: "en-GB", hour12: false };
+const LOCALE = "en-GB";
+const CLOCK = { locale: LOCALE, hour12: false };
 const VIEWS: { id: KloqView; label: string }[] = [
   { id: "agenda", label: "Programme" },
   { id: "day", label: "Timetable" },
 ];
-// the details sheet takes the event panel's slot: it opens from every view and replaces the editor
+// the details sheet takes the event panel's slot, so it opens from every view and replaces the editor
 const SLOTS = { EventPanel: SessionSheet };
 
 export default function ConferenceAgendaExample() {
   const [view, setView] = useState<KloqView>("agenda");
   const [date, setDate] = useState(() => conferenceDays()[0]);
   const [events] = useState(() => programme());
-  const isClient = useIsClient();
 
   return (
-    <div className="flex h-[34rem] flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b px-4 py-2.5">
-        <div className="flex items-baseline gap-3">
-          <span className="font-heading text-sm font-semibold tracking-tight">{CONFERENCE.name}</span>
-          <span className="font-mono text-xs text-muted-foreground">
-            {CONFERENCE.city} · {CONFERENCE.days} days
-          </span>
-        </div>
-        <div className="flex items-center gap-3">
-          {view === "day" && (
-            <div className="flex items-center gap-1">
-              <Button variant="ghost" size="icon-xs" aria-label="Previous day" onClick={() => setDate((d) => stepAnchor("day", d, -1))}>‹</Button>
-              <span className="min-w-28 text-center font-mono text-xs text-muted-foreground tabular-nums">
-                {isClient ? date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) : " "}
-              </span>
-              <Button variant="ghost" size="icon-xs" aria-label="Next day" onClick={() => setDate((d) => stepAnchor("day", d, 1))}>›</Button>
-            </div>
-          )}
-          <div role="group" aria-label="View" className="inline-flex rounded-lg border bg-background p-0.5">
-            {VIEWS.map((v) => (
-              <button
-                key={String(v.id)}
-                type="button"
-                aria-pressed={view === v.id}
-                onClick={() => setView(v.id)}
-                className={cn(
-                  "rounded-md px-2.5 py-1 font-mono text-xs transition-colors",
-                  view === v.id ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {v.label}
-              </button>
-            ))}
-          </div>
-        </div>
+    <div className="@container flex flex-col">
+      <div className="h-136">
+        <Kloq
+          view={view}
+          onViewChange={setView}
+          date={date}
+          onDateChange={setDate}
+          weekStartsOn={1}
+          locale={LOCALE}
+          hour12={false}
+          dayStartHour={8}
+          dayEndHour={19}
+          workingHours={false}
+          events={events}
+          components={SLOTS}
+          persistence={false}
+          designMode={false}
+          storage={false}
+        >
+          <Header />
+        </Kloq>
       </div>
-
-      <Kloq
-        className="relative"
-        view={view}
-        onViewChange={setView}
-        date={date}
-        onDateChange={setDate}
-        weekStartsOn={1}
-        locale="en-GB"
-        hour12={false}
-        dayStartHour={8}
-        dayEndHour={19}
-        workingHours={false}
-        events={events}
-        components={SLOTS}
-        persistence={false}
-        designMode={false}
-        storage={false}
-      />
     </div>
   );
 }
 
-function SessionSheet({ event, onClose }: EventPanelProps) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+function Header() {
+  const k = useKloq();
+  return (
+    <Bar>
+      <span className="font-heading text-sm font-semibold tracking-tight text-foreground">{CONFERENCE.name}</span>
+      <span>
+        {CONFERENCE.city} · {CONFERENCE.days} days
+      </span>
+      <div className="ms-auto flex flex-wrap items-center gap-x-4 gap-y-2">
+        {k.viewSetting === "day" && <Nav locale={LOCALE} />}
+        <SegmentedControl size="sm" aria-label="View" value={k.viewSetting} onValueChange={k.switchView}>
+          {VIEWS.map((v) => (
+            <SegmentedControlItem key={v.id} value={v.id}>
+              {v.label}
+            </SegmentedControlItem>
+          ))}
+        </SegmentedControl>
+      </div>
+    </Bar>
+  );
+}
 
+function SessionSheet({ event, onClose }: EventPanelProps) {
+  // the slot unmounts on `onClose`; holding `open` here lets the sheet play its exit first
+  const [open, setOpen] = useState(true);
   const session = event.source;
-  const day = new Date(parseInstant(event.start)).toLocaleDateString("en-GB", {
+  const day = new Date(parseInstant(event.start)).toLocaleDateString(LOCALE, {
     weekday: "long",
     day: "numeric",
     month: "long",
   });
 
   return (
-    <aside
-      aria-label="Session details"
-      className="absolute inset-y-0 right-0 z-10 flex w-full max-w-sm flex-col gap-4 overflow-y-auto border-l bg-card p-5 shadow-sm"
-    >
-      <div className="flex items-center justify-between gap-3">
-        <p className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
-          <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: EVENT_COLORS[event.color].solid }} />
-          {session.location}
-        </p>
-        <Button variant="ghost" size="xs" onClick={onClose}>Close</Button>
-      </div>
-      <h3 className="font-heading text-lg font-semibold tracking-tight text-balance">{session.title}</h3>
-      <p className="font-mono text-xs text-muted-foreground tabular-nums">
-        {day} · {formatRange(event.startMin, event.endMin, CLOCK)}
-      </p>
-      {session.description && <p className="text-sm leading-relaxed text-pretty">{session.description}</p>}
-      {session.attendees?.length ? (
-        <ul className="flex flex-col gap-2 border-t pt-4">
-          {session.attendees.map((a) => (
-            <li key={a.email} className="flex items-center gap-2.5 text-sm">
-              <span className="grid size-6 place-items-center rounded-full border font-mono text-[10px] text-muted-foreground">
-                {initialsFor(a)}
-              </span>
-              {a.name}
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      <Button variant="outline" size="sm" className="mt-auto self-start" onClick={() => downloadICS(session)}>
-        Add to my calendar
-      </Button>
-    </aside>
+    <Sheet open={open} onOpenChange={setOpen} onOpenChangeComplete={(next) => !next && onClose()}>
+      <SheetPopup>
+        <SheetHeader>
+          <p className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
+            <Dot className={EVENT_COLORS[event.color].bar} />
+            {session.location}
+          </p>
+          <SheetTitle className="text-balance">{session.title}</SheetTitle>
+          <SheetDescription className="font-mono text-xs tabular-nums">
+            {day} · {formatRange(event.startMin, event.endMin, CLOCK)}
+          </SheetDescription>
+        </SheetHeader>
+        <SheetPanel className="flex flex-col gap-4">
+          {session.description && <p className="text-sm leading-relaxed text-pretty">{session.description}</p>}
+          {session.attendees?.length ? (
+            <ul className="flex flex-col gap-2">
+              {session.attendees.map((a) => (
+                <li key={a.email} className="flex items-center gap-2.5 text-sm">
+                  <Avatar>
+                    <AvatarFallback>{initialsFor(a)}</AvatarFallback>
+                  </Avatar>
+                  {a.name}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </SheetPanel>
+        <SheetFooter>
+          <Button variant="outline" onClick={() => downloadICS(session)}>
+            Add to my calendar
+          </Button>
+        </SheetFooter>
+      </SheetPopup>
+    </Sheet>
   );
 }

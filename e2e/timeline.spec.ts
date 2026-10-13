@@ -221,3 +221,162 @@ test.describe("the event panel", () => {
     expect(box.y + box.height).toBeLessThanOrEqual(1000);
   });
 });
+
+test.describe("scrolling", () => {
+  const scroller = (page: Page) => page.locator('[data-slot="timeline-scroll"]');
+
+  test("the header and the gutter stay with the grid, and the end of the track still takes a booking", async ({ page }) => {
+    await page.setViewportSize({ width: 900, height: 900 });
+    await ready(page);
+    const gutter = page.locator('[data-slot="resource-gutter"]').first();
+    const label = page.locator('[data-slot="timeline-ticks"] span').first();
+    const bar = page.locator('[data-cal-event="rb-budget"]');
+    const before = {
+      gutter: (await gutter.boundingBox())!.x,
+      label: (await label.boundingBox())!.x,
+      bar: (await bar.boundingBox())!.x,
+    };
+
+    await scroller(page).evaluate((el) => (el.scrollLeft = el.scrollWidth));
+    await page.waitForTimeout(100);
+    const scrolled = await scroller(page).evaluate((el) => el.scrollLeft);
+    expect(scrolled).toBeGreaterThan(100);
+
+    // the tick labels travel with the bars; the sticky gutter does not move
+    expect(before.label - (await label.boundingBox())!.x).toBeCloseTo(scrolled, 0);
+    expect(before.bar - (await bar.boundingBox())!.x).toBeCloseTo(scrolled, 0);
+    expect((await gutter.boundingBox())!.x).toBeCloseTo(before.gutter, 0);
+
+    // the last hour of the window: a row is still under the pointer, and both create gestures land.
+    // Re-centre first: a late hydration scroll reset would leave the rows below the fold.
+    await page.locator('[data-slot="timeline"]').evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await page.waitForTimeout(100);
+    const box = (await scroller(page).boundingBox())!;
+    const bars = row(page, "focus-pod").locator("[data-cal-event]");
+    const count = await bars.count();
+    const y = await rowY(page, "focus-pod", 0.5);
+    await page.mouse.dblclick(box.x + box.width - 30, y);
+    await settle(page);
+    await expect(bars).toHaveCount(count + 1);
+
+    const y2 = await rowY(page, "studio", 0.5);
+    const studio = row(page, "studio").locator("[data-cal-event]");
+    const studioCount = await studio.count();
+    await drag(page, { x: box.x + box.width - 150, y: y2 }, { x: box.x + box.width - 40, y: y2 });
+    await settle(page);
+    await expect(studio).toHaveCount(studioCount + 1);
+  });
+
+  test("a bar scrolled under the gutter is hidden by it, not drawn over it", async ({ page }) => {
+    await page.setViewportSize({ width: 900, height: 900 });
+    await ready(page);
+    await scroller(page).evaluate((el) => (el.scrollLeft = 200));
+    await page.locator('[data-slot="timeline"]').evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await page.waitForTimeout(100);
+    const g = (await page.locator('[data-slot="resource-gutter"]').last().boundingBox())!;
+    const top = await page.evaluate(
+      ([x, y]) => document.elementFromPoint(x, y)?.closest("[data-slot]")?.getAttribute("data-slot"),
+      [g.x + g.width - 8, g.y + 10],
+    );
+    expect(top).toBe("resource-gutter");
+  });
+});
+
+test.describe("a week of lanes", () => {
+  test("a mid-week bar selects and opens its editor", async ({ page }) => {
+    await page.goto("/docs/examples/shift-roster");
+    const tl = page.locator('[data-slot="timeline"]');
+    await tl.locator("[data-cal-event]").first().waitFor({ state: "visible" });
+    await tl.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    const sc = page.locator('[data-slot="timeline-scroll"]');
+    await sc.evaluate((el) => (el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2));
+    await page.waitForTimeout(100);
+
+    // the header names the day and the hours, not one "12:00 AM" per day
+    await expect(page.locator('[data-slot="timeline-days"]')).toContainText(/Wed|Thu/);
+    await expect(page.locator('[data-slot="timeline-ticks"]')).toContainText("8 AM");
+
+    const box = (await sc.boundingBox())!;
+    const bars = tl.locator("[data-cal-event]");
+    let target = -1;
+    for (let i = 0; i < (await bars.count()); i++) {
+      const b = await bars.nth(i).boundingBox();
+      if (b && b.width < 500 && b.x > box.x + 180 && b.x + 60 < box.x + box.width) {
+        target = i;
+        break;
+      }
+    }
+    expect(target).toBeGreaterThanOrEqual(0);
+    const bar = bars.nth(target);
+    const bb = (await bar.boundingBox())!;
+    await page.mouse.click(bb.x + 20, bb.y + bb.height / 2);
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(bar).toHaveAttribute("data-selected", "true");
+  });
+});
+
+test.describe("keyboard", () => {
+  test("arrows walk a lane and change lanes; ⌥ arrows move and reassign", async ({ page }) => {
+    await ready(page);
+    const budget = page.locator('[data-cal-event="rb-budget"]');
+    await budget.focus();
+
+    // → the next booking on the Boardroom row
+    await page.keyboard.press("ArrowRight");
+    const next = page.locator("[data-cal-event]:focus");
+    await expect(next).not.toHaveAttribute("data-cal-event", "rb-budget");
+    await expect(row(page, "boardroom").locator("[data-cal-event]:focus")).toHaveCount(1);
+
+    await page.keyboard.press("ArrowLeft");
+    await expect(budget).toBeFocused();
+
+    // ↓ the nearest booking one lane down
+    await page.keyboard.press("ArrowDown");
+    await expect(row(page, "studio").locator("[data-cal-event]:focus")).toHaveCount(1);
+    await page.keyboard.press("ArrowUp");
+    await expect(budget).toBeFocused();
+
+    // ⌥→ one 30-minute slot later; ⌥↓ onto the Studio row
+    const label = budget.locator('[data-slot="event-time"]');
+    await page.keyboard.press("Alt+ArrowRight");
+    await expect(label).toContainText("9:30 AM");
+    await page.keyboard.press("Alt+ArrowDown");
+    await expect(row(page, "studio").locator('[data-cal-event="rb-budget"]')).toHaveCount(1);
+    await expect(row(page, "studio").locator('[data-cal-event="rb-budget"]')).toBeFocused();
+
+    // ⌥⇧→ grows the end by a slot
+    await page.keyboard.press("Alt+Shift+ArrowRight");
+    await expect(label).toContainText("12 PM");
+  });
+
+  test("Enter opens, Escape backs out, a digit recolors, the create key books, Delete removes", async ({ page }) => {
+    await ready(page);
+    const demo = page.locator('[data-cal-event="rb-demo"]');
+    await demo.focus();
+    await page.keyboard.press("ArrowLeft"); // selects the bar to its left on the Studio row
+    await page.keyboard.press("ArrowRight");
+    await expect(demo).toHaveAttribute("data-selected", "true");
+
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(demo).toHaveAttribute("data-selected", "true");
+
+    const before = await demo.getAttribute("class");
+    await page.keyboard.press("3");
+    await expect(demo).not.toHaveClass(before!);
+
+    const studio = row(page, "studio").locator("[data-cal-event]");
+    const count = await studio.count();
+    await page.keyboard.press("c");
+    await expect(studio).toHaveCount(count + 1);
+    await settle(page);
+
+    await demo.focus();
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Delete");
+    await expect(demo).toHaveCount(0);
+  });
+});

@@ -1,0 +1,107 @@
+{
+ "rsvp430": {
+  "vw": 430,
+  "docScrollWidth": 430,
+  "bodyOverflowX": "visible",
+  "htmlOverflowX": "visible",
+  "contentRight": 406,
+  "ruleRight": 406,
+  "buttonLeft": 24,
+  "buttonRight": 406,
+  "overhang": 0,
+  "beyondViewport": -24,
+  "gridCols": "382px"
+ },
+ "rsvp390": {
+  "vw": 390,
+  "docScrollWidth": 390,
+  "bodyOverflowX": "visible",
+  "htmlOverflowX": "visible",
+  "contentRight": 366,
+  "ruleRight": 366,
+  "buttonLeft": 24,
+  "buttonRight": 366,
+  "overhang": 0,
+  "beyondViewport": -24,
+  "gridCols": "342px"
+ },
+ "rsvp375": {
+  "vw": 375,
+  "docScrollWidth": 375,
+  "bodyOverflowX": "visible",
+  "htmlOverflowX": "visible",
+  "contentRight": 351,
+  "ruleRight": 351,
+  "buttonLeft": 24,
+  "buttonRight": 360,
+  "overhang": 9,
+  "beyondViewport": -15,
+  "gridCols": "336.031px"
+ },
+ "rsvp360": {
+  "vw": 360,
+  "docScrollWidth": 360,
+  "bodyOverflowX": "visible",
+  "htmlOverflowX": "visible",
+  "contentRight": 336,
+  "ruleRight": 336,
+  "buttonLeft": 24,
+  "buttonRight": 360,
+  "overhang": 24,
+  "beyondViewport": 0,
+  "gridCols": "336.031px"
+ },
+ "rsvp320": {
+  "vw": 320,
+  "docScrollWidth": 360,
+  "bodyOverflowX": "visible",
+  "htmlOverflowX": "visible",
+  "contentRight": 296,
+  "ruleRight": 296,
+  "buttonLeft": 24,
+  "buttonRight": 360,
+  "overhang": 64,
+  "beyondViewport": 40,
+  "gridCols": "336.031px"
+ },
+ "panelButtons": [
+  "Change time, currently 4:04 PM – 4:34 PM",
+  "All day",
+  "Add recurrence",
+  "Add reminder",
+  "Mark kloq as optional",
+  "Set RSVP for kloq — currently Accepted",
+  "Remove kloq",
+  "Mark You as optional",
+  "Set RSVP for You — currently Awaiting reply",
+  "Remove You",
+  "Delete event",
+  "Export .ics",
+  "Close",
+  "Done\n⌘\n↵"
+ ],
+ "afterDelete": {
+  "events": 0,
+  "guests": "When Today · 4:04 PM – 4:34 PM · it takes about a minute Where components/kloq/ Guests kloq · organizer You · pending",
+  "buttons": [
+   {
+    "text": "Yes — license the source $299 · one-time",
+    "disabled": false
+   },
+   {
+    "text": "Maybe — try the demo first free",
+    "disabled": false
+   },
+   {
+    "text": "No — stay on npm free, forever",
+    "disabled": false
+   }
+  ]
+ },
+ "afterDeleteThenYes": {
+  "outcome": null,
+  "stillPending": true,
+  "guests": "When Today · 4:04 PM – 4:34 PM · it takes about a minute Where components/kloq/ Guests kloq · organizer You · pending",
+  "headline": "Your invite is on the calendar."
+ }
+}

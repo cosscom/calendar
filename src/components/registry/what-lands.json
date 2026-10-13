@@ -1,0 +1,56 @@
+{
+  "files": 181,
+  "lines": 37866,
+  "dirs": [
+    {
+      "path": "calendar/",
+      "files": 61,
+      "lines": 16844
+    },
+    {
+      "path": "lib/",
+      "files": 68,
+      "lines": 11715
+    },
+    {
+      "path": "timeline/",
+      "files": 10,
+      "lines": 2829
+    },
+    {
+      "path": "ui/",
+      "files": 20,
+      "lines": 2335
+    },
+    {
+      "path": "styles/",
+      "files": 3,
+      "lines": 1795
+    },
+    {
+      "path": "design-mode/",
+      "files": 14,
+      "lines": 1503
+    },
+    {
+      "path": "index.ts",
+      "files": 1,
+      "lines": 578
+    },
+    {
+      "path": "LICENSE.kloq.md",
+      "files": 1,
+      "lines": 146
+    },
+    {
+      "path": "test/",
+      "files": 2,
+      "lines": 87
+    },
+    {
+      "path": "settings.ts",
+      "files": 1,
+      "lines": 34
+    }
+  ]
+}

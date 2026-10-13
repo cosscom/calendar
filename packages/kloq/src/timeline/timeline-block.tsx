@@ -1,38 +1,38 @@
 "use client";
 
 /**
- * timeline-block — one bar.
- *
- * Engine contract, mirroring the calendar's EventBlock: the root carries
- * `data-cal-event={id}`, registers its node, forwards pointerdown, exposes a
- * `[data-slot="event-time"]` node for live label updates during a drag, and
- * carries `[data-resize-edge]` zones straddling each edge.
- *
- * Visual treatment mirrors `../calendar/event-block.tsx` exactly: the tint IS
- * the surface (no hairline border), a saturated left accent bar, title + time
- * range, and the same hover/selected/focus states.
+ * timeline-block — one bar. Same engine contract as the calendar's EventBlock:
+ * `data-cal-event`, a registered node, forwarded pointerdown, a
+ * `[data-slot="event-time"]` node and `[data-resize-edge]` zones.
  */
 
+import { memo, useCallback } from "react";
 import type React from "react";
 import { displayDate, minutesOfDate } from "../lib/instant";
 import type { PlacedEvent } from "../lib/calendar-types";
+import { isBusy } from "../lib/event-types";
 import { eventTitle } from "../lib/event-text";
 import { EVENT_COLORS, EVENT_TEXT_CSS, EVENT_TIME_CSS } from "../lib/event-palette";
 import { instantAtMinute, type TimelineWindow } from "../lib/timeline-window";
 import { useKloqSettings } from "../calendar/settings-context";
+import { samePlacement } from "../calendar/event-block";
+import { FOCUS_RING } from "../calendar/cell-classes";
 import type { KloqSettings } from "../lib/calendar-config";
 import { cn } from "../lib/utils";
 
-/**
- * Window-relative minutes (a placement's `startMin`/`endMin`, measured from
- * the window origin, never midnight) → the calendar-matching time-range
- * label: convert to a real instant via `instantAtMinute`, read the
- * wall-clock minute-of-day in the display zone, then format through the
- * settings' own formatter so locale/12-24h are honoured. The single source
- * both the static render below AND the drag engine's live label
- * (`use-timeline-drag.ts`'s `formatBarTime` option) call, so the two can
- * never disagree.
- */
+const MS_PER_DAY = 86_400_000;
+
+/** Below this a bar has no room for its colour rule and padding: the title alone, edge to edge. */
+export const CRAMPED_BAR_PX = 40;
+
+/** The drag engine resizes a bar without React; it keeps the cramped treatment in step through this. */
+export function setCramped(node: HTMLElement, widthPx: number): void {
+  node.toggleAttribute("data-cramped", widthPx < CRAMPED_BAR_PX);
+}
+
+export const ALL_DAY_LABEL = "All day";
+
+/** Window-relative minutes → the time-range label the calendar prints; shared with the drag engine's live label. */
 export function formatBarRange(
   window: TimelineWindow,
   g: Pick<KloqSettings, "displayZone" | "formatRange">,
@@ -54,6 +54,8 @@ export interface TimelineBlockProps {
   top: number;
   height: number;
   selected: boolean;
+  /** part of a selection of several bars */
+  multi?: boolean;
   /** roving tabindex from the owning grid; defaults to -1 (no default focus stop) */
   tabIndex?: number;
   registerNode: (id: string, node: HTMLElement | null) => void;
@@ -62,7 +64,24 @@ export interface TimelineBlockProps {
   onActivate?: (event: PlacedEvent) => void;
 }
 
-export function TimelineBlock({
+function sameBar(a: TimelineBlockProps, b: TimelineBlockProps): boolean {
+  return (
+    samePlacement(a.event, b.event) &&
+    a.window === b.window &&
+    a.left === b.left &&
+    a.width === b.width &&
+    a.top === b.top &&
+    a.height === b.height &&
+    a.selected === b.selected &&
+    a.multi === b.multi &&
+    a.tabIndex === b.tabIndex &&
+    a.registerNode === b.registerNode &&
+    a.onPointerDown === b.onPointerDown &&
+    a.onActivate === b.onActivate
+  );
+}
+
+export const TimelineBlock = memo(function TimelineBlock({
   event,
   window,
   left,
@@ -70,6 +89,7 @@ export function TimelineBlock({
   top,
   height,
   selected,
+  multi = false,
   tabIndex,
   registerNode,
   onPointerDown,
@@ -78,19 +98,39 @@ export function TimelineBlock({
   const g = useKloqSettings();
   const c = EVENT_COLORS[event.color];
   const title = eventTitle(event);
-  const timeText = formatBarRange(window, g, event.startMin, event.endMin);
+  const timeText = event.allDay
+    ? ALL_DAY_LABEL
+    : formatBarRange(window, g, event.startMin, event.endMin);
+  const manyDays = window.end.getTime() - window.start.getTime() > MS_PER_DAY;
+  const day = manyDays
+    ? displayDate(instantAtMinute(window, event.startMin), g.displayZone).toLocaleDateString(
+        g.locale,
+        { weekday: "long" },
+      )
+    : null;
+  const label =
+    `${title}, ${timeText}` + (day ? `, ${day}` : "") + (multi ? ", selected" : "");
 
-  const label = `${title}, ${timeText}`;
+  const id = event.id;
+  const ref = useCallback(
+    (node: HTMLElement | null) => registerNode(id, node),
+    [registerNode, id],
+  );
 
   return (
     <div
-      ref={(node) => registerNode(event.id, node)}
+      ref={ref}
       data-cal-event={event.id}
       role="button"
       tabIndex={tabIndex ?? -1}
       aria-pressed={selected}
       aria-label={label}
+      title={`${title}, ${timeText}`}
+      data-all-day={event.allDay || undefined}
+      data-cramped={width < CRAMPED_BAR_PX || undefined}
       data-selected={selected || undefined}
+      data-multi-selected={multi || undefined}
+      data-free={isBusy(event) ? undefined : ""}
       onPointerDown={(e) => onPointerDown?.(e, event)}
       onClick={(e) => {
         if (e.detail === 0) onActivate?.(event);
@@ -102,11 +142,13 @@ export function TimelineBlock({
         }
       }}
       className={cn(
-        "group absolute z-10 flex cursor-grab touch-none select-none items-center overflow-hidden rounded-md pl-2.5 pr-2 outline-none transition-[background-color,box-shadow] duration-150",
-        "focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
+        "group absolute z-10 flex cursor-grab touch-none select-none items-center overflow-hidden rounded-md pl-2.5 pr-2 transition-[background-color,box-shadow] duration-150",
+        "focus-visible:z-20",
+        FOCUS_RING,
         c.tint,
         c.ink,
-        selected && cn("z-20 shadow-(--shadow-lg) ring-2", c.ring),
+        selected && cn("z-20 shadow-lg ring-2", c.ring),
+        multi && "ring-ring ring-offset-1 ring-offset-background",
       )}
       style={{ left, width, top, height, color: EVENT_TEXT_CSS }}
     >
@@ -115,14 +157,13 @@ export function TimelineBlock({
         data-slot="event-bar"
         className={cn("absolute inset-y-1 left-1 w-0.75 rounded-full", c.bar)}
       />
-      {/* the bar's fixed, density-driven height only ever fits one line —
-          title and time sit side by side, never stacked */}
-      <div className="flex min-w-0 flex-1 items-baseline gap-1 overflow-hidden">
-        <span className="truncate text-[13px] font-medium leading-tight">
+      {/* one line tall and wrapping: a time that does not fit beside the title drops out whole */}
+      <div className="flex h-lh min-w-0 flex-1 flex-wrap items-baseline gap-x-1 overflow-hidden text-(length:--kloq-event-font-size) leading-tight">
+        <span className="max-w-full truncate text-(length:--kloq-event-font-size) font-medium leading-tight">
           {title}
         </span>
         <span
-          className="truncate text-[11px] leading-tight"
+          className="whitespace-nowrap text-(length:--kloq-event-time-font-size) leading-tight"
           style={{ color: EVENT_TIME_CSS }}
           data-slot="event-time"
         >
@@ -149,4 +190,4 @@ export function TimelineBlock({
       </div>
     </div>
   );
-}
+}, sameBar);

@@ -1,0 +1,3927 @@
+{
+  "round": 1,
+  "routes": {
+    "/": {
+      "client_js_bytes": 1405853,
+      "client_js_gzip_parts": 575456,
+      "client_css_bytes": 499541,
+      "client_css_gzip_parts": 63571,
+      "client_files": 18,
+      "by_package": [
+        {
+          "name": "next (framework)",
+          "bytes": 574434,
+          "gzip_parts": 214867
+        },
+        {
+          "name": "@base-ui/react",
+          "bytes": 247214,
+          "gzip_parts": 121158
+        },
+        {
+          "name": "kloq/calendar",
+          "bytes": 221037,
+          "gzip_parts": 84488
+        },
+        {
+          "name": "kloq/lib",
+          "bytes": 120817,
+          "gzip_parts": 53088
+        },
+        {
+          "name": "kloq/ui",
+          "bytes": 37734,
+          "gzip_parts": 13433
+        },
+        {
+          "name": "kloq/design-mode",
+          "bytes": 30438,
+          "gzip_parts": 13354
+        },
+        {
+          "name": "kloq/timeline",
+          "bytes": 29834,
+          "gzip_parts": 11530
+        },
+        {
+          "name": "site/components/landing",
+          "bytes": 26856,
+          "gzip_parts": 12303
+        },
+        {
+          "name": "tailwind-merge",
+          "bytes": 26849,
+          "gzip_parts": 8365
+        },
+        {
+          "name": "lucide-react",
+          "bytes": 16664,
+          "gzip_parts": 11213
+        },
+        {
+          "name": "@base-ui/utils",
+          "bytes": 15016,
+          "gzip_parts": 7995
+        },
+        {
+          "name": "@floating-ui/core",
+          "bytes": 11607,
+          "gzip_parts": 4145
+        },
+        {
+          "name": "other",
+          "bytes": 11375,
+          "gzip_parts": 5255
+        },
+        {
+          "name": "site/components/ui",
+          "bytes": 10598,
+          "gzip_parts": 3269
+        },
+        {
+          "name": "@floating-ui/dom",
+          "bytes": 8714,
+          "gzip_parts": 3204
+        },
+        {
+          "name": "@floating-ui/utils",
+          "bytes": 4784,
+          "gzip_parts": 2053
+        },
+        {
+          "name": "@floating-ui/react-dom",
+          "bytes": 3192,
+          "gzip_parts": 1337
+        },
+        {
+          "name": "site/demo",
+          "bytes": 1892,
+          "gzip_parts": 818
+        },
+        {
+          "name": "class-variance-authority",
+          "bytes": 1722,
+          "gzip_parts": 814
+        },
+        {
+          "name": "use-sync-external-store",
+          "bytes": 1681,
+          "gzip_parts": 964
+        },
+        {
+          "name": "site/hooks",
+          "bytes": 1010,
+          "gzip_parts": 514
+        },
+        {
+          "name": "@swc/helpers",
+          "bytes": 848,
+          "gzip_parts": 414
+        },
+        {
+          "name": "site/lib",
+          "bytes": 771,
+          "gzip_parts": 407
+        },
+        {
+          "name": "clsx",
+          "bytes": 766,
+          "gzip_parts": 468
+        }
+      ],
+      "top_modules": [
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+          "bytes": 200706,
+          "gzip_parts": 63197
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/build/polyfills/polyfill-nomodule.js",
+          "bytes": 112594,
+          "gzip_parts": 39434
+        },
+        {
+          "name": "/[project]/packages/kloq/src/calendar/use-drag-engine.ts",
+          "bytes": 36638,
+          "gzip_parts": 9619
+        },
+        {
+          "name": "/[project]/node_modules/tailwind-merge/dist/bundle-mjs.mjs",
+          "bytes": 26849,
+          "gzip_parts": 8365
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-server-dom-turbopack/cjs/react-server-dom-turbopack-client.browser.production.js",
+          "bytes": 23171,
+          "gzip_parts": 7485
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/cache.js",
+          "bytes": 22854,
+          "gzip_parts": 7100
+        },
+        {
+          "name": "/[project]/packages/kloq/src/calendar/event-panel.tsx",
+          "bytes": 17813,
+          "gzip_parts": 5485
+        },
+        {
+          "name": "/[project]/packages/kloq/src/calendar/calendar-app.tsx",
+          "bytes": 16746,
+          "gzip_parts": 6636
+        },
+        {
+          "name": "/[project]/node_modules/@base-ui/react/combobox/root/AriaCombobox.mjs",
+          "bytes": 14512,
+          "gzip_parts": 5474
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/scheduler.js",
+          "bytes": 13631,
+          "gzip_parts": 3959
+        },
+        {
+          "name": "/[project]/packages/kloq/src/timeline/use-timeline-drag.ts",
+          "bytes": 13216,
+          "gzip_parts": 3822
+        },
+        {
+          "name": "/[project]/packages/kloq/src/calendar/month-view.tsx",
+          "bytes": 12126,
+          "gzip_parts": 4557
+        },
+        {
+          "name": "/[project]/node_modules/@floating-ui/core/dist/floating-ui.core.mjs",
+          "bytes": 11607,
+          "gzip_parts": 4145
+        },
+        {
+          "name": "/[project]/packages/kloq/src/calendar/rrule-builder.tsx",
+          "bytes": 11538,
+          "gzip_parts": 3822
+        },
+        {
+          "name": "/[project]/packages/kloq/src/calendar/kloq-command.tsx",
+          "bytes": 11345,
+          "gzip_parts": 4225
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/ppr-navigations.js",
+          "bytes": 10335,
+          "gzip_parts": 4208
+        },
+        {
+          "name": "/[project]/packages/kloq/src/lib/quick-add.ts",
+          "bytes": 9835,
+          "gzip_parts": 3835
+        },
+        {
+          "name": "/[project]/src/components/ui/button.tsx",
+          "bytes": 9766,
+          "gzip_parts": 2721
+        },
+        {
+          "name": "/[project]/node_modules/@base-ui/react/floating-ui-react/components/FloatingFocusManager.mjs",
+          "bytes": 9103,
+          "gzip_parts": 3155
+        },
+        {
+          "name": "/[project]/packages/kloq/src/lib/rrule.ts",
+          "bytes": 8938,
+          "gzip_parts": 3507
+        },
+        {
+          "name": "/[project]/node_modules/@floating-ui/dom/dist/floating-ui.dom.mjs",
+          "bytes": 8714,
+          "gzip_parts": 3204
+        },
+        {
+          "name": "/[project]/packages/kloq/src/lib/recurrence.ts",
+          "bytes": 8452,
+          "gzip_parts": 3124
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react/cjs/react.production.js",
+          "bytes": 7795,
+          "gzip_parts": 2978
+        },
+        {
+          "name": "/[project]/src/components/landing/keyboard.tsx",
+          "bytes": 7608,
+          "gzip_parts": 3082
+        },
+        {
+          "name": "/[project]/packages/kloq/src/calendar/event-context-menu.tsx",
+          "bytes": 7114,
+          "gzip_parts": 3058
+        }
+      ],
+      "top_files": [
+        {
+          "name": "chunks/1-zlsoxzxowpa.js",
+          "bytes": 642456,
+          "gzip_parts": 279114
+        },
+        {
+          "name": "chunks/23x6h_ydui74n.css",
+          "bytes": 491566,
+          "gzip_parts": 60680
+        },
+        {
+          "name": "chunks/0qdd7x--30sei.js",
+          "bytes": 228877,
+          "gzip_parts": 76503
+        },
+        {
+          "name": "chunks/2rcxf98ro__oh.js",
+          "bytes": 154529,
+          "gzip_parts": 61438
+        },
+        {
+          "name": "chunks/0cz1d0mv5g_q7.js",
+          "bytes": 112594,
+          "gzip_parts": 39434
+        },
+        {
+          "name": "chunks/0hxab-d4odv4p.js",
+          "bytes": 71347,
+          "gzip_parts": 32923
+        },
+        {
+          "name": "chunks/03vp1lk-kmh4s.js",
+          "bytes": 32760,
+          "gzip_parts": 11826
+        },
+        {
+          "name": "chunks/1iqic5sl1-1uy.js",
+          "bytes": 31370,
+          "gzip_parts": 13987
+        },
+        {
+          "name": "chunks/2mxa0v1q3eqap.js",
+          "bytes": 26877,
+          "gzip_parts": 10798
+        },
+        {
+          "name": "chunks/43r1ljp8hxl4n.js",
+          "bytes": 26239,
+          "gzip_parts": 10090
+        },
+        {
+          "name": "chunks/2ao84bil4ry-y.js",
+          "bytes": 24305,
+          "gzip_parts": 13710
+        },
+        {
+          "name": "chunks/1v7ts7m9m5qjs.js",
+          "bytes": 16766,
+          "gzip_parts": 7869
+        }
+      ]
+    },
+    "/demo": {
+      "client_js_bytes": 1521026,
+      "client_js_gzip_parts": 623576,
+      "client_css_bytes": 499541,
+      "client_css_gzip_parts": 63571,
+      "client_files": 18,
+      "by_package": [
+        {
+          "name": "next (framework)",
+          "bytes": 570394,
+          "gzip_parts": 212421
+        },
+        {
+          "name": "@base-ui/react",
+          "bytes": 313608,
+          "gzip_parts": 154901
+        },
+        {
+          "name": "kloq/calendar",
+          "bytes": 235725,
+          "gzip_parts": 89338
+        },
+        {
+          "name": "kloq/lib",
+          "bytes": 120799,
+          "gzip_parts": 53077
+        },
+        {
+          "name": "tailwind-merge",
+          "bytes": 53698,
+          "gzip_parts": 16730
+        },
+        {
+          "name": "kloq/ui",
+          "bytes": 39252,
+          "gzip_parts": 14177
+        },
+        {
+          "name": "kloq/design-mode",
+          "bytes": 30438,
+          "gzip_parts": 13354
+        },
+        {
+          "name": "kloq/timeline",
+          "bytes": 29834,
+          "gzip_parts": 11530
+        },
+        {
+          "name": "site/components/ui",
+          "bytes": 29055,
+          "gzip_parts": 9528
+        },
+        {
+          "name": "lucide-react",
+          "bytes": 19552,
+          "gzip_parts": 13004
+        },
+        {
+          "name": "@base-ui/utils",
+          "bytes": 17495,
+          "gzip_parts": 9612
+        },
+        {
+          "name": "site/demo",
+          "bytes": 14626,
+          "gzip_parts": 6515
+        },
+        {
+          "name": "@floating-ui/core",
+          "bytes": 11607,
+          "gzip_parts": 4145
+        },
+        {
+          "name": "other",
+          "bytes": 10921,
+          "gzip_parts": 4884
+        },
+        {
+          "name": "@floating-ui/dom",
+          "bytes": 8714,
+          "gzip_parts": 3204
+        },
+        {
+          "name": "@floating-ui/utils",
+          "bytes": 4644,
+          "gzip_parts": 2053
+        },
+        {
+          "name": "@floating-ui/react-dom",
+          "bytes": 3192,
+          "gzip_parts": 1337
+        },
+        {
+          "name": "site/components",
+          "bytes": 2143,
+          "gzip_parts": 920
+        },
+        {
+          "name": "class-variance-authority",
+          "bytes": 1722,
+          "gzip_parts": 814
+        },
+        {
+          "name": "use-sync-external-store",
+          "bytes": 1681,
+          "gzip_parts": 964
+        },
+        {
+          "name": "@swc/helpers",
+          "bytes": 848,
+          "gzip_parts": 414
+        },
+        {
+          "name": "clsx",
+          "bytes": 766,
+          "gzip_parts": 468
+        },
+        {
+          "name": "site/lib",
+          "bytes": 312,
+          "gzip_parts": 186
+        }
+      ],
+      "top_modules": [
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+          "bytes": 200706,
+          "gzip_parts": 63197
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/build/polyfills/polyfill-nomodule.js",
+          "bytes": 112594,
+          "gzip_parts": 39434
+        },
+        {
+          "name": "/[project]/node_modules/tailwind-merge/dist/bundle-mjs.mjs",
+          "bytes": 53698,
+          "gzip_parts": 16730
+        },
+        {
+          "name": "/[project]/packages/kloq/src/calendar/use-drag-engine.ts",
+          "bytes": 36638,
+          "gzip_parts": 9619
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-server-dom-turbopack/cjs/react-server-dom-turbopack-client.browser.production.js",
+          "bytes": 23171,
+          "gzip_parts": 7485
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/cache.js",
+          "bytes": 22854,
+          "gzip_parts": 7100
+        },
+        {
+          "name": "/[project]/packages/kloq/src/calendar/event-panel.tsx",
+          "bytes": 17813,
+          "gzip_parts": 5485
+        },
+        {
+          "name": "/[project]/packages/kloq/src/calendar/calendar-app.tsx",
+          "bytes": 16746,
+          "gzip_parts": 6636
+        },
+        {
+          "name": "/[project]/node_modules/@base-ui/react/combobox/root/AriaCombobox.mjs",
+          "bytes": 14512,
+          "gzip_parts": 5474
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/scheduler.js",
+          "bytes": 13631,
+          "gzip_parts": 3959
+        },
+        {
+          "name": "/[project]/packages/kloq/src/timeline/use-timeline-drag.ts",
+          "bytes": 13216,
+          "gzip_parts": 3822
+        },
+        {
+          "name": "/[project]/packages/kloq/src/calendar/month-view.tsx",
+          "bytes": 12126,
+          "gzip_parts": 4557
+        },
+        {
+          "name": "/[project]/node_modules/@floating-ui/core/dist/floating-ui.core.mjs",
+          "bytes": 11607,
+          "gzip_parts": 4145
+        },
+        {
+          "name": "/[project]/packages/kloq/src/calendar/rrule-builder.tsx",
+          "bytes": 11538,
+          "gzip_parts": 3822
+        },
+        {
+          "name": "/[project]/packages/kloq/src/calendar/kloq-command.tsx",
+          "bytes": 11345,
+          "gzip_parts": 4225
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/ppr-navigations.js",
+          "bytes": 10335,
+          "gzip_parts": 4208
+        },
+        {
+          "name": "/[project]/packages/kloq/src/lib/quick-add.ts",
+          "bytes": 9835,
+          "gzip_parts": 3834
+        },
+        {
+          "name": "/[project]/src/components/ui/button.tsx",
+          "bytes": 9766,
+          "gzip_parts": 2721
+        },
+        {
+          "name": "/[project]/node_modules/@base-ui/react/floating-ui-react/components/FloatingFocusManager.mjs",
+          "bytes": 9103,
+          "gzip_parts": 3155
+        },
+        {
+          "name": "/[project]/packages/kloq/src/lib/rrule.ts",
+          "bytes": 8938,
+          "gzip_parts": 3507
+        },
+        {
+          "name": "/[project]/node_modules/@floating-ui/dom/dist/floating-ui.dom.mjs",
+          "bytes": 8714,
+          "gzip_parts": 3204
+        },
+        {
+          "name": "/[project]/packages/kloq/src/lib/recurrence.ts",
+          "bytes": 8452,
+          "gzip_parts": 3124
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react/cjs/react.production.js",
+          "bytes": 7795,
+          "gzip_parts": 2978
+        },
+        {
+          "name": "/[project]/packages/kloq/src/calendar/settings-dialog.tsx",
+          "bytes": 7670,
+          "gzip_parts": 2680
+        },
+        {
+          "name": "/[project]/packages/kloq/src/calendar/event-context-menu.tsx",
+          "bytes": 7114,
+          "gzip_parts": 3058
+        }
+      ],
+      "top_files": [
+        {
+          "name": "chunks/1-zlsoxzxowpa.js",
+          "bytes": 642456,
+          "gzip_parts": 279114
+        },
+        {
+          "name": "chunks/23x6h_ydui74n.css",
+          "bytes": 491566,
+          "gzip_parts": 60680
+        },
+        {
+          "name": "chunks/0qdd7x--30sei.js",
+          "bytes": 228877,
+          "gzip_parts": 76503
+        },
+        {
+          "name": "chunks/2rcxf98ro__oh.js",
+          "bytes": 154529,
+          "gzip_parts": 61438
+        },
+        {
+          "name": "chunks/0cz1d0mv5g_q7.js",
+          "bytes": 112594,
+          "gzip_parts": 39434
+        },
+        {
+          "name": "chunks/03vp1lk-kmh4s.js",
+          "bytes": 65520,
+          "gzip_parts": 23652
+        },
+        {
+          "name": "chunks/23wg4pom90gr4.js",
+          "bytes": 61246,
+          "gzip_parts": 26657
+        },
+        {
+          "name": "chunks/25juj8j8au8w4.js",
+          "bytes": 59024,
+          "gzip_parts": 26441
+        },
+        {
+          "name": "chunks/1a_-ss0bswo49.js",
+          "bytes": 33944,
+          "gzip_parts": 16490
+        },
+        {
+          "name": "chunks/1iqic5sl1-1uy.js",
+          "bytes": 31370,
+          "gzip_parts": 13987
+        },
+        {
+          "name": "chunks/2mxa0v1q3eqap.js",
+          "bytes": 26877,
+          "gzip_parts": 10798
+        },
+        {
+          "name": "chunks/43r1ljp8hxl4n.js",
+          "bytes": 26239,
+          "gzip_parts": 10090
+        }
+      ]
+    },
+    "/docs/[[...slug]]": {
+      "client_js_bytes": 14924101,
+      "client_js_gzip_parts": 3269884,
+      "client_css_bytes": 512200,
+      "client_css_gzip_parts": 65832,
+      "client_files": 380,
+      "by_package": [
+        {
+          "name": "shiki langs",
+          "bytes": 10462926,
+          "gzip_parts": 1797644
+        },
+        {
+          "name": "shiki themes",
+          "bytes": 1338797,
+          "gzip_parts": 241933
+        },
+        {
+          "name": "shiki core",
+          "bytes": 785009,
+          "gzip_parts": 287652
+        },
+        {
+          "name": "next (framework)",
+          "bytes": 608583,
+          "gzip_parts": 227517
+        },
+        {
+          "name": "@base-ui/react",
+          "bytes": 322557,
+          "gzip_parts": 160780
+        },
+        {
+          "name": "kloq/calendar",
+          "bytes": 228227,
+          "gzip_parts": 86669
+        },
+        {
+          "name": "kloq/lib",
+          "bytes": 122682,
+          "gzip_parts": 53584
+        },
+        {
+          "name": "parse5",
+          "bytes": 122667,
+          "gzip_parts": 27413
+        },
+        {
+          "name": "site/components/docs",
+          "bytes": 106374,
+          "gzip_parts": 46198
+        },
+        {
+          "name": "fumadocs-ui",
+          "bytes": 81025,
+          "gzip_parts": 31544
+        },
+        {
+          "name": "zbsearch",
+          "bytes": 70514,
+          "gzip_parts": 29198
+        },
+        {
+          "name": "tailwind-merge",
+          "bytes": 53698,
+          "gzip_parts": 16730
+        },
+        {
+          "name": "property-information",
+          "bytes": 41566,
+          "gzip_parts": 15699
+        },
+        {
+          "name": "html-void-elements",
+          "bytes": 39242,
+          "gzip_parts": 459
+        },
+        {
+          "name": "kloq/ui",
+          "bytes": 37734,
+          "gzip_parts": 13433
+        },
+        {
+          "name": "kloq/design-mode",
+          "bytes": 30438,
+          "gzip_parts": 13354
+        },
+        {
+          "name": "kloq/timeline",
+          "bytes": 29834,
+          "gzip_parts": 11530
+        },
+        {
+          "name": "cnfast",
+          "bytes": 29679,
+          "gzip_parts": 9317
+        },
+        {
+          "name": "micromark-core-commonmark",
+          "bytes": 26639,
+          "gzip_parts": 9780
+        },
+        {
+          "name": "fumadocs-core",
+          "bytes": 25825,
+          "gzip_parts": 13131
+        },
+        {
+          "name": "site/components/ui",
+          "bytes": 23857,
+          "gzip_parts": 8388
+        },
+        {
+          "name": "lucide-react",
+          "bytes": 23093,
+          "gzip_parts": 15475
+        },
+        {
+          "name": "entities",
+          "bytes": 20381,
+          "gzip_parts": 19891
+        },
+        {
+          "name": "mdast-util-to-markdown",
+          "bytes": 18570,
+          "gzip_parts": 9961
+        },
+        {
+          "name": "@base-ui/utils",
+          "bytes": 17613,
+          "gzip_parts": 9707
+        }
+      ],
+      "top_modules": [
+        {
+          "name": "/[project]/node_modules/@shikijs/langs/dist/emacs-lisp.mjs",
+          "bytes": 790184,
+          "gzip_parts": 199601
+        },
+        {
+          "name": "/[project]/node_modules/@shikijs/engine-oniguruma/dist/wasm-inlined.mjs",
+          "bytes": 622626,
+          "gzip_parts": 232678
+        },
+        {
+          "name": "/[project]/node_modules/@shikijs/langs/dist/cpp.mjs",
+          "bytes": 501820,
+          "gzip_parts": 32807
+        },
+        {
+          "name": "/[project]/node_modules/@shikijs/langs/dist/css.mjs",
+          "bytes": 344504,
+          "gzip_parts": 83093
+        },
+        {
+          "name": "/[project]/node_modules/@shikijs/langs/dist/markdown.mjs",
+          "bytes": 297100,
+          "gzip_parts": 27803
+        },
+        {
+          "name": "/[project]/node_modules/@shikijs/langs/dist/cpp-macro.mjs",
+          "bytes": 284665,
+          "gzip_parts": 20675
+        },
+        {
+          "name": "/[project]/node_modules/@shikijs/langs/dist/wolfram.mjs",
+          "bytes": 262566,
+          "gzip_parts": 77144
+        },
+        {
+          "name": "/[project]/node_modules/@shikijs/langs/dist/shellscript.mjs",
+          "bytes": 249438,
+          "gzip_parts": 36223
+        },
+        {
+          "name": "/[project]/node_modules/@shikijs/langs/dist/java.mjs",
+          "bytes": 245737,
+          "gzip_parts": 38275
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+          "bytes": 200706,
+          "gzip_parts": 63197
+        },
+        {
+          "name": "/[project]/node_modules/@shikijs/langs/dist/vue-vine.mjs",
+          "bytes": 190152,
+          "gzip_parts": 17762
+        },
+        {
+          "name": "/[project]/node_modules/@shikijs/langs/dist/go.mjs",
+          "bytes": 187526,
+          "gzip_parts": 20366
+        },
+        {
+          "name": "/[project]/node_modules/@shikijs/langs/dist/angular-ts.mjs",
+          "bytes": 181519,
+          "gzip_parts": 16037
+        },
+        {
+          "name": "/[project]/node_modules/@shikijs/langs/dist/typescript.mjs",
+          "bytes": 181253,
+          "gzip_parts": 15901
+        },
+        {
+          "name": "/[project]/node_modules/@shikijs/langs/dist/jsx.mjs",
+          "bytes": 177968,
+          "gzip_parts": 16494
+        },
+        {
+          "name": "/[project]/node_modules/@shikijs/langs/dist/tsx.mjs",
+          "bytes": 175712,
+          "gzip_parts": 16378
+        },
+        {
+          "name": "/[project]/node_modules/@shikijs/langs/dist/javascript.mjs",
+          "bytes": 175003,
+          "gzip_parts": 16383
+        },
+        {
+          "name": "/[project]/node_modules/@shikijs/langs/dist/perl.mjs",
+          "bytes": 172694,
+          "gzip_parts": 18224
+        },
+        {
+          "name": "/[project]/node_modules/@shikijs/langs/dist/objective-cpp.mjs",
+          "bytes": 172246,
+          "gzip_parts": 30643
+        },
+        {
+          "name": "/[project]/node_modules/@shikijs/langs/dist/typst.mjs",
+          "bytes": 162828,
+          "gzip_parts": 10425
+        },
+        {
+          "name": "/[project]/node_modules/@shikijs/langs/dist/sql.mjs",
+          "bytes": 146104,
+          "gzip_parts": 44457
+        },
+        {
+          "name": "/[project]/node_modules/@shikijs/langs/dist/mdx.mjs",
+          "bytes": 136289,
+          "gzip_parts": 23571
+        },
+        {
+          "name": "/[project]/node_modules/@shikijs/langs/dist/asciidoc.mjs",
+          "bytes": 136226,
+          "gzip_parts": 9429
+        },
+        {
+          "name": "/[project]/node_modules/@shikijs/langs/dist/scss.mjs",
+          "bytes": 136172,
+          "gzip_parts": 20884
+        },
+        {
+          "name": "/[project]/node_modules/@shikijs/langs/dist/php.mjs",
+          "bytes": 113191,
+          "gzip_parts": 28516
+        }
+      ],
+      "top_files": [
+        {
+          "name": "chunks/127hvtix_2p--.js",
+          "bytes": 790184,
+          "gzip_parts": 199601
+        },
+        {
+          "name": "chunks/0h_ar5_4xk4-k.js",
+          "bytes": 786485,
+          "gzip_parts": 53482
+        },
+        {
+          "name": "chunks/1-zlsoxzxowpa.js",
+          "bytes": 642456,
+          "gzip_parts": 279114
+        },
+        {
+          "name": "chunks/1bbtkl-kgkimm.js",
+          "bytes": 622626,
+          "gzip_parts": 232678
+        },
+        {
+          "name": "chunks/23x6h_ydui74n.css",
+          "bytes": 491566,
+          "gzip_parts": 60680
+        },
+        {
+          "name": "chunks/2m_h1kom64ueh.js",
+          "bytes": 293736,
+          "gzip_parts": 52363
+        },
+        {
+          "name": "chunks/3kbfwb3nxr-ig.js",
+          "bytes": 263668,
+          "gzip_parts": 47419
+        },
+        {
+          "name": "chunks/3vlqhkom59-ob.js",
+          "bytes": 262566,
+          "gzip_parts": 77144
+        },
+        {
+          "name": "chunks/0qdd7x--30sei.js",
+          "bytes": 228877,
+          "gzip_parts": 76503
+        },
+        {
+          "name": "chunks/1eq335m3utfu8.js",
+          "bytes": 210848,
+          "gzip_parts": 38712
+        },
+        {
+          "name": "chunks/17brgvlogcpwo.js",
+          "bytes": 198285,
+          "gzip_parts": 67574
+        },
+        {
+          "name": "chunks/28z_lxjo7jm-m.js",
+          "bytes": 190152,
+          "gzip_parts": 17762
+        }
+      ]
+    },
+    "/tools/timezones": {
+      "client_js_bytes": 686940,
+      "client_js_gzip_parts": 257603,
+      "client_css_bytes": 499541,
+      "client_css_gzip_parts": 63571,
+      "client_files": 12,
+      "by_package": [
+        {
+          "name": "next (framework)",
+          "bytes": 570376,
+          "gzip_parts": 212407
+        },
+        {
+          "name": "tailwind-merge",
+          "bytes": 53698,
+          "gzip_parts": 16730
+        },
+        {
+          "name": "kloq/lib",
+          "bytes": 12184,
+          "gzip_parts": 5049
+        },
+        {
+          "name": "other",
+          "bytes": 10921,
+          "gzip_parts": 4884
+        },
+        {
+          "name": "site/components/ui",
+          "bytes": 10062,
+          "gzip_parts": 2964
+        },
+        {
+          "name": "site/components/tools",
+          "bytes": 8603,
+          "gzip_parts": 2787
+        },
+        {
+          "name": "@base-ui/react",
+          "bytes": 7324,
+          "gzip_parts": 3830
+        },
+        {
+          "name": "lucide-react",
+          "bytes": 4729,
+          "gzip_parts": 3527
+        },
+        {
+          "name": "@base-ui/utils",
+          "bytes": 4118,
+          "gzip_parts": 2778
+        },
+        {
+          "name": "class-variance-authority",
+          "bytes": 1858,
+          "gzip_parts": 814
+        },
+        {
+          "name": "site/components/landing",
+          "bytes": 1151,
+          "gzip_parts": 764
+        },
+        {
+          "name": "@swc/helpers",
+          "bytes": 848,
+          "gzip_parts": 414
+        },
+        {
+          "name": "clsx",
+          "bytes": 766,
+          "gzip_parts": 469
+        },
+        {
+          "name": "site/lib",
+          "bytes": 302,
+          "gzip_parts": 186
+        }
+      ],
+      "top_modules": [
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+          "bytes": 200706,
+          "gzip_parts": 63197
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/build/polyfills/polyfill-nomodule.js",
+          "bytes": 112594,
+          "gzip_parts": 39434
+        },
+        {
+          "name": "/[project]/node_modules/tailwind-merge/dist/bundle-mjs.mjs",
+          "bytes": 53698,
+          "gzip_parts": 16730
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-server-dom-turbopack/cjs/react-server-dom-turbopack-client.browser.production.js",
+          "bytes": 23171,
+          "gzip_parts": 7485
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/cache.js",
+          "bytes": 22854,
+          "gzip_parts": 7100
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/scheduler.js",
+          "bytes": 13631,
+          "gzip_parts": 3959
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/ppr-navigations.js",
+          "bytes": 10335,
+          "gzip_parts": 4208
+        },
+        {
+          "name": "/[project]/src/components/ui/button.tsx",
+          "bytes": 9748,
+          "gzip_parts": 2706
+        },
+        {
+          "name": "/[project]/src/components/tools/timezone-map.tsx",
+          "bytes": 8357,
+          "gzip_parts": 2612
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react/cjs/react.production.js",
+          "bytes": 7795,
+          "gzip_parts": 2978
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/app-dir/link.js",
+          "bytes": 6804,
+          "gzip_parts": 3350
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/lib/constants.js",
+          "bytes": 6562,
+          "gzip_parts": 2309
+        },
+        {
+          "name": "/[project]/packages/kloq/src/lib/timezone.ts",
+          "bytes": 6318,
+          "gzip_parts": 2573
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/navigation.js",
+          "bytes": 5775,
+          "gzip_parts": 2533
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/app-router.js",
+          "bytes": 5574,
+          "gzip_parts": 2128
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/layout-router.js",
+          "bytes": 5283,
+          "gzip_parts": 2195
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/optimistic-routes.js",
+          "bytes": 4926,
+          "gzip_parts": 1797
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/shared/lib/utils.js",
+          "bytes": 4772,
+          "gzip_parts": 2282
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/reducers/server-action-reducer.js",
+          "bytes": 4696,
+          "gzip_parts": 2259
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/app-router-instance.js",
+          "bytes": 4624,
+          "gzip_parts": 1685
+        },
+        {
+          "name": "/[turbopack]/shared/runtime/runtime-utils.ts",
+          "bytes": 4388,
+          "gzip_parts": 1865
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/fetch-server-response.js",
+          "bytes": 4311,
+          "gzip_parts": 1950
+        },
+        {
+          "name": "/[project]/packages/kloq/src/lib/themes.ts",
+          "bytes": 3810,
+          "gzip_parts": 1315
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/app-index.js",
+          "bytes": 3731,
+          "gzip_parts": 1629
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-dom/cjs/react-dom.production.js",
+          "bytes": 3662,
+          "gzip_parts": 1281
+        }
+      ],
+      "top_files": [
+        {
+          "name": "chunks/23x6h_ydui74n.css",
+          "bytes": 491566,
+          "gzip_parts": 60680
+        },
+        {
+          "name": "chunks/0qdd7x--30sei.js",
+          "bytes": 228877,
+          "gzip_parts": 76503
+        },
+        {
+          "name": "chunks/2rcxf98ro__oh.js",
+          "bytes": 154529,
+          "gzip_parts": 61438
+        },
+        {
+          "name": "chunks/0cz1d0mv5g_q7.js",
+          "bytes": 112594,
+          "gzip_parts": 39434
+        },
+        {
+          "name": "chunks/03vp1lk-kmh4s.js",
+          "bytes": 65520,
+          "gzip_parts": 23652
+        },
+        {
+          "name": "chunks/1x1buil45-gos.js",
+          "bytes": 40005,
+          "gzip_parts": 17327
+        },
+        {
+          "name": "chunks/1iqic5sl1-1uy.js",
+          "bytes": 31370,
+          "gzip_parts": 13987
+        },
+        {
+          "name": "chunks/1v7ts7m9m5qjs.js",
+          "bytes": 16766,
+          "gzip_parts": 7869
+        },
+        {
+          "name": "chunks/1__joau91mzp6.js",
+          "bytes": 14405,
+          "gzip_parts": 6831
+        },
+        {
+          "name": "chunks/0md8xra2vxpd8.js",
+          "bytes": 11953,
+          "gzip_parts": 5678
+        },
+        {
+          "name": "chunks/turbopack-1l26p7cfo5avt.js",
+          "bytes": 10921,
+          "gzip_parts": 4884
+        },
+        {
+          "name": "chunks/266u50rf374e2.css",
+          "bytes": 7975,
+          "gzip_parts": 2891
+        }
+      ]
+    },
+    "/tools/spring-easing": {
+      "client_js_bytes": 644408,
+      "client_js_gzip_parts": 242154,
+      "client_css_bytes": 499541,
+      "client_css_gzip_parts": 63571,
+      "client_files": 12,
+      "by_package": [
+        {
+          "name": "next (framework)",
+          "bytes": 570376,
+          "gzip_parts": 212408
+        },
+        {
+          "name": "tailwind-merge",
+          "bytes": 26849,
+          "gzip_parts": 8365
+        },
+        {
+          "name": "other",
+          "bytes": 10921,
+          "gzip_parts": 4884
+        },
+        {
+          "name": "site/components/ui",
+          "bytes": 10062,
+          "gzip_parts": 2964
+        },
+        {
+          "name": "site/components/tools",
+          "bytes": 5570,
+          "gzip_parts": 1970
+        },
+        {
+          "name": "kloq/lib",
+          "bytes": 5500,
+          "gzip_parts": 2242
+        },
+        {
+          "name": "lucide-react",
+          "bytes": 4495,
+          "gzip_parts": 3371
+        },
+        {
+          "name": "@base-ui/react",
+          "bytes": 3662,
+          "gzip_parts": 1915
+        },
+        {
+          "name": "@base-ui/utils",
+          "bytes": 2059,
+          "gzip_parts": 1389
+        },
+        {
+          "name": "class-variance-authority",
+          "bytes": 1858,
+          "gzip_parts": 814
+        },
+        {
+          "name": "site/components/landing",
+          "bytes": 1151,
+          "gzip_parts": 764
+        },
+        {
+          "name": "@swc/helpers",
+          "bytes": 848,
+          "gzip_parts": 414
+        },
+        {
+          "name": "clsx",
+          "bytes": 766,
+          "gzip_parts": 468
+        },
+        {
+          "name": "site/lib",
+          "bytes": 291,
+          "gzip_parts": 186
+        }
+      ],
+      "top_modules": [
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+          "bytes": 200706,
+          "gzip_parts": 63197
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/build/polyfills/polyfill-nomodule.js",
+          "bytes": 112594,
+          "gzip_parts": 39434
+        },
+        {
+          "name": "/[project]/node_modules/tailwind-merge/dist/bundle-mjs.mjs",
+          "bytes": 26849,
+          "gzip_parts": 8365
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-server-dom-turbopack/cjs/react-server-dom-turbopack-client.browser.production.js",
+          "bytes": 23171,
+          "gzip_parts": 7485
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/cache.js",
+          "bytes": 22854,
+          "gzip_parts": 7100
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/scheduler.js",
+          "bytes": 13631,
+          "gzip_parts": 3959
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/ppr-navigations.js",
+          "bytes": 10335,
+          "gzip_parts": 4208
+        },
+        {
+          "name": "/[project]/src/components/ui/button.tsx",
+          "bytes": 9748,
+          "gzip_parts": 2706
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react/cjs/react.production.js",
+          "bytes": 7795,
+          "gzip_parts": 2978
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/app-dir/link.js",
+          "bytes": 6804,
+          "gzip_parts": 3349
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/lib/constants.js",
+          "bytes": 6562,
+          "gzip_parts": 2309
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/navigation.js",
+          "bytes": 5775,
+          "gzip_parts": 2533
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/app-router.js",
+          "bytes": 5574,
+          "gzip_parts": 2128
+        },
+        {
+          "name": "/[project]/src/components/tools/spring-easing.tsx",
+          "bytes": 5570,
+          "gzip_parts": 1970
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/layout-router.js",
+          "bytes": 5283,
+          "gzip_parts": 2195
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/optimistic-routes.js",
+          "bytes": 4926,
+          "gzip_parts": 1797
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/shared/lib/utils.js",
+          "bytes": 4772,
+          "gzip_parts": 2281
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/reducers/server-action-reducer.js",
+          "bytes": 4696,
+          "gzip_parts": 2259
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/app-router-instance.js",
+          "bytes": 4624,
+          "gzip_parts": 1685
+        },
+        {
+          "name": "/[turbopack]/shared/runtime/runtime-utils.ts",
+          "bytes": 4388,
+          "gzip_parts": 1865
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/fetch-server-response.js",
+          "bytes": 4311,
+          "gzip_parts": 1950
+        },
+        {
+          "name": "/[project]/packages/kloq/src/lib/themes.ts",
+          "bytes": 3828,
+          "gzip_parts": 1324
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/app-index.js",
+          "bytes": 3731,
+          "gzip_parts": 1629
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-dom/cjs/react-dom.production.js",
+          "bytes": 3662,
+          "gzip_parts": 1281
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/scheduler/cjs/scheduler.production.js",
+          "bytes": 3462,
+          "gzip_parts": 1467
+        }
+      ],
+      "top_files": [
+        {
+          "name": "chunks/23x6h_ydui74n.css",
+          "bytes": 491566,
+          "gzip_parts": 60680
+        },
+        {
+          "name": "chunks/0qdd7x--30sei.js",
+          "bytes": 228877,
+          "gzip_parts": 76503
+        },
+        {
+          "name": "chunks/2rcxf98ro__oh.js",
+          "bytes": 154529,
+          "gzip_parts": 61438
+        },
+        {
+          "name": "chunks/0cz1d0mv5g_q7.js",
+          "bytes": 112594,
+          "gzip_parts": 39434
+        },
+        {
+          "name": "chunks/03vp1lk-kmh4s.js",
+          "bytes": 32760,
+          "gzip_parts": 11826
+        },
+        {
+          "name": "chunks/1iqic5sl1-1uy.js",
+          "bytes": 31370,
+          "gzip_parts": 13987
+        },
+        {
+          "name": "chunks/0mp-o849kypti.js",
+          "bytes": 30233,
+          "gzip_parts": 13704
+        },
+        {
+          "name": "chunks/1v7ts7m9m5qjs.js",
+          "bytes": 16766,
+          "gzip_parts": 7869
+        },
+        {
+          "name": "chunks/1__joau91mzp6.js",
+          "bytes": 14405,
+          "gzip_parts": 6831
+        },
+        {
+          "name": "chunks/0md8xra2vxpd8.js",
+          "bytes": 11953,
+          "gzip_parts": 5678
+        },
+        {
+          "name": "chunks/turbopack-1l26p7cfo5avt.js",
+          "bytes": 10921,
+          "gzip_parts": 4884
+        },
+        {
+          "name": "chunks/266u50rf374e2.css",
+          "bytes": 7975,
+          "gzip_parts": 2891
+        }
+      ]
+    },
+    "/tools/quick-add": {
+      "client_js_bytes": 686934,
+      "client_js_gzip_parts": 257484,
+      "client_css_bytes": 499541,
+      "client_css_gzip_parts": 63571,
+      "client_files": 12,
+      "by_package": [
+        {
+          "name": "next (framework)",
+          "bytes": 570376,
+          "gzip_parts": 212408
+        },
+        {
+          "name": "tailwind-merge",
+          "bytes": 53698,
+          "gzip_parts": 16730
+        },
+        {
+          "name": "kloq/lib",
+          "bytes": 15719,
+          "gzip_parts": 6316
+        },
+        {
+          "name": "other",
+          "bytes": 10921,
+          "gzip_parts": 4884
+        },
+        {
+          "name": "site/components/ui",
+          "bytes": 10062,
+          "gzip_parts": 2964
+        },
+        {
+          "name": "@base-ui/react",
+          "bytes": 7324,
+          "gzip_parts": 3830
+        },
+        {
+          "name": "site/components/tools",
+          "bytes": 5660,
+          "gzip_parts": 1859
+        },
+        {
+          "name": "@base-ui/utils",
+          "bytes": 4118,
+          "gzip_parts": 2778
+        },
+        {
+          "name": "lucide-react",
+          "bytes": 4116,
+          "gzip_parts": 3069
+        },
+        {
+          "name": "class-variance-authority",
+          "bytes": 1858,
+          "gzip_parts": 814
+        },
+        {
+          "name": "site/components/landing",
+          "bytes": 1151,
+          "gzip_parts": 764
+        },
+        {
+          "name": "@swc/helpers",
+          "bytes": 848,
+          "gzip_parts": 414
+        },
+        {
+          "name": "clsx",
+          "bytes": 766,
+          "gzip_parts": 468
+        },
+        {
+          "name": "site/lib",
+          "bytes": 317,
+          "gzip_parts": 186
+        }
+      ],
+      "top_modules": [
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+          "bytes": 200706,
+          "gzip_parts": 63197
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/build/polyfills/polyfill-nomodule.js",
+          "bytes": 112594,
+          "gzip_parts": 39434
+        },
+        {
+          "name": "/[project]/node_modules/tailwind-merge/dist/bundle-mjs.mjs",
+          "bytes": 53698,
+          "gzip_parts": 16730
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-server-dom-turbopack/cjs/react-server-dom-turbopack-client.browser.production.js",
+          "bytes": 23171,
+          "gzip_parts": 7485
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/cache.js",
+          "bytes": 22854,
+          "gzip_parts": 7100
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/scheduler.js",
+          "bytes": 13631,
+          "gzip_parts": 3959
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/ppr-navigations.js",
+          "bytes": 10335,
+          "gzip_parts": 4208
+        },
+        {
+          "name": "/[project]/packages/kloq/src/lib/quick-add.ts",
+          "bytes": 9835,
+          "gzip_parts": 3833
+        },
+        {
+          "name": "/[project]/src/components/ui/button.tsx",
+          "bytes": 9748,
+          "gzip_parts": 2706
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react/cjs/react.production.js",
+          "bytes": 7795,
+          "gzip_parts": 2978
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/app-dir/link.js",
+          "bytes": 6804,
+          "gzip_parts": 3349
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/lib/constants.js",
+          "bytes": 6562,
+          "gzip_parts": 2309
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/navigation.js",
+          "bytes": 5775,
+          "gzip_parts": 2533
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/app-router.js",
+          "bytes": 5574,
+          "gzip_parts": 2128
+        },
+        {
+          "name": "/[project]/src/components/tools/quick-add-parser.tsx",
+          "bytes": 5414,
+          "gzip_parts": 1684
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/layout-router.js",
+          "bytes": 5283,
+          "gzip_parts": 2195
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/optimistic-routes.js",
+          "bytes": 4926,
+          "gzip_parts": 1797
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/shared/lib/utils.js",
+          "bytes": 4772,
+          "gzip_parts": 2282
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/reducers/server-action-reducer.js",
+          "bytes": 4696,
+          "gzip_parts": 2259
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/app-router-instance.js",
+          "bytes": 4624,
+          "gzip_parts": 1685
+        },
+        {
+          "name": "/[turbopack]/shared/runtime/runtime-utils.ts",
+          "bytes": 4388,
+          "gzip_parts": 1865
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/fetch-server-response.js",
+          "bytes": 4311,
+          "gzip_parts": 1950
+        },
+        {
+          "name": "/[project]/packages/kloq/src/lib/themes.ts",
+          "bytes": 3828,
+          "gzip_parts": 1324
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/app-index.js",
+          "bytes": 3731,
+          "gzip_parts": 1629
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-dom/cjs/react-dom.production.js",
+          "bytes": 3662,
+          "gzip_parts": 1281
+        }
+      ],
+      "top_files": [
+        {
+          "name": "chunks/23x6h_ydui74n.css",
+          "bytes": 491566,
+          "gzip_parts": 60680
+        },
+        {
+          "name": "chunks/0qdd7x--30sei.js",
+          "bytes": 228877,
+          "gzip_parts": 76503
+        },
+        {
+          "name": "chunks/2rcxf98ro__oh.js",
+          "bytes": 154529,
+          "gzip_parts": 61438
+        },
+        {
+          "name": "chunks/0cz1d0mv5g_q7.js",
+          "bytes": 112594,
+          "gzip_parts": 39434
+        },
+        {
+          "name": "chunks/03vp1lk-kmh4s.js",
+          "bytes": 65520,
+          "gzip_parts": 23652
+        },
+        {
+          "name": "chunks/1gkuqwhly9ivu.js",
+          "bytes": 39999,
+          "gzip_parts": 17208
+        },
+        {
+          "name": "chunks/1iqic5sl1-1uy.js",
+          "bytes": 31370,
+          "gzip_parts": 13987
+        },
+        {
+          "name": "chunks/1v7ts7m9m5qjs.js",
+          "bytes": 16766,
+          "gzip_parts": 7869
+        },
+        {
+          "name": "chunks/1__joau91mzp6.js",
+          "bytes": 14405,
+          "gzip_parts": 6831
+        },
+        {
+          "name": "chunks/0md8xra2vxpd8.js",
+          "bytes": 11953,
+          "gzip_parts": 5678
+        },
+        {
+          "name": "chunks/turbopack-1l26p7cfo5avt.js",
+          "bytes": 10921,
+          "gzip_parts": 4884
+        },
+        {
+          "name": "chunks/266u50rf374e2.css",
+          "bytes": 7975,
+          "gzip_parts": 2891
+        }
+      ]
+    },
+    "/tools/rrule": {
+      "client_js_bytes": 669951,
+      "client_js_gzip_parts": 252606,
+      "client_css_bytes": 499541,
+      "client_css_gzip_parts": 63571,
+      "client_files": 13,
+      "by_package": [
+        {
+          "name": "next (framework)",
+          "bytes": 570376,
+          "gzip_parts": 212409
+        },
+        {
+          "name": "kloq/lib",
+          "bytes": 32070,
+          "gzip_parts": 12904
+        },
+        {
+          "name": "tailwind-merge",
+          "bytes": 26849,
+          "gzip_parts": 8365
+        },
+        {
+          "name": "other",
+          "bytes": 10921,
+          "gzip_parts": 4884
+        },
+        {
+          "name": "site/components/ui",
+          "bytes": 10062,
+          "gzip_parts": 2964
+        },
+        {
+          "name": "site/components/tools",
+          "bytes": 4548,
+          "gzip_parts": 1921
+        },
+        {
+          "name": "lucide-react",
+          "bytes": 4490,
+          "gzip_parts": 3209
+        },
+        {
+          "name": "@base-ui/react",
+          "bytes": 3662,
+          "gzip_parts": 1915
+        },
+        {
+          "name": "@base-ui/utils",
+          "bytes": 2059,
+          "gzip_parts": 1389
+        },
+        {
+          "name": "class-variance-authority",
+          "bytes": 1858,
+          "gzip_parts": 814
+        },
+        {
+          "name": "site/components/landing",
+          "bytes": 1151,
+          "gzip_parts": 764
+        },
+        {
+          "name": "@swc/helpers",
+          "bytes": 848,
+          "gzip_parts": 414
+        },
+        {
+          "name": "clsx",
+          "bytes": 766,
+          "gzip_parts": 468
+        },
+        {
+          "name": "site/lib",
+          "bytes": 291,
+          "gzip_parts": 186
+        }
+      ],
+      "top_modules": [
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+          "bytes": 200706,
+          "gzip_parts": 63197
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/build/polyfills/polyfill-nomodule.js",
+          "bytes": 112594,
+          "gzip_parts": 39434
+        },
+        {
+          "name": "/[project]/node_modules/tailwind-merge/dist/bundle-mjs.mjs",
+          "bytes": 26849,
+          "gzip_parts": 8365
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-server-dom-turbopack/cjs/react-server-dom-turbopack-client.browser.production.js",
+          "bytes": 23171,
+          "gzip_parts": 7485
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/cache.js",
+          "bytes": 22854,
+          "gzip_parts": 7100
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/scheduler.js",
+          "bytes": 13631,
+          "gzip_parts": 3959
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/ppr-navigations.js",
+          "bytes": 10335,
+          "gzip_parts": 4208
+        },
+        {
+          "name": "/[project]/src/components/ui/button.tsx",
+          "bytes": 9748,
+          "gzip_parts": 2706
+        },
+        {
+          "name": "/[project]/packages/kloq/src/lib/rrule.ts",
+          "bytes": 8938,
+          "gzip_parts": 3507
+        },
+        {
+          "name": "/[project]/packages/kloq/src/lib/recurrence.ts",
+          "bytes": 8452,
+          "gzip_parts": 3124
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react/cjs/react.production.js",
+          "bytes": 7795,
+          "gzip_parts": 2978
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/app-dir/link.js",
+          "bytes": 6804,
+          "gzip_parts": 3350
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/lib/constants.js",
+          "bytes": 6562,
+          "gzip_parts": 2309
+        },
+        {
+          "name": "/[project]/packages/kloq/src/lib/timezone.ts",
+          "bytes": 6328,
+          "gzip_parts": 2544
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/navigation.js",
+          "bytes": 5775,
+          "gzip_parts": 2533
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/app-router.js",
+          "bytes": 5574,
+          "gzip_parts": 2128
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/layout-router.js",
+          "bytes": 5283,
+          "gzip_parts": 2195
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/optimistic-routes.js",
+          "bytes": 4926,
+          "gzip_parts": 1797
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/shared/lib/utils.js",
+          "bytes": 4772,
+          "gzip_parts": 2281
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/reducers/server-action-reducer.js",
+          "bytes": 4696,
+          "gzip_parts": 2259
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/app-router-instance.js",
+          "bytes": 4624,
+          "gzip_parts": 1685
+        },
+        {
+          "name": "/[turbopack]/shared/runtime/runtime-utils.ts",
+          "bytes": 4388,
+          "gzip_parts": 1865
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/fetch-server-response.js",
+          "bytes": 4311,
+          "gzip_parts": 1950
+        },
+        {
+          "name": "/[project]/src/components/tools/rrule-explainer.tsx",
+          "bytes": 4302,
+          "gzip_parts": 1746
+        },
+        {
+          "name": "/[project]/packages/kloq/src/lib/themes.ts",
+          "bytes": 3828,
+          "gzip_parts": 1324
+        }
+      ],
+      "top_files": [
+        {
+          "name": "chunks/23x6h_ydui74n.css",
+          "bytes": 491566,
+          "gzip_parts": 60680
+        },
+        {
+          "name": "chunks/0qdd7x--30sei.js",
+          "bytes": 228877,
+          "gzip_parts": 76503
+        },
+        {
+          "name": "chunks/2rcxf98ro__oh.js",
+          "bytes": 154529,
+          "gzip_parts": 61438
+        },
+        {
+          "name": "chunks/0cz1d0mv5g_q7.js",
+          "bytes": 112594,
+          "gzip_parts": 39434
+        },
+        {
+          "name": "chunks/03vp1lk-kmh4s.js",
+          "bytes": 32760,
+          "gzip_parts": 11826
+        },
+        {
+          "name": "chunks/1iqic5sl1-1uy.js",
+          "bytes": 31370,
+          "gzip_parts": 13987
+        },
+        {
+          "name": "chunks/3oe672smoq9_q.js",
+          "bytes": 28899,
+          "gzip_parts": 13358
+        },
+        {
+          "name": "chunks/2mxa0v1q3eqap.js",
+          "bytes": 26877,
+          "gzip_parts": 10798
+        },
+        {
+          "name": "chunks/1v7ts7m9m5qjs.js",
+          "bytes": 16766,
+          "gzip_parts": 7869
+        },
+        {
+          "name": "chunks/1__joau91mzp6.js",
+          "bytes": 14405,
+          "gzip_parts": 6831
+        },
+        {
+          "name": "chunks/0md8xra2vxpd8.js",
+          "bytes": 11953,
+          "gzip_parts": 5678
+        },
+        {
+          "name": "chunks/turbopack-1l26p7cfo5avt.js",
+          "bytes": 10921,
+          "gzip_parts": 4884
+        }
+      ]
+    },
+    "/tools/rrule-builder": {
+      "client_js_bytes": 674554,
+      "client_js_gzip_parts": 253582,
+      "client_css_bytes": 499541,
+      "client_css_gzip_parts": 63571,
+      "client_files": 13,
+      "by_package": [
+        {
+          "name": "next (framework)",
+          "bytes": 570376,
+          "gzip_parts": 212407
+        },
+        {
+          "name": "kloq/lib",
+          "bytes": 32070,
+          "gzip_parts": 12905
+        },
+        {
+          "name": "tailwind-merge",
+          "bytes": 26849,
+          "gzip_parts": 8365
+        },
+        {
+          "name": "other",
+          "bytes": 10921,
+          "gzip_parts": 4884
+        },
+        {
+          "name": "site/components/ui",
+          "bytes": 10062,
+          "gzip_parts": 2964
+        },
+        {
+          "name": "site/components/tools",
+          "bytes": 9159,
+          "gzip_parts": 2865
+        },
+        {
+          "name": "lucide-react",
+          "bytes": 4480,
+          "gzip_parts": 3243
+        },
+        {
+          "name": "@base-ui/react",
+          "bytes": 3662,
+          "gzip_parts": 1915
+        },
+        {
+          "name": "@base-ui/utils",
+          "bytes": 2059,
+          "gzip_parts": 1389
+        },
+        {
+          "name": "class-variance-authority",
+          "bytes": 1858,
+          "gzip_parts": 814
+        },
+        {
+          "name": "site/components/landing",
+          "bytes": 1151,
+          "gzip_parts": 763
+        },
+        {
+          "name": "@swc/helpers",
+          "bytes": 848,
+          "gzip_parts": 414
+        },
+        {
+          "name": "clsx",
+          "bytes": 766,
+          "gzip_parts": 468
+        },
+        {
+          "name": "site/lib",
+          "bytes": 293,
+          "gzip_parts": 186
+        }
+      ],
+      "top_modules": [
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+          "bytes": 200706,
+          "gzip_parts": 63197
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/build/polyfills/polyfill-nomodule.js",
+          "bytes": 112594,
+          "gzip_parts": 39434
+        },
+        {
+          "name": "/[project]/node_modules/tailwind-merge/dist/bundle-mjs.mjs",
+          "bytes": 26849,
+          "gzip_parts": 8365
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-server-dom-turbopack/cjs/react-server-dom-turbopack-client.browser.production.js",
+          "bytes": 23171,
+          "gzip_parts": 7485
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/cache.js",
+          "bytes": 22854,
+          "gzip_parts": 7100
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/scheduler.js",
+          "bytes": 13631,
+          "gzip_parts": 3959
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/ppr-navigations.js",
+          "bytes": 10335,
+          "gzip_parts": 4208
+        },
+        {
+          "name": "/[project]/src/components/ui/button.tsx",
+          "bytes": 9748,
+          "gzip_parts": 2706
+        },
+        {
+          "name": "/[project]/src/components/tools/rrule-builder.tsx",
+          "bytes": 9159,
+          "gzip_parts": 2865
+        },
+        {
+          "name": "/[project]/packages/kloq/src/lib/rrule.ts",
+          "bytes": 8938,
+          "gzip_parts": 3507
+        },
+        {
+          "name": "/[project]/packages/kloq/src/lib/recurrence.ts",
+          "bytes": 8452,
+          "gzip_parts": 3124
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react/cjs/react.production.js",
+          "bytes": 7795,
+          "gzip_parts": 2978
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/app-dir/link.js",
+          "bytes": 6804,
+          "gzip_parts": 3349
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/lib/constants.js",
+          "bytes": 6562,
+          "gzip_parts": 2309
+        },
+        {
+          "name": "/[project]/packages/kloq/src/lib/timezone.ts",
+          "bytes": 6328,
+          "gzip_parts": 2544
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/navigation.js",
+          "bytes": 5775,
+          "gzip_parts": 2533
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/app-router.js",
+          "bytes": 5574,
+          "gzip_parts": 2128
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/layout-router.js",
+          "bytes": 5283,
+          "gzip_parts": 2195
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/optimistic-routes.js",
+          "bytes": 4926,
+          "gzip_parts": 1797
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/shared/lib/utils.js",
+          "bytes": 4772,
+          "gzip_parts": 2281
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/reducers/server-action-reducer.js",
+          "bytes": 4696,
+          "gzip_parts": 2259
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/app-router-instance.js",
+          "bytes": 4624,
+          "gzip_parts": 1685
+        },
+        {
+          "name": "/[turbopack]/shared/runtime/runtime-utils.ts",
+          "bytes": 4388,
+          "gzip_parts": 1865
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/fetch-server-response.js",
+          "bytes": 4311,
+          "gzip_parts": 1950
+        },
+        {
+          "name": "/[project]/packages/kloq/src/lib/themes.ts",
+          "bytes": 3828,
+          "gzip_parts": 1324
+        }
+      ],
+      "top_files": [
+        {
+          "name": "chunks/23x6h_ydui74n.css",
+          "bytes": 491566,
+          "gzip_parts": 60680
+        },
+        {
+          "name": "chunks/0qdd7x--30sei.js",
+          "bytes": 228877,
+          "gzip_parts": 76503
+        },
+        {
+          "name": "chunks/2rcxf98ro__oh.js",
+          "bytes": 154529,
+          "gzip_parts": 61438
+        },
+        {
+          "name": "chunks/0cz1d0mv5g_q7.js",
+          "bytes": 112594,
+          "gzip_parts": 39434
+        },
+        {
+          "name": "chunks/2fzai9w9aujxu.js",
+          "bytes": 33502,
+          "gzip_parts": 14334
+        },
+        {
+          "name": "chunks/03vp1lk-kmh4s.js",
+          "bytes": 32760,
+          "gzip_parts": 11826
+        },
+        {
+          "name": "chunks/1iqic5sl1-1uy.js",
+          "bytes": 31370,
+          "gzip_parts": 13987
+        },
+        {
+          "name": "chunks/2mxa0v1q3eqap.js",
+          "bytes": 26877,
+          "gzip_parts": 10798
+        },
+        {
+          "name": "chunks/1v7ts7m9m5qjs.js",
+          "bytes": 16766,
+          "gzip_parts": 7869
+        },
+        {
+          "name": "chunks/1__joau91mzp6.js",
+          "bytes": 14405,
+          "gzip_parts": 6831
+        },
+        {
+          "name": "chunks/0md8xra2vxpd8.js",
+          "bytes": 11953,
+          "gzip_parts": 5678
+        },
+        {
+          "name": "chunks/turbopack-1l26p7cfo5avt.js",
+          "bytes": 10921,
+          "gzip_parts": 4884
+        }
+      ]
+    },
+    "/tools": {
+      "client_js_bytes": 638265,
+      "client_js_gzip_parts": 239724,
+      "client_css_bytes": 499541,
+      "client_css_gzip_parts": 63571,
+      "client_files": 12,
+      "by_package": [
+        {
+          "name": "next (framework)",
+          "bytes": 570376,
+          "gzip_parts": 212407
+        },
+        {
+          "name": "tailwind-merge",
+          "bytes": 26849,
+          "gzip_parts": 8365
+        },
+        {
+          "name": "other",
+          "bytes": 10921,
+          "gzip_parts": 4884
+        },
+        {
+          "name": "site/components/ui",
+          "bytes": 10062,
+          "gzip_parts": 2964
+        },
+        {
+          "name": "kloq/lib",
+          "bytes": 5500,
+          "gzip_parts": 2245
+        },
+        {
+          "name": "lucide-react",
+          "bytes": 3926,
+          "gzip_parts": 2913
+        },
+        {
+          "name": "@base-ui/react",
+          "bytes": 3662,
+          "gzip_parts": 1915
+        },
+        {
+          "name": "@base-ui/utils",
+          "bytes": 2059,
+          "gzip_parts": 1389
+        },
+        {
+          "name": "class-variance-authority",
+          "bytes": 1858,
+          "gzip_parts": 814
+        },
+        {
+          "name": "site/components/landing",
+          "bytes": 1151,
+          "gzip_parts": 760
+        },
+        {
+          "name": "@swc/helpers",
+          "bytes": 848,
+          "gzip_parts": 414
+        },
+        {
+          "name": "clsx",
+          "bytes": 766,
+          "gzip_parts": 468
+        },
+        {
+          "name": "site/lib",
+          "bytes": 287,
+          "gzip_parts": 186
+        }
+      ],
+      "top_modules": [
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+          "bytes": 200706,
+          "gzip_parts": 63197
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/build/polyfills/polyfill-nomodule.js",
+          "bytes": 112594,
+          "gzip_parts": 39434
+        },
+        {
+          "name": "/[project]/node_modules/tailwind-merge/dist/bundle-mjs.mjs",
+          "bytes": 26849,
+          "gzip_parts": 8365
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-server-dom-turbopack/cjs/react-server-dom-turbopack-client.browser.production.js",
+          "bytes": 23171,
+          "gzip_parts": 7485
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/cache.js",
+          "bytes": 22854,
+          "gzip_parts": 7100
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/scheduler.js",
+          "bytes": 13631,
+          "gzip_parts": 3959
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/ppr-navigations.js",
+          "bytes": 10335,
+          "gzip_parts": 4208
+        },
+        {
+          "name": "/[project]/src/components/ui/button.tsx",
+          "bytes": 9748,
+          "gzip_parts": 2706
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react/cjs/react.production.js",
+          "bytes": 7795,
+          "gzip_parts": 2978
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/app-dir/link.js",
+          "bytes": 6804,
+          "gzip_parts": 3350
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/lib/constants.js",
+          "bytes": 6562,
+          "gzip_parts": 2309
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/navigation.js",
+          "bytes": 5775,
+          "gzip_parts": 2533
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/app-router.js",
+          "bytes": 5574,
+          "gzip_parts": 2128
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/layout-router.js",
+          "bytes": 5283,
+          "gzip_parts": 2195
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/optimistic-routes.js",
+          "bytes": 4926,
+          "gzip_parts": 1797
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/shared/lib/utils.js",
+          "bytes": 4772,
+          "gzip_parts": 2281
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/reducers/server-action-reducer.js",
+          "bytes": 4696,
+          "gzip_parts": 2259
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/app-router-instance.js",
+          "bytes": 4624,
+          "gzip_parts": 1685
+        },
+        {
+          "name": "/[turbopack]/shared/runtime/runtime-utils.ts",
+          "bytes": 4388,
+          "gzip_parts": 1865
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/fetch-server-response.js",
+          "bytes": 4311,
+          "gzip_parts": 1950
+        },
+        {
+          "name": "/[project]/packages/kloq/src/lib/themes.ts",
+          "bytes": 3828,
+          "gzip_parts": 1324
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/app-index.js",
+          "bytes": 3731,
+          "gzip_parts": 1629
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-dom/cjs/react-dom.production.js",
+          "bytes": 3662,
+          "gzip_parts": 1281
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/scheduler/cjs/scheduler.production.js",
+          "bytes": 3462,
+          "gzip_parts": 1467
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/links.js",
+          "bytes": 3195,
+          "gzip_parts": 1236
+        }
+      ],
+      "top_files": [
+        {
+          "name": "chunks/23x6h_ydui74n.css",
+          "bytes": 491566,
+          "gzip_parts": 60680
+        },
+        {
+          "name": "chunks/0qdd7x--30sei.js",
+          "bytes": 228877,
+          "gzip_parts": 76503
+        },
+        {
+          "name": "chunks/2rcxf98ro__oh.js",
+          "bytes": 154529,
+          "gzip_parts": 61438
+        },
+        {
+          "name": "chunks/0cz1d0mv5g_q7.js",
+          "bytes": 112594,
+          "gzip_parts": 39434
+        },
+        {
+          "name": "chunks/03vp1lk-kmh4s.js",
+          "bytes": 32760,
+          "gzip_parts": 11826
+        },
+        {
+          "name": "chunks/1iqic5sl1-1uy.js",
+          "bytes": 31370,
+          "gzip_parts": 13987
+        },
+        {
+          "name": "chunks/35bz-gqlaeaoy.js",
+          "bytes": 24090,
+          "gzip_parts": 11274
+        },
+        {
+          "name": "chunks/1v7ts7m9m5qjs.js",
+          "bytes": 16766,
+          "gzip_parts": 7869
+        },
+        {
+          "name": "chunks/1__joau91mzp6.js",
+          "bytes": 14405,
+          "gzip_parts": 6831
+        },
+        {
+          "name": "chunks/0md8xra2vxpd8.js",
+          "bytes": 11953,
+          "gzip_parts": 5678
+        },
+        {
+          "name": "chunks/turbopack-1l26p7cfo5avt.js",
+          "bytes": 10921,
+          "gzip_parts": 4884
+        },
+        {
+          "name": "chunks/266u50rf374e2.css",
+          "bytes": 7975,
+          "gzip_parts": 2891
+        }
+      ]
+    },
+    "/waitlist": {
+      "client_js_bytes": 704972,
+      "client_js_gzip_parts": 269459,
+      "client_css_bytes": 499541,
+      "client_css_gzip_parts": 63571,
+      "client_files": 13,
+      "by_package": [
+        {
+          "name": "next (framework)",
+          "bytes": 570376,
+          "gzip_parts": 212409
+        },
+        {
+          "name": "tailwind-merge",
+          "bytes": 53698,
+          "gzip_parts": 16730
+        },
+        {
+          "name": "@base-ui/react",
+          "bytes": 28807,
+          "gzip_parts": 15810
+        },
+        {
+          "name": "site/components/ui",
+          "bytes": 14296,
+          "gzip_parts": 4878
+        },
+        {
+          "name": "other",
+          "bytes": 10921,
+          "gzip_parts": 4884
+        },
+        {
+          "name": "@base-ui/utils",
+          "bytes": 6940,
+          "gzip_parts": 4508
+        },
+        {
+          "name": "kloq/lib",
+          "bytes": 5500,
+          "gzip_parts": 2243
+        },
+        {
+          "name": "lucide-react",
+          "bytes": 4116,
+          "gzip_parts": 3069
+        },
+        {
+          "name": "@floating-ui/utils",
+          "bytes": 2787,
+          "gzip_parts": 1152
+        },
+        {
+          "name": "site/components/waitlist",
+          "bytes": 2752,
+          "gzip_parts": 1132
+        },
+        {
+          "name": "class-variance-authority",
+          "bytes": 1722,
+          "gzip_parts": 814
+        },
+        {
+          "name": "site/components/landing",
+          "bytes": 1151,
+          "gzip_parts": 762
+        },
+        {
+          "name": "@swc/helpers",
+          "bytes": 848,
+          "gzip_parts": 414
+        },
+        {
+          "name": "clsx",
+          "bytes": 766,
+          "gzip_parts": 468
+        },
+        {
+          "name": "site/lib",
+          "bytes": 292,
+          "gzip_parts": 186
+        }
+      ],
+      "top_modules": [
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+          "bytes": 200706,
+          "gzip_parts": 63197
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/build/polyfills/polyfill-nomodule.js",
+          "bytes": 112594,
+          "gzip_parts": 39434
+        },
+        {
+          "name": "/[project]/node_modules/tailwind-merge/dist/bundle-mjs.mjs",
+          "bytes": 53698,
+          "gzip_parts": 16730
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-server-dom-turbopack/cjs/react-server-dom-turbopack-client.browser.production.js",
+          "bytes": 23171,
+          "gzip_parts": 7485
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/cache.js",
+          "bytes": 22854,
+          "gzip_parts": 7100
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/scheduler.js",
+          "bytes": 13631,
+          "gzip_parts": 3959
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/ppr-navigations.js",
+          "bytes": 10335,
+          "gzip_parts": 4208
+        },
+        {
+          "name": "/[project]/src/components/ui/button.tsx",
+          "bytes": 9766,
+          "gzip_parts": 2721
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react/cjs/react.production.js",
+          "bytes": 7795,
+          "gzip_parts": 2978
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/app-dir/link.js",
+          "bytes": 6804,
+          "gzip_parts": 3351
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/lib/constants.js",
+          "bytes": 6562,
+          "gzip_parts": 2309
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/navigation.js",
+          "bytes": 5775,
+          "gzip_parts": 2533
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/app-router.js",
+          "bytes": 5574,
+          "gzip_parts": 2128
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/layout-router.js",
+          "bytes": 5283,
+          "gzip_parts": 2195
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/optimistic-routes.js",
+          "bytes": 4926,
+          "gzip_parts": 1797
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/shared/lib/utils.js",
+          "bytes": 4772,
+          "gzip_parts": 2281
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/reducers/server-action-reducer.js",
+          "bytes": 4696,
+          "gzip_parts": 2259
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/app-router-instance.js",
+          "bytes": 4624,
+          "gzip_parts": 1685
+        },
+        {
+          "name": "/[turbopack]/shared/runtime/runtime-utils.ts",
+          "bytes": 4388,
+          "gzip_parts": 1865
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/fetch-server-response.js",
+          "bytes": 4311,
+          "gzip_parts": 1950
+        },
+        {
+          "name": "/[project]/packages/kloq/src/lib/themes.ts",
+          "bytes": 3828,
+          "gzip_parts": 1324
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/app-index.js",
+          "bytes": 3731,
+          "gzip_parts": 1629
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-dom/cjs/react-dom.production.js",
+          "bytes": 3662,
+          "gzip_parts": 1281
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/scheduler/cjs/scheduler.production.js",
+          "bytes": 3462,
+          "gzip_parts": 1467
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/links.js",
+          "bytes": 3195,
+          "gzip_parts": 1236
+        }
+      ],
+      "top_files": [
+        {
+          "name": "chunks/23x6h_ydui74n.css",
+          "bytes": 491566,
+          "gzip_parts": 60680
+        },
+        {
+          "name": "chunks/0qdd7x--30sei.js",
+          "bytes": 228877,
+          "gzip_parts": 76503
+        },
+        {
+          "name": "chunks/2rcxf98ro__oh.js",
+          "bytes": 154529,
+          "gzip_parts": 61438
+        },
+        {
+          "name": "chunks/0cz1d0mv5g_q7.js",
+          "bytes": 112594,
+          "gzip_parts": 39434
+        },
+        {
+          "name": "chunks/03vp1lk-kmh4s.js",
+          "bytes": 65520,
+          "gzip_parts": 23652
+        },
+        {
+          "name": "chunks/08x5fm6pe7alb.js",
+          "bytes": 33732,
+          "gzip_parts": 15473
+        },
+        {
+          "name": "chunks/1iqic5sl1-1uy.js",
+          "bytes": 31370,
+          "gzip_parts": 13987
+        },
+        {
+          "name": "chunks/2ao84bil4ry-y.js",
+          "bytes": 24305,
+          "gzip_parts": 13710
+        },
+        {
+          "name": "chunks/1v7ts7m9m5qjs.js",
+          "bytes": 16766,
+          "gzip_parts": 7869
+        },
+        {
+          "name": "chunks/1__joau91mzp6.js",
+          "bytes": 14405,
+          "gzip_parts": 6831
+        },
+        {
+          "name": "chunks/0md8xra2vxpd8.js",
+          "bytes": 11953,
+          "gzip_parts": 5678
+        },
+        {
+          "name": "chunks/turbopack-1l26p7cfo5avt.js",
+          "bytes": 10921,
+          "gzip_parts": 4884
+        }
+      ]
+    },
+    "/compare": {
+      "client_js_bytes": 638265,
+      "client_js_gzip_parts": 239724,
+      "client_css_bytes": 499541,
+      "client_css_gzip_parts": 63571,
+      "client_files": 12,
+      "by_package": [
+        {
+          "name": "next (framework)",
+          "bytes": 570376,
+          "gzip_parts": 212407
+        },
+        {
+          "name": "tailwind-merge",
+          "bytes": 26849,
+          "gzip_parts": 8365
+        },
+        {
+          "name": "other",
+          "bytes": 10921,
+          "gzip_parts": 4884
+        },
+        {
+          "name": "site/components/ui",
+          "bytes": 10062,
+          "gzip_parts": 2964
+        },
+        {
+          "name": "kloq/lib",
+          "bytes": 5500,
+          "gzip_parts": 2245
+        },
+        {
+          "name": "lucide-react",
+          "bytes": 3926,
+          "gzip_parts": 2913
+        },
+        {
+          "name": "@base-ui/react",
+          "bytes": 3662,
+          "gzip_parts": 1915
+        },
+        {
+          "name": "@base-ui/utils",
+          "bytes": 2059,
+          "gzip_parts": 1389
+        },
+        {
+          "name": "class-variance-authority",
+          "bytes": 1858,
+          "gzip_parts": 814
+        },
+        {
+          "name": "site/components/landing",
+          "bytes": 1151,
+          "gzip_parts": 760
+        },
+        {
+          "name": "@swc/helpers",
+          "bytes": 848,
+          "gzip_parts": 414
+        },
+        {
+          "name": "clsx",
+          "bytes": 766,
+          "gzip_parts": 468
+        },
+        {
+          "name": "site/lib",
+          "bytes": 287,
+          "gzip_parts": 186
+        }
+      ],
+      "top_modules": [
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+          "bytes": 200706,
+          "gzip_parts": 63197
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/build/polyfills/polyfill-nomodule.js",
+          "bytes": 112594,
+          "gzip_parts": 39434
+        },
+        {
+          "name": "/[project]/node_modules/tailwind-merge/dist/bundle-mjs.mjs",
+          "bytes": 26849,
+          "gzip_parts": 8365
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-server-dom-turbopack/cjs/react-server-dom-turbopack-client.browser.production.js",
+          "bytes": 23171,
+          "gzip_parts": 7485
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/cache.js",
+          "bytes": 22854,
+          "gzip_parts": 7100
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/scheduler.js",
+          "bytes": 13631,
+          "gzip_parts": 3959
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/ppr-navigations.js",
+          "bytes": 10335,
+          "gzip_parts": 4208
+        },
+        {
+          "name": "/[project]/src/components/ui/button.tsx",
+          "bytes": 9748,
+          "gzip_parts": 2706
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react/cjs/react.production.js",
+          "bytes": 7795,
+          "gzip_parts": 2978
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/app-dir/link.js",
+          "bytes": 6804,
+          "gzip_parts": 3350
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/lib/constants.js",
+          "bytes": 6562,
+          "gzip_parts": 2309
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/navigation.js",
+          "bytes": 5775,
+          "gzip_parts": 2533
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/app-router.js",
+          "bytes": 5574,
+          "gzip_parts": 2128
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/layout-router.js",
+          "bytes": 5283,
+          "gzip_parts": 2195
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/optimistic-routes.js",
+          "bytes": 4926,
+          "gzip_parts": 1797
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/shared/lib/utils.js",
+          "bytes": 4772,
+          "gzip_parts": 2281
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/reducers/server-action-reducer.js",
+          "bytes": 4696,
+          "gzip_parts": 2259
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/app-router-instance.js",
+          "bytes": 4624,
+          "gzip_parts": 1685
+        },
+        {
+          "name": "/[turbopack]/shared/runtime/runtime-utils.ts",
+          "bytes": 4388,
+          "gzip_parts": 1865
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/fetch-server-response.js",
+          "bytes": 4311,
+          "gzip_parts": 1950
+        },
+        {
+          "name": "/[project]/packages/kloq/src/lib/themes.ts",
+          "bytes": 3828,
+          "gzip_parts": 1324
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/app-index.js",
+          "bytes": 3731,
+          "gzip_parts": 1629
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-dom/cjs/react-dom.production.js",
+          "bytes": 3662,
+          "gzip_parts": 1281
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/scheduler/cjs/scheduler.production.js",
+          "bytes": 3462,
+          "gzip_parts": 1467
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/links.js",
+          "bytes": 3195,
+          "gzip_parts": 1236
+        }
+      ],
+      "top_files": [
+        {
+          "name": "chunks/23x6h_ydui74n.css",
+          "bytes": 491566,
+          "gzip_parts": 60680
+        },
+        {
+          "name": "chunks/0qdd7x--30sei.js",
+          "bytes": 228877,
+          "gzip_parts": 76503
+        },
+        {
+          "name": "chunks/2rcxf98ro__oh.js",
+          "bytes": 154529,
+          "gzip_parts": 61438
+        },
+        {
+          "name": "chunks/0cz1d0mv5g_q7.js",
+          "bytes": 112594,
+          "gzip_parts": 39434
+        },
+        {
+          "name": "chunks/03vp1lk-kmh4s.js",
+          "bytes": 32760,
+          "gzip_parts": 11826
+        },
+        {
+          "name": "chunks/1iqic5sl1-1uy.js",
+          "bytes": 31370,
+          "gzip_parts": 13987
+        },
+        {
+          "name": "chunks/35bz-gqlaeaoy.js",
+          "bytes": 24090,
+          "gzip_parts": 11274
+        },
+        {
+          "name": "chunks/1v7ts7m9m5qjs.js",
+          "bytes": 16766,
+          "gzip_parts": 7869
+        },
+        {
+          "name": "chunks/1__joau91mzp6.js",
+          "bytes": 14405,
+          "gzip_parts": 6831
+        },
+        {
+          "name": "chunks/0md8xra2vxpd8.js",
+          "bytes": 11953,
+          "gzip_parts": 5678
+        },
+        {
+          "name": "chunks/turbopack-1l26p7cfo5avt.js",
+          "bytes": 10921,
+          "gzip_parts": 4884
+        },
+        {
+          "name": "chunks/266u50rf374e2.css",
+          "bytes": 7975,
+          "gzip_parts": 2891
+        }
+      ]
+    },
+    "/compare/[competitor]": {
+      "client_js_bytes": 638265,
+      "client_js_gzip_parts": 239724,
+      "client_css_bytes": 499541,
+      "client_css_gzip_parts": 63571,
+      "client_files": 12,
+      "by_package": [
+        {
+          "name": "next (framework)",
+          "bytes": 570376,
+          "gzip_parts": 212407
+        },
+        {
+          "name": "tailwind-merge",
+          "bytes": 26849,
+          "gzip_parts": 8365
+        },
+        {
+          "name": "other",
+          "bytes": 10921,
+          "gzip_parts": 4884
+        },
+        {
+          "name": "site/components/ui",
+          "bytes": 10062,
+          "gzip_parts": 2964
+        },
+        {
+          "name": "kloq/lib",
+          "bytes": 5500,
+          "gzip_parts": 2245
+        },
+        {
+          "name": "lucide-react",
+          "bytes": 3926,
+          "gzip_parts": 2913
+        },
+        {
+          "name": "@base-ui/react",
+          "bytes": 3662,
+          "gzip_parts": 1915
+        },
+        {
+          "name": "@base-ui/utils",
+          "bytes": 2059,
+          "gzip_parts": 1389
+        },
+        {
+          "name": "class-variance-authority",
+          "bytes": 1858,
+          "gzip_parts": 814
+        },
+        {
+          "name": "site/components/landing",
+          "bytes": 1151,
+          "gzip_parts": 760
+        },
+        {
+          "name": "@swc/helpers",
+          "bytes": 848,
+          "gzip_parts": 414
+        },
+        {
+          "name": "clsx",
+          "bytes": 766,
+          "gzip_parts": 468
+        },
+        {
+          "name": "site/lib",
+          "bytes": 287,
+          "gzip_parts": 186
+        }
+      ],
+      "top_modules": [
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+          "bytes": 200706,
+          "gzip_parts": 63197
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/build/polyfills/polyfill-nomodule.js",
+          "bytes": 112594,
+          "gzip_parts": 39434
+        },
+        {
+          "name": "/[project]/node_modules/tailwind-merge/dist/bundle-mjs.mjs",
+          "bytes": 26849,
+          "gzip_parts": 8365
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-server-dom-turbopack/cjs/react-server-dom-turbopack-client.browser.production.js",
+          "bytes": 23171,
+          "gzip_parts": 7485
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/cache.js",
+          "bytes": 22854,
+          "gzip_parts": 7100
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/scheduler.js",
+          "bytes": 13631,
+          "gzip_parts": 3959
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/ppr-navigations.js",
+          "bytes": 10335,
+          "gzip_parts": 4208
+        },
+        {
+          "name": "/[project]/src/components/ui/button.tsx",
+          "bytes": 9748,
+          "gzip_parts": 2706
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react/cjs/react.production.js",
+          "bytes": 7795,
+          "gzip_parts": 2978
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/app-dir/link.js",
+          "bytes": 6804,
+          "gzip_parts": 3350
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/lib/constants.js",
+          "bytes": 6562,
+          "gzip_parts": 2309
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/navigation.js",
+          "bytes": 5775,
+          "gzip_parts": 2533
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/app-router.js",
+          "bytes": 5574,
+          "gzip_parts": 2128
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/layout-router.js",
+          "bytes": 5283,
+          "gzip_parts": 2195
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/optimistic-routes.js",
+          "bytes": 4926,
+          "gzip_parts": 1797
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/shared/lib/utils.js",
+          "bytes": 4772,
+          "gzip_parts": 2281
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/reducers/server-action-reducer.js",
+          "bytes": 4696,
+          "gzip_parts": 2259
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/app-router-instance.js",
+          "bytes": 4624,
+          "gzip_parts": 1685
+        },
+        {
+          "name": "/[turbopack]/shared/runtime/runtime-utils.ts",
+          "bytes": 4388,
+          "gzip_parts": 1865
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/fetch-server-response.js",
+          "bytes": 4311,
+          "gzip_parts": 1950
+        },
+        {
+          "name": "/[project]/packages/kloq/src/lib/themes.ts",
+          "bytes": 3828,
+          "gzip_parts": 1324
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/app-index.js",
+          "bytes": 3731,
+          "gzip_parts": 1629
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-dom/cjs/react-dom.production.js",
+          "bytes": 3662,
+          "gzip_parts": 1281
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/scheduler/cjs/scheduler.production.js",
+          "bytes": 3462,
+          "gzip_parts": 1467
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/links.js",
+          "bytes": 3195,
+          "gzip_parts": 1236
+        }
+      ],
+      "top_files": [
+        {
+          "name": "chunks/23x6h_ydui74n.css",
+          "bytes": 491566,
+          "gzip_parts": 60680
+        },
+        {
+          "name": "chunks/0qdd7x--30sei.js",
+          "bytes": 228877,
+          "gzip_parts": 76503
+        },
+        {
+          "name": "chunks/2rcxf98ro__oh.js",
+          "bytes": 154529,
+          "gzip_parts": 61438
+        },
+        {
+          "name": "chunks/0cz1d0mv5g_q7.js",
+          "bytes": 112594,
+          "gzip_parts": 39434
+        },
+        {
+          "name": "chunks/03vp1lk-kmh4s.js",
+          "bytes": 32760,
+          "gzip_parts": 11826
+        },
+        {
+          "name": "chunks/1iqic5sl1-1uy.js",
+          "bytes": 31370,
+          "gzip_parts": 13987
+        },
+        {
+          "name": "chunks/35bz-gqlaeaoy.js",
+          "bytes": 24090,
+          "gzip_parts": 11274
+        },
+        {
+          "name": "chunks/1v7ts7m9m5qjs.js",
+          "bytes": 16766,
+          "gzip_parts": 7869
+        },
+        {
+          "name": "chunks/1__joau91mzp6.js",
+          "bytes": 14405,
+          "gzip_parts": 6831
+        },
+        {
+          "name": "chunks/0md8xra2vxpd8.js",
+          "bytes": 11953,
+          "gzip_parts": 5678
+        },
+        {
+          "name": "chunks/turbopack-1l26p7cfo5avt.js",
+          "bytes": 10921,
+          "gzip_parts": 4884
+        },
+        {
+          "name": "chunks/266u50rf374e2.css",
+          "bytes": 7975,
+          "gzip_parts": 2891
+        }
+      ]
+    },
+    "/pricing": {
+      "client_js_bytes": 1379502,
+      "client_js_gzip_parts": 562248,
+      "client_css_bytes": 499541,
+      "client_css_gzip_parts": 63571,
+      "client_files": 16,
+      "by_package": [
+        {
+          "name": "next (framework)",
+          "bytes": 570376,
+          "gzip_parts": 212408
+        },
+        {
+          "name": "@base-ui/react",
+          "bytes": 247214,
+          "gzip_parts": 121158
+        },
+        {
+          "name": "kloq/calendar",
+          "bytes": 221037,
+          "gzip_parts": 84488
+        },
+        {
+          "name": "kloq/lib",
+          "bytes": 120817,
+          "gzip_parts": 53090
+        },
+        {
+          "name": "kloq/ui",
+          "bytes": 37734,
+          "gzip_parts": 13433
+        },
+        {
+          "name": "kloq/design-mode",
+          "bytes": 30438,
+          "gzip_parts": 13354
+        },
+        {
+          "name": "kloq/timeline",
+          "bytes": 29834,
+          "gzip_parts": 11530
+        },
+        {
+          "name": "tailwind-merge",
+          "bytes": 26849,
+          "gzip_parts": 8365
+        },
+        {
+          "name": "lucide-react",
+          "bytes": 16417,
+          "gzip_parts": 11024
+        },
+        {
+          "name": "@base-ui/utils",
+          "bytes": 15016,
+          "gzip_parts": 7995
+        },
+        {
+          "name": "@floating-ui/core",
+          "bytes": 11607,
+          "gzip_parts": 4145
+        },
+        {
+          "name": "other",
+          "bytes": 10921,
+          "gzip_parts": 4884
+        },
+        {
+          "name": "site/components/ui",
+          "bytes": 10062,
+          "gzip_parts": 2966
+        },
+        {
+          "name": "@floating-ui/dom",
+          "bytes": 8714,
+          "gzip_parts": 3204
+        },
+        {
+          "name": "site/components/pricing",
+          "bytes": 6632,
+          "gzip_parts": 2406
+        },
+        {
+          "name": "@floating-ui/utils",
+          "bytes": 4784,
+          "gzip_parts": 2053
+        },
+        {
+          "name": "@floating-ui/react-dom",
+          "bytes": 3192,
+          "gzip_parts": 1337
+        },
+        {
+          "name": "class-variance-authority",
+          "bytes": 1722,
+          "gzip_parts": 815
+        },
+        {
+          "name": "use-sync-external-store",
+          "bytes": 1681,
+          "gzip_parts": 964
+        },
+        {
+          "name": "site/components/landing",
+          "bytes": 1209,
+          "gzip_parts": 826
+        },
+        {
+          "name": "site/hooks",
+          "bytes": 1010,
+          "gzip_parts": 514
+        },
+        {
+          "name": "@swc/helpers",
+          "bytes": 848,
+          "gzip_parts": 414
+        },
+        {
+          "name": "clsx",
+          "bytes": 766,
+          "gzip_parts": 468
+        },
+        {
+          "name": "site/lib",
+          "bytes": 622,
+          "gzip_parts": 407
+        }
+      ],
+      "top_modules": [
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+          "bytes": 200706,
+          "gzip_parts": 63197
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/build/polyfills/polyfill-nomodule.js",
+          "bytes": 112594,
+          "gzip_parts": 39434
+        },
+        {
+          "name": "/[project]/packages/kloq/src/calendar/use-drag-engine.ts",
+          "bytes": 36638,
+          "gzip_parts": 9619
+        },
+        {
+          "name": "/[project]/node_modules/tailwind-merge/dist/bundle-mjs.mjs",
+          "bytes": 26849,
+          "gzip_parts": 8365
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-server-dom-turbopack/cjs/react-server-dom-turbopack-client.browser.production.js",
+          "bytes": 23171,
+          "gzip_parts": 7485
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/cache.js",
+          "bytes": 22854,
+          "gzip_parts": 7100
+        },
+        {
+          "name": "/[project]/packages/kloq/src/calendar/event-panel.tsx",
+          "bytes": 17813,
+          "gzip_parts": 5485
+        },
+        {
+          "name": "/[project]/packages/kloq/src/calendar/calendar-app.tsx",
+          "bytes": 16746,
+          "gzip_parts": 6636
+        },
+        {
+          "name": "/[project]/node_modules/@base-ui/react/combobox/root/AriaCombobox.mjs",
+          "bytes": 14512,
+          "gzip_parts": 5474
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/scheduler.js",
+          "bytes": 13631,
+          "gzip_parts": 3959
+        },
+        {
+          "name": "/[project]/packages/kloq/src/timeline/use-timeline-drag.ts",
+          "bytes": 13216,
+          "gzip_parts": 3822
+        },
+        {
+          "name": "/[project]/packages/kloq/src/calendar/month-view.tsx",
+          "bytes": 12126,
+          "gzip_parts": 4557
+        },
+        {
+          "name": "/[project]/node_modules/@floating-ui/core/dist/floating-ui.core.mjs",
+          "bytes": 11607,
+          "gzip_parts": 4145
+        },
+        {
+          "name": "/[project]/packages/kloq/src/calendar/rrule-builder.tsx",
+          "bytes": 11538,
+          "gzip_parts": 3822
+        },
+        {
+          "name": "/[project]/packages/kloq/src/calendar/kloq-command.tsx",
+          "bytes": 11345,
+          "gzip_parts": 4225
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/ppr-navigations.js",
+          "bytes": 10335,
+          "gzip_parts": 4208
+        },
+        {
+          "name": "/[project]/packages/kloq/src/lib/quick-add.ts",
+          "bytes": 9835,
+          "gzip_parts": 3837
+        },
+        {
+          "name": "/[project]/src/components/ui/button.tsx",
+          "bytes": 9748,
+          "gzip_parts": 2708
+        },
+        {
+          "name": "/[project]/node_modules/@base-ui/react/floating-ui-react/components/FloatingFocusManager.mjs",
+          "bytes": 9103,
+          "gzip_parts": 3155
+        },
+        {
+          "name": "/[project]/packages/kloq/src/lib/rrule.ts",
+          "bytes": 8938,
+          "gzip_parts": 3507
+        },
+        {
+          "name": "/[project]/node_modules/@floating-ui/dom/dist/floating-ui.dom.mjs",
+          "bytes": 8714,
+          "gzip_parts": 3204
+        },
+        {
+          "name": "/[project]/packages/kloq/src/lib/recurrence.ts",
+          "bytes": 8452,
+          "gzip_parts": 3124
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react/cjs/react.production.js",
+          "bytes": 7795,
+          "gzip_parts": 2978
+        },
+        {
+          "name": "/[project]/packages/kloq/src/calendar/event-context-menu.tsx",
+          "bytes": 7114,
+          "gzip_parts": 3058
+        },
+        {
+          "name": "/[project]/node_modules/@base-ui/react/floating-ui-react/hooks/useListNavigation.mjs",
+          "bytes": 6979,
+          "gzip_parts": 2639
+        }
+      ],
+      "top_files": [
+        {
+          "name": "chunks/1-zlsoxzxowpa.js",
+          "bytes": 642456,
+          "gzip_parts": 279114
+        },
+        {
+          "name": "chunks/23x6h_ydui74n.css",
+          "bytes": 491566,
+          "gzip_parts": 60680
+        },
+        {
+          "name": "chunks/0qdd7x--30sei.js",
+          "bytes": 228877,
+          "gzip_parts": 76503
+        },
+        {
+          "name": "chunks/2rcxf98ro__oh.js",
+          "bytes": 154529,
+          "gzip_parts": 61438
+        },
+        {
+          "name": "chunks/0cz1d0mv5g_q7.js",
+          "bytes": 112594,
+          "gzip_parts": 39434
+        },
+        {
+          "name": "chunks/3wpzbl-pmny9l.js",
+          "bytes": 45450,
+          "gzip_parts": 20086
+        },
+        {
+          "name": "chunks/03vp1lk-kmh4s.js",
+          "bytes": 32760,
+          "gzip_parts": 11826
+        },
+        {
+          "name": "chunks/1iqic5sl1-1uy.js",
+          "bytes": 31370,
+          "gzip_parts": 13987
+        },
+        {
+          "name": "chunks/2mxa0v1q3eqap.js",
+          "bytes": 26877,
+          "gzip_parts": 10798
+        },
+        {
+          "name": "chunks/43r1ljp8hxl4n.js",
+          "bytes": 26239,
+          "gzip_parts": 10090
+        },
+        {
+          "name": "chunks/2ao84bil4ry-y.js",
+          "bytes": 24305,
+          "gzip_parts": 13710
+        },
+        {
+          "name": "chunks/1v7ts7m9m5qjs.js",
+          "bytes": 16766,
+          "gzip_parts": 7869
+        }
+      ]
+    },
+    "/_not-found": {
+      "client_js_bytes": 614175,
+      "client_js_gzip_parts": 228450,
+      "client_css_bytes": 499541,
+      "client_css_gzip_parts": 63571,
+      "client_files": 11,
+      "by_package": [
+        {
+          "name": "next (framework)",
+          "bytes": 561637,
+          "gzip_parts": 207940
+        },
+        {
+          "name": "tailwind-merge",
+          "bytes": 26849,
+          "gzip_parts": 8365
+        },
+        {
+          "name": "other",
+          "bytes": 10921,
+          "gzip_parts": 4884
+        },
+        {
+          "name": "site/components/ui",
+          "bytes": 5031,
+          "gzip_parts": 1482
+        },
+        {
+          "name": "@base-ui/react",
+          "bytes": 3662,
+          "gzip_parts": 1915
+        },
+        {
+          "name": "@base-ui/utils",
+          "bytes": 2059,
+          "gzip_parts": 1389
+        },
+        {
+          "name": "lucide-react",
+          "bytes": 1713,
+          "gzip_parts": 1327
+        },
+        {
+          "name": "class-variance-authority",
+          "bytes": 929,
+          "gzip_parts": 407
+        },
+        {
+          "name": "@swc/helpers",
+          "bytes": 848,
+          "gzip_parts": 414
+        },
+        {
+          "name": "clsx",
+          "bytes": 383,
+          "gzip_parts": 234
+        },
+        {
+          "name": "site/lib",
+          "bytes": 143,
+          "gzip_parts": 93
+        }
+      ],
+      "top_modules": [
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+          "bytes": 200706,
+          "gzip_parts": 63197
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/build/polyfills/polyfill-nomodule.js",
+          "bytes": 112594,
+          "gzip_parts": 39434
+        },
+        {
+          "name": "/[project]/node_modules/tailwind-merge/dist/bundle-mjs.mjs",
+          "bytes": 26849,
+          "gzip_parts": 8365
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-server-dom-turbopack/cjs/react-server-dom-turbopack-client.browser.production.js",
+          "bytes": 23171,
+          "gzip_parts": 7485
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/cache.js",
+          "bytes": 22854,
+          "gzip_parts": 7100
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/scheduler.js",
+          "bytes": 13631,
+          "gzip_parts": 3959
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/ppr-navigations.js",
+          "bytes": 10335,
+          "gzip_parts": 4208
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react/cjs/react.production.js",
+          "bytes": 7795,
+          "gzip_parts": 2978
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/lib/constants.js",
+          "bytes": 6562,
+          "gzip_parts": 2309
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/navigation.js",
+          "bytes": 5775,
+          "gzip_parts": 2533
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/app-router.js",
+          "bytes": 5574,
+          "gzip_parts": 2128
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/layout-router.js",
+          "bytes": 5283,
+          "gzip_parts": 2195
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/segment-cache/optimistic-routes.js",
+          "bytes": 4926,
+          "gzip_parts": 1797
+        },
+        {
+          "name": "/[project]/src/components/ui/button.tsx",
+          "bytes": 4874,
+          "gzip_parts": 1353
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/reducers/server-action-reducer.js",
+          "bytes": 4696,
+          "gzip_parts": 2259
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/app-router-instance.js",
+          "bytes": 4624,
+          "gzip_parts": 1685
+        },
+        {
+          "name": "/[turbopack]/shared/runtime/runtime-utils.ts",
+          "bytes": 4388,
+          "gzip_parts": 1865
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/router-reducer/fetch-server-response.js",
+          "bytes": 4311,
+          "gzip_parts": 1950
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/app-index.js",
+          "bytes": 3731,
+          "gzip_parts": 1629
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/react-dom/cjs/react-dom.production.js",
+          "bytes": 3662,
+          "gzip_parts": 1281
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/compiled/scheduler/cjs/scheduler.production.js",
+          "bytes": 3462,
+          "gzip_parts": 1467
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/app-dir/link.js",
+          "bytes": 3402,
+          "gzip_parts": 1675
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/links.js",
+          "bytes": 3195,
+          "gzip_parts": 1236
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/builtin/error-styles.js",
+          "bytes": 2889,
+          "gzip_parts": 1201
+        },
+        {
+          "name": "/[project]/node_modules/next/dist/client/components/navigation.js",
+          "bytes": 2738,
+          "gzip_parts": 994
+        }
+      ],
+      "top_files": [
+        {
+          "name": "chunks/23x6h_ydui74n.css",
+          "bytes": 491566,
+          "gzip_parts": 60680
+        },
+        {
+          "name": "chunks/0qdd7x--30sei.js",
+          "bytes": 228877,
+          "gzip_parts": 76503
+        },
+        {
+          "name": "chunks/2rcxf98ro__oh.js",
+          "bytes": 154529,
+          "gzip_parts": 61438
+        },
+        {
+          "name": "chunks/0cz1d0mv5g_q7.js",
+          "bytes": 112594,
+          "gzip_parts": 39434
+        },
+        {
+          "name": "chunks/03vp1lk-kmh4s.js",
+          "bytes": 32760,
+          "gzip_parts": 11826
+        },
+        {
+          "name": "chunks/1iqic5sl1-1uy.js",
+          "bytes": 31370,
+          "gzip_parts": 13987
+        },
+        {
+          "name": "chunks/1v7ts7m9m5qjs.js",
+          "bytes": 16766,
+          "gzip_parts": 7869
+        },
+        {
+          "name": "chunks/1__joau91mzp6.js",
+          "bytes": 14405,
+          "gzip_parts": 6831
+        },
+        {
+          "name": "chunks/0md8xra2vxpd8.js",
+          "bytes": 11953,
+          "gzip_parts": 5678
+        },
+        {
+          "name": "chunks/turbopack-1l26p7cfo5avt.js",
+          "bytes": 10921,
+          "gzip_parts": 4884
+        },
+        {
+          "name": "chunks/266u50rf374e2.css",
+          "bytes": 7975,
+          "gzip_parts": 2891
+        }
+      ]
+    }
+  }
+}

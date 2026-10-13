@@ -20,7 +20,7 @@ function LazyOverlay(): React.ReactElement | null {
   );
 }
 
-/** Standalone design mode: wrap any subtree to get the ⌥D inspector, pins and hover measurements. */
+/** Standalone design mode: wrap any subtree to get the ⌥D panel and hover inspector. */
 export function KloqDesignMode({
   children,
   hint = true,

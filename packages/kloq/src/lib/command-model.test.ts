@@ -3,9 +3,13 @@ import {
   BUILT_IN_COMMANDS,
   COMMAND_GROUPS,
   DEFAULT_COMMAND_GROUP,
+  MAX_DAY_JUMPS,
+  canEditEvent,
   commandAllowed,
+  dayJumps,
   groupCommands,
   matchesQuery,
+  movePatch,
   normalizeQuery,
 } from "./command-model";
 
@@ -126,5 +130,63 @@ describe("groupCommands", () => {
   it("covers every built-in group name", () => {
     const groups = groupCommands(COMMAND_GROUPS.map((g, i) => cmd(`c${i}`, g)));
     expect(groups.map((g) => g.value)).toEqual([...COMMAND_GROUPS]);
+  });
+});
+
+describe("canEditEvent", () => {
+  it("refuses a read-only event", () => {
+    expect(canEditEvent({ readOnly: true })).toBe(false);
+  });
+
+  it("allows an event that is writable or says nothing", () => {
+    expect(canEditEvent({ readOnly: false })).toBe(true);
+    expect(canEditEvent({})).toBe(true);
+  });
+
+  it("refuses when nothing is selected", () => {
+    expect(canEditEvent(null)).toBe(false);
+    expect(canEditEvent(undefined)).toBe(false);
+  });
+});
+
+describe("dayJumps", () => {
+  const days = (n: number) => Array.from({ length: n }, (_, i) => i);
+
+  it("keeps every day of a day, week or fortnight", () => {
+    expect(dayJumps(days(1))).toHaveLength(1);
+    expect(dayJumps(days(7))).toHaveLength(7);
+    expect(dayJumps(days(MAX_DAY_JUMPS))).toHaveLength(MAX_DAY_JUMPS);
+  });
+
+  it("offers none for a month or a year", () => {
+    expect(dayJumps(days(35))).toHaveLength(0);
+    expect(dayJumps(days(365))).toHaveLength(0);
+  });
+});
+
+describe("movePatch", () => {
+  const target = { start: new Date(2026, 9, 20, 15, 0), end: new Date(2026, 9, 20, 15, 0) };
+
+  it("keeps an all-day event all-day and preserves its span", () => {
+    expect(
+      movePatch({ start: "2026-10-15", end: "2026-10-17", allDay: true }, target),
+    ).toEqual({ start: "2026-10-20", end: "2026-10-22" });
+  });
+
+  it("treats date-only instants as all-day without the flag", () => {
+    expect(movePatch({ start: "2026-10-15", end: "2026-10-16" }, target)).toEqual({
+      start: "2026-10-20",
+      end: "2026-10-21",
+    });
+  });
+
+  it("writes instants for a timed event", () => {
+    const timed = { start: new Date(2026, 9, 20, 15, 0), end: new Date(2026, 9, 20, 16, 0) };
+    const patch = movePatch(
+      { start: "2026-10-12T09:00:00", end: "2026-10-12T10:00:00" },
+      timed,
+    );
+    expect(patch.start).not.toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(Date.parse(patch.end) - Date.parse(patch.start)).toBe(3_600_000);
   });
 });

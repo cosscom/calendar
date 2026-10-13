@@ -1,0 +1,580 @@
+{
+  "area": "kloq-views",
+  "round": 2,
+  "findings": {
+    "VIEW-01": {
+      "status": "fixed",
+      "how": "Range title, month-picker cells, year month title, agenda day heading, overflow rows, 'Set default' and Disconnect are Button (ghost/outline, xs/sm/icon-xs); the title is now 12px/500 like its siblings. Remaining raw <button>s are grid cells only (month day number, month chip, compact-day hit area, agenda row, year day, zone-label strip) and share one FOCUS_RING/hover recipe.",
+      "files": [
+        "packages/kloq/src/calendar/month-year-picker.tsx",
+        "packages/kloq/src/calendar/year-view.tsx",
+        "packages/kloq/src/calendar/agenda-view.tsx",
+        "packages/kloq/src/calendar/event-overflow.tsx",
+        "packages/kloq/src/calendar/calendar-list.tsx",
+        "packages/kloq/src/calendar/cell-classes.ts"
+      ],
+      "evidence": [
+        "01-week--light-1440.png",
+        "14-nav-month-picker-open--light-1440.png",
+        "16b-nav-focus-title--light-1440.png",
+        "06-agenda--light-1440.png"
+      ]
+    },
+    "VIEW-02": {
+      "status": "fixed",
+      "how": "Switcher is Button variant=outline size=xs with no size overrides (visible border, 28px/14px on phones like its neighbours); the unused KloqZoom/KloqDensityToggle with the same overrides are deleted.",
+      "files": [
+        "packages/kloq/src/calendar/nav.tsx",
+        "packages/kloq/src/calendar/chrome.tsx"
+      ],
+      "evidence": [
+        "01-week--light-1440.png",
+        "01-week--dark-375.png",
+        "16c-nav-focus-switcher--dark-1440.png"
+      ]
+    },
+    "VIEW-03": {
+      "status": "fixed",
+      "how": "SegmentedChoice is now a thin wrapper over the SegmentedControl primitive (same props; radio semantics); the two chrome copies were dead code and are removed.",
+      "files": [
+        "packages/kloq/src/calendar/calendar-list.tsx",
+        "packages/kloq/src/calendar/chrome.tsx"
+      ],
+      "evidence": []
+    },
+    "VIEW-04": {
+      "status": "fixed",
+      "how": "'Today' and 'Default' are Badge; the calendar visibility toggle is the Checkbox primitive inside a label, tinted through --primary with the calendar colour.",
+      "files": [
+        "packages/kloq/src/calendar/agenda-view.tsx",
+        "packages/kloq/src/calendar/calendar-list.tsx"
+      ],
+      "evidence": [
+        "06-agenda--light-1440.png",
+        "60-calendar-list--light-1440.png",
+        "60-calendar-list--dark-1440.png"
+      ]
+    },
+    "VIEW-05": {
+      "status": "fixed",
+      "how": "Zone-label button uses Tooltip/TooltipTrigger/TooltipPopup; `title` removed.",
+      "files": [
+        "packages/kloq/src/calendar/gutter-zone-labels.tsx"
+      ],
+      "evidence": []
+    },
+    "VIEW-06": {
+      "status": "fixed",
+      "how": "Every px-literal radius in the views is a scale step (rounded-xs for chips, '+N more', year days and legend swatches), so they follow --radius under themes.",
+      "files": [
+        "packages/kloq/src/calendar/month-view.tsx",
+        "packages/kloq/src/calendar/year-view.tsx",
+        "packages/kloq/src/calendar/event-overflow.tsx",
+        "packages/kloq/src/calendar/calendar-list.tsx",
+        "packages/kloq/src/calendar/chrome.tsx"
+      ],
+      "evidence": [
+        "52-theme-terminal-year--dark-1440.png",
+        "51-theme-ultraviolet-month--light-1440.png",
+        "51-theme-paper-month--light-1440.png"
+      ]
+    },
+    "VIEW-07": {
+      "status": "fixed",
+      "how": "All text-[Npx] in the views are text-2xs / text-3xs; the event block reads --kloq-event-font-size / --kloq-event-time-font-size; the draft labels in kloq.css use the 2xs value. The density variables themselves stay px in kloq.css (they are the token definitions).",
+      "files": [
+        "packages/kloq/src/calendar/month-view.tsx",
+        "packages/kloq/src/calendar/year-view.tsx",
+        "packages/kloq/src/calendar/agenda-view.tsx",
+        "packages/kloq/src/calendar/all-day-lane.tsx",
+        "packages/kloq/src/calendar/event-block.tsx",
+        "packages/kloq/src/calendar/time-gutter.tsx",
+        "packages/kloq/src/calendar/multi-tz-gutter.tsx",
+        "packages/kloq/src/calendar/gutter-zone-labels.tsx",
+        "packages/kloq/src/calendar/calendar-app.tsx",
+        "packages/kloq/src/calendar/calendar-list.tsx",
+        "packages/kloq/src/styles/kloq.css"
+      ],
+      "evidence": [
+        "01-week--light-1440.png",
+        "04-month--light-1440.png",
+        "05-year--light-1440.png"
+      ]
+    },
+    "VIEW-08": {
+      "status": "fixed",
+      "how": "Now-line paints with bg-(--kloq-now); the draft rules already read --kloq-draft / --kloq-draft-ink (foundation); the list's check colour comes from the Checkbox primitive. Built-in themes do not override --kloq-draft, so the draft is still blue under Forest/Terminal until a theme sets it.",
+      "files": [
+        "packages/kloq/src/calendar/now-indicator.tsx",
+        "packages/kloq/src/calendar/calendar-list.tsx"
+      ],
+      "evidence": [
+        "38-week-draft-drag--light-1440.png",
+        "54-theme-forest-draft--light-1440.png"
+      ]
+    },
+    "VIEW-09": {
+      "status": "fixed",
+      "how": "EASE_OUT from lib/springs replaces the three typed curves (and the two in view-morph); the drop-cell wash is a data attribute + bg-accent; the lift z-index is a named constant; -ml-0.75; the demo uses the sm breakpoint.",
+      "files": [
+        "packages/kloq/src/calendar/nav.tsx",
+        "packages/kloq/src/calendar/year-view.tsx",
+        "packages/kloq/src/calendar/month-view.tsx",
+        "packages/kloq/src/calendar/view-morph.ts",
+        "packages/kloq/src/calendar/now-indicator.tsx",
+        "src/demo/demo-calendar.tsx"
+      ],
+      "evidence": []
+    },
+    "VIEW-10": {
+      "status": "fixed",
+      "how": "Month weekday header uses the week header's treatment (text-xs, sentence case, px-2.5 py-2, muted); year keeps the narrow letter at text-3xs with the same colour and no forced uppercase/weight.",
+      "files": [
+        "packages/kloq/src/calendar/month-view.tsx",
+        "packages/kloq/src/calendar/year-view.tsx"
+      ],
+      "evidence": [
+        "01-week--light-1440.png",
+        "04-month--light-1440.png",
+        "05-year--light-1440.png"
+      ]
+    },
+    "VIEW-11": {
+      "status": "fixed",
+      "how": "One FOCUS_RING / FOCUS_RING_INSET / CELL_HOVER set (calendar/cell-classes.ts) on every bespoke cell; hover is bg-accent everywhere, selected row bg-accent; everything else inherits the Button ring.",
+      "files": [
+        "packages/kloq/src/calendar/cell-classes.ts",
+        "packages/kloq/src/calendar/month-view.tsx",
+        "packages/kloq/src/calendar/agenda-view.tsx",
+        "packages/kloq/src/calendar/year-view.tsx",
+        "packages/kloq/src/calendar/event-block.tsx",
+        "packages/kloq/src/calendar/all-day-chip.tsx",
+        "packages/kloq/src/calendar/gutter-zone-labels.tsx",
+        "packages/kloq/src/calendar/event-overflow.tsx"
+      ],
+      "evidence": [
+        "34-agenda-row-selected--light-1440.png",
+        "34a-agenda-row-hover--light-1440.png",
+        "32-month-chip-hover--light-1440.png",
+        "37-year-day-focus--light-1440.png"
+      ]
+    },
+    "VIEW-12": {
+      "status": "fixed",
+      "how": "Switcher has a fixed width and the title a min width that fits the longest desktop title: prev.x is 858 in all six views at 1440 (was 900–928).",
+      "files": [
+        "packages/kloq/src/calendar/nav.tsx"
+      ],
+      "evidence": [
+        "01-week--light-1440.png",
+        "03-day--light-1440.png",
+        "05-year--light-1440.png",
+        "06-agenda--light-1440.png",
+        "_report.json shots[].nav.prev.x"
+      ]
+    },
+    "VIEW-13": {
+      "status": "fixed",
+      "how": "One EventOverflow component (trigger + popover) used by the all-day lane and the month cell; exported for the timeline to adopt.",
+      "files": [
+        "packages/kloq/src/calendar/event-overflow.tsx",
+        "packages/kloq/src/calendar/all-day-lane.tsx",
+        "packages/kloq/src/calendar/month-view.tsx"
+      ],
+      "evidence": [
+        "23-dense-month-more-open--light-1440.png",
+        "27-dense-lane-more-open--light-1440.png"
+      ]
+    },
+    "VIEW-14": {
+      "status": "fixed",
+      "how": "'All day' everywhere visible; the mock holiday is 'Bank holiday'.",
+      "files": [
+        "packages/kloq/src/calendar/all-day-lane.tsx",
+        "src/demo/mock-accounts.ts"
+      ],
+      "evidence": [
+        "01-week--light-1440.png",
+        "06-agenda--light-1440.png"
+      ]
+    },
+    "VIEW-15": {
+      "status": "fixed",
+      "how": "The dead data-active is gone; Today is muted while today is on screen and full-strength when the range has moved away.",
+      "files": [
+        "packages/kloq/src/calendar/nav.tsx"
+      ],
+      "evidence": [
+        "01-week--dark-1440.png",
+        "17-week-other-week--dark-1440.png"
+      ]
+    },
+    "VIEW-16": {
+      "status": "fixed",
+      "how": "Compact month centres the day number over its dots; agenda heading text starts on the rows' 16px edge; the year legend sits inside the grid's max-width wrapper.",
+      "files": [
+        "packages/kloq/src/calendar/month-view.tsx",
+        "packages/kloq/src/calendar/agenda-view.tsx",
+        "packages/kloq/src/calendar/year-view.tsx"
+      ],
+      "evidence": [
+        "04-month--light-375.png",
+        "06-agenda--light-1440.png",
+        "05-year--light-1440.png"
+      ]
+    },
+    "VIEW-17": {
+      "status": "fixed",
+      "how": "Deleted src/demo/calendar-sidebar.tsx, src/demo/dual-tz-gutter.tsx, KloqZoom/KloqDensityToggle/ZoomButton and the then-unreferenced calendar/use-density.ts; removed the stale comment. Nothing in src/registry or scripts/build-registry.mjs names them (the registry walks directories).",
+      "files": [
+        "src/demo/demo-calendar.tsx",
+        "packages/kloq/src/calendar/chrome.tsx"
+      ],
+      "evidence": []
+    },
+    "VIEW-18": {
+      "status": "fixed",
+      "how": "Year grid steps 2 / 3 / 4 columns on its own container width (divisors of 12) inside max-w-5xl: 4×3 at 1024 and 1440, 3×4 at 768.",
+      "files": [
+        "packages/kloq/src/calendar/year-view.tsx"
+      ],
+      "evidence": [
+        "05-year--light-1024.png",
+        "05-year--light-1440.png",
+        "05-year--light-768.png"
+      ]
+    },
+    "VIEW-19": {
+      "status": "fixed",
+      "how": "Agenda time column is w-36 whitespace-nowrap; no range wraps at 375.",
+      "files": [
+        "packages/kloq/src/calendar/agenda-view.tsx"
+      ],
+      "evidence": [
+        "24-dense-agenda--light-375.png",
+        "24-dense-agenda--dark-375.png"
+      ]
+    },
+    "VIEW-20": {
+      "status": "fixed",
+      "how": "Year is narrow-safe (lib/responsive NARROW_SAFE_VIEWS + tests): below 640px it renders as a two-column scrolling year, and Y and the view menu behave as at 1440. Day cells are 22px boxes with a touch hit area extended to the 24px grid pitch; digits and labels measure 5.38:1 or better. The announcement path remains for views that still cannot fit (week, n-day).",
+      "files": [
+        "packages/kloq/src/lib/responsive.ts",
+        "packages/kloq/src/lib/responsive.test.ts",
+        "packages/kloq/src/calendar/year-view.tsx",
+        "packages/kloq/src/calendar/use-view-navigation.ts",
+        "packages/kloq/src/lib/announce.ts"
+      ],
+      "evidence": [
+        "05-year--light-375.png",
+        "05-year--dark-375.png",
+        "05b-year-bottom--light-375.png",
+        "37-year-day-focus--light-375.png",
+        "13-nav-view-menu-open--light-375.png"
+      ]
+    },
+    "VIEW-21": {
+      "status": "fixed",
+      "how": "Phone toolbar is one 49px row: the demo shows the mark without the wordmark below sm, and the nav drops the standalone Today at phone width (Today stays in the title popover and on T).",
+      "files": [
+        "src/demo/demo-calendar.tsx",
+        "packages/kloq/src/calendar/nav.tsx"
+      ],
+      "evidence": [
+        "01-week--dark-375.png",
+        "04-month--dark-375.png",
+        "06-agenda--light-375.png"
+      ]
+    },
+    "VIEW-22": {
+      "status": "partial",
+      "how": "Jump-to-now takes the calendar's own `narrow` flag and the agenda location column a container query; the Button primitive's sm: size steps are foundation's file and still follow the viewport.",
+      "files": [
+        "packages/kloq/src/calendar/jump-to-now.tsx",
+        "packages/kloq/src/calendar/agenda-view.tsx",
+        "packages/kloq/src/calendar/calendar-app.tsx"
+      ],
+      "evidence": [
+        "18b-week-scrolled-top--dark-375.png"
+      ]
+    },
+    "VIEW-23": {
+      "status": "fixed",
+      "how": "Adjacent-month cells use bg-muted/60, visible in both schemes.",
+      "files": [
+        "packages/kloq/src/calendar/month-view.tsx"
+      ],
+      "evidence": [
+        "04-month--dark-768.png",
+        "04-month--dark-375.png",
+        "04-month--light-1440.png"
+      ]
+    },
+    "VIEW-24": {
+      "status": "deferred",
+      "how": "Not changed: the second zone column keeps its 46/62px width at phone width. Narrowing it means shorter foreign labels, which changes multiZoneGutterWidth's public numbers; left for a decision.",
+      "files": [],
+      "evidence": [
+        "40-multitz-week--light-375.png"
+      ]
+    },
+    "VIEW-25": {
+      "status": "fixed",
+      "how": "No alpha on muted or foreground text anywhere in the views. Measured minimum is now 5.07:1 (dark adjacent-month day); hour axis, All day, day-header dates, year weekdays, zone captions and foreign hours are 5.57 light / 5.38 dark.",
+      "files": [
+        "packages/kloq/src/calendar/time-gutter.tsx",
+        "packages/kloq/src/calendar/multi-tz-gutter.tsx",
+        "packages/kloq/src/calendar/gutter-zone-labels.tsx",
+        "packages/kloq/src/calendar/all-day-lane.tsx",
+        "packages/kloq/src/calendar/day-header.tsx",
+        "packages/kloq/src/calendar/month-view.tsx",
+        "packages/kloq/src/calendar/year-view.tsx",
+        "packages/kloq/src/calendar/agenda-view.tsx",
+        "packages/kloq/src/calendar/calendar-app.tsx"
+      ],
+      "evidence": [
+        "01-week--light-1440.png",
+        "01-week--dark-1440.png",
+        "40-multitz-week--dark-1440.png",
+        "04-month--dark-768.png",
+        "_report.json contrast[]"
+      ]
+    },
+    "VIEW-26": {
+      "status": "fixed",
+      "how": "Month day buttons rove (arrows, Home, End) and '+N more' is tabbable only for the roving day: 3 tab stops on the dense month (was 75). Agenda headings rove on ↑/↓ and continuation rows are tabIndex -1: 2 stops (was 42).",
+      "files": [
+        "packages/kloq/src/calendar/month-view.tsx",
+        "packages/kloq/src/calendar/agenda-view.tsx"
+      ],
+      "evidence": [
+        "22-dense-month--light-1440.png",
+        "24-dense-agenda--light-1440.png"
+      ]
+    },
+    "VIEW-27": {
+      "status": "fixed",
+      "how": "The agenda heading is a Button size=sm (32px on touch); no small targets are reported for the agenda at 375.",
+      "files": [
+        "packages/kloq/src/calendar/agenda-view.tsx"
+      ],
+      "evidence": [
+        "06-agenda--dark-375.png",
+        "_report.json targets[]"
+      ]
+    },
+    "VIEW-28": {
+      "status": "fixed",
+      "how": "Agenda day headings are h2.",
+      "files": [
+        "packages/kloq/src/calendar/agenda-view.tsx"
+      ],
+      "evidence": []
+    },
+    "VIEW-29": {
+      "status": "partial",
+      "how": "AgendaRow is memoised behind stable handlers, the sticky headings are opaque (no backdrop-blur: 0 blurred layers, was 30), and off-screen day sections use content-visibility: auto. The list is not windowed: a 50,000-event store still mounts 3,554 rows / 17,949 nodes, and key-to-paint on the dev build is unchanged (550ms vs 497ms, within noise). Windowing was left out because roving focus and ⌘K 'go to event' both need the row's node.",
+      "files": [
+        "packages/kloq/src/calendar/agenda-view.tsx",
+        "packages/kloq/src/styles/kloq.css",
+        "packages/kloq/src/calendar/calendar-app.tsx"
+      ],
+      "evidence": [
+        "70-stress-50k-agenda--light-1440.png",
+        "_report.json perf[]"
+      ]
+    },
+    "VIEW-30": {
+      "status": "fixed",
+      "how": "MonthWeekRow and MonthChipBar are memo; chips are grouped per week once in the layout memo; rows get a month number, and selectedId/rovingId only when the id is in that row; onSelect/onMoveByDays are stable. The per-chip drag closures remain but only run when a chip actually re-renders.",
+      "files": [
+        "packages/kloq/src/calendar/month-view.tsx",
+        "packages/kloq/src/calendar/calendar-app.tsx"
+      ],
+      "evidence": [
+        "22-dense-month--light-1440.png",
+        "31-month-chip-selected--dark-1440.png"
+      ]
+    },
+    "VIEW-31": {
+      "status": "fixed",
+      "how": "Foundation removed the backdrop-filter from .cal-past-shade; verified in kloq.css.",
+      "files": [
+        "packages/kloq/src/styles/kloq.css"
+      ],
+      "evidence": []
+    },
+    "VIEW-32": {
+      "status": "fixed",
+      "how": "The week grid measures the paste hover once per animation frame instead of per pointermove; the month drag resolves the hovered cell inside its existing rAF loop.",
+      "files": [
+        "packages/kloq/src/calendar/week-grid.tsx",
+        "packages/kloq/src/calendar/month-view.tsx"
+      ],
+      "evidence": []
+    },
+    "VIEW-33": {
+      "status": "fixed",
+      "how": "Year months are memoised tiles (an arrow key re-renders one or two months), day cells take constant class strings and a precomputed key, and month/weekday labels go through the formatter cache.",
+      "files": [
+        "packages/kloq/src/calendar/year-view.tsx",
+        "packages/kloq/src/calendar/month-view.tsx",
+        "packages/kloq/src/calendar/use-view-navigation.ts",
+        "packages/kloq/src/calendar/month-year-picker.tsx"
+      ],
+      "evidence": [
+        "37-year-day-focus--light-1440.png"
+      ]
+    },
+    "VIEW-34": {
+      "status": "fixed",
+      "how": "The lane pointerdown exempts [data-cal-more]; the trigger is 18px tall and sits in its own strip under the banners. A mouse click now opens the popover (aria-expanded true).",
+      "files": [
+        "packages/kloq/src/calendar/use-drag-engine.ts",
+        "packages/kloq/src/calendar/all-day-lane.tsx",
+        "packages/kloq/src/calendar/event-overflow.tsx"
+      ],
+      "evidence": [
+        "27-dense-lane-more-open--light-1440.png",
+        "27-dense-lane-more-open--dark-1440.png",
+        "27a-dense-lane-overflow--light-1440.png"
+      ]
+    },
+    "VIEW-35": {
+      "status": "fixed",
+      "how": "Foundation dropped the coarse-pointer `position: relative`; on a touch 768 viewport the month trigger computes position absolute, 4px from the cell's right edge and inside the cell, and the lane trigger sits bottom-right on a phone.",
+      "files": [
+        "packages/kloq/src/styles/kloq.css",
+        "packages/kloq/src/calendar/event-overflow.tsx"
+      ],
+      "evidence": [
+        "28-month-more-touch--light-768.png",
+        "28-month-more-touch--dark-768.png",
+        "27a-dense-lane-overflow--light-375.png",
+        "_report.json notes[]"
+      ]
+    },
+    "VIEW-36": {
+      "status": "fixed",
+      "how": "The agenda empty state is centred in the view with a title and the empty range.",
+      "files": [
+        "packages/kloq/src/calendar/agenda-view.tsx"
+      ],
+      "evidence": [
+        "30-agenda-empty--light-1440.png",
+        "30-agenda-empty--dark-375.png"
+      ]
+    }
+  },
+  "routed": {
+    "DOC-21 / EX-20": {
+      "status": "fixed",
+      "how": "Day-header row uses repeat(n, minmax(0, 1fr)) and DayHeader cells are min-w-0 with a truncating weekday name; header cells sit exactly over the body columns in a 333px non-responsive week (offset 0px on server-sync, url-state, custom-persistence).",
+      "files": [
+        "packages/kloq/src/calendar/calendar-app.tsx",
+        "packages/kloq/src/calendar/day-header.tsx"
+      ]
+    },
+    "EX-32 / DOC-36": {
+      "status": "fixed",
+      "how": "The screen-reader list of unavailable periods renders after hydration and formats through the cached formatter; /docs/constraints no longer throws a hydration error and e2e/docs.spec.ts:30 passes for it.",
+      "files": [
+        "packages/kloq/src/calendar/time-shade.tsx"
+      ]
+    },
+    "EX-21": {
+      "status": "fixed",
+      "how": "The calendar surface is an isolated stacking context, so a selected block's z-20 cannot out-rank slot content rendered beside it in the root.",
+      "files": [
+        "packages/kloq/src/calendar/calendar-app.tsx"
+      ]
+    },
+    "OVL-51": {
+      "status": "fixed",
+      "how": "KloqCommandMenu receives stable onQuickCreate / onReset / onShortcuts / onSelectEvent; the panel's onClose and onCancel are stable. The discard handler is the panel's existing `onCancel` prop: for an isNew event it removes the draft, clears the selection and closes; otherwise it just closes.",
+      "files": [
+        "packages/kloq/src/calendar/calendar-app.tsx"
+      ]
+    },
+    "foundation: theme fading": {
+      "status": "fixed",
+      "how": "The kloq-theme-fading effect is gone; a changed `theme`/`scheme` prop is applied through themeTransition().",
+      "files": [
+        "packages/kloq/src/calendar/calendar-app.tsx"
+      ]
+    },
+    "TLD-13": {
+      "status": "fixed",
+      "how": "The switcher labels a timeline 'Timeline' and offers a Timeline entry when the host passed `lanes` (new `timeline` flag on useKloq()).",
+      "files": [
+        "packages/kloq/src/calendar/nav.tsx",
+        "packages/kloq/src/calendar/chrome.tsx",
+        "packages/kloq/src/calendar/calendar-app.tsx"
+      ]
+    },
+    "VIEW-13 / TLD-06": {
+      "status": "fixed",
+      "how": "packages/kloq/src/calendar/event-overflow.tsx exports EventOverflow for in-package use (not exported from index.ts); the timeline row has not adopted it (not this area's file).",
+      "files": [
+        "packages/kloq/src/calendar/event-overflow.tsx"
+      ]
+    },
+    "tools: searchZones": {
+      "status": "fixed",
+      "how": "listAllZones prefers current IANA spellings over ICU's legacy ids and searchZones also matches the legacy spelling; 'ho chi minh' and 'saigon' both return Asia/Ho_Chi_Minh (unit test added).",
+      "files": [
+        "packages/kloq/src/lib/timezone.ts",
+        "packages/kloq/src/lib/timezone.test.ts"
+      ]
+    },
+    "themes: Terminal origin": {
+      "status": "fixed",
+      "how": "Terminal and Midnight have origin: 'dark'; they were the only two themes with a dark swatch and no origin.",
+      "files": [
+        "packages/kloq/src/lib/themes.ts"
+      ]
+    },
+    "PERF-11": {
+      "status": "fixed",
+      "how": "Year day cells use two constant class strings and cached formatters; months are memoised tiles. Not re-measured on a production build.",
+      "files": [
+        "packages/kloq/src/calendar/year-view.tsx"
+      ]
+    },
+    "PERF-12 (low-risk half)": {
+      "status": "fixed",
+      "how": "DayHeader, TimeShade, NowIndicator, GutterZoneLabels and JumpToNow are memo; EventBlock and AllDayChip compare placements field by field, so a re-projection that leaves an event unchanged no longer re-renders its block. projectEvents and the identities the drag engine reads are untouched. Not re-measured on a production build.",
+      "files": [
+        "packages/kloq/src/calendar/day-header.tsx",
+        "packages/kloq/src/calendar/time-shade.tsx",
+        "packages/kloq/src/calendar/now-indicator.tsx",
+        "packages/kloq/src/calendar/gutter-zone-labels.tsx",
+        "packages/kloq/src/calendar/jump-to-now.tsx",
+        "packages/kloq/src/calendar/event-block.tsx",
+        "packages/kloq/src/calendar/all-day-chip.tsx"
+      ]
+    },
+    "PERF-13": {
+      "status": "fixed",
+      "how": "The view morph reads every rect first and writes animations after, and both the snapshot and the morph stop at 150 blocks.",
+      "files": [
+        "packages/kloq/src/calendar/view-morph.ts"
+      ]
+    },
+    "PERF-14": {
+      "status": "fixed",
+      "how": "/demo is static (the stress store is read on the client and the calendar remounts onto it); below sm the grid stays invisible until the calendar has collapsed to the view that fits. CLS at 390px measured 0.036 on the dev server (was 0.35).",
+      "files": [
+        "src/app/demo/page.tsx",
+        "src/demo/demo-calendar.tsx"
+      ]
+    },
+    "density comment": {
+      "status": "fixed",
+      "how": "The comment in lib/density.ts no longer names the removed useDensity.",
+      "files": [
+        "packages/kloq/src/lib/density.ts"
+      ]
+    }
+  }
+}

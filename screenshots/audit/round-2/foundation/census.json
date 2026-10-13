@@ -1,0 +1,1025 @@
+{
+  "round": 2,
+  "generated_by": "screenshots/audit/_scripts/census.mjs",
+  "files_scanned": 468,
+  "categories": {
+    "raw_color": "hex / rgb / hsl / oklch literal in a string, an arbitrary class or a CSS declaration that is not a token definition",
+    "palette_class": "Tailwind palette class: bg-zinc-100, text-white, border-black/10 ...",
+    "palette_var": "var(--color-<palette>-N) / --theme(--color-black/4%) outside a token definition",
+    "arb_text_size": "text-[13px] and friends",
+    "arb_rounded": "rounded-[...]",
+    "arb_space": "p|m|gap|space-[...]",
+    "arb_size": "w|h|size|min-*|max-*|basis-[...]",
+    "arb_shadow": "shadow|inset-shadow|drop-shadow-[...]",
+    "arb_z": "z-[...]",
+    "arb_duration_ease": "duration|delay|ease-[...]",
+    "arb_leading_tracking": "leading|tracking-[...]",
+    "inline_style_literal": "style={{...}} carrying a colour or size literal (custom properties and computed values are not counted)",
+    "raw_element": "<button|input|select|textarea|dialog> JSX outside src/components/ui and packages/kloq/src/ui",
+    "raw_other_tag": "<details|table|kbd|label|progress|meter> JSX outside the primitive directories (a primitive exists for each)",
+    "raw_no_focus_style": "subset of raw_element: inline-classed <button|input|select|textarea> with no focus/focus-visible class at all (falls back to the UA ring tinted outline-ring/50)",
+    "handrolled_role": "role=\"dialog|menu|tab|tooltip|switch|...\" set by hand outside the primitive directories",
+    "important": "!important in CSS, or Tailwind's ! modifier",
+    "css_font_size_px": "CSS font-size in px",
+    "css_radius_literal": "CSS border-radius with a literal length and no var()",
+    "css_shadow_literal": "CSS box-shadow that is not exactly var(--shadow-*)",
+    "css_z_index": "CSS z-index number",
+    "css_motion_literal": "CSS transition/animation with a literal duration or cubic-bezier"
+  },
+  "totals": {
+    "raw_color": 0,
+    "palette_class": 25,
+    "palette_var": 147,
+    "arb_text_size": 7,
+    "arb_rounded": 119,
+    "arb_space": 131,
+    "arb_size": 54,
+    "arb_shadow": 131,
+    "arb_z": 1,
+    "arb_duration_ease": 4,
+    "arb_leading_tracking": 0,
+    "inline_style_literal": 0,
+    "raw_element": 9,
+    "raw_other_tag": 1,
+    "raw_no_focus_style": 0,
+    "handrolled_role": 1,
+    "important": 14,
+    "css_font_size_px": 2,
+    "css_radius_literal": 4,
+    "css_shadow_literal": 2,
+    "css_z_index": 9,
+    "css_motion_literal": 7
+  },
+  "totals_excluding_primitives": {
+    "raw_color": 0,
+    "palette_class": 17,
+    "palette_var": 4,
+    "arb_text_size": 5,
+    "arb_rounded": 1,
+    "arb_space": 3,
+    "arb_size": 1,
+    "arb_shadow": 0,
+    "arb_z": 0,
+    "arb_duration_ease": 0,
+    "arb_leading_tracking": 0,
+    "inline_style_literal": 0,
+    "raw_element": 9,
+    "raw_other_tag": 1,
+    "raw_no_focus_style": 0,
+    "handrolled_role": 1,
+    "important": 5,
+    "css_font_size_px": 2,
+    "css_radius_literal": 4,
+    "css_shadow_literal": 2,
+    "css_z_index": 9,
+    "css_motion_literal": 7
+  },
+  "subkinds": {
+    "arb_space": {
+      "computed": 126,
+      "literal": 5
+    },
+    "css_shadow_literal": {
+      "extends token": 2
+    },
+    "important": {
+      "css": 5,
+      "tailwind": 9
+    },
+    "arb_rounded": {
+      "computed": 109,
+      "literal": 10
+    },
+    "arb_size": {
+      "computed": 51,
+      "literal": 3
+    },
+    "arb_text_size": {
+      "literal": 7
+    }
+  },
+  "raw_elements_by_tag": {
+    "button": 7,
+    "label": 1,
+    "input": 2
+  },
+  "z_index_values": {
+    "0": 6,
+    "1": 8,
+    "2": 2,
+    "10": 24,
+    "20": 16,
+    "30": 4,
+    "40": 3,
+    "50": 36,
+    "60": 2,
+    "css:1": 4,
+    "css:40": 1,
+    "css:5": 1,
+    "css:25": 1,
+    "css:2": 1,
+    "css:24": 1,
+    "[calc(9999-var(--toast-index))]": 1
+  },
+  "buckets": {
+    "packages/kloq/src/calendar": {
+      "files": 63,
+      "lines": 17345,
+      "raw_color": 0,
+      "palette_class": 0,
+      "palette_var": 0,
+      "arb_text_size": 0,
+      "arb_rounded": 0,
+      "arb_space": 2,
+      "arb_size": 0,
+      "arb_shadow": 0,
+      "arb_z": 0,
+      "arb_duration_ease": 0,
+      "arb_leading_tracking": 0,
+      "inline_style_literal": 0,
+      "raw_element": 7,
+      "raw_other_tag": 1,
+      "raw_no_focus_style": 0,
+      "handrolled_role": 1,
+      "important": 0,
+      "css_font_size_px": 0,
+      "css_radius_literal": 0,
+      "css_shadow_literal": 0,
+      "css_z_index": 0,
+      "css_motion_literal": 0
+    },
+    "packages/kloq/src/timeline": {
+      "files": 12,
+      "lines": 2942,
+      "raw_color": 0,
+      "palette_class": 0,
+      "palette_var": 0,
+      "arb_text_size": 0,
+      "arb_rounded": 0,
+      "arb_space": 0,
+      "arb_size": 0,
+      "arb_shadow": 0,
+      "arb_z": 0,
+      "arb_duration_ease": 0,
+      "arb_leading_tracking": 0,
+      "inline_style_literal": 0,
+      "raw_element": 0,
+      "raw_other_tag": 0,
+      "raw_no_focus_style": 0,
+      "handrolled_role": 0,
+      "important": 0,
+      "css_font_size_px": 0,
+      "css_radius_literal": 0,
+      "css_shadow_literal": 0,
+      "css_z_index": 0,
+      "css_motion_literal": 0
+    },
+    "packages/kloq/src/design-mode": {
+      "files": 15,
+      "lines": 1700,
+      "raw_color": 0,
+      "palette_class": 0,
+      "palette_var": 0,
+      "arb_text_size": 0,
+      "arb_rounded": 0,
+      "arb_space": 0,
+      "arb_size": 0,
+      "arb_shadow": 0,
+      "arb_z": 0,
+      "arb_duration_ease": 0,
+      "arb_leading_tracking": 0,
+      "inline_style_literal": 0,
+      "raw_element": 0,
+      "raw_other_tag": 0,
+      "raw_no_focus_style": 0,
+      "handrolled_role": 0,
+      "important": 0,
+      "css_font_size_px": 0,
+      "css_radius_literal": 0,
+      "css_shadow_literal": 0,
+      "css_z_index": 0,
+      "css_motion_literal": 0
+    },
+    "packages/kloq/src/ui": {
+      "files": 30,
+      "lines": 3650,
+      "raw_color": 0,
+      "palette_class": 4,
+      "palette_var": 50,
+      "arb_text_size": 1,
+      "arb_rounded": 46,
+      "arb_space": 56,
+      "arb_size": 19,
+      "arb_shadow": 51,
+      "arb_z": 0,
+      "arb_duration_ease": 0,
+      "arb_leading_tracking": 0,
+      "inline_style_literal": 0,
+      "raw_element": 0,
+      "raw_other_tag": 0,
+      "raw_no_focus_style": 0,
+      "handrolled_role": 0,
+      "important": 2,
+      "css_font_size_px": 0,
+      "css_radius_literal": 0,
+      "css_shadow_literal": 0,
+      "css_z_index": 0,
+      "css_motion_literal": 0
+    },
+    "packages/kloq/src/styles": {
+      "files": 3,
+      "lines": 1666,
+      "raw_color": 0,
+      "palette_class": 0,
+      "palette_var": 4,
+      "arb_text_size": 0,
+      "arb_rounded": 0,
+      "arb_space": 0,
+      "arb_size": 0,
+      "arb_shadow": 0,
+      "arb_z": 0,
+      "arb_duration_ease": 0,
+      "arb_leading_tracking": 0,
+      "inline_style_literal": 0,
+      "raw_element": 0,
+      "raw_other_tag": 0,
+      "raw_no_focus_style": 0,
+      "handrolled_role": 0,
+      "important": 5,
+      "css_font_size_px": 2,
+      "css_radius_literal": 4,
+      "css_shadow_literal": 2,
+      "css_z_index": 9,
+      "css_motion_literal": 5
+    },
+    "packages/kloq/src/lib+root": {
+      "files": 71,
+      "lines": 12701,
+      "raw_color": 0,
+      "palette_class": 0,
+      "palette_var": 0,
+      "arb_text_size": 0,
+      "arb_rounded": 0,
+      "arb_space": 0,
+      "arb_size": 0,
+      "arb_shadow": 0,
+      "arb_z": 0,
+      "arb_duration_ease": 0,
+      "arb_leading_tracking": 0,
+      "inline_style_literal": 0,
+      "raw_element": 0,
+      "raw_other_tag": 0,
+      "raw_no_focus_style": 0,
+      "handrolled_role": 0,
+      "important": 0,
+      "css_font_size_px": 0,
+      "css_radius_literal": 0,
+      "css_shadow_literal": 0,
+      "css_z_index": 0,
+      "css_motion_literal": 0
+    },
+    "src/components/landing": {
+      "files": 24,
+      "lines": 1567,
+      "raw_color": 0,
+      "palette_class": 16,
+      "palette_var": 0,
+      "arb_text_size": 0,
+      "arb_rounded": 0,
+      "arb_space": 0,
+      "arb_size": 0,
+      "arb_shadow": 0,
+      "arb_z": 0,
+      "arb_duration_ease": 0,
+      "arb_leading_tracking": 0,
+      "inline_style_literal": 0,
+      "raw_element": 1,
+      "raw_other_tag": 0,
+      "raw_no_focus_style": 0,
+      "handrolled_role": 0,
+      "important": 0,
+      "css_font_size_px": 0,
+      "css_radius_literal": 0,
+      "css_shadow_literal": 0,
+      "css_z_index": 0,
+      "css_motion_literal": 0
+    },
+    "src/components/docs/examples": {
+      "files": 36,
+      "lines": 3381,
+      "raw_color": 0,
+      "palette_class": 0,
+      "palette_var": 0,
+      "arb_text_size": 0,
+      "arb_rounded": 1,
+      "arb_space": 0,
+      "arb_size": 0,
+      "arb_shadow": 0,
+      "arb_z": 0,
+      "arb_duration_ease": 0,
+      "arb_leading_tracking": 0,
+      "inline_style_literal": 0,
+      "raw_element": 0,
+      "raw_other_tag": 0,
+      "raw_no_focus_style": 0,
+      "handrolled_role": 0,
+      "important": 0,
+      "css_font_size_px": 0,
+      "css_radius_literal": 0,
+      "css_shadow_literal": 0,
+      "css_z_index": 0,
+      "css_motion_literal": 0
+    },
+    "src/components/docs": {
+      "files": 42,
+      "lines": 2690,
+      "raw_color": 0,
+      "palette_class": 0,
+      "palette_var": 0,
+      "arb_text_size": 0,
+      "arb_rounded": 0,
+      "arb_space": 0,
+      "arb_size": 0,
+      "arb_shadow": 0,
+      "arb_z": 0,
+      "arb_duration_ease": 0,
+      "arb_leading_tracking": 0,
+      "inline_style_literal": 0,
+      "raw_element": 0,
+      "raw_other_tag": 0,
+      "raw_no_focus_style": 0,
+      "handrolled_role": 0,
+      "important": 0,
+      "css_font_size_px": 0,
+      "css_radius_literal": 0,
+      "css_shadow_literal": 0,
+      "css_z_index": 0,
+      "css_motion_literal": 0
+    },
+    "src/components/tools": {
+      "files": 8,
+      "lines": 1738,
+      "raw_color": 0,
+      "palette_class": 0,
+      "palette_var": 0,
+      "arb_text_size": 0,
+      "arb_rounded": 0,
+      "arb_space": 0,
+      "arb_size": 0,
+      "arb_shadow": 0,
+      "arb_z": 0,
+      "arb_duration_ease": 0,
+      "arb_leading_tracking": 0,
+      "inline_style_literal": 0,
+      "raw_element": 0,
+      "raw_other_tag": 0,
+      "raw_no_focus_style": 0,
+      "handrolled_role": 0,
+      "important": 0,
+      "css_font_size_px": 0,
+      "css_radius_literal": 0,
+      "css_shadow_literal": 0,
+      "css_z_index": 0,
+      "css_motion_literal": 0
+    },
+    "src/components/pricing|compare|waitlist|registry": {
+      "files": 14,
+      "lines": 1071,
+      "raw_color": 0,
+      "palette_class": 0,
+      "palette_var": 0,
+      "arb_text_size": 0,
+      "arb_rounded": 0,
+      "arb_space": 0,
+      "arb_size": 0,
+      "arb_shadow": 0,
+      "arb_z": 0,
+      "arb_duration_ease": 0,
+      "arb_leading_tracking": 0,
+      "inline_style_literal": 0,
+      "raw_element": 1,
+      "raw_other_tag": 0,
+      "raw_no_focus_style": 0,
+      "handrolled_role": 0,
+      "important": 0,
+      "css_font_size_px": 0,
+      "css_radius_literal": 0,
+      "css_shadow_literal": 0,
+      "css_z_index": 0,
+      "css_motion_literal": 0
+    },
+    "src/components/ui": {
+      "files": 56,
+      "lines": 7796,
+      "raw_color": 0,
+      "palette_class": 4,
+      "palette_var": 93,
+      "arb_text_size": 1,
+      "arb_rounded": 72,
+      "arb_space": 72,
+      "arb_size": 34,
+      "arb_shadow": 80,
+      "arb_z": 1,
+      "arb_duration_ease": 4,
+      "arb_leading_tracking": 0,
+      "inline_style_literal": 0,
+      "raw_element": 0,
+      "raw_other_tag": 0,
+      "raw_no_focus_style": 0,
+      "handrolled_role": 0,
+      "important": 7,
+      "css_font_size_px": 0,
+      "css_radius_literal": 0,
+      "css_shadow_literal": 0,
+      "css_z_index": 0,
+      "css_motion_literal": 0
+    },
+    "src/demo": {
+      "files": 6,
+      "lines": 1199,
+      "raw_color": 0,
+      "palette_class": 0,
+      "palette_var": 0,
+      "arb_text_size": 0,
+      "arb_rounded": 0,
+      "arb_space": 0,
+      "arb_size": 0,
+      "arb_shadow": 0,
+      "arb_z": 0,
+      "arb_duration_ease": 0,
+      "arb_leading_tracking": 0,
+      "inline_style_literal": 0,
+      "raw_element": 0,
+      "raw_other_tag": 0,
+      "raw_no_focus_style": 0,
+      "handrolled_role": 0,
+      "important": 0,
+      "css_font_size_px": 0,
+      "css_radius_literal": 0,
+      "css_shadow_literal": 0,
+      "css_z_index": 0,
+      "css_motion_literal": 0
+    },
+    "src/app": {
+      "files": 48,
+      "lines": 2533,
+      "raw_color": 0,
+      "palette_class": 0,
+      "palette_var": 0,
+      "arb_text_size": 0,
+      "arb_rounded": 0,
+      "arb_space": 0,
+      "arb_size": 0,
+      "arb_shadow": 0,
+      "arb_z": 0,
+      "arb_duration_ease": 0,
+      "arb_leading_tracking": 0,
+      "inline_style_literal": 0,
+      "raw_element": 0,
+      "raw_other_tag": 0,
+      "raw_no_focus_style": 0,
+      "handrolled_role": 0,
+      "important": 0,
+      "css_font_size_px": 0,
+      "css_radius_literal": 0,
+      "css_shadow_literal": 0,
+      "css_z_index": 0,
+      "css_motion_literal": 2
+    },
+    "src/registry": {
+      "files": 5,
+      "lines": 427,
+      "raw_color": 0,
+      "palette_class": 0,
+      "palette_var": 0,
+      "arb_text_size": 5,
+      "arb_rounded": 0,
+      "arb_space": 0,
+      "arb_size": 0,
+      "arb_shadow": 0,
+      "arb_z": 0,
+      "arb_duration_ease": 0,
+      "arb_leading_tracking": 0,
+      "inline_style_literal": 0,
+      "raw_element": 0,
+      "raw_other_tag": 0,
+      "raw_no_focus_style": 0,
+      "handrolled_role": 0,
+      "important": 0,
+      "css_font_size_px": 0,
+      "css_radius_literal": 0,
+      "css_shadow_literal": 0,
+      "css_z_index": 0,
+      "css_motion_literal": 0
+    },
+    "src/(lib|hooks|components root)": {
+      "files": 35,
+      "lines": 2318,
+      "raw_color": 0,
+      "palette_class": 1,
+      "palette_var": 0,
+      "arb_text_size": 0,
+      "arb_rounded": 0,
+      "arb_space": 1,
+      "arb_size": 1,
+      "arb_shadow": 0,
+      "arb_z": 0,
+      "arb_duration_ease": 0,
+      "arb_leading_tracking": 0,
+      "inline_style_literal": 0,
+      "raw_element": 0,
+      "raw_other_tag": 0,
+      "raw_no_focus_style": 0,
+      "handrolled_role": 0,
+      "important": 0,
+      "css_font_size_px": 0,
+      "css_radius_literal": 0,
+      "css_shadow_literal": 0,
+      "css_z_index": 0,
+      "css_motion_literal": 0
+    }
+  },
+  "top_files": {
+    "raw_color": [],
+    "palette_class": [
+      {
+        "file": "src/components/landing/mini-event.tsx",
+        "count": 16
+      },
+      {
+        "file": "src/components/site/pin.tsx",
+        "count": 1
+      }
+    ],
+    "palette_var": [
+      {
+        "file": "packages/kloq/src/styles/kloq.css",
+        "count": 4
+      }
+    ],
+    "arb_text_size": [
+      {
+        "file": "src/registry/utc-gutter/utc-gutter.tsx",
+        "count": 3
+      },
+      {
+        "file": "src/registry/zone-gutter/zone-gutter.tsx",
+        "count": 2
+      }
+    ],
+    "arb_rounded": [
+      {
+        "file": "src/components/docs/examples/custom-event-block/index.tsx",
+        "count": 1
+      }
+    ],
+    "arb_space": [
+      {
+        "file": "packages/kloq/src/calendar/panel-rows.tsx",
+        "count": 1
+      },
+      {
+        "file": "packages/kloq/src/calendar/quick-add-input.tsx",
+        "count": 1
+      },
+      {
+        "file": "src/components/site/clock-glyph.tsx",
+        "count": 1
+      }
+    ],
+    "arb_size": [
+      {
+        "file": "src/components/site/clock-glyph.tsx",
+        "count": 1
+      }
+    ],
+    "arb_shadow": [],
+    "arb_z": [],
+    "arb_duration_ease": [],
+    "arb_leading_tracking": [],
+    "inline_style_literal": [],
+    "raw_element": [
+      {
+        "file": "packages/kloq/src/calendar/month-view.tsx",
+        "count": 3
+      },
+      {
+        "file": "packages/kloq/src/calendar/agenda-view.tsx",
+        "count": 1
+      },
+      {
+        "file": "packages/kloq/src/calendar/gutter-zone-labels.tsx",
+        "count": 1
+      },
+      {
+        "file": "packages/kloq/src/calendar/quick-add-input.tsx",
+        "count": 1
+      },
+      {
+        "file": "packages/kloq/src/calendar/year-view.tsx",
+        "count": 1
+      },
+      {
+        "file": "src/components/landing/keyboard.tsx",
+        "count": 1
+      },
+      {
+        "file": "src/components/waitlist/form.tsx",
+        "count": 1
+      }
+    ],
+    "raw_other_tag": [
+      {
+        "file": "packages/kloq/src/calendar/calendar-list.tsx",
+        "count": 1
+      }
+    ],
+    "raw_no_focus_style": [],
+    "handrolled_role": [
+      {
+        "file": "packages/kloq/src/calendar/event-panel.tsx",
+        "count": 1
+      }
+    ],
+    "important": [
+      {
+        "file": "packages/kloq/src/styles/kloq.css",
+        "count": 5
+      }
+    ],
+    "css_font_size_px": [
+      {
+        "file": "packages/kloq/src/styles/kloq.css",
+        "count": 2
+      }
+    ],
+    "css_radius_literal": [
+      {
+        "file": "packages/kloq/src/styles/kloq.css",
+        "count": 4
+      }
+    ],
+    "css_shadow_literal": [
+      {
+        "file": "packages/kloq/src/styles/kloq.css",
+        "count": 2
+      }
+    ],
+    "css_z_index": [
+      {
+        "file": "packages/kloq/src/styles/kloq.css",
+        "count": 9
+      }
+    ],
+    "css_motion_literal": [
+      {
+        "file": "packages/kloq/src/styles/kloq.css",
+        "count": 5
+      },
+      {
+        "file": "src/app/globals.css",
+        "count": 2
+      }
+    ]
+  },
+  "top_files_in_primitives": {
+    "raw_color": [],
+    "palette_class": [
+      {
+        "file": "packages/kloq/src/ui/button.tsx",
+        "count": 2
+      },
+      {
+        "file": "src/components/ui/button.tsx",
+        "count": 2
+      },
+      {
+        "file": "packages/kloq/src/ui/badge.tsx",
+        "count": 1
+      },
+      {
+        "file": "packages/kloq/src/ui/slider.tsx",
+        "count": 1
+      },
+      {
+        "file": "src/components/ui/badge.tsx",
+        "count": 1
+      },
+      {
+        "file": "src/components/ui/slider.tsx",
+        "count": 1
+      }
+    ],
+    "palette_var": [
+      {
+        "file": "src/components/ui/table.tsx",
+        "count": 12
+      },
+      {
+        "file": "packages/kloq/src/ui/button.tsx",
+        "count": 10
+      },
+      {
+        "file": "src/components/ui/button.tsx",
+        "count": 10
+      },
+      {
+        "file": "src/components/ui/toast.tsx",
+        "count": 6
+      },
+      {
+        "file": "src/components/ui/drawer.tsx",
+        "count": 5
+      },
+      {
+        "file": "packages/kloq/src/ui/card.tsx",
+        "count": 4
+      },
+      {
+        "file": "packages/kloq/src/ui/select.tsx",
+        "count": 4
+      },
+      {
+        "file": "src/components/ui/card.tsx",
+        "count": 4
+      },
+      {
+        "file": "src/components/ui/combobox.tsx",
+        "count": 4
+      },
+      {
+        "file": "src/components/ui/select.tsx",
+        "count": 4
+      }
+    ],
+    "arb_text_size": [
+      {
+        "file": "packages/kloq/src/ui/badge.tsx",
+        "count": 1
+      },
+      {
+        "file": "src/components/ui/badge.tsx",
+        "count": 1
+      }
+    ],
+    "arb_rounded": [
+      {
+        "file": "src/components/ui/drawer.tsx",
+        "count": 10
+      },
+      {
+        "file": "packages/kloq/src/ui/select.tsx",
+        "count": 5
+      },
+      {
+        "file": "src/components/ui/select.tsx",
+        "count": 5
+      },
+      {
+        "file": "packages/kloq/src/ui/card.tsx",
+        "count": 4
+      },
+      {
+        "file": "src/components/ui/card.tsx",
+        "count": 4
+      },
+      {
+        "file": "packages/kloq/src/ui/button.tsx",
+        "count": 3
+      },
+      {
+        "file": "packages/kloq/src/ui/checkbox.tsx",
+        "count": 3
+      },
+      {
+        "file": "packages/kloq/src/ui/command.tsx",
+        "count": 3
+      },
+      {
+        "file": "packages/kloq/src/ui/input-group.tsx",
+        "count": 3
+      },
+      {
+        "file": "packages/kloq/src/ui/input.tsx",
+        "count": 3
+      }
+    ],
+    "arb_space": [
+      {
+        "file": "packages/kloq/src/ui/input-group.tsx",
+        "count": 15
+      },
+      {
+        "file": "src/components/ui/input-group.tsx",
+        "count": 15
+      },
+      {
+        "file": "src/components/ui/combobox.tsx",
+        "count": 7
+      },
+      {
+        "file": "packages/kloq/src/ui/autocomplete.tsx",
+        "count": 6
+      },
+      {
+        "file": "packages/kloq/src/ui/number-field.tsx",
+        "count": 6
+      },
+      {
+        "file": "src/components/ui/autocomplete.tsx",
+        "count": 6
+      },
+      {
+        "file": "src/components/ui/number-field.tsx",
+        "count": 6
+      },
+      {
+        "file": "packages/kloq/src/ui/button.tsx",
+        "count": 5
+      },
+      {
+        "file": "packages/kloq/src/ui/textarea.tsx",
+        "count": 5
+      },
+      {
+        "file": "src/components/ui/button.tsx",
+        "count": 5
+      }
+    ],
+    "arb_size": [
+      {
+        "file": "packages/kloq/src/ui/context-menu.tsx",
+        "count": 4
+      },
+      {
+        "file": "packages/kloq/src/ui/menu.tsx",
+        "count": 4
+      },
+      {
+        "file": "src/components/ui/context-menu.tsx",
+        "count": 4
+      },
+      {
+        "file": "src/components/ui/drawer.tsx",
+        "count": 4
+      },
+      {
+        "file": "src/components/ui/menu.tsx",
+        "count": 4
+      },
+      {
+        "file": "packages/kloq/src/ui/select.tsx",
+        "count": 3
+      },
+      {
+        "file": "src/components/ui/select.tsx",
+        "count": 3
+      },
+      {
+        "file": "src/components/ui/sidebar.tsx",
+        "count": 3
+      },
+      {
+        "file": "src/components/ui/toast.tsx",
+        "count": 3
+      },
+      {
+        "file": "packages/kloq/src/ui/popover.tsx",
+        "count": 2
+      }
+    ],
+    "arb_shadow": [
+      {
+        "file": "packages/kloq/src/ui/button.tsx",
+        "count": 10
+      },
+      {
+        "file": "src/components/ui/button.tsx",
+        "count": 10
+      },
+      {
+        "file": "packages/kloq/src/ui/card.tsx",
+        "count": 4
+      },
+      {
+        "file": "packages/kloq/src/ui/select.tsx",
+        "count": 4
+      },
+      {
+        "file": "src/components/ui/card.tsx",
+        "count": 4
+      },
+      {
+        "file": "src/components/ui/combobox.tsx",
+        "count": 4
+      },
+      {
+        "file": "src/components/ui/select.tsx",
+        "count": 4
+      },
+      {
+        "file": "src/components/ui/toast.tsx",
+        "count": 4
+      },
+      {
+        "file": "packages/kloq/src/ui/context-menu.tsx",
+        "count": 3
+      },
+      {
+        "file": "packages/kloq/src/ui/menu.tsx",
+        "count": 3
+      }
+    ],
+    "arb_z": [
+      {
+        "file": "src/components/ui/toast.tsx",
+        "count": 1
+      }
+    ],
+    "arb_duration_ease": [
+      {
+        "file": "src/components/ui/drawer.tsx",
+        "count": 4
+      }
+    ],
+    "arb_leading_tracking": [],
+    "inline_style_literal": [],
+    "raw_element": [],
+    "raw_other_tag": [],
+    "raw_no_focus_style": [],
+    "handrolled_role": [],
+    "important": [
+      {
+        "file": "src/components/ui/sidebar.tsx",
+        "count": 3
+      },
+      {
+        "file": "packages/kloq/src/ui/command.tsx",
+        "count": 2
+      },
+      {
+        "file": "src/components/ui/command.tsx",
+        "count": 2
+      },
+      {
+        "file": "src/components/ui/drawer.tsx",
+        "count": 1
+      },
+      {
+        "file": "src/components/ui/otp-field.tsx",
+        "count": 1
+      }
+    ],
+    "css_font_size_px": [],
+    "css_radius_literal": [],
+    "css_shadow_literal": [],
+    "css_z_index": [],
+    "css_motion_literal": []
+  },
+  "exempt": {
+    "packages/kloq/src/design-mode/resolve-color.ts": {
+      "reason": "canvas probe sentinel, never painted",
+      "count": 2,
+      "by_category": {
+        "raw_color": 2
+      }
+    },
+    "packages/kloq/src/lib/event-palette.ts": {
+      "reason": "the five data-driven event colours",
+      "count": 60,
+      "by_category": {
+        "palette_class": 50,
+        "palette_var": 10
+      }
+    },
+    "packages/kloq/src/lib/themes.ts": {
+      "reason": "theme picker swatch metadata",
+      "count": 57,
+      "by_category": {
+        "raw_color": 57
+      }
+    },
+    "src/app/apple-icon.tsx": {
+      "reason": "next/og (satori) renders outside the DOM: inline literals only",
+      "count": 1,
+      "by_category": {
+        "inline_style_literal": 1
+      }
+    },
+    "src/lib/og.tsx": {
+      "reason": "next/og (satori) renders outside the DOM: inline literals only",
+      "count": 34,
+      "by_category": {
+        "raw_color": 16,
+        "inline_style_literal": 18
+      }
+    },
+    "src/lib/registry-email.ts": {
+      "reason": "HTML email: inline literals only",
+      "count": 1,
+      "by_category": {
+        "raw_color": 1
+      }
+    }
+  }
+}

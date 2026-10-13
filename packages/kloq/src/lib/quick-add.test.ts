@@ -29,8 +29,20 @@ const parse = (input: string, now: Date = FRI, opts?: Parameters<typeof parseQui
 const span = (r: QuickAddResult) => [r.start, r.end];
 
 /** Token spans reduced to `kind:text@start-end`. */
-const tokenSummary = (r: QuickAddResult) =>
-  r.tokens.map((t) => `${t.kind}:${t.text}@${t.start}-${t.end}`);
+const summary = (tokens: QuickAddToken[]) =>
+  tokens.map((t) => `${t.kind}:${t.text}@${t.start}-${t.end}`);
+const tokenSummary = (r: QuickAddResult) => summary(r.tokens);
+const ignoredSummary = (r: QuickAddResult) => summary(r.ignored);
+
+const pad = (n: number) => String(n).padStart(2, "0");
+const isoDay = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const hm = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+/** `2026-08-08 15:00 → 2026-08-08 16:00`, or `2026-08-08 all day`. */
+const when = (r: QuickAddResult) =>
+  r.allDay
+    ? `${isoDay(r.start!)} all day`
+    : `${isoDay(r.start!)} ${hm(r.start!)} → ${isoDay(r.end!)} ${hm(r.end!)}`;
+const kinds = (tokens: QuickAddToken[]) => tokens.map((t) => `${t.kind}:${t.text}`).join(" | ");
 
 /* -------------------------------------------------------------------------- */
 
@@ -47,6 +59,7 @@ describe("empty and adversarial input", () => {
       location: null,
       confidence: "none",
       tokens: [],
+      ignored: [],
     });
   });
 
@@ -126,11 +139,109 @@ describe("times", () => {
     expect(parse("call at 3").start).toEqual(local(2026, 8, 7, 15, 0));
   });
 
-  it("reads a bare 7–11 as morning", () => {
+  it("reads a bare 8–11 as morning", () => {
     // 09:00 has already passed at 10:12, so it rolls to tomorrow — the hour is
     // what this test is about.
-    const r = parse("call at 9");
-    expect(r.start!.getHours()).toBe(9);
+    for (const h of [8, 9, 10, 11]) expect(parse(`call at ${h}`).start!.getHours()).toBe(h);
+    expect(parse("call at 12").start).toEqual(local(2026, 8, 7, 12, 0));
+  });
+
+  it("reads a bare 1–6 as afternoon, 7–11 as morning and 12 as noon", () => {
+    for (const h of [1, 2, 3, 4, 5, 6]) expect(parse(`call at ${h}`).start!.getHours()).toBe(h + 12);
+    for (const h of [7, 8, 9, 10, 11]) expect(parse(`call at ${h}`).start!.getHours()).toBe(h);
+    expect(parse("lunch at 1").start).toEqual(local(2026, 8, 7, 13, 0));
+    expect(parse("lunch at 12").start).toEqual(local(2026, 8, 7, 12, 0));
+    const standup = parse("standup 7:30").start!;
+    expect([standup.getHours(), standup.getMinutes()]).toEqual([7, 30]);
+  });
+
+  it.each([
+    ["dinner at 7", 19, 0],
+    ["dinner at 7:30", 19, 30],
+    ["drinks at 8", 20, 0],
+    ["movie tonight at 9", 21, 0],
+    ["evening walk at 8", 20, 0],
+    ["night shift at 10", 22, 0],
+    ["dinner at 6", 18, 0],
+    ["dinner at 11", 23, 0],
+    ["dinner at 12", 12, 0],
+    ["tonight 9", 21, 0],
+    ["drinks 8", 20, 0],
+  ])("reads 7–11 as evening when the phrase says so (%s)", (input, hour, minute) => {
+    const start = parse(input).start!;
+    expect([start.getHours(), start.getMinutes()]).toEqual([hour, minute]);
+    expect(start.getDate()).toBe(7);
+  });
+
+  it.each([
+    ["dinner at 7am", 7, 0],
+    ["dinner at 11 am", 11, 0],
+    ["dinner at 07:00", 7, 0],
+    ["drinks at 19:30", 19, 30],
+    ["drinks 9pm", 21, 0],
+    ["night run at 05:30", 5, 30],
+  ])("lets am/pm, a padded hour or a 24-hour time win over an evening word (%s)", (input, hour, minute) => {
+    const start = parse(input).start!;
+    expect([start.getHours(), start.getMinutes()]).toEqual([hour, minute]);
+  });
+
+  it.each([
+    ["sync from 7 to 9", 7, 9],
+    ["dinner from 7 to 9", 19, 21],
+    ["drinks from 7 to 9", 19, 21],
+    ["review from 1 to 3", 13, 15],
+    ["workshop from 9 to 11", 9, 11],
+    ["from 7 to 9", 7, 9],
+    ["from 6 to 7", 18, 19],
+    ["dinner 7-9", 19, 21],
+    ["dinner 6-8", 18, 20],
+    ["tonight 7-9", 19, 21],
+    ["drinks 7 – 9 with Sam", 19, 21],
+  ])("gives both ends of a bare range one reading (%s)", (input, from, to) => {
+    const r = parse(input);
+    expect([r.start!.getHours(), r.end!.getHours()]).toEqual([from, to]);
+    expect(r.end!.getTime()).toBeGreaterThan(r.start!.getTime());
+    expect(r.durationMin).toBe((to - from) * 60);
+  });
+
+  it("takes a bare hour straight after an evening word, when the phrase ends there", () => {
+    const drinks = parse("drinks 8");
+    expect(drinks.start).toEqual(local(2026, 8, 7, 20, 0));
+    expect(drinks.title).toBe("drinks");
+    expect(tokenSummary(drinks)).toEqual(["time:8@7-8"]);
+    expect(parse("dinner 7 with Sam").start).toEqual(local(2026, 8, 7, 19, 0));
+    expect(parse("dinner 7 tomorrow").start).toEqual(local(2026, 8, 8, 19, 0));
+    for (const prose of ["drinks 8 people", "dinner for 8", "night 2 of the tour", "dinner 13"]) {
+      const r = parse(prose);
+      expect(r.tokens.some((t) => t.kind === "time"), prose).toBe(false);
+      expect(r.title, prose).toBe(prose);
+    }
+  });
+
+  it("takes a bare range only straight after an evening word, when the phrase ends there", () => {
+    const dinner = parse("dinner 7-9");
+    expect(span(dinner)).toEqual([local(2026, 8, 7, 19, 0), local(2026, 8, 7, 21, 0)]);
+    expect(tokenSummary(dinner)).toEqual(["time:7-9@7-10"]);
+    expect(dinner.title).toBe("dinner");
+    for (const prose of ["dinner 2-4 people", "standup 7-9", "night 2-4 of the tour", "dinner 7.5"]) {
+      const r = parse(prose);
+      expect(r.tokens, prose).toEqual([]);
+      expect(r.title, prose).toBe(prose);
+    }
+  });
+
+  it("ends an evening range in the small hours, never the next afternoon", () => {
+    expect(span(parse("dinner from 11 to 1"))).toEqual([local(2026, 8, 7, 23, 0), local(2026, 8, 8, 1, 0)]);
+    expect(span(parse("drinks 10-12"))).toEqual([local(2026, 8, 7, 22, 0), local(2026, 8, 8, 0, 0)]);
+    expect(span(parse("party 9pm to 2"))).toEqual([local(2026, 8, 7, 21, 0), local(2026, 8, 8, 2, 0)]);
+    expect(ignoredSummary(parse("review 2pm to 1"))).toEqual(["time:to 1@11-15"]);
+  });
+
+  it("takes a zero-padded hour literally", () => {
+    expect(parse("run at 07:30").start).toEqual(local(2026, 8, 8, 7, 30));
+    expect(span(parse("06:00 – 07:00"))).toEqual([local(2026, 8, 8, 6, 0), local(2026, 8, 8, 7, 0)]);
+    expect(span(parse("07:00 – 08:00"))).toEqual([local(2026, 8, 8, 7, 0), local(2026, 8, 8, 8, 0)]);
+    expect(span(parse("22:00 – 01:00"))).toEqual([local(2026, 8, 7, 22, 0), local(2026, 8, 8, 1, 0)]);
   });
 
   it("requires `at` before a bare hour, so plain numbers stay in the title", () => {
@@ -277,6 +388,26 @@ describe("ranges", () => {
     expect(span(r)).toEqual([local(2026, 8, 7, 14, 0), local(2026, 8, 7, 14, 30)]);
   });
 
+  it("highlights only the start of a rejected range; the end is ignored, not title text", () => {
+    const dashed = parse("call mom 2pm-1pm");
+    expect(tokenSummary(dashed)).toEqual(["time:2pm@9-12"]);
+    expect(ignoredSummary(dashed)).toEqual(["time:-1pm@12-16"]);
+    expect(dashed.title).toBe("call mom");
+
+    const worded = parse("from 2pm to 1pm review");
+    expect(tokenSummary(worded)).toEqual(["time:from 2pm@0-8"]);
+    expect(ignoredSummary(worded)).toEqual(["time:to 1pm@9-15"]);
+    expect(worded.title).toBe("review");
+    expect(span(worded)).toEqual([local(2026, 8, 7, 14, 0), local(2026, 8, 7, 14, 30)]);
+  });
+
+  it("reads a bare start in the morning when a fixed end would otherwise precede it", () => {
+    expect(span(parse("shift from 7 to noon"))).toEqual([
+      local(2026, 8, 8, 7, 0),
+      local(2026, 8, 8, 12, 0),
+    ]);
+  });
+
   it("accepts an afternoon-to-morning overnight span", () => {
     // Neither an evening start nor an early-hours end — the length is what
     // makes it credible. 16 hours is a long shift, not a typo.
@@ -344,6 +475,43 @@ describe("durations", () => {
     expect(parse("review 1-2pm for 30min").durationMin).toBe(60);
   });
 
+  it("does not apply a length beside a range: it is ignored, and leaves the title", () => {
+    const r = parse("Design sync tomorrow 3-4pm for 90 minutes");
+    expect(span(r)).toEqual([local(2026, 8, 8, 15, 0), local(2026, 8, 8, 16, 0)]);
+    expect(r.durationMin).toBe(60);
+    expect(r.title).toBe("Design sync");
+    expect(tokenSummary(r)).toEqual(["date:tomorrow@12-20", "time:3-4pm@21-26"]);
+    expect(ignoredSummary(r)).toEqual(["duration:for 90 minutes@27-41"]);
+  });
+
+  it.each([
+    ["90 min sync 3-4pm", 15, 60, "sync"],
+    ["for 30min 1-2pm review", 13, 60, "review"],
+    ["1 hour sync 2-4pm", 14, 120, "sync"],
+    ["drinks 10pm-1am for 2 hours", 22, 180, "drinks"],
+    ["sync 3-4pm for 1 hour", 15, 60, "sync"],
+  ])("keeps the range's own length wherever a length sits beside it (%s)", (input, hour, minutes, title) => {
+    const r = parse(input);
+    expect(r.start!.getHours()).toBe(hour);
+    expect(r.durationMin).toBe(minutes);
+    expect(r.tokens.map((t) => t.kind)).toEqual(["time"]);
+    expect(r.ignored.map((t) => t.kind)).toEqual(["duration"]);
+    expect(r.title).toBe(title);
+  });
+
+  it("still lets a length set the end when there is only a start time", () => {
+    const r = parse("sync 3pm for 90 minutes");
+    expect(span(r)).toEqual([local(2026, 8, 7, 15, 0), local(2026, 8, 7, 16, 30)]);
+    expect(r.title).toBe("sync");
+    expect(tokenSummary(r)).toEqual(["time:3pm@5-8", "duration:for 90 minutes@9-23"]);
+  });
+
+  it("falls back to the length when the range is a typo and is dropped", () => {
+    const r = parse("sync 2pm-1pm for 30min");
+    expect(r.durationMin).toBe(30);
+    expect(r.tokens.some((t) => t.kind === "duration")).toBe(true);
+  });
+
   it("applies to the default slot when no time is given", () => {
     expect(span(parse("focus for 2 hours"))).toEqual([
       local(2026, 8, 7, 10, 30),
@@ -355,6 +523,46 @@ describe("durations", () => {
     const r = parse("call tomorrow for 1h");
     expect(r.allDay).toBe(false);
     expect(r.durationMin).toBe(60);
+  });
+
+  it("starts a dated length on that day: 09:00, or the default slot when the day is today", () => {
+    expect(span(parse("call tomorrow for 1h"))).toEqual([
+      local(2026, 8, 8, 9, 0),
+      local(2026, 8, 8, 10, 0),
+    ]);
+    expect(span(parse("workshop tomorrow for 2 hours"))).toEqual([
+      local(2026, 8, 8, 9, 0),
+      local(2026, 8, 8, 11, 0),
+    ]);
+    expect(span(parse("offsite friday 90 minutes", MON))).toEqual([
+      local(2026, 8, 7, 9, 0),
+      local(2026, 8, 7, 10, 30),
+    ]);
+    expect(span(parse("review 5m docs tomorrow"))).toEqual([
+      local(2026, 8, 8, 9, 0),
+      local(2026, 8, 8, 9, 5),
+    ]);
+    expect(span(parse("offsite friday 90 minutes", FRI))).toEqual([
+      local(2026, 8, 7, 10, 30),
+      local(2026, 8, 7, 12, 0),
+    ]);
+    expect(span(parse("workshop today for 2 hours"))).toEqual([
+      local(2026, 8, 7, 10, 30),
+      local(2026, 8, 7, 12, 30),
+    ]);
+  });
+
+  it("stays on today when the default slot would spill past midnight", () => {
+    const late = local(2026, 8, 7, 23, 45);
+    expect(parse("focus today for 1h", late).start).toEqual(local(2026, 8, 7, 23, 30));
+  });
+
+  it("applies the first length and ignores any other", () => {
+    const r = parse("gym for 1h for 2h");
+    expect(r.durationMin).toBe(60);
+    expect(kinds(r.tokens)).toBe("duration:for 1h");
+    expect(kinds(r.ignored)).toBe("duration:for 2h");
+    expect(r.title).toBe("gym");
   });
 
   it("reads a bare duration adjectivally — nobody types `for`", () => {
@@ -419,6 +627,62 @@ describe("durations", () => {
 
 /* -------------------------------------------------------------------------- */
 
+describe("offsets from now", () => {
+  it.each([
+    ["sync in 10 minutes", local(2026, 8, 7, 10, 22)],
+    ["lunch in an hour", local(2026, 8, 7, 11, 12)],
+    ["call in half an hour", local(2026, 8, 7, 10, 42)],
+    ["call in 2 hours", local(2026, 8, 7, 12, 12)],
+    ["lunch in 1.5 hours", local(2026, 8, 7, 11, 42)],
+    ["In 90 min standup", local(2026, 8, 7, 11, 42)],
+    ["deploy in 30 hours", local(2026, 8, 8, 16, 12)],
+  ])("starts %s that far from now, at the default length", (input, start) => {
+    const r = parse(input);
+    expect(r.start).toEqual(start);
+    expect(r.durationMin).toBe(30);
+    expect(r.tokens.map((t) => t.kind)).toEqual(["time"]);
+    expect(r.confidence).toBe("full");
+  });
+
+  it("highlights the whole phrase as a time and strips it from the title", () => {
+    const r = parse("sync in 10 minutes");
+    expect(tokenSummary(r)).toEqual(["time:in 10 minutes@5-18"]);
+    expect(r.title).toBe("sync");
+  });
+
+  it("crosses midnight with the clock", () => {
+    expect(parse("call in 2 hours", local(2026, 8, 7, 23, 10)).start).toEqual(local(2026, 8, 8, 1, 10));
+  });
+
+  it("drops the seconds of `now`", () => {
+    const now = new Date(2026, 7, 7, 10, 12, 40, 500);
+    expect(parse("sync in 10 minutes", now).start).toEqual(local(2026, 8, 7, 10, 22));
+  });
+
+  it("keeps `for` as the length beside an offset", () => {
+    const r = parse("sync in 10 minutes for 1 hour");
+    expect(span(r)).toEqual([local(2026, 8, 7, 10, 22), local(2026, 8, 7, 11, 22)]);
+    expect(kinds(r.tokens)).toBe("time:in 10 minutes | duration:for 1 hour");
+  });
+
+  it("takes the day from a named day and the clock from the offset", () => {
+    expect(parse("call tomorrow in 2 hours").start).toEqual(local(2026, 8, 8, 12, 12));
+  });
+
+  it("leaves an offset too far out to be a start time in the title", () => {
+    const r = parse("call in 200 hours");
+    expect(r.tokens).toEqual([]);
+    expect(r.title).toBe("call in 200 hours");
+  });
+
+  it("does not read `in am` or `in a meeting` as an offset", () => {
+    expect(parse("dentist in am").tokens).toEqual([]);
+    expect(parse("stuck in a meeting").tokens).toEqual([]);
+  });
+});
+
+/* -------------------------------------------------------------------------- */
+
 describe("relative days", () => {
   it("parses today", () => {
     expect(parse("standup today 2pm").start).toEqual(local(2026, 8, 7, 14, 0));
@@ -455,6 +719,30 @@ describe("relative days", () => {
   it("parses a part-of-day that trails a day we already understood", () => {
     expect(parse("review tomorrow morning").start).toEqual(local(2026, 8, 8, 9, 0));
     expect(parse("review monday afternoon", MON).start).toEqual(local(2026, 8, 3, 14, 0));
+  });
+
+  it("ignores a part of day that a clock time overrules, unless it also names the day", () => {
+    const r = parse("standup tomorrow morning 9am");
+    expect(r.start).toEqual(local(2026, 8, 8, 9, 0));
+    expect(kinds(r.tokens)).toBe("date:tomorrow | time:9am");
+    expect(kinds(r.ignored)).toBe("date:morning");
+    expect(r.title).toBe("standup");
+
+    const tonight = parse("drinks tonight 9pm");
+    expect(kinds(tonight.tokens)).toBe("date:tonight | time:9pm");
+    expect(tonight.ignored).toEqual([]);
+  });
+
+  it("applies the first day written and ignores a later one that disagrees", () => {
+    const r = parse("lunch tomorrow friday", MON);
+    expect(r.start).toEqual(local(2026, 8, 4, 0, 0));
+    expect(kinds(r.tokens)).toBe("date:tomorrow");
+    expect(kinds(r.ignored)).toBe("date:friday");
+    expect(r.title).toBe("lunch");
+
+    const agree = parse("lunch tomorrow saturday");
+    expect(kinds(agree.tokens)).toBe("date:tomorrow | date:saturday");
+    expect(agree.ignored).toEqual([]);
   });
 
   it("leaves a bare part-of-day word in the title", () => {
@@ -632,6 +920,24 @@ describe("all-day", () => {
     expect(parse("offsite all day tomorrow 2pm").allDay).toBe(true);
   });
 
+  it("ignores a time, a length or a part of day it overrules", () => {
+    const timed = parse("offsite all day tomorrow 2pm");
+    expect(kinds(timed.tokens)).toBe("date:all day | date:tomorrow");
+    expect(kinds(timed.ignored)).toBe("time:2pm");
+
+    const ranged = parse("offsite all day tomorrow 2-4pm for 1h");
+    expect(kinds(ranged.tokens)).toBe("date:all day | date:tomorrow");
+    expect(kinds(ranged.ignored)).toBe("time:2-4pm | duration:for 1h");
+
+    const long = parse("offsite all day for 2 hours");
+    expect(long).toMatchObject({ allDay: true, durationMin: null, title: "offsite" });
+    expect(kinds(long.ignored)).toBe("duration:for 2 hours");
+
+    const morning = parse("offsite all day tomorrow morning");
+    expect(kinds(morning.tokens)).toBe("date:all day | date:tomorrow");
+    expect(kinds(morning.ignored)).toBe("date:morning");
+  });
+
   it("is not triggered by a time alone", () => {
     expect(parse("call 2pm").allDay).toBe(false);
   });
@@ -735,6 +1041,114 @@ describe("location — and how `at` is disambiguated", () => {
 
   it("takes only the first location", () => {
     expect(parse("lunch at Padella at Brat").location).toBe("Padella");
+  });
+});
+
+/* -------------------------------------------------------------------------- */
+
+describe("location — `in <place>`", () => {
+  it("reads the place in the reported sentence and ignores the unapplied length", () => {
+    const r = parse("Design sync tomorrow 3-4pm in the Blue Room for 90 minutes");
+    expect(r).toMatchObject({
+      title: "Design sync",
+      location: "the Blue Room",
+      durationMin: 60,
+    });
+    expect(span(r)).toEqual([local(2026, 8, 8, 15, 0), local(2026, 8, 8, 16, 0)]);
+    expect(tokenSummary(r)).toEqual([
+      "date:tomorrow@12-20",
+      "time:3-4pm@21-26",
+      "location:in the Blue Room@27-43",
+    ]);
+    expect(ignoredSummary(r)).toEqual(["duration:for 90 minutes@44-58"]);
+  });
+
+  it.each([
+    ["sync 3-4pm in the Blue Room", "the Blue Room", "sync"],
+    ["meet in the Blue Room.", "the Blue Room", "meet"],
+    ["meet in the Blue Room, bring laptop", "the Blue Room", "meet, bring laptop"],
+    ["in the Blue Room 3pm design sync", "the Blue Room", "design sync"],
+    ["retro in the conference room", "the conference room", "retro"],
+    ["retro in the main conference room for 1h", "the main conference room", "retro"],
+    ["sync in my office 2pm", "my office", "sync"],
+    ["demo in our lab tomorrow", "our lab", "demo"],
+    ["standup in Room 4 at 9am", "Room 4", "standup"],
+    ["standup in room 4b", "room 4b", "standup"],
+    ["standup in rm 12", "rm 12", "standup"],
+    ["demo in room B tomorrow", "room B", "demo"],
+    ["kickoff in Berlin office for 2 hours", "Berlin office", "kickoff"],
+    ["all hands in Turing Hall", "Turing Hall", "all hands"],
+  ])("takes a place from %s", (input, location, title) => {
+    expect(parse(input)).toMatchObject({ location, title });
+  });
+
+  it.each([
+    "training in Python",
+    "sync in 10 minutes",
+    "lunch in an hour",
+    "review in progress",
+    "lunch in London",
+    "meet in NYC",
+    "coffee in Café Nero 3pm",
+    "call in St. Pancras tomorrow",
+    "yoga in the park with Sam",
+    "call in 2 hours",
+    "call in the morning",
+    "call tomorrow in the afternoon",
+    "workshop in the Evening",
+    "trip in March",
+    "launch in two weeks",
+    "planning in Q3",
+    "meet in person",
+    "PR in Review",
+    "drop in",
+    "check in tomorrow",
+    "more room for improvement in room for growth",
+  ])("does not read a place into %s", (input) => {
+    const r = parse(input);
+    expect(r.location).toBeNull();
+    expect(r.tokens.some((t) => t.kind === "location")).toBe(false);
+  });
+
+  it("needs the place to end the phrase, so prose after it stays in the title", () => {
+    for (const input of [
+      "deep dive in React hooks",
+      "fix leak in the kitchen ceiling",
+      "review in the lab results",
+      "notes in the office move plan",
+    ]) {
+      expect(parse(input), input).toMatchObject({ location: null, title: input });
+    }
+  });
+
+  it("needs a lowercase `in`", () => {
+    expect(parse("Meet In the Blue Room")).toMatchObject({
+      location: null,
+      title: "Meet In the Blue Room",
+    });
+  });
+
+  it("reads `in 2 hours` as an offset from now, never a place", () => {
+    const r = parse("call in 2 hours");
+    expect(tokenSummary(r)).toEqual(["time:in 2 hours@5-15"]);
+    expect(r.location).toBeNull();
+  });
+
+  it("takes a place and an offset from the same line", () => {
+    expect(parse("meet in the Blue Room in 10 minutes")).toMatchObject({
+      title: "meet",
+      location: "the Blue Room",
+      start: local(2026, 8, 7, 10, 22),
+    });
+  });
+
+  it("gives way to `at`, whose reach is unchanged", () => {
+    expect(parse("lunch in the Blue Room at Padella")).toMatchObject({
+      location: "Padella",
+      title: "lunch in the Blue Room",
+    });
+    expect(parse("lunch at Padella in Soho tomorrow").location).toBe("Padella in Soho");
+    expect(parse("dinner @Padella 7pm").location).toBe("Padella");
   });
 });
 
@@ -1008,43 +1422,192 @@ describe("DST boundaries", () => {
 
 /* -------------------------------------------------------------------------- */
 
+describe("the audited phrases", () => {
+  // [phrase, when, title, tokens, ignored]
+  it.each([
+    ["Design sync tomorrow 3-4pm for 90 minutes", "2026-08-08 15:00 → 2026-08-08 16:00", "Design sync", "date:tomorrow | time:3-4pm", "duration:for 90 minutes"],
+    ["lunch with sam@acme.com tomorrow 1pm at Padella", "2026-08-08 13:00 → 2026-08-08 13:30", "lunch", "attendee:with sam@acme.com | date:tomorrow | time:1pm | location:at Padella", ""],
+    ["review 1-2pm for 30min", "2026-08-07 13:00 → 2026-08-07 14:00", "review", "time:1-2pm", "duration:for 30min"],
+    ["standup in the Blue Room friday 9am", "2026-08-07 09:00 → 2026-08-07 09:30", "standup", "location:in the Blue Room | date:friday | time:9am", ""],
+    ["training in Python tomorrow 10am", "2026-08-08 10:00 → 2026-08-08 10:30", "training in Python", "date:tomorrow | time:10am", ""],
+    ["sync in 10 minutes", "2026-08-07 10:22 → 2026-08-07 10:52", "sync", "time:in 10 minutes", ""],
+    ["lunch in London friday noon", "2026-08-07 12:00 → 2026-08-07 12:30", "lunch in London", "date:friday | time:noon", ""],
+    ["offsite in Berlin office next monday", "2026-08-17 all day", "offsite", "location:in Berlin office | date:next monday", ""],
+    ["dinner at 7", "2026-08-07 19:00 → 2026-08-07 19:30", "dinner", "time:at 7", ""],
+    ["call mom 2pm-1pm", "2026-08-07 14:00 → 2026-08-07 14:30", "call mom", "time:2pm", "time:-1pm"],
+    ["flight 11pm-5am friday", "2026-08-07 23:00 → 2026-08-08 05:00", "flight", "time:11pm-5am | date:friday", ""],
+    ["Q3 planning 12 aug 2-4", "2026-08-12 all day", "Q3 planning 2-4", "date:12 aug", ""],
+    ["coffee @Padella 3pm for 45 minutes", "2026-08-07 15:00 → 2026-08-07 15:45", "coffee", "location:@Padella | time:3pm | duration:for 45 minutes", ""],
+    ["all day conference 10/15", "2026-10-15 all day", "conference", "date:all day | date:10/15", ""],
+    ["meeting in room 4b at 3pm", "2026-08-07 15:00 → 2026-08-07 15:30", "meeting", "location:in room 4b | time:at 3pm", ""],
+    ["1:1 with ryan@example.com thursday 9:30", "2026-08-13 09:30 → 2026-08-13 10:00", "1:1", "attendee:with ryan@example.com | date:thursday | time:9:30", ""],
+    ["gym tonight", "2026-08-07 19:00 → 2026-08-07 19:30", "gym", "date:tonight", ""],
+    ["review 5m docs tomorrow", "2026-08-08 09:00 → 2026-08-08 09:05", "review docs", "duration:5m | date:tomorrow", ""],
+    ["pick up kids at 3 at school", "2026-08-07 15:00 → 2026-08-07 15:30", "pick up kids", "time:at 3 | location:at school", ""],
+    ["team lunch 12:30 for 1.5 hours at the office", "2026-08-07 12:30 → 2026-08-07 14:00", "team lunch", "time:12:30 | duration:for 1.5 hours | location:at the office", ""],
+    ["Demo for 20 people friday 2pm", "2026-08-07 14:00 → 2026-08-07 14:30", "Demo for 20 people", "date:friday | time:2pm", ""],
+    ["May review may 5 at 10am", "2027-05-05 10:00 → 2027-05-05 10:30", "May review", "date:may 5 | time:at 10am", ""],
+    ["Budget 2025 review tomorrow at 9", "2026-08-08 09:00 → 2026-08-08 09:30", "Budget 2025 review", "date:tomorrow | time:at 9", ""],
+    ["call at 9 tomorrow for an hour", "2026-08-08 09:00 → 2026-08-08 10:00", "call", "time:at 9 | date:tomorrow | duration:for an hour", ""],
+    ["watch 2h movie saturday 8pm", "2026-08-08 20:00 → 2026-08-08 22:00", "watch movie", "duration:2h | date:saturday | time:8pm", ""],
+    ["board meeting tomorrow 3pm-4pm 1 hour", "2026-08-08 15:00 → 2026-08-08 16:00", "board meeting", "date:tomorrow | time:3pm-4pm", "duration:1 hour"],
+    ["lunch in an hour", "2026-08-07 11:12 → 2026-08-07 11:42", "lunch", "time:in an hour", ""],
+    ["kickoff next week", "2026-08-14 all day", "kickoff", "date:next week", ""],
+    ["retro friday afternoon", "2026-08-07 14:00 → 2026-08-07 14:30", "retro", "date:friday | date:afternoon", ""],
+    ["sprint 2 to 4 planning tomorrow", "2026-08-08 all day", "sprint 2 to 4 planning", "date:tomorrow", ""],
+    ["interview at Sat Bains saturday 7pm", "2026-08-08 19:00 → 2026-08-08 19:30", "interview", "location:at Sat Bains | date:saturday | time:7pm", ""],
+    ["deploy from 10 to 11:30 tomorrow in the main conference room", "2026-08-08 10:00 → 2026-08-08 11:30", "deploy", "time:from 10 to 11:30 | date:tomorrow | location:in the main conference room", ""],
+    ["workshop tomorrow for 2 hours", "2026-08-08 09:00 → 2026-08-08 11:00", "workshop", "date:tomorrow | duration:for 2 hours", ""],
+    ["offsite friday 90 minutes", "2026-08-07 10:30 → 2026-08-07 12:00", "offsite", "date:friday | duration:90 minutes", ""],
+  ])("%s", (phrase, expected, title, tokens, ignored) => {
+    const r = parse(phrase);
+    expect(when(r)).toBe(expected);
+    expect(r.title).toBe(title);
+    expect(kinds(r.tokens)).toBe(tokens);
+    expect(kinds(r.ignored)).toBe(ignored);
+  });
+
+  it("carries the place and the guests of the audited phrases", () => {
+    expect(parse("lunch with sam@acme.com tomorrow 1pm at Padella")).toMatchObject({
+      location: "Padella",
+      attendees: ["sam@acme.com"],
+    });
+    expect(parse("offsite in Berlin office next monday").location).toBe("Berlin office");
+    expect(parse("pick up kids at 3 at school").location).toBe("school");
+    expect(parse("training in Python tomorrow 10am").location).toBeNull();
+    expect(parse("lunch in London friday noon").location).toBeNull();
+  });
+});
+
+/* -------------------------------------------------------------------------- */
+
 describe("invariants across a broad corpus", () => {
-  const corpus = [
-    "",
-    "   ",
-    "book flight",
-    "at at at",
-    "lunch with sam@example.com tomorrow 1pm",
-    "standup 9am",
-    "call at 3",
-    "sync 13:00",
-    "lunch noon",
-    "deploy midnight",
-    "review 1-2pm",
-    "review 1pm-2:30pm",
-    "block from 2 to 4",
-    "focus 9am to 10:30",
-    "drinks 10pm-1am",
-    "review 2pm-1pm",
-    "coffee for 30min at 3pm",
-    "walk for an hour at 2pm",
-    "today",
-    "tomorrow",
-    "drinks tonight",
-    "nap this afternoon",
-    "retro next week",
-    "1:1 mon 2pm",
-    "demo next friday",
-    "demo this tuesday",
-    "trip on 12 Aug",
-    "trip Aug 12",
-    "trip 12/08",
-    "offsite all day tomorrow",
-    "lunch at Padella tomorrow 1pm",
-    "dinner @ Padella",
-    "ping noon@example.com",
-    "review tomorrow morning",
+  // what the highlight promises: [phrase, day, start time, length]; null when no token of that kind is highlighted
+  const MEANT: [string, string | null, string | null, number | null][] = [
+    ["", null, null, null],
+    ["   ", null, null, null],
+    ["book flight", null, null, null],
+    ["at at at", null, null, null],
+    ["lunch with sam@example.com tomorrow 1pm", "2026-08-08", "13:00", null],
+    ["standup 9am", null, "09:00", null],
+    ["call at 3", null, "15:00", null],
+    ["sync 13:00", null, "13:00", null],
+    ["lunch noon", null, "12:00", null],
+    ["deploy midnight", null, "00:00", null],
+    ["review 1-2pm", null, "13:00", null],
+    ["review 1pm-2:30pm", null, "13:00", null],
+    ["block from 2 to 4", null, "14:00", null],
+    ["focus 9am to 10:30", null, "09:00", null],
+    ["drinks 10pm-1am", null, "22:00", null],
+    ["review 2pm-1pm", null, "14:00", null],
+    ["coffee for 30min at 3pm", null, "15:00", 30],
+    ["walk for an hour at 2pm", null, "14:00", 60],
+    ["today", "2026-08-07", null, null],
+    ["tomorrow", "2026-08-08", null, null],
+    ["drinks tonight", "2026-08-07", null, null],
+    ["nap this afternoon", "2026-08-07", null, null],
+    ["retro next week", "2026-08-14", null, null],
+    ["1:1 mon 2pm", "2026-08-10", "14:00", null],
+    ["demo next friday", "2026-08-14", null, null],
+    ["demo this tuesday", "2026-08-11", null, null],
+    ["trip on 12 Aug", "2026-08-12", null, null],
+    ["trip Aug 12", "2026-08-12", null, null],
+    ["trip 12/08", "2026-12-08", null, null],
+    ["offsite all day tomorrow", "2026-08-08", null, null],
+    ["lunch at Padella tomorrow 1pm", "2026-08-08", "13:00", null],
+    ["dinner @ Padella", null, null, null],
+    ["ping noon@example.com", null, null, null],
+    ["review tomorrow morning", "2026-08-08", null, null],
+    ["Design sync tomorrow 3-4pm in the Blue Room for 90 minutes", "2026-08-08", "15:00", null],
+    ["drinks 10pm-1am for 2 hours", null, "22:00", null],
+    ["lunch in London", null, null, null],
+    ["trip in March", null, null, null],
+
+    ["Design sync tomorrow 3-4pm for 90 minutes", "2026-08-08", "15:00", null],
+    ["lunch with sam@acme.com tomorrow 1pm at Padella", "2026-08-08", "13:00", null],
+    ["review 1-2pm for 30min", null, "13:00", null],
+    ["standup in the Blue Room friday 9am", "2026-08-07", "09:00", null],
+    ["training in Python tomorrow 10am", "2026-08-08", "10:00", null],
+    ["sync in 10 minutes", null, "10:22", null],
+    ["lunch in London friday noon", "2026-08-07", "12:00", null],
+    ["offsite in Berlin office next monday", "2026-08-17", null, null],
+    ["dinner at 7", null, "19:00", null],
+    ["call mom 2pm-1pm", null, "14:00", null],
+    ["flight 11pm-5am friday", "2026-08-07", "23:00", null],
+    ["Q3 planning 12 aug 2-4", "2026-08-12", null, null],
+    ["coffee @Padella 3pm for 45 minutes", null, "15:00", 45],
+    ["all day conference 10/15", "2026-10-15", null, null],
+    ["meeting in room 4b at 3pm", null, "15:00", null],
+    ["1:1 with ryan@example.com thursday 9:30", "2026-08-13", "09:30", null],
+    ["gym tonight", "2026-08-07", null, null],
+    ["review 5m docs tomorrow", "2026-08-08", null, 5],
+    ["pick up kids at 3 at school", null, "15:00", null],
+    ["team lunch 12:30 for 1.5 hours at the office", null, "12:30", 90],
+    ["Demo for 20 people friday 2pm", "2026-08-07", "14:00", null],
+    ["May review may 5 at 10am", "2027-05-05", "10:00", null],
+    ["Budget 2025 review tomorrow at 9", "2026-08-08", "09:00", null],
+    ["call at 9 tomorrow for an hour", "2026-08-08", "09:00", 60],
+    ["watch 2h movie saturday 8pm", "2026-08-08", "20:00", 120],
+    ["board meeting tomorrow 3pm-4pm 1 hour", "2026-08-08", "15:00", null],
+    ["lunch in an hour", null, "11:12", null],
+    ["kickoff next week", "2026-08-14", null, null],
+    ["retro friday afternoon", "2026-08-07", null, null],
+    ["sprint 2 to 4 planning tomorrow", "2026-08-08", null, null],
+    ["interview at Sat Bains saturday 7pm", "2026-08-08", "19:00", null],
+    ["deploy from 10 to 11:30 tomorrow in the main conference room", "2026-08-08", "10:00", null],
+    ["workshop tomorrow for 2 hours", "2026-08-08", null, 120],
+    ["offsite friday 90 minutes", "2026-08-07", null, 90],
+
+    ["offsite all day tomorrow 2pm", "2026-08-08", null, null],
+    ["offsite all day for 2 hours", "2026-08-07", null, null],
+    ["gym for 1h for 2h", null, null, 60],
+    ["lunch tomorrow sunday", "2026-08-08", null, null],
+    ["standup tomorrow morning 9am", "2026-08-08", "09:00", null],
+    ["call tomorrow in 2 hours", "2026-08-08", "12:12", null],
+
+    ["standup 7:30", null, "07:30", null],
+    ["from 7 to 9", null, "07:00", null],
+    ["drinks 8", null, "20:00", null],
+    ["lunch at 1", null, "13:00", null],
+    ["tonight 9", "2026-08-07", "21:00", null],
+    ["dinner 7-9", null, "19:00", null],
+    ["dinner 2-4 people", null, null, null],
+    ["1 hour 30 minutes sync", null, null, 90],
+    ["sync 3pm for 1 hour and 30 minutes", null, "15:00", 90],
+    ["review 1-2pm for 1 hour 30 minutes", null, "13:00", null],
+    ["sync in 1 hour 30 minutes", null, "11:42", null],
   ];
+  const corpus = MEANT.map(([phrase]) => phrase);
+
+  it.each(MEANT)("applies every highlighted token, and nothing it does not highlight (%j)", (phrase, day, time, minutes) => {
+    const r = parse(phrase);
+    const has = (kind: QuickAddToken["kind"]) => r.tokens.some((t) => t.kind === kind);
+
+    expect(has("date")).toBe(day !== null);
+    expect(has("time")).toBe(time !== null);
+    expect(has("duration")).toBe(minutes !== null);
+    expect(has("location")).toBe(r.location != null);
+    expect(has("attendee")).toBe(r.attendees.length > 0);
+
+    for (const t of r.tokens) {
+      if (t.kind === "date") expect(isoDay(r.start!)).toBe(day);
+      if (t.kind === "date" && /^all/i.test(t.text)) expect(r.allDay).toBe(true);
+      if (t.kind === "time") expect([r.allDay, hm(r.start!)]).toEqual([false, time]);
+      if (t.kind === "duration") expect(r.durationMin).toBe(minutes);
+      if (t.kind === "location") expect(t.text).toContain(r.location);
+      if (t.kind === "attendee") {
+        expect(r.attendees.some((a) => t.text.toLowerCase().includes(a.toLowerCase()))).toBe(true);
+      }
+    }
+
+    let prevEnd = 0;
+    for (const t of [...r.tokens, ...r.ignored].sort((a, b) => a.start - b.start)) {
+      expect(t.start).toBeGreaterThanOrEqual(prevEnd);
+      expect(phrase.slice(t.start, t.end)).toBe(t.text);
+      prevEnd = t.end;
+    }
+    for (const t of r.ignored) expect(r.title).not.toContain(t.text);
+  });
 
   it("never returns a start after its end", () => {
     for (const input of corpus) {
@@ -1097,5 +1660,56 @@ describe("invariants across a broad corpus", () => {
     for (const input of corpus) {
       expect(parse(input)).toEqual(parse(input));
     }
+  });
+});
+
+describe("compound lengths", () => {
+  it.each([
+    ["1 hour 30 minutes sync", 90, "duration:1 hour 30 minutes@0-17", "sync"],
+    ["sync 1h 30m", 90, "duration:1h 30m@5-11", "sync"],
+    ["sync 1h30m", 90, "duration:1h30m@5-10", "sync"],
+    ["sync for 1 hour and 30 minutes", 90, "duration:for 1 hour and 30 minutes@5-30", "sync"],
+    ["sync for an hour and 15 minutes", 75, "duration:for an hour and 15 minutes@5-31", "sync"],
+    ["workshop 2 hrs 45 mins", 165, "duration:2 hrs 45 mins@9-22", "workshop"],
+    ["sync 1.5 hours", 90, "duration:1.5 hours@5-14", "sync"],
+    ["sync 1 hr 30 min", 90, "duration:1 hr 30 min@5-16", "sync"],
+    ["sync 90 minutes", 90, "duration:90 minutes@5-15", "sync"],
+  ])("sums adjacent hours and minutes into one length (%s)", (input, minutes, token, title) => {
+    const r = parse(input);
+    expect(r.durationMin).toBe(minutes);
+    expect(tokenSummary(r)).toEqual([token]);
+    expect(r.ignored).toEqual([]);
+    expect(r.title).toBe(title);
+  });
+
+  it("applies a compound length from a start time", () => {
+    const r = parse("sync 3pm for 1 hour 30 minutes");
+    expect(span(r)).toEqual([local(2026, 8, 7, 15, 0), local(2026, 8, 7, 16, 30)]);
+  });
+
+  it("still ignores a second, separate length", () => {
+    const r = parse("gym for 1h for 2h");
+    expect(r.durationMin).toBe(60);
+    expect(r.ignored.map((t) => t.text)).toEqual(["for 2h"]);
+  });
+
+  it("reads a compound after `in` as one offset from now", () => {
+    const r = parse("sync in 1 hour 30 minutes");
+    expect(span(r)).toEqual([local(2026, 8, 7, 11, 42), local(2026, 8, 7, 12, 12)]);
+    expect(tokenSummary(r)).toEqual(["time:in 1 hour 30 minutes@5-25"]);
+    expect(r.title).toBe("sync");
+  });
+
+  it("needs a spelled-out unit after `a` / `an`", () => {
+    const r = parse("ah 30m");
+    expect(r.durationMin).toBe(30);
+    expect(r.title).toBe("ah");
+  });
+
+  it("does not sum across a range: the range stays authoritative", () => {
+    const r = parse("review 1-2pm for 1 hour 30 minutes");
+    expect(r.durationMin).toBe(60);
+    expect(r.ignored.map((t) => t.text)).toEqual(["for 1 hour 30 minutes"]);
+    expect(r.title).toBe("review");
   });
 });

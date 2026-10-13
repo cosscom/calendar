@@ -1,0 +1,2359 @@
+{
+ "hydration": {
+  "cases": [
+   {
+    "url": "/demo",
+    "case": "control",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Tue Oct 13 2026",
+    "clientDate": 13,
+    "lang": "en-US",
+    "tz": "Europe/London",
+    "calendars": [
+     {
+      "label": "Week view, October 12 to October 18",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 13,
+      "todayShown": true,
+      "nowLineCol": 1,
+      "nowLineDate": 13,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 12",
+      "events": 16,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/demo",
+    "case": "plus9d",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Thu Oct 22 2026",
+    "clientDate": 22,
+    "lang": "en-US",
+    "tz": "Europe/London",
+    "calendars": [
+     {
+      "label": "Week view, October 19 to October 25",
+      "headers": "Mon 19 | Tue 20 | Wed 21 | Thu 22 | Fri 23 | Sat 24 | Sun 25",
+      "pill": 22,
+      "todayShown": true,
+      "nowLineCol": 3,
+      "nowLineDate": 22,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 19",
+      "events": 16,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/demo",
+    "case": "plus40d",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Sun Nov 22 2026",
+    "clientDate": 22,
+    "lang": "en-US",
+    "tz": "Europe/London",
+    "calendars": [
+     {
+      "label": "Week view, November 16 to November 22",
+      "headers": "Mon 16 | Tue 17 | Wed 18 | Thu 19 | Fri 20 | Sat 21 | Sun 22",
+      "pill": 22,
+      "todayShown": true,
+      "nowLineCol": 6,
+      "nowLineDate": 22,
+      "title": "November 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, November 16",
+      "events": 16,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/demo",
+    "case": "tokyo",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Wed Oct 14 2026",
+    "clientDate": 14,
+    "lang": "en-US",
+    "tz": "Asia/Tokyo",
+    "calendars": [
+     {
+      "label": "Week view, October 12 to October 18",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 14,
+      "todayShown": true,
+      "nowLineCol": 2,
+      "nowLineDate": 14,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 12",
+      "events": 16,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/demo",
+    "case": "kiritimati",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Wed Oct 14 2026",
+    "clientDate": 14,
+    "lang": "en-US",
+    "tz": "Pacific/Kiritimati",
+    "calendars": [
+     {
+      "label": "Week view, October 12 to October 18",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 14,
+      "todayShown": true,
+      "nowLineCol": 2,
+      "nowLineDate": 14,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 12",
+      "events": 16,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/demo",
+    "case": "losangeles",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Mon Oct 12 2026",
+    "clientDate": 12,
+    "lang": "en-US",
+    "tz": "America/Los_Angeles",
+    "calendars": [
+     {
+      "label": "Week view, October 12 to October 18",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 12,
+      "todayShown": true,
+      "nowLineCol": 0,
+      "nowLineDate": 12,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 12",
+      "events": 16,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/demo",
+    "case": "fr-FR",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Tue Oct 13 2026",
+    "clientDate": 13,
+    "lang": "fr-FR",
+    "tz": "Europe/Paris",
+    "calendars": [
+     {
+      "label": "Week view, 12 octobre to 18 octobre",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 13,
+      "todayShown": true,
+      "nowLineCol": 1,
+      "nowLineDate": 13,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "lundi 12 octobre 2026, 1 event",
+      "events": 16,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/demo",
+    "case": "ja-JP",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Wed Oct 14 2026",
+    "clientDate": 14,
+    "lang": "ja-JP",
+    "tz": "Asia/Tokyo",
+    "calendars": [
+     {
+      "label": "Week view, 10月12日 to 10月18日",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 14,
+      "todayShown": true,
+      "nowLineCol": 2,
+      "nowLineDate": 14,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "2026年10月12日月曜日, 1 event",
+      "events": 16,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/constraints",
+    "case": "control",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Tue Oct 13 2026",
+    "clientDate": 13,
+    "lang": "en-US",
+    "tz": "Europe/London",
+    "calendars": [
+     {
+      "label": "Week view, October 12 to October 18",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 13,
+      "todayShown": true,
+      "nowLineCol": 1,
+      "nowLineDate": 13,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 12",
+      "events": 4,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/constraints",
+    "case": "plus9d",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Thu Oct 22 2026",
+    "clientDate": 22,
+    "lang": "en-US",
+    "tz": "Europe/London",
+    "calendars": [
+     {
+      "label": "Week view, October 19 to October 25",
+      "headers": "Mon 19 | Tue 20 | Wed 21 | Thu 22 | Fri 23 | Sat 24 | Sun 25",
+      "pill": 22,
+      "todayShown": true,
+      "nowLineCol": 3,
+      "nowLineDate": 22,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 19",
+      "events": 4,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/constraints",
+    "case": "plus40d",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Sun Nov 22 2026",
+    "clientDate": 22,
+    "lang": "en-US",
+    "tz": "Europe/London",
+    "calendars": [
+     {
+      "label": "Week view, November 16 to November 22",
+      "headers": "Mon 16 | Tue 17 | Wed 18 | Thu 19 | Fri 20 | Sat 21 | Sun 22",
+      "pill": 22,
+      "todayShown": true,
+      "nowLineCol": 6,
+      "nowLineDate": 22,
+      "title": "November 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, November 16",
+      "events": 4,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/constraints",
+    "case": "tokyo",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Wed Oct 14 2026",
+    "clientDate": 14,
+    "lang": "en-US",
+    "tz": "Asia/Tokyo",
+    "calendars": [
+     {
+      "label": "Week view, October 12 to October 18",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 14,
+      "todayShown": true,
+      "nowLineCol": 2,
+      "nowLineDate": 14,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 12",
+      "events": 4,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/constraints",
+    "case": "kiritimati",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Wed Oct 14 2026",
+    "clientDate": 14,
+    "lang": "en-US",
+    "tz": "Pacific/Kiritimati",
+    "calendars": [
+     {
+      "label": "Week view, October 12 to October 18",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 14,
+      "todayShown": true,
+      "nowLineCol": 2,
+      "nowLineDate": 14,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 12",
+      "events": 4,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/constraints",
+    "case": "losangeles",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Mon Oct 12 2026",
+    "clientDate": 12,
+    "lang": "en-US",
+    "tz": "America/Los_Angeles",
+    "calendars": [
+     {
+      "label": "Week view, October 12 to October 18",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 12,
+      "todayShown": true,
+      "nowLineCol": 0,
+      "nowLineDate": 12,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 12",
+      "events": 4,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/constraints",
+    "case": "fr-FR",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Tue Oct 13 2026",
+    "clientDate": 13,
+    "lang": "fr-FR",
+    "tz": "Europe/Paris",
+    "calendars": [
+     {
+      "label": "Week view, 12 octobre to 18 octobre",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 13,
+      "todayShown": true,
+      "nowLineCol": 1,
+      "nowLineDate": 13,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "lundi 12 octobre 2026, no events",
+      "events": 4,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/constraints",
+    "case": "ja-JP",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Wed Oct 14 2026",
+    "clientDate": 14,
+    "lang": "ja-JP",
+    "tz": "Asia/Tokyo",
+    "calendars": [
+     {
+      "label": "Week view, 10月12日 to 10月18日",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 14,
+      "todayShown": true,
+      "nowLineCol": 2,
+      "nowLineDate": 14,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "2026年10月12日月曜日, no events",
+      "events": 4,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/playground",
+    "case": "control",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Tue Oct 13 2026",
+    "clientDate": 13,
+    "lang": "en-US",
+    "tz": "Europe/London",
+    "calendars": [
+     {
+      "label": "Week view, October 12 to October 18",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 13,
+      "todayShown": true,
+      "nowLineCol": 1,
+      "nowLineDate": 13,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 12",
+      "events": 14,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/playground",
+    "case": "plus9d",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Thu Oct 22 2026",
+    "clientDate": 22,
+    "lang": "en-US",
+    "tz": "Europe/London",
+    "calendars": [
+     {
+      "label": "Week view, October 19 to October 25",
+      "headers": "Mon 19 | Tue 20 | Wed 21 | Thu 22 | Fri 23 | Sat 24 | Sun 25",
+      "pill": 22,
+      "todayShown": true,
+      "nowLineCol": 3,
+      "nowLineDate": 22,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 19",
+      "events": 14,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/playground",
+    "case": "plus40d",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Sun Nov 22 2026",
+    "clientDate": 22,
+    "lang": "en-US",
+    "tz": "Europe/London",
+    "calendars": [
+     {
+      "label": "Week view, November 16 to November 22",
+      "headers": "Mon 16 | Tue 17 | Wed 18 | Thu 19 | Fri 20 | Sat 21 | Sun 22",
+      "pill": 22,
+      "todayShown": true,
+      "nowLineCol": 6,
+      "nowLineDate": 22,
+      "title": "November 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, November 16",
+      "events": 14,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/playground",
+    "case": "tokyo",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Wed Oct 14 2026",
+    "clientDate": 14,
+    "lang": "en-US",
+    "tz": "Asia/Tokyo",
+    "calendars": [
+     {
+      "label": "Week view, October 12 to October 18",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 14,
+      "todayShown": true,
+      "nowLineCol": 2,
+      "nowLineDate": 14,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 12",
+      "events": 14,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/playground",
+    "case": "kiritimati",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Wed Oct 14 2026",
+    "clientDate": 14,
+    "lang": "en-US",
+    "tz": "Pacific/Kiritimati",
+    "calendars": [
+     {
+      "label": "Week view, October 12 to October 18",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 14,
+      "todayShown": true,
+      "nowLineCol": 2,
+      "nowLineDate": 14,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 12",
+      "events": 14,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/playground",
+    "case": "losangeles",
+    "run": 0,
+    "overlap": "packages/kloq/src/timeline/timeline-context-menu.tsx",
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Mon Oct 12 2026",
+    "clientDate": 12,
+    "lang": "en-US",
+    "tz": "America/Los_Angeles",
+    "calendars": [
+     {
+      "label": "Week view, October 12 to October 18",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 12,
+      "todayShown": true,
+      "nowLineCol": 0,
+      "nowLineDate": 12,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 12",
+      "events": 14,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/playground",
+    "case": "fr-FR",
+    "run": 0,
+    "overlap": "packages/kloq/src/timeline/timeline-context-menu.tsx",
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Tue Oct 13 2026",
+    "clientDate": 13,
+    "lang": "fr-FR",
+    "tz": "Europe/Paris",
+    "calendars": [
+     {
+      "label": "Week view, October 12 to October 18",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 13,
+      "todayShown": true,
+      "nowLineCol": 1,
+      "nowLineDate": 13,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 12",
+      "events": 14,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/playground",
+    "case": "ja-JP",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Wed Oct 14 2026",
+    "clientDate": 14,
+    "lang": "ja-JP",
+    "tz": "Asia/Tokyo",
+    "calendars": [
+     {
+      "label": "Week view, October 12 to October 18",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 14,
+      "todayShown": true,
+      "nowLineCol": 2,
+      "nowLineDate": 14,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 12",
+      "events": 14,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs",
+    "case": "control",
+    "run": 0,
+    "overlap": "src/lib/tools.ts",
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Tue Oct 13 2026",
+    "clientDate": 13,
+    "lang": "en-US",
+    "tz": "Europe/London",
+    "calendars": [
+     {
+      "label": "Week view, October 12 to October 18",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 13,
+      "todayShown": true,
+      "nowLineCol": 1,
+      "nowLineDate": 13,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 12",
+      "events": 16,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs",
+    "case": "plus9d",
+    "run": 0,
+    "overlap": "src/lib/tools.ts",
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Thu Oct 22 2026",
+    "clientDate": 22,
+    "lang": "en-US",
+    "tz": "Europe/London",
+    "calendars": [
+     {
+      "label": "Week view, October 19 to October 25",
+      "headers": "Mon 19 | Tue 20 | Wed 21 | Thu 22 | Fri 23 | Sat 24 | Sun 25",
+      "pill": 22,
+      "todayShown": true,
+      "nowLineCol": 3,
+      "nowLineDate": 22,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 19",
+      "events": 16,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs",
+    "case": "plus40d",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Sun Nov 22 2026",
+    "clientDate": 22,
+    "lang": "en-US",
+    "tz": "Europe/London",
+    "calendars": [
+     {
+      "label": "Week view, November 16 to November 22",
+      "headers": "Mon 16 | Tue 17 | Wed 18 | Thu 19 | Fri 20 | Sat 21 | Sun 22",
+      "pill": 22,
+      "todayShown": true,
+      "nowLineCol": 6,
+      "nowLineDate": 22,
+      "title": "November 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, November 16",
+      "events": 16,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs",
+    "case": "tokyo",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Wed Oct 14 2026",
+    "clientDate": 14,
+    "lang": "en-US",
+    "tz": "Asia/Tokyo",
+    "calendars": [
+     {
+      "label": "Week view, October 12 to October 18",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 14,
+      "todayShown": true,
+      "nowLineCol": 2,
+      "nowLineDate": 14,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 12",
+      "events": 16,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs",
+    "case": "kiritimati",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Wed Oct 14 2026",
+    "clientDate": 14,
+    "lang": "en-US",
+    "tz": "Pacific/Kiritimati",
+    "calendars": [
+     {
+      "label": "Week view, October 12 to October 18",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 14,
+      "todayShown": true,
+      "nowLineCol": 2,
+      "nowLineDate": 14,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 12",
+      "events": 16,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs",
+    "case": "losangeles",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Mon Oct 12 2026",
+    "clientDate": 12,
+    "lang": "en-US",
+    "tz": "America/Los_Angeles",
+    "calendars": [
+     {
+      "label": "Week view, October 12 to October 18",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 12,
+      "todayShown": true,
+      "nowLineCol": 0,
+      "nowLineDate": 12,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 12",
+      "events": 16,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs",
+    "case": "fr-FR",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Tue Oct 13 2026",
+    "clientDate": 13,
+    "lang": "fr-FR",
+    "tz": "Europe/Paris",
+    "calendars": [
+     {
+      "label": "Week view, 12 octobre to 18 octobre",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 13,
+      "todayShown": true,
+      "nowLineCol": 1,
+      "nowLineDate": 13,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "lundi 12 octobre 2026, 1 event",
+      "events": 16,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs",
+    "case": "ja-JP",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Wed Oct 14 2026",
+    "clientDate": 14,
+    "lang": "ja-JP",
+    "tz": "Asia/Tokyo",
+    "calendars": [
+     {
+      "label": "Week view, 10月12日 to 10月18日",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 14,
+      "todayShown": true,
+      "nowLineCol": 2,
+      "nowLineDate": 14,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "2026年10月12日月曜日, 1 event",
+      "events": 16,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/views",
+    "case": "control",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Tue Oct 13 2026",
+    "clientDate": 13,
+    "lang": "en-US",
+    "tz": "Europe/London",
+    "calendars": [
+     {
+      "label": "Week view, October 12 to October 18",
+      "headers": "M Mon 12 | T Tue 13 | W Wed 14 | T Thu 15 | F Fri 16 | S Sat 17 | S Sun 18",
+      "pill": 13,
+      "todayShown": true,
+      "nowLineCol": 1,
+      "nowLineDate": 13,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 12",
+      "events": 14,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/views",
+    "case": "plus9d",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Thu Oct 22 2026",
+    "clientDate": 22,
+    "lang": "en-US",
+    "tz": "Europe/London",
+    "calendars": [
+     {
+      "label": "Week view, October 19 to October 25",
+      "headers": "M Mon 19 | T Tue 20 | W Wed 21 | T Thu 22 | F Fri 23 | S Sat 24 | S Sun 25",
+      "pill": 22,
+      "todayShown": true,
+      "nowLineCol": 3,
+      "nowLineDate": 22,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 19",
+      "events": 14,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/views",
+    "case": "plus40d",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Sun Nov 22 2026",
+    "clientDate": 22,
+    "lang": "en-US",
+    "tz": "Europe/London",
+    "calendars": [
+     {
+      "label": "Week view, November 16 to November 22",
+      "headers": "M Mon 16 | T Tue 17 | W Wed 18 | T Thu 19 | F Fri 20 | S Sat 21 | S Sun 22",
+      "pill": 22,
+      "todayShown": true,
+      "nowLineCol": 6,
+      "nowLineDate": 22,
+      "title": "November 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, November 16",
+      "events": 14,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/views",
+    "case": "tokyo",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Wed Oct 14 2026",
+    "clientDate": 14,
+    "lang": "en-US",
+    "tz": "Asia/Tokyo",
+    "calendars": [
+     {
+      "label": "Week view, October 12 to October 18",
+      "headers": "M Mon 12 | T Tue 13 | W Wed 14 | T Thu 15 | F Fri 16 | S Sat 17 | S Sun 18",
+      "pill": 14,
+      "todayShown": true,
+      "nowLineCol": 2,
+      "nowLineDate": 14,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 12",
+      "events": 14,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/views",
+    "case": "kiritimati",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Wed Oct 14 2026",
+    "clientDate": 14,
+    "lang": "en-US",
+    "tz": "Pacific/Kiritimati",
+    "calendars": [
+     {
+      "label": "Week view, October 12 to October 18",
+      "headers": "M Mon 12 | T Tue 13 | W Wed 14 | T Thu 15 | F Fri 16 | S Sat 17 | S Sun 18",
+      "pill": 14,
+      "todayShown": true,
+      "nowLineCol": 2,
+      "nowLineDate": 14,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 12",
+      "events": 14,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/views",
+    "case": "losangeles",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Mon Oct 12 2026",
+    "clientDate": 12,
+    "lang": "en-US",
+    "tz": "America/Los_Angeles",
+    "calendars": [
+     {
+      "label": "Week view, October 12 to October 18",
+      "headers": "M Mon 12 | T Tue 13 | W Wed 14 | T Thu 15 | F Fri 16 | S Sat 17 | S Sun 18",
+      "pill": 12,
+      "todayShown": true,
+      "nowLineCol": 0,
+      "nowLineDate": 12,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 12",
+      "events": 14,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/views",
+    "case": "fr-FR",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Tue Oct 13 2026",
+    "clientDate": 13,
+    "lang": "fr-FR",
+    "tz": "Europe/Paris",
+    "calendars": [
+     {
+      "label": "Week view, 12 octobre to 18 octobre",
+      "headers": "L Mon 12 | M Tue 13 | M Wed 14 | J Thu 15 | V Fri 16 | S Sat 17 | D Sun 18",
+      "pill": 13,
+      "todayShown": true,
+      "nowLineCol": 1,
+      "nowLineDate": 13,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "lundi 12 octobre 2026, 1 event",
+      "events": 14,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/views",
+    "case": "ja-JP",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Wed Oct 14 2026",
+    "clientDate": 14,
+    "lang": "ja-JP",
+    "tz": "Asia/Tokyo",
+    "calendars": [
+     {
+      "label": "Week view, 10月12日 to 10月18日",
+      "headers": "月 Mon 12 | 火 Tue 13 | 水 Wed 14 | 木 Thu 15 | 金 Fri 16 | 土 Sat 17 | 日 Sun 18",
+      "pill": 14,
+      "todayShown": true,
+      "nowLineCol": 2,
+      "nowLineDate": 14,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "2026年10月12日月曜日, 1 event",
+      "events": 14,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/",
+    "case": "control",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Tue Oct 13 2026",
+    "clientDate": 13,
+    "lang": "en-US",
+    "tz": "Europe/London",
+    "calendars": [
+     {
+      "label": "Week view, October 12 to October 18",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 13,
+      "todayShown": true,
+      "nowLineCol": 1,
+      "nowLineDate": 13,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 12",
+      "events": 16,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/",
+    "case": "plus9d",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Thu Oct 22 2026",
+    "clientDate": 22,
+    "lang": "en-US",
+    "tz": "Europe/London",
+    "calendars": [
+     {
+      "label": "Week view, October 19 to October 25",
+      "headers": "Mon 19 | Tue 20 | Wed 21 | Thu 22 | Fri 23 | Sat 24 | Sun 25",
+      "pill": 22,
+      "todayShown": true,
+      "nowLineCol": 3,
+      "nowLineDate": 22,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 19",
+      "events": 16,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/",
+    "case": "plus40d",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Sun Nov 22 2026",
+    "clientDate": 22,
+    "lang": "en-US",
+    "tz": "Europe/London",
+    "calendars": [
+     {
+      "label": "Week view, November 16 to November 22",
+      "headers": "Mon 16 | Tue 17 | Wed 18 | Thu 19 | Fri 20 | Sat 21 | Sun 22",
+      "pill": 22,
+      "todayShown": true,
+      "nowLineCol": 6,
+      "nowLineDate": 22,
+      "title": "November 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, November 16",
+      "events": 16,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/",
+    "case": "tokyo",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Wed Oct 14 2026",
+    "clientDate": 14,
+    "lang": "en-US",
+    "tz": "Asia/Tokyo",
+    "calendars": [
+     {
+      "label": "Week view, October 12 to October 18",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 14,
+      "todayShown": true,
+      "nowLineCol": 2,
+      "nowLineDate": 14,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 12",
+      "events": 16,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/",
+    "case": "kiritimati",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Wed Oct 14 2026",
+    "clientDate": 14,
+    "lang": "en-US",
+    "tz": "Pacific/Kiritimati",
+    "calendars": [
+     {
+      "label": "Week view, October 12 to October 18",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 14,
+      "todayShown": true,
+      "nowLineCol": 2,
+      "nowLineDate": 14,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 12",
+      "events": 16,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/",
+    "case": "losangeles",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Mon Oct 12 2026",
+    "clientDate": 12,
+    "lang": "en-US",
+    "tz": "America/Los_Angeles",
+    "calendars": [
+     {
+      "label": "Week view, October 12 to October 18",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 12,
+      "todayShown": true,
+      "nowLineCol": 0,
+      "nowLineDate": 12,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 12",
+      "events": 16,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/",
+    "case": "fr-FR",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Tue Oct 13 2026",
+    "clientDate": 13,
+    "lang": "fr-FR",
+    "tz": "Europe/Paris",
+    "calendars": [
+     {
+      "label": "Week view, 12 octobre to 18 octobre",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 13,
+      "todayShown": true,
+      "nowLineCol": 1,
+      "nowLineDate": 13,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "lundi 12 octobre 2026, 1 event",
+      "events": 16,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/",
+    "case": "ja-JP",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Wed Oct 14 2026",
+    "clientDate": 14,
+    "lang": "ja-JP",
+    "tz": "Asia/Tokyo",
+    "calendars": [
+     {
+      "label": "Week view, 10月12日 to 10月18日",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 14,
+      "todayShown": true,
+      "nowLineCol": 2,
+      "nowLineDate": 14,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "2026年10月12日月曜日, 1 event",
+      "events": 16,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/examples/multi-timezone",
+    "case": "control",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Tue Oct 13 2026",
+    "clientDate": 13,
+    "lang": "en-US",
+    "tz": "Europe/London",
+    "calendars": [
+     {
+      "label": "3 day view, October 13 to October 15",
+      "headers": "Tue 13 | Wed 14 | Thu 15",
+      "pill": 13,
+      "todayShown": true,
+      "nowLineCol": 0,
+      "nowLineDate": 13,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Tuesday, October 13",
+      "events": 11,
+      "firstHour": "8 PM9 AM1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/examples/multi-timezone",
+    "case": "plus9d",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Thu Oct 22 2026",
+    "clientDate": 22,
+    "lang": "en-US",
+    "tz": "Europe/London",
+    "calendars": [
+     {
+      "label": "3 day view, October 22 to October 24",
+      "headers": "Thu 22 | Fri 23 | Sat 24",
+      "pill": 22,
+      "todayShown": true,
+      "nowLineCol": 0,
+      "nowLineDate": 22,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Thursday, October 22",
+      "events": 11,
+      "firstHour": "8 PM9 AM1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/examples/multi-timezone",
+    "case": "plus40d",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Sun Nov 22 2026",
+    "clientDate": 22,
+    "lang": "en-US",
+    "tz": "Europe/London",
+    "calendars": [
+     {
+      "label": "3 day view, November 22 to November 24",
+      "headers": "Sun 22 | Mon 23 | Tue 24",
+      "pill": 22,
+      "todayShown": true,
+      "nowLineCol": 0,
+      "nowLineDate": 22,
+      "title": "November 2026",
+      "monthToday": null,
+      "firstColumn": "Sunday, November 22",
+      "events": 11,
+      "firstHour": "8 PM10 AM1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/examples/multi-timezone",
+    "case": "tokyo",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Wed Oct 14 2026",
+    "clientDate": 14,
+    "lang": "en-US",
+    "tz": "Asia/Tokyo",
+    "calendars": [
+     {
+      "label": "3 day view, October 13 to October 15",
+      "headers": "Tue 13 | Wed 14 | Thu 15",
+      "pill": 13,
+      "todayShown": true,
+      "nowLineCol": 0,
+      "nowLineDate": 13,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Tuesday, October 13",
+      "events": 7,
+      "firstHour": "8 PM9 AM1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/examples/multi-timezone",
+    "case": "kiritimati",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Wed Oct 14 2026",
+    "clientDate": 14,
+    "lang": "en-US",
+    "tz": "Pacific/Kiritimati",
+    "calendars": [
+     {
+      "label": "3 day view, October 13 to October 15",
+      "headers": "Tue 13 | Wed 14 | Thu 15",
+      "pill": 13,
+      "todayShown": true,
+      "nowLineCol": 0,
+      "nowLineDate": 13,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Tuesday, October 13",
+      "events": 7,
+      "firstHour": "8 PM9 AM1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/examples/multi-timezone",
+    "case": "losangeles",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Mon Oct 12 2026",
+    "clientDate": 12,
+    "lang": "en-US",
+    "tz": "America/Los_Angeles",
+    "calendars": [
+     {
+      "label": "3 day view, October 13 to October 15",
+      "headers": "Tue 13 | Wed 14 | Thu 15",
+      "pill": 13,
+      "todayShown": false,
+      "nowLineCol": 0,
+      "nowLineDate": 13,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Tuesday, October 13",
+      "events": 7,
+      "firstHour": "8 PM9 AM1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/examples/multi-timezone",
+    "case": "fr-FR",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Tue Oct 13 2026",
+    "clientDate": 13,
+    "lang": "fr-FR",
+    "tz": "Europe/Paris",
+    "calendars": [
+     {
+      "label": "3 day view, 13 octobre to 15 octobre",
+      "headers": "Tue 13 | Wed 14 | Thu 15",
+      "pill": 13,
+      "todayShown": true,
+      "nowLineCol": 0,
+      "nowLineDate": 13,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "mardi 13 octobre 2026, 4 events",
+      "events": 11,
+      "firstHour": "8 PM9 AM1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/examples/multi-timezone",
+    "case": "ja-JP",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Wed Oct 14 2026",
+    "clientDate": 14,
+    "lang": "ja-JP",
+    "tz": "Asia/Tokyo",
+    "calendars": [
+     {
+      "label": "3 day view, 10月13日 to 10月15日",
+      "headers": "Tue 13 | Wed 14 | Thu 15",
+      "pill": 13,
+      "todayShown": true,
+      "nowLineCol": 0,
+      "nowLineDate": 13,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "2026年10月13日火曜日, no events",
+      "events": 7,
+      "firstHour": "8 PM9 AM1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/examples/conference-agenda",
+    "case": "control",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Tue Oct 13 2026",
+    "clientDate": 13,
+    "lang": "en-US",
+    "tz": "Europe/London",
+    "calendars": [
+     {
+      "label": "Agenda view, 14 October to 12 November",
+      "headers": "",
+      "pill": null,
+      "todayShown": false,
+      "nowLineCol": null,
+      "nowLineDate": null,
+      "title": null,
+      "monthToday": null,
+      "firstColumn": null,
+      "events": 19,
+      "firstHour": null
+     }
+    ]
+   },
+   {
+    "url": "/docs/examples/conference-agenda",
+    "case": "plus9d",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Thu Oct 22 2026",
+    "clientDate": 22,
+    "lang": "en-US",
+    "tz": "Europe/London",
+    "calendars": [
+     {
+      "label": "Agenda view, 21 October to 19 November",
+      "headers": "",
+      "pill": null,
+      "todayShown": false,
+      "nowLineCol": null,
+      "nowLineDate": null,
+      "title": null,
+      "monthToday": null,
+      "firstColumn": null,
+      "events": 19,
+      "firstHour": null
+     }
+    ]
+   },
+   {
+    "url": "/docs/examples/conference-agenda",
+    "case": "plus40d",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Sun Nov 22 2026",
+    "clientDate": 22,
+    "lang": "en-US",
+    "tz": "Europe/London",
+    "calendars": [
+     {
+      "label": "Agenda view, 18 November to 17 December",
+      "headers": "",
+      "pill": null,
+      "todayShown": false,
+      "nowLineCol": null,
+      "nowLineDate": null,
+      "title": null,
+      "monthToday": null,
+      "firstColumn": null,
+      "events": 19,
+      "firstHour": null
+     }
+    ]
+   },
+   {
+    "url": "/docs/examples/conference-agenda",
+    "case": "tokyo",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Wed Oct 14 2026",
+    "clientDate": 14,
+    "lang": "en-US",
+    "tz": "Asia/Tokyo",
+    "calendars": [
+     {
+      "label": "Agenda view, 14 October to 12 November",
+      "headers": "",
+      "pill": null,
+      "todayShown": false,
+      "nowLineCol": null,
+      "nowLineDate": null,
+      "title": null,
+      "monthToday": null,
+      "firstColumn": null,
+      "events": 19,
+      "firstHour": null
+     }
+    ]
+   },
+   {
+    "url": "/docs/examples/conference-agenda",
+    "case": "kiritimati",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Wed Oct 14 2026",
+    "clientDate": 14,
+    "lang": "en-US",
+    "tz": "Pacific/Kiritimati",
+    "calendars": [
+     {
+      "label": "Agenda view, 14 October to 12 November",
+      "headers": "",
+      "pill": null,
+      "todayShown": false,
+      "nowLineCol": null,
+      "nowLineDate": null,
+      "title": null,
+      "monthToday": null,
+      "firstColumn": null,
+      "events": 19,
+      "firstHour": null
+     }
+    ]
+   },
+   {
+    "url": "/docs/examples/conference-agenda",
+    "case": "losangeles",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Mon Oct 12 2026",
+    "clientDate": 12,
+    "lang": "en-US",
+    "tz": "America/Los_Angeles",
+    "calendars": [
+     {
+      "label": "Agenda view, 14 October to 12 November",
+      "headers": "",
+      "pill": null,
+      "todayShown": false,
+      "nowLineCol": null,
+      "nowLineDate": null,
+      "title": null,
+      "monthToday": null,
+      "firstColumn": null,
+      "events": 19,
+      "firstHour": null
+     }
+    ]
+   },
+   {
+    "url": "/docs/examples/conference-agenda",
+    "case": "fr-FR",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Tue Oct 13 2026",
+    "clientDate": 13,
+    "lang": "fr-FR",
+    "tz": "Europe/Paris",
+    "calendars": [
+     {
+      "label": "Agenda view, 14 October to 12 November",
+      "headers": "",
+      "pill": null,
+      "todayShown": false,
+      "nowLineCol": null,
+      "nowLineDate": null,
+      "title": null,
+      "monthToday": null,
+      "firstColumn": null,
+      "events": 19,
+      "firstHour": null
+     }
+    ]
+   },
+   {
+    "url": "/docs/examples/conference-agenda",
+    "case": "ja-JP",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Wed Oct 14 2026",
+    "clientDate": 14,
+    "lang": "ja-JP",
+    "tz": "Asia/Tokyo",
+    "calendars": [
+     {
+      "label": "Agenda view, 14 October to 12 November",
+      "headers": "",
+      "pill": null,
+      "todayShown": false,
+      "nowLineCol": null,
+      "nowLineDate": null,
+      "title": null,
+      "monthToday": null,
+      "firstColumn": null,
+      "events": 19,
+      "firstHour": null
+     }
+    ]
+   },
+   {
+    "url": "/docs/examples/linked-calendars",
+    "case": "control",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Tue Oct 13 2026",
+    "clientDate": 13,
+    "lang": "en-US",
+    "tz": "Europe/London",
+    "calendars": [
+     {
+      "label": "Month view, September 28 to November 8",
+      "headers": "Mon | Tue | Wed | Thu | Fri | Sat | Sun",
+      "pill": null,
+      "todayShown": false,
+      "nowLineCol": null,
+      "nowLineDate": null,
+      "title": null,
+      "monthToday": "13",
+      "firstColumn": null,
+      "events": 0,
+      "firstHour": null
+     },
+     {
+      "label": "Day view, October 13",
+      "headers": "Tue 13",
+      "pill": 13,
+      "todayShown": true,
+      "nowLineCol": 0,
+      "nowLineDate": 13,
+      "title": null,
+      "monthToday": null,
+      "firstColumn": "Tuesday, October 13",
+      "events": 4,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/examples/linked-calendars",
+    "case": "plus9d",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Thu Oct 22 2026",
+    "clientDate": 22,
+    "lang": "en-US",
+    "tz": "Europe/London",
+    "calendars": [
+     {
+      "label": "Month view, September 28 to November 8",
+      "headers": "Mon | Tue | Wed | Thu | Fri | Sat | Sun",
+      "pill": null,
+      "todayShown": false,
+      "nowLineCol": null,
+      "nowLineDate": null,
+      "title": null,
+      "monthToday": "22",
+      "firstColumn": null,
+      "events": 0,
+      "firstHour": null
+     },
+     {
+      "label": "Day view, October 22",
+      "headers": "Thu 22",
+      "pill": 22,
+      "todayShown": true,
+      "nowLineCol": 0,
+      "nowLineDate": 22,
+      "title": null,
+      "monthToday": null,
+      "firstColumn": "Thursday, October 22",
+      "events": 4,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/examples/linked-calendars",
+    "case": "plus40d",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Sun Nov 22 2026",
+    "clientDate": 22,
+    "lang": "en-US",
+    "tz": "Europe/London",
+    "calendars": [
+     {
+      "label": "Month view, October 26 to December 6",
+      "headers": "Mon | Tue | Wed | Thu | Fri | Sat | Sun",
+      "pill": null,
+      "todayShown": false,
+      "nowLineCol": null,
+      "nowLineDate": null,
+      "title": null,
+      "monthToday": "22",
+      "firstColumn": null,
+      "events": 0,
+      "firstHour": null
+     },
+     {
+      "label": "Day view, November 22",
+      "headers": "Sun 22",
+      "pill": 22,
+      "todayShown": true,
+      "nowLineCol": 0,
+      "nowLineDate": 22,
+      "title": null,
+      "monthToday": null,
+      "firstColumn": "Sunday, November 22",
+      "events": 4,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/examples/linked-calendars",
+    "case": "tokyo",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Wed Oct 14 2026",
+    "clientDate": 14,
+    "lang": "en-US",
+    "tz": "Asia/Tokyo",
+    "calendars": [
+     {
+      "label": "Month view, September 28 to November 8",
+      "headers": "Mon | Tue | Wed | Thu | Fri | Sat | Sun",
+      "pill": null,
+      "todayShown": false,
+      "nowLineCol": null,
+      "nowLineDate": null,
+      "title": null,
+      "monthToday": "14",
+      "firstColumn": null,
+      "events": 0,
+      "firstHour": null
+     },
+     {
+      "label": "Day view, October 14",
+      "headers": "Wed 14",
+      "pill": 14,
+      "todayShown": true,
+      "nowLineCol": 0,
+      "nowLineDate": 14,
+      "title": null,
+      "monthToday": null,
+      "firstColumn": "Wednesday, October 14",
+      "events": 4,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/examples/linked-calendars",
+    "case": "kiritimati",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Wed Oct 14 2026",
+    "clientDate": 14,
+    "lang": "en-US",
+    "tz": "Pacific/Kiritimati",
+    "calendars": [
+     {
+      "label": "Month view, September 28 to November 8",
+      "headers": "Mon | Tue | Wed | Thu | Fri | Sat | Sun",
+      "pill": null,
+      "todayShown": false,
+      "nowLineCol": null,
+      "nowLineDate": null,
+      "title": null,
+      "monthToday": "14",
+      "firstColumn": null,
+      "events": 0,
+      "firstHour": null
+     },
+     {
+      "label": "Day view, October 14",
+      "headers": "Wed 14",
+      "pill": 14,
+      "todayShown": true,
+      "nowLineCol": 0,
+      "nowLineDate": 14,
+      "title": null,
+      "monthToday": null,
+      "firstColumn": "Wednesday, October 14",
+      "events": 4,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/examples/linked-calendars",
+    "case": "losangeles",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Mon Oct 12 2026",
+    "clientDate": 12,
+    "lang": "en-US",
+    "tz": "America/Los_Angeles",
+    "calendars": [
+     {
+      "label": "Month view, September 28 to November 8",
+      "headers": "Mon | Tue | Wed | Thu | Fri | Sat | Sun",
+      "pill": null,
+      "todayShown": false,
+      "nowLineCol": null,
+      "nowLineDate": null,
+      "title": null,
+      "monthToday": "12",
+      "firstColumn": null,
+      "events": 0,
+      "firstHour": null
+     },
+     {
+      "label": "Day view, October 12",
+      "headers": "Mon 12",
+      "pill": 12,
+      "todayShown": true,
+      "nowLineCol": 0,
+      "nowLineDate": 12,
+      "title": null,
+      "monthToday": null,
+      "firstColumn": "Monday, October 12",
+      "events": 4,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/examples/linked-calendars",
+    "case": "fr-FR",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Tue Oct 13 2026",
+    "clientDate": 13,
+    "lang": "fr-FR",
+    "tz": "Europe/Paris",
+    "calendars": [
+     {
+      "label": "Month view, 28 septembre to 8 novembre",
+      "headers": "Mon | Tue | Wed | Thu | Fri | Sat | Sun",
+      "pill": null,
+      "todayShown": false,
+      "nowLineCol": null,
+      "nowLineDate": null,
+      "title": null,
+      "monthToday": "13",
+      "firstColumn": null,
+      "events": 0,
+      "firstHour": null
+     },
+     {
+      "label": "Day view, 13 octobre",
+      "headers": "Tue 13",
+      "pill": 13,
+      "todayShown": true,
+      "nowLineCol": 0,
+      "nowLineDate": 13,
+      "title": null,
+      "monthToday": null,
+      "firstColumn": "mardi 13 octobre 2026, 4 events",
+      "events": 4,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/examples/linked-calendars",
+    "case": "ja-JP",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Wed Oct 14 2026",
+    "clientDate": 14,
+    "lang": "ja-JP",
+    "tz": "Asia/Tokyo",
+    "calendars": [
+     {
+      "label": "Month view, 9月28日 to 11月8日",
+      "headers": "Mon | Tue | Wed | Thu | Fri | Sat | Sun",
+      "pill": null,
+      "todayShown": false,
+      "nowLineCol": null,
+      "nowLineDate": null,
+      "title": null,
+      "monthToday": "14",
+      "firstColumn": null,
+      "events": 0,
+      "firstHour": null
+     },
+     {
+      "label": "Day view, 10月14日",
+      "headers": "Wed 14",
+      "pill": 14,
+      "todayShown": true,
+      "nowLineCol": 0,
+      "nowLineDate": 14,
+      "title": null,
+      "monthToday": null,
+      "firstColumn": "2026年10月14日水曜日, 4 events",
+      "events": 4,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/examples/url-state",
+    "case": "control",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Tue Oct 13 2026",
+    "clientDate": 13,
+    "lang": "en-US",
+    "tz": "Europe/London",
+    "calendars": [
+     {
+      "label": "Week view, October 12 to October 18",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 13,
+      "todayShown": true,
+      "nowLineCol": 1,
+      "nowLineDate": 13,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 12",
+      "events": 14,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/examples/url-state",
+    "case": "plus9d",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Thu Oct 22 2026",
+    "clientDate": 22,
+    "lang": "en-US",
+    "tz": "Europe/London",
+    "calendars": [
+     {
+      "label": "Week view, October 19 to October 25",
+      "headers": "Mon 19 | Tue 20 | Wed 21 | Thu 22 | Fri 23 | Sat 24 | Sun 25",
+      "pill": 22,
+      "todayShown": true,
+      "nowLineCol": 3,
+      "nowLineDate": 22,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 19",
+      "events": 14,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/examples/url-state",
+    "case": "plus40d",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Sun Nov 22 2026",
+    "clientDate": 22,
+    "lang": "en-US",
+    "tz": "Europe/London",
+    "calendars": [
+     {
+      "label": "Week view, November 16 to November 22",
+      "headers": "Mon 16 | Tue 17 | Wed 18 | Thu 19 | Fri 20 | Sat 21 | Sun 22",
+      "pill": 22,
+      "todayShown": true,
+      "nowLineCol": 6,
+      "nowLineDate": 22,
+      "title": "November 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, November 16",
+      "events": 14,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/examples/url-state",
+    "case": "tokyo",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Wed Oct 14 2026",
+    "clientDate": 14,
+    "lang": "en-US",
+    "tz": "Asia/Tokyo",
+    "calendars": [
+     {
+      "label": "Week view, October 12 to October 18",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 14,
+      "todayShown": true,
+      "nowLineCol": 2,
+      "nowLineDate": 14,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 12",
+      "events": 14,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/examples/url-state",
+    "case": "kiritimati",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Wed Oct 14 2026",
+    "clientDate": 14,
+    "lang": "en-US",
+    "tz": "Pacific/Kiritimati",
+    "calendars": [
+     {
+      "label": "Week view, October 12 to October 18",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 14,
+      "todayShown": true,
+      "nowLineCol": 2,
+      "nowLineDate": 14,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 12",
+      "events": 14,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/examples/url-state",
+    "case": "losangeles",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Mon Oct 12 2026",
+    "clientDate": 12,
+    "lang": "en-US",
+    "tz": "America/Los_Angeles",
+    "calendars": [
+     {
+      "label": "Week view, October 12 to October 18",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 12,
+      "todayShown": true,
+      "nowLineCol": 0,
+      "nowLineDate": 12,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "Monday, October 12",
+      "events": 14,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/examples/url-state",
+    "case": "fr-FR",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Tue Oct 13 2026",
+    "clientDate": 13,
+    "lang": "fr-FR",
+    "tz": "Europe/Paris",
+    "calendars": [
+     {
+      "label": "Week view, 12 octobre to 18 octobre",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 13,
+      "todayShown": true,
+      "nowLineCol": 1,
+      "nowLineDate": 13,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "lundi 12 octobre 2026, 1 event",
+      "events": 14,
+      "firstHour": "1 AM"
+     }
+    ]
+   },
+   {
+    "url": "/docs/examples/url-state",
+    "case": "ja-JP",
+    "run": 0,
+    "overlap": null,
+    "hydrationErrors": [],
+    "otherErrors": [],
+    "clientToday": "Wed Oct 14 2026",
+    "clientDate": 14,
+    "lang": "ja-JP",
+    "tz": "Asia/Tokyo",
+    "calendars": [
+     {
+      "label": "Week view, 10月12日 to 10月18日",
+      "headers": "Mon 12 | Tue 13 | Wed 14 | Thu 15 | Fri 16 | Sat 17 | Sun 18",
+      "pill": 14,
+      "todayShown": true,
+      "nowLineCol": 2,
+      "nowLineDate": 14,
+      "title": "October 2026",
+      "monthToday": null,
+      "firstColumn": "2026年10月12日月曜日, 1 event",
+      "events": 14,
+      "firstHour": "1 AM"
+     }
+    ]
+   }
+  ],
+  "serverHtml": {
+   "/demo": {
+    "dayHeaders": 0,
+    "events": 0,
+    "regionLabels": [
+     "Week view"
+    ],
+    "titles": [],
+    "suppress": false
+   },
+   "/docs/constraints": {
+    "dayHeaders": 0,
+    "events": 0,
+    "regionLabels": [
+     "Week view"
+    ],
+    "titles": [],
+    "suppress": false
+   },
+   "/docs/playground": {
+    "dayHeaders": 0,
+    "events": 0,
+    "regionLabels": [
+     "Week view"
+    ],
+    "titles": [],
+    "suppress": false
+   },
+   "/docs": {
+    "dayHeaders": 0,
+    "events": 0,
+    "regionLabels": [],
+    "titles": [],
+    "suppress": false
+   },
+   "/docs/views": {
+    "dayHeaders": 0,
+    "events": 0,
+    "regionLabels": [
+     "Week view"
+    ],
+    "titles": [],
+    "suppress": false
+   },
+   "/": {
+    "dayHeaders": 0,
+    "events": 0,
+    "regionLabels": [],
+    "titles": [],
+    "suppress": false
+   },
+   "/docs/examples/multi-timezone": {
+    "dayHeaders": 0,
+    "events": 0,
+    "regionLabels": [
+     "3 day view"
+    ],
+    "titles": [],
+    "suppress": false
+   },
+   "/docs/examples/conference-agenda": {
+    "dayHeaders": 0,
+    "events": 0,
+    "regionLabels": [
+     "Agenda view, 14 October to 12 November"
+    ],
+    "titles": [],
+    "suppress": false
+   },
+   "/docs/examples/linked-calendars": {
+    "dayHeaders": 0,
+    "events": 0,
+    "regionLabels": [
+     "Month view",
+     "Day view"
+    ],
+    "titles": [],
+    "suppress": false
+   },
+   "/docs/examples/url-state": {
+    "dayHeaders": 0,
+    "events": 0,
+    "regionLabels": [
+     "Week view"
+    ],
+    "titles": [],
+    "suppress": false
+   }
+  }
+ }
+}

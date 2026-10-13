@@ -10,14 +10,20 @@
  * a tree that is perfectly up to date.
  */
 import { readFile } from "node:fs/promises";
-import { buildRegistry, GENERATED_PATH } from "./build-registry.mjs";
+import { buildRegistry, GENERATED_PATH, WHAT_LANDS_PATH } from "./build-registry.mjs";
 
 const rel = (path) => path.replace(process.cwd() + "/", "");
 
-const [committed, { items, json }] = await Promise.all([
+const [committed, whatLands, { items, json, whatLandsJson }] = await Promise.all([
   readFile(GENERATED_PATH, "utf8").catch(() => null),
+  readFile(WHAT_LANDS_PATH, "utf8").catch(() => null),
   buildRegistry(),
 ]);
+
+if (whatLands !== whatLandsJson) {
+  console.error(`registry: ${rel(WHAT_LANDS_PATH)} is stale — run \`npm run registry:build\` and commit the result`);
+  process.exit(1);
+}
 
 if (committed === null) {
   console.error(`registry: ${rel(GENERATED_PATH)} is missing — run \`npm run registry:build\``);

@@ -1,6 +1,6 @@
 /**
- * Clipboard copy/paste: writes `text/calendar` + `text/plain`, reads iCalendar back through `parseICS`,
- * with an internal buffer as the fallback when the async Clipboard API is unavailable.
+ * Clipboard copy/paste: `text/plain` is the readable summary, the iCalendar rides beside it in a
+ * calendar flavour and is read back through `parseICS`; an internal buffer is the fallback.
  */
 
 import {
@@ -25,10 +25,8 @@ import { eventTitle } from "./event-text";
 
 const ICS_MIME = "text/calendar";
 
-/** Chrome only allows `"web "`-prefixed custom types in `ClipboardItem`; written alongside the real one. */
+/** Chromium rejects `text/calendar` in a `ClipboardItem` and takes only `"web "`-prefixed custom types. */
 const ICS_WEB_MIME = "web text/calendar";
-
-// `toICS` reads dates off `source`, so zeroed geometry is fine here.
 
 const VEVENT_OPEN = "BEGIN:VEVENT";
 const VEVENT_CLOSE = "END:VEVENT";
@@ -225,7 +223,7 @@ const setInternalClipboard = (p: ClipboardPayload | null): void => {
 };
 const getInternalClipboard = (): ClipboardPayload | null => internal;
 
-/** Which route a copy took: both flavours, plain text only, or the internal buffer only. */
+/** Which route a copy took: summary plus a calendar flavour, summary only, or the internal buffer only. */
 type ClipboardWriteResult =
   | "rich"
   | "text"
@@ -257,17 +255,19 @@ export async function writeEventsToClipboard(
   const CI = (globalThis as { ClipboardItem?: typeof ClipboardItem })
     .ClipboardItem;
   if (nav?.clipboard?.write && CI) {
-    try {
-      await nav.clipboard.write([
-        new CI({
-          "text/plain": blob("text/plain", payload.text),
-          [ICS_MIME]: blob(ICS_MIME, payload.ics),
-          [ICS_WEB_MIME]: blob(ICS_MIME, payload.ics),
-        }),
-      ]);
-      return "rich";
-    } catch {
-      // Chrome throws on unsupported types; retry plain-only
+    // one unsupported type sinks the whole item, so the calendar goes in exactly one flavour
+    const flavours = CI.supports
+      ? [ICS_MIME, ICS_WEB_MIME].filter((type) => CI.supports(type)).slice(0, 1)
+      : [ICS_MIME, ICS_WEB_MIME];
+    for (const type of flavours) {
+      try {
+        await nav.clipboard.write([
+          new CI({ "text/plain": blob("text/plain", payload.text), [type]: blob(type, payload.ics) }),
+        ]);
+        return "rich";
+      } catch {
+        // no `supports` to ask: the next spelling may be accepted
+      }
     }
   }
   try {
@@ -284,7 +284,7 @@ interface ClipboardReadResult {
   source: "system" | "internal" | "none";
 }
 
-/** Read events back: `text/calendar`, then the web-custom type, then iCalendar-looking text, then the buffer. */
+/** Read events back: `text/calendar`, then `web text/calendar`, then iCalendar-looking text, then the buffer. */
 export async function readEventsFromClipboard(
   opts: { color?: CalEvent["color"] } = {},
 ): Promise<ClipboardReadResult> {

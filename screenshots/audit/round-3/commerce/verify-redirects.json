@@ -1,0 +1,199 @@
+{
+ "on /waitlist": {
+  "hops": [
+   "200 /waitlist"
+  ],
+  "final": "/waitlist",
+  "h1": "Get on the calendar.",
+  "error": null
+ },
+ "on /pricing": {
+  "hops": [
+   "307 /pricing",
+   "200 /waitlist"
+  ],
+  "final": "/waitlist",
+  "h1": "Get on the calendar.",
+  "error": null
+ },
+ "on /registry/welcome": {
+  "hops": [
+   "307 /registry/welcome",
+   "307 /pricing",
+   "200 /waitlist"
+  ],
+  "final": "/waitlist",
+  "h1": "Get on the calendar.",
+  "error": null
+ },
+ "on /registry/welcome?foo=1": {
+  "hops": [
+   "307 /registry/welcome?foo=1",
+   "307 /pricing",
+   "200 /waitlist"
+  ],
+  "final": "/waitlist",
+  "h1": "Get on the calendar.",
+  "error": null
+ },
+ "on /waitlist?ref=x": {
+  "hops": [
+   "200 /waitlist?ref=x"
+  ],
+  "final": "/waitlist?ref=x",
+  "h1": "Get on the calendar.",
+  "error": null
+ },
+ "on /pricing?ref=x#faq": {
+  "hops": [
+   "307 /pricing?ref=x",
+   "200 /waitlist"
+  ],
+  "final": "/waitlist#faq",
+  "h1": "Get on the calendar.",
+  "error": null
+ },
+ "on links": {
+  "/": [
+   "header: 'Join waitlist' -> /waitlist",
+   "main: 'join the waitlist →' -> /waitlist",
+   "main: 'Join waitlist' -> /waitlist",
+   "main: 'join the waitlist →' -> /waitlist",
+   "main: 'join the waitlist →' -> /waitlist",
+   "main: 'join the waitlist →' -> /waitlist",
+   "main: 'Join waitlist' -> /waitlist",
+   "main: 'Join waitlist' -> /waitlist",
+   "footer: 'Waitlist' -> /waitlist"
+  ],
+  "/compare": [
+   "header: 'Join waitlist' -> /waitlist",
+   "main: 'Join waitlist' -> /waitlist",
+   "footer: 'Waitlist' -> /waitlist"
+  ],
+  "/compare/fullcalendar": [
+   "header: 'Join waitlist' -> /waitlist",
+   "main: 'Join waitlist' -> /waitlist",
+   "footer: 'Waitlist' -> /waitlist"
+  ],
+  "/docs": [],
+  "/docs/installation": [
+   "main: 'join the waitlist' -> /waitlist"
+  ],
+  "/tools": [
+   "header: 'Join waitlist' -> /waitlist",
+   "main: 'Join waitlist' -> /waitlist",
+   "footer: 'Waitlist' -> /waitlist"
+  ],
+  "/demo": [],
+  "/source-license": [],
+  "/waitlist": [
+   "header: 'Join waitlist' -> /waitlist",
+   "footer: 'Waitlist' -> /waitlist"
+  ],
+  "/registry/token": [
+   "header: 'Join waitlist' -> /waitlist",
+   "footer: 'Waitlist' -> /waitlist"
+  ]
+ },
+ "on soft /pricing": {
+  "final": "/compare",
+  "h1": "We left the losses in."
+ },
+ "off /waitlist": {
+  "hops": [
+   "307 /waitlist",
+   "200 /pricing"
+  ],
+  "final": "/pricing",
+  "h1": "Your invite is on the calendar.",
+  "error": null
+ },
+ "off /pricing": {
+  "hops": [
+   "200 /pricing"
+  ],
+  "final": "/pricing",
+  "h1": "Your invite is on the calendar.",
+  "error": null
+ },
+ "off /registry/welcome": {
+  "hops": [
+   "307 /registry/welcome",
+   "200 /pricing"
+  ],
+  "final": "/pricing",
+  "h1": "Your invite is on the calendar.",
+  "error": null
+ },
+ "off /registry/welcome?foo=1": {
+  "hops": [
+   "307 /registry/welcome?foo=1",
+   "200 /pricing"
+  ],
+  "final": "/pricing",
+  "h1": "Your invite is on the calendar.",
+  "error": null
+ },
+ "off /waitlist?ref=x": {
+  "hops": [
+   "307 /waitlist?ref=x",
+   "200 /pricing"
+  ],
+  "final": "/pricing",
+  "h1": "Your invite is on the calendar.",
+  "error": null
+ },
+ "off /pricing?ref=x#faq": {
+  "hops": [
+   "200 /pricing?ref=x"
+  ],
+  "final": "/pricing?ref=x#faq",
+  "h1": "Your invite is on the calendar.",
+  "error": null
+ },
+ "off links": {
+  "/": [
+   "header: 'Pricing' -> /pricing",
+   "main: 'license the source →' -> /pricing",
+   "main: 'license the source →' -> /pricing",
+   "main: 'own the code →' -> /pricing",
+   "main: 'own the code →' -> /pricing",
+   "main: 'own the code →' -> /pricing",
+   "main: 'Get the source' -> /pricing",
+   "main: 'Get the source' -> /pricing",
+   "footer: 'Pricing' -> /pricing"
+  ],
+  "/compare": [
+   "header: 'Pricing' -> /pricing",
+   "footer: 'Pricing' -> /pricing"
+  ],
+  "/compare/fullcalendar": [
+   "header: 'Pricing' -> /pricing",
+   "footer: 'Pricing' -> /pricing"
+  ],
+  "/docs": [],
+  "/docs/installation": [
+   "main: 'join the waitlist' -> /waitlist"
+  ],
+  "/tools": [
+   "header: 'Pricing' -> /pricing",
+   "footer: 'Pricing' -> /pricing"
+  ],
+  "/demo": [],
+  "/source-license": [],
+  "/pricing": [
+   "header: 'Pricing' -> /pricing",
+   "main: 'Get the source' -> /api/checkout",
+   "main: 'Get the source' -> /api/checkout",
+   "footer: 'Pricing' -> /pricing"
+  ],
+  "/registry/token": [
+   "header: 'Pricing' -> /pricing",
+   "footer: 'Pricing' -> /pricing"
+  ]
+ },
+ "off soft /waitlist": {
+  "final": "/compare",
+  "h1": "We left the losses in."
+ }
+}

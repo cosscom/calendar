@@ -34,8 +34,8 @@ turning it off keeps `onViewChange` quiet. The month still draws its compact
 dot form below 640px — that is a density choice tied to the box width, not a
 view change, and it is what makes a 320px month legible.
 
-The bar above each calendar is one component, `Bar`, rendered twice. It calls
-`useKloq()` and gets the state of whichever instance it sits inside — `step`,
+The strip above each calendar is one component, `Nav` from `parts.tsx`,
+rendered twice. It calls `useKloq()` and gets the state of whichever instance it sits inside — `step`,
 `goToday`, `atToday` and the resolved `view` for `formatViewTitle`. See
 [toolbar & chrome](/docs/chrome#usekloq).
 

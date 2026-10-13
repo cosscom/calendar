@@ -20,7 +20,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
     ? { section: sectionOf(source.getPageTree(), page.url), title: page.data.title, description: page.data.description }
     : undefined;
   return (
-    <DocsPageShell toc={page.data.toc} full={page.data.full} header={header}>
+    <>
       <JsonLd
         data={docsSchema({
           title: page.data.title,
@@ -28,8 +28,10 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
           url: page.url,
         })}
       />
-      <MDX components={getMDXComponents({ a: createRelativeLink(source, page) })} />
-    </DocsPageShell>
+      <DocsPageShell toc={page.data.toc} full={page.data.full} header={header}>
+        <MDX components={getMDXComponents({ a: createRelativeLink(source, page) })} />
+      </DocsPageShell>
+    </>
   );
 }
 

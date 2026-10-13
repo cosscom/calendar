@@ -33,37 +33,164 @@
   --color-fd-accent: var(--accent);
   --color-fd-accent-foreground: var(--accent-foreground);
   --color-fd-ring: var(--ring);
+  --color-fd-overlay: var(--scrim);
+  --color-fd-info: var(--info);
+  --color-fd-warning: var(--warning);
+  --color-fd-error: var(--destructive);
+  --color-fd-success: var(--success);
+  --color-fd-idea: var(--warning);
+  --color-fd-diff-add: color-mix(in oklab, var(--success) 12%, transparent);
+  --color-fd-diff-add-symbol: var(--success-foreground);
+  --color-fd-diff-remove: color-mix(in oklab, var(--destructive) 12%, transparent);
+  --color-fd-diff-remove-symbol: var(--destructive-foreground);
+}
+/* animations the site-only primitives (skeleton, toast) use */
+@theme inline {
+  --animate-skeleton: skeleton 2s -1s infinite linear;
+  --animate-toast-success-odd: toast-success-odd 0.32s cubic-bezier(0.5, 1, 0.89, 1);
+  --animate-toast-success-even: toast-success-even 0.32s cubic-bezier(0.5, 1, 0.89, 1);
+  --animate-toast-error-odd: toast-error-odd 0.28s cubic-bezier(0.5, 1, 0.89, 1);
+  --animate-toast-error-even: toast-error-even 0.28s cubic-bezier(0.5, 1, 0.89, 1);
+  @keyframes skeleton {
+  to {
+    background-position: -200% 0;
+    }
+  }
+  @keyframes toast-success-odd {
+  0% {
+    scale: 1;
+    }
+  30% {
+    scale: 1.025;
+    }
+  60% {
+    scale: 0.99;
+    }
+  100% {
+    scale: 1;
+    }
+  }
+  @keyframes toast-error-odd {
+  0% {
+    translate: 0 0;
+    }
+  25% {
+    translate: -3px 0;
+    }
+  50% {
+    translate: 3px 0;
+    }
+  75% {
+    translate: -3px 0;
+    }
+  100% {
+    translate: 0 0;
+    }
+  }
+  @keyframes toast-success-even {
+  0% {
+    scale: 1;
+    }
+  30% {
+    scale: 1.025;
+    }
+  60% {
+    scale: 0.99;
+    }
+  100% {
+    scale: 1;
+    }
+  }
+  @keyframes toast-error-even {
+  0% {
+    translate: 0 0;
+    }
+  25% {
+    translate: -3px 0;
+    }
+  50% {
+    translate: 3px 0;
+    }
+  75% {
+    translate: -3px 0;
+    }
+  100% {
+    translate: 0 0;
+    }
+  }
 }
 
-/* Landing micro-animations. `landing-rise` staggers the hero on load (delay
-   set per element); `landing-reveal` is a scroll-driven fade-up that only
-   engages where `animation-timeline: view()` is supported — everywhere else
-   the content simply renders. */
+/* neutral.css hardcodes these three inside the dark sidebar */
+[data-kloq-root] #nd-sidebar {
+  --color-fd-muted: var(--muted);
+  --color-fd-secondary: var(--muted);
+  --color-fd-muted-foreground: var(--muted-foreground);
+}
+
+/* the marketing page H1; `page-title-sm` is the tool / compare-detail step. Both stay at or
+   above the SectionHead title (30px, 36px from sm) at every width. */
+@utility page-title {
+  font-family: var(--font-heading);
+  font-size: clamp(2.25rem, 6vw, 3.75rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+@utility page-title-sm {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 5.8vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+/* the landing's own H1: one step above `page-title` */
+@utility landing-display {
+  font-family: var(--font-heading);
+  font-size: clamp(2.25rem, 7.5vw, 6.25rem);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+/* `landing-rise` staggers a hero on load (delay per element). It moves, it never fades:
+   text that starts at opacity 0 is not painted, and LCP waits for the animation. */
 @keyframes landing-rise {
   from {
-    opacity: 0;
     translate: 0 14px;
   }
 }
 
 @utility landing-rise {
   @variant motion-safe {
-    animation: landing-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation: landing-rise 0.7s var(--ease-emphasized) backwards;
   }
 }
 
-/* `landing-reveal` is driven by the <Reveal> wrapper: hidden until it scrolls into view, then a
-   short rise. Only under motion-safe, so reduced-motion users get the content immediately. */
-@utility landing-reveal {
-  @variant motion-safe {
+/* `landing-reveal` (<Reveal>) fades a block up as it enters its scroller, over 7rem at most
+   (a `delay` stretches that) and never past the point where the block is fully inside. So a
+   block that is wholly visible is always at rest: in the page, and equally inside an ancestor
+   that is a scroll container without scrolling (`overflow-hidden`), where the timeline never
+   moves. No backwards fill: anything not yet reached, and every browser without scroll
+   timelines, renders the block as it is. A block holding focus is never dimmed. */
+@keyframes landing-reveal {
+  from {
     opacity: 0;
     translate: 0 14px;
-    transition:
-      opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-      translate 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-    &[data-in] {
-      opacity: 1;
-      translate: 0 0;
+  }
+}
+
+@utility landing-reveal {
+  @supports (animation-timeline: view()) {
+    @variant motion-safe {
+      &:not(:focus-within) {
+        animation: landing-reveal linear forwards;
+        animation-timeline: view();
+        animation-range: entry 0% entry min(100%, calc(7rem + var(--reveal-offset, 0px)));
+      }
     }
   }
 }
@@ -73,9 +200,36 @@
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* Landing motifs */
+/* Landing motifs: the clock hands */
 @keyframes landing-sweep {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@keyframes landing-tick {
+  0%,
+  86% {
+    rotate: 0deg;
+  }
+  88%,
+  96% {
+    rotate: 6deg;
+  }
+  98%,
+  100% {
+    rotate: 0deg;
+  }
+}
+
+@utility landing-sweep {
+  @variant motion-safe {
+    animation: landing-sweep 60s linear infinite;
+  }
+}
+
+@utility landing-tick {
+  @variant motion-safe {
+    animation: landing-tick 5s ease-in-out infinite;
   }
 }

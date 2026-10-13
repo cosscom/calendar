@@ -5,11 +5,13 @@
  * and the unavailable hatch. All pointer-transparent, above hour lines, below events.
  */
 
-import { useEffect, useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 import { describeUnavailable } from "../lib/announce";
 import { disabledBands } from "../lib/constraints";
 import { useConstraints } from "./constraints-context";
 import { useKloqSettings } from "./settings-context";
+import { formatDate } from "../lib/date-format";
+import { useIsClient } from "../lib/use-is-client";
 
 export interface WorkingHours {
   /** first working hour, inclusive (e.g. 9) */
@@ -61,8 +63,18 @@ const SR_ONLY = {
   whiteSpace: "nowrap",
 } as const;
 
-export function TimeShade({ todayIndex, dayCount, workingHours }: TimeShadeProps) {
+const UNAVAILABLE_DAY: Intl.DateTimeFormatOptions = {
+  weekday: "long",
+  month: "long",
+  day: "numeric",
+};
+
+const sameHours = (a: WorkingHours | false, b: WorkingHours | false) =>
+  a === b || (!!a && !!b && a.start === b.start && a.end === b.end);
+
+export const TimeShade = memo(function TimeShade({ todayIndex, dayCount, workingHours }: TimeShadeProps) {
   const g = useKloqSettings();
+  const isClient = useIsClient();
   const { constraints, days } = useConstraints();
   const minutes = useNowMinutes();
   const colPct = 100 / dayCount;
@@ -123,17 +135,13 @@ export function TimeShade({ todayIndex, dayCount, workingHours }: TimeShadeProps
           }}
         />
       ))}
-      {/* the hatch, for AT: a list so a screen reader can step through the periods */}
-      {bands.length > 0 ? (
+      {/* the hatch, for AT; client-only because the runtime's default locale differs from the server's */}
+      {isClient && bands.length > 0 ? (
         <ul style={SR_ONLY} data-kloq-unavailable="">
           {bands.map((b) => (
             <li key={`${b.dayIndex}:${b.startMin}`}>
               {describeUnavailable({
-                day: days[b.dayIndex]?.toLocaleDateString(g.locale, {
-                  weekday: "long",
-                  month: "long",
-                  day: "numeric",
-                }),
+                day: days[b.dayIndex] && formatDate(days[b.dayIndex], g.locale, UNAVAILABLE_DAY),
                 time: g.formatRange(b.startMin, b.endMin),
               })}
             </li>
@@ -170,4 +178,8 @@ export function TimeShade({ todayIndex, dayCount, workingHours }: TimeShadeProps
       ) : null}
     </>
   );
-}
+}, (a, b) =>
+  a.todayIndex === b.todayIndex &&
+  a.dayCount === b.dayCount &&
+  sameHours(a.workingHours, b.workingHours),
+);

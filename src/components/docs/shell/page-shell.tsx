@@ -3,11 +3,12 @@
 import type { ComponentProps, ReactNode } from "react";
 import type { TOCItemType } from "fumadocs-core/toc";
 import { DocsBody, DocsPage, useDocsPage } from "fumadocs-ui/layouts/docs/page";
-import { TOCPopover, TOCProvider } from "fumadocs-ui/layouts/docs/page/slots/toc";
+import { TOCProvider } from "fumadocs-ui/layouts/docs/page/slots/toc";
+import { Eyebrow } from "@/components/site/pin";
 import { cn } from "@/lib/utils";
 import { DocsPageFooter } from "./page-footer";
 import type { Section } from "./section";
-import { DocsToc } from "./toc";
+import { DocsToc, DocsTocPopover } from "./toc";
 
 function Container({ className, ...props }: ComponentProps<"article">) {
   const { full } = useDocsPage();
@@ -20,7 +21,7 @@ function Container({ className, ...props }: ComponentProps<"article">) {
         {...props}
         className={cn(
           "flex w-full min-w-0 flex-col px-5 pt-10 pb-16 md:px-6 md:pt-14 xl:pt-16",
-          full ? "max-w-[76rem]" : "max-w-[60rem]",
+          full ? "max-w-304" : "max-w-240",
           className,
         )}
       />
@@ -31,7 +32,7 @@ function Container({ className, ...props }: ComponentProps<"article">) {
 const slots = {
   container: Container,
   footer: DocsPageFooter,
-  toc: { provider: TOCProvider, main: DocsToc, popover: TOCPopover },
+  toc: { provider: TOCProvider, main: DocsToc, popover: DocsTocPopover },
 };
 
 export function DocsPageShell({
@@ -49,13 +50,9 @@ export function DocsPageShell({
     <DocsPage toc={toc} full={full} slots={slots} breadcrumb={{ enabled: false }}>
       {header && (
         <header className="mb-10 border-b pb-8">
-          <div className="max-w-[44rem]">
-            <p className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
-              <span className="text-red-500 tabular-nums">{header.section.index}</span>
-              <span aria-hidden>·</span>
-              <span>{header.section.label}</span>
-            </p>
-            <h1 className="mt-4 font-heading text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-balance sm:text-[2.75rem]">
+          <div className="max-w-176">
+            <Eyebrow index={header.section.index}>{header.section.label}</Eyebrow>
+            <h1 className="mt-4 font-heading text-4xl leading-none font-semibold tracking-tight text-balance sm:text-5xl">
               {header.title}
             </h1>
             {header.description && (

@@ -1,0 +1,6041 @@
+{
+  "round": 1,
+  "note": "from a `next build --profile --no-mangling` server; counts are per scenario, parent_only = rendered with identical props/state/context",
+  "demo": {
+    "a_mount": {
+      "commits": 5,
+      "mounts": 190,
+      "component_renders": 113,
+      "parent_only_renders": 27,
+      "top_renders": [
+        {
+          "name": "ScopedPortal",
+          "renders": 10,
+          "self_ms": 0
+        },
+        {
+          "name": "TooltipTrigger",
+          "renders": 8,
+          "self_ms": 0.1
+        },
+        {
+          "name": "DayHeader",
+          "renders": 7,
+          "self_ms": 0.1
+        },
+        {
+          "name": "Button",
+          "renders": 5,
+          "self_ms": 0.3
+        },
+        {
+          "name": "TooltipRoot",
+          "renders": 4,
+          "self_ms": 0.1
+        },
+        {
+          "name": "Anonymous",
+          "renders": 4,
+          "self_ms": 0
+        },
+        {
+          "name": "TooltipPopup",
+          "renders": 4,
+          "self_ms": 0
+        },
+        {
+          "name": "TooltipPortal",
+          "renders": 4,
+          "self_ms": 0
+        },
+        {
+          "name": "FloatingTree",
+          "renders": 4,
+          "self_ms": 0
+        },
+        {
+          "name": "DialogPortal",
+          "renders": 4,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuRoot",
+          "renders": 3,
+          "self_ms": 0
+        },
+        {
+          "name": "DialogRoot",
+          "renders": 3,
+          "self_ms": 0
+        }
+      ]
+    },
+    "b1_view_week_to_month": {
+      "commits": 20,
+      "mounts": 114,
+      "component_renders": 264,
+      "parent_only_renders": 33,
+      "top_renders": [
+        {
+          "name": "MenuRadioItem",
+          "renders": 26,
+          "self_ms": 0.7
+        },
+        {
+          "name": "MonthChipBar",
+          "renders": 26,
+          "self_ms": 0.9
+        },
+        {
+          "name": "FloatingTree",
+          "renders": 16,
+          "self_ms": 0
+        },
+        {
+          "name": "FocusGuard",
+          "renders": 16,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuRoot",
+          "renders": 15,
+          "self_ms": 1.2
+        },
+        {
+          "name": "MenuRadioItemIndicator",
+          "renders": 11,
+          "self_ms": 0.1
+        },
+        {
+          "name": "Button",
+          "renders": 9,
+          "self_ms": 0.1
+        },
+        {
+          "name": "TooltipTrigger",
+          "renders": 8,
+          "self_ms": 0.3
+        },
+        {
+          "name": "ScopedPortal",
+          "renders": 8,
+          "self_ms": 0
+        },
+        {
+          "name": "Kbd",
+          "renders": 8,
+          "self_ms": 0.1
+        },
+        {
+          "name": "MenuPositioner",
+          "renders": 7,
+          "self_ms": 0.8
+        },
+        {
+          "name": "InternalBackdrop",
+          "renders": 7,
+          "self_ms": 2.4
+        },
+        {
+          "name": "FloatingNode",
+          "renders": 7,
+          "self_ms": 0.1
+        },
+        {
+          "name": "CompositeList",
+          "renders": 7,
+          "self_ms": 0
+        }
+      ],
+      "top_parent_only": [
+        {
+          "name": "Kbd",
+          "renders": 8,
+          "self_ms": 0.1
+        },
+        {
+          "name": "InternalBackdrop",
+          "renders": 6,
+          "self_ms": 2.4
+        },
+        {
+          "name": "Anonymous",
+          "renders": 5,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronLeft",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronRight",
+          "renders": 1,
+          "self_ms": 0.1
+        },
+        {
+          "name": "MonthYearPicker",
+          "renders": 1,
+          "self_ms": 0.1
+        },
+        {
+          "name": "PopoverTrigger1",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "PopoverTrigger",
+          "renders": 1,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ChevronDown",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "Check",
+          "renders": 1,
+          "self_ms": 0.1
+        },
+        {
+          "name": "RotateCcw",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "TooltipPopup",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "LiveRegions",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "ShortcutsOverlay",
+          "renders": 1,
+          "self_ms": 0
+        }
+      ],
+      "unstable_props": [
+        {
+          "prop": "MonthChipBar.chip",
+          "times": 26
+        },
+        {
+          "prop": "FloatingTree.children",
+          "times": 16
+        },
+        {
+          "prop": "FocusGuard.onFocus",
+          "times": 16
+        },
+        {
+          "prop": "TooltipTrigger.render",
+          "times": 8
+        },
+        {
+          "prop": "ScopedPortal.children",
+          "times": 8
+        },
+        {
+          "prop": "FloatingNode.children",
+          "times": 7
+        },
+        {
+          "prop": "CompositeList.children",
+          "times": 7
+        },
+        {
+          "prop": "MenuRadioItem1.children",
+          "times": 6
+        },
+        {
+          "prop": "FloatingFocusManager.children",
+          "times": 4
+        },
+        {
+          "prop": "TooltipRoot.children",
+          "times": 4
+        },
+        {
+          "prop": "TooltipPortal.children",
+          "times": 4
+        },
+        {
+          "prop": "MenuRadioItemIndicator.children",
+          "times": 4
+        },
+        {
+          "prop": "TooltipPopup.children",
+          "times": 3
+        },
+        {
+          "prop": "Button.onClick",
+          "times": 2
+        },
+        {
+          "prop": "Button.onPointerDown",
+          "times": 2
+        },
+        {
+          "prop": "Button.onPointerEnter",
+          "times": 2
+        },
+        {
+          "prop": "Button.onMouseMove",
+          "times": 2
+        },
+        {
+          "prop": "Button.onMouseLeave",
+          "times": 2
+        },
+        {
+          "prop": "Button.onFocus",
+          "times": 2
+        },
+        {
+          "prop": "Button.onBlur",
+          "times": 2
+        }
+      ]
+    },
+    "c_month_nav_5_next_5_prev": {
+      "commits": 12,
+      "mounts": 329,
+      "component_renders": 882,
+      "parent_only_renders": 150,
+      "top_renders": [
+        {
+          "name": "TooltipTrigger",
+          "renders": 80,
+          "self_ms": 1.3
+        },
+        {
+          "name": "ScopedPortal",
+          "renders": 80,
+          "self_ms": 0
+        },
+        {
+          "name": "MonthWeekRow",
+          "renders": 60,
+          "self_ms": 1.3
+        },
+        {
+          "name": "Button",
+          "renders": 50,
+          "self_ms": 1
+        },
+        {
+          "name": "TooltipRoot",
+          "renders": 42,
+          "self_ms": 0.8
+        },
+        {
+          "name": "Anonymous",
+          "renders": 40,
+          "self_ms": 0.2
+        },
+        {
+          "name": "TooltipPopup",
+          "renders": 40,
+          "self_ms": 0.1
+        },
+        {
+          "name": "TooltipPortal",
+          "renders": 40,
+          "self_ms": 0
+        },
+        {
+          "name": "FloatingTree",
+          "renders": 30,
+          "self_ms": 0
+        },
+        {
+          "name": "StepButton",
+          "renders": 20,
+          "self_ms": 0.1
+        },
+        {
+          "name": "MenuRoot",
+          "renders": 20,
+          "self_ms": 0.8
+        },
+        {
+          "name": "DialogRoot",
+          "renders": 20,
+          "self_ms": 0.3
+        },
+        {
+          "name": "DialogPortal",
+          "renders": 20,
+          "self_ms": 0
+        },
+        {
+          "name": "Kbd",
+          "renders": 20,
+          "self_ms": 0
+        }
+      ],
+      "top_parent_only": [
+        {
+          "name": "Anonymous",
+          "renders": 40,
+          "self_ms": 0.2
+        },
+        {
+          "name": "Kbd",
+          "renders": 20,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronLeft",
+          "renders": 10,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ChevronRight",
+          "renders": 10,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ChevronDown",
+          "renders": 10,
+          "self_ms": 0
+        },
+        {
+          "name": "RotateCcw",
+          "renders": 10,
+          "self_ms": 0
+        },
+        {
+          "name": "TooltipPopup",
+          "renders": 10,
+          "self_ms": 0
+        },
+        {
+          "name": "LiveRegions",
+          "renders": 10,
+          "self_ms": 0
+        },
+        {
+          "name": "ShortcutsOverlay",
+          "renders": 10,
+          "self_ms": 0.6
+        },
+        {
+          "name": "DesignModeOverlay",
+          "renders": 10,
+          "self_ms": 0.1
+        },
+        {
+          "name": "DesignModeHint",
+          "renders": 10,
+          "self_ms": 0
+        }
+      ],
+      "unstable_props": [
+        {
+          "prop": "TooltipTrigger.render",
+          "times": 80
+        },
+        {
+          "prop": "ScopedPortal.children",
+          "times": 80
+        },
+        {
+          "prop": "Button.onClick",
+          "times": 48
+        },
+        {
+          "prop": "Button.onPointerDown",
+          "times": 48
+        },
+        {
+          "prop": "Button.onPointerEnter",
+          "times": 48
+        },
+        {
+          "prop": "Button.onFocus",
+          "times": 48
+        },
+        {
+          "prop": "TooltipRoot.children",
+          "times": 40
+        },
+        {
+          "prop": "Button.children",
+          "times": 40
+        },
+        {
+          "prop": "TooltipPortal.children",
+          "times": 40
+        },
+        {
+          "prop": "Button.onMouseMove",
+          "times": 38
+        },
+        {
+          "prop": "Button.onMouseLeave",
+          "times": 38
+        },
+        {
+          "prop": "Button.onBlur",
+          "times": 38
+        },
+        {
+          "prop": "Button.onMouseOver",
+          "times": 38
+        },
+        {
+          "prop": "TooltipPopup.children",
+          "times": 30
+        },
+        {
+          "prop": "FloatingTree.children",
+          "times": 30
+        },
+        {
+          "prop": "StepButton.onStep",
+          "times": 20
+        },
+        {
+          "prop": "MenuRoot.children",
+          "times": 20
+        },
+        {
+          "prop": "DialogRoot.children",
+          "times": 20
+        },
+        {
+          "prop": "DialogPortal.children",
+          "times": 20
+        },
+        {
+          "prop": "DesignModeProvider.children",
+          "times": 10
+        }
+      ]
+    },
+    "b2_view_month_to_year": {
+      "commits": 21,
+      "mounts": 410,
+      "component_renders": 226,
+      "parent_only_renders": 30,
+      "top_renders": [
+        {
+          "name": "MenuRadioItem",
+          "renders": 26,
+          "self_ms": 0.5
+        },
+        {
+          "name": "FocusGuard",
+          "renders": 16,
+          "self_ms": 0.1
+        },
+        {
+          "name": "FloatingTree",
+          "renders": 14,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuRoot",
+          "renders": 13,
+          "self_ms": 1.6
+        },
+        {
+          "name": "MenuRadioItemIndicator",
+          "renders": 11,
+          "self_ms": 0.2
+        },
+        {
+          "name": "Button",
+          "renders": 9,
+          "self_ms": 0.3
+        },
+        {
+          "name": "TooltipTrigger",
+          "renders": 8,
+          "self_ms": 0.2
+        },
+        {
+          "name": "ScopedPortal",
+          "renders": 8,
+          "self_ms": 0
+        },
+        {
+          "name": "Kbd",
+          "renders": 8,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuPositioner",
+          "renders": 7,
+          "self_ms": 0.7
+        },
+        {
+          "name": "InternalBackdrop",
+          "renders": 7,
+          "self_ms": 13
+        },
+        {
+          "name": "FloatingNode",
+          "renders": 7,
+          "self_ms": 0
+        },
+        {
+          "name": "CompositeList",
+          "renders": 7,
+          "self_ms": 0
+        },
+        {
+          "name": "TooltipRoot",
+          "renders": 6,
+          "self_ms": 0.1
+        }
+      ],
+      "top_parent_only": [
+        {
+          "name": "Kbd",
+          "renders": 8,
+          "self_ms": 0
+        },
+        {
+          "name": "InternalBackdrop",
+          "renders": 6,
+          "self_ms": 12.9
+        },
+        {
+          "name": "Anonymous",
+          "renders": 5,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronLeft",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronRight",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronDown",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "Check",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "RotateCcw",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "TooltipPopup",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "LiveRegions",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "ShortcutsOverlay",
+          "renders": 1,
+          "self_ms": 0.1
+        },
+        {
+          "name": "DesignModeOverlay",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "DesignModeHint",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuRadioItemIndicator",
+          "renders": 1,
+          "self_ms": 0.1
+        }
+      ],
+      "unstable_props": [
+        {
+          "prop": "FocusGuard.onFocus",
+          "times": 16
+        },
+        {
+          "prop": "FloatingTree.children",
+          "times": 14
+        },
+        {
+          "prop": "TooltipTrigger.render",
+          "times": 8
+        },
+        {
+          "prop": "ScopedPortal.children",
+          "times": 8
+        },
+        {
+          "prop": "FloatingNode.children",
+          "times": 7
+        },
+        {
+          "prop": "CompositeList.children",
+          "times": 7
+        },
+        {
+          "prop": "MenuRadioItem1.children",
+          "times": 6
+        },
+        {
+          "prop": "FloatingFocusManager.children",
+          "times": 4
+        },
+        {
+          "prop": "TooltipRoot.children",
+          "times": 4
+        },
+        {
+          "prop": "TooltipPortal.children",
+          "times": 4
+        },
+        {
+          "prop": "MenuRadioItemIndicator.children",
+          "times": 4
+        },
+        {
+          "prop": "TooltipPopup.children",
+          "times": 3
+        },
+        {
+          "prop": "Button.onClick",
+          "times": 2
+        },
+        {
+          "prop": "Button.onPointerDown",
+          "times": 2
+        },
+        {
+          "prop": "Button.onPointerEnter",
+          "times": 2
+        },
+        {
+          "prop": "Button.onMouseMove",
+          "times": 2
+        },
+        {
+          "prop": "Button.onMouseLeave",
+          "times": 2
+        },
+        {
+          "prop": "Button.onFocus",
+          "times": 2
+        },
+        {
+          "prop": "Button.onBlur",
+          "times": 2
+        },
+        {
+          "prop": "Button.onMouseOver",
+          "times": 2
+        }
+      ]
+    },
+    "c_year_nav_3_next_3_prev": {
+      "commits": 8,
+      "mounts": 154,
+      "component_renders": 2508,
+      "parent_only_renders": 96,
+      "top_renders": [
+        {
+          "name": "YearDay",
+          "renders": 2038,
+          "self_ms": 5.3
+        },
+        {
+          "name": "TooltipTrigger",
+          "renders": 48,
+          "self_ms": 0.3
+        },
+        {
+          "name": "ScopedPortal",
+          "renders": 48,
+          "self_ms": 0
+        },
+        {
+          "name": "Button",
+          "renders": 30,
+          "self_ms": 0.6
+        },
+        {
+          "name": "TooltipRoot",
+          "renders": 26,
+          "self_ms": 0.5
+        },
+        {
+          "name": "Anonymous",
+          "renders": 24,
+          "self_ms": 0.2
+        },
+        {
+          "name": "TooltipPopup",
+          "renders": 24,
+          "self_ms": 0.1
+        },
+        {
+          "name": "TooltipPortal",
+          "renders": 24,
+          "self_ms": 0.1
+        },
+        {
+          "name": "StepButton",
+          "renders": 12,
+          "self_ms": 0
+        },
+        {
+          "name": "FloatingTree",
+          "renders": 12,
+          "self_ms": 0
+        },
+        {
+          "name": "DialogRoot",
+          "renders": 12,
+          "self_ms": 0.4
+        },
+        {
+          "name": "DialogPortal",
+          "renders": 12,
+          "self_ms": 0.1
+        },
+        {
+          "name": "Kbd",
+          "renders": 12,
+          "self_ms": 0
+        },
+        {
+          "name": "CalendarAppInner",
+          "renders": 6,
+          "self_ms": 13.9
+        }
+      ],
+      "top_parent_only": [
+        {
+          "name": "Anonymous",
+          "renders": 24,
+          "self_ms": 0.2
+        },
+        {
+          "name": "Kbd",
+          "renders": 12,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronLeft",
+          "renders": 6,
+          "self_ms": 0.2
+        },
+        {
+          "name": "ChevronRight",
+          "renders": 6,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronDown",
+          "renders": 6,
+          "self_ms": 0
+        },
+        {
+          "name": "RotateCcw",
+          "renders": 6,
+          "self_ms": 0.1
+        },
+        {
+          "name": "TooltipPopup",
+          "renders": 6,
+          "self_ms": 0
+        },
+        {
+          "name": "LiveRegions",
+          "renders": 6,
+          "self_ms": 0
+        },
+        {
+          "name": "DensityLegend",
+          "renders": 6,
+          "self_ms": 0
+        },
+        {
+          "name": "ShortcutsOverlay",
+          "renders": 6,
+          "self_ms": 0.1
+        },
+        {
+          "name": "DesignModeOverlay",
+          "renders": 6,
+          "self_ms": 0
+        },
+        {
+          "name": "DesignModeHint",
+          "renders": 6,
+          "self_ms": 0
+        }
+      ],
+      "unstable_props": [
+        {
+          "prop": "YearDay.date",
+          "times": 2030
+        },
+        {
+          "prop": "YearDay.load",
+          "times": 1442
+        },
+        {
+          "prop": "TooltipTrigger.render",
+          "times": 48
+        },
+        {
+          "prop": "ScopedPortal.children",
+          "times": 48
+        },
+        {
+          "prop": "Button.onClick",
+          "times": 28
+        },
+        {
+          "prop": "Button.onPointerDown",
+          "times": 28
+        },
+        {
+          "prop": "Button.onPointerEnter",
+          "times": 28
+        },
+        {
+          "prop": "Button.onFocus",
+          "times": 28
+        },
+        {
+          "prop": "TooltipRoot.children",
+          "times": 24
+        },
+        {
+          "prop": "Button.children",
+          "times": 24
+        },
+        {
+          "prop": "TooltipPortal.children",
+          "times": 24
+        },
+        {
+          "prop": "Button.onMouseMove",
+          "times": 22
+        },
+        {
+          "prop": "Button.onMouseLeave",
+          "times": 22
+        },
+        {
+          "prop": "Button.onBlur",
+          "times": 22
+        },
+        {
+          "prop": "Button.onMouseOver",
+          "times": 22
+        },
+        {
+          "prop": "TooltipPopup.children",
+          "times": 18
+        },
+        {
+          "prop": "StepButton.onStep",
+          "times": 12
+        },
+        {
+          "prop": "FloatingTree.children",
+          "times": 12
+        },
+        {
+          "prop": "DialogRoot.children",
+          "times": 12
+        },
+        {
+          "prop": "DialogPortal.children",
+          "times": 12
+        }
+      ]
+    },
+    "g3_palette_open_and_type_21_chars_over_year_view": {
+      "commits": 50,
+      "mounts": 2910,
+      "component_renders": 1976,
+      "parent_only_renders": 567,
+      "top_renders": [
+        {
+          "name": "ComboboxItem",
+          "renders": 146,
+          "self_ms": 0.3
+        },
+        {
+          "name": "ComboboxItemInner",
+          "renders": 128,
+          "self_ms": 1.2
+        },
+        {
+          "name": "Anonymous",
+          "renders": 116,
+          "self_ms": 0.5
+        },
+        {
+          "name": "CommandItem",
+          "renders": 73,
+          "self_ms": 0
+        },
+        {
+          "name": "AutocompleteItem1",
+          "renders": 73,
+          "self_ms": 0.2
+        },
+        {
+          "name": "Kbd",
+          "renders": 69,
+          "self_ms": 0
+        },
+        {
+          "name": "ComboboxCollection",
+          "renders": 55,
+          "self_ms": 0.2
+        },
+        {
+          "name": "FocusGuard",
+          "renders": 46,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ScrollAreaScrollbar",
+          "renders": 46,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ComboboxGroup",
+          "renders": 43,
+          "self_ms": 0.1
+        },
+        {
+          "name": "GroupCollectionProvider",
+          "renders": 43,
+          "self_ms": 0
+        },
+        {
+          "name": "ComboboxGroupLabel",
+          "renders": 43,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ScrollBar",
+          "renders": 42,
+          "self_ms": 0
+        },
+        {
+          "name": "CommandGroup",
+          "renders": 34,
+          "self_ms": 0.1
+        }
+      ],
+      "top_parent_only": [
+        {
+          "name": "Anonymous",
+          "renders": 116,
+          "self_ms": 0.5
+        },
+        {
+          "name": "Kbd",
+          "renders": 69,
+          "self_ms": 0
+        },
+        {
+          "name": "ScrollBar",
+          "renders": 42,
+          "self_ms": 0
+        },
+        {
+          "name": "CommandGroupLabel",
+          "renders": 34,
+          "self_ms": 0
+        },
+        {
+          "name": "AutocompleteGroupLabel",
+          "renders": 34,
+          "self_ms": 0
+        },
+        {
+          "name": "CalendarDays",
+          "renders": 32,
+          "self_ms": 0
+        },
+        {
+          "name": "Search",
+          "renders": 27,
+          "self_ms": 0.4
+        },
+        {
+          "name": "ChevronRight",
+          "renders": 25,
+          "self_ms": 0.1
+        },
+        {
+          "name": "DialogInteractions",
+          "renders": 22,
+          "self_ms": 0.5
+        },
+        {
+          "name": "InternalBackdrop",
+          "renders": 21,
+          "self_ms": 0.1
+        },
+        {
+          "name": "CommandDialogBackdrop",
+          "renders": 21,
+          "self_ms": 0.2
+        },
+        {
+          "name": "DialogBackdrop",
+          "renders": 21,
+          "self_ms": 0.1
+        },
+        {
+          "name": "CommandEmpty",
+          "renders": 21,
+          "self_ms": 0
+        },
+        {
+          "name": "AutocompleteEmpty",
+          "renders": 21,
+          "self_ms": 0
+        }
+      ],
+      "unstable_props": [
+        {
+          "prop": "ComboboxItem.onClick",
+          "times": 112
+        },
+        {
+          "prop": "ComboboxItem.children",
+          "times": 112
+        },
+        {
+          "prop": "ComboboxItemInner.componentProps",
+          "times": 73
+        },
+        {
+          "prop": "CommandItem.onClick",
+          "times": 56
+        },
+        {
+          "prop": "CommandItem.children",
+          "times": 56
+        },
+        {
+          "prop": "AutocompleteItem1.onClick",
+          "times": 56
+        },
+        {
+          "prop": "AutocompleteItem1.children",
+          "times": 56
+        },
+        {
+          "prop": "FocusGuard.onFocus",
+          "times": 46
+        },
+        {
+          "prop": "GroupCollectionProvider.children",
+          "times": 43
+        },
+        {
+          "prop": "ScrollAreaScrollbar.children",
+          "times": 42
+        },
+        {
+          "prop": "CommandGroup.items",
+          "times": 34
+        },
+        {
+          "prop": "CommandGroup.children",
+          "times": 34
+        },
+        {
+          "prop": "AutocompleteGroup.items",
+          "times": 34
+        },
+        {
+          "prop": "AutocompleteGroup.children",
+          "times": 34
+        },
+        {
+          "prop": "ComboboxGroup.items",
+          "times": 34
+        },
+        {
+          "prop": "ComboboxGroup.children",
+          "times": 34
+        },
+        {
+          "prop": "GroupCollectionProvider.items",
+          "times": 34
+        },
+        {
+          "prop": "ScopedPortal.children",
+          "times": 24
+        },
+        {
+          "prop": "CommandDialogPopup.children",
+          "times": 23
+        },
+        {
+          "prop": "DialogPortal.children",
+          "times": 23
+        }
+      ]
+    },
+    "b3_view_year_to_agenda": {
+      "commits": 20,
+      "mounts": 49,
+      "component_renders": 227,
+      "parent_only_renders": 30,
+      "top_renders": [
+        {
+          "name": "MenuRadioItem",
+          "renders": 26,
+          "self_ms": 0.3
+        },
+        {
+          "name": "FocusGuard",
+          "renders": 16,
+          "self_ms": 0
+        },
+        {
+          "name": "FloatingTree",
+          "renders": 15,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuRoot",
+          "renders": 14,
+          "self_ms": 0.5
+        },
+        {
+          "name": "MenuRadioItemIndicator",
+          "renders": 11,
+          "self_ms": 0.1
+        },
+        {
+          "name": "Button",
+          "renders": 9,
+          "self_ms": 0.3
+        },
+        {
+          "name": "TooltipTrigger",
+          "renders": 8,
+          "self_ms": 0.2
+        },
+        {
+          "name": "ScopedPortal",
+          "renders": 8,
+          "self_ms": 0
+        },
+        {
+          "name": "Kbd",
+          "renders": 8,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuPositioner",
+          "renders": 7,
+          "self_ms": 0.3
+        },
+        {
+          "name": "InternalBackdrop",
+          "renders": 7,
+          "self_ms": 2
+        },
+        {
+          "name": "FloatingNode",
+          "renders": 7,
+          "self_ms": 0
+        },
+        {
+          "name": "CompositeList",
+          "renders": 7,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuPopup",
+          "renders": 6,
+          "self_ms": 0.4
+        }
+      ],
+      "top_parent_only": [
+        {
+          "name": "Kbd",
+          "renders": 8,
+          "self_ms": 0
+        },
+        {
+          "name": "InternalBackdrop",
+          "renders": 6,
+          "self_ms": 2
+        },
+        {
+          "name": "Anonymous",
+          "renders": 5,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ChevronLeft",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronRight",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronDown",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "Check",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "RotateCcw",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "TooltipPopup",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "LiveRegions",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "ShortcutsOverlay",
+          "renders": 1,
+          "self_ms": 0.1
+        },
+        {
+          "name": "DesignModeOverlay",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "DesignModeHint",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuRadioItemIndicator",
+          "renders": 1,
+          "self_ms": 0
+        }
+      ],
+      "unstable_props": [
+        {
+          "prop": "FocusGuard.onFocus",
+          "times": 16
+        },
+        {
+          "prop": "FloatingTree.children",
+          "times": 15
+        },
+        {
+          "prop": "TooltipTrigger.render",
+          "times": 8
+        },
+        {
+          "prop": "ScopedPortal.children",
+          "times": 8
+        },
+        {
+          "prop": "FloatingNode.children",
+          "times": 7
+        },
+        {
+          "prop": "CompositeList.children",
+          "times": 7
+        },
+        {
+          "prop": "MenuRadioItem1.children",
+          "times": 6
+        },
+        {
+          "prop": "FloatingFocusManager.children",
+          "times": 4
+        },
+        {
+          "prop": "TooltipRoot.children",
+          "times": 4
+        },
+        {
+          "prop": "TooltipPortal.children",
+          "times": 4
+        },
+        {
+          "prop": "MenuRadioItemIndicator.children",
+          "times": 4
+        },
+        {
+          "prop": "TooltipPopup.children",
+          "times": 3
+        },
+        {
+          "prop": "DialogRoot.children",
+          "times": 2
+        },
+        {
+          "prop": "DialogPortal.children",
+          "times": 2
+        },
+        {
+          "prop": "DesignModeProvider.children",
+          "times": 1
+        },
+        {
+          "prop": "PopoverRoot.onOpenChange",
+          "times": 1
+        },
+        {
+          "prop": "PopoverRoot.children",
+          "times": 1
+        },
+        {
+          "prop": "PopoverRootComponent.props",
+          "times": 1
+        },
+        {
+          "prop": "PopoverPopup1.children",
+          "times": 1
+        },
+        {
+          "prop": "PopoverPortal.children",
+          "times": 1
+        }
+      ]
+    },
+    "b4_view_agenda_to_week": {
+      "commits": 19,
+      "mounts": 68,
+      "component_renders": 231,
+      "parent_only_renders": 30,
+      "top_renders": [
+        {
+          "name": "MenuRadioItem",
+          "renders": 26,
+          "self_ms": 0.2
+        },
+        {
+          "name": "FloatingTree",
+          "renders": 16,
+          "self_ms": 0
+        },
+        {
+          "name": "FocusGuard",
+          "renders": 16,
+          "self_ms": 0.1
+        },
+        {
+          "name": "MenuRoot",
+          "renders": 15,
+          "self_ms": 1.4
+        },
+        {
+          "name": "MenuRadioItemIndicator",
+          "renders": 11,
+          "self_ms": 0.2
+        },
+        {
+          "name": "Button",
+          "renders": 9,
+          "self_ms": 0.1
+        },
+        {
+          "name": "TooltipTrigger",
+          "renders": 8,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ScopedPortal",
+          "renders": 8,
+          "self_ms": 0
+        },
+        {
+          "name": "Kbd",
+          "renders": 8,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuPositioner",
+          "renders": 7,
+          "self_ms": 0.4
+        },
+        {
+          "name": "InternalBackdrop",
+          "renders": 7,
+          "self_ms": 1
+        },
+        {
+          "name": "FloatingNode",
+          "renders": 7,
+          "self_ms": 0
+        },
+        {
+          "name": "CompositeList",
+          "renders": 7,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuPopup",
+          "renders": 6,
+          "self_ms": 0.3
+        }
+      ],
+      "top_parent_only": [
+        {
+          "name": "Kbd",
+          "renders": 8,
+          "self_ms": 0
+        },
+        {
+          "name": "InternalBackdrop",
+          "renders": 6,
+          "self_ms": 1
+        },
+        {
+          "name": "Anonymous",
+          "renders": 5,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronLeft",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronRight",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronDown",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "Check",
+          "renders": 1,
+          "self_ms": 0.1
+        },
+        {
+          "name": "RotateCcw",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "TooltipPopup",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "LiveRegions",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "ShortcutsOverlay",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "DesignModeOverlay",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "DesignModeHint",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuRadioItemIndicator",
+          "renders": 1,
+          "self_ms": 0
+        }
+      ],
+      "unstable_props": [
+        {
+          "prop": "FloatingTree.children",
+          "times": 16
+        },
+        {
+          "prop": "FocusGuard.onFocus",
+          "times": 16
+        },
+        {
+          "prop": "TooltipTrigger.render",
+          "times": 8
+        },
+        {
+          "prop": "ScopedPortal.children",
+          "times": 8
+        },
+        {
+          "prop": "FloatingNode.children",
+          "times": 7
+        },
+        {
+          "prop": "CompositeList.children",
+          "times": 7
+        },
+        {
+          "prop": "MenuRadioItem1.children",
+          "times": 6
+        },
+        {
+          "prop": "FloatingFocusManager.children",
+          "times": 4
+        },
+        {
+          "prop": "TooltipRoot.children",
+          "times": 4
+        },
+        {
+          "prop": "TooltipPortal.children",
+          "times": 4
+        },
+        {
+          "prop": "MenuRadioItemIndicator.children",
+          "times": 4
+        },
+        {
+          "prop": "TooltipPopup.children",
+          "times": 3
+        },
+        {
+          "prop": "Button.onClick",
+          "times": 2
+        },
+        {
+          "prop": "Button.onPointerDown",
+          "times": 2
+        },
+        {
+          "prop": "Button.onPointerEnter",
+          "times": 2
+        },
+        {
+          "prop": "Button.onMouseMove",
+          "times": 2
+        },
+        {
+          "prop": "Button.onMouseLeave",
+          "times": 2
+        },
+        {
+          "prop": "Button.onFocus",
+          "times": 2
+        },
+        {
+          "prop": "Button.onBlur",
+          "times": 2
+        },
+        {
+          "prop": "Button.onMouseOver",
+          "times": 2
+        }
+      ]
+    },
+    "c_nav_next_x10": {
+      "commits": 13,
+      "mounts": 125,
+      "component_renders": 942,
+      "parent_only_renders": 180,
+      "top_renders": [
+        {
+          "name": "TooltipTrigger",
+          "renders": 80,
+          "self_ms": 1.8
+        },
+        {
+          "name": "ScopedPortal",
+          "renders": 80,
+          "self_ms": 0.1
+        },
+        {
+          "name": "Button",
+          "renders": 50,
+          "self_ms": 0.7
+        },
+        {
+          "name": "TooltipRoot",
+          "renders": 42,
+          "self_ms": 0.9
+        },
+        {
+          "name": "Anonymous",
+          "renders": 40,
+          "self_ms": 0.1
+        },
+        {
+          "name": "TooltipPopup",
+          "renders": 40,
+          "self_ms": 0.3
+        },
+        {
+          "name": "TooltipPortal",
+          "renders": 40,
+          "self_ms": 0
+        },
+        {
+          "name": "FloatingTree",
+          "renders": 40,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuRoot",
+          "renders": 30,
+          "self_ms": 1.3
+        },
+        {
+          "name": "StepButton",
+          "renders": 20,
+          "self_ms": 0
+        },
+        {
+          "name": "ContextMenuRoot",
+          "renders": 20,
+          "self_ms": 0
+        },
+        {
+          "name": "ContextMenuTrigger1",
+          "renders": 20,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ContextMenuTrigger",
+          "renders": 20,
+          "self_ms": 0.2
+        },
+        {
+          "name": "DialogRoot",
+          "renders": 20,
+          "self_ms": 0.6
+        }
+      ],
+      "top_parent_only": [
+        {
+          "name": "Anonymous",
+          "renders": 40,
+          "self_ms": 0.1
+        },
+        {
+          "name": "Kbd",
+          "renders": 20,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronLeft",
+          "renders": 10,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronRight",
+          "renders": 10,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ChevronDown",
+          "renders": 10,
+          "self_ms": 0
+        },
+        {
+          "name": "RotateCcw",
+          "renders": 10,
+          "self_ms": 0
+        },
+        {
+          "name": "TooltipPopup",
+          "renders": 10,
+          "self_ms": 0
+        },
+        {
+          "name": "LiveRegions",
+          "renders": 10,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ShortcutsOverlay",
+          "renders": 10,
+          "self_ms": 0.1
+        },
+        {
+          "name": "DesignModeOverlay",
+          "renders": 10,
+          "self_ms": 0
+        },
+        {
+          "name": "DesignModeHint",
+          "renders": 10,
+          "self_ms": 0
+        },
+        {
+          "name": "NowIndicator",
+          "renders": 9,
+          "self_ms": 0
+        },
+        {
+          "name": "JumpToNow",
+          "renders": 9,
+          "self_ms": 0
+        },
+        {
+          "name": "PopoverTrigger1",
+          "renders": 6,
+          "self_ms": 0
+        }
+      ],
+      "unstable_props": [
+        {
+          "prop": "TooltipTrigger.render",
+          "times": 80
+        },
+        {
+          "prop": "ScopedPortal.children",
+          "times": 80
+        },
+        {
+          "prop": "Button.onClick",
+          "times": 49
+        },
+        {
+          "prop": "Button.onPointerDown",
+          "times": 49
+        },
+        {
+          "prop": "Button.onPointerEnter",
+          "times": 49
+        },
+        {
+          "prop": "Button.onFocus",
+          "times": 49
+        },
+        {
+          "prop": "TooltipRoot.children",
+          "times": 40
+        },
+        {
+          "prop": "Button.children",
+          "times": 40
+        },
+        {
+          "prop": "TooltipPortal.children",
+          "times": 40
+        },
+        {
+          "prop": "FloatingTree.children",
+          "times": 40
+        },
+        {
+          "prop": "Button.onMouseMove",
+          "times": 39
+        },
+        {
+          "prop": "Button.onMouseLeave",
+          "times": 39
+        },
+        {
+          "prop": "Button.onBlur",
+          "times": 39
+        },
+        {
+          "prop": "Button.onMouseOver",
+          "times": 39
+        },
+        {
+          "prop": "TooltipPopup.children",
+          "times": 30
+        },
+        {
+          "prop": "MenuRoot.children",
+          "times": 30
+        },
+        {
+          "prop": "StepButton.onStep",
+          "times": 20
+        },
+        {
+          "prop": "ContextMenuRoot.onOpenChange",
+          "times": 20
+        },
+        {
+          "prop": "ContextMenuRoot.children",
+          "times": 20
+        },
+        {
+          "prop": "MenuRoot.onOpenChange",
+          "times": 20
+        }
+      ]
+    },
+    "c_nav_prev_x10": {
+      "commits": 12,
+      "mounts": 135,
+      "component_renders": 942,
+      "parent_only_renders": 180,
+      "top_renders": [
+        {
+          "name": "TooltipTrigger",
+          "renders": 80,
+          "self_ms": 1.4
+        },
+        {
+          "name": "ScopedPortal",
+          "renders": 80,
+          "self_ms": 0.1
+        },
+        {
+          "name": "Button",
+          "renders": 50,
+          "self_ms": 1.1
+        },
+        {
+          "name": "TooltipRoot",
+          "renders": 42,
+          "self_ms": 0.4
+        },
+        {
+          "name": "Anonymous",
+          "renders": 40,
+          "self_ms": 0.2
+        },
+        {
+          "name": "TooltipPopup",
+          "renders": 40,
+          "self_ms": 0
+        },
+        {
+          "name": "TooltipPortal",
+          "renders": 40,
+          "self_ms": 0
+        },
+        {
+          "name": "FloatingTree",
+          "renders": 40,
+          "self_ms": 0.1
+        },
+        {
+          "name": "MenuRoot",
+          "renders": 30,
+          "self_ms": 1.5
+        },
+        {
+          "name": "StepButton",
+          "renders": 20,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ContextMenuRoot",
+          "renders": 20,
+          "self_ms": 0
+        },
+        {
+          "name": "ContextMenuTrigger1",
+          "renders": 20,
+          "self_ms": 0
+        },
+        {
+          "name": "ContextMenuTrigger",
+          "renders": 20,
+          "self_ms": 0.4
+        },
+        {
+          "name": "DialogRoot",
+          "renders": 20,
+          "self_ms": 0.2
+        }
+      ],
+      "top_parent_only": [
+        {
+          "name": "Anonymous",
+          "renders": 40,
+          "self_ms": 0.2
+        },
+        {
+          "name": "Kbd",
+          "renders": 20,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronLeft",
+          "renders": 10,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronRight",
+          "renders": 10,
+          "self_ms": 0.2
+        },
+        {
+          "name": "ChevronDown",
+          "renders": 10,
+          "self_ms": 0
+        },
+        {
+          "name": "RotateCcw",
+          "renders": 10,
+          "self_ms": 0
+        },
+        {
+          "name": "TooltipPopup",
+          "renders": 10,
+          "self_ms": 0
+        },
+        {
+          "name": "LiveRegions",
+          "renders": 10,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ShortcutsOverlay",
+          "renders": 10,
+          "self_ms": 0.2
+        },
+        {
+          "name": "DesignModeOverlay",
+          "renders": 10,
+          "self_ms": 0
+        },
+        {
+          "name": "DesignModeHint",
+          "renders": 10,
+          "self_ms": 0
+        },
+        {
+          "name": "NowIndicator",
+          "renders": 9,
+          "self_ms": 0.1
+        },
+        {
+          "name": "JumpToNow",
+          "renders": 9,
+          "self_ms": 0.1
+        },
+        {
+          "name": "PopoverTrigger1",
+          "renders": 6,
+          "self_ms": 0.1
+        }
+      ],
+      "unstable_props": [
+        {
+          "prop": "TooltipTrigger.render",
+          "times": 80
+        },
+        {
+          "prop": "ScopedPortal.children",
+          "times": 80
+        },
+        {
+          "prop": "Button.onClick",
+          "times": 49
+        },
+        {
+          "prop": "Button.onPointerDown",
+          "times": 49
+        },
+        {
+          "prop": "Button.onPointerEnter",
+          "times": 49
+        },
+        {
+          "prop": "Button.onFocus",
+          "times": 49
+        },
+        {
+          "prop": "TooltipRoot.children",
+          "times": 40
+        },
+        {
+          "prop": "Button.children",
+          "times": 40
+        },
+        {
+          "prop": "TooltipPortal.children",
+          "times": 40
+        },
+        {
+          "prop": "FloatingTree.children",
+          "times": 40
+        },
+        {
+          "prop": "Button.onMouseMove",
+          "times": 39
+        },
+        {
+          "prop": "Button.onMouseLeave",
+          "times": 39
+        },
+        {
+          "prop": "Button.onBlur",
+          "times": 39
+        },
+        {
+          "prop": "Button.onMouseOver",
+          "times": 39
+        },
+        {
+          "prop": "TooltipPopup.children",
+          "times": 30
+        },
+        {
+          "prop": "MenuRoot.children",
+          "times": 30
+        },
+        {
+          "prop": "StepButton.onStep",
+          "times": 20
+        },
+        {
+          "prop": "ContextMenuRoot.onOpenChange",
+          "times": 20
+        },
+        {
+          "prop": "ContextMenuRoot.children",
+          "times": 20
+        },
+        {
+          "prop": "MenuRoot.onOpenChange",
+          "times": 20
+        }
+      ]
+    },
+    "d_drag_2s": {
+      "commits": 3,
+      "mounts": 0,
+      "component_renders": 60,
+      "parent_only_renders": 17,
+      "top_renders": [
+        {
+          "name": "EventBlock",
+          "renders": 14,
+          "self_ms": 0
+        },
+        {
+          "name": "DayHeader",
+          "renders": 7,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ContextMenuRoot",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuRoot",
+          "renders": 2,
+          "self_ms": 0.3
+        },
+        {
+          "name": "FloatingTree",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "ContextMenuTrigger1",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "ContextMenuTrigger",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "AllDayChip",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "DialogRoot",
+          "renders": 2,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ScopedPortal",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "DialogPortal",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "Kbd",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "TooltipRoot",
+          "renders": 1,
+          "self_ms": 0.1
+        },
+        {
+          "name": "CalendarAppInner",
+          "renders": 1,
+          "self_ms": 0.4
+        }
+      ],
+      "top_parent_only": [
+        {
+          "name": "DayHeader",
+          "renders": 7,
+          "self_ms": 0.1
+        },
+        {
+          "name": "Kbd",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "LiveRegions",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "GutterZoneLabels",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "TimeShade",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "NowIndicator",
+          "renders": 1,
+          "self_ms": 0.1
+        },
+        {
+          "name": "JumpToNow",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "ShortcutsOverlay",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "DesignModeOverlay",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "DesignModeHint",
+          "renders": 1,
+          "self_ms": 0
+        }
+      ],
+      "unstable_props": [
+        {
+          "prop": "EventBlock.event",
+          "times": 14
+        },
+        {
+          "prop": "EventBlock.layout",
+          "times": 14
+        },
+        {
+          "prop": "ContextMenuRoot.onOpenChange",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuRoot.children",
+          "times": 2
+        },
+        {
+          "prop": "MenuRoot.onOpenChange",
+          "times": 2
+        },
+        {
+          "prop": "MenuRoot.children",
+          "times": 2
+        },
+        {
+          "prop": "FloatingTree.children",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuTrigger1.onContextMenuCapture",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuTrigger1.render",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuTrigger1.children",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuTrigger.onContextMenuCapture",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuTrigger.render",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuTrigger.children",
+          "times": 2
+        },
+        {
+          "prop": "AllDayChip.event",
+          "times": 2
+        },
+        {
+          "prop": "DialogRoot.children",
+          "times": 2
+        },
+        {
+          "prop": "ScopedPortal.children",
+          "times": 2
+        },
+        {
+          "prop": "DialogPortal.children",
+          "times": 2
+        },
+        {
+          "prop": "DesignModeProvider.children",
+          "times": 1
+        },
+        {
+          "prop": "AllDayLane.events",
+          "times": 1
+        },
+        {
+          "prop": "AllDayLane.onSelect",
+          "times": 1
+        }
+      ]
+    },
+    "e_resize_1s": {
+      "commits": 1,
+      "mounts": 0,
+      "component_renders": 59,
+      "parent_only_renders": 17,
+      "top_renders": [
+        {
+          "name": "EventBlock",
+          "renders": 14,
+          "self_ms": 0.1
+        },
+        {
+          "name": "DayHeader",
+          "renders": 7,
+          "self_ms": 0
+        },
+        {
+          "name": "ContextMenuRoot",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuRoot",
+          "renders": 2,
+          "self_ms": 0.2
+        },
+        {
+          "name": "FloatingTree",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "ContextMenuTrigger1",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "ContextMenuTrigger",
+          "renders": 2,
+          "self_ms": 0.1
+        },
+        {
+          "name": "AllDayChip",
+          "renders": 2,
+          "self_ms": 0.2
+        },
+        {
+          "name": "DialogRoot",
+          "renders": 2,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ScopedPortal",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "DialogPortal",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "Kbd",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "CalendarAppInner",
+          "renders": 1,
+          "self_ms": 0.7
+        },
+        {
+          "name": "DesignModeProvider",
+          "renders": 1,
+          "self_ms": 0
+        }
+      ],
+      "top_parent_only": [
+        {
+          "name": "DayHeader",
+          "renders": 7,
+          "self_ms": 0
+        },
+        {
+          "name": "Kbd",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "LiveRegions",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "GutterZoneLabels",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "TimeShade",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "NowIndicator",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "JumpToNow",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "ShortcutsOverlay",
+          "renders": 1,
+          "self_ms": 0.1
+        },
+        {
+          "name": "DesignModeOverlay",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "DesignModeHint",
+          "renders": 1,
+          "self_ms": 0
+        }
+      ],
+      "unstable_props": [
+        {
+          "prop": "EventBlock.event",
+          "times": 14
+        },
+        {
+          "prop": "EventBlock.layout",
+          "times": 14
+        },
+        {
+          "prop": "ContextMenuRoot.onOpenChange",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuRoot.children",
+          "times": 2
+        },
+        {
+          "prop": "MenuRoot.onOpenChange",
+          "times": 2
+        },
+        {
+          "prop": "MenuRoot.children",
+          "times": 2
+        },
+        {
+          "prop": "FloatingTree.children",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuTrigger1.onContextMenuCapture",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuTrigger1.render",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuTrigger1.children",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuTrigger.onContextMenuCapture",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuTrigger.render",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuTrigger.children",
+          "times": 2
+        },
+        {
+          "prop": "AllDayChip.event",
+          "times": 2
+        },
+        {
+          "prop": "DialogRoot.children",
+          "times": 2
+        },
+        {
+          "prop": "ScopedPortal.children",
+          "times": 2
+        },
+        {
+          "prop": "DialogPortal.children",
+          "times": 2
+        },
+        {
+          "prop": "DesignModeProvider.children",
+          "times": 1
+        },
+        {
+          "prop": "AllDayLane.events",
+          "times": 1
+        },
+        {
+          "prop": "AllDayLane.onSelect",
+          "times": 1
+        }
+      ]
+    },
+    "f1_open_event_panel": {
+      "commits": 1,
+      "mounts": 140,
+      "component_renders": 103,
+      "parent_only_renders": 31,
+      "top_renders": [
+        {
+          "name": "TooltipTrigger",
+          "renders": 8,
+          "self_ms": 0.2
+        },
+        {
+          "name": "ScopedPortal",
+          "renders": 8,
+          "self_ms": 0
+        },
+        {
+          "name": "DayHeader",
+          "renders": 7,
+          "self_ms": 0
+        },
+        {
+          "name": "Button",
+          "renders": 5,
+          "self_ms": 0
+        },
+        {
+          "name": "TooltipRoot",
+          "renders": 4,
+          "self_ms": 0.2
+        },
+        {
+          "name": "Anonymous",
+          "renders": 4,
+          "self_ms": 0
+        },
+        {
+          "name": "TooltipPopup",
+          "renders": 4,
+          "self_ms": 0
+        },
+        {
+          "name": "TooltipPortal",
+          "renders": 4,
+          "self_ms": 0
+        },
+        {
+          "name": "FloatingTree",
+          "renders": 4,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuRoot",
+          "renders": 3,
+          "self_ms": 0.1
+        },
+        {
+          "name": "StepButton",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "ContextMenuRoot",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "ContextMenuTrigger1",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "ContextMenuTrigger",
+          "renders": 2,
+          "self_ms": 0
+        }
+      ],
+      "top_parent_only": [
+        {
+          "name": "DayHeader",
+          "renders": 7,
+          "self_ms": 0
+        },
+        {
+          "name": "Anonymous",
+          "renders": 4,
+          "self_ms": 0
+        },
+        {
+          "name": "StepButton",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "Kbd",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronLeft",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronRight",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "MonthYearPicker",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "PopoverTrigger1",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "PopoverTrigger",
+          "renders": 1,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ChevronDown",
+          "renders": 1,
+          "self_ms": 0.1
+        },
+        {
+          "name": "RotateCcw",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "TooltipPopup",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "LiveRegions",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "GutterZoneLabels",
+          "renders": 1,
+          "self_ms": 0
+        }
+      ],
+      "unstable_props": [
+        {
+          "prop": "TooltipTrigger.render",
+          "times": 8
+        },
+        {
+          "prop": "ScopedPortal.children",
+          "times": 8
+        },
+        {
+          "prop": "Button.onClick",
+          "times": 5
+        },
+        {
+          "prop": "Button.onPointerDown",
+          "times": 5
+        },
+        {
+          "prop": "Button.onPointerEnter",
+          "times": 5
+        },
+        {
+          "prop": "Button.onFocus",
+          "times": 5
+        },
+        {
+          "prop": "TooltipRoot.children",
+          "times": 4
+        },
+        {
+          "prop": "Button.children",
+          "times": 4
+        },
+        {
+          "prop": "Button.onMouseMove",
+          "times": 4
+        },
+        {
+          "prop": "Button.onMouseLeave",
+          "times": 4
+        },
+        {
+          "prop": "Button.onBlur",
+          "times": 4
+        },
+        {
+          "prop": "Button.onMouseOver",
+          "times": 4
+        },
+        {
+          "prop": "TooltipPortal.children",
+          "times": 4
+        },
+        {
+          "prop": "FloatingTree.children",
+          "times": 4
+        },
+        {
+          "prop": "TooltipPopup.children",
+          "times": 3
+        },
+        {
+          "prop": "MenuRoot.children",
+          "times": 3
+        },
+        {
+          "prop": "ContextMenuRoot.onOpenChange",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuRoot.children",
+          "times": 2
+        },
+        {
+          "prop": "MenuRoot.onOpenChange",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuTrigger1.onContextMenuCapture",
+          "times": 2
+        }
+      ]
+    },
+    "f2_type_title_20_chars": {
+      "commits": 21,
+      "mounts": 0,
+      "component_renders": 4179,
+      "parent_only_renders": 1428,
+      "top_renders": [
+        {
+          "name": "Anonymous",
+          "renders": 441,
+          "self_ms": 1.8
+        },
+        {
+          "name": "Button",
+          "renders": 315,
+          "self_ms": 2.2
+        },
+        {
+          "name": "EventBlock",
+          "renders": 294,
+          "self_ms": 1.8
+        },
+        {
+          "name": "ScopedPortal",
+          "renders": 168,
+          "self_ms": 0
+        },
+        {
+          "name": "DayHeader",
+          "renders": 147,
+          "self_ms": 0
+        },
+        {
+          "name": "PropertyRow",
+          "renders": 147,
+          "self_ms": 0.2
+        },
+        {
+          "name": "Input",
+          "renders": 126,
+          "self_ms": 0.3
+        },
+        {
+          "name": "TooltipTrigger",
+          "renders": 126,
+          "self_ms": 2.7
+        },
+        {
+          "name": "FloatingTree",
+          "renders": 105,
+          "self_ms": 0.1
+        },
+        {
+          "name": "InputGroup",
+          "renders": 84,
+          "self_ms": 0.4
+        },
+        {
+          "name": "InputGroupAddon",
+          "renders": 84,
+          "self_ms": 0.4
+        },
+        {
+          "name": "FieldControl",
+          "renders": 84,
+          "self_ms": 1
+        },
+        {
+          "name": "Kbd",
+          "renders": 84,
+          "self_ms": 0
+        },
+        {
+          "name": "PopoverRoot",
+          "renders": 63,
+          "self_ms": 0
+        }
+      ],
+      "top_parent_only": [
+        {
+          "name": "Anonymous",
+          "renders": 441,
+          "self_ms": 1.8
+        },
+        {
+          "name": "DayHeader",
+          "renders": 147,
+          "self_ms": 0
+        },
+        {
+          "name": "Kbd",
+          "renders": 84,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronDown",
+          "renders": 63,
+          "self_ms": 0.2
+        },
+        {
+          "name": "Asterisk",
+          "renders": 63,
+          "self_ms": 0
+        },
+        {
+          "name": "X",
+          "renders": 63,
+          "self_ms": 0.4
+        },
+        {
+          "name": "Separator",
+          "renders": 42,
+          "self_ms": 0
+        },
+        {
+          "name": "SeparatorComponent",
+          "renders": 42,
+          "self_ms": 0.4
+        },
+        {
+          "name": "TooltipPopup",
+          "renders": 42,
+          "self_ms": 0.1
+        },
+        {
+          "name": "LiveRegions",
+          "renders": 21,
+          "self_ms": 0
+        },
+        {
+          "name": "GutterZoneLabels",
+          "renders": 21,
+          "self_ms": 0.2
+        },
+        {
+          "name": "TimeShade",
+          "renders": 21,
+          "self_ms": 0
+        },
+        {
+          "name": "NowIndicator",
+          "renders": 21,
+          "self_ms": 0.1
+        },
+        {
+          "name": "JumpToNow",
+          "renders": 21,
+          "self_ms": 0
+        }
+      ],
+      "unstable_props": [
+        {
+          "prop": "Button.onClick",
+          "times": 315
+        },
+        {
+          "prop": "Button.children",
+          "times": 315
+        },
+        {
+          "prop": "EventBlock.event",
+          "times": 294
+        },
+        {
+          "prop": "EventBlock.layout",
+          "times": 294
+        },
+        {
+          "prop": "ScopedPortal.children",
+          "times": 168
+        },
+        {
+          "prop": "PropertyRow.children",
+          "times": 147
+        },
+        {
+          "prop": "TooltipTrigger.render",
+          "times": 126
+        },
+        {
+          "prop": "FloatingTree.children",
+          "times": 105
+        },
+        {
+          "prop": "InputGroup.children",
+          "times": 84
+        },
+        {
+          "prop": "InputGroupAddon.children",
+          "times": 84
+        },
+        {
+          "prop": "Input.onChange",
+          "times": 84
+        },
+        {
+          "prop": "PopoverRoot.children",
+          "times": 63
+        },
+        {
+          "prop": "PopoverRootComponent.props",
+          "times": 63
+        },
+        {
+          "prop": "PopoverTrigger1.children",
+          "times": 63
+        },
+        {
+          "prop": "PopoverTrigger.children",
+          "times": 63
+        },
+        {
+          "prop": "PopoverPopup1.children",
+          "times": 63
+        },
+        {
+          "prop": "PopoverPortal.children",
+          "times": 63
+        },
+        {
+          "prop": "TooltipRoot.children",
+          "times": 63
+        },
+        {
+          "prop": "TooltipPortal.children",
+          "times": 63
+        },
+        {
+          "prop": "AttendeeChip.onRemove",
+          "times": 63
+        }
+      ]
+    },
+    "g1_open_command_palette": {
+      "commits": 11,
+      "mounts": 337,
+      "component_renders": 119,
+      "parent_only_renders": 18,
+      "top_renders": [
+        {
+          "name": "DayHeader",
+          "renders": 7,
+          "self_ms": 0
+        },
+        {
+          "name": "ComboboxGroup",
+          "renders": 7,
+          "self_ms": 0
+        },
+        {
+          "name": "GroupCollectionProvider",
+          "renders": 7,
+          "self_ms": 0
+        },
+        {
+          "name": "ComboboxGroupLabel",
+          "renders": 7,
+          "self_ms": 0
+        },
+        {
+          "name": "DialogRoot",
+          "renders": 6,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ScrollAreaScrollbar",
+          "renders": 6,
+          "self_ms": 0.1
+        },
+        {
+          "name": "DialogPortal",
+          "renders": 4,
+          "self_ms": 0
+        },
+        {
+          "name": "DialogInteractions",
+          "renders": 4,
+          "self_ms": 0
+        },
+        {
+          "name": "FocusGuard",
+          "renders": 4,
+          "self_ms": 0
+        },
+        {
+          "name": "ScopedPortal",
+          "renders": 3,
+          "self_ms": 0
+        },
+        {
+          "name": "FloatingPortal",
+          "renders": 3,
+          "self_ms": 0
+        },
+        {
+          "name": "ScrollAreaRoot",
+          "renders": 3,
+          "self_ms": 0
+        },
+        {
+          "name": "ScrollAreaViewport",
+          "renders": 3,
+          "self_ms": 0.2
+        },
+        {
+          "name": "ScrollAreaContent",
+          "renders": 3,
+          "self_ms": 0
+        }
+      ],
+      "top_parent_only": [
+        {
+          "name": "DayHeader",
+          "renders": 7,
+          "self_ms": 0
+        },
+        {
+          "name": "Kbd",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "LiveRegions",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "GutterZoneLabels",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "TimeShade",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "NowIndicator",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "JumpToNow",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "ShortcutsOverlay",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "DesignModeOverlay",
+          "renders": 1,
+          "self_ms": 0.1
+        },
+        {
+          "name": "DesignModeHint",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "DialogInteractions",
+          "renders": 1,
+          "self_ms": 0
+        }
+      ],
+      "unstable_props": [
+        {
+          "prop": "GroupCollectionProvider.children",
+          "times": 7
+        },
+        {
+          "prop": "FocusGuard.onFocus",
+          "times": 4
+        },
+        {
+          "prop": "ScopedPortal.children",
+          "times": 3
+        },
+        {
+          "prop": "ContextMenuRoot.onOpenChange",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuRoot.children",
+          "times": 2
+        },
+        {
+          "prop": "MenuRoot.onOpenChange",
+          "times": 2
+        },
+        {
+          "prop": "MenuRoot.children",
+          "times": 2
+        },
+        {
+          "prop": "FloatingTree.children",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuTrigger1.onContextMenuCapture",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuTrigger1.render",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuTrigger1.children",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuTrigger.onContextMenuCapture",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuTrigger.render",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuTrigger.children",
+          "times": 2
+        },
+        {
+          "prop": "CommandDialogPopup.children",
+          "times": 2
+        },
+        {
+          "prop": "DialogPortal.children",
+          "times": 2
+        },
+        {
+          "prop": "DesignModeProvider.children",
+          "times": 1
+        },
+        {
+          "prop": "AllDayLane.onSelect",
+          "times": 1
+        },
+        {
+          "prop": "WeekGrid.onSelect",
+          "times": 1
+        },
+        {
+          "prop": "TimeGutter.formatHour",
+          "times": 1
+        }
+      ]
+    },
+    "g2_type_palette_21_chars": {
+      "commits": 38,
+      "mounts": 67,
+      "component_renders": 1650,
+      "parent_only_renders": 496,
+      "top_renders": [
+        {
+          "name": "Anonymous",
+          "renders": 85,
+          "self_ms": 0.4
+        },
+        {
+          "name": "ComboboxItem",
+          "renders": 84,
+          "self_ms": 0.2
+        },
+        {
+          "name": "Kbd",
+          "renders": 67,
+          "self_ms": 0
+        },
+        {
+          "name": "ComboboxItemInner",
+          "renders": 65,
+          "self_ms": 1
+        },
+        {
+          "name": "ComboboxCollection",
+          "renders": 55,
+          "self_ms": 0
+        },
+        {
+          "name": "ScrollAreaScrollbar",
+          "renders": 46,
+          "self_ms": 0.3
+        },
+        {
+          "name": "FocusGuard",
+          "renders": 42,
+          "self_ms": 0
+        },
+        {
+          "name": "CommandItem",
+          "renders": 42,
+          "self_ms": 0.1
+        },
+        {
+          "name": "AutocompleteItem1",
+          "renders": 42,
+          "self_ms": 0
+        },
+        {
+          "name": "ScrollBar",
+          "renders": 42,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ComboboxGroup",
+          "renders": 36,
+          "self_ms": 0
+        },
+        {
+          "name": "GroupCollectionProvider",
+          "renders": 36,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ComboboxGroupLabel",
+          "renders": 36,
+          "self_ms": 0
+        },
+        {
+          "name": "CommandGroup",
+          "renders": 34,
+          "self_ms": 0.1
+        }
+      ],
+      "top_parent_only": [
+        {
+          "name": "Anonymous",
+          "renders": 85,
+          "self_ms": 0.4
+        },
+        {
+          "name": "Kbd",
+          "renders": 67,
+          "self_ms": 0
+        },
+        {
+          "name": "ScrollBar",
+          "renders": 42,
+          "self_ms": 0.1
+        },
+        {
+          "name": "CommandGroupLabel",
+          "renders": 34,
+          "self_ms": 0
+        },
+        {
+          "name": "AutocompleteGroupLabel",
+          "renders": 34,
+          "self_ms": 0
+        },
+        {
+          "name": "Search",
+          "renders": 27,
+          "self_ms": 0.3
+        },
+        {
+          "name": "ChevronRight",
+          "renders": 25,
+          "self_ms": 0
+        },
+        {
+          "name": "DialogInteractions",
+          "renders": 21,
+          "self_ms": 0.5
+        },
+        {
+          "name": "InternalBackdrop",
+          "renders": 21,
+          "self_ms": 0.1
+        },
+        {
+          "name": "CommandDialogBackdrop",
+          "renders": 21,
+          "self_ms": 0.1
+        },
+        {
+          "name": "DialogBackdrop",
+          "renders": 21,
+          "self_ms": 0.3
+        },
+        {
+          "name": "CommandEmpty",
+          "renders": 21,
+          "self_ms": 0
+        },
+        {
+          "name": "AutocompleteEmpty",
+          "renders": 21,
+          "self_ms": 0
+        },
+        {
+          "name": "CalendarClock",
+          "renders": 21,
+          "self_ms": 0.1
+        }
+      ],
+      "unstable_props": [
+        {
+          "prop": "ComboboxItem.onClick",
+          "times": 50
+        },
+        {
+          "prop": "ComboboxItem.children",
+          "times": 50
+        },
+        {
+          "prop": "FocusGuard.onFocus",
+          "times": 42
+        },
+        {
+          "prop": "ComboboxItemInner.componentProps",
+          "times": 42
+        },
+        {
+          "prop": "ScrollAreaScrollbar.children",
+          "times": 42
+        },
+        {
+          "prop": "GroupCollectionProvider.children",
+          "times": 36
+        },
+        {
+          "prop": "CommandGroup.items",
+          "times": 34
+        },
+        {
+          "prop": "CommandGroup.children",
+          "times": 34
+        },
+        {
+          "prop": "AutocompleteGroup.items",
+          "times": 34
+        },
+        {
+          "prop": "AutocompleteGroup.children",
+          "times": 34
+        },
+        {
+          "prop": "ComboboxGroup.items",
+          "times": 34
+        },
+        {
+          "prop": "ComboboxGroup.children",
+          "times": 34
+        },
+        {
+          "prop": "GroupCollectionProvider.items",
+          "times": 34
+        },
+        {
+          "prop": "CommandItem.onClick",
+          "times": 25
+        },
+        {
+          "prop": "CommandItem.children",
+          "times": 25
+        },
+        {
+          "prop": "AutocompleteItem1.onClick",
+          "times": 25
+        },
+        {
+          "prop": "AutocompleteItem1.children",
+          "times": 25
+        },
+        {
+          "prop": "DialogRoot.children",
+          "times": 21
+        },
+        {
+          "prop": "CommandDialogPopup.children",
+          "times": 21
+        },
+        {
+          "prop": "ScopedPortal.children",
+          "times": 21
+        }
+      ]
+    }
+  },
+  "stress_2000": {
+    "a_mount": {
+      "commits": 5,
+      "mounts": 208,
+      "component_renders": 113,
+      "parent_only_renders": 27,
+      "top_renders": [
+        {
+          "name": "ScopedPortal",
+          "renders": 10,
+          "self_ms": 0
+        },
+        {
+          "name": "TooltipTrigger",
+          "renders": 8,
+          "self_ms": 0.2
+        },
+        {
+          "name": "DayHeader",
+          "renders": 7,
+          "self_ms": 0.1
+        },
+        {
+          "name": "Button",
+          "renders": 5,
+          "self_ms": 0.2
+        },
+        {
+          "name": "TooltipRoot",
+          "renders": 4,
+          "self_ms": 0.2
+        },
+        {
+          "name": "Anonymous",
+          "renders": 4,
+          "self_ms": 0.1
+        },
+        {
+          "name": "TooltipPopup",
+          "renders": 4,
+          "self_ms": 0
+        },
+        {
+          "name": "TooltipPortal",
+          "renders": 4,
+          "self_ms": 0
+        },
+        {
+          "name": "FloatingTree",
+          "renders": 4,
+          "self_ms": 0
+        },
+        {
+          "name": "DialogPortal",
+          "renders": 4,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuRoot",
+          "renders": 3,
+          "self_ms": 0.3
+        },
+        {
+          "name": "DialogRoot",
+          "renders": 3,
+          "self_ms": 0.1
+        }
+      ]
+    },
+    "b1_view_week_to_month": {
+      "commits": 20,
+      "mounts": 436,
+      "component_renders": 470,
+      "parent_only_renders": 33,
+      "top_renders": [
+        {
+          "name": "MonthChipBar",
+          "renders": 79,
+          "self_ms": 0
+        },
+        {
+          "name": "FloatingTree",
+          "renders": 33,
+          "self_ms": 0.1
+        },
+        {
+          "name": "MenuRadioItem",
+          "renders": 26,
+          "self_ms": 0.8
+        },
+        {
+          "name": "ScopedPortal",
+          "renders": 25,
+          "self_ms": 0
+        },
+        {
+          "name": "PopoverRoot",
+          "renders": 18,
+          "self_ms": 0
+        },
+        {
+          "name": "PopoverRootComponent",
+          "renders": 18,
+          "self_ms": 0.4
+        },
+        {
+          "name": "PopoverTrigger1",
+          "renders": 18,
+          "self_ms": 0
+        },
+        {
+          "name": "PopoverTrigger",
+          "renders": 18,
+          "self_ms": 0.6
+        },
+        {
+          "name": "PopoverPopup1",
+          "renders": 18,
+          "self_ms": 0.1
+        },
+        {
+          "name": "PopoverPortal",
+          "renders": 18,
+          "self_ms": 0.1
+        },
+        {
+          "name": "MoreButton",
+          "renders": 17,
+          "self_ms": 0
+        },
+        {
+          "name": "FocusGuard",
+          "renders": 16,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuRoot",
+          "renders": 15,
+          "self_ms": 1.6
+        },
+        {
+          "name": "MenuRadioItemIndicator",
+          "renders": 11,
+          "self_ms": 0.1
+        }
+      ],
+      "top_parent_only": [
+        {
+          "name": "Kbd",
+          "renders": 8,
+          "self_ms": 0
+        },
+        {
+          "name": "InternalBackdrop",
+          "renders": 6,
+          "self_ms": 5.8
+        },
+        {
+          "name": "Anonymous",
+          "renders": 5,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronLeft",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronRight",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "MonthYearPicker",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "PopoverTrigger1",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "PopoverTrigger",
+          "renders": 1,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ChevronDown",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "Check",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "RotateCcw",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "TooltipPopup",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "LiveRegions",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "ShortcutsOverlay",
+          "renders": 1,
+          "self_ms": 0.1
+        }
+      ],
+      "unstable_props": [
+        {
+          "prop": "MonthChipBar.chip",
+          "times": 79
+        },
+        {
+          "prop": "FloatingTree.children",
+          "times": 33
+        },
+        {
+          "prop": "ScopedPortal.children",
+          "times": 25
+        },
+        {
+          "prop": "PopoverRoot.children",
+          "times": 18
+        },
+        {
+          "prop": "PopoverRootComponent.props",
+          "times": 18
+        },
+        {
+          "prop": "PopoverPopup1.children",
+          "times": 18
+        },
+        {
+          "prop": "PopoverPortal.children",
+          "times": 18
+        },
+        {
+          "prop": "FocusGuard.onFocus",
+          "times": 16
+        },
+        {
+          "prop": "TooltipTrigger.render",
+          "times": 8
+        },
+        {
+          "prop": "FloatingNode.children",
+          "times": 7
+        },
+        {
+          "prop": "CompositeList.children",
+          "times": 7
+        },
+        {
+          "prop": "MenuRadioItem1.children",
+          "times": 6
+        },
+        {
+          "prop": "FloatingFocusManager.children",
+          "times": 4
+        },
+        {
+          "prop": "TooltipRoot.children",
+          "times": 4
+        },
+        {
+          "prop": "TooltipPortal.children",
+          "times": 4
+        },
+        {
+          "prop": "MenuRadioItemIndicator.children",
+          "times": 4
+        },
+        {
+          "prop": "TooltipPopup.children",
+          "times": 3
+        },
+        {
+          "prop": "Button.onClick",
+          "times": 2
+        },
+        {
+          "prop": "Button.onPointerDown",
+          "times": 2
+        },
+        {
+          "prop": "Button.onPointerEnter",
+          "times": 2
+        }
+      ]
+    },
+    "b2_view_month_to_year": {
+      "commits": 19,
+      "mounts": 410,
+      "component_renders": 224,
+      "parent_only_renders": 30,
+      "top_renders": [
+        {
+          "name": "MenuRadioItem",
+          "renders": 26,
+          "self_ms": 0.5
+        },
+        {
+          "name": "FocusGuard",
+          "renders": 16,
+          "self_ms": 0
+        },
+        {
+          "name": "FloatingTree",
+          "renders": 14,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuRoot",
+          "renders": 13,
+          "self_ms": 1.2
+        },
+        {
+          "name": "MenuRadioItemIndicator",
+          "renders": 11,
+          "self_ms": 0.1
+        },
+        {
+          "name": "Button",
+          "renders": 9,
+          "self_ms": 0.2
+        },
+        {
+          "name": "TooltipTrigger",
+          "renders": 8,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ScopedPortal",
+          "renders": 8,
+          "self_ms": 0
+        },
+        {
+          "name": "Kbd",
+          "renders": 8,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuPositioner",
+          "renders": 7,
+          "self_ms": 0.9
+        },
+        {
+          "name": "InternalBackdrop",
+          "renders": 7,
+          "self_ms": 13.5
+        },
+        {
+          "name": "FloatingNode",
+          "renders": 7,
+          "self_ms": 0.1
+        },
+        {
+          "name": "CompositeList",
+          "renders": 7,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuPopup",
+          "renders": 6,
+          "self_ms": 0.3
+        }
+      ],
+      "top_parent_only": [
+        {
+          "name": "Kbd",
+          "renders": 8,
+          "self_ms": 0
+        },
+        {
+          "name": "InternalBackdrop",
+          "renders": 6,
+          "self_ms": 13.5
+        },
+        {
+          "name": "Anonymous",
+          "renders": 5,
+          "self_ms": 0.2
+        },
+        {
+          "name": "ChevronLeft",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronRight",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronDown",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "Check",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "RotateCcw",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "TooltipPopup",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "LiveRegions",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "ShortcutsOverlay",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "DesignModeOverlay",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "DesignModeHint",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuRadioItemIndicator",
+          "renders": 1,
+          "self_ms": 0.1
+        }
+      ],
+      "unstable_props": [
+        {
+          "prop": "FocusGuard.onFocus",
+          "times": 16
+        },
+        {
+          "prop": "FloatingTree.children",
+          "times": 14
+        },
+        {
+          "prop": "TooltipTrigger.render",
+          "times": 8
+        },
+        {
+          "prop": "ScopedPortal.children",
+          "times": 8
+        },
+        {
+          "prop": "FloatingNode.children",
+          "times": 7
+        },
+        {
+          "prop": "CompositeList.children",
+          "times": 7
+        },
+        {
+          "prop": "MenuRadioItem1.children",
+          "times": 6
+        },
+        {
+          "prop": "FloatingFocusManager.children",
+          "times": 4
+        },
+        {
+          "prop": "TooltipRoot.children",
+          "times": 4
+        },
+        {
+          "prop": "TooltipPortal.children",
+          "times": 4
+        },
+        {
+          "prop": "MenuRadioItemIndicator.children",
+          "times": 4
+        },
+        {
+          "prop": "TooltipPopup.children",
+          "times": 3
+        },
+        {
+          "prop": "Button.onClick",
+          "times": 2
+        },
+        {
+          "prop": "Button.onPointerDown",
+          "times": 2
+        },
+        {
+          "prop": "Button.onPointerEnter",
+          "times": 2
+        },
+        {
+          "prop": "Button.onMouseMove",
+          "times": 2
+        },
+        {
+          "prop": "Button.onMouseLeave",
+          "times": 2
+        },
+        {
+          "prop": "Button.onFocus",
+          "times": 2
+        },
+        {
+          "prop": "Button.onBlur",
+          "times": 2
+        },
+        {
+          "prop": "Button.onMouseOver",
+          "times": 2
+        }
+      ]
+    },
+    "b3_view_year_to_agenda": {
+      "commits": 19,
+      "mounts": 202,
+      "component_renders": 226,
+      "parent_only_renders": 30,
+      "top_renders": [
+        {
+          "name": "MenuRadioItem",
+          "renders": 26,
+          "self_ms": 0.6
+        },
+        {
+          "name": "FocusGuard",
+          "renders": 16,
+          "self_ms": 0.1
+        },
+        {
+          "name": "FloatingTree",
+          "renders": 15,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuRoot",
+          "renders": 14,
+          "self_ms": 1.1
+        },
+        {
+          "name": "MenuRadioItemIndicator",
+          "renders": 11,
+          "self_ms": 0.1
+        },
+        {
+          "name": "Button",
+          "renders": 9,
+          "self_ms": 0.1
+        },
+        {
+          "name": "TooltipTrigger",
+          "renders": 8,
+          "self_ms": 0.2
+        },
+        {
+          "name": "ScopedPortal",
+          "renders": 8,
+          "self_ms": 0
+        },
+        {
+          "name": "Kbd",
+          "renders": 8,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuPositioner",
+          "renders": 7,
+          "self_ms": 0.3
+        },
+        {
+          "name": "InternalBackdrop",
+          "renders": 7,
+          "self_ms": 1.1
+        },
+        {
+          "name": "FloatingNode",
+          "renders": 7,
+          "self_ms": 0
+        },
+        {
+          "name": "CompositeList",
+          "renders": 7,
+          "self_ms": 0.2
+        },
+        {
+          "name": "MenuPopup",
+          "renders": 6,
+          "self_ms": 0.2
+        }
+      ],
+      "top_parent_only": [
+        {
+          "name": "Kbd",
+          "renders": 8,
+          "self_ms": 0
+        },
+        {
+          "name": "InternalBackdrop",
+          "renders": 6,
+          "self_ms": 1.1
+        },
+        {
+          "name": "Anonymous",
+          "renders": 5,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronLeft",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronRight",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronDown",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "Check",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "RotateCcw",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "TooltipPopup",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "LiveRegions",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "ShortcutsOverlay",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "DesignModeOverlay",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "DesignModeHint",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuRadioItemIndicator",
+          "renders": 1,
+          "self_ms": 0
+        }
+      ],
+      "unstable_props": [
+        {
+          "prop": "FocusGuard.onFocus",
+          "times": 16
+        },
+        {
+          "prop": "FloatingTree.children",
+          "times": 15
+        },
+        {
+          "prop": "TooltipTrigger.render",
+          "times": 8
+        },
+        {
+          "prop": "ScopedPortal.children",
+          "times": 8
+        },
+        {
+          "prop": "FloatingNode.children",
+          "times": 7
+        },
+        {
+          "prop": "CompositeList.children",
+          "times": 7
+        },
+        {
+          "prop": "MenuRadioItem1.children",
+          "times": 6
+        },
+        {
+          "prop": "FloatingFocusManager.children",
+          "times": 4
+        },
+        {
+          "prop": "TooltipRoot.children",
+          "times": 4
+        },
+        {
+          "prop": "TooltipPortal.children",
+          "times": 4
+        },
+        {
+          "prop": "MenuRadioItemIndicator.children",
+          "times": 4
+        },
+        {
+          "prop": "TooltipPopup.children",
+          "times": 3
+        },
+        {
+          "prop": "Button.onClick",
+          "times": 2
+        },
+        {
+          "prop": "Button.onPointerDown",
+          "times": 2
+        },
+        {
+          "prop": "Button.onPointerEnter",
+          "times": 2
+        },
+        {
+          "prop": "Button.onMouseMove",
+          "times": 2
+        },
+        {
+          "prop": "Button.onMouseLeave",
+          "times": 2
+        },
+        {
+          "prop": "Button.onFocus",
+          "times": 2
+        },
+        {
+          "prop": "Button.onBlur",
+          "times": 2
+        },
+        {
+          "prop": "Button.onMouseOver",
+          "times": 2
+        }
+      ]
+    },
+    "b4_view_agenda_to_week": {
+      "commits": 19,
+      "mounts": 102,
+      "component_renders": 231,
+      "parent_only_renders": 30,
+      "top_renders": [
+        {
+          "name": "MenuRadioItem",
+          "renders": 26,
+          "self_ms": 0.5
+        },
+        {
+          "name": "FloatingTree",
+          "renders": 16,
+          "self_ms": 0
+        },
+        {
+          "name": "FocusGuard",
+          "renders": 16,
+          "self_ms": 0.1
+        },
+        {
+          "name": "MenuRoot",
+          "renders": 15,
+          "self_ms": 0.5
+        },
+        {
+          "name": "MenuRadioItemIndicator",
+          "renders": 11,
+          "self_ms": 0.2
+        },
+        {
+          "name": "Button",
+          "renders": 9,
+          "self_ms": 0.2
+        },
+        {
+          "name": "TooltipTrigger",
+          "renders": 8,
+          "self_ms": 0
+        },
+        {
+          "name": "ScopedPortal",
+          "renders": 8,
+          "self_ms": 0
+        },
+        {
+          "name": "Kbd",
+          "renders": 8,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuPositioner",
+          "renders": 7,
+          "self_ms": 0.8
+        },
+        {
+          "name": "InternalBackdrop",
+          "renders": 7,
+          "self_ms": 0.6
+        },
+        {
+          "name": "FloatingNode",
+          "renders": 7,
+          "self_ms": 0
+        },
+        {
+          "name": "CompositeList",
+          "renders": 7,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuPopup",
+          "renders": 6,
+          "self_ms": 0.2
+        }
+      ],
+      "top_parent_only": [
+        {
+          "name": "Kbd",
+          "renders": 8,
+          "self_ms": 0
+        },
+        {
+          "name": "InternalBackdrop",
+          "renders": 6,
+          "self_ms": 0.6
+        },
+        {
+          "name": "Anonymous",
+          "renders": 5,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronLeft",
+          "renders": 1,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ChevronRight",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronDown",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "Check",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "RotateCcw",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "TooltipPopup",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "LiveRegions",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "ShortcutsOverlay",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "DesignModeOverlay",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "DesignModeHint",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuRadioItemIndicator",
+          "renders": 1,
+          "self_ms": 0.1
+        }
+      ],
+      "unstable_props": [
+        {
+          "prop": "FloatingTree.children",
+          "times": 16
+        },
+        {
+          "prop": "FocusGuard.onFocus",
+          "times": 16
+        },
+        {
+          "prop": "TooltipTrigger.render",
+          "times": 8
+        },
+        {
+          "prop": "ScopedPortal.children",
+          "times": 8
+        },
+        {
+          "prop": "FloatingNode.children",
+          "times": 7
+        },
+        {
+          "prop": "CompositeList.children",
+          "times": 7
+        },
+        {
+          "prop": "MenuRadioItem1.children",
+          "times": 6
+        },
+        {
+          "prop": "FloatingFocusManager.children",
+          "times": 4
+        },
+        {
+          "prop": "TooltipRoot.children",
+          "times": 4
+        },
+        {
+          "prop": "TooltipPortal.children",
+          "times": 4
+        },
+        {
+          "prop": "MenuRadioItemIndicator.children",
+          "times": 4
+        },
+        {
+          "prop": "TooltipPopup.children",
+          "times": 3
+        },
+        {
+          "prop": "Button.onClick",
+          "times": 2
+        },
+        {
+          "prop": "Button.onPointerDown",
+          "times": 2
+        },
+        {
+          "prop": "Button.onPointerEnter",
+          "times": 2
+        },
+        {
+          "prop": "Button.onMouseMove",
+          "times": 2
+        },
+        {
+          "prop": "Button.onMouseLeave",
+          "times": 2
+        },
+        {
+          "prop": "Button.onFocus",
+          "times": 2
+        },
+        {
+          "prop": "Button.onBlur",
+          "times": 2
+        },
+        {
+          "prop": "Button.onMouseOver",
+          "times": 2
+        }
+      ]
+    },
+    "c_nav_next_x10": {
+      "commits": 13,
+      "mounts": 406,
+      "component_renders": 943,
+      "parent_only_renders": 180,
+      "top_renders": [
+        {
+          "name": "TooltipTrigger",
+          "renders": 80,
+          "self_ms": 1.5
+        },
+        {
+          "name": "ScopedPortal",
+          "renders": 80,
+          "self_ms": 0.3
+        },
+        {
+          "name": "Button",
+          "renders": 50,
+          "self_ms": 0.7
+        },
+        {
+          "name": "TooltipRoot",
+          "renders": 42,
+          "self_ms": 0.7
+        },
+        {
+          "name": "Anonymous",
+          "renders": 40,
+          "self_ms": 0.1
+        },
+        {
+          "name": "TooltipPopup",
+          "renders": 40,
+          "self_ms": 0.1
+        },
+        {
+          "name": "TooltipPortal",
+          "renders": 40,
+          "self_ms": 0
+        },
+        {
+          "name": "FloatingTree",
+          "renders": 40,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuRoot",
+          "renders": 30,
+          "self_ms": 1.3
+        },
+        {
+          "name": "StepButton",
+          "renders": 20,
+          "self_ms": 0
+        },
+        {
+          "name": "ContextMenuRoot",
+          "renders": 20,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ContextMenuTrigger1",
+          "renders": 20,
+          "self_ms": 0
+        },
+        {
+          "name": "ContextMenuTrigger",
+          "renders": 20,
+          "self_ms": 0.2
+        },
+        {
+          "name": "DialogRoot",
+          "renders": 20,
+          "self_ms": 1
+        }
+      ],
+      "top_parent_only": [
+        {
+          "name": "Anonymous",
+          "renders": 40,
+          "self_ms": 0.1
+        },
+        {
+          "name": "Kbd",
+          "renders": 20,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronLeft",
+          "renders": 10,
+          "self_ms": 0.2
+        },
+        {
+          "name": "ChevronRight",
+          "renders": 10,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronDown",
+          "renders": 10,
+          "self_ms": 0.1
+        },
+        {
+          "name": "RotateCcw",
+          "renders": 10,
+          "self_ms": 0.1
+        },
+        {
+          "name": "TooltipPopup",
+          "renders": 10,
+          "self_ms": 0
+        },
+        {
+          "name": "LiveRegions",
+          "renders": 10,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ShortcutsOverlay",
+          "renders": 10,
+          "self_ms": 0.2
+        },
+        {
+          "name": "DesignModeOverlay",
+          "renders": 10,
+          "self_ms": 0.1
+        },
+        {
+          "name": "DesignModeHint",
+          "renders": 10,
+          "self_ms": 0
+        },
+        {
+          "name": "NowIndicator",
+          "renders": 9,
+          "self_ms": 0
+        },
+        {
+          "name": "JumpToNow",
+          "renders": 9,
+          "self_ms": 0
+        },
+        {
+          "name": "PopoverTrigger1",
+          "renders": 6,
+          "self_ms": 0
+        }
+      ],
+      "unstable_props": [
+        {
+          "prop": "TooltipTrigger.render",
+          "times": 80
+        },
+        {
+          "prop": "ScopedPortal.children",
+          "times": 80
+        },
+        {
+          "prop": "Button.onClick",
+          "times": 49
+        },
+        {
+          "prop": "Button.onPointerDown",
+          "times": 49
+        },
+        {
+          "prop": "Button.onPointerEnter",
+          "times": 49
+        },
+        {
+          "prop": "Button.onFocus",
+          "times": 49
+        },
+        {
+          "prop": "TooltipRoot.children",
+          "times": 40
+        },
+        {
+          "prop": "Button.children",
+          "times": 40
+        },
+        {
+          "prop": "TooltipPortal.children",
+          "times": 40
+        },
+        {
+          "prop": "FloatingTree.children",
+          "times": 40
+        },
+        {
+          "prop": "Button.onMouseMove",
+          "times": 39
+        },
+        {
+          "prop": "Button.onMouseLeave",
+          "times": 39
+        },
+        {
+          "prop": "Button.onBlur",
+          "times": 39
+        },
+        {
+          "prop": "Button.onMouseOver",
+          "times": 39
+        },
+        {
+          "prop": "TooltipPopup.children",
+          "times": 30
+        },
+        {
+          "prop": "MenuRoot.children",
+          "times": 30
+        },
+        {
+          "prop": "StepButton.onStep",
+          "times": 20
+        },
+        {
+          "prop": "ContextMenuRoot.onOpenChange",
+          "times": 20
+        },
+        {
+          "prop": "ContextMenuRoot.children",
+          "times": 20
+        },
+        {
+          "prop": "MenuRoot.onOpenChange",
+          "times": 20
+        }
+      ]
+    },
+    "c_nav_prev_x10": {
+      "commits": 14,
+      "mounts": 400,
+      "component_renders": 946,
+      "parent_only_renders": 180,
+      "top_renders": [
+        {
+          "name": "TooltipTrigger",
+          "renders": 80,
+          "self_ms": 1.4
+        },
+        {
+          "name": "ScopedPortal",
+          "renders": 80,
+          "self_ms": 0
+        },
+        {
+          "name": "Button",
+          "renders": 50,
+          "self_ms": 1
+        },
+        {
+          "name": "TooltipRoot",
+          "renders": 42,
+          "self_ms": 0.8
+        },
+        {
+          "name": "Anonymous",
+          "renders": 40,
+          "self_ms": 0.2
+        },
+        {
+          "name": "TooltipPopup",
+          "renders": 40,
+          "self_ms": 0.2
+        },
+        {
+          "name": "TooltipPortal",
+          "renders": 40,
+          "self_ms": 0
+        },
+        {
+          "name": "FloatingTree",
+          "renders": 40,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuRoot",
+          "renders": 30,
+          "self_ms": 1.5
+        },
+        {
+          "name": "StepButton",
+          "renders": 20,
+          "self_ms": 0
+        },
+        {
+          "name": "ContextMenuRoot",
+          "renders": 20,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ContextMenuTrigger1",
+          "renders": 20,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ContextMenuTrigger",
+          "renders": 20,
+          "self_ms": 0.3
+        },
+        {
+          "name": "DialogRoot",
+          "renders": 20,
+          "self_ms": 0.4
+        }
+      ],
+      "top_parent_only": [
+        {
+          "name": "Anonymous",
+          "renders": 40,
+          "self_ms": 0.2
+        },
+        {
+          "name": "Kbd",
+          "renders": 20,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronLeft",
+          "renders": 10,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ChevronRight",
+          "renders": 10,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ChevronDown",
+          "renders": 10,
+          "self_ms": 0
+        },
+        {
+          "name": "RotateCcw",
+          "renders": 10,
+          "self_ms": 0
+        },
+        {
+          "name": "TooltipPopup",
+          "renders": 10,
+          "self_ms": 0.1
+        },
+        {
+          "name": "LiveRegions",
+          "renders": 10,
+          "self_ms": 0
+        },
+        {
+          "name": "ShortcutsOverlay",
+          "renders": 10,
+          "self_ms": 0.1
+        },
+        {
+          "name": "DesignModeOverlay",
+          "renders": 10,
+          "self_ms": 0
+        },
+        {
+          "name": "DesignModeHint",
+          "renders": 10,
+          "self_ms": 0
+        },
+        {
+          "name": "NowIndicator",
+          "renders": 9,
+          "self_ms": 0
+        },
+        {
+          "name": "JumpToNow",
+          "renders": 9,
+          "self_ms": 0
+        },
+        {
+          "name": "PopoverTrigger1",
+          "renders": 6,
+          "self_ms": 0.1
+        }
+      ],
+      "unstable_props": [
+        {
+          "prop": "TooltipTrigger.render",
+          "times": 80
+        },
+        {
+          "prop": "ScopedPortal.children",
+          "times": 80
+        },
+        {
+          "prop": "Button.onClick",
+          "times": 49
+        },
+        {
+          "prop": "Button.onPointerDown",
+          "times": 49
+        },
+        {
+          "prop": "Button.onPointerEnter",
+          "times": 49
+        },
+        {
+          "prop": "Button.onFocus",
+          "times": 49
+        },
+        {
+          "prop": "TooltipRoot.children",
+          "times": 40
+        },
+        {
+          "prop": "Button.children",
+          "times": 40
+        },
+        {
+          "prop": "TooltipPortal.children",
+          "times": 40
+        },
+        {
+          "prop": "FloatingTree.children",
+          "times": 40
+        },
+        {
+          "prop": "Button.onMouseMove",
+          "times": 39
+        },
+        {
+          "prop": "Button.onMouseLeave",
+          "times": 39
+        },
+        {
+          "prop": "Button.onBlur",
+          "times": 39
+        },
+        {
+          "prop": "Button.onMouseOver",
+          "times": 39
+        },
+        {
+          "prop": "TooltipPopup.children",
+          "times": 30
+        },
+        {
+          "prop": "MenuRoot.children",
+          "times": 30
+        },
+        {
+          "prop": "StepButton.onStep",
+          "times": 20
+        },
+        {
+          "prop": "ContextMenuRoot.onOpenChange",
+          "times": 20
+        },
+        {
+          "prop": "ContextMenuRoot.children",
+          "times": 20
+        },
+        {
+          "prop": "MenuRoot.onOpenChange",
+          "times": 20
+        }
+      ]
+    },
+    "d_drag_2s": {
+      "commits": 4,
+      "mounts": 0,
+      "component_renders": 79,
+      "parent_only_renders": 17,
+      "top_renders": [
+        {
+          "name": "EventBlock",
+          "renders": 32,
+          "self_ms": 0.3
+        },
+        {
+          "name": "DayHeader",
+          "renders": 7,
+          "self_ms": 0
+        },
+        {
+          "name": "TooltipRoot",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "ContextMenuRoot",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuRoot",
+          "renders": 2,
+          "self_ms": 0.2
+        },
+        {
+          "name": "FloatingTree",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "ContextMenuTrigger1",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "ContextMenuTrigger",
+          "renders": 2,
+          "self_ms": 0.2
+        },
+        {
+          "name": "AllDayChip",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "DialogRoot",
+          "renders": 2,
+          "self_ms": 0.2
+        },
+        {
+          "name": "ScopedPortal",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "DialogPortal",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "Kbd",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "CalendarAppInner",
+          "renders": 1,
+          "self_ms": 1.1
+        }
+      ],
+      "top_parent_only": [
+        {
+          "name": "DayHeader",
+          "renders": 7,
+          "self_ms": 0
+        },
+        {
+          "name": "Kbd",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "LiveRegions",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "GutterZoneLabels",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "TimeShade",
+          "renders": 1,
+          "self_ms": 0.1
+        },
+        {
+          "name": "NowIndicator",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "JumpToNow",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "ShortcutsOverlay",
+          "renders": 1,
+          "self_ms": 0.1
+        },
+        {
+          "name": "DesignModeOverlay",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "DesignModeHint",
+          "renders": 1,
+          "self_ms": 0
+        }
+      ],
+      "unstable_props": [
+        {
+          "prop": "EventBlock.event",
+          "times": 32
+        },
+        {
+          "prop": "EventBlock.layout",
+          "times": 32
+        },
+        {
+          "prop": "ContextMenuRoot.onOpenChange",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuRoot.children",
+          "times": 2
+        },
+        {
+          "prop": "MenuRoot.onOpenChange",
+          "times": 2
+        },
+        {
+          "prop": "MenuRoot.children",
+          "times": 2
+        },
+        {
+          "prop": "FloatingTree.children",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuTrigger1.onContextMenuCapture",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuTrigger1.render",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuTrigger1.children",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuTrigger.onContextMenuCapture",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuTrigger.render",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuTrigger.children",
+          "times": 2
+        },
+        {
+          "prop": "AllDayChip.event",
+          "times": 2
+        },
+        {
+          "prop": "DialogRoot.children",
+          "times": 2
+        },
+        {
+          "prop": "ScopedPortal.children",
+          "times": 2
+        },
+        {
+          "prop": "DialogPortal.children",
+          "times": 2
+        },
+        {
+          "prop": "DesignModeProvider.children",
+          "times": 1
+        },
+        {
+          "prop": "AllDayLane.events",
+          "times": 1
+        },
+        {
+          "prop": "AllDayLane.onSelect",
+          "times": 1
+        }
+      ]
+    },
+    "e_resize_1s": {
+      "commits": 1,
+      "mounts": 0,
+      "component_renders": 77,
+      "parent_only_renders": 17,
+      "top_renders": [
+        {
+          "name": "EventBlock",
+          "renders": 32,
+          "self_ms": 0
+        },
+        {
+          "name": "DayHeader",
+          "renders": 7,
+          "self_ms": 0
+        },
+        {
+          "name": "ContextMenuRoot",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuRoot",
+          "renders": 2,
+          "self_ms": 0.2
+        },
+        {
+          "name": "FloatingTree",
+          "renders": 2,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ContextMenuTrigger1",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "ContextMenuTrigger",
+          "renders": 2,
+          "self_ms": 0.1
+        },
+        {
+          "name": "AllDayChip",
+          "renders": 2,
+          "self_ms": 0.1
+        },
+        {
+          "name": "DialogRoot",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "ScopedPortal",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "DialogPortal",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "Kbd",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "CalendarAppInner",
+          "renders": 1,
+          "self_ms": 1.6
+        },
+        {
+          "name": "DesignModeProvider",
+          "renders": 1,
+          "self_ms": 0
+        }
+      ],
+      "top_parent_only": [
+        {
+          "name": "DayHeader",
+          "renders": 7,
+          "self_ms": 0
+        },
+        {
+          "name": "Kbd",
+          "renders": 2,
+          "self_ms": 0
+        },
+        {
+          "name": "LiveRegions",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "GutterZoneLabels",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "TimeShade",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "NowIndicator",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "JumpToNow",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "ShortcutsOverlay",
+          "renders": 1,
+          "self_ms": 0.2
+        },
+        {
+          "name": "DesignModeOverlay",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "DesignModeHint",
+          "renders": 1,
+          "self_ms": 0
+        }
+      ],
+      "unstable_props": [
+        {
+          "prop": "EventBlock.event",
+          "times": 32
+        },
+        {
+          "prop": "EventBlock.layout",
+          "times": 32
+        },
+        {
+          "prop": "ContextMenuRoot.onOpenChange",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuRoot.children",
+          "times": 2
+        },
+        {
+          "prop": "MenuRoot.onOpenChange",
+          "times": 2
+        },
+        {
+          "prop": "MenuRoot.children",
+          "times": 2
+        },
+        {
+          "prop": "FloatingTree.children",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuTrigger1.onContextMenuCapture",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuTrigger1.render",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuTrigger1.children",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuTrigger.onContextMenuCapture",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuTrigger.render",
+          "times": 2
+        },
+        {
+          "prop": "ContextMenuTrigger.children",
+          "times": 2
+        },
+        {
+          "prop": "AllDayChip.event",
+          "times": 2
+        },
+        {
+          "prop": "DialogRoot.children",
+          "times": 2
+        },
+        {
+          "prop": "ScopedPortal.children",
+          "times": 2
+        },
+        {
+          "prop": "DialogPortal.children",
+          "times": 2
+        },
+        {
+          "prop": "DesignModeProvider.children",
+          "times": 1
+        },
+        {
+          "prop": "AllDayLane.events",
+          "times": 1
+        },
+        {
+          "prop": "AllDayLane.onSelect",
+          "times": 1
+        }
+      ]
+    },
+    "h_stress_week_to_month": {
+      "commits": 20,
+      "mounts": 436,
+      "component_renders": 468,
+      "parent_only_renders": 33,
+      "top_renders": [
+        {
+          "name": "MonthChipBar",
+          "renders": 79,
+          "self_ms": 0.1
+        },
+        {
+          "name": "FloatingTree",
+          "renders": 32,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuRadioItem",
+          "renders": 26,
+          "self_ms": 0.3
+        },
+        {
+          "name": "ScopedPortal",
+          "renders": 25,
+          "self_ms": 0.1
+        },
+        {
+          "name": "PopoverRoot",
+          "renders": 18,
+          "self_ms": 0
+        },
+        {
+          "name": "PopoverRootComponent",
+          "renders": 18,
+          "self_ms": 0.2
+        },
+        {
+          "name": "PopoverTrigger1",
+          "renders": 18,
+          "self_ms": 0
+        },
+        {
+          "name": "PopoverTrigger",
+          "renders": 18,
+          "self_ms": 0.7
+        },
+        {
+          "name": "PopoverPopup1",
+          "renders": 18,
+          "self_ms": 0
+        },
+        {
+          "name": "PopoverPortal",
+          "renders": 18,
+          "self_ms": 0
+        },
+        {
+          "name": "MoreButton",
+          "renders": 17,
+          "self_ms": 0.1
+        },
+        {
+          "name": "FocusGuard",
+          "renders": 16,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuRoot",
+          "renders": 14,
+          "self_ms": 0.9
+        },
+        {
+          "name": "MenuRadioItemIndicator",
+          "renders": 11,
+          "self_ms": 0.2
+        }
+      ],
+      "top_parent_only": [
+        {
+          "name": "Kbd",
+          "renders": 8,
+          "self_ms": 0
+        },
+        {
+          "name": "InternalBackdrop",
+          "renders": 6,
+          "self_ms": 5.4
+        },
+        {
+          "name": "Anonymous",
+          "renders": 5,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ChevronLeft",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronRight",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "MonthYearPicker",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "PopoverTrigger1",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "PopoverTrigger",
+          "renders": 1,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ChevronDown",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "Check",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "RotateCcw",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "TooltipPopup",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "LiveRegions",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "ShortcutsOverlay",
+          "renders": 1,
+          "self_ms": 0
+        }
+      ],
+      "unstable_props": [
+        {
+          "prop": "MonthChipBar.chip",
+          "times": 79
+        },
+        {
+          "prop": "FloatingTree.children",
+          "times": 32
+        },
+        {
+          "prop": "ScopedPortal.children",
+          "times": 25
+        },
+        {
+          "prop": "PopoverRoot.children",
+          "times": 18
+        },
+        {
+          "prop": "PopoverRootComponent.props",
+          "times": 18
+        },
+        {
+          "prop": "PopoverPopup1.children",
+          "times": 18
+        },
+        {
+          "prop": "PopoverPortal.children",
+          "times": 18
+        },
+        {
+          "prop": "FocusGuard.onFocus",
+          "times": 16
+        },
+        {
+          "prop": "TooltipTrigger.render",
+          "times": 8
+        },
+        {
+          "prop": "FloatingNode.children",
+          "times": 7
+        },
+        {
+          "prop": "CompositeList.children",
+          "times": 7
+        },
+        {
+          "prop": "MenuRadioItem1.children",
+          "times": 6
+        },
+        {
+          "prop": "FloatingFocusManager.children",
+          "times": 4
+        },
+        {
+          "prop": "TooltipRoot.children",
+          "times": 4
+        },
+        {
+          "prop": "TooltipPortal.children",
+          "times": 4
+        },
+        {
+          "prop": "MenuRadioItemIndicator.children",
+          "times": 4
+        },
+        {
+          "prop": "TooltipPopup.children",
+          "times": 3
+        },
+        {
+          "prop": "Button.onClick",
+          "times": 2
+        },
+        {
+          "prop": "Button.onPointerDown",
+          "times": 2
+        },
+        {
+          "prop": "Button.onPointerEnter",
+          "times": 2
+        }
+      ]
+    },
+    "h_stress_month_next_x5": {
+      "commits": 5,
+      "mounts": 1166,
+      "component_renders": 728,
+      "parent_only_renders": 75,
+      "top_renders": [
+        {
+          "name": "ScopedPortal",
+          "renders": 72,
+          "self_ms": 0
+        },
+        {
+          "name": "FloatingTree",
+          "renders": 47,
+          "self_ms": 0
+        },
+        {
+          "name": "TooltipTrigger",
+          "renders": 40,
+          "self_ms": 0.8
+        },
+        {
+          "name": "PopoverRoot",
+          "renders": 37,
+          "self_ms": 0.1
+        },
+        {
+          "name": "PopoverRootComponent",
+          "renders": 37,
+          "self_ms": 0.9
+        },
+        {
+          "name": "PopoverTrigger1",
+          "renders": 37,
+          "self_ms": 0.1
+        },
+        {
+          "name": "PopoverTrigger",
+          "renders": 37,
+          "self_ms": 0.4
+        },
+        {
+          "name": "PopoverPopup1",
+          "renders": 37,
+          "self_ms": 0
+        },
+        {
+          "name": "PopoverPortal",
+          "renders": 37,
+          "self_ms": 0.1
+        },
+        {
+          "name": "MoreButton",
+          "renders": 32,
+          "self_ms": 0.3
+        },
+        {
+          "name": "MonthWeekRow",
+          "renders": 30,
+          "self_ms": 0.8
+        },
+        {
+          "name": "Button",
+          "renders": 25,
+          "self_ms": 0.7
+        },
+        {
+          "name": "TooltipRoot",
+          "renders": 20,
+          "self_ms": 0.3
+        },
+        {
+          "name": "Anonymous",
+          "renders": 20,
+          "self_ms": 0
+        }
+      ],
+      "top_parent_only": [
+        {
+          "name": "Anonymous",
+          "renders": 20,
+          "self_ms": 0
+        },
+        {
+          "name": "Kbd",
+          "renders": 10,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronLeft",
+          "renders": 5,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ChevronRight",
+          "renders": 5,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronDown",
+          "renders": 5,
+          "self_ms": 0
+        },
+        {
+          "name": "RotateCcw",
+          "renders": 5,
+          "self_ms": 0
+        },
+        {
+          "name": "TooltipPopup",
+          "renders": 5,
+          "self_ms": 0
+        },
+        {
+          "name": "LiveRegions",
+          "renders": 5,
+          "self_ms": 0
+        },
+        {
+          "name": "ShortcutsOverlay",
+          "renders": 5,
+          "self_ms": 0.3
+        },
+        {
+          "name": "DesignModeOverlay",
+          "renders": 5,
+          "self_ms": 0
+        },
+        {
+          "name": "DesignModeHint",
+          "renders": 5,
+          "self_ms": 0
+        }
+      ],
+      "unstable_props": [
+        {
+          "prop": "ScopedPortal.children",
+          "times": 72
+        },
+        {
+          "prop": "FloatingTree.children",
+          "times": 47
+        },
+        {
+          "prop": "TooltipTrigger.render",
+          "times": 40
+        },
+        {
+          "prop": "PopoverRoot.children",
+          "times": 37
+        },
+        {
+          "prop": "PopoverRootComponent.props",
+          "times": 37
+        },
+        {
+          "prop": "PopoverPopup1.children",
+          "times": 37
+        },
+        {
+          "prop": "PopoverPortal.children",
+          "times": 37
+        },
+        {
+          "prop": "MoreButton.view",
+          "times": 32
+        },
+        {
+          "prop": "MoreButton.layout",
+          "times": 32
+        },
+        {
+          "prop": "MoreButton.onSelect",
+          "times": 32
+        },
+        {
+          "prop": "Button.onClick",
+          "times": 24
+        },
+        {
+          "prop": "Button.onPointerDown",
+          "times": 24
+        },
+        {
+          "prop": "Button.onPointerEnter",
+          "times": 24
+        },
+        {
+          "prop": "Button.onFocus",
+          "times": 24
+        },
+        {
+          "prop": "TooltipRoot.children",
+          "times": 20
+        },
+        {
+          "prop": "Button.children",
+          "times": 20
+        },
+        {
+          "prop": "TooltipPortal.children",
+          "times": 20
+        },
+        {
+          "prop": "Button.onMouseMove",
+          "times": 19
+        },
+        {
+          "prop": "Button.onMouseLeave",
+          "times": 19
+        },
+        {
+          "prop": "Button.onBlur",
+          "times": 19
+        }
+      ]
+    },
+    "h_stress_month_to_year": {
+      "commits": 21,
+      "mounts": 410,
+      "component_renders": 226,
+      "parent_only_renders": 30,
+      "top_renders": [
+        {
+          "name": "MenuRadioItem",
+          "renders": 26,
+          "self_ms": 0.6
+        },
+        {
+          "name": "FocusGuard",
+          "renders": 16,
+          "self_ms": 0
+        },
+        {
+          "name": "FloatingTree",
+          "renders": 14,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuRoot",
+          "renders": 13,
+          "self_ms": 0.7
+        },
+        {
+          "name": "MenuRadioItemIndicator",
+          "renders": 11,
+          "self_ms": 0.1
+        },
+        {
+          "name": "Button",
+          "renders": 9,
+          "self_ms": 0.2
+        },
+        {
+          "name": "TooltipTrigger",
+          "renders": 8,
+          "self_ms": 0.1
+        },
+        {
+          "name": "ScopedPortal",
+          "renders": 8,
+          "self_ms": 0
+        },
+        {
+          "name": "Kbd",
+          "renders": 8,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuPositioner",
+          "renders": 7,
+          "self_ms": 0.6
+        },
+        {
+          "name": "InternalBackdrop",
+          "renders": 7,
+          "self_ms": 12.6
+        },
+        {
+          "name": "FloatingNode",
+          "renders": 7,
+          "self_ms": 0
+        },
+        {
+          "name": "CompositeList",
+          "renders": 7,
+          "self_ms": 0
+        },
+        {
+          "name": "TooltipRoot",
+          "renders": 6,
+          "self_ms": 0.1
+        }
+      ],
+      "top_parent_only": [
+        {
+          "name": "Kbd",
+          "renders": 8,
+          "self_ms": 0
+        },
+        {
+          "name": "InternalBackdrop",
+          "renders": 6,
+          "self_ms": 12.6
+        },
+        {
+          "name": "Anonymous",
+          "renders": 5,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronLeft",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronRight",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "ChevronDown",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "Check",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "RotateCcw",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "TooltipPopup",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "LiveRegions",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "ShortcutsOverlay",
+          "renders": 1,
+          "self_ms": 0.1
+        },
+        {
+          "name": "DesignModeOverlay",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "DesignModeHint",
+          "renders": 1,
+          "self_ms": 0
+        },
+        {
+          "name": "MenuRadioItemIndicator",
+          "renders": 1,
+          "self_ms": 0
+        }
+      ],
+      "unstable_props": [
+        {
+          "prop": "FocusGuard.onFocus",
+          "times": 16
+        },
+        {
+          "prop": "FloatingTree.children",
+          "times": 14
+        },
+        {
+          "prop": "TooltipTrigger.render",
+          "times": 8
+        },
+        {
+          "prop": "ScopedPortal.children",
+          "times": 8
+        },
+        {
+          "prop": "FloatingNode.children",
+          "times": 7
+        },
+        {
+          "prop": "CompositeList.children",
+          "times": 7
+        },
+        {
+          "prop": "MenuRadioItem1.children",
+          "times": 6
+        },
+        {
+          "prop": "FloatingFocusManager.children",
+          "times": 4
+        },
+        {
+          "prop": "TooltipRoot.children",
+          "times": 4
+        },
+        {
+          "prop": "TooltipPortal.children",
+          "times": 4
+        },
+        {
+          "prop": "MenuRadioItemIndicator.children",
+          "times": 4
+        },
+        {
+          "prop": "TooltipPopup.children",
+          "times": 3
+        },
+        {
+          "prop": "Button.onClick",
+          "times": 2
+        },
+        {
+          "prop": "Button.onPointerDown",
+          "times": 2
+        },
+        {
+          "prop": "Button.onPointerEnter",
+          "times": 2
+        },
+        {
+          "prop": "Button.onMouseMove",
+          "times": 2
+        },
+        {
+          "prop": "Button.onMouseLeave",
+          "times": 2
+        },
+        {
+          "prop": "Button.onFocus",
+          "times": 2
+        },
+        {
+          "prop": "Button.onBlur",
+          "times": 2
+        },
+        {
+          "prop": "Button.onMouseOver",
+          "times": 2
+        }
+      ]
+    }
+  }
+}

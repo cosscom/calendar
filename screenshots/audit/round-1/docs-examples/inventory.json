@@ -1,0 +1,285 @@
+{
+  "booking-page": {
+    "primitives": [
+      "Button",
+      "Input"
+    ],
+    "handRolled": [
+      "‹ › glyph chevrons in icon buttons",
+      "form without Field/Label"
+    ],
+    "raw": [
+      "h-[34rem]",
+      "grid-rows-[auto_1fr]",
+      "sm:grid-cols-[16rem_1fr]"
+    ],
+    "layout": "custom Nav in Kloq.Toolbar; viewport sm: split breaks at 768; grid ~95px tall at 375 with the form open"
+  },
+  "team-schedule": {
+    "primitives": [],
+    "handRolled": [],
+    "raw": [
+      "text-red-500",
+      "h-[38rem]"
+    ],
+    "layout": "px-4 py-3 bar; CalendarList sm:flex-row clips second account at 768"
+  },
+  "room-booking": {
+    "primitives": [],
+    "handRolled": [],
+    "raw": [
+      "h-[36rem]"
+    ],
+    "layout": "Kloq.Nav + mono caption; matches siblings"
+  },
+  "shift-roster": {
+    "primitives": [],
+    "handRolled": [
+      "legend list (size-2 dots)"
+    ],
+    "raw": [
+      "h-[36rem]"
+    ],
+    "layout": "mono caption toolbar + legend row px-4 py-2; first screen is empty midnight at 375"
+  },
+  "conference-agenda": {
+    "primitives": [
+      "Button"
+    ],
+    "handRolled": [
+      "segmented <button aria-pressed> ×2",
+      "‹ › glyph chevrons",
+      "<aside> details sheet + window keydown"
+    ],
+    "raw": [
+      "h-[34rem]",
+      "text-[10px]"
+    ],
+    "layout": "px-4 py-2.5 bar; switch clipped at 375; selected block paints over the sheet"
+  },
+  "app-shell": {
+    "primitives": [
+      "Button",
+      "Avatar"
+    ],
+    "handRolled": [
+      "segmented group from ghost Buttons with overrides",
+      "<a href=#> nav",
+      "<h1> title"
+    ],
+    "raw": [
+      "bg-red-500",
+      "rounded-[5px]",
+      "text-[10px]",
+      "h-[36rem]",
+      "grid-cols-[…]"
+    ],
+    "layout": "own Header via KloqToolbar; header clips at 375 and 768"
+  },
+  "server-sync": {
+    "primitives": [
+      "Label",
+      "Slider",
+      "Switch"
+    ],
+    "handRolled": [
+      "status dot (LiveDot re-implemented)",
+      "<ol> log"
+    ],
+    "raw": [
+      "bg-red-500",
+      "text-red-500",
+      "h-[26rem]"
+    ],
+    "layout": "px-4 py-3 bar; responsive={false} week breaks at 375/768"
+  },
+  "range-fetching": {
+    "primitives": [],
+    "handRolled": [
+      "status dot (LiveDot re-implemented)",
+      "request log"
+    ],
+    "raw": [
+      "bg-red-500",
+      "h-[26rem]"
+    ],
+    "layout": "log below the grid px-4 py-2; responsive={false} week breaks at 375/768"
+  },
+  "url-state": {
+    "primitives": [
+      "Button"
+    ],
+    "handRolled": [],
+    "raw": [
+      "h-[26rem]"
+    ],
+    "layout": "footer px-4 py-2, xs mono lowercase action; query truncated at 375; responsive={false}"
+  },
+  "custom-persistence": {
+    "primitives": [
+      "Button"
+    ],
+    "handRolled": [
+      "segmented <button aria-pressed> ×2"
+    ],
+    "raw": [
+      "h-[26rem]"
+    ],
+    "layout": "px-4 py-2.5 bar, xs mono lowercase action; responsive={false}"
+  },
+  "ics-import-export": {
+    "primitives": [
+      "Button",
+      "buttonVariants (on a <label> for the file input — justified)"
+    ],
+    "handRolled": [
+      "show/hide ICS text <button>",
+      "<pre>"
+    ],
+    "raw": [
+      "bg-red-500/5",
+      "text-red-500",
+      "text-[11px]",
+      "h-[38rem]"
+    ],
+    "layout": "px-4 py-2.5 bar, sm sans sentence-case actions (differs from url-state / custom-persistence)"
+  },
+  "custom-event-block": {
+    "primitives": [],
+    "handRolled": [
+      "EventBlock (the point of the example — justified)",
+      "legend (size-1.5 dots)",
+      "inline <style> keyframes"
+    ],
+    "raw": [
+      "text-[10px] ×2",
+      "rounded-[inherit]",
+      "h-[28rem]"
+    ],
+    "layout": "KloqNav + legend; compact block loses its title"
+  },
+  "multi-timezone": {
+    "primitives": [
+      "Select",
+      "Checkbox"
+    ],
+    "handRolled": [
+      "bare <label> ×4"
+    ],
+    "raw": [
+      "h-[30rem]"
+    ],
+    "layout": "px-4 py-2.5 bar; text-sm sans labels (siblings use mono xs); 'New York' wraps at 375"
+  },
+  "linked-calendars": {
+    "primitives": [
+      "Button"
+    ],
+    "handRolled": [
+      "Bar (prev/next/today)"
+    ],
+    "raw": [
+      "h-[24rem]",
+      "lg:h-[28rem]",
+      "h-[28rem]",
+      "lg:grid-cols-[…]"
+    ],
+    "layout": "px-4 py-2 header + px-2 py-1.5 bars; stacks cleanly at 375/768"
+  },
+  "recurring-events": {
+    "primitives": [],
+    "handRolled": [
+      "series cards as raw <button aria-pressed>"
+    ],
+    "raw": [
+      "border-l-red-500",
+      "text-red-500",
+      "text-[11px] ×2",
+      "h-[38rem]"
+    ],
+    "layout": "px-4 py-1.5 edit row; three-up at 768 truncates every line"
+  },
+  "commands-and-keys": {
+    "primitives": [
+      "Kbd"
+    ],
+    "handRolled": [
+      "native checkbox (accent-red-500)",
+      "bindings / close text <button>s",
+      "bare <label>"
+    ],
+    "raw": [
+      "text-red-500 ×2",
+      "accent-red-500",
+      "h-[34rem]"
+    ],
+    "layout": "px-4 py-2 bar; instruction truncated at 375"
+  },
+  "quick-add-planner": {
+    "primitives": [
+      "Kbd"
+    ],
+    "handRolled": [
+      "raw <input> + highlight mirror",
+      "phrase chips as raw <button>"
+    ],
+    "raw": [
+      "bg-red-500/10",
+      "decoration-red-500",
+      "caret-red-500",
+      "text-red-500",
+      "rounded-[3px]",
+      "h-[34rem]"
+    ],
+    "layout": "px-4 py-2.5 input, px-4 py-1.5 row; mirror desyncs on long input"
+  },
+  "example-frame": {
+    "primitives": [
+      "docs/ui UnderlineTabs (Base UI Tabs)",
+      "Chip",
+      "LiveFrame"
+    ],
+    "handRolled": [
+      "Reset <button>"
+    ],
+    "raw": [],
+    "layout": "status bar wraps in 8/17 at 1440"
+  },
+  "example-gallery": {
+    "primitives": [
+      "LazyMount",
+      "Chip",
+      "Eyebrow",
+      "LiveDot"
+    ],
+    "handRolled": [
+      "card <li> (ui/card unused)"
+    ],
+    "raw": [
+      "tracking-[-0.02em]"
+    ],
+    "layout": "2-col grid, h-44 crop at zoom .8"
+  },
+  "constraints-demo": {
+    "primitives": [
+      "DocDemo"
+    ],
+    "handRolled": [],
+    "raw": [],
+    "layout": "status label says week while Day is shown when narrow; hydration mismatch"
+  },
+  "quick-add-input-demo": {
+    "primitives": [
+      "LiveFrame / StatusBar",
+      "QuickAddInput (library)"
+    ],
+    "handRolled": [
+      "phrase chips as raw <button> (rounded-full)",
+      "created-list chips"
+    ],
+    "raw": [
+      "text-[11px] ×2"
+    ],
+    "layout": "px-3.5 py-2 row (siblings px-4)"
+  }
+}

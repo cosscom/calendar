@@ -3,12 +3,10 @@
 /** all-day-lane — the banner strip between the day headers and the scrollable grid. */
 
 import type React from "react";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import type { PlacedEvent } from "../lib/calendar-types";
 import { useSlots } from "./slots";
-import { cn } from "../lib/utils";
-import { EVENT_COLORS } from "../lib/event-palette";
-import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
+import { EventOverflow } from "./event-overflow";
 import { ContextMenu, ContextMenuTrigger } from "../ui/context-menu";
 import {
   EventContextMenu,
@@ -18,13 +16,16 @@ import {
 } from "./event-context-menu";
 import { useLatest } from "../lib/use-latest";
 import { rovingTab } from "../lib/roving";
-import { eventTitle, plural } from "../lib/event-text";
+import { plural } from "../lib/event-text";
 import { disabledAllDayColumns } from "../lib/constraints";
 import { useConstraints } from "./constraints-context";
+import { useCoarsePointer } from "./use-responsive";
 
 
 const ROW_H = 24; // chip height (22) + 2px gap
+const ROW_H_TOUCH = 26; // the 24px touch minimum + the same gap
 const MAX_ROWS = 3;
+const MORE_H = 18;
 
 /** Greedy row assignment — first row whose last chip ends before this one starts. */
 function layoutRows(events: PlacedEvent[]): Map<string, number> {
@@ -46,6 +47,19 @@ function layoutRows(events: PlacedEvent[]): Map<string, number> {
   return out;
 }
 
+const LANE_LABEL =
+  "flex w-(--kloq-gutter-width,4rem) shrink-0 items-center justify-end pr-2.5 text-2xs text-muted-foreground select-none";
+
+/** The lane before the calendar knows its date: the strip at its resting height, no columns. */
+export function AllDayLaneFrame() {
+  return (
+    <div className="flex shrink-0 border-b">
+      <div className={LANE_LABEL}>All day</div>
+      <div className="h-7.5 min-w-0 flex-1 pointer-coarse:h-8" />
+    </div>
+  );
+}
+
 interface AllDayLaneProps {
   events: PlacedEvent[];
   /** visible column count from the view descriptor */
@@ -64,6 +78,8 @@ interface AllDayLaneProps {
   onSelect?: (id: string | null, opts?: { isNew?: boolean }) => void;
   /** roving tabindex shared with the grid — see `lib/roving.ts` */
   rovingId?: string | null;
+  /** columns under ~64px: chips show a title only */
+  cramped?: boolean;
 }
 
 /** A `listitem` that adds semantics and no box. */
@@ -82,8 +98,10 @@ export function AllDayLane({
   days,
   onSelect,
   rovingId,
+  cramped = false,
 }: AllDayLaneProps) {
   const C = useSlots();
+  const rowH = useCoarsePointer() ? ROW_H_TOUCH : ROW_H;
   const onSelectRef = useLatest(onSelect);
   const onChipActivate = useCallback(
     (ev: PlacedEvent) => onSelectRef.current?.(ev.id),
@@ -115,9 +133,7 @@ export function AllDayLane({
   return (
     <div className="flex shrink-0 border-b">
       {/* gutter width grows with `timeZones`, hence the custom property */}
-      <div className="flex w-[var(--kloq-gutter-width,4rem)] shrink-0 items-center justify-end pr-2.5 text-[11px] text-muted-foreground/70 select-none">
-        All-day
-      </div>
+      <div className={LANE_LABEL}>All day</div>
       <ContextMenu open={menu.open} onOpenChange={menu.onOpenChange}>
       <ContextMenuTrigger
         onContextMenuCapture={menu.onContextMenuCapture}
@@ -125,10 +141,11 @@ export function AllDayLane({
           <div
             ref={laneRef}
             data-cal-lane
+            data-cramped={cramped || undefined}
             data-craft="allday-promote"
             onPointerDown={onLanePointerDown}
             className="relative min-w-0 flex-1 touch-none select-none"
-            style={{ height: rowCount * ROW_H + 6 }}
+            style={{ height: rowCount * rowH + 6 + (hidden.length > 0 ? rowH - ROW_H + MORE_H : 0) }}
           />
         }
       >
@@ -153,7 +170,6 @@ export function AllDayLane({
         {/* one list for the lane; `pointer-events-none` keeps drag-create working between chips */}
         <div
           role="list"
-          suppressHydrationWarning
           aria-label={`All-day events, ${allDay.length === 1 ? "1 event" : `${allDay.length} events`}`}
           className="pointer-events-none absolute inset-0"
         >
@@ -164,7 +180,7 @@ export function AllDayLane({
                 dayCount={dayCount}
                 dayNamesShort={dayNamesShort}
                 row={rows.get(event.id) ?? 0}
-                rowHeight={ROW_H}
+                rowHeight={rowH}
                 selected={event.id === selectedId}
                 tabIndex={rovingTab(rovingId, event.id)}
                 registerNode={registerNode}
@@ -175,9 +191,15 @@ export function AllDayLane({
           ))}
         </div>
 
-        {hidden.length > 0 ? (
-          <LaneMoreButton hidden={hidden} onSelect={onSelect} />
-        ) : null}
+        <EventOverflow
+          count={hidden.length}
+          events={hidden}
+          label={`Show ${plural(hidden.length, "more all-day event")}`}
+          heading="All day"
+          onSelect={onChipActivate}
+          align="end"
+          className="absolute right-1 bottom-0.5"
+        />
 
         <div ref={laneDraftRef} hidden data-cal-lane-draft className="absolute z-30">
           <span data-slot="draft-label" />
@@ -205,57 +227,5 @@ export function AllDayLane({
       ) : null}
       </ContextMenu>
     </div>
-  );
-}
-
-/** The lane's overflow control — same treatment as the month view's. */
-function LaneMoreButton({
-  hidden,
-  onSelect,
-}: {
-  hidden: PlacedEvent[];
-  onSelect?: (id: string | null, opts?: { isNew?: boolean }) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const n = hidden.length;
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
-        data-cal-more
-        className="absolute right-2 bottom-1 z-20 cursor-pointer rounded-[4px] px-1 text-[10px] leading-none text-muted-foreground outline-none transition-colors duration-150 hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
-        aria-label={`Show ${plural(n, "more all-day event")}`}
-      >
-        +{n} more
-      </PopoverTrigger>
-      <PopoverPopup className="w-56" side="bottom" align="end">
-        <div className="flex flex-col gap-1">
-          <div className="px-1 pb-1 text-xs font-medium text-muted-foreground">
-            All-day
-          </div>
-          {hidden.map((event) => {
-            const c = EVENT_COLORS[event.color];
-            return (
-              <button
-                key={event.id}
-                type="button"
-                onClick={() => {
-                  setOpen(false);
-                  onSelect?.(event.id);
-                }}
-                className="flex cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-xs outline-none transition-colors duration-150 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <span
-                  aria-hidden
-                  className={cn("size-1.5 shrink-0 rounded-full", c.bar)}
-                />
-                <span className="truncate font-medium">
-                  {eventTitle(event)}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </PopoverPopup>
-    </Popover>
   );
 }

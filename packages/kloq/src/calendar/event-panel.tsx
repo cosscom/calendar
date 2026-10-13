@@ -22,18 +22,16 @@ import {
   Users,
   Video,
 } from "lucide-react";
-import {
-  useMemo,
-  useRef,
-  useSyncExternalStore,
-} from "react";
+import { useId, useMemo, useRef } from "react";
 import { Button } from "../ui/button";
 import { Card } from "../ui/card";
 import { Input } from "../ui/input";
 import { InputGroup, InputGroupAddon } from "../ui/input-group";
-import { Kbd } from "../ui/kbd";
+import { RadioGroupPrimitive, RadioPrimitive } from "../ui/radio-group";
+import { SegmentedControl, SegmentedControlItem } from "../ui/segmented-control";
 import { Separator } from "../ui/separator";
 import { Textarea } from "../ui/textarea";
+import { Toggle } from "../ui/toggle";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { downloadICS } from "../lib/ics";
 import { useKloqStore } from "./store-context";
@@ -53,8 +51,7 @@ import {
   summaryLabel,
   toggleAttendeeOptional,
 } from "../lib/attendees";
-import { conflictsFor, describeConflicts } from "../lib/conflicts";
-import { eventWindow, mayOverlapWindow } from "../lib/event-window";
+import { describeConflicts } from "../lib/conflicts";
 import {
   applyPlan,
   deleteOccurrence,
@@ -70,7 +67,6 @@ import type { RecurrenceScopeAction } from "./recurrence-scope-dialog";
 import { useRecurrenceScope } from "./use-recurrence-scope";
 import { useDisclosure, type Field } from "./use-disclosure";
 import { RRuleBuilder } from "./rrule-builder";
-import { useRovingRadioGroup } from "./use-roving-radiogroup";
 import { ReminderField } from "./reminder-field";
 import { CalendarField } from "./calendar-field";
 import { useCalendarSources } from "../lib/calendar-sources";
@@ -87,9 +83,20 @@ import { announceCalendar, announceColor, announceDeleted } from "../lib/announc
 import { useAnnounce } from "./live-region";
 import { eventTitle, formatDuration } from "../lib/event-text";
 import { AttendeeChip } from "./attendee-chip";
-import { GHOST_FIELD, PropertyRow, ReadOnlyRow, revealRow } from "./panel-rows";
-import { useAnchoredPanel } from "./use-anchored-panel";
+import { COLOR_KEYS, SwatchDot } from "./context-menu-shared";
+import { KbdKeys } from "./kbd-keys";
+import {
+  GHOST_FIELD,
+  PropertyRow,
+  ReadOnlyRow,
+  revealRow,
+  ROW_H,
+  RowValue,
+} from "./panel-rows";
+import type { AttendeeStatus } from "../lib/event-types";
+import { PANEL_WIDTH, useAnchoredPanel } from "./use-anchored-panel";
 import { useFollowDrag } from "./use-follow-drag";
+import { useConflicts } from "./use-conflicts";
 import { usePanelKeys } from "./use-panel-keys";
 import { useTimeEdit } from "./use-time-edit";
 
@@ -101,8 +108,6 @@ const ADDABLE: readonly [Field, typeof MapPin, string][] = [
   ["attendees", UserPlus, "Add guests"],
 ];
 
-const COLOR_KEYS = Object.keys(EVENT_COLORS) as EventColor[];
-const BUSY_KEYS = ["busy", "free"] as const;
 
 const SHORT_LABEL: Record<Field, string> = {
   rrule: "Repeat",
@@ -153,6 +158,7 @@ export function EventPanel({
   const spanLabel = (a: number, b: number) =>
     a === b ? (dayNamesShort[a] ?? "") : `${dayNamesShort[a] ?? ""} – ${dayNamesShort[b] ?? ""}`;
   const wrapRef = useRef<HTMLDivElement>(null);
+  const timeErrorId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const timeRef = useRef<HTMLSpanElement>(null);
   const dayRef = useRef<HTMLSpanElement>(null);
@@ -191,6 +197,7 @@ export function EventPanel({
   const urlRef = useRef<HTMLInputElement>(null);
   const guestRef = useRef<HTMLInputElement>(null);
   const repeatRef = useRef<HTMLButtonElement>(null);
+  const repeatSlotRef = useRef<HTMLDivElement>(null);
 
   const rrule = event.source.rrule;
   const anchorMs = parseInstant(event.source.start);
@@ -259,28 +266,7 @@ export function EventPanel({
 
   const me = findAttendee(attendees, currentUserEmail);
 
-  // conflicts need the whole store, not the on-screen projection
-  const allEvents = useSyncExternalStore(
-    calendarStore.subscribe,
-    calendarStore.getSnapshot,
-    calendarStore.getServerSnapshot,
-  );
-  // window first so a large store isn't parsed on every open
-  const nearby = useMemo(() => {
-    const startMs = parseInstant(event.source.start);
-    const endMs = parseInstant(event.source.end);
-    if (Number.isNaN(startMs) || Number.isNaN(endMs)) return allEvents;
-    const w = eventWindow(new Date(startMs), new Date(endMs));
-    return allEvents.filter((e) => mayOverlapWindow(e, w));
-  }, [event.source, allEvents]);
-  const conflicts = useMemo(
-    () =>
-      conflictsFor(event.source, nearby, {
-        requireSharedAttendee: true,
-        viewer: currentUserEmail,
-      }),
-    [event.source, nearby, currentUserEmail],
-  );
+  const conflicts = useConflicts(calendarStore, storeId, currentUserEmail);
 
   const hasValue: Record<Field, boolean> = {
     rrule: Boolean(rrule),
@@ -337,34 +323,16 @@ export function EventPanel({
   const joinable = isJoinableUrl(event.meetingUrl);
   const busy = isBusy(event);
 
-  const colorProps = useRovingRadioGroup({
-    values: COLOR_KEYS,
-    checked: own,
-    onCheck: (key) => {
-      calendarStore.update(storeId, { color: key });
-      announce(announceColor([event], key));
-    },
-    orientation: "horizontal",
-  });
-  const busyProps = useRovingRadioGroup({
-    values: BUSY_KEYS,
-    checked: busy ? "busy" : "free",
-    onCheck: (key) => calendarStore.update(storeId, { busy: key === "busy" }),
-    orientation: "horizontal",
-  });
-  const rsvpProps = useRovingRadioGroup({
-    values: RSVP_CHOICES.map((c) => c.status),
-    checked: me ? attendeeStatus(me) : null,
-    onCheck: (status) => {
-      if (!me) return;
-      const next = setAttendeeStatus(attendees, me.email, status);
-      if (next) calendarStore.update(storeId, { attendees: next });
-    },
-    orientation: "horizontal",
-  });
   const addable = ADDABLE.filter(([f]) => !shows(f));
   // CalendarField renders nothing without sources; avoid a dangling label row
   const hasCalendars = useCalendarSources().sources.length > 0;
+
+  const setRsvp = (status: string) => {
+    if (!me) return;
+    const next = setAttendeeStatus(attendees, me.email, status as AttendeeStatus);
+    if (next) calendarStore.update(storeId, { attendees: next });
+  };
+  const cancel = onCancel ?? onClose;
 
   return (
     <div
@@ -374,7 +342,8 @@ export function EventPanel({
       role="dialog"
       aria-label={`${event.title || "Untitled event"} — event details`}
       tabIndex={-1}
-      className="fixed left-0 top-0 z-40 w-80 outline-none will-change-transform"
+      className="fixed left-0 top-0 z-40 outline-none will-change-transform"
+      style={{ width: PANEL_WIDTH }}
       onKeyDown={(e) => {
         // ⌘↵ saves; plain Enter is left alone for the textarea
         if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
@@ -383,8 +352,9 @@ export function EventPanel({
         }
       }}
     >
-      <Card className="gap-0 overflow-hidden p-0 shadow-(--shadow-lg)">
+      <Card className="gap-0 overflow-hidden p-0 shadow-lg">
         <div className="flex flex-col gap-2 p-3 pb-2.5">
+          <div className="in-data-sheet:sticky in-data-sheet:top-0 in-data-sheet:z-10 in-data-sheet:-mx-3 in-data-sheet:-mt-3 in-data-sheet:bg-card in-data-sheet:px-3 in-data-sheet:pt-3 in-data-sheet:pb-1">
           {readOnly ? (
             <div className="flex items-center gap-2 px-0.5">
               <span
@@ -415,10 +385,11 @@ export function EventPanel({
               />
             </InputGroup>
           )}
+          </div>
 
           {/* live-bound: the drag engine rewrites these spans per frame */}
-          <div className="flex items-baseline gap-2 px-2.5 text-xs">
-            <Clock aria-hidden className="size-3.5 shrink-0 self-center text-muted-foreground" />
+          <div className="flex items-center gap-2 px-2.5 text-xs">
+            <Clock aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
             <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5 tabular-nums">
               {event.allDay ? (
                 <>
@@ -432,10 +403,12 @@ export function EventPanel({
               ) : timeEditing ? (
                 <Input
                   ref={timeInputRef}
+                  size="xs"
                   value={timeDraft}
                   aria-label="Event time — a range like 11pm-5am; an inverted range ends the next day"
                   aria-invalid={timeInvalid || undefined}
-                  className="h-6 max-w-44 px-1.5 text-xs tabular-nums"
+                  aria-describedby={timeInvalid ? timeErrorId : undefined}
+                  className="max-w-44 tabular-nums"
                   onChange={(e) => {
                     setTimeDraft(e.target.value);
                     setTimeInvalid(false);
@@ -446,7 +419,8 @@ export function EventPanel({
                       e.preventDefault();
                       commitTimeEdit();
                     } else if (e.key === "Escape") {
-                      // don't let the panel's own Escape see this press
+                      // the panel's document listener skips a prevented press
+                      e.preventDefault();
                       e.stopPropagation();
                       setTimeEditing(false);
                     }
@@ -455,19 +429,17 @@ export function EventPanel({
               ) : (
                 <>
                   {canEditTime ? (
-                    <button
-                      type="button"
+                    <Button
+                      variant="ghost"
+                      size="xs"
                       onClick={beginTimeEdit}
-                      className={cn(
-                        "-mx-1 cursor-text rounded-sm px-1 text-left text-foreground outline-none",
-                        "hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
-                      )}
+                      className="-mx-2 cursor-text font-normal"
                       aria-label={`Change time, currently ${g.formatRange(spanStartMin, spanEndMin)}`}
                     >
                       <span ref={timeRef} className="tabular-nums">
                         {g.formatRange(spanStartMin, spanEndMin)}
                       </span>
-                    </button>
+                    </Button>
                   ) : (
                     <span ref={timeRef} className="text-foreground">
                       {g.formatRange(spanStartMin, spanEndMin)}
@@ -476,7 +448,7 @@ export function EventPanel({
                   <span ref={dayRef} className="text-muted-foreground">
                     {dayNamesLong[spanDayIndex] ?? ""}
                   </span>
-                  <span ref={durRef} className="text-muted-foreground/70">
+                  <span ref={durRef} className="text-muted-foreground">
                     {formatDuration(spanEndMin - spanStartMin)}
                   </span>
                 </>
@@ -484,52 +456,63 @@ export function EventPanel({
             </span>
 
             {onToggleAllDay && !readOnly ? (
-              <button
-                type="button"
-                aria-pressed={event.allDay === true}
-                onClick={() => onToggleAllDay(!event.allDay)}
-                className={cn(
-                  "shrink-0 cursor-pointer rounded-md px-1.5 py-0.5 text-[11px] outline-none transition-colors duration-150",
-                  "focus-visible:ring-2 focus-visible:ring-ring",
-                  event.allDay
-                    ? "bg-muted text-foreground"
-                    : "text-muted-foreground hover:bg-accent hover:text-foreground",
-                )}
+              <Toggle
+                size="xs"
+                pressed={event.allDay === true}
+                onPressedChange={onToggleAllDay}
+                className="shrink-0 font-normal text-muted-foreground data-pressed:text-foreground"
               >
                 All day
-              </button>
+              </Toggle>
             ) : null}
           </div>
 
-          {conflicts.length ? (
-            <div
+          {timeEditing && timeInvalid ? (
+            <span
+              id={timeErrorId}
               role="status"
-              className="flex items-start gap-2 px-2.5 text-[11px] text-muted-foreground"
-              title={conflicts.map(eventTitle).join("\n")}
+              className="px-2.5 text-2xs text-destructive-foreground"
             >
-              <TriangleAlert
-                aria-hidden
-                className="mt-px size-3.5 shrink-0 text-amber-500"
-              />
-              <span className="min-w-0 flex-1">{describeConflicts(conflicts)}</span>
-            </div>
+              Enter a range like 11am–1pm
+            </span>
+          ) : null}
+
+          {conflicts.length ? (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <div
+                    role="status"
+                    className="flex items-start gap-2 px-2.5 text-2xs text-muted-foreground"
+                  />
+                }
+              >
+                <TriangleAlert
+                  aria-hidden
+                  className="mt-px size-3.5 shrink-0 text-warning-foreground"
+                />
+                <span className="min-w-0 flex-1">{describeConflicts(conflicts)}</span>
+              </TooltipTrigger>
+              <TooltipPopup>{conflicts.map(eventTitle).join(", ")}</TooltipPopup>
+            </Tooltip>
           ) : null}
 
           {series && !readOnly ? (
-            <div className="flex items-center justify-between gap-2 px-2.5 text-[11px] text-muted-foreground">
+            <div className="flex items-center justify-between gap-2 ps-2.5 text-2xs text-muted-foreground">
               <span className="min-w-0 flex-1 truncate">
                 Editing all events
                 {occurrence && !occurrence.isFirst
                   ? ` · occurrence ${occurrence.index + 1}`
                   : ""}
               </span>
-              <button
-                type="button"
-                className="shrink-0 rounded-sm underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+              <Button
+                variant="ghost"
+                size="xs"
+                className="shrink-0 font-normal text-muted-foreground"
                 onClick={() => changeScope("edit")}
               >
                 Change…
-              </button>
+              </Button>
             </div>
           ) : null}
 
@@ -550,72 +533,52 @@ export function EventPanel({
             ) : null}
 
             {readOnly ? null : (
-              <PropertyRow label="Colour">
-                <div
-                  className="flex h-[26px] items-center gap-1.5 px-2"
-                  role="radiogroup"
+              <PropertyRow label="Color">
+                <RadioGroupPrimitive
                   aria-label="Event color"
+                  className={cn(ROW_H, "flex items-center px-0.5")}
+                  value={own}
+                  onValueChange={(key) => {
+                    const color = key as EventColor;
+                    calendarStore.update(storeId, { color });
+                    announce(announceColor([event], color));
+                  }}
                 >
                   {COLOR_KEYS.map((key) => (
-                    <button
+                    <RadioPrimitive.Root
                       key={key}
-                      type="button"
-                      role="radio"
-                      aria-checked={own === key}
+                      value={key}
                       aria-label={key}
                       data-color-swatch={key}
-                      {...colorProps(key)}
-                      onClick={() => {
-                        calendarStore.update(storeId, { color: key });
-                        announce(announceColor([event], key));
-                      }}
-                      className={cn(
-                        "size-3.5 rounded-full transition-[transform,box-shadow] duration-150 hover:scale-110",
-                        own === key &&
-                          "ring-2 ring-ring/40 ring-offset-2 ring-offset-card",
-                      )}
-                      style={{ backgroundColor: EVENT_COLORS[key].solid }}
-                    />
+                      className="group/swatch grid size-6 cursor-pointer place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <SwatchDot color={key} on={own === key} />
+                    </RadioPrimitive.Root>
                   ))}
-                </div>
+                </RadioGroupPrimitive>
               </PropertyRow>
             )}
 
             {readOnly ? (
               busy ? null : (
                 <PropertyRow label="Show as">
-                  <span className="inline-flex px-2 py-1 text-xs text-muted-foreground">
-                    Free
-                  </span>
+                  <RowValue className="text-muted-foreground">Free</RowValue>
                 </PropertyRow>
               )
             ) : (
               <PropertyRow label="Show as">
-                <div className="px-2 py-0.5">
-                  <div
-                    className="inline-flex items-center gap-0.5 rounded-md bg-muted p-0.5"
-                    role="radiogroup"
+                <div className={cn(ROW_H, "flex items-center px-2")}>
+                  <SegmentedControl
+                    size="xs"
                     aria-label="Availability"
+                    value={busy ? "busy" : "free"}
+                    onValueChange={(key) =>
+                      calendarStore.update(storeId, { busy: key === "busy" })
+                    }
                   >
-                    {([true, false] as const).map((value) => (
-                      <button
-                        key={String(value)}
-                        type="button"
-                        role="radio"
-                        aria-checked={busy === value}
-                        {...busyProps(value ? "busy" : "free")}
-                        onClick={() => calendarStore.update(storeId, { busy: value })}
-                        className={cn(
-                          "rounded-[calc(var(--radius-md)-2px)] px-2 py-px text-[11px] transition-colors",
-                          busy === value
-                            ? "bg-background text-foreground shadow-(--shadow-xs)"
-                            : "text-muted-foreground hover:text-foreground",
-                        )}
-                      >
-                        {value ? "Busy" : "Free"}
-                      </button>
-                    ))}
-                  </div>
+                    <SegmentedControlItem value="busy">Busy</SegmentedControlItem>
+                    <SegmentedControlItem value="free">Free</SegmentedControlItem>
+                  </SegmentedControl>
                 </div>
               </PropertyRow>
             )}
@@ -635,39 +598,55 @@ export function EventPanel({
               ) : (
                 <PropertyRow label="Repeat" rowRef={revealRow}>
                   <div className="flex items-center gap-0.5">
-                    {stepper ? (
-                      <Button
-                        variant="ghost"
-                        size="icon-xs"
-                        aria-label="Previous occurrence"
-                        className="shrink-0 text-muted-foreground"
-                        disabled={!neighbours.prev}
-                        onClick={() => stepTo(neighbours.prev)}
-                      >
-                        <ChevronLeft />
-                      </Button>
-                    ) : null}
                     <div className="min-w-0 flex-1">
                       <RRuleBuilder
                         value={rrule}
                         date={anchorDate}
                         triggerRef={repeatRef}
+                        hostRef={wrapRef}
+                        inlineSlot={repeatSlotRef}
                         onChange={(next) =>
                           calendarStore.update(storeId, { rrule: next })
                         }
                       />
                     </div>
                     {stepper ? (
-                      <Button
-                        variant="ghost"
-                        size="icon-xs"
-                        aria-label="Next occurrence"
-                        className="shrink-0 text-muted-foreground"
-                        disabled={!neighbours.next}
-                        onClick={() => stepTo(neighbours.next)}
-                      >
-                        <ChevronRight />
-                      </Button>
+                      <>
+                        <Tooltip>
+                          <TooltipTrigger
+                            render={
+                              <Button
+                                variant="ghost"
+                                size="icon-xs"
+                                aria-label="Previous occurrence"
+                                className="shrink-0 text-muted-foreground"
+                                disabled={!neighbours.prev}
+                                onClick={() => stepTo(neighbours.prev)}
+                              >
+                                <ChevronLeft />
+                              </Button>
+                            }
+                          />
+                          <TooltipPopup>Previous occurrence</TooltipPopup>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger
+                            render={
+                              <Button
+                                variant="ghost"
+                                size="icon-xs"
+                                aria-label="Next occurrence"
+                                className="shrink-0 text-muted-foreground"
+                                disabled={!neighbours.next}
+                                onClick={() => stepTo(neighbours.next)}
+                              >
+                                <ChevronRight />
+                              </Button>
+                            }
+                          />
+                          <TooltipPopup>Next occurrence</TooltipPopup>
+                        </Tooltip>
+                      </>
                     ) : null}
                   </div>
                 </PropertyRow>
@@ -699,20 +678,20 @@ export function EventPanel({
               readOnly ? (
                 event.location ? (
                   <PropertyRow label="Place">
-                    <span className="flex px-2 py-1 text-sm text-foreground">
-                      {event.location}
-                    </span>
+                    <RowValue>
+                      <span className="min-w-0 truncate">{event.location}</span>
+                    </RowValue>
                   </PropertyRow>
                 ) : null
               ) : (
                 <PropertyRow label="Place" rowRef={revealRow}>
-                  <InputGroup className={GHOST_FIELD}>
+                  <InputGroup className={cn(GHOST_FIELD, ROW_H, "flex rounded-md")}>
                     <Input
                       ref={locationRef}
+                      size="xs"
                       value={event.location ?? ""}
                       placeholder="Add location"
                       aria-label="Location"
-                      className="text-sm"
                       onChange={(e) =>
                         calendarStore.update(storeId, { location: e.target.value })
                       }
@@ -726,32 +705,33 @@ export function EventPanel({
               readOnly ? (
                 event.meetingUrl ? (
                   <PropertyRow label="Meet">
-                    <span className="flex px-2 py-1 text-sm">
+                    <RowValue>
                       {joinable ? (
                         <a
                           href={event.meetingUrl}
                           target="_blank"
                           rel="noreferrer noopener"
-                          className="inline-flex items-center gap-1 text-foreground underline-offset-2 hover:underline"
+                          className="inline-flex min-w-0 items-center gap-1 text-foreground underline-offset-2 hover:underline"
                         >
-                          {shortUrl(event.meetingUrl)}
-                          <ExternalLink aria-hidden className="size-3" />
+                          <span className="truncate">{shortUrl(event.meetingUrl)}</span>
+                          <ExternalLink aria-hidden className="size-3 shrink-0" />
                         </a>
                       ) : (
-                        event.meetingUrl
+                        <span className="min-w-0 truncate">{event.meetingUrl}</span>
                       )}
-                    </span>
+                    </RowValue>
                   </PropertyRow>
                 ) : null
               ) : (
                 <PropertyRow label="Meet" rowRef={revealRow}>
-                  <InputGroup className={GHOST_FIELD}>
+                  <InputGroup className={cn(GHOST_FIELD, ROW_H, "flex rounded-md")}>
                     <Input
                       ref={urlRef}
+                      size="xs"
                       value={event.meetingUrl ?? ""}
                       placeholder="Add video call link"
                       aria-label="Video call link"
-                      className="text-sm"
+                      className="text-ellipsis"
                       onChange={(e) =>
                         calendarStore.update(storeId, { meetingUrl: e.target.value })
                       }
@@ -761,15 +741,21 @@ export function EventPanel({
                         <Tooltip>
                           <TooltipTrigger
                             render={
-                              <a
-                                href={event.meetingUrl}
-                                target="_blank"
-                                rel="noreferrer noopener"
+                              <Button
+                                variant="ghost"
+                                size="icon-xs"
                                 aria-label="Join call"
-                                className="-me-1 inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                                className="text-muted-foreground"
+                                render={
+                                  <a
+                                    href={event.meetingUrl}
+                                    target="_blank"
+                                    rel="noreferrer noopener"
+                                  />
+                                }
                               >
-                                <ExternalLink aria-hidden className="size-3.5" />
-                              </a>
+                                <ExternalLink />
+                              </Button>
                             }
                           />
                           <TooltipPopup>
@@ -792,10 +778,10 @@ export function EventPanel({
                       variant="ghost"
                       size="xs"
                       aria-label={label}
-                      className="gap-1 px-1.5 font-normal text-[11px] text-muted-foreground hover:text-foreground"
+                      className="font-normal text-muted-foreground"
                       onClick={() => reveal(field)}
                     >
-                      <Icon aria-hidden className="size-3" />
+                      <Icon aria-hidden />
                       {SHORT_LABEL[field]}
                     </Button>
                   ))}
@@ -804,10 +790,12 @@ export function EventPanel({
             ) : null}
           </div>
 
+          <div ref={repeatSlotRef} className="empty:hidden" />
+
           {readOnly ? (
             event.description ? (
               <ReadOnlyRow icon={<AlignLeft />}>
-                <span className="whitespace-pre-wrap text-sm text-muted-foreground">
+                <span className="whitespace-pre-wrap text-sm text-muted-foreground sm:text-xs">
                   {event.description}
                 </span>
               </ReadOnlyRow>
@@ -816,7 +804,7 @@ export function EventPanel({
             <InputGroup
               className={cn(
                 GHOST_FIELD,
-                "**:[textarea]:min-h-0 **:[textarea]:max-sm:min-h-0 **:[textarea]:py-[calc(--spacing(2)-1px)]",
+                "**:[textarea]:min-h-0 **:[textarea]:max-sm:min-h-0 **:[textarea]:py-1.5",
               )}
             >
               <InputGroupAddon className="self-start pt-2">
@@ -828,7 +816,7 @@ export function EventPanel({
                 value={event.description ?? ""}
                 placeholder="Add description"
                 aria-label="Event description"
-                className="text-sm"
+                className="text-sm sm:text-xs"
                 onChange={(e) =>
                   calendarStore.update(storeId, { description: e.target.value })
                 }
@@ -841,51 +829,32 @@ export function EventPanel({
           <>
             <Separator />
             <div ref={revealRow} className="flex flex-col gap-1 px-3 py-2.5">
-              <div className="flex items-center gap-1.5 px-2.5 text-[11px] text-muted-foreground">
+              <div className="flex items-center gap-1.5 px-2.5 text-2xs text-muted-foreground">
                 <Users aria-hidden className="size-3.5" />
                 <span>{summaryLabel(attendees)}</span>
               </div>
               {me ? (
                 readOnly ? (
-                  <span className="px-2.5 text-[11px] text-muted-foreground">
+                  <span className="px-2.5 text-2xs text-muted-foreground">
                     Going? {STATUS_LABEL[attendeeStatus(me)]}
                   </span>
                 ) : (
                   <div className="flex items-center gap-2 px-2.5 py-0.5">
-                    <span className="shrink-0 text-[11px] text-muted-foreground">
+                    <span className="shrink-0 text-2xs text-muted-foreground">
                       Going?
                     </span>
-                    <div
-                      role="radiogroup"
+                    <SegmentedControl
+                      size="xs"
                       aria-label="Your RSVP"
-                      className="flex items-center gap-0.5 rounded-md bg-muted p-0.5"
+                      value={attendeeStatus(me)}
+                      onValueChange={setRsvp}
                     >
                       {RSVP_CHOICES.map((choice) => (
-                        <button
-                          key={choice.status}
-                          type="button"
-                          role="radio"
-                          aria-checked={attendeeStatus(me) === choice.status}
-                          {...rsvpProps(choice.status)}
-                          onClick={() => {
-                            const next = setAttendeeStatus(
-                              attendees,
-                              me.email,
-                              choice.status,
-                            );
-                            if (next) calendarStore.update(storeId, { attendees: next });
-                          }}
-                          className={cn(
-                            "rounded-[calc(var(--radius-md)-2px)] px-2 py-0.5 text-[11px] transition-colors",
-                            attendeeStatus(me) === choice.status
-                              ? "bg-background text-foreground shadow-(--shadow-xs)"
-                              : "text-muted-foreground hover:text-foreground",
-                          )}
-                        >
+                        <SegmentedControlItem key={choice.status} value={choice.status}>
                           {choice.label}
-                        </button>
+                        </SegmentedControlItem>
                       ))}
-                    </div>
+                    </SegmentedControl>
                   </div>
                 )
               ) : null}
@@ -922,19 +891,19 @@ export function EventPanel({
                 </ul>
               ) : null}
               {readOnly ? null : (
-                <InputGroup className={cn(GHOST_FIELD, "mt-0.5")}>
+                <InputGroup className={cn(GHOST_FIELD, ROW_H, "mt-0.5 flex rounded-md")}>
                   <InputGroupAddon>
                     <UserPlus aria-hidden />
                   </InputGroupAddon>
                   <Input
                     ref={guestRef}
+                    size="xs"
                     value={draft}
                     placeholder="Add guest by email"
                     aria-label="Add guest by email"
                     aria-invalid={draftInvalid || undefined}
                     type="email"
                     autoComplete="off"
-                    className="text-sm"
                     onChange={(e) =>
                       setDisc({ ...d, draft: e.target.value, invalid: false })
                     }
@@ -968,7 +937,7 @@ export function EventPanel({
                 </InputGroup>
               )}
               {draftInvalid ? (
-                <span role="status" className="px-2.5 text-[11px] text-destructive-foreground">
+                <span role="status" className="px-2.5 text-2xs text-destructive-foreground">
                   Enter a valid email address
                 </span>
               ) : null}
@@ -976,12 +945,13 @@ export function EventPanel({
           </>
         ) : null}
 
+        <div className="in-data-sheet:sticky in-data-sheet:bottom-0 in-data-sheet:z-10 in-data-sheet:bg-card">
         <Separator />
 
-        <div className="flex items-center justify-between px-[22px] py-2.5">
+        <div className="flex items-center justify-between gap-2 px-5.5 py-2.5">
           <div className="-ms-1.5 flex items-center gap-2">
             {readOnly ? (
-              <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
+              <span className="flex items-center gap-1 text-2xs text-muted-foreground">
                 <Lock aria-hidden className="size-3" />
                 Read-only
               </span>
@@ -1017,20 +987,37 @@ export function EventPanel({
                   </Button>
                 }
               />
-              <TooltipPopup>Export .ics — ⌘⇧E</TooltipPopup>
+              <TooltipPopup>
+                <span className="flex items-center gap-2">
+                  Export .ics
+                  <KbdKeys keys={["⇧", "⌘", "E"]} />
+                </span>
+              </TooltipPopup>
             </Tooltip>
-            <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
-              <Kbd>esc</Kbd>
+            <span className="flex items-center gap-1.5 text-2xs text-muted-foreground in-data-sheet:hidden pointer-coarse:hidden">
+              <KbdKeys keys={["esc"]} />
               close
             </span>
+            <Button
+              variant="ghost"
+              size="xs"
+              data-panel-dismiss
+              className="hidden font-normal text-muted-foreground in-data-sheet:inline-flex pointer-coarse:inline-flex"
+              onClick={cancel}
+            >
+              {isNew ? "Discard" : "Close"}
+            </Button>
           </div>
           <Button size="xs" onClick={onClose}>
             {isNew ? "Create event" : "Done"}
-            <Kbd className="bg-primary-foreground/16 text-primary-foreground">⌘↵</Kbd>
+            <KbdKeys
+              keys={["⌘", "↵"]}
+              className="*:border *:border-primary-foreground/40 *:bg-transparent *:text-primary-foreground pointer-coarse:hidden"
+            />
           </Button>
         </div>
+        </div>
       </Card>
-
     </div>
   );
 }

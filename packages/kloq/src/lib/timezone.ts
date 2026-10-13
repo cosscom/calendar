@@ -440,9 +440,26 @@ export function hourLabel(
 }
 
 /** `"Europe/London"` → `"London"`, `"America/New_York"` → `"New York"`. */
+/** City names for ids whose last segment is an old or clipped spelling. */
+const CITY_NAMES: Readonly<Record<string, string>> = {
+  Calcutta: "Kolkata",
+  Katmandu: "Kathmandu",
+  Saigon: "Ho Chi Minh City",
+  Ho_Chi_Minh: "Ho Chi Minh City",
+  Kiev: "Kyiv",
+  Rangoon: "Yangon",
+  Thimbu: "Thimphu",
+  Dacca: "Dhaka",
+  Macao: "Macau",
+  Godthab: "Nuuk",
+  Faeroe: "Faroe",
+  Truk: "Chuuk",
+  Ponape: "Pohnpei",
+};
+
 export function zoneCityLabel(timeZone: string): string {
   const tail = timeZone.split("/").pop() ?? timeZone;
-  return tail.replace(/_/g, " ");
+  return CITY_NAMES[tail] ?? tail.replace(/_/g, " ");
 }
 
 /** Format a moment as it reads in a zone; a cached `Intl.DateTimeFormat` wrapper. */
@@ -524,6 +541,19 @@ export const COMMON_ZONES: readonly string[] = [
   "Pacific/Kiritimati",
 ];
 
+/** Current IANA spellings for ids ICU still reports under their old names (`Asia/Saigon`, `Europe/Kiev`…). */
+const MODERN_SPELLINGS: readonly string[] = [
+  "Asia/Ho_Chi_Minh",
+  "Asia/Yangon",
+  "Asia/Thimphu",
+  "Asia/Macau",
+  "Europe/Kyiv",
+  "America/Nuuk",
+  "Atlantic/Faroe",
+  "Pacific/Chuuk",
+  "Pacific/Pohnpei",
+];
+
 const toOption = (id: string): ZoneOption => ({
   id,
   label: zoneCityLabel(id),
@@ -541,7 +571,7 @@ export function listCommonZones(): ZoneOption[] {
  */
 export function listAllZones(): ZoneOption[] {
   const byCanonical = new Map<string, string>();
-  for (const id of COMMON_ZONES) {
+  for (const id of [...COMMON_ZONES, ...MODERN_SPELLINGS]) {
     if (isValidTimeZone(id)) byCanonical.set(canonicalZone(id), id);
   }
   const withSupported = Intl as typeof Intl & {
@@ -557,18 +587,74 @@ export function listAllZones(): ZoneOption[] {
   return [...byCanonical.values()].sort().map(toOption);
 }
 
-/** Zone rows matching a query: city prefix first, then substring of the id. Empty query returns the shortlist. */
+/** Lowercase, accents stripped, separators collapsed: "São_Paulo" and "sao paulo" meet in the middle. */
+const fold = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[\s_]+/g, " ")
+    .trim();
+
+const OFFSET_QUERY = /^(?:utc|gmt)?\s*(?:([+\-\u2212])\s*(\d{1,2})(?::?(\d{2}))?)?$/;
+
+/** "+5:30", "utc-8", "gmt" → minutes east of UTC; anything else → null. */
+function offsetQuery(q: string): number | null {
+  const m = OFFSET_QUERY.exec(q);
+  if (!m || q === "") return null;
+  if (m[1] === undefined) return 0;
+  const minutes = Number(m[2]) * 60 + Number(m[3] ?? 0);
+  return m[1] === "+" ? minutes : -minutes;
+}
+
+const abbrCache = new Map<string, readonly string[]>();
+
+/** The short names a zone goes by across the year ("pst", "pdt", "bst", "cet"), from `Intl`. */
+function abbreviations(timeZone: string): readonly string[] {
+  const hit = abbrCache.get(timeZone);
+  if (hit) return hit;
+  const year = new Date().getUTCFullYear();
+  const names = new Set<string>();
+  for (const locale of ["en-US", "en-GB"]) {
+    try {
+      const fmt = new Intl.DateTimeFormat(locale, { timeZone, timeZoneName: "short" });
+      for (const month of [0, 6]) {
+        const name = fmt
+          .formatToParts(new Date(Date.UTC(year, month, 15)))
+          .find((p) => p.type === "timeZoneName")?.value;
+        // "GMT+1" is an offset, which `offsetQuery` already answers
+        if (name && /^[A-Za-z]+$/.test(name)) names.add(name.toLowerCase());
+      }
+    } catch {
+    }
+  }
+  const out = [...names];
+  abbrCache.set(timeZone, out);
+  return out;
+}
+
+/**
+ * Zone rows matching a query, best first: a city prefix, then an abbreviation ("pst") or a
+ * UTC offset ("+5:30") the zone is on, then a substring of the city, the id or its old spelling.
+ * Accents are ignored in both directions. An empty query returns the shortlist.
+ */
 export function searchZones(query: string, pool?: ZoneOption[]): ZoneOption[] {
-  const q = query.trim().toLowerCase().replace(/[\s_]+/g, " ");
+  const q = fold(query);
   if (!q) return pool ?? listCommonZones();
   const rows = pool ?? listAllZones();
+  const offset = offsetQuery(q);
+  const abbreviation = /^[a-z]{2,5}$/.test(q);
+  const now = Date.now();
   const scored: { row: ZoneOption; score: number }[] = [];
   for (const row of rows) {
-    const label = row.label.toLowerCase();
-    const id = row.id.toLowerCase().replace(/_/g, " ");
+    const label = fold(row.label);
     if (label.startsWith(q)) scored.push({ row, score: 0 });
-    else if (label.includes(q)) scored.push({ row, score: 1 });
-    else if (id.includes(q)) scored.push({ row, score: 2 });
+    else if (offset !== null && zoneOffsetMinutes(now, row.id) === offset)
+      scored.push({ row, score: 1 });
+    else if (abbreviation && abbreviations(row.id).includes(q)) scored.push({ row, score: 1 });
+    else if (label.includes(q)) scored.push({ row, score: 2 });
+    else if (fold(row.id).includes(q) || fold(canonicalZone(row.id)).includes(q))
+      scored.push({ row, score: 3 });
   }
   return scored
     .sort((a, b) => a.score - b.score || a.row.label.localeCompare(b.row.label))

@@ -5,10 +5,21 @@
  * Edits data only; the host owns delivery via `nextReminderAt`.
  */
 
-import { Bell, ChevronDown, Plus, X } from "lucide-react";
-import { useRef, useState, type RefObject } from "react";
+import { Bell, ChevronDown, Plus } from "lucide-react";
+import { useState, type RefObject } from "react";
+import { Button } from "../ui/button";
+import { Checkbox } from "../ui/checkbox";
 import { Input } from "../ui/input";
+import { Label } from "../ui/label";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
+import {
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
+import { Separator } from "../ui/separator";
 import { cn } from "../lib/utils";
 import {
   addReminder,
@@ -24,20 +35,17 @@ import {
 } from "../lib/reminders";
 import type { Reminder } from "../lib/calendar-types";
 import { useEscapeCapture } from "../lib/use-escape-capture";
+import { GHOST_TRIGGER, RowValue } from "./panel-rows";
 
-const GHOST_ROW = cn(
-  "flex w-full items-center gap-2 rounded-lg border border-transparent bg-transparent",
-  "px-2 py-1 text-left text-xs transition-[background-color,border-color] duration-150",
-  "hover:border-input hover:bg-background dark:hover:bg-input/32",
-  "focus-visible:border-input focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/24",
+const UNIT_ITEMS: { value: ReminderUnit; label: string }[] = REMINDER_UNITS.map(
+  (u) => ({
+    value: u.unit,
+    label: { minutes: "min", hours: "hours", days: "days", weeks: "weeks" }[u.unit],
+  }),
 );
 
-const UNIT_LABEL: Record<ReminderUnit, string> = {
-  minutes: "min",
-  hours: "hours",
-  days: "days",
-  weeks: "weeks",
-};
+const isPreset = (r: Reminder) =>
+  !r.method && REMINDER_PRESETS.some((p) => p.minutesBefore === r.minutesBefore);
 
 export interface ReminderFieldProps {
   /** The event's reminders. Normalised on every commit, never in place. */
@@ -59,16 +67,16 @@ export function ReminderField({
   className,
 }: ReminderFieldProps) {
   const [open, setOpen] = useState(false);
+  const [unitOpen, setUnitOpen] = useState(false);
   const [amount, setAmount] = useState("");
   const [unit, setUnit] = useState<ReminderUnit>("minutes");
-  const rootRef = useRef<HTMLDivElement>(null);
 
   const reminders = normalizeReminders(value);
   const summary = describeReminders(reminders);
   const full = reminders.length >= MAX_REMINDERS;
 
-  // Escape must be caught in the capture phase to beat the panel's `window` listener.
-  useEscapeCapture(open, () => {
+  // capture phase, to beat the panel's own Escape; the unit select answers its own
+  useEscapeCapture(open && !unitOpen, () => {
     setOpen(false);
     triggerRef?.current?.focus();
   });
@@ -76,24 +84,12 @@ export function ReminderField({
   if (readOnly) {
     if (reminders.length === 0) return null;
     return (
-      <div className={cn("flex items-center gap-2 px-2 py-1 text-xs", className)}>
+      <RowValue className={className}>
         <Bell aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
-        <span className="min-w-0 flex-1 truncate text-foreground">{summary}</span>
-      </div>
+        <span className="min-w-0 flex-1 truncate">{summary}</span>
+      </RowValue>
     );
   }
-
-  const toggle = (minutesBefore: number) => {
-    const present = reminders.some(
-      (r) => r.minutesBefore === minutesBefore && !r.method,
-    );
-    if (present) {
-      onChange(removeReminder(reminders, { minutesBefore }));
-      return;
-    }
-    const next = addReminder(reminders, { minutesBefore });
-    if (next) onChange(next);
-  };
 
   const commitCustom = () => {
     const minutes = parseReminderAmount(amount, unit);
@@ -105,144 +101,131 @@ export function ReminderField({
 
   const customValid = parseReminderAmount(amount, unit) !== null;
 
+  // custom offsets first: they have no preset row to untick
+  const rows: { key: string; label: string; on: boolean; toggle: () => void }[] = [
+    ...reminders.filter((r) => !isPreset(r)).map((r) => ({
+      key: `${r.minutesBefore}:${r.method ?? "popup"}`,
+      label: describeReminder(r, { withMethod: true }),
+      on: true,
+      toggle: () => onChange(removeReminder(reminders, r)),
+    })),
+    ...REMINDER_PRESETS.map((p) => {
+      const on = reminders.some(
+        (r) => r.minutesBefore === p.minutesBefore && !r.method,
+      );
+      return {
+        key: `preset:${p.minutesBefore}`,
+        label: p.label,
+        on,
+        toggle: () => {
+          const next = on
+            ? removeReminder(reminders, { minutesBefore: p.minutesBefore })
+            : addReminder(reminders, { minutesBefore: p.minutesBefore });
+          if (next) onChange(next);
+        },
+      };
+    }),
+  ];
+
   return (
-    <div ref={rootRef} className={cn("flex flex-col gap-1", className)}>
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger
-          ref={triggerRef}
-          aria-label={`Reminders — ${summary}`}
-          className={cn(GHOST_ROW, "group w-full")}
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
+        ref={triggerRef}
+        aria-label={`Reminders — ${summary}`}
+        className={cn(GHOST_TRIGGER, className)}
+      >
+        <Bell aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+        <span
+          className={cn(
+            "min-w-0 flex-1 truncate",
+            reminders.length ? "text-foreground" : "text-muted-foreground",
+          )}
         >
-          <Bell aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
-          <span
-            className={cn(
-              "min-w-0 flex-1 truncate",
-              reminders.length ? "text-foreground" : "text-muted-foreground",
-            )}
-          >
-            {summary}
-          </span>
-          <ChevronDown
-            aria-hidden
-            className={cn(
-              "size-3 shrink-0 text-muted-foreground transition-transform duration-150 motion-reduce:transition-none",
-              open && "rotate-180",
-            )}
+          {summary}
+        </span>
+        <ChevronDown
+          aria-hidden
+          className="size-3 shrink-0 text-muted-foreground transition-transform duration-(--overlay-enter) group-data-popup-open:rotate-180 motion-reduce:transition-none"
+        />
+      </PopoverTrigger>
+
+      <PopoverPopup side="bottom" align="start" padding="sm" className="w-64">
+        <div role="group" aria-label="Reminders" className="flex flex-col">
+          {rows.map((row) => (
+            <Label
+              key={row.key}
+              className="min-h-8 cursor-default rounded-sm px-2 font-normal hover:bg-accent has-data-disabled:pointer-events-none has-data-disabled:opacity-64 sm:min-h-7"
+            >
+              <Checkbox
+                checked={row.on}
+                disabled={!row.on && full}
+                onCheckedChange={row.toggle}
+              />
+              <span className="min-w-0 flex-1 truncate">{row.label}</span>
+            </Label>
+          ))}
+        </div>
+
+        <Separator className="my-1" />
+
+        <div className="flex items-center gap-1.5 px-1 pb-1">
+          <Input
+            size="xs"
+            inputMode="numeric"
+            aria-label="Custom reminder amount"
+            aria-invalid={amount.trim() !== "" && !customValid ? true : undefined}
+            placeholder="15"
+            className="w-14 shrink-0"
+            value={amount}
+            disabled={full}
+            onChange={(e) => setAmount(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key !== "Enter" || e.metaKey || e.ctrlKey) return;
+              e.preventDefault();
+              commitCustom();
+            }}
           />
-        </PopoverTrigger>
-
-        <PopoverPopup side="bottom" align="start" className="w-64">
-          <div className="-m-2 flex max-h-[min(18rem,40vh)] flex-col overflow-y-auto">
-          {/* includes custom offsets, which have no preset row to un-toggle */}
-          {reminders.length ? (
-            <ul className="mb-1 flex flex-col">
-              {reminders.map((r) => (
-                <li
-                  key={`${r.minutesBefore}:${r.method ?? "popup"}`}
-                  className="flex items-center gap-2 rounded-md px-2 py-1 text-xs text-foreground"
-                >
-                  <span className="min-w-0 flex-1 truncate">
-                    {describeReminder(r, { withMethod: true })}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label={`Remove reminder ${describeReminder(r)}`}
-                    className="-me-1 inline-flex size-5 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                    onClick={() => onChange(removeReminder(reminders, r))}
-                  >
-                    <X aria-hidden className="size-3" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-
-          <div
-            role="group"
-            aria-label="Reminder presets"
-            className="flex flex-col border-t pt-1"
+          <Select
+            items={UNIT_ITEMS}
+            value={unit}
+            onValueChange={(v) => setUnit(v as ReminderUnit)}
+            onOpenChange={setUnitOpen}
+            disabled={full}
           >
-            {REMINDER_PRESETS.map((p) => {
-              const on = reminders.some(
-                (r) => r.minutesBefore === p.minutesBefore && !r.method,
-              );
-              return (
-                <button
-                  key={p.minutesBefore}
-                  type="button"
-                  aria-pressed={on}
-                  disabled={!on && full}
-                  onClick={() => toggle(p.minutesBefore)}
-                  className={cn(
-                    "flex items-center gap-2 rounded-md px-2 py-1 text-left text-xs transition-colors",
-                    "text-foreground hover:bg-accent disabled:pointer-events-none disabled:opacity-48",
-                    on && "bg-accent/60",
-                  )}
-                >
-                  <Bell
-                    aria-hidden
-                    className={cn(
-                      "size-3 shrink-0 text-muted-foreground",
-                      !on && "opacity-0",
-                    )}
-                  />
-                  <span className="min-w-0 flex-1 truncate">{p.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="mt-1 flex items-center gap-1.5 border-t px-1 pt-2">
-            <Input
-              type="number"
-              min={0}
-              size="sm"
-              aria-label="Custom reminder amount"
-              aria-invalid={amount.trim() !== "" && !customValid ? true : undefined}
-              placeholder="15"
-              className="w-14"
-              value={amount}
-              disabled={full}
-              onChange={(e) => setAmount(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key !== "Enter" || e.metaKey || e.ctrlKey) return;
-                e.preventDefault();
-                commitCustom();
-              }}
-            />
-            <select
+            <SelectTrigger
+              size="xs"
               aria-label="Custom reminder unit"
-              className="h-7 rounded-md border bg-transparent px-1 text-[11px] text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/24"
-              value={unit}
-              disabled={full}
-              onChange={(e) => setUnit(e.target.value as ReminderUnit)}
+              className="w-auto min-w-20 shrink-0"
             >
-              {REMINDER_UNITS.map((u) => (
-                <option key={u.unit} value={u.unit}>
-                  {UNIT_LABEL[u.unit]}
-                </option>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectPopup size="xs">
+              {UNIT_ITEMS.map((u) => (
+                <SelectItem key={u.value} value={u.value}>
+                  {u.label}
+                </SelectItem>
               ))}
-            </select>
-            <span className="text-[11px] text-muted-foreground">before</span>
-            <button
-              type="button"
-              aria-label="Add custom reminder"
-              disabled={!customValid || full}
-              onClick={commitCustom}
-              className="ms-auto inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-48"
-            >
-              <Plus aria-hidden className="size-3.5" />
-            </button>
-          </div>
+            </SelectPopup>
+          </Select>
+          <span className="text-2xs text-muted-foreground">before</span>
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label="Add custom reminder"
+            className="ms-auto text-muted-foreground"
+            disabled={!customValid || full}
+            onClick={commitCustom}
+          >
+            <Plus />
+          </Button>
+        </div>
 
-          {full ? (
-            <p className="px-2 pt-1.5 text-[10px] text-muted-foreground">
-              {MAX_REMINDERS} reminders is the limit — remove one to add another.
-            </p>
-          ) : null}
-          </div>
-        </PopoverPopup>
-      </Popover>
-    </div>
+        {full ? (
+          <p className="px-2 pb-1.5 text-2xs text-muted-foreground">
+            {MAX_REMINDERS} reminders is the limit — remove one to add another.
+          </p>
+        ) : null}
+      </PopoverPopup>
+    </Popover>
   );
 }

@@ -1,0 +1,681 @@
+{
+  "area": "tools",
+  "round": 2,
+  "scores": {
+    "primitives": 8.8,
+    "tokens": 10,
+    "consistency": 9,
+    "responsive_dark": 8.3,
+    "a11y": 8.3,
+    "perf": 10
+  },
+  "pass": true,
+  "findings": [
+    {
+      "id": "TOOL-37",
+      "dimension": "primitives",
+      "severity": "medium",
+      "title": "R2- Builder number fields pass whatever NumberField parses straight into the rule: a decimal becomes INTERVAL=2.5 / BYMONTHDAY=2.5 / COUNT=2.5 (\"Every 2.5 weeks\", \"2.5 times\") — not a valid RFC 5545 rule on a page that promises one — and an emptied field stays blank after blur while the rule silently uses 1 (blank Occurrences reads \"…, once\")",
+      "evidence": [
+        "src/components/tools/rrule-builder.tsx:155-178",
+        "src/components/tools/rrule-builder.tsx:236",
+        "src/components/tools/rrule-builder.tsx:242",
+        "src/components/tools/rrule-builder.tsx:251",
+        "verify-19-builder-interval-decimal--light-1440.png",
+        "verify-11-builder-interval-emptied-blurred--light-1440.png",
+        "verify-report.json builder.numberField.decimal (value 2.5 → RRULE:FREQ=WEEKLY;INTERVAL=2.5;BYDAY=MO,WE,FR, 1 occurrence listed)",
+        "verify-report.json extras.dayDecimal (BYMONTHDAY=2.5), extras.countDecimal (COUNT=2.5, \"Every month on day 1, 2.5 times\")",
+        "verify-report.json builder.numberField.emptiedAfterBlur (value \"\"), builder.endsCountEmpty (value \"\", COUNT=1)"
+      ],
+      "instances": 4,
+      "fix": "Constrain the shared Count field to integers (NumberField format={{ maximumFractionDigits: 0 }} or Math.round in onValueChange) and restore the fallback on blur (onValueCommitted: null → 1) so the field never shows a value the rule is not using.",
+      "files": [
+        "src/components/tools/rrule-builder.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-38",
+      "dimension": "responsive_dark",
+      "severity": "medium",
+      "title": "R2- Quick-add result list cannot break a long token: a URL in the title or a long attendee address runs out of the card and gives the page a horizontal scrollbar at 375 (scrollWidth 388 with a 57-character URL, 416 with a 62-character address, 1464 with a 180-character word); the 'what it understood' line above it wraps the same text correctly",
+      "evidence": [
+        "src/components/tools/quick-add-parser.tsx:53-59",
+        "src/components/tools/quick-add-parser.tsx:135-154",
+        "verify-32-quickadd-url-title-overflow--light-375.png",
+        "verify-33-quickadd-url-page-overflow--light-375.png",
+        "verify-31-quickadd-verylong--dark-375.png",
+        "verify-report.json extras.quickadd-url-375 (scrollWidth 388 / 375), extras.quickadd-email-375 (416 / 375)",
+        "verify-report.json quickadd.veryLong-measure-dark-375 and -light-320 (pageOverflow true, scrollWidth 1464)"
+      ],
+      "instances": 3,
+      "fix": "min-w-0 on the Fact wrapper and wrap-anywhere on the dd (or grid-cols-[minmax(0,1fr)] on the dl), as the paragraph at line 106 already does.",
+      "files": [
+        "src/components/tools/quick-add-parser.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-39",
+      "dimension": "a11y",
+      "severity": "medium",
+      "title": "R2- Explainer has no invalid state: a rule that does not parse leaves the field unmarked (no aria-invalid, so none of the Input primitive's invalid styling either), the message in the next pane is not tied to it (no aria-describedby) and neither that message nor the English sentence is a status region, so nothing is announced while typing. Quick-add got role=status and the zone map aria-live in this round; the explainer and the builder's rule got neither",
+      "evidence": [
+        "src/components/tools/rrule-explainer.tsx:80-91",
+        "src/components/tools/rrule-explainer.tsx:101-115",
+        "verify-20-explainer-malformed--light-1440.png",
+        "verify-22-explainer-malformed--dark-375.png",
+        "verify-report.json explainer.malformed / garbage / noFreq (invalid null, describedby null, live 0)"
+      ],
+      "instances": 2,
+      "fix": "Field invalid + FieldError (or aria-invalid and aria-describedby on the Input) for the parse failure, and role=status on the 'in English' result; the same role=status on the builder's sentence.",
+      "files": [
+        "src/components/tools/rrule-explainer.tsx",
+        "src/components/tools/rrule-builder.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-21",
+      "dimension": "consistency",
+      "severity": "low",
+      "title": "Time-zone default state still shows the empty result for most of the world: with New York, São Paulo, London and Berlin as defaults the overlap is 2 hours only when the reader's own zone sits between them; readers in Los Angeles, Honolulu, Tokyo, Kolkata and Sydney load '0 hours' and no red band (5 of 8 zones sampled)",
+      "evidence": [
+        "src/components/tools/timezone-map.tsx:33",
+        "verify-report.json tz.elsewhere (America/Los_Angeles, Pacific/Honolulu, Asia/Tokyo, Asia/Kolkata, Australia/Sydney → \"0hours\"; Europe/Berlin, America/New_York, UTC → \"2hours\")"
+      ],
+      "instances": 1,
+      "fix": "Choose the defaults from the reader's zone (two neighbours within a few hours of localZone()) instead of a fixed Atlantic set.",
+      "files": [
+        "src/components/tools/timezone-map.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-40",
+      "dimension": "consistency",
+      "severity": "low",
+      "title": "R2- Result and empty-state copy is wrong in four places: 'the next 1 occurrences, from today' (COUNT=1 in both rrule tools); a past UNTIL in the builder is explained as 'A 31st in a short month is the usual reason'; the explainer answers FREQ=DAILY;INTERVAL=0 and FREQ=WEEKLY;BYDAY=ZZ with 'Check the FREQ'; the zone picker answers a zone that is already on the map (typing 'berlin') with 'No zone matches that'",
+      "evidence": [
+        "src/components/tools/tool-parts.tsx:99-100",
+        "src/components/tools/rrule-builder.tsx:367",
+        "src/components/tools/rrule-explainer.tsx:112",
+        "src/components/tools/timezone-map.tsx:179",
+        "src/components/tools/timezone-map.tsx:208",
+        "verify-20-explainer-count1--light-1440.png",
+        "verify-15-builder-until-past--light-1440.png",
+        "verify-61-tz-picker-taken-zone-says-no-match--light-1440.png",
+        "verify-report.json explainer.count1.panes, explainer.badInterval, builder.endsUntilPast.emptyText, extras.tzTakenZone"
+      ],
+      "instances": 4,
+      "fix": "Singular for a count of 1; a neutral empty line (or one per cause) in the builder; a generic parse message; show taken zones as disabled 'already added' items instead of filtering them into the empty state.",
+      "files": [
+        "src/components/tools/tool-parts.tsx",
+        "src/components/tools/rrule-builder.tsx",
+        "src/components/tools/rrule-explainer.tsx",
+        "src/components/tools/timezone-map.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-41",
+      "dimension": "consistency",
+      "severity": "low",
+      "title": "R2- Spring tool: the page still talks about a value ('copy the value', '→ one CSS value', 'Driven through WAAPI with the value below') but the pane and the clipboard now hold a whole declaration, 'transition-timing-function: linear(…);' — which is not what WAAPI's easing, an animation shorthand or a custom property takes, and the builder's pane does the opposite (shows RRULE:… and copies the bare value)",
+      "evidence": [
+        "src/components/tools/spring-easing.tsx:176-178",
+        "src/components/tools/spring-easing.tsx:182-190",
+        "src/lib/tools.ts:38",
+        "src/lib/tools.ts:42",
+        "src/components/tools/rrule-builder.tsx:353",
+        "51-spring-tool-default--light-1440.png",
+        "verify-report.json spring.copy (head \"transition-timing-function: linear(0, …\", sameAsShown true), builder.copy (clipboard FREQ=DAILY, shown RRULE:FREQ=DAILY)"
+      ],
+      "instances": 3,
+      "fix": "Either copy the linear() value (show the declaration as context, copy: easing) or change the three sentences to say declaration; pick one rule for 'what the pane shows vs what the button copies' across the tools.",
+      "files": [
+        "src/components/tools/spring-easing.tsx",
+        "src/lib/tools.ts"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-42",
+      "dimension": "consistency",
+      "severity": "low",
+      "title": "R2- Label casing is not one rule across the migrated controls: the same size-xs outline chips are lower case in the spring tool and the explainer ('drag settle', 'every weekday') and sentence case in the builder ('Daily', 'Weekly on Monday'); inside the builder the ordinal Select lists 'first … last' beside 'Monday', 'January' and the sentence-case segmented controls",
+      "evidence": [
+        "src/components/tools/spring-easing.tsx:13-18",
+        "src/components/tools/rrule-explainer.tsx:13-20",
+        "src/components/tools/rrule-builder.tsx:70-77",
+        "24-builder-monthly-nth-weekday--light-1440.png",
+        "51-spring-tool-default--light-1440.png",
+        "41-explainer-tool-default--dark-1440.png"
+      ],
+      "instances": 3,
+      "fix": "Sentence case for every control label (the builder's preset labels come from kloq and already are); keep lower case for the mono pane titles only.",
+      "files": [
+        "src/components/tools/spring-easing.tsx",
+        "src/components/tools/rrule-explainer.tsx",
+        "src/components/tools/rrule-builder.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-43",
+      "dimension": "primitives",
+      "severity": "low",
+      "title": "R2- Two call-site overrides work against the primitive: ComboboxInput className='w-full sm:w-72' trips the primitive's own full-width rule, so its wrapper spans the pane (129–1311 at 1440), the pane's justify-between never puts the legend beside it, and the legend sits under the input where the open list covers it; the 'Last date' Input is forced to font-mono while the number fields in the same form are sans",
+      "evidence": [
+        "src/components/tools/timezone-map.tsx:200-206",
+        "src/components/tools/timezone-map.tsx:415-418",
+        "src/components/tools/rrule-builder.tsx:340-345",
+        "verify-58-tz-picker-results--light-1440.png",
+        "66-tz-picker-results--light-1440.png",
+        "verify-17-builder-monthly-nth-until--dark-1024.png",
+        "verify-report.json extras.tzPickerRow-1440 (input 130-416, wrapper 129-1311, legend 129-361 on the next line)"
+      ],
+      "instances": 2,
+      "fix": "Size the picker with a wrapper (div className='w-full sm:w-72') and leave the input's class alone; put the legend with the map it explains; drop font-mono from the date field.",
+      "files": [
+        "src/components/tools/timezone-map.tsx",
+        "src/components/tools/rrule-builder.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-44",
+      "dimension": "responsive_dark",
+      "severity": "low",
+      "title": "R2- At 320 the fill controls ellipsise their own labels: 'Month' reads 'Mo…', Monday and Wednesday read 'M..' and 'W..', 'On a date' reads 'On a …' (the fix report says nothing clips at 320; these are clipped by text-overflow rather than by a box)",
+      "evidence": [
+        "src/components/tools/rrule-builder.tsx:113-118",
+        "src/components/tools/rrule-builder.tsx:187-203",
+        "verify-23-builder-truncated-labels--light-320.png",
+        "verify-report.json extras.builderTruncated320, sweep.builder--light-320.clipped"
+      ],
+      "instances": 4,
+      "fix": "One-letter weekday labels below ~360px (or text-sm on the fill items at that width) and a shorter third end option ('On date').",
+      "files": [
+        "src/components/tools/rrule-builder.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-45",
+      "dimension": "responsive_dark",
+      "severity": "low",
+      "title": "R2- Zone map below md: the hour numerals are switched off entirely and the pointer handler ignores touch, so the only way to read a column is to tap one of 24 adjacent cells that are 10.6px wide at 375 (8.3px at 320); there is no drag-to-scrub",
+      "evidence": [
+        "src/components/tools/timezone-map.tsx:150",
+        "src/components/tools/timezone-map.tsx:341-343",
+        "verify-57-tz-tap-col14--dark-375.png",
+        "verify-report.json tz.bands-light-375.cell (w 10.6), tz.bands-light-320.cell (w 8.3), numeralsShown false below 768"
+      ],
+      "instances": 1,
+      "fix": "Handle touch pointermove on the strip (touch-action: pan-y) so a finger scrubs the column, and show the active column's hour above the strip on small screens.",
+      "files": [
+        "src/components/tools/timezone-map.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-46",
+      "dimension": "responsive_dark",
+      "severity": "low",
+      "title": "R2- Zone readout goes two-up beside the overlap block at sm, which leaves each city 41–53px between 640 and about 690: 'London' and 'Sao Paulo' are ellipsised in the list whose job is city → time",
+      "evidence": [
+        "src/components/tools/timezone-map.tsx:379-395",
+        "verify-60-tz-readout-truncated--light-640.png",
+        "verify-report.json extras.tzReadout-640 (London 41/50, New York 53/64, Sao Paulo 41/66), extras.tzReadout-700 (fits)"
+      ],
+      "instances": 1,
+      "fix": "Keep the readout one column until md, or stack the overlap block under it until md.",
+      "files": [
+        "src/components/tools/timezone-map.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-47",
+      "dimension": "a11y",
+      "severity": "low",
+      "title": "R2- Removing a zone from the keyboard drops focus to <body>: the button unmounts and nothing takes focus",
+      "evidence": [
+        "src/components/tools/timezone-map.tsx:118-128",
+        "src/components/tools/timezone-map.tsx:298",
+        "verify-report.json tz.afterRemove.focus (\"BODY …\") after Enter on 'Remove New York'"
+      ],
+      "instances": 1,
+      "fix": "After removal focus the next row's remove button, or the picker input when none is left.",
+      "files": [
+        "src/components/tools/timezone-map.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-48",
+      "dimension": "a11y",
+      "severity": "low",
+      "title": "R2- The map's two headline facts are visual only: the 'now' column (red ring, aria-hidden ruler) and the hours where everyone is at work (aria-hidden strip) are in no cell's name — a cell reads 'London 10:00, working hours' whether or not it is now or an overlap hour; and the readout region flips aria-live between off and polite and is atomic, so each arrow press queues every zone's time on top of the cell's own name",
+      "evidence": [
+        "src/components/tools/timezone-map.tsx:139",
+        "src/components/tools/timezone-map.tsx:368-375",
+        "src/components/tools/timezone-map.tsx:380",
+        "verify-report.json tz.aria (nowCellMarked false, directChildrenRoles [hidden,row,…,hidden], live [off|polite, atomic])",
+        "verify-50-tz-cell-kbfocus--light-1440.png"
+      ],
+      "instances": 2,
+      "fix": "Append ', now' and ', everyone at work' to the matching cells' labels (or aria-current on the now column); leave the readout non-live and let the focused cell's name carry the time.",
+      "files": [
+        "src/components/tools/timezone-map.tsx"
+      ],
+      "touches_shared": false
+    },
+    {
+      "id": "TOOL-49",
+      "dimension": "a11y",
+      "severity": "low",
+      "title": "R2- 'Working hours' and 'awake' bands differ by hue alone: mint against peach at 1.12:1 luminance in light, green against brown at 1.05:1 in dark — a red-green pair with no second cue, and below md there are no numerals to fall back on",
+      "evidence": [
+        "src/components/tools/timezone-map.tsx:55-59",
+        "61-tz-tool-default--light-1440.png",
+        "61-tz-tool-default--dark-375.png",
+        "verify-report.json tz.bands-light-1440 (work 158,224,191; fringe 255,215,166), tz.bands-dark-1440 (work 32,99,71; fringe 114,77,30)"
+      ],
+      "instances": 1,
+      "fix": "Separate the two mixes in lightness (e.g. success at ~60% and warning at ~25%), or add a second cue to the work band (a top rule, or a taller cell).",
+      "files": [
+        "src/components/tools/timezone-map.tsx"
+      ],
+      "touches_shared": false
+    }
+  ],
+  "verification": [
+    {
+      "id": "TOOL-01",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "src/components/tools/spring-easing.tsx:20-51",
+        "verify-40-spring-slider-kbfocus--light-1440.png",
+        "verify-report.json spring.sliders, spring.keyboard"
+      ],
+      "note": "ui/slider inside ui/field. Names are Stiffness / Damping / Samples / Duration (ms); aria-valuenow carries the value. Keyboard reproduced: arrows ±1, PageUp/PageDown and Shift+arrow ±10, Home 40, End 800."
+    },
+    {
+      "id": "TOOL-02",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "src/components/tools/rrule-builder.tsx:155-178",
+        "verify-report.json builder.controls, builder.numberField",
+        "verify-report.json quickadd.controls, explainer.controls"
+      ],
+      "note": "Every field is a primitive; one height per role (inputs 34, number fields 30+border, selects 32, toggles 32, segmented items 26 in a 30 track). Backspace leaves '', typing 2 gives '2' — reproduced. The migration introduced a different defect in the same fields (decimals and a blank-after-blur state): new finding TOOL-37."
+    },
+    {
+      "id": "TOOL-03",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "foundation/census.json buckets.src/components/tools (raw_element 0)",
+        "verify-report.json builder.controls, spring.controls"
+      ],
+      "note": "No raw button/input in the area; SegmentedControl, ToggleGroup, Select and Button xs outline throughout, with no className on the segmented or toggle items."
+    },
+    {
+      "id": "TOOL-04",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "src/components/tools/timezone-map.tsx:171-224",
+        "verify-53-tz-picker-no-results--light-1440.png",
+        "verify-report.json tz.picker"
+      ],
+      "note": "ui/combobox. Reproduced: Enter adds the highlighted zone and keeps focus in the input, Escape closes, a query with no match shows the empty state, Enter on the empty state does nothing, 40 results on open. The legend is on the page but the open list covers it (TOOL-43), and a zone that is already added falls into the 'no match' message (TOOL-40)."
+    },
+    {
+      "id": "TOOL-05",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "src/components/tools/spring-easing.tsx:152",
+        "src/components/tools/spring-easing.tsx:173",
+        "src/components/tools/timezone-map.tsx:83",
+        "src/components/tools/timezone-map.tsx:143"
+      ],
+      "note": "No red-500 left; stroke-brand, bg-brand, inset-ring-brand, text-brand-foreground."
+    },
+    {
+      "id": "TOOL-06",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "src/components/tools/quick-add-parser.tsx:45-49",
+        "src/components/tools/rrule-explainer.tsx:106",
+        "src/components/tools/rrule-explainer.tsx:111",
+        "verify-report.json sweep.quickadd--light-1440.low ([])"
+      ],
+      "note": "Status tokens in place; my own contrast pass (stack-sampled, self-tested with an injected canary) finds nothing under AA on the tool in either scheme."
+    },
+    {
+      "id": "TOOL-07",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "src/components/tools/timezone-map.tsx:44-59",
+        "src/components/tools/timezone-map.tsx:226-237",
+        "src/components/tools/quick-add-parser.tsx:13-27"
+      ],
+      "note": "Bands are three custom properties mixed from success / warning / foreground over card with no dark: pairs; the legend reads the same map. Quick-add kinds are token classes. The band pair that results is a hue-only distinction: TOOL-49."
+    },
+    {
+      "id": "TOOL-08",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "foundation/census.json buckets.src/components/tools (arb_text_size 0)"
+      ],
+      "note": "Only text-2xs / text-3xs below text-xs."
+    },
+    {
+      "id": "TOOL-09",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "src/components/tools/timezone-map.tsx:231",
+        "src/components/tools/quick-add-parser.tsx:112",
+        "verify-report.json site (h1 class page-title on /tools, page-title-sm on the five tools)"
+      ],
+      "note": "My grep finds two arbitrary values in the area, both structural (the lg grid tracks, the clip-path window)."
+    },
+    {
+      "id": "TOOL-10",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "01-index-default--light-1440.png",
+        "src/app/tools/page.tsx:32-48"
+      ],
+      "note": "PageHero with an aside; the rule sits on the column boundary."
+    },
+    {
+      "id": "TOOL-11",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "01-index-default--light-1440.png",
+        "01-index-default--dark-768.png",
+        "src/components/tools/tool-shell.tsx:82"
+      ],
+      "note": "The fifth card spans the remaining cells at sm and lg; no empty cell."
+    },
+    {
+      "id": "TOOL-12",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-report.json builder.copy, explainer.copy, spring.copy"
+      ],
+      "note": "All three panes copy through the site CopyButton; clipboard contents read back in each tool; the accessible name flips to Copied."
+    },
+    {
+      "id": "TOOL-13",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-report.json site (codePane bar 36px / 12px, pre 14px / 24px on / and on the tools)",
+        "verify-44-spring-loose--dark-375.png"
+      ],
+      "note": "CodePanes in all three; the linear() value and the rule wrap; the JSON pane is a labelled, focusable region."
+    },
+    {
+      "id": "TOOL-14",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-report.json builder.presets",
+        "verify-16-builder-preset-annual-loaded--light-1440.png"
+      ],
+      "note": "All six presets clicked: each leaves the builder emitting exactly the rule the preset advertises, including after an 'After N' end was set."
+    },
+    {
+      "id": "TOOL-15",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-report.json spring.default (0.2%), spring.presets (resize 9.6%, loose 13.7%), spring.extreme (73.3%), spring.overdamped (0.0%)"
+      ],
+      "note": "Readout is peak − 1."
+    },
+    {
+      "id": "TOOL-16",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-report.json builder.feb30.heading, quickadd.allDay",
+        "verify-20-explainer-past--light-1440.png"
+      ],
+      "note": "The two cited strings are gone. The same label function still mis-words a count of 1 ('the next 1 occurrences'): listed under TOOL-40."
+    },
+    {
+      "id": "TOOL-17",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-54-tz-many-zones--light-1440.png",
+        "61-tz-tool-default--light-768.png"
+      ],
+      "note": "Thirteen zones in three columns and four in two: every row after the first is ruled alike."
+    },
+    {
+      "id": "TOOL-18",
+      "claimed": "partial",
+      "verdict": "partial",
+      "evidence": [
+        "21-builder-weekly-default--light-1440.png",
+        "verify-44-spring-loose--light-1024.png",
+        "84-shell-breadcrumb-focus--dark-375.png"
+      ],
+      "note": "In-area orphans are gone (weekday row, frequency row, spring presets). The eyebrow still ends its first line on a separator at 375 on all six pages; that is the site Eyebrow — moved to shared_requests and not scored here."
+    },
+    {
+      "id": "TOOL-19",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "01-index-default--dark-768.png",
+        "10-quickadd-default--light-1440.png",
+        "src/components/tools/tool-shell.tsx:70-100"
+      ],
+      "note": "One ToolLinks component; two-up from sm in both places."
+    },
+    {
+      "id": "TOOL-20",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "src/components/tools/tool-parts.tsx:30-54"
+      ],
+      "note": "Pane renders the site Mono inside an h2; field labels are FieldLabel / Label."
+    },
+    {
+      "id": "TOOL-21",
+      "claimed": "fixed",
+      "verdict": "partial",
+      "evidence": [
+        "verify-report.json tz.elsewhere",
+        "src/components/tools/timezone-map.tsx:33"
+      ],
+      "note": "Real-zone loads: 2 hours for London, Berlin, New York and UTC; 0 hours and no band for Los Angeles, Honolulu, Tokyo, Kolkata and Sydney. The fix report says as much in its last sentence. Kept at low."
+    },
+    {
+      "id": "TOOL-22",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-report.json sweep (60 loads: 6 pages × 2 schemes × 320/375/768/1024/1440 — pageOverflow false, no hidden overflow other than intended ellipsis)",
+        "verify-report.json spring.measure-*, builder.measure-*"
+      ],
+      "note": "Reproduced at every width in both schemes, default and in the monthly/yearly/until/count states. A different overflow exists in quick-add for long unbroken input (TOOL-38); it is not this root cause."
+    },
+    {
+      "id": "TOOL-23",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-report.json tz.bands-light-375.layout (stacked true, strip 277 = header 277), tz.bands-light-320.layout",
+        "61-tz-tool-default--dark-375.png"
+      ],
+      "note": "No scroller; name above a full-width strip below sm; all 24 hours and the now column on screen at 375 and 320. What the phone layout gives up is in TOOL-45."
+    },
+    {
+      "id": "TOOL-24",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-report.json tz.bands-dark-1440 (numeral 245,245,245 on night 8.39, fringe 6.89, work 6.56), tz.bands-light-1440 (8.77 / 11.19 / 9.99)",
+        "verify-56-tz-hover-col14--dark-1440.png"
+      ],
+      "note": "Measured against the band under the numeral, which the fixer's contrast pass cannot do (the numerals sit in an absolutely positioned overlay, so an ancestor walk compares them with the card). All three bands clear AA in both schemes."
+    },
+    {
+      "id": "TOOL-25",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-report.json extras.springPeak-* (default and loose: peak right edge = track right edge; extreme: 39px inside at 1440, 10px inside at 375; frame overflow visible)"
+      ],
+      "note": "Sampled from the WAAPI animation itself at 400 points."
+    },
+    {
+      "id": "TOOL-26",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "src/components/tools/spring-easing.tsx:136-145",
+        "verify-44-spring-loose--dark-768.png",
+        "51-spring-tool-default--light-1440.png"
+      ],
+      "note": "1px non-scaling strokes; baseline and dashed 100% line visible in both schemes."
+    },
+    {
+      "id": "TOOL-27",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-report.json tz.tabOrder (gridcell, 3 remove buttons, combobox → 5 stops), tz.nav",
+        "verify-50-tz-cell-kbfocus--light-1440.png"
+      ],
+      "note": "One roving stop; arrows, Home and End move and clamp at the edges; a 2px ring on the focused cell; the readout follows focus and returns to 'right now' on Tab out. Remaining gaps are lows: TOOL-47, TOOL-48."
+    },
+    {
+      "id": "TOOL-28",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-report.json builder.groups (radiogroups labelled 'Repeats every' / 'Ends', group 'On these days'), builder.controls"
+      ],
+      "note": "Every input and group has a name. The one unlabelled role=group is Base UI's NumberField group."
+    },
+    {
+      "id": "TOOL-29",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-report.json tz.controls (24×24), tz.controls-light-375 (28×28 with a 44×44 hit area)",
+        "61-tz-tool-default--dark-375.png"
+      ],
+      "note": "Button icon-xs, always visible."
+    },
+    {
+      "id": "TOOL-30",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "03-index-card-focus--dark-1440.png",
+        "84-shell-breadcrumb-focus--dark-375.png"
+      ],
+      "note": "Inset 2px ring on the cards, visible on all four sides; global ring on the breadcrumb."
+    },
+    {
+      "id": "TOOL-31",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-report.json sweep.*--dark-*.low ([] on all 30 dark loads)"
+      ],
+      "note": "No muted text under AA in dark on any tool."
+    },
+    {
+      "id": "TOOL-32",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-report.json quickadd.default.marked ('with sam@acme.com (attendee)' …), quickadd.status"
+      ],
+      "note": "Hidden kind per phrase; confidence is role=status."
+    },
+    {
+      "id": "TOOL-33",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-report.json hydrate (18 loads: 6 pages × Pacific/Auckland at 2027-02-20, America/Los_Angeles at 2026-12-31 23:30, Asia/Kolkata on the real clock — no hydration message; layout-shift 0 on all six pages at 1440 and 375)"
+      ],
+      "note": "Reproduced with three reader zones and dates, not just the fixer's one."
+    },
+    {
+      "id": "TOOL-34",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "src/components/tools/timezone-map.tsx:173-193"
+      ],
+      "note": "By source: the pool is null until the combobox first opens. Not timed."
+    },
+    {
+      "id": "TOOL-35",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "verify-report.json extras.tzHoverMutations (rows 0, grid 33, other 260 over a 120-step sweep of the map)"
+      ],
+      "note": "No DOM change inside any row while hovering; only the grid's custom property and the readout text change."
+    },
+    {
+      "id": "TOOL-36",
+      "claimed": "fixed",
+      "verdict": "fixed",
+      "evidence": [
+        "src/components/tools/use-now.ts:5-24",
+        "src/components/tools/timezone-map.tsx:278-282"
+      ],
+      "note": "By source: ticks return early while hidden and the grid is keyed on local midnight. The interval itself still wakes every 30s in a hidden tab."
+    }
+  ],
+  "verification_summary": {
+    "fixed": 34,
+    "partial": 2,
+    "not-fixed": 0,
+    "regressed": 0
+  },
+  "shared_requests": [
+    "src/components/ui/toggle.tsx (foundation): the pressed state of the outline toggle is a fill at 1.15:1 against unpressed in light (239 vs 255) and 1.17:1 in dark (45 vs 33), with the same text colour and weight. In the builder that fill is the only thing that says which weekdays are selected (21-builder-weekly-default--light-1440.png; verify-report.json extras.togglePressed-*). Not scored here because the call site uses the primitive untouched; scored in-area it would be a medium on a11y.",
+    "src/lib/segmented-control.ts (foundation): segmented items have no pointer-coarse hit area — 30px tall on touch while Button, Toggle, Select and NumberField steppers beside them all extend to 44px (verify-report.json builder.controls-dark-375).",
+    "src/app/globals.css page-title / page-title-sm and site/section.tsx SectionHead: the page h1 is smaller than the section h2 under it below 1440 — tool pages 30.4 vs 36 at 375, 30.7 vs 48 at 768, 41 vs 48 at 1024; /compare 34.6 vs 48 at 768 (verify-report.json extras.type).",
+    "src/components/site/pin.tsx Eyebrow: a three-item eyebrow wraps at 375 with the separator left at the end of the first line ('tools · free ·') on /tools and all five tool pages (84-shell-breadcrumb-focus--dark-375.png) — the remainder of TOOL-18.",
+    "src/components/site/code-panes.tsx: a non-wrapping pane's <pre> is always tabIndex=0 and role=region, so the explainer's JSON pane is a tab stop even when nothing overflows (verify-report.json explainer.pre: scrollWidth = clientWidth).",
+    "packages/kloq/src/lib/rrule.ts describeRRule(): FREQ=MONTHLY;INTERVAL=2;BYDAY=1MO,2TU,3WE,4TH,-1FR;BYMONTH=…;BYSETPOS=1,2,3 is described as 'Every 2 months on Mon, Tue, Wed, Thu and Fri, until 31 Dec 2030' under a green tick — ordinals, BYMONTH and BYSETPOS are dropped from the sentence (verify-20-explainer-long--light-1440.png).",
+    "packages/kloq/src/lib/timezone.ts searchZones(): 'São' finds nothing while 'sao paulo' does, and abbreviations or offsets ('pst', '+5:30') find nothing (verify-report.json tz.picker, extras.tzDiacritic). 'ho chi minh' from round 1 now resolves.",
+    "Next dev tooling, not the tools area: the fixer's 'Can't perform a React state update on a component that hasn't mounted yet' on 2 of 56 quick-add loads did not recur in 120 sequential plus 42 concurrent quick-add loads with a console.error stack trap armed (verify-report.json stress, extras.concurrentRepro). Worth one look in a production build's console by whoever runs the perf pass."
+  ],
+  "not_verified": [
+    "Production-build behaviour: interaction cost, bundle size after the new primitives (combobox, select, number-field, slider) and the 30s clock were read from source or measured on the dev build only. No perf finding is evidenced; none is ruled out.",
+    "The unreproduced dev console warning: 0 occurrences in 162 quick-add loads here, so its cause is not established. Source reading finds no state update reachable before commit in src/components/tools (state is set only in event handlers; subscriptions go through useSyncExternalStore; the spring's run() is called from an effect).",
+    "Screen-reader output: roles, names and live regions were read from the DOM; nothing was listened to.",
+    "/ at 768 and /waitlist at 1024 timed out at 90s during the cross-site comparison (shared dev server compiling); the other 34 of 36 loads agree on header, container edges, h1 recipe and code-pane metrics."
+  ],
+  "screenshots": 71
+}

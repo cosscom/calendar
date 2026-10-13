@@ -1,0 +1,149 @@
+[
+ {
+  "url": "/compare",
+  "w": 375,
+  "i": 0,
+  "seen": []
+ },
+ {
+  "url": "/compare",
+  "w": 375,
+  "i": 1,
+  "seen": []
+ },
+ {
+  "url": "/compare",
+  "w": 375,
+  "i": 2,
+  "seen": []
+ },
+ {
+  "url": "/compare/fullcalendar",
+  "w": 375,
+  "i": 0,
+  "seen": []
+ },
+ {
+  "url": "/compare/fullcalendar",
+  "w": 375,
+  "i": 1,
+  "seen": []
+ },
+ {
+  "url": "/compare/fullcalendar",
+  "w": 375,
+  "i": 2,
+  "seen": []
+ },
+ {
+  "url": "/waitlist",
+  "w": 375,
+  "i": 0,
+  "seen": []
+ },
+ {
+  "url": "/waitlist",
+  "w": 375,
+  "i": 1,
+  "seen": []
+ },
+ {
+  "url": "/waitlist",
+  "w": 375,
+  "i": 2,
+  "seen": []
+ },
+ {
+  "url": "/registry/token",
+  "w": 375,
+  "i": 0,
+  "seen": []
+ },
+ {
+  "url": "/registry/token",
+  "w": 375,
+  "i": 1,
+  "seen": []
+ },
+ {
+  "url": "/registry/token",
+  "w": 375,
+  "i": 2,
+  "seen": []
+ },
+ {
+  "url": "/compare",
+  "w": 768,
+  "i": 0,
+  "seen": []
+ },
+ {
+  "url": "/compare",
+  "w": 768,
+  "i": 1,
+  "seen": []
+ },
+ {
+  "url": "/compare",
+  "w": 768,
+  "i": 2,
+  "seen": []
+ },
+ {
+  "url": "/compare/fullcalendar",
+  "w": 768,
+  "i": 0,
+  "seen": []
+ },
+ {
+  "url": "/compare/fullcalendar",
+  "w": 768,
+  "i": 1,
+  "seen": []
+ },
+ {
+  "url": "/compare/fullcalendar",
+  "w": 768,
+  "i": 2,
+  "seen": []
+ },
+ {
+  "url": "/waitlist",
+  "w": 768,
+  "i": 0,
+  "seen": []
+ },
+ {
+  "url": "/waitlist",
+  "w": 768,
+  "i": 1,
+  "seen": []
+ },
+ {
+  "url": "/waitlist",
+  "w": 768,
+  "i": 2,
+  "seen": []
+ },
+ {
+  "url": "/registry/token",
+  "w": 768,
+  "i": 0,
+  "seen": []
+ },
+ {
+  "url": "/registry/token",
+  "w": 768,
+  "i": 1,
+  "seen": []
+ },
+ {
+  "url": "/registry/token",
+  "w": 768,
+  "i": 2,
+  "seen": [
+   "error: ./packages/kloq/src/calendar/calendar-app.tsx:116:1\nError: Export WeekGridFrame doesn't exist in target module\n  114 | import type { WorkingHours } from \"./time-shade\";\n  115 | import { useDragEngine } from \"./use-drag-engine\";\n> 116 | import { WeekGrid, WeekGridFrame } from \"./week-grid\";\n      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  117 | import { byResourceId, type Lane, type LaneAdapter } from \"../lib/lane\";\n  118 | import { resolveWindow, type TimelineWindowConfig } from \"../lib/timeline-window\";\n  119 | import { TimelineApp } from \"../timeline/timeline-app\";\n\nThe export WeekGridFrame was not found in module [project]/packages/kloq/src/calendar/week-grid.tsx [app-client] (ecmascript).\nDid you mean to import WeekGrid?\nAll exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.\n\nImport trace:\n  Client Component Browser:\n    ./packages/kloq/src/calendar/calendar-app.tsx [Client Component Browser]\n    ./src/components/landing/specimen-calendar.tsx [Client Component Browser]\n    ./src/components/landing/specimen.tsx [Client Component Browser]\n    ./src/components/landing/specimen.tsx [Server Component]\n    ./src/app/page.tsx [Server Component]",
+   "error: ./packages/kloq/src/calendar/calendar-app.tsx:116:1\nError: Export WeekGridFrame doesn't exist in target module\n  114 | import type { WorkingHours } from \"./time-shade\";\n  115 | import { useDragEngine } from \"./use-drag-engine\";\n> 116 | import { WeekGrid, WeekGridFrame } from \"./week-grid\";\n      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  117 | import { byResourceId, type Lane, type LaneAdapter } from \"../lib/lane\";\n  118 | import { resolveWindow, type TimelineWindowConfig } from \"../lib/timeline-window\";\n  119 | import { TimelineApp } from \"../timeline/timeline-app\";\n\nThe export WeekGridFrame was not found in module [project]/packages/kloq/src/calendar/week-grid.tsx [app-ssr] (ecmascript).\nDid you mean to import WeekGrid?\nAll exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.\n\nImport traces:\n  Client Component Browser:\n    ./packages/kloq/src/calendar/calendar-app.tsx [Client Component Browser]\n    ./src/demo/demo-calendar.tsx [Client Component Browser]\n    ./src/demo/demo-calendar.tsx [Server Component]\n    ./src/app/demo/page.tsx [Server Component]\n\n  Client Component SSR:\n    ./packages/kloq/src/calendar/calendar-app.tsx [Client Component SSR]\n    ./src/demo/demo-calendar.tsx [Client Component SSR]\n    ./src/demo/demo-calendar.tsx [Server Component]\n    ./src/app/demo/page.tsx [Server Component]"
+  ]
+ }
+]

@@ -18,15 +18,22 @@ export const ToggleGroupContext: React.Context<
   variant: "default",
 });
 
+const ToggleGroupFillContext: React.Context<boolean> =
+  React.createContext<boolean>(false);
+
 export function ToggleGroup({
   className,
   variant = "default",
   size = "default",
   orientation = "horizontal",
+  fill = false,
   children,
   ...props
 }: ToggleGroupPrimitive.Props &
-  VariantProps<typeof toggleVariants>): React.ReactElement {
+  VariantProps<typeof toggleVariants> & {
+    /** Take the full width and give every item an equal share; labels truncate. */
+    fill?: boolean;
+  }): React.ReactElement {
   return (
     <ToggleGroupPrimitive
       className={cn(
@@ -39,8 +46,10 @@ export function ToggleGroup({
           : orientation === "horizontal"
             ? "*:not-first:rounded-s-none *:not-last:rounded-e-none *:not-first:border-s-0 *:not-last:border-e-0 *:not-first:not-data-[slot=separator]:before:-start-[0.5px] *:not-last:not-data-[slot=separator]:before:-end-[0.5px] *:not-first:before:rounded-s-none *:not-last:before:rounded-e-none"
             : "flex-col *:not-first:rounded-t-none *:not-last:rounded-b-none *:not-first:border-t-0 *:not-last:border-b-0 *:not-first:not-data-[slot=separator]:before:-top-[0.5px] *:not-last:not-data-[slot=separator]:before:-bottom-[0.5px] *:not-first:before:rounded-t-none *:not-last:before:rounded-b-none *:data-[slot=toggle]:not-last:before:hidden dark:*:last:before:hidden dark:*:first:before:block",
+        fill && "w-full",
         className,
       )}
+      data-fill={fill || undefined}
       data-size={size}
       data-slot="toggle-group"
       data-variant={variant}
@@ -48,7 +57,9 @@ export function ToggleGroup({
       {...props}
     >
       <ToggleGroupContext.Provider value={{ size, variant }}>
-        {children}
+        <ToggleGroupFillContext.Provider value={fill}>
+          {children}
+        </ToggleGroupFillContext.Provider>
       </ToggleGroupContext.Provider>
     </ToggleGroupPrimitive>
   );
@@ -63,20 +74,24 @@ export function ToggleGroupItem({
 }: TogglePrimitive.Props &
   VariantProps<typeof toggleVariants>): React.ReactElement {
   const context = React.useContext(ToggleGroupContext);
+  const fill = React.useContext(ToggleGroupFillContext);
 
   const resolvedVariant = context.variant || variant;
   const resolvedSize = context.size || size;
 
   return (
     <ToggleComponent
-      className={className}
+      className={cn(
+        fill && "min-w-0 flex-1 basis-0 px-1 sm:min-w-0",
+        className,
+      )}
       data-size={resolvedSize}
       data-variant={resolvedVariant}
       size={resolvedSize}
       variant={resolvedVariant}
       {...props}
     >
-      {children}
+      {fill ? <span className="min-w-0 truncate">{children}</span> : children}
     </ToggleComponent>
   );
 }

@@ -1,0 +1,26 @@
+{
+ "/compare/fullcalendar": {
+  "reveals": 10,
+  "h1": "FullCalendar is the safer choice for most teams. kloq is the better one if the calendar is the product.",
+  "path": "/compare/fullcalendar",
+  "formControls": 0
+ },
+ "/compare": {
+  "reveals": 4,
+  "h1": "We left the losses in.",
+  "path": "/compare",
+  "formControls": 0
+ },
+ "/waitlist": {
+  "reveals": 2,
+  "h1": "Get on the calendar.",
+  "path": "/waitlist",
+  "formControls": 6
+ },
+ "/pricing": {
+  "reveals": 7,
+  "h1": "Your invite is on the calendar.",
+  "path": "/pricing",
+  "formControls": 0
+ }
+}
