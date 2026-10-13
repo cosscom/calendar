@@ -25,10 +25,10 @@ export interface KloqPropDef {
 
 export const KLOQ_PROPS: KloqPropDef[] = [
   // ── State ──────────────────────────────────────────────────────────────
-  { name: "view", type: '"day" | "week" | "month" | "agenda" | "year" | "timeline" | number', description: "Controlled view. A number is an n-day span (2–14). Pair with `onViewChange`.", group: "State" },
+  { name: "view", type: '"day" | "week" | "workweek" | "month" | "agenda" | "year" | "timeline" | number', description: "Controlled view. Workweek is Monday–Friday; a number is an n-day span (2–14). Pair with `onViewChange`.", group: "State" },
   { name: "defaultView", type: 'KloqView', description: "Uncontrolled starting view. Ignored when `view` is set.", default: '"week"', group: "State",
     knob: { kind: "select", defaultValue: "week", options: [
-      { label: "day", value: "day" }, { label: "week", value: "week" }, { label: "3-day", value: 3 },
+      { label: "day", value: "day" }, { label: "week", value: "week" }, { label: "workweek", value: "workweek" }, { label: "3-day", value: 3 },
       { label: "month", value: "month" }, { label: "agenda", value: "agenda" }, { label: "year", value: "year" } ] } },
   { name: "onViewChange", type: "(view: KloqView) => void", description: "Fired whenever something asks to change the view, controlled or not.", group: "Callbacks" },
   { name: "date", type: "Date", description: "Controlled anchor date. Navigation only reports via `onDateChange`.", group: "State" },

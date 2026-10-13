@@ -12,6 +12,7 @@ import {
   CONFERENCING_PROVIDERS,
   defaultAccount,
   providerLabel,
+  setAccountConferencing,
   useCalendarSources,
   type CalendarAccount,
   type CalendarSource,
@@ -64,7 +65,7 @@ export interface KloqPreferences {
   desktopNotifications: boolean;
   /** fire an alert before each event */
   eventReminders: boolean;
-  /** the default reminder offset stamped on new events, in minutes */
+  /** the offset a host can stamp on new events, in minutes */
   defaultReminderMinutes: number;
   /** a once-a-morning summary of the day */
   dailyAgenda: boolean;
@@ -430,7 +431,7 @@ function GeneralSection({
     <div className="flex flex-col divide-y">
       <Row
         label="Show weekends"
-        hint="Saturday and Sunday columns"
+        hint="Seven-day week instead of Monday–Friday workweek"
         htmlFor="kloq-pref-weekends"
         inline
       >
@@ -547,7 +548,11 @@ function ConferencingSection({
               label={`Conferencing for ${account.label}`}
               options={conferencing}
               value={account.defaultConferencing ?? conferencing[0]?.id}
-              onChange={(id) => onSetAccountConferencing?.(account.id, id)}
+              onChange={(id) => {
+                if (onSetAccountConferencing)
+                  onSetAccountConferencing(account.id, id);
+                else setAccountConferencing(account.id, id);
+              }}
             />
           </Row>
         ))}
@@ -593,7 +598,7 @@ function NotificationsSection({
 
       <Row
         label="Default reminder"
-        hint="Stamped on newly created events"
+        hint="Your app can use this when creating events"
         htmlFor="kloq-pref-default-reminder"
       >
         <Picker

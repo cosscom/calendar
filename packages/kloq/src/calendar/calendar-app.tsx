@@ -150,7 +150,7 @@ export interface KloqProps extends KloqConfig {
   /** Pin this calendar's colour scheme regardless of the page's `.dark`. Omit to follow the page. */
   scheme?: "light" | "dark";
   /**
-   * The current view — `"day"`, `"week"`, `"month"`, `"agenda"`, `"year"`, or an n-day span (2–14).
+   * The current view — `"day"`, `"week"`, `"workweek"`, `"month"`, `"agenda"`, `"year"`, or an n-day span (2–14).
    * Controlled when provided: the switcher and ⌘K only request a change through `onViewChange`.
    */
   view?: KloqView;

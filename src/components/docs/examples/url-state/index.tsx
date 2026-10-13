@@ -14,7 +14,7 @@ import {
 import { CopyButton } from "@/components/site/copy-button";
 import { Bar } from "../parts";
 
-const NAMED: KloqView[] = ["day", "week", "month", "agenda", "year"];
+const NAMED: KloqView[] = ["day", "week", "workweek", "month", "agenda", "year"];
 
 function parseView(s: string | null): KloqView | null {
   if (NAMED.includes(s as KloqView)) return s as KloqView;

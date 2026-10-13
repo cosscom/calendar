@@ -1,10 +1,10 @@
 ---
 title: Views & navigation
-description: Day, week, n-day, month, agenda, year — what each shows, what prev/next step by, and the responsive collapse.
+description: Day, week, workweek, n-day, month, agenda, year — what each shows, what prev/next step by, and the responsive collapse.
 ---
 
-Six calendar-shaped views — day, n-day, week, month, agenda, year — behind one
-prop, plus a seventh that isn't calendar-shaped at all. `KloqView` is a
+Seven calendar-shaped views — day, n-day, week, workweek, month, agenda, year — behind one
+prop, plus an eighth that isn't calendar-shaped at all. `KloqView` is a
 string name or a number: pass `3` and you have a 3-day view, up to 14.
 Switching animates: events shared across views FLIP to their new columns
 rather than teleporting.
@@ -13,19 +13,20 @@ rather than teleporting.
 
 <Playground knobs={["defaultView", "weekStartsOn", "showWeekNumbers"]} toolbar height="30rem" />
 
-## The seven shapes
+## The eight shapes
 
 | View | Type | Notes |
 | --- | --- | --- |
 | `"day"` | time grid | One column, full drag engine. |
 | `2–14` | time grid | The n-day view. `2` is the floor because a 1-day n-view is just `"day"`; 14 the ceiling. |
 | `"week"` | time grid | Seven columns, first one set by `weekStartsOn` (0 = Sunday … 6 = Saturday; default Monday). |
+| `"workweek"` | time grid | Monday–Friday, regardless of `weekStartsOn`; prev/next skip whole weekends. |
 | `"month"` | month cells | Always 6 rows of 7 — a stable height beats a jumping one. Neighbouring-month days render dimmed. |
 | `"agenda"` | list | A 30-day rolling list from the anchor date. |
 | `"year"` | heat map | Twelve mini-month grids for the anchor's calendar year. |
 | `"timeline"` | resource rows | Rooms, staff or machines as rows along a horizontal time axis. See [Resource timeline](/docs/timeline). |
 
-Only the time-grid shapes — day, n-day, week — draw the scrollable hour grid
+Only the time-grid shapes — day, n-day, week, workweek — draw the scrollable hour grid
 and its all-day lane. Month and agenda are selection-and-navigation surfaces;
 drags there are deliberately not a thing. The timeline draws its own
 horizontal surface, with the drag engine and a now indicator of its own —
@@ -49,7 +50,7 @@ see [Resource timeline](/docs/timeline) and [Resources & lanes](/docs/resources)
 ## What ‹ › step by
 
 A step moves by the view's own unit: a day in day view, n days in an n-day view
-(pages tile rather than overlap), a week in week view, a *calendar* month in
+(pages tile rather than overlap), seven days in week and workweek views, a *calendar* month in
 month view, 30 days in agenda, a year in year view, and a day in timeline
 (one step of the anchor, regardless of how many hours or days
 `timelineWindow` derives around it — see [Resource

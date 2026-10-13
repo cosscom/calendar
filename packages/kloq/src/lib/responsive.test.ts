@@ -146,7 +146,7 @@ describe("effectiveView", () => {
   });
 
   it("is correct without any callback ever landing", () => {
-    const intent: "week" = "week"; // host never adopts our report
+    const intent = "week" as const; // host never adopts our report
     expect(effectiveView(360, intent, on).effective).toBe("day");
     expect(effectiveView(700, intent, on).effective).toBe(3);
     expect(effectiveView(1200, intent, on).effective).toBe("week");

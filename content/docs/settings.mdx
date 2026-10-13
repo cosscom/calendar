@@ -20,7 +20,7 @@ source of truth, and the two would drift the first time the host changed a
 prop.
 
 ```tsx title="app/calendar.tsx"
-import { Kloq } from "@/components/kloq";
+import { Kloq, type KloqView } from "@/components/kloq";
 import {
   SettingsDialog,
   DEFAULT_PREFERENCES,
@@ -29,11 +29,24 @@ import {
 
 const [prefs, setPrefs] = useState<KloqPreferences>(DEFAULT_PREFERENCES);
 const [open, setOpen] = useState(false);
+const [view, setView] = useState<KloqView>("week");
+
+const changePrefs = (next: KloqPreferences) => {
+  if (next.showWeekends !== prefs.showWeekends)
+    setView(next.showWeekends ? "week" : "workweek");
+  setPrefs(next);
+};
 
 <>
   <SettingsDialog open={open} onOpenChange={setOpen}
-    value={prefs} onChange={setPrefs} />
+    value={prefs} onChange={changePrefs} />
   <Kloq
+    view={view}
+    onViewChange={(next) => {
+      setView(next);
+      if (next === "week" || next === "workweek")
+        setPrefs((current) => ({ ...current, showWeekends: next === "week" }));
+    }}
     weekStartsOn={prefs.weekStartsOn}
     showWeekNumbers={prefs.showWeekNumbers}
     showDeclinedEvents={prefs.showDeclinedEvents}
@@ -58,7 +71,7 @@ neither on nor off. `DEFAULT_PREFERENCES` matches the calendar's own defaults.
 
 <TypeTable
   type={{
-    showWeekends: { type: "boolean", description: "Show Saturday and Sunday columns." },
+    showWeekends: { type: "boolean", description: "Choose the seven-day week or Monday–Friday workweek view." },
     showDeclinedEvents: { type: "boolean", description: "Maps to the `showDeclinedEvents` prop." },
     showWeekNumbers: { type: "boolean", description: "ISO week numbers in the gutter." },
     weekStartsOn: { type: "WeekStart", description: "`0` Sunday, `1` Monday, `6` Saturday." },
@@ -66,7 +79,7 @@ neither on nor off. `DEFAULT_PREFERENCES` matches the calendar's own defaults.
     language: { type: "string", description: "BCP 47 tag, or `\"\"` for \"follow the system\". `LANGUAGE_OPTIONS` is the built-in list; pass your own." },
     desktopNotifications: { type: "boolean", description: "The host may show desktop notifications at all." },
     eventReminders: { type: "boolean", description: "Fire an alert before each event — delivery is the host's job." },
-    defaultReminderMinutes: { type: "number", description: "The default reminder offset stamped on new events." },
+    defaultReminderMinutes: { type: "number", description: "A default reminder offset your app can stamp on new events." },
     dailyAgenda: { type: "boolean", description: "A once-a-morning summary of the day." },
   }}
 />

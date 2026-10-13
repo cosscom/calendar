@@ -76,6 +76,18 @@ describe("resolveView", () => {
     ]);
   });
 
+  it("workweek always contains Monday through Friday, even with a Sunday week start", () => {
+    const v = resolveView("workweek", 0, localDate(2026, 2, 11));
+    expect(v.days.map(iso)).toEqual([
+      "2026-02-09",
+      "2026-02-10",
+      "2026-02-11",
+      "2026-02-12",
+      "2026-02-13",
+    ]);
+    expect(resolveView("workweek", 6, localDate(2026, 2, 14)).days.map(iso)).toEqual(v.days.map(iso));
+  });
+
   it("week view anchored on the week-start day does not jump back a week", () => {
     const v = resolveView("week", 1, localDate(2026, 2, 9)); // Monday
     expect(iso(v.days[0])).toBe("2026-02-09");

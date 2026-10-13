@@ -20,6 +20,7 @@ import {
   registerCommands,
   type CalEvent,
   type KloqChange,
+  type KloqView,
 } from "kloq";
 import { registerNetworkSim } from "kloq/design-mode";
 import Link from "next/link";
@@ -35,7 +36,7 @@ import {
   savePreferences,
   SettingsDemo,
 } from "./settings-demo";
-import type { KloqPreferences } from "kloq/settings";
+import { DEFAULT_PREFERENCES, type KloqPreferences } from "kloq/settings";
 import {
   getCalendarSources,
   isVisible,
@@ -100,14 +101,20 @@ export function DemoCalendar() {
   /*
    * Preferences live HERE, not in the dialog: "show weekends" and "start week
    * on" are props on <Kloq>, so the only place they can be owned is the host.
-   * `loadPreferences` is called lazily (not as an initial value expression)
-   * so the server render and the first client render agree — localStorage is
-   * read in an effect, the same rule the theme restore script follows.
+   * The server and the first client render both use defaults. localStorage is
+   * read after hydration so a saved preference cannot cause a text mismatch.
    */
-  const [prefs, setPrefs] = useState<KloqPreferences>(loadPreferences);
-  useEffect(() => setPrefs(loadPreferences()), []);
+  const [prefs, setPrefs] = useState<KloqPreferences>(DEFAULT_PREFERENCES);
+  const [selectedView, setSelectedView] = useState<KloqView>("week");
+  useEffect(() => {
+    const stored = loadPreferences();
+    setPrefs(stored);
+    setSelectedView(stored.showWeekends ? "week" : "workweek");
+  }, []);
   const prefProps = preferencesToKloqProps(prefs);
   const changePrefs = (next: KloqPreferences) => {
+    if (next.showWeekends !== prefs.showWeekends)
+      setSelectedView(next.showWeekends ? "week" : "workweek");
     setPrefs(next);
     savePreferences(next);
   };
@@ -231,23 +238,23 @@ export function DemoCalendar() {
             rangePadding={stress?.padding}
             displayTimeZone={displayZone || undefined}
             timeZones={gutterZones}
-            // the half of the preferences the component has props for today;
-            // see `preferencesToKloqProps` for the half it doesn't
-            /* `defaultView`, not `view`: passing `view` makes the calendar
-               CONTROLLED, and this demo has nowhere to put an `onViewChange`
-               — so the switcher reported every press and nothing ever moved.
-               A preference seeds the view; the switcher owns it after that. */
-            defaultView={prefProps.view}
+            // Controlled here so changing the weekend preference updates the
+            // live grid without remounting and losing its undo history.
+            view={selectedView}
             onViewChange={(v) => {
+              setSelectedView(v);
               // keep the weekends preference honest when the user picks a
               // 7-day week (or leaves one) from the switcher
               if (v === "week" && !prefs.showWeekends)
                 changePrefs({ ...prefs, showWeekends: true });
-              else if (v === 5 && prefs.showWeekends)
+              else if (v === "workweek" && prefs.showWeekends)
                 changePrefs({ ...prefs, showWeekends: false });
             }}
             weekStartsOn={prefProps.weekStartsOn}
             locale={prefProps.locale}
+            showWeekNumbers={prefProps.showWeekNumbers}
+            showDeclinedEvents={prefProps.showDeclinedEvents}
+            navigationKeys={prefProps.navigationKeys}
             onCommit={onCommit}
             currentUserEmail="sam@example.com"
           >
@@ -288,7 +295,7 @@ export function DemoCalendar() {
             {/* A dialog, so it portals and takes no layout space — but it's
                 a child of <Kloq> on purpose, so it can read the live store
                 and settings through context. */}
-            <SettingsDemo value={prefs} onChange={setPrefs} />
+            <SettingsDemo value={prefs} onChange={changePrefs} />
           </Kloq>
         </div>
       </div>

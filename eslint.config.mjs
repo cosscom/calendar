@@ -11,8 +11,30 @@ const eslintConfig = defineConfig([
     ".next/**",
     "out/**",
     "build/**",
+    "packages/kloq/dist/**",
+    "screenshots/**",
+    "video/**",
     "next-env.d.ts",
   ]),
+  // The calendar's pointer engine deliberately writes to refs and DOM nodes
+  // during gestures. React Compiler is not enabled for this package; its
+  // static mutation/memo checks cannot model that imperative interaction loop.
+  {
+    files: ["packages/kloq/src/calendar/**/*.{ts,tsx}"],
+    rules: {
+      "react-hooks/refs": "off",
+      "react-hooks/immutability": "off",
+      "react-hooks/use-memo": "off",
+      "react-hooks/preserve-manual-memoization": "off",
+      "react-hooks/set-state-in-effect": "off",
+    },
+  },
+  // Storage is read after hydration so the server and first client render
+  // agree. The follow-up state update is intentional in these demo shells.
+  {
+    files: ["src/demo/demo-calendar.tsx", "src/demo/onboarding.tsx"],
+    rules: { "react-hooks/set-state-in-effect": "off" },
+  },
 ]);
 
 export default eslintConfig;

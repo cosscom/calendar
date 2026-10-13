@@ -374,3 +374,128 @@ test.describe("command menu", () => {
     ).toBeVisible();
   });
 });
+
+test.describe("demo settings", () => {
+  test("grid preferences update the live calendar and survive reload", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await ready(page);
+    await page.locator("[data-cal-event]").first().click();
+    await page.keyboard.press(`${MOD}+k`);
+    const menu = page.getByRole("dialog", { name: "Command menu" });
+    await menu.locator("input").first().fill("Open settings");
+    await menu.getByText("Open settings…").click();
+
+    const settings = page.getByRole("dialog", { name: "Settings" });
+    await expect(settings).toBeVisible();
+    await settings.getByRole("switch", { name: "Show week numbers" }).click();
+    await expect(page.locator('[title^="ISO week "]')).toHaveCount(1);
+    await settings.getByRole("switch", { name: "Show declined events" }).click();
+    await settings.getByRole("radiogroup", { name: "Start week on" }).getByRole("radio", { name: "Sunday" }).click();
+    await expect(page.locator("[data-cal-day-header]").first()).toContainText(/Sun/);
+    await settings.getByRole("radiogroup", { name: "Arrow keys move by" }).getByRole("radio", { name: "One day" }).click();
+    await settings.getByRole("combobox", { name: "Language" }).click();
+    await page.getByRole("option", { name: "Deutsch" }).click();
+    await settings.getByRole("switch", { name: "Show weekends" }).click();
+    await expect(page.locator("[data-cal-day-header]")).toHaveCount(5);
+    const workweek = await page.locator("[data-cal-day-header]").allInnerTexts();
+    expect(workweek[0]).toMatch(/Mo/);
+    expect(workweek[4]).toMatch(/Fr/);
+
+    await settings.getByRole("button", { name: "Close" }).click();
+    await page.getByRole("button", { name: "Next workweek" }).click();
+    await expect(page.locator("[data-cal-day-header]")).toHaveCount(5);
+    const nextWorkweek = await page.locator("[data-cal-day-header]").allInnerTexts();
+    expect(nextWorkweek[0]).toMatch(/Mo/);
+    expect(nextWorkweek[4]).toMatch(/Fr/);
+    await page.keyboard.press(`${MOD}+k`);
+    await page.getByRole("dialog", { name: "Command menu" }).locator("input").first().fill("Open settings");
+    await page.getByRole("dialog", { name: "Command menu" }).getByText("Open settings…").click();
+
+    await settings.getByRole("tab", { name: "Notifications" }).click();
+    await settings.getByRole("switch", { name: "Desktop notifications" }).click();
+    await settings.getByRole("switch", { name: "Event reminders" }).click();
+    await settings.getByRole("switch", { name: "Daily agenda" }).click();
+    await settings.getByRole("combobox", { name: "Default reminder" }).click();
+    await page.getByRole("option", { name: "30 min" }).click();
+
+    await page.reload();
+    await expect(page.locator("[data-cal-day-header]")).toHaveCount(5);
+    await expect(page.locator('[title^="ISO week "]')).toHaveCount(1);
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("kloq-demo-preferences") || "{}"));
+    expect(saved).toMatchObject({
+      showWeekends: false,
+      showDeclinedEvents: false,
+      showWeekNumbers: true,
+      weekStartsOn: 0,
+      navigationKeys: "day",
+      language: "de-DE",
+      desktopNotifications: true,
+      eventReminders: false,
+      defaultReminderMinutes: 30,
+      dailyAgenda: true,
+    });
+    expect(errors).toEqual([]);
+  });
+
+  test("conferencing choice updates the shared account registry", async ({ page }) => {
+    await ready(page);
+    await page.locator("[data-cal-event]").first().click();
+    await page.keyboard.press(`${MOD}+k`);
+    const menu = page.getByRole("dialog", { name: "Command menu" });
+    await menu.locator("input").first().fill("Open settings");
+    await menu.getByText("Open settings…").click();
+
+    const settings = page.getByRole("dialog", { name: "Settings" });
+    await settings.getByRole("tab", { name: "Conferencing" }).click();
+    const picker = settings.getByRole("combobox", { name: "Conferencing for Cal.com" });
+    await expect(picker).toContainText("Microsoft Teams");
+    await picker.click();
+    await page.getByRole("option", { name: "Zoom" }).click();
+    await expect(picker).toContainText("Zoom");
+
+    await settings.getByRole("tab", { name: "Calendar accounts" }).click();
+    await expect(settings.getByRole("combobox", { name: "Default conferencing for Cal.com" })).toContainText("Zoom");
+  });
+
+  test("account visibility, defaults, add and disconnect actions respond", async ({ page }) => {
+    await ready(page);
+    await page.locator("[data-cal-event]").first().click();
+    await page.keyboard.press(`${MOD}+k`);
+    const menu = page.getByRole("dialog", { name: "Command menu" });
+    await menu.locator("input").first().fill("Open settings");
+    await menu.getByText("Open settings…").click();
+
+    const settings = page.getByRole("dialog", { name: "Settings" });
+    await settings.getByRole("tab", { name: "Calendar accounts" }).click();
+    const work = settings.getByRole("region", { name: "Cal.com", exact: true });
+    const team = work.getByRole("checkbox", { name: "Team" });
+    await expect(team).toBeChecked();
+    await team.click();
+    await expect(team).not.toBeChecked();
+    await work.getByRole("button", { name: "Set default" }).first().click();
+    await expect(work.getByText("Default", { exact: true }).first()).toBeVisible();
+    await settings.getByRole("button", { name: "Add calendar account" }).click();
+    await expect(page.getByText("Mock accounts only")).toBeVisible();
+    await work.getByRole("button", { name: "Disconnect Cal.com" }).click();
+    await expect(work).toHaveCount(0);
+  });
+});
+
+test.describe("large stores", () => {
+  for (const paged of [false, true]) {
+    test(`50,000 events remain navigable (${paged ? "paged" : "in memory"})`, async ({ page }) => {
+      test.setTimeout(60_000);
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      await page.addInitScript(() => localStorage.setItem("kloq-demo-onboarded", "1"));
+      await page.goto(`/demo?events=50000${paged ? "&paged=1" : ""}`);
+      await expect(page.locator("[data-cal-event]").first()).toBeVisible();
+      await switchView(page, "Month");
+      await expect(page.getByRole("button", { name: "Calendar view" })).toHaveText(/Month/);
+      await page.getByRole("button", { name: /next month/i }).click();
+      await expect(page.locator("[data-month-day]").first()).toBeVisible();
+      expect(errors).toEqual([]);
+    });
+  }
+});

@@ -122,7 +122,7 @@ export function effectiveView(
   }
   if (cfg.mediumBreakpoint > 0 && width < cfg.mediumBreakpoint) {
     const wide =
-      intent === "week" || (typeof intent === "number" && intent > cfg.mediumDays);
+      intent === "week" || intent === "workweek" || (typeof intent === "number" && intent > cfg.mediumDays);
     if (wide) return { intent, effective: cfg.mediumDays, collapsed: true };
   }
   return same;

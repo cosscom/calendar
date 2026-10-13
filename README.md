@@ -31,7 +31,7 @@ craft live while you use it.
 
 ## Engine rules
 
-The drag engine lives by a few laws (`src/components/calendar/use-drag-engine.ts`):
+The drag engine lives by a few laws (`packages/kloq/src/calendar/use-drag-engine.ts`):
 
 - `pointerdown` + `setPointerCapture`, one state machine, one rAF loop
 - transforms are written straight to DOM nodes — React sees **nothing** until drop
@@ -52,7 +52,7 @@ npm run dev   # → http://localhost:3000
 
 Shipped: npm packaging with controlled/uncontrolled events + persistence
 adapters and an optimistic-commit seam, swappable component slots (typed
-contracts, coss defaults), view config (`week` / `day` / n-day) with animated
+contracts, coss defaults), view config (`week` / `workweek` / `day` / n-day) with animated
 switching, themes, and a resource timeline (`view="timeline"`) — rooms,
 staff or machines as lanes, drag to book, drag across rows to reassign.
-The `⌘K` command menu and keyboard navigation are shipped too. Next: undo/redo.
+The `⌘K` command menu, keyboard navigation, and undo/redo are shipped too.

@@ -268,11 +268,11 @@ All props are optional; `<Kloq />` renders with sample seed events.
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `view` | `"week" \| "day" \| "month" \| "agenda" \| "year" \| number` | — | **Controlled** when provided. `number` is an n-day span, clamped to 2–14 and rounded. |
+| `view` | `"week" \| "workweek" \| "day" \| "month" \| "agenda" \| "year" \| number` | — | **Controlled** when provided. `"workweek"` is Monday–Friday and pages seven days; `number` is a rolling n-day span, clamped to 2–14 and rounded. |
 | `defaultView` | same as `view` | `"week"` | Uncontrolled starting view. Ignored when `view` is set. |
 | `onViewChange` | `(view: KloqView) => void` | `undefined` | Fired whenever anything asks to change the view — the switcher, `d`/`w`/`m`/`a`/`y`, ⌘K, the context menu. Fires in both modes. |
 | `weekStartsOn` | `number` | `1` (Monday) | `0` = Sunday … `6` = Saturday. Affects which week `view="week"` resolves to and which column a month grid starts on. |
-| `date` | `Date` | — | **Controlled** anchor date when provided. `"week"` = the week containing it; `"day"` = that day; n-day = n days starting there; `"month"` = its month; `"year"` = its year; `"agenda"` = 30 days starting there. |
+| `date` | `Date` | — | **Controlled** anchor date when provided. `"week"` = the week containing it; `"workweek"` = its Monday–Friday; `"day"` = that day; n-day = n days starting there; `"month"` = its month; `"year"` = its year; `"agenda"` = 30 days starting there. |
 | `defaultDate` | `Date` | today | Uncontrolled starting anchor. Ignored when `date` is set. |
 | `onDateChange` | `(date: Date) => void` | `undefined` | Fired by ‹ ›, **Today**, `←`/`→`, `PageUp`/`PageDown`, `t`, ⌘K jump-to-day and clicking a month/agenda date. Fires in both modes. |
 | `onRangeChange` | `(start: Date, end: Date) => void` | `undefined` | The visible range, `[start, end)` — `end` is midnight *after* the last visible day. Fires once on mount and then on every view or date change. This is the fetch signal. |
@@ -330,6 +330,7 @@ components through `useKloqSettings()`, and buildable outside React with
 
 ```tsx
 <Kloq defaultView="week" weekStartsOn={1} />   // 7 columns (default)
+<Kloq defaultView="workweek" />               // Monday–Friday, pages by week
 <Kloq defaultView="day" />                     // one day, full width
 <Kloq defaultView={9} defaultDate={someDate} />// n-day (2–14) from a date
 <Kloq defaultView="month" />                   // 6×7 cells, +N more overflow
@@ -923,19 +924,18 @@ This is 0.1.0. Known gaps, so nothing surprises you:
 
 - **Recurrence expansion covers what the builder emits**, not all of RFC 5545.
   `canExpand()` tells you; anything else needs `registerRecurrenceEngine`.
-- **No drop constraints** — nothing can refuse a drop (`isSlotDisabled` /
-  `canDrop` / min-max date), so the grid can't express "no meetings here".
 - **Thin per-operation callbacks.** `onEventsChange`, `onCommit`,
   `onViewChange`, `onDateChange` and `onRangeChange` exist; discrete
   create/update/delete callbacks and an imperative handle do not.
-- **No year view**, and no continuous/infinite scroll across weeks.
+- **No continuous/infinite scroll** across weeks.
 - **Reminders compute, they don't deliver.** `nextReminderAt` is the seam;
   arming a timer and showing a notification is the host's job, deliberately.
 - **Scheduling links, conferencing providers and rooms** are modelled only
   where noted; there is no booking flow — and there will never be provider
   auth in this package.
-- **Not virtualized.** Nothing here has been measured against thousands of
-  events in one range.
+- **Not virtualized.** The pure projection has been benchmarked at up to
+  50,000 stored events, but rendering thousands of blocks in one visible range
+  still needs host-side paging or a narrower view.
 - **Accessibility is improving but incomplete.** What is in place: a polite and an assertive live
   region announcing every commit (drag, keyboard, create, delete, undo/redo,
   colour, view and range changes, and — assertively — an optimistic commit

@@ -7,12 +7,8 @@
  * where preferences actually live: one `useState`, one localStorage key, and
  * a mapping from each preference onto the `<Kloq>` prop that implements it.
  *
- * That mapping is the interesting part, and it's deliberately incomplete:
- * `showWeekends` and `weekStartsOn` and `language` have props today,
- * `showWeekNumbers` and `showDeclinedEvents` do not. Rather than hide that,
- * {@link preferencesToKloqProps} returns exactly what exists and the rest is
- * reported upward. A settings screen that renders a switch with nothing
- * behind it is worse than one that doesn't render it.
+ * {@link preferencesToKloqProps} maps the grid preferences onto the public
+ * calendar props. Notification delivery remains the host's responsibility.
  */
 
 import * as React from "react";
@@ -52,26 +48,30 @@ export function savePreferences(next: KloqPreferences): void {
 }
 
 /**
- * The half of the preferences `<Kloq>` can act on today.
+ * The grid preferences `<Kloq>` can act on today.
  *
- * - `showWeekends` → a 5-day view instead of a 7-day one. The component has
- *   no "hide weekends" flag; an n-day view is the same thing said in the
- *   vocabulary it already has.
+ * - `showWeekends` → the seven-day week or Monday–Friday workweek.
  * - `weekStartsOn` → the prop of the same name.
  * - `language` → `locale`, which drives every date and time label.
  *
- * Not mapped, because there is no prop: `showWeekNumbers`,
- * `showDeclinedEvents`, `navigationKeys`, and everything under Notifications.
+ * Notifications are host preferences; the package does not request browser
+ * permission or schedule notification delivery.
  */
 export function preferencesToKloqProps(prefs: KloqPreferences): {
   view: KloqView;
   weekStartsOn: number;
   locale: string | undefined;
+  showWeekNumbers: boolean;
+  showDeclinedEvents: boolean;
+  navigationKeys: KloqPreferences["navigationKeys"];
 } {
   return {
-    view: prefs.showWeekends ? "week" : 5,
+    view: prefs.showWeekends ? "week" : "workweek",
     weekStartsOn: prefs.weekStartsOn,
     locale: prefs.language || undefined,
+    showWeekNumbers: prefs.showWeekNumbers,
+    showDeclinedEvents: prefs.showDeclinedEvents,
+    navigationKeys: prefs.navigationKeys,
   };
 }
 

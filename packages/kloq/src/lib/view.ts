@@ -2,7 +2,7 @@
 import { sameDay } from "./date-math";
 import { daysBetween, displayNow, startOfLocalDay } from "./instant";
 
-export type KloqView = "week" | "day" | "month" | "agenda" | "year" | "timeline" | number;
+export type KloqView = "week" | "workweek" | "day" | "month" | "agenda" | "year" | "timeline" | number;
 
 /** A view's shape, independent of how many days it shows. `"days"` is the n-day view. */
 export type KloqViewKind =
@@ -39,6 +39,7 @@ export function viewKind(view: KloqView): KloqViewKind {
     view === "timeline"
   )
     return view;
+  if (view === "workweek") return "days";
   return "days";
 }
 
@@ -103,6 +104,9 @@ export function resolveView(
   } else if (kind === "week") {
     start = startOfWeek(anchor, weekStartsOn);
     count = 7;
+  } else if (view === "workweek") {
+    start = startOfWeek(anchor, 1);
+    count = 5;
   } else if (kind === "day") {
     start = anchor;
     count = 1;

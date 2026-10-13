@@ -22,7 +22,7 @@ import {
   Users,
   Video,
 } from "lucide-react";
-import { useId, useMemo, useRef } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { Button } from "../ui/button";
 import { Card } from "../ui/card";
 import { Input } from "../ui/input";
@@ -201,7 +201,8 @@ export function EventPanel({
 
   const rrule = event.source.rrule;
   const anchorMs = parseInstant(event.source.start);
-  const anchorDate = new Date(Number.isNaN(anchorMs) ? Date.now() : anchorMs);
+  const [invalidStartFallback] = useState(() => Date.now());
+  const anchorDate = new Date(Number.isNaN(anchorMs) ? invalidStartFallback : anchorMs);
 
   const occurrence: Occurrence | undefined = event.occurrence;
   const master = event.source;

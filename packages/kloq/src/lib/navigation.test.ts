@@ -33,6 +33,19 @@ describe("stepAnchor", () => {
     expect(iso(stepAnchor("week", d, -1))).toBe("2026-02-04");
   });
 
+  it("workweek pages by a calendar week without showing weekends", () => {
+    const monday = localDate(2026, 2, 9);
+    const next = stepAnchor("workweek", monday, 1);
+    expect(resolveView("workweek", 0, next).days.map(iso)).toEqual([
+      "2026-02-16",
+      "2026-02-17",
+      "2026-02-18",
+      "2026-02-19",
+      "2026-02-20",
+    ]);
+    expect(stepLabel("workweek", 1)).toBe("Next workweek");
+  });
+
   it("steps an n-day view by its own width, so pages tile", () => {
     const d = localDate(2026, 2, 11);
     expect(iso(stepAnchor(3, d, 1))).toBe("2026-02-14");

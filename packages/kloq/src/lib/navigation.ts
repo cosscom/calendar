@@ -22,6 +22,7 @@ export function stepAnchor(
 ): Date {
   const kind = viewKind(view);
   const from = startOfLocalDay(date);
+  if (view === "workweek") return addDays(from, dir * 7);
   switch (kind) {
     case "day":
       return addDays(from, dir);
@@ -110,6 +111,8 @@ export function formatViewTitle(
 
 /** "Previous week" / "Next month" — the accessible name on the ‹ › buttons. */
 export function stepLabel(view: KloqView, dir: StepDirection): string {
+  if (view === "workweek")
+    return `${dir < 0 ? "Previous" : "Next"} workweek`;
   const kind = viewKind(view);
   const unit =
     kind === "days"

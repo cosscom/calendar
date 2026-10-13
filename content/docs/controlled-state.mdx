@@ -27,7 +27,7 @@ const [date, setDate] = useState(() => new Date());
 />
 ```
 
-`KloqView` is `"day" | "week" | "month" | "agenda" | "year"` or an n-day span
+`KloqView` is `"day" | "week" | "workweek" | "month" | "agenda" | "year" | "timeline"` or an n-day span
 (2–14). One nuance: the responsive collapse never rewrites your controlled
 `view` — your prop is the *intent*, the collapse is derived, reported through
 `onViewChange`, and undone when the box widens.

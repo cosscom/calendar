@@ -33,6 +33,7 @@ export const VIEW_OPTIONS: ViewOption[] = [
   { key: "day", label: "Day", action: "view-day" },
   { key: 3, label: "3 days", action: "view-3days" },
   { key: "week", label: "Week", action: "view-week" },
+  { key: "workweek", label: "Workweek" },
   { key: "month", label: "Month", action: "view-month" },
   { key: "year", label: "Year", action: "view-year" },
   { key: "agenda", label: "Schedule", action: "view-agenda" },
