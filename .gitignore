@@ -57,9 +57,9 @@ skills-lock.json
 /test-results/
 /playwright-report/
 
-# remotion render output
-video/out/
-video/stills/
+# generated visual audits and the retired launch video project
+/screenshots/
+/video/
 
 # claude worktrees
 .claude/worktrees/
