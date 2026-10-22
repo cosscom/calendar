@@ -66,3 +66,6 @@ video/stills/
 
 # fumadocs-mdx output
 .source/
+
+# zero-cache sqlite replica
+.zero/

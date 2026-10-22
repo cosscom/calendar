@@ -15,11 +15,15 @@
     "test": "npm run test -w kloq",
     "test:e2e": "playwright test",
     "registry:build": "node scripts/build-registry.mjs",
-    "registry:check": "node scripts/check-registry-fresh.mjs"
+    "registry:check": "node scripts/check-registry-fresh.mjs",
+    "zero": "zero-cache-dev",
+    "zero:db": "psql \"${ZERO_UPSTREAM_DB:-postgres://localhost:5432/kloq_zero}\" -f src/zero/schema.sql",
+    "bench:sync": "node scripts/bench-sync.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
     "@daypicker/react": "^10.0.1",
+    "@rocicorp/zero": "^1.11.2",
     "@types/mdx": "^2.0.14",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -29,15 +33,19 @@
     "kloq": "*",
     "lucide-react": "^1.29.0",
     "next": "16.3.0",
+    "pg": "^8.23.1",
     "react": "19.2.8",
     "react-dom": "19.2.8",
+    "server-only": "^0.0.1",
     "shiki": "^4.4.3",
-    "tailwind-merge": "^3.6.0"
+    "tailwind-merge": "^3.6.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.62.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
