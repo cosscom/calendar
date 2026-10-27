@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { getScheme, getTheme, resolveScheme, setScheme, setTheme, themeTransition } from "./themes";
 
 const doc = document as unknown as {
-  startViewTransition?: (update: () => void) => { finished: Promise<void> };
+  startViewTransition?: (update: () => void) => { finished: Promise<void>; ready?: Promise<void> };
 };
 const html = document.documentElement;
 
@@ -109,5 +109,28 @@ describe("with a view transition holding the DOM write", () => {
     setTheme("forest");
     expect(html.getAttribute("data-kloq-theme")).toBe("forest");
     expect(html.hasAttribute("data-kloq-swapping")).toBe(false);
+  });
+
+  it("handles a skipped transition's rejected `ready`", async () => {
+    const unhandled: unknown[] = [];
+    const onUnhandled = (reason: unknown) => unhandled.push(reason);
+    process.on("unhandledRejection", onUnhandled);
+    try {
+      doc.startViewTransition = (update) => {
+        update();
+        // What a browser does when the next transition starts before this one's first frame.
+        return {
+          finished: Promise.resolve(),
+          ready: Promise.reject(new DOMException("Transition was skipped", "AbortError")),
+        };
+      };
+      setTheme("forest");
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(unhandled).toEqual([]);
+      expect(html.getAttribute("data-kloq-theme")).toBe("forest");
+      expect(html.hasAttribute("data-kloq-swapping")).toBe(false);
+    } finally {
+      process.off("unhandledRejection", onUnhandled);
+    }
   });
 });
