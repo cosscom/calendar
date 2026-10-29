@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { KloqNav, KloqToolbar } from "./chrome";
 import { CalendarApp as Kloq, type KloqProps } from "./calendar-app";
@@ -82,6 +82,42 @@ describe("<Kloq> mount smoke", () => {
     // controlled mode: undo is the host's job, so nothing further is emitted
     expect(onEventsChange.mock.calls.length).toBe(moved);
     expect(last()).toBeDefined();
+  });
+});
+
+describe("<Kloq> onEventClick", () => {
+  afterEach(cleanup);
+
+  const chip = (container: HTMLElement, id: string) =>
+    container.querySelector<HTMLElement>(`[data-cal-event="${id}"]`)!;
+
+  it("fires once for a month chip click", () => {
+    const onEventClick = vi.fn();
+    const { container } = mount([timed("a", 2, 9, 10)], { view: "month", onEventClick });
+    act(() => void fireEvent.click(chip(container, "a")));
+    expect(onEventClick).toHaveBeenCalledTimes(1);
+    expect(onEventClick.mock.calls[0][0].id).toBe("a");
+  });
+
+  it("fires once for an agenda row click", () => {
+    const onEventClick = vi.fn();
+    const { container } = mount([timed("a", 2, 9, 10)], { view: "agenda", onEventClick });
+    act(() => void fireEvent.click(chip(container, "a")));
+    expect(onEventClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("fires once for Enter on a focused week block", () => {
+    const onEventClick = vi.fn();
+    const { container } = mount([timed("a", 2, 9, 10)], { onEventClick });
+    act(() => void fireEvent.keyDown(chip(container, "a"), { key: "Enter" }));
+    expect(onEventClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not fire for arrow-key selection", () => {
+    const onEventClick = vi.fn();
+    const { root } = mount([timed("a", 2, 9, 10)], { onEventClick });
+    act(() => void keydown(root, "ArrowDown"));
+    expect(onEventClick).not.toHaveBeenCalled();
   });
 });
 

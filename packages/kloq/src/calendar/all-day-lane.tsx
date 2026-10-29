@@ -75,7 +75,7 @@ interface AllDayLaneProps {
   /** real date per visible column (`view.days`); see `fallbackDays` */
   days?: Date[];
   /** Select an event / a freshly created chip; this is what opens the panel. */
-  onSelect?: (id: string | null, opts?: { isNew?: boolean }) => void;
+  onSelect?: (id: string | null, opts?: { isNew?: boolean; click?: boolean }) => void;
   /** roving tabindex shared with the grid — see `lib/roving.ts` */
   rovingId?: string | null;
   /** columns under ~64px: chips show a title only */
@@ -104,7 +104,7 @@ export function AllDayLane({
   const rowH = useCoarsePointer() ? ROW_H_TOUCH : ROW_H;
   const onSelectRef = useLatest(onSelect);
   const onChipActivate = useCallback(
-    (ev: PlacedEvent) => onSelectRef.current?.(ev.id),
+    (ev: PlacedEvent) => onSelectRef.current?.(ev.id, { click: true }),
     [],
   );
   const { allDay, rows, rowCount, hidden, visible } = useMemo(() => {

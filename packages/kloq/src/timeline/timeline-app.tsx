@@ -115,7 +115,7 @@ export interface TimelineAppProps {
   window: TimelineWindow;
   selectedId: string | null;
   /** `open: false` selects without opening the editor */
-  onSelect?: (id: string | null, opts?: { isNew?: boolean; open?: boolean }) => void;
+  onSelect?: (id: string | null, opts?: { isNew?: boolean; open?: boolean; click?: boolean }) => void;
   /** false = no working-hours tint, mirroring `Kloq`'s own `workingHours` prop */
   workingHours?: WorkingHours | false;
   /** the shell's node registry: the event panel, revert animation and history all look bars up in it */
@@ -345,12 +345,12 @@ export function TimelineApp({
     commitResize,
     commitAllDay,
     formatBarTime: (startMin, endMin) => formatBarRange(zoomed, g, startMin, endMin),
-    openEditor: (id) => onSelect?.(id),
+    openEditor: (id) => onSelect?.(id, { click: true }),
     onCanvasClick: () => onSelect?.(null),
     announce,
   });
 
-  const onEventActivate = useStableCallback((event: PlacedEvent) => onSelect?.(event.id));
+  const onEventActivate = useStableCallback((event: PlacedEvent) => onSelect?.(event.id, { click: true }));
   const rovingId = rovingIdProp ?? selectedId ?? all[0]?.id ?? null;
 
   type Span = { startMin: number; endMin: number };
