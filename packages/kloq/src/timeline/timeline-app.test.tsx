@@ -614,7 +614,7 @@ describe("TimelineApp — sub-row cap and overflow control (task 15B follow-up)"
     expect(hiddenItem).toBeTruthy();
 
     fireEvent.click(hiddenItem);
-    expect(onSelect).toHaveBeenCalledWith("room-a-ov-3");
+    expect(onSelect).toHaveBeenCalledWith("room-a-ov-3", { click: true });
   });
 
   /**

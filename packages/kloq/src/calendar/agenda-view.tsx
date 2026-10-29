@@ -37,7 +37,7 @@ interface AgendaViewProps {
   events: PlacedEvent[];
   selectedId: string | null;
   registerNode: (id: string, node: HTMLElement | null) => void;
-  onSelect: (id: string | null, opts?: { isNew?: boolean }) => void;
+  onSelect: (id: string | null, opts?: { isNew?: boolean; click?: boolean }) => void;
   onOpenDay: (date: Date) => void;
   viewSetting: KloqView;
   onSwitchView: (view: KloqView) => void;
@@ -230,7 +230,7 @@ interface AgendaRowProps {
   selected: boolean;
   tabIndex?: number;
   registerNode?: (id: string, node: HTMLElement | null) => void;
-  onSelect: (id: string | null, opts?: { isNew?: boolean }) => void;
+  onSelect: (id: string | null, opts?: { isNew?: boolean; click?: boolean }) => void;
 }
 
 /** The time column: a range for a timed event, "All day" otherwise. */
@@ -262,7 +262,7 @@ const AgendaRow = memo(function AgendaRow({
       type="button"
       data-cal-event={event.id}
       ref={registerNode ? (node) => registerNode(event.id, node) : undefined}
-      onClick={() => onSelect(event.id)}
+      onClick={() => onSelect(event.id, { click: true })}
       aria-pressed={selected}
       tabIndex={tabIndex}
       aria-label={rowLabel(event, dateLabel, time, entry.continuesAfter)}

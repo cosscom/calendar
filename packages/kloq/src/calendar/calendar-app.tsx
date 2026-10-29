@@ -215,7 +215,7 @@ export interface KloqProps extends KloqConfig {
    * `view` is never rewritten — the collapse is derived, reported via `onViewChange`, undone on widening.
    */
   responsive?: ResponsiveSetting;
-  /** An event was clicked (not dragged). The placement id differs from the event id for a recurring instance. */
+  /** An event was clicked or opened from the keyboard (not dragged). The placement id differs from the event id for a recurring instance. */
   onEventClick?: (event: CalEvent, placementId: string) => void;
   /** Double-click on an event. Fires after `onEventClick`, as the DOM does. */
   onEventDoubleClick?: (event: CalEvent, placementId: string) => void;
@@ -405,6 +405,7 @@ export function CalendarApp({
             commandPalette={commandPalette}
             workingHours={workingHours}
             globalShortcuts={globalShortcuts}
+            onEventClick={onEventClick}
             persistence={storage === false && persistence === undefined ? false : persistence}
             {...storeProps}
           />
@@ -931,6 +932,11 @@ function CalendarAppInner({
     onCreated: setNewId,
   });
 
+  const notifyEventClick = useStable((id: string) => {
+    const ev = calendarStore.get(masterIdOf(id));
+    if (ev) onEventClick?.(ev, id);
+  });
+
   const { onCanvasPointerDown, onEventPointerDown, onLanePointerDown, flashEdges } =
     useDragEngine({
       view,
@@ -945,8 +951,7 @@ function CalendarAppInner({
         selection.setLead(id);
         setPanelId(id);
         // the engine only reaches here on a true click, never a drag
-        const ev = calendarStore.get(masterIdOf(id));
-        if (ev) onEventClick?.(ev, id);
+        notifyEventClick(id);
       },
       onCanvasClick: (e) => {
         setNewId(null);
@@ -1086,7 +1091,10 @@ function CalendarAppInner({
       setPanelId((cur) => (cur !== null ? id : null));
     },
     panelOpen: panelId !== null && panelId === selectedId,
-    openPanel: (id) => setPanelId(id),
+    openPanel: (id) => {
+      setPanelId(id);
+      notifyEventClick(id);
+    },
     clearSelection: () => {
       setNewId(null);
       setPanelId(null);
@@ -1137,10 +1145,11 @@ function CalendarAppInner({
 
   // pointer and Enter selection: opens the panel unless told not to
   const select = useStable(
-    (id: string | null, opts?: { isNew?: boolean; open?: boolean }) => {
+    (id: string | null, opts?: { isNew?: boolean; open?: boolean; click?: boolean }) => {
       setNewId(opts?.isNew ? id : null);
       selection.setLead(id);
       setPanelId(opts?.open === false ? null : id);
+      if (opts?.click && id !== null) notifyEventClick(id);
     },
   );
   const onMoveByDays = useStable(moveByDays);

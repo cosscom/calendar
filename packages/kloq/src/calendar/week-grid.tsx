@@ -46,7 +46,7 @@ interface WeekGridProps {
   /** Real date per visible column; without it the menu assumes `fallbackDays`. */
   days?: Date[];
   /** Select an event (opens the panel). `isNew` marks a draft so Escape discards it. */
-  onSelect?: (id: string | null, opts?: { isNew?: boolean }) => void;
+  onSelect?: (id: string | null, opts?: { isNew?: boolean; click?: boolean }) => void;
   viewSetting?: KloqView;
   /** omit and the menu's view-switch items don't render */
   onSwitchView?: (view: KloqView) => void;
@@ -215,7 +215,7 @@ export function WeekGrid({
     [],
   );
   const onBlockActivate = useCallback(
-    (ev: PlacedEvent) => latest.current.onSelect?.(ev.id),
+    (ev: PlacedEvent) => latest.current.onSelect?.(ev.id, { click: true }),
     [],
   );
 

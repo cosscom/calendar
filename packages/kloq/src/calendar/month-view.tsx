@@ -51,7 +51,7 @@ interface MonthViewProps {
   events: PlacedEvent[];
   selectedId: string | null;
   registerNode: (id: string, node: HTMLElement | null) => void;
-  onSelect: (id: string | null, opts?: { isNew?: boolean }) => void;
+  onSelect: (id: string | null, opts?: { isNew?: boolean; click?: boolean }) => void;
   onOpenDay: (date: Date) => void;
   /** phone width: dots per day instead of titled chips */
   compact?: boolean;
@@ -312,7 +312,7 @@ interface WeekRowProps {
   /** the day button in the tab order, or -1 when it is in another row */
   rovingDay: number;
   registerNode: (id: string, node: HTMLElement | null) => void;
-  onSelect: (id: string | null, opts?: { isNew?: boolean }) => void;
+  onSelect: (id: string | null, opts?: { isNew?: boolean; click?: boolean }) => void;
   onOpenDay: (date: Date) => void;
   onFocusDay: (day: number) => void;
   onMoveByDays?: (id: string, dayDelta: number) => CommitResult;
@@ -391,7 +391,7 @@ const MonthWeekRow = memo(function MonthWeekRow({
                 events={() => hiddenOn(layout, day)}
                 label={`Show ${plural(overflow, "more event")} on ${full}`}
                 heading={full}
-                onSelect={(event) => onSelect(event.id)}
+                onSelect={(event) => onSelect(event.id, { click: true })}
                 rowLabel={(event) => chipLabel(event, date, g.timeFormat)}
                 rowMeta={(event) => (event.allDay ? null : g.formatMinutes(event.startMin))}
                 tabIndex={day === rovingDay ? 0 : -1}
@@ -496,7 +496,7 @@ interface ChipBarProps {
   selected: boolean;
   tabIndex?: number;
   registerNode: (id: string, node: HTMLElement | null) => void;
-  onSelect: (id: string | null, opts?: { isNew?: boolean }) => void;
+  onSelect: (id: string | null, opts?: { isNew?: boolean; click?: boolean }) => void;
   onMoveByDays?: (id: string, dayDelta: number) => CommitResult;
 }
 
@@ -787,7 +787,7 @@ const MonthChipBar = memo(function MonthChipBar({
           suppressClick.current = false;
           return;
         }
-        onSelect(event.id);
+        onSelect(event.id, { click: true });
       }}
       {...dragHandlers}
       aria-pressed={selected}

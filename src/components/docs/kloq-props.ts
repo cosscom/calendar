@@ -96,7 +96,7 @@ export const KLOQ_PROPS: KloqPropDef[] = [
   { name: "timelineWindow", type: "TimelineWindowConfig", description: "The timeline's visible span and slot size — controlled (pass `start` and `end`) or derived from the anchor date. See Resource timeline.", group: "Advanced" },
 
   // ── Callbacks ──────────────────────────────────────────────────────────
-  { name: "onEventClick", type: "(event: CalEvent, placementId: string) => void", description: "An event was clicked, not dragged.", group: "Callbacks" },
+  { name: "onEventClick", type: "(event: CalEvent, placementId: string) => void", description: "An event was clicked or opened from the keyboard, not dragged.", group: "Callbacks" },
   { name: "onEventDoubleClick", type: "(event: CalEvent, placementId: string) => void", description: "Double-click on an event; fires after `onEventClick`.", group: "Callbacks" },
   { name: "onSlotClick", type: "(slot: { start: Date; end: Date; allDay: boolean }) => void", description: "An empty slot was clicked, snapped like drag-create.", group: "Callbacks" },
   { name: "onSelectionChange", type: "(events: CalEvent[]) => void", description: "The selection changed, in reading order.", group: "Callbacks" },
