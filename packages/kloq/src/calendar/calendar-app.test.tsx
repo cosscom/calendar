@@ -446,7 +446,7 @@ describe("<Kloq> on the server", () => {
         <Kloq persistence={false}>{bar}</Kloq>
       </div>,
     );
-    expect(container.querySelectorAll("[data-cal-day-header]")).toHaveLength(7);
+    expect(container.querySelectorAll("[data-kloq-live-page] [data-cal-day-header]")).toHaveLength(7);
     cleanup();
   });
 });

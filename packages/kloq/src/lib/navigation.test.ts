@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { addDays } from "./instant";
 import {
   formatViewTitle,
   rangeOfView,
@@ -19,6 +20,22 @@ const iso = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
     d.getDate(),
   ).padStart(2, "0")}`;
+
+describe("unaligned time-grid ranges", () => {
+  it.each(["week", "workweek"] as const)("starts %s on the anchor only when unaligned", (view) => {
+    const anchor = localDate(2026, 10, 22);
+    expect(iso(resolveView(view, 1, anchor).days[0])).toBe("2026-10-19");
+    expect(iso(resolveView(view, 1, anchor, { unaligned: true }).days[0])).toBe("2026-10-22");
+  });
+
+  it("resolves adjacent ranges from an unaligned first day", () => {
+    const current = resolveView("week", 1, localDate(2026, 10, 22), { unaligned: true });
+    for (const offset of [-1, 1]) {
+      const start = addDays(current.days[0], offset * current.dayCount);
+      expect(iso(resolveView("week", 1, start, { unaligned: true }).days[0])).toBe(iso(start));
+    }
+  });
+});
 
 describe("stepAnchor", () => {
   it("steps a day view by a day", () => {

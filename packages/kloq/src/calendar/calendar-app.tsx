@@ -53,10 +53,8 @@ import {
   KloqToolbar,
   type KloqChrome,
 } from "./chrome";
-import {
-  isoWeek,
-  type NavigationKeys,
-} from "../lib/navigation";
+import { type NavigationKeys } from "../lib/navigation";
+import type { ViewDescriptor } from "../lib/view";
 import type { Keymap } from "../lib/keymap";
 import { densityByDay, type DayLoad } from "../lib/year-grid";
 import { attendeeStatus, findAttendee } from "../lib/attendees";
@@ -111,11 +109,12 @@ import { JumpToNow } from "./jump-to-now";
 import { GutterDateProvider, gutterDateFor } from "./time-gutter";
 import { createConstraints, slotAllowed, type KloqConstraints } from "../lib/constraints";
 import { ConstraintsProvider } from "./constraints-context";
-import { GutterZoneLabels } from "./gutter-zone-labels";
-import { GUTTER_WIDTH, multiZoneGutterWidth, ZONE_CAPTION } from "./multi-tz-gutter";
+import { GUTTER_WIDTH, multiZoneGutterWidth } from "./multi-tz-gutter";
 import type { WorkingHours } from "./time-shade";
 import { useDragEngine } from "./use-drag-engine";
 import { WeekGrid, WeekGridFrame } from "./week-grid";
+import { DayHeaderRow, PageCopy, PagePlaceholder } from "./page-copy";
+import { TimeGridPager } from "./time-grid-pager";
 import { byResourceId, type Lane, type LaneAdapter } from "../lib/lane";
 import { resolveWindow, type TimelineWindowConfig } from "../lib/timeline-window";
 import { TimelineApp } from "../timeline/timeline-app";
@@ -677,6 +676,7 @@ function CalendarAppInner({
     jumpToDay,
     openMonth,
     step,
+    shiftDays,
     stepDay,
     goToday,
     applyDate,
@@ -684,6 +684,7 @@ function CalendarAppInner({
     rangeLabel,
     pending,
     ready,
+    neighbours,
   } = nav;
   const pendingMorph = pending.morph;
   const caps = capabilitiesOf(view.kind);
@@ -781,9 +782,49 @@ function CalendarAppInner({
   );
   const placed = timelinePlaced ?? projected.all;
 
+  const paging = neighbours !== null && isClient && ready;
+  const neighbourPages = useMemo(() => {
+    if (!paging || !neighbours) return null;
+    const page = (v: ViewDescriptor) => ({
+      view: v,
+      projection: projectEvents(coloured, v, {
+        dayStartMin: g.dayStartMin,
+        dayEndMin: g.dayEndMin,
+        timeZone: g.displayZone,
+      }),
+    });
+    return { previous: page(neighbours.previous), next: page(neighbours.next) };
+  }, [paging, neighbours, coloured, g.dayStartMin, g.dayEndMin, g.displayZone]);
+  const pageKey = `${view.days[0]?.toDateString()}:${view.dayCount}`;
+  const gutter = useMemo(
+    () => <PageCopy view={view} projection={EMPTY_PROJECTION} showWeekNumbers={showWeekNumbers} workingHours={workingHours} cramped={cramped} />,
+    [view, showWeekNumbers, workingHours, cramped],
+  );
+  const pageAt = neighbours?.at;
+  const placeholderPage = useCallback(
+    (offset: number) =>
+      pageAt ? <PagePlaceholder view={pageAt(offset)} showWeekNumbers={showWeekNumbers} /> : null,
+    [pageAt, showWeekNumbers],
+  );
+
   // everything below the app bar — the element a range step slides
   const surfaceRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const scrollerRef = useCallback((scroller: HTMLDivElement | null) => {
+    scrollRef.current = scroller;
+    const page = scroller?.closest<HTMLElement>("[data-kloq-live-page]");
+    if (!scroller || !page) return;
+    const host = page.closest<HTMLElement>("[data-pager-root]") ?? page;
+    const measure = () =>
+      host.style.setProperty("--kloq-scrollbar-width", `${scroller.offsetWidth - scroller.clientWidth}px`);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(scroller);
+    return () => {
+      observer.disconnect();
+      scrollRef.current = null;
+    };
+  }, []);
   const canvasRef = useRef<HTMLDivElement>(null);
   const draftRef = useRef<HTMLDivElement>(null);
   const laneRef = useRef<HTMLDivElement>(null);
@@ -1329,38 +1370,21 @@ function CalendarAppInner({
             />
           ) : (
             <GutterDateProvider value={gutterDate}>
+              <TimeGridPager
+                enabled={paging}
+                columns={view.dayCount}
+                gutter={gutter}
+                page={pageKey}
+                onPage={shiftDays}
+                scrollRef={scrollRef}
+                previous={neighbourPages ? <PageCopy view={neighbourPages.previous.view} projection={neighbourPages.previous.projection} showWeekNumbers={showWeekNumbers} workingHours={workingHours} cramped={cramped} /> : null}
+                next={neighbourPages ? <PageCopy view={neighbourPages.next.view} projection={neighbourPages.next.projection} showWeekNumbers={showWeekNumbers} workingHours={workingHours} cramped={cramped} /> : null}
+                placeholder={placeholderPage}
+              >
               {!ready ? (
                 <div aria-hidden className="h-9 shrink-0 border-b" />
               ) : (
-              <div
-                className="relative grid shrink-0 border-b pl-(--kloq-gutter-width)"
-                style={{ gridTemplateColumns: `repeat(${view.dayCount}, minmax(0, 1fr))` }}
-              >
-                {/* gutter corner: the ISO week of the first visible day, and the sticky zone labels */}
-                <div className="absolute inset-y-0 left-0 flex w-(--kloq-gutter-width) flex-col items-stretch justify-center gap-0.5">
-                  {showWeekNumbers && view.days.length > 0 ? (
-                    <abbr
-                      title={`ISO week ${isoWeek(view.days[0])}`}
-                      className={cn(ZONE_CAPTION, "self-center no-underline")}
-                    >
-                      W{isoWeek(view.days[0])}
-                    </abbr>
-                  ) : null}
-                  <GutterZoneLabels
-                    day={gutterDate}
-                    onPress={onTimeZonesClick}
-                  />
-                </div>
-                {view.days.map((d, i) => (
-                  <C.DayHeader
-                    key={d.toDateString()}
-                    date={d}
-                    index={i}
-                    isToday={i === view.todayIndex}
-                    nameShort={view.namesShort[i]}
-                  />
-                ))}
-              </div>
+              <DayHeaderRow view={view} showWeekNumbers={showWeekNumbers} gutterDate={gutterDate} onTimeZonesClick={onTimeZonesClick} />
               )}
 
               {!ready ? <AllDayLaneFrame /> : (
@@ -1392,10 +1416,10 @@ function CalendarAppInner({
                   />
                 ) : null}
                 <div
-                  ref={scrollRef}
+                  ref={scrollerRef}
                   data-cal-scroll
                   data-craft="edge-scroll"
-                  className="min-h-0 flex-1 overflow-y-auto overscroll-none"
+                  className="min-h-0 flex-1 overflow-y-auto overscroll-y-none overscroll-x-auto group-data-paging/pager:[scrollbar-color:transparent_transparent]"
                 >
                   {!ready ? <WeekGridFrame /> : (
                   <WeekGrid
@@ -1431,6 +1455,7 @@ function CalendarAppInner({
                   />
                 ) : null}
               </div>
+              </TimeGridPager>
             </GutterDateProvider>
           )}
         </div>
