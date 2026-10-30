@@ -88,7 +88,7 @@ export function resolveView(
   view: KloqView = "week",
   weekStartsOn: number = 1,
   date: Date = new Date(),
-  opts?: { locale?: string; timeZone?: string },
+  opts?: { locale?: string; timeZone?: string; unaligned?: boolean },
 ): ViewDescriptor {
   const anchor = startOfLocalDay(date);
   const kind = viewKind(view);
@@ -102,10 +102,10 @@ export function resolveView(
     start = year;
     count = daysBetween(year, new Date(anchor.getFullYear() + 1, 0, 1));
   } else if (kind === "week") {
-    start = startOfWeek(anchor, weekStartsOn);
+    start = opts?.unaligned ? anchor : startOfWeek(anchor, weekStartsOn);
     count = 7;
   } else if (view === "workweek") {
-    start = startOfWeek(anchor, 1);
+    start = opts?.unaligned ? anchor : startOfWeek(anchor, 1);
     count = 5;
   } else if (kind === "day") {
     start = anchor;

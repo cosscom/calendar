@@ -78,7 +78,7 @@ export function WeekGridFrame() {
     g.timeZones.length === 0 && (g.locale !== undefined || g.hour12 === undefined);
   return (
     <div className="flex min-w-0 flex-1">
-      {deterministic ? (
+      <div data-pager-gutter className="shrink-0">{deterministic ? (
         <C.TimeGutter
           minutesToPx={g.minutesToPx}
           startHour={g.dayStartHour + 1}
@@ -88,7 +88,7 @@ export function WeekGridFrame() {
         />
       ) : (
         <div className="w-(--kloq-gutter-width) shrink-0" />
-      )}
+      )}</div>
       <div className="cal-hour-lines min-w-0 flex-1" style={{ height: g.canvasHeight }} />
     </div>
   );
@@ -231,14 +231,14 @@ export function WeekGrid({
 
   return (
     <div className="flex min-w-0 flex-1">
-      <C.TimeGutter
+      <div data-pager-gutter className="shrink-0"><C.TimeGutter
         minutesToPx={g.minutesToPx}
         /* the first hour sits at y=0 where a centred label would clip, so labels start one hour in */
         startHour={g.dayStartHour + 1}
         endHour={g.dayEndHour}
         height={g.canvasHeight}
         formatHour={(hour) => g.formatMinutes(hour * 60)}
-      />
+      /></div>
 
       {/* `render` keeps the canvas the same element the engine measures against */}
       <ContextMenu open={menu.open} onOpenChange={menu.onOpenChange}>

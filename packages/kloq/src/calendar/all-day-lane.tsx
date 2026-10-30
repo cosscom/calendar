@@ -53,8 +53,8 @@ const LANE_LABEL =
 /** The lane before the calendar knows its date: the strip at its resting height, no columns. */
 export function AllDayLaneFrame() {
   return (
-    <div className="flex shrink-0 border-b">
-      <div className={LANE_LABEL}>All day</div>
+    <div data-pager-strip className="relative flex shrink-0 border-b pr-(--kloq-scrollbar-width)">
+      <div data-pager-gutter className={LANE_LABEL}>All day</div>
       <div className="h-7.5 min-w-0 flex-1 pointer-coarse:h-8" />
     </div>
   );
@@ -131,9 +131,9 @@ export function AllDayLane({
   });
 
   return (
-    <div className="flex shrink-0 border-b">
+    <div data-pager-strip className="relative flex shrink-0 border-b pr-(--kloq-scrollbar-width)">
       {/* gutter width grows with `timeZones`, hence the custom property */}
-      <div className={LANE_LABEL}>All day</div>
+      <div data-pager-gutter className={LANE_LABEL}>All day</div>
       <ContextMenu open={menu.open} onOpenChange={menu.onOpenChange}>
       <ContextMenuTrigger
         onContextMenuCapture={menu.onContextMenuCapture}

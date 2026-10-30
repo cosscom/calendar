@@ -103,6 +103,7 @@ export function useViewNavigation({
   const ready =
     isClient || ((dateProp ?? defaultDate) !== undefined && g.locale !== undefined);
   const [dateState, setDateState] = useState<Date | null>(() => defaultDate ?? null);
+  const [unaligned, setUnaligned] = useState(false);
   // the uncontrolled anchor starts on the display zone's today, not the browser's
   const clientToday = useMemo(
     () => (isClient ? g.displayNow() : null),
@@ -120,6 +121,7 @@ export function useViewNavigation({
   );
   const applyDate = useCallback(
     (next: Date) => {
+      setUnaligned(false);
       if (!dateControlled) setDateState(next);
       onDateChange?.(next);
     },
@@ -133,17 +135,37 @@ export function useViewNavigation({
         locale: g.locale,
         // decides which column is "today"
         timeZone: g.displayZone,
+        unaligned,
       });
       // the server's "today" is not the visitor's
       return isClient ? resolved : { ...resolved, todayIndex: -1 };
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [effectiveView, weekStartsOn, dateKey, g.locale, g.displayZone, isClient],
+    [effectiveView, weekStartsOn, dateKey, g.locale, g.displayZone, isClient, unaligned],
+  );
+
+  // day and week views page sideways: the page either side, already laid out (see TimeGridPager)
+  const paged = isTimeGridView(view.kind);
+  const pageAt = useCallback(
+    (steps: number) => {
+      const resolved = resolveView(effectiveView, weekStartsOn, addDays(view.days[0], steps * view.dayCount), {
+        locale: g.locale,
+        timeZone: g.displayZone,
+        unaligned: true,
+      });
+      return isClient ? resolved : { ...resolved, todayIndex: -1 };
+    },
+    [effectiveView, weekStartsOn, view, g.locale, g.displayZone, isClient],
+  );
+  const neighbours = useMemo(
+    () => (paged ? { previous: pageAt(-1), next: pageAt(1), at: pageAt } : null),
+    [paged, pageAt],
   );
 
   const switchView = useCallback(
     (next: KloqView) => {
       if (next === viewSetting) return;
+      setUnaligned(false);
       pendingMorph.current = captureSnapshot(rootRef.current);
       latest.current.onNavigate();
       applyView(next);
@@ -190,6 +212,17 @@ export function useViewNavigation({
     [effectiveView, anchorDate, applyDate],
   );
 
+  const shiftDays = useCallback(
+    (days: number) => {
+      if (!days) return;
+      setLastStep(days < 0 ? -1 : 1);
+      latest.current.onNavigate();
+      applyDate(addDays(view.days[0], days));
+      setUnaligned(true);
+    },
+    [view, applyDate],
+  );
+
   // one day, whatever the view — `navigationKeys: "day"`
   const stepDay = useCallback(
     (dir: StepDirection) => {
@@ -226,10 +259,16 @@ export function useViewNavigation({
     rangeCb.current = onRangeChange;
   });
   const rangeKey = `${range.start.getTime()}:${range.end.getTime()}`;
-  const padBefore =
-    typeof rangePadding === "number" ? rangePadding : rangePadding.before;
-  const padAfter =
-    typeof rangePadding === "number" ? rangePadding : rangePadding.after;
+  // a paged view reports the page either side too, so a swipe shows their events
+  const pagePad = paged ? view.dayCount : 0;
+  const padBefore = Math.max(
+    pagePad,
+    typeof rangePadding === "number" ? rangePadding : rangePadding.before,
+  );
+  const padAfter = Math.max(
+    pagePad,
+    typeof rangePadding === "number" ? rangePadding : rangePadding.after,
+  );
   useEffect(() => {
     if (!ready) return;
     rangeCb.current?.(
@@ -268,11 +307,14 @@ export function useViewNavigation({
     /** false on the server and the hydration pass when the host gave no date + locale to render from */
     ready,
     isTimeGrid: isTimeGridView(view.kind),
+    /** the views either side of a day or week view, and `at(n)` n pages away, for the pager; null for other views */
+    neighbours,
     lastStep,
     switchView,
     jumpToDay,
     openMonth,
     step,
+    shiftDays,
     stepDay,
     goToday,
     applyView,

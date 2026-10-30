@@ -275,7 +275,7 @@ All props are optional; `<Kloq />` renders with sample seed events.
 | `date` | `Date` | — | **Controlled** anchor date when provided. `"week"` = the week containing it; `"workweek"` = its Monday–Friday; `"day"` = that day; n-day = n days starting there; `"month"` = its month; `"year"` = its year; `"agenda"` = 30 days starting there. |
 | `defaultDate` | `Date` | today | Uncontrolled starting anchor. Ignored when `date` is set. |
 | `onDateChange` | `(date: Date) => void` | `undefined` | Fired by ‹ ›, **Today**, `←`/`→`, `PageUp`/`PageDown`, `t`, ⌘K jump-to-day and clicking a month/agenda date. Fires in both modes. |
-| `onRangeChange` | `(start: Date, end: Date) => void` | `undefined` | The visible range, `[start, end)` — `end` is midnight *after* the last visible day. Fires once on mount and then on every view or date change. This is the fetch signal. |
+| `onRangeChange` | `(start: Date, end: Date) => void` | `undefined` | The fetch range `[start, end)`. Time-grid views include at least one adjacent page on each side for swiping; other views report the visible range. Fires once on mount and then on every view or date change. |
 | `events` | `CalEvent[]` | `undefined` | Providing this enables controlled mode. |
 | `onEventsChange` | `(events: CalEvent[]) => void` | `undefined` | Controlled mode only; called with the full next array. |
 | `defaultEvents` | `CalEvent[]` | `SEED_EVENTS` | Uncontrolled starting events. Also what **Reset** restores to. |
