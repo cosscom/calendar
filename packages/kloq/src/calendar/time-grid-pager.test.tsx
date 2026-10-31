@@ -87,11 +87,20 @@ describe("TimeGridPager", () => {
     expect(el("next").scrollTop).toBe(60);
   });
 
+  it("bounds the track to nine pages, however wide a window it's in", () => {
+    for (const columns of [1, 7]) {
+      const { unmount } = render(<Pager page="a" columns={columns} />);
+      expect(row().querySelectorAll("[data-pager-snap]")).toHaveLength(9 * columns);
+      const track = row().firstElementChild as HTMLElement;
+      expect(track.style.width).toContain(`calc(${9 * columns} *`);
+      unmount();
+    }
+  });
+
   it("never touches the snap list: WebKit re-snaps by index into it", () => {
     const { rerender } = render(<Pager page="a" />);
     const snaps = () => Array.from(row().querySelectorAll("[data-pager-snap]"));
     const before = snaps();
-    expect(before).toHaveLength(101 * 7);
     rerender(<Pager page="b" />);
     expect(snaps()).toEqual(before);
   });

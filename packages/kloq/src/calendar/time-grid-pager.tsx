@@ -3,10 +3,13 @@ import { useLatest } from "../lib/use-latest";
 
 // momentum keeps scrolling ~16 ms apart; this long with none and the page has landed
 const SETTLE_MS = 140;
-// pages either side of where the pager starts; past that it starts again from the middle
-const SPAN = 50;
 // a fast flick's momentum can carry past the copies; pages this far out get a placeholder so it never shows blank
 const REACH = 4;
+// pages either side of the middle, and so the whole track: WebKit rasterizes it as one image on leaving the view, at
+// 4 bytes a pixel, and 101 pages peaked at 8.3 GB in the signed app
+const SPAN = REACH;
+// pages a flick always has left; with less, a landing goes back to the middle
+const ROOM = 2;
 const SCROLLER = "[data-pager-scroll]";
 
 const PAGE = "absolute inset-y-0 flex min-h-0 flex-col";
@@ -51,11 +54,12 @@ export function TimeGridPager({
   // the swipe that moved the date, until its render has landed
   const swiped = useRef(0);
   const slots = (2 * SPAN + 1) * columns;
+  const lastSlot = slots - columns;
   const middle = SPAN * columns;
   const column = `((100cqw - var(--kloq-gutter-width) - var(--kloq-scrollbar-width, 0px)) / ${columns})`;
 
-  // every slot keeps its node: WebKit re-snaps to the same index after a layout, so a list that slides
-  // with the live page carries the row one slot on from each landing
+  // the list never changes: WebKit re-snaps to the same index after a layout, so one that slid with the
+  // live page would carry the row a slot on from each landing
   const snapPoints = useMemo(
     () =>
       Array.from({ length: slots }, (_, n) => (
@@ -69,7 +73,7 @@ export function TimeGridPager({
   let slot = shown.slot;
   if (page !== shown.page || columns !== shown.columns) {
     const moved = swiped.current && columns === shown.columns ? shown.slot + swiped.current : middle;
-    slot = moved >= REACH * columns && moved < slots - REACH * columns ? moved : middle;
+    slot = moved >= ROOM * columns && moved <= lastSlot - ROOM * columns ? moved : middle;
     setShown({ page, slot, columns });
   }
 
@@ -159,7 +163,7 @@ export function TimeGridPager({
     const out: ReactNode[] = [];
     for (let offset = -REACH; offset <= REACH; offset++) {
       const n = slot + offset * columns;
-      if (Math.abs(offset) < 2 || n < 0 || n >= slots) continue;
+      if (Math.abs(offset) < 2 || n < 0 || n > lastSlot) continue;
       out.push(
         <div key={offset} inert aria-hidden className={PAGE} style={at(n, column)}>
           {placeholder(offset)}
@@ -167,7 +171,7 @@ export function TimeGridPager({
       );
     }
     return out;
-  }, [enabled, slot, placeholder, columns, slots, column]);
+  }, [enabled, slot, placeholder, columns, lastSlot, column]);
 
   if (!enabled) return <div data-kloq-live-page className="flex min-h-0 flex-1 flex-col">{children}</div>;
   return (

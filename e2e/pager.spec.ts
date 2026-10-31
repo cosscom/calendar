@@ -34,7 +34,68 @@ const rowOffset = (page: Page) =>
     return { columns: (row.scrollLeft - live.offsetLeft) / width, paging: "paging" in row.dataset };
   });
 
+/** The strip's scrollable width, in pages: WebKit rasterizes all of it as one image on leaving the view. */
+const trackPages = (page: Page) =>
+  page.evaluate(() => {
+    const row = document.querySelector<HTMLElement>("[data-pager-root] .group\\/pager")!;
+    return { scrollable: row.scrollWidth / row.clientWidth, track: row.firstElementChild!.clientWidth / row.clientWidth };
+  });
+
 test.describe("calendar pager", () => {
+  test("the track stays nine pages wide through many landings, each by one day", async ({ page }) => {
+    test.setTimeout(150_000);
+    await ready(page);
+    const seen = [await firstDay(page)];
+    // far enough both ways to go back to the middle several times
+    for (const days of [...Array(24).fill(1), ...Array(24).fill(-1)]) {
+      await swipe(page, days);
+      await page.waitForTimeout(200);
+      expect(await rowOffset(page)).toEqual({ columns: 0, paging: false });
+      const { scrollable, track } = await trackPages(page);
+      expect(track).toBeLessThanOrEqual(9.5);
+      expect(scrollable).toBeLessThanOrEqual(9.5);
+      seen.push(await firstDay(page));
+    }
+    expect(new Set(seen.slice(0, 25)).size).toBe(25);
+    expect(seen.at(-1)).toBe(seen[0]);
+  });
+
+  test("many whole-page swipes keep landing, in a window twice as wide", async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize({ width: 2200, height: 1200 });
+    await ready(page);
+    const columns = await page.evaluate(
+      () => document.querySelectorAll("[data-kloq-live-page] [data-cal-canvas] [role=list]").length,
+    );
+    const seen = new Set([await firstDay(page)]);
+    for (let i = 0; i < 12; i++) {
+      await swipe(page, columns);
+      await page.waitForTimeout(200);
+      expect(await rowOffset(page)).toEqual({ columns: 0, paging: false });
+      seen.add(await firstDay(page));
+    }
+    expect(seen.size).toBe(13);
+    expect((await trackPages(page)).scrollable).toBeLessThanOrEqual(9.5);
+  });
+
+  test("the days stay under their headers after going back to the middle", async ({ page }) => {
+    test.setTimeout(90_000);
+    await ready(page);
+    for (let i = 0; i < 20; i++) {
+      await swipe(page, 1);
+      await page.waitForTimeout(150);
+    }
+    const gap = await page.evaluate(() => {
+      const live = document.querySelector("[data-kloq-live-page]")!;
+      const strip = live.querySelector("[data-pager-strip]")!.getBoundingClientRect();
+      const canvas = live.querySelector("[data-cal-canvas]")!.getBoundingClientRect();
+      const pager = document.querySelector("[data-pager-root]")!.getBoundingClientRect();
+      return { strip: strip.left - pager.left, canvas: canvas.right - (strip.left + strip.width) };
+    });
+    expect(Math.abs(gap.strip)).toBeLessThan(2);
+    expect(Math.abs(gap.canvas)).toBeLessThan(2);
+  });
+
   test("each swipe moves one day and stays there", async ({ page }) => {
     await ready(page);
     const seen = [await firstDay(page)];
@@ -90,7 +151,8 @@ test.describe("calendar pager", () => {
     await ready(page);
     await page.evaluate(() => {
       const row = document.querySelector<HTMLElement>("[data-pager-root] .group\\/pager")!;
-      (window as unknown as { copies: Element[] }).copies = Array.from(row.querySelectorAll("[data-pager-scroll]"));
+      // previous and next come first; placeholders past the track's end come and go
+      (window as unknown as { copies: Element[] }).copies = Array.from(row.querySelectorAll("[data-pager-scroll]")).slice(0, 2);
     });
     await swipe(page, 1);
     await page.waitForTimeout(400);
