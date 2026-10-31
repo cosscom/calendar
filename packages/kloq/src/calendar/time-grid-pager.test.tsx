@@ -2,12 +2,12 @@
 import { useRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { TimeGridPager } from "./time-grid-pager";
+import { settledDays, TimeGridPager } from "./time-grid-pager";
 
 const Scroller = ({ id }: { id: string }) => <div data-pager-scroll data-testid={id} />;
 const noPlaceholder = (offset: number) => <Scroller id={`far${offset}`} />;
 
-function Pager({ page, columns = 7 }: { page: string; columns?: number }) {
+function Pager({ page, columns = 7, onPage = () => {} }: { page: string; columns?: number; onPage?: (days: number) => void }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   return (
     <TimeGridPager
@@ -15,7 +15,7 @@ function Pager({ page, columns = 7 }: { page: string; columns?: number }) {
       columns={columns}
       gutter={<Scroller id="gutter" />}
       page={page}
-      onPage={() => {}}
+      onPage={onPage}
       scrollRef={scrollRef}
       previous={<Scroller id="previous" />}
       next={<Scroller id="next" />}
@@ -35,6 +35,7 @@ function scrollLive(top: number) {
 }
 
 function pageRow() {
+  fireEvent.wheel(row(), { deltaX: 40 });
   row().scrollLeft = 300;
   fireEvent.scroll(row());
 }
@@ -85,6 +86,59 @@ describe("TimeGridPager", () => {
     rerender(<Pager page="b" />);
     expect(["previous", "next", "far2", "far-3"].map(el)).toEqual(copies);
     expect(el("next").scrollTop).toBe(60);
+  });
+
+  describe("what counts as a landing", () => {
+    const COLUMN = 100;
+
+    function settledAt(left: number, gesture?: () => void) {
+      vi.useFakeTimers();
+      const onPage = vi.fn();
+      render(<Pager page="a" onPage={onPage} />);
+      const live = row().querySelector<HTMLElement>("[data-kloq-live-page]")!;
+      vi.spyOn(live, "offsetLeft", "get").mockReturnValue(2800);
+      vi.spyOn(row().querySelector("[data-pager-snap]")!, "getBoundingClientRect").mockReturnValue({ width: COLUMN } as DOMRect);
+      gesture?.();
+      row().scrollLeft = left;
+      fireEvent.scroll(row());
+      vi.advanceTimersByTime(200);
+      return onPage;
+    }
+
+    it("a resize at launch that leaves the row 21 days off moves no date, and puts the row back", () => {
+      const onPage = settledAt(2800 - 21 * COLUMN);
+      expect(onPage).not.toHaveBeenCalled();
+      expect(row().scrollLeft).toBe(2800);
+      expect(row().dataset.paging).toBeUndefined();
+    });
+
+    it("a sideways wheel makes it a swipe", () => {
+      const onPage = settledAt(2800 + 3 * COLUMN, () => fireEvent.wheel(row(), { deltaX: 40 }));
+      expect(onPage).toHaveBeenCalledExactlyOnceWith(3);
+    });
+
+    it("so does a finger", () => {
+      const onPage = settledAt(2800 - 2 * COLUMN, () => fireEvent.touchMove(row()));
+      expect(onPage).toHaveBeenCalledExactlyOnceWith(-2);
+    });
+
+    it("a vertical wheel doesn't", () => {
+      const onPage = settledAt(2800 + 3 * COLUMN, () => fireEvent.wheel(row(), { deltaY: 40 }));
+      expect(onPage).not.toHaveBeenCalled();
+    });
+
+    it("a swipe that came to nothing doesn't count for a later resize", () => {
+      const onPage = settledAt(2800, () => fireEvent.wheel(row(), { deltaX: 1 }));
+      row().scrollLeft = 2800 - 21 * COLUMN;
+      fireEvent.scroll(row());
+      vi.advanceTimersByTime(200);
+      expect(onPage).not.toHaveBeenCalled();
+    });
+
+    it("settledDays waits for a swipe between two days", () => {
+      expect(settledDays(true, 150, COLUMN)).toBeNull();
+      expect(settledDays(false, 150, COLUMN)).toBe(0);
+    });
   });
 
   it("bounds the track to nine pages, however wide a window it's in", () => {

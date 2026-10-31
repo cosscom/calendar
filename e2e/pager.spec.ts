@@ -20,6 +20,8 @@ async function swipe(page: Page, columns: number) {
   await page.evaluate((columns) => {
     const row = document.querySelector<HTMLElement>("[data-pager-root] .group\\/pager")!;
     const width = row.querySelector("[data-pager-snap]")!.getBoundingClientRect().width;
+    // what a trackpad's first event says; the scroll itself is the browser's, on the real snap points
+    row.dispatchEvent(new WheelEvent("wheel", { deltaX: columns, bubbles: true }));
     row.scrollBy({ left: columns * width, behavior: "smooth" });
   }, columns);
   await expect.poll(() => firstDay(page)).not.toBe(before);
@@ -40,6 +42,35 @@ const trackPages = (page: Page) =>
     const row = document.querySelector<HTMLElement>("[data-pager-root] .group\\/pager")!;
     return { scrollable: row.scrollWidth / row.clientWidth, track: row.firstElementChild!.clientWidth / row.clientWidth };
   });
+
+test.describe("calendar pager at launch", () => {
+  const launch = async (page: Page) => {
+    await page.addInitScript(() => {
+      localStorage.setItem("kloq-demo-onboarded", "1");
+    });
+    await page.goto("/demo", { waitUntil: "commit" });
+    await page.locator("[data-pager-root]").waitFor({ state: "attached" });
+  };
+
+  test("a window that's sized during startup stays on today", async ({ page }) => {
+    await page.setViewportSize({ width: 1100, height: 800 });
+    await launch(page);
+    await page.locator("[data-cal-event]").first().waitFor({ state: "visible" });
+    await page.waitForTimeout(600);
+    const today = await firstDay(page);
+
+    for (const [from, delay] of [[120, 0], [120, 150], [120, 400], [300, 150], [300, 400], [1600, 400]] as const) {
+      await page.evaluate(() => localStorage.clear());
+      await page.setViewportSize({ width: from, height: 800 });
+      await launch(page);
+      await page.waitForTimeout(delay);
+      await page.setViewportSize({ width: 1100, height: 800 });
+      await page.waitForTimeout(1000);
+      expect(await firstDay(page), `from ${from}px after ${delay}ms`).toBe(today);
+      expect((await rowOffset(page)).columns).toBe(0);
+    }
+  });
+});
 
 test.describe("calendar pager", () => {
   test("the track stays nine pages wide through many landings, each by one day", async ({ page }) => {
@@ -122,6 +153,17 @@ test.describe("calendar pager", () => {
     expect(await rowOffset(page)).toEqual({ columns: 0, paging: false });
   });
 
+  test("a real wheel swipe lands", async ({ page }) => {
+    await ready(page);
+    const before = await firstDay(page);
+    const box = (await page.locator("[data-kloq-live-page] [data-cal-canvas]").boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + 100);
+    await page.mouse.wheel(box.width / 3, 0);
+    await expect.poll(() => firstDay(page)).not.toBe(before);
+    await page.waitForTimeout(400);
+    expect(await rowOffset(page)).toEqual({ columns: 0, paging: false });
+  });
+
   test("the gutter and the copies stay with the live page's scroll", async ({ page }) => {
     await ready(page);
     const scrolled = await page.evaluate(async () => {
@@ -138,6 +180,7 @@ test.describe("calendar pager", () => {
       live.scrollTop = 300;
       await frame();
       await frame();
+      row.dispatchEvent(new WheelEvent("wheel", { deltaX: 40, bubbles: true }));
       row.scrollLeft += row.querySelector("[data-pager-snap]")!.getBoundingClientRect().width;
       await frame();
       await frame();

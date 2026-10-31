@@ -16,6 +16,16 @@ const PAGE = "absolute inset-y-0 flex min-h-0 flex-col";
 const at = (n: number, column: string) => ({ left: `calc(${n} * ${column})`, width: "100cqw" });
 
 /**
+ * The days a settled row has moved from the live page, or null while it's between two. A resize or
+ * a late layout moves the row against the live page too, and only a swipe may move the date.
+ */
+export function settledDays(swiping: boolean, off: number, width: number): number | null {
+  if (!swiping) return 0;
+  const days = Math.round(off / width);
+  return Math.abs(off - days * width) < 2 ? days : null;
+}
+
+/**
  * A native scroll-snap strip with fixed day-column snap points and overlapping page copies.
  * The live page follows the landed slot without moving the scroll position.
  */
@@ -109,27 +119,40 @@ export function TimeGridPager({
     if (!enabled || !row) return;
     let timer = 0;
     let scrolled = 0;
+    let swiping = false;
     const settle = () => {
       const live = liveRef.current;
       if (!live || swiped.current) return;
       const off = row.scrollLeft - live.offsetLeft;
       const width = row.querySelector<HTMLElement>("[data-pager-snap]")?.getBoundingClientRect().width ?? 0;
       if (!width) return;
-      const days = Math.round(off / width);
-      if (Math.abs(off - days * width) >= 2) return;
+      const days = settledDays(swiping, off, width);
+      if (days === null) return;
+      swiping = false;
       delete row.dataset.paging;
-      if (!days) return;
+      if (!days) {
+        if (Math.abs(off) >= 2) row.scrollLeft = live.offsetLeft;
+        return;
+      }
       swiped.current = days;
       onPageRef.current(days);
     };
     const onScroll = () => {
       const live = liveRef.current;
-      if (live && Math.abs(row.scrollLeft - live.offsetLeft) >= 2 && !("paging" in row.dataset)) {
+      if (swiping && live && Math.abs(row.scrollLeft - live.offsetLeft) >= 2 && !("paging" in row.dataset)) {
         row.dataset.paging = "";
         followCopies();
       }
       window.clearTimeout(timer);
       timer = window.setTimeout(settle, SETTLE_MS);
+    };
+    const onGesture = () => {
+      swiping = true;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(settle, SETTLE_MS);
+    };
+    const onWheel = (e: WheelEvent) => {
+      if (e.deltaX !== 0) onGesture();
     };
     // the gutter is on screen; the copies aren't until the row moves, and a vertical flick can still be running when it does
     const onVerticalScroll = () => {
@@ -144,6 +167,10 @@ export function TimeGridPager({
       if (live && !("paging" in row.dataset)) row.scrollLeft = live.offsetLeft;
     });
     resized.observe(row);
+    // the track also changes with the scrollbar's width, which leaves the row as it is
+    if (row.firstElementChild) resized.observe(row.firstElementChild);
+    row.addEventListener("wheel", onWheel, { passive: true });
+    row.addEventListener("touchmove", onGesture, { passive: true });
     row.addEventListener("scroll", onScroll, { passive: true });
     row.addEventListener("scrollend", settle);
     scroller?.addEventListener("scroll", onVerticalScroll, { passive: true });
@@ -151,6 +178,8 @@ export function TimeGridPager({
       window.clearTimeout(timer);
       window.clearTimeout(scrolled);
       resized.disconnect();
+      row.removeEventListener("wheel", onWheel);
+      row.removeEventListener("touchmove", onGesture);
       row.removeEventListener("scroll", onScroll);
       row.removeEventListener("scrollend", settle);
       scroller?.removeEventListener("scroll", onVerticalScroll);
