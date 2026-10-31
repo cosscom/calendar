@@ -7,6 +7,7 @@ const SETTLE_MS = 140;
 const SPAN = 50;
 // a fast flick's momentum can carry past the copies; pages this far out get a placeholder so it never shows blank
 const REACH = 4;
+const SCROLLER = "[data-pager-scroll]";
 
 const PAGE = "absolute inset-y-0 flex min-h-0 flex-col";
 const at = (n: number, column: string) => ({ left: `calc(${n} * ${column})`, width: "100cqw" });
@@ -44,6 +45,8 @@ export function TimeGridPager({
 }) {
   const rowRef = useRef<HTMLDivElement>(null);
   const liveRef = useRef<HTMLDivElement>(null);
+  const gutterRef = useRef<HTMLDivElement>(null);
+  const followers = useRef<{ gutter: HTMLElement | null; copies: HTMLElement[] }>({ gutter: null, copies: [] });
   const onPageRef = useLatest(onPage);
   // the swipe that moved the date, until its render has landed
   const swiped = useRef(0);
@@ -51,6 +54,8 @@ export function TimeGridPager({
   const middle = SPAN * columns;
   const column = `((100cqw - var(--kloq-gutter-width) - var(--kloq-scrollbar-width, 0px)) / ${columns})`;
 
+  // every slot keeps its node: WebKit re-snaps to the same index after a layout, so a list that slides
+  // with the live page carries the row one slot on from each landing
   const snapPoints = useMemo(
     () =>
       Array.from({ length: slots }, (_, n) => (
@@ -68,9 +73,14 @@ export function TimeGridPager({
     setShown({ page, slot, columns });
   }
 
-  const followLive = () => {
+  const followGutter = () => {
+    const { gutter } = followers.current;
+    if (gutter) gutter.scrollTop = scrollRef.current?.scrollTop ?? 0;
+  };
+
+  const followCopies = () => {
     const top = scrollRef.current?.scrollTop ?? 0;
-    for (const el of rowRef.current?.parentElement?.querySelectorAll<HTMLElement>("[data-pager-scroll]") ?? []) el.scrollTop = top;
+    for (const el of followers.current.copies) el.scrollTop = top;
   };
 
   useLayoutEffect(() => {
@@ -80,7 +90,12 @@ export function TimeGridPager({
     // a swipe already put the live page where the row is; anything else jumps to it
     if (!swiped.current || Math.abs(row.scrollLeft - live.offsetLeft) >= 2) row.scrollLeft = live.offsetLeft;
     swiped.current = 0;
-    followLive();
+    followers.current = {
+      gutter: gutterRef.current?.querySelector<HTMLElement>(SCROLLER) ?? null,
+      copies: Array.from(row.querySelectorAll<HTMLElement>(SCROLLER)),
+    };
+    followGutter();
+    followCopies();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, enabled]);
 
@@ -89,6 +104,7 @@ export function TimeGridPager({
     const scroller = scrollRef.current;
     if (!enabled || !row) return;
     let timer = 0;
+    let scrolled = 0;
     const settle = () => {
       const live = liveRef.current;
       if (!live || swiped.current) return;
@@ -104,9 +120,19 @@ export function TimeGridPager({
     };
     const onScroll = () => {
       const live = liveRef.current;
-      if (live && Math.abs(row.scrollLeft - live.offsetLeft) >= 2) row.dataset.paging = "";
+      if (live && Math.abs(row.scrollLeft - live.offsetLeft) >= 2 && !("paging" in row.dataset)) {
+        row.dataset.paging = "";
+        followCopies();
+      }
       window.clearTimeout(timer);
       timer = window.setTimeout(settle, SETTLE_MS);
+    };
+    // the gutter is on screen; the copies aren't until the row moves, and a vertical flick can still be running when it does
+    const onVerticalScroll = () => {
+      followGutter();
+      window.clearTimeout(scrolled);
+      if ("paging" in row.dataset) followCopies();
+      else scrolled = window.setTimeout(followCopies, SETTLE_MS);
     };
     // a resize moves every slot; keep the live page in view
     const resized = new ResizeObserver(() => {
@@ -116,13 +142,14 @@ export function TimeGridPager({
     resized.observe(row);
     row.addEventListener("scroll", onScroll, { passive: true });
     row.addEventListener("scrollend", settle);
-    scroller?.addEventListener("scroll", followLive, { passive: true });
+    scroller?.addEventListener("scroll", onVerticalScroll, { passive: true });
     return () => {
       window.clearTimeout(timer);
+      window.clearTimeout(scrolled);
       resized.disconnect();
       row.removeEventListener("scroll", onScroll);
       row.removeEventListener("scrollend", settle);
-      scroller?.removeEventListener("scroll", followLive);
+      scroller?.removeEventListener("scroll", onVerticalScroll);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, scrollRef, onPageRef]);
@@ -134,7 +161,7 @@ export function TimeGridPager({
       const n = slot + offset * columns;
       if (Math.abs(offset) < 2 || n < 0 || n >= slots) continue;
       out.push(
-        <div key={n} inert aria-hidden className={PAGE} style={at(n, column)}>
+        <div key={offset} inert aria-hidden className={PAGE} style={at(n, column)}>
           {placeholder(offset)}
         </div>,
       );
@@ -155,16 +182,16 @@ export function TimeGridPager({
         <div ref={liveRef} data-kloq-live-page className={`${PAGE} z-10 [&_[data-pager-strip]]:after:pointer-events-none [&_[data-pager-strip]]:after:absolute [&_[data-pager-strip]]:after:inset-y-0 [&_[data-pager-strip]]:after:right-0 [&_[data-pager-strip]]:after:z-10 [&_[data-pager-strip]]:after:w-(--kloq-scrollbar-width) [&_[data-pager-strip]]:after:bg-background`} style={at(slot, column)}>
           {children}
         </div>
-        <div key={slot - columns} inert aria-hidden className={PAGE} style={at(slot - columns, column)}>
+        <div inert aria-hidden className={PAGE} style={at(slot - columns, column)}>
           {previous}
         </div>
-        <div key={slot + columns} inert aria-hidden className={PAGE} style={at(slot + columns, column)}>
+        <div inert aria-hidden className={PAGE} style={at(slot + columns, column)}>
           {next}
         </div>
         {placeholders}
       </div>
     </div>
-    <div aria-hidden inert className="pointer-events-none absolute inset-y-0 left-0 z-20 w-(--kloq-gutter-width) overflow-hidden bg-background">
+    <div ref={gutterRef} aria-hidden inert className="pointer-events-none absolute inset-y-0 left-0 z-20 w-(--kloq-gutter-width) overflow-hidden bg-background">
       <div className="flex h-full flex-col" style={{ width: "100cqw" }}>{gutter}</div>
     </div>
     </div>

@@ -115,6 +115,7 @@ import { useDragEngine } from "./use-drag-engine";
 import { WeekGrid, WeekGridFrame } from "./week-grid";
 import { DayHeaderRow, PageCopy, PagePlaceholder } from "./page-copy";
 import { TimeGridPager } from "./time-grid-pager";
+import { DEFAULT_WORKING_HOURS } from "../timeline/timeline-shade";
 import { byResourceId, type Lane, type LaneAdapter } from "../lib/lane";
 import { resolveWindow, type TimelineWindowConfig } from "../lib/timeline-window";
 import { TimelineApp } from "../timeline/timeline-app";
@@ -286,7 +287,7 @@ export function CalendarApp({
   persistence,
   designMode = true,
   commandPalette = true,
-  workingHours = { start: 9, end: 17 },
+  workingHours = DEFAULT_WORKING_HOURS,
   onEventClick,
   globalShortcuts = false,
   hourHeight,
@@ -795,6 +796,13 @@ function CalendarAppInner({
     });
     return { previous: page(neighbours.previous), next: page(neighbours.next) };
   }, [paging, neighbours, coloured, g.dayStartMin, g.dayEndMin, g.displayZone]);
+  const pageCopies = useMemo(() => {
+    if (!neighbourPages) return null;
+    const copy = ({ view, projection }: typeof neighbourPages.previous) => (
+      <PageCopy view={view} projection={projection} showWeekNumbers={showWeekNumbers} workingHours={workingHours} cramped={cramped} />
+    );
+    return { previous: copy(neighbourPages.previous), next: copy(neighbourPages.next) };
+  }, [neighbourPages, showWeekNumbers, workingHours, cramped]);
   const pageKey = `${view.days[0]?.toDateString()}:${view.dayCount}`;
   const gutter = useMemo(
     () => <PageCopy view={view} projection={EMPTY_PROJECTION} showWeekNumbers={showWeekNumbers} workingHours={workingHours} cramped={cramped} />,
@@ -1377,8 +1385,8 @@ function CalendarAppInner({
                 page={pageKey}
                 onPage={shiftDays}
                 scrollRef={scrollRef}
-                previous={neighbourPages ? <PageCopy view={neighbourPages.previous.view} projection={neighbourPages.previous.projection} showWeekNumbers={showWeekNumbers} workingHours={workingHours} cramped={cramped} /> : null}
-                next={neighbourPages ? <PageCopy view={neighbourPages.next.view} projection={neighbourPages.next.projection} showWeekNumbers={showWeekNumbers} workingHours={workingHours} cramped={cramped} /> : null}
+                previous={pageCopies?.previous}
+                next={pageCopies?.next}
                 placeholder={placeholderPage}
               >
               {!ready ? (

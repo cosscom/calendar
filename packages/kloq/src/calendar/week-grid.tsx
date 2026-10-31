@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef } from "react";
 import type React from "react";
 import type { EventLayout } from "./event-block";
 import { useSlots } from "./slots";
@@ -94,7 +94,7 @@ export function WeekGridFrame() {
   );
 }
 
-export function WeekGrid({
+export const WeekGrid = memo(function WeekGrid({
   events,
   dayCount,
   dayNamesShort,
@@ -352,4 +352,4 @@ export function WeekGrid({
       </ContextMenu>
     </div>
   );
-}
+});

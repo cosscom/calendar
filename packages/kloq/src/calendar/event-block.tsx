@@ -50,14 +50,24 @@ export interface EventBlockProps {
 }
 
 
+const sameList = (a: unknown[], b: unknown[]): boolean =>
+  a.length === b.length && a.every((item, i) => sameShallow(item, b[i]));
+
 const sameShallow = (a: unknown, b: unknown): boolean => {
   if (Object.is(a, b)) return true;
   if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
-  if (Array.isArray(a) || Array.isArray(b)) return false;
+  if (Array.isArray(a) || Array.isArray(b))
+    return Array.isArray(a) && Array.isArray(b) && sameList(a, b);
   const ra = a as Record<string, unknown>;
   const rb = b as Record<string, unknown>;
   const keys = Object.keys(ra);
-  return keys.length === Object.keys(rb).length && keys.every((k) => Object.is(ra[k], rb[k]));
+  return (
+    keys.length === Object.keys(rb).length &&
+    keys.every((k) => {
+      const [x, y] = [ra[k], rb[k]];
+      return Object.is(x, y) || (Array.isArray(x) && Array.isArray(y) && sameList(x, y));
+    })
+  );
 };
 
 /** Field-equal placements: a re-projection hands every block a new object for the same event. */

@@ -46,7 +46,7 @@ import { autoScrollDelta } from "../lib/edge-autoscroll";
 import { useLatest } from "../lib/use-latest";
 
 import { EDGE_ZONE, EDGE_MAX_V, EASE, LABEL_FLIP_H, LANE_ROW_H, RESIZE_PUSH, ALIGN_PX, TOUCH_THRESHOLD_PX, BASEUI_LONG_PRESS_MOVE_PX, TOUCH_CREATE_MIN } from "../lib/drag-engine/constants";
-import { capturePointer, landCommit, segmentSiblings, setTransformAll, animateAll, springHomeFrom, liftFrom, LIFT_REST } from "../lib/drag-engine/dom";
+import { capturePointer, landCommit, segmentSiblings, setAttr, setLift, setStyle, setText, setTransformAll, animateAll, springHomeFrom, liftFrom, LIFT_REST } from "../lib/drag-engine/dom";
 import type { CreateDrag, LaneCreateDrag, LaneMoveDrag, LaneResizeDrag, MoveDrag, ResizeDrag, Drag, PressMode, Shared, DragEngineOpts } from "../lib/drag-engine/types";
 export type { CommitResult } from "../lib/drag-engine/types";
 
@@ -77,12 +77,15 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
 
   // -- geometry ------------------------------------------------------------
 
-  const geom = () => {
+  const measureGeom = () => {
     const canvas = optsRef.current.canvasRef.current!;
     const rect = canvas.getBoundingClientRect();
     const colWidth = rect.width / vc();
     return { canvas, rect, colWidth };
   };
+
+  let frameGeom: ReturnType<typeof measureGeom> | null = null;
+  const geom = () => frameGeom ?? measureGeom();
 
   const laneGeom = () => {
     const lane = optsRef.current.laneRef.current!;
@@ -397,7 +400,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
     showGuides([t.startMin, t.endMin]);
     const label = draft.querySelector<HTMLElement>("[data-slot=draft-label]");
     if (label) {
-      label.textContent = g().formatRange(t.startMin, t.endMin);
+      setText(label, g().formatRange(t.startMin, t.endMin));
       const outside = targetH < LABEL_FLIP_H ? (t.inverted ? "top" : "bottom") : "";
       if (outside) draft.setAttribute("data-label-outside", outside);
       else draft.removeAttribute("data-label-outside");
@@ -435,7 +438,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
     laneDraft.style.left = `${d.vLeft}px`;
     laneDraft.style.width = `${d.vWidth}px`;
     const label = laneDraft.querySelector<HTMLElement>("[data-slot=draft-label]");
-    if (label) label.textContent = formatDaySpan(lo, hi, optsRef.current.view.namesShort);
+    if (label) setText(label, formatDaySpan(lo, hi, optsRef.current.view.namesShort));
   }
 
   // grid draft → lane chip: FLIP from the grid draft's rect while the grid draft hides
@@ -668,13 +671,13 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
       if (!el) continue;
       if (i < shown.length) {
         const m = shown[i];
-        el.style.top = `${g().minutesToPx(m)}px`;
-        el.setAttribute("data-time", g().formatMinutes(m));
-        if (candidates.includes(m)) el.setAttribute("data-aligned", "");
+        setStyle(el, "top", `${g().minutesToPx(m)}px`);
+        setAttr(el, "data-time", g().formatMinutes(m));
+        if (candidates.includes(m)) setAttr(el, "data-aligned", "");
         else el.removeAttribute("data-aligned");
         el.removeAttribute("hidden");
       } else {
-        el.setAttribute("hidden", "");
+        setAttr(el, "hidden", "");
       }
     }
   }
@@ -793,8 +796,8 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
     d.jiggleT = now;
     stepJiggle(d.jiggle, { vx: s.vx, vy: s.vy, dt, tilt });
     const lift = liftOf(d.jiggle).toFixed(3);
-    d.node.style.setProperty("--kloq-lift", lift);
-    if (d.kind === "move") for (const sib of d.siblings) sib.style.setProperty("--kloq-lift", lift);
+    setLift(d.node, lift);
+    if (d.kind === "move") for (const sib of d.siblings) setLift(sib, lift);
     return jiggleTransform(d.jiggle);
   }
 
@@ -821,11 +824,11 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
     }
     let t3 = `translate(${d.vDx}px, ${d.vDy}px)`;
     if (!s.reduced) t3 += stepLift(d, true);
-    d.node.style.transform = t3;
-    for (const sib of d.siblings) sib.style.transform = t3;
+    setStyle(d.node, "transform", t3);
+    for (const sib of d.siblings) setStyle(sib, "transform", t3);
     if (d.timeEl) {
       const duration = d.event.endMin - d.event.startMin;
-      d.timeEl.textContent = g().formatRange(d.targetStartMin, d.targetStartMin + duration);
+      setText(d.timeEl, g().formatRange(d.targetStartMin, d.targetStartMin + duration));
     }
   }
 
@@ -967,18 +970,13 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
       c.style.height = `${Math.max(g().durationToPx(over) - 2, 4)}px`;
       setCutCorners(c, d.edge === "end" ? "start" : "end", true);
       const ghostTime = c.querySelector<HTMLElement>("[data-slot=event-time]");
-      if (ghostTime)
-        ghostTime.textContent = g().formatRange(
-          d.targetStartMin,
-          d.targetEndMin,
-        );
+      if (ghostTime) setText(ghostTime, g().formatRange(d.targetStartMin, d.targetEndMin));
     } else {
       dropResizeOverflow(d);
-      d.node.style.top = `${d.vTop}px`;
-      d.node.style.height = `${Math.max(d.vHeight - 2, 14)}px`;
+      setStyle(d.node, "top", `${d.vTop}px`);
+      setStyle(d.node, "height", `${Math.max(d.vHeight - 2, 14)}px`);
     }
-    if (d.timeEl)
-      d.timeEl.textContent = g().formatRange(d.targetStartMin, d.targetEndMin);
+    if (d.timeEl) setText(d.timeEl, g().formatRange(d.targetStartMin, d.targetEndMin));
   }
 
   // -- lane flows (all coords in lane px) ----------------------------------
@@ -1146,7 +1144,14 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
     s.velocity *= 0.92;
     s.vx *= 0.92;
     s.vy *= 0.92;
-    if (d.moved) {
+    if (d.moved) renderFrame(d, inLane);
+    s.raf = requestAnimationFrame(tick);
+  }
+
+  function renderFrame(d: Drag, inLane: boolean) {
+    // after the auto-scroll, which moves the canvas, and before this frame's writes, or reading it forces a layout
+    if (!inLane) frameGeom = measureGeom();
+    try {
       if (d.kind === "create") {
         renderDraft(d);
         publish("drag:frame", createFrame(d));
@@ -1172,8 +1177,9 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
         renderLaneResize(d);
         publish("drag:frame", laneResizeFrame(d));
       }
+    } finally {
+      frameGeom = null;
     }
-    s.raf = requestAnimationFrame(tick);
   }
 
   function startLoop() {

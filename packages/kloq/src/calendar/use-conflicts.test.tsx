@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { useConflicts } from "./use-conflicts";
-import { InternalStore } from "../lib/calendar-store";
+import { controlledStore, InternalStore } from "../lib/calendar-store";
 import type { CalEvent } from "../lib/calendar-types";
 import * as conflicts from "../lib/conflicts";
 
@@ -55,6 +55,23 @@ describe("useConflicts", () => {
     // the spy does see scans: one that matters is counted
     act(() => store.update("a", { end: "2026-02-09T10:15:00Z" }));
     expect(scan).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps its memory across a controlled calendar's new facade for each list", () => {
+    const facade = (events: CalEvent[]) => controlledStore(events, () => {});
+    const hook = renderHook(({ store }) => useConflicts(store, "a", "sam@example.com"), {
+      initialProps: { store: facade(seeds) },
+    });
+    const before = hook.result.current;
+    const scan = vi.spyOn(conflicts, "conflictsFor");
+    const typed = seeds.map((e) => (e.id === "a" ? { ...e, title: "Stand-up" } : e));
+    hook.rerender({ store: facade(typed) });
+    expect(scan).not.toHaveBeenCalled();
+    expect(hook.result.current).toBe(before);
+    const moved = typed.map((e) => (e.id === "b" ? { ...e, start: "2026-02-09T15:00:00Z", end: "2026-02-09T16:00:00Z" } : e));
+    hook.rerender({ store: facade(moved) });
+    expect(scan).toHaveBeenCalledTimes(1);
+    expect(hook.result.current).toEqual([]);
   });
 
   it("rescans when the event moves, and when another event changes", () => {

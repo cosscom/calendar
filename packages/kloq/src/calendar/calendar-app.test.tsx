@@ -450,3 +450,20 @@ describe("<Kloq> on the server", () => {
     cleanup();
   });
 });
+
+describe("week grids and a host render", () => {
+  it("re-renders no grid when the host renders with the same props", () => {
+    const events = [timed("a", 2, 9, 10)];
+    const onEventsChange = vi.fn();
+    const TimeGutter = vi.fn(() => null);
+    const components = { TimeGutter };
+    const host = (
+      <Kloq events={events} onEventsChange={onEventsChange} view="week" date={ANCHOR} persistence={false} components={components} />
+    );
+    const r = render(host);
+    const drawn = TimeGutter.mock.calls.length;
+    expect(drawn).toBeGreaterThan(0);
+    r.rerender(<Kloq events={events} onEventsChange={onEventsChange} view="week" date={ANCHOR} persistence={false} components={components} />);
+    expect(TimeGutter.mock.calls.length).toBe(drawn);
+  });
+});

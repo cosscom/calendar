@@ -1,4 +1,4 @@
-import { useMemo, useSyncExternalStore } from "react";
+import { useCallback, useMemo, useSyncExternalStore } from "react";
 import type { KloqStore } from "../lib/calendar-store";
 import type { CalEvent } from "../lib/calendar-types";
 import { parseInstant } from "../lib/calendar-types";
@@ -18,12 +18,12 @@ const shape = (e: CalEvent | undefined) =>
     : "";
 
 /** A snapshot reader with its own memory, so the store can be asked on every change for free. */
-function conflictSelector(store: KloqStore, id: string, viewer: string | undefined) {
+function conflictSelector(id: string, viewer: string | undefined) {
   let seen: readonly CalEvent[] | null = null;
   let own = "";
   let value = NONE;
   let scope: ConflictScope | undefined;
-  return () => {
+  return (store: KloqStore) => {
     const events = store.getSnapshot();
     // a resource view on this store narrows a conflict to bookings that share a lane
     const sameResource = conflictScopeOf(store);
@@ -73,6 +73,8 @@ export function useConflicts(
   id: string,
   viewer: string | undefined,
 ): CalEvent[] {
-  const getSnapshot = useMemo(() => conflictSelector(store, id, viewer), [store, id, viewer]);
+  // outlives the store: a controlled calendar gets a new facade for every list of events
+  const select = useMemo(() => conflictSelector(id, viewer), [id, viewer]);
+  const getSnapshot = useCallback(() => select(store), [select, store]);
   return useSyncExternalStore(store.subscribe, getSnapshot, () => NONE);
 }
