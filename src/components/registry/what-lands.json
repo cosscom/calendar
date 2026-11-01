@@ -1,16 +1,16 @@
 {
-  "files": 200,
-  "lines": 42033,
+  "files": 201,
+  "lines": 42289,
   "dirs": [
     {
       "path": "calendar/",
       "files": 66,
-      "lines": 18247
+      "lines": 18436
     },
     {
       "path": "lib/",
-      "files": 70,
-      "lines": 12390
+      "files": 71,
+      "lines": 12425
     },
     {
       "path": "timeline/",
@@ -23,19 +23,19 @@
       "lines": 3637
     },
     {
+      "path": "styles/",
+      "files": 3,
+      "lines": 1718
+    },
+    {
       "path": "design-mode/",
       "files": 15,
       "lines": 1700
     },
     {
-      "path": "styles/",
-      "files": 3,
-      "lines": 1687
-    },
-    {
       "path": "index.ts",
       "files": 1,
-      "lines": 580
+      "lines": 581
     },
     {
       "path": "test/",

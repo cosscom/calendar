@@ -522,6 +522,15 @@ interface MonthDrag {
   vy: number;
   raf: number;
   reduced: boolean;
+  /** day cells as measured when the chip was picked up; null once a scroll or resize moves them */
+  cells: MonthCell[] | null;
+  table: Element | null;
+  stopWatching: () => void;
+}
+
+interface MonthCell {
+  el: HTMLElement;
+  rect: DOMRect;
 }
 
 const LIFT_Z = "60";
@@ -536,6 +545,18 @@ function monthCellAt(x: number, y: number): HTMLElement | null {
 function monthDayAt(x: number, y: number): number | null {
   const day = monthCellAt(x, y)?.dataset.monthDay;
   return day === undefined ? null : Number(day);
+}
+
+function measureCells(table: Element | null): MonthCell[] {
+  return Array.from(table?.querySelectorAll<HTMLElement>("[data-month-day]") ?? [], (el) => ({
+    el,
+    rect: el.getBoundingClientRect(),
+  }));
+}
+
+function cellUnder(cells: MonthCell[], x: number, y: number): HTMLElement | null {
+  const hit = cells.find(({ rect }) => x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom);
+  return hit?.el ?? null;
 }
 
 const MonthChipBar = memo(function MonthChipBar({
@@ -599,6 +620,16 @@ const MonthChipBar = memo(function MonthChipBar({
       });
     d.lift = lift;
     d.origin = rect;
+    d.table = node.closest('[role="table"]');
+    const remeasure = () => {
+      d.cells = null;
+    };
+    window.addEventListener("resize", remeasure);
+    window.addEventListener("scroll", remeasure, { capture: true, passive: true });
+    d.stopWatching = () => {
+      window.removeEventListener("resize", remeasure);
+      window.removeEventListener("scroll", remeasure, { capture: true });
+    };
     const frame = () => {
       const dd = drag.current;
       if (!dd || dd.lift !== lift) return;
@@ -614,7 +645,7 @@ const MonthChipBar = memo(function MonthChipBar({
         lift.style.setProperty("--kloq-lift", liftOf(dd.jiggle).toFixed(3));
       }
       lift.style.transform = tf;
-      washCell(monthCellAt(dd.x, dd.y));
+      washCell(cellUnder((dd.cells ??= measureCells(dd.table)), dd.x, dd.y));
       dd.raf = requestAnimationFrame(frame);
     };
     d.raf = requestAnimationFrame(frame);
@@ -644,6 +675,7 @@ const MonthChipBar = memo(function MonthChipBar({
     if (!d) return;
     drag.current = null;
     cancelAnimationFrame(d.raf);
+    d.stopWatching();
     d.hover?.removeAttribute("data-month-drop");
     if (!d.moved || !d.lift || !d.origin) return;
     suppressClick.current = true;
@@ -741,6 +773,9 @@ const MonthChipBar = memo(function MonthChipBar({
               vy: 0,
               raf: 0,
               reduced: prefersReducedMotion(),
+              cells: null,
+              table: null,
+              stopWatching: () => {},
             };
           },
           onPointerMove: (e: React.PointerEvent<HTMLButtonElement>) => {

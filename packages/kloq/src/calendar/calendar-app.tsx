@@ -54,7 +54,6 @@ import {
   type KloqChrome,
 } from "./chrome";
 import { type NavigationKeys } from "../lib/navigation";
-import type { ViewDescriptor } from "../lib/view";
 import type { Keymap } from "../lib/keymap";
 import { densityByDay, type DayLoad } from "../lib/year-grid";
 import { attendeeStatus, findAttendee } from "../lib/attendees";
@@ -115,6 +114,7 @@ import { useDragEngine } from "./use-drag-engine";
 import { WeekGrid, WeekGridFrame } from "./week-grid";
 import { DayHeaderRow, PageCopy, PagePlaceholder } from "./page-copy";
 import { TimeGridPager } from "./time-grid-pager";
+import { DEFAULT_WORKING_HOURS } from "../timeline/timeline-shade";
 import { byResourceId, type Lane, type LaneAdapter } from "../lib/lane";
 import { resolveWindow, type TimelineWindowConfig } from "../lib/timeline-window";
 import { TimelineApp } from "../timeline/timeline-app";
@@ -286,7 +286,7 @@ export function CalendarApp({
   persistence,
   designMode = true,
   commandPalette = true,
-  workingHours = { start: 9, end: 17 },
+  workingHours = DEFAULT_WORKING_HOURS,
   onEventClick,
   globalShortcuts = false,
   hourHeight,
@@ -783,24 +783,28 @@ function CalendarAppInner({
   const placed = timelinePlaced ?? projected.all;
 
   const paging = neighbours !== null && isClient && ready;
-  const neighbourPages = useMemo(() => {
-    if (!paging || !neighbours) return null;
-    const page = (v: ViewDescriptor) => ({
-      view: v,
-      projection: projectEvents(coloured, v, {
-        dayStartMin: g.dayStartMin,
-        dayEndMin: g.dayEndMin,
-        timeZone: g.displayZone,
-      }),
-    });
-    return { previous: page(neighbours.previous), next: page(neighbours.next) };
-  }, [paging, neighbours, coloured, g.dayStartMin, g.dayEndMin, g.displayZone]);
+  const pageAt = neighbours?.at;
+  const pageCopy = useMemo(() => {
+    const made = new Map<number, ReactNode>();
+    return (offset: number) => {
+      if (!paging || !pageAt) return null;
+      if (!made.has(offset)) {
+        const page = pageAt(offset);
+        const projection = projectEvents(coloured, page, {
+          dayStartMin: g.dayStartMin,
+          dayEndMin: g.dayEndMin,
+          timeZone: g.displayZone,
+        });
+        made.set(offset, <PageCopy view={page} projection={projection} showWeekNumbers={showWeekNumbers} workingHours={workingHours} cramped={cramped} />);
+      }
+      return made.get(offset);
+    };
+  }, [paging, pageAt, coloured, g.dayStartMin, g.dayEndMin, g.displayZone, showWeekNumbers, workingHours, cramped]);
   const pageKey = `${view.days[0]?.toDateString()}:${view.dayCount}`;
   const gutter = useMemo(
     () => <PageCopy view={view} projection={EMPTY_PROJECTION} showWeekNumbers={showWeekNumbers} workingHours={workingHours} cramped={cramped} />,
     [view, showWeekNumbers, workingHours, cramped],
   );
-  const pageAt = neighbours?.at;
   const placeholderPage = useCallback(
     (offset: number) =>
       pageAt ? <PagePlaceholder view={pageAt(offset)} showWeekNumbers={showWeekNumbers} /> : null,
@@ -1377,8 +1381,7 @@ function CalendarAppInner({
                 page={pageKey}
                 onPage={shiftDays}
                 scrollRef={scrollRef}
-                previous={neighbourPages ? <PageCopy view={neighbourPages.previous.view} projection={neighbourPages.previous.projection} showWeekNumbers={showWeekNumbers} workingHours={workingHours} cramped={cramped} /> : null}
-                next={neighbourPages ? <PageCopy view={neighbourPages.next.view} projection={neighbourPages.next.projection} showWeekNumbers={showWeekNumbers} workingHours={workingHours} cramped={cramped} /> : null}
+                copy={pageCopy}
                 placeholder={placeholderPage}
               >
               {!ready ? (

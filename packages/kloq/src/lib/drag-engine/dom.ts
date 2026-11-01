@@ -5,6 +5,23 @@ import type { CommitResult } from "./types";
 import type { PlacedEvent } from "../placement";
 import { withoutSegment } from "../recurrence";
 
+// a drag writes every frame, mostly what's already there
+export const setText = (el: HTMLElement, text: string) => {
+  if (el.textContent !== text) el.textContent = text;
+};
+
+export const setAttr = (el: HTMLElement, name: string, value: string) => {
+  if (el.getAttribute(name) !== value) el.setAttribute(name, value);
+};
+
+export const setStyle = (el: HTMLElement, prop: "top" | "height" | "transform", value: string) => {
+  if (el.style[prop] !== value) el.style[prop] = value;
+};
+
+export const setLift = (el: HTMLElement, lift: string) => {
+  if (el.style.getPropertyValue("--kloq-lift") !== lift) el.style.setProperty("--kloq-lift", lift);
+};
+
 export const capturePointer = (el: Element, pointerId: number) => {
   try {
     el.setPointerCapture(pointerId);

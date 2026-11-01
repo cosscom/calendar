@@ -1,0 +1,244 @@
+// @vitest-environment jsdom
+import { useRef } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { compactPagers } from "../lib/compact-pagers";
+import { pagesNear, settledDays, TimeGridPager } from "./time-grid-pager";
+
+const Scroller = ({ id }: { id: string }) => <div data-pager-scroll data-testid={id} />;
+const placeholder = (offset: number) => <Scroller id={`far${offset}`} />;
+const copy = (offset: number) => <Scroller id={`copy${offset}`} />;
+
+function Pager({ page, columns = 7, onPage = () => {} }: { page: string; columns?: number; onPage?: (days: number) => void }) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  return (
+    <TimeGridPager
+      enabled
+      columns={columns}
+      gutter={<Scroller id="gutter" />}
+      page={page}
+      onPage={onPage}
+      scrollRef={scrollRef}
+      copy={copy}
+      placeholder={placeholder}
+    >
+      <div ref={scrollRef} data-testid="live" />
+    </TimeGridPager>
+  );
+}
+
+const el = (id: string) => screen.getByTestId(id);
+const row = () => el("copy1").closest<HTMLElement>(".group\\/pager")!;
+
+function scrollLive(top: number) {
+  el("live").scrollTop = top;
+  fireEvent.scroll(el("live"));
+}
+
+function pageRow() {
+  fireEvent.wheel(row(), { deltaX: 40 });
+  row().scrollLeft = 300;
+  fireEvent.scroll(row());
+}
+
+describe("TimeGridPager", () => {
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+  });
+
+  it("keeps the gutter, which is always on screen, with the live page on every scroll", () => {
+    render(<Pager page="a" />);
+    scrollLive(120);
+    expect(el("gutter").scrollTop).toBe(120);
+    scrollLive(240);
+    expect(el("gutter").scrollTop).toBe(240);
+  });
+
+  it("leaves the off-screen copies until the scroll ends", () => {
+    vi.useFakeTimers();
+    render(<Pager page="a" />);
+    scrollLive(120);
+    scrollLive(240);
+    for (const id of ["copy-1", "copy1", "far2", "far-4"]) expect(el(id).scrollTop).toBe(0);
+    vi.advanceTimersByTime(200);
+    for (const id of ["copy-1", "copy1", "far2", "far-4"]) expect(el(id).scrollTop).toBe(240);
+  });
+
+  it("brings the copies up to date the moment paging starts", () => {
+    render(<Pager page="a" />);
+    scrollLive(120);
+    pageRow();
+    expect(row().dataset.paging).toBe("");
+    expect(el("copy1").scrollTop).toBe(120);
+  });
+
+  it("keeps the copies with a vertical flick still running while the row moves", () => {
+    render(<Pager page="a" />);
+    pageRow();
+    scrollLive(80);
+    expect(el("copy-1").scrollTop).toBe(80);
+  });
+
+  it("keeps the copies' elements, and their scroll, when a page lands", () => {
+    const { rerender } = render(<Pager page="a" />);
+    const copies = ["copy-1", "copy1", "far2", "far-3"].map(el);
+    scrollLive(60);
+    rerender(<Pager page="b" />);
+    expect(["copy-1", "copy1", "far2", "far-3"].map(el)).toEqual(copies);
+    expect(el("copy1").scrollTop).toBe(60);
+  });
+
+  describe("what counts as a landing", () => {
+    const COLUMN = 100;
+
+    function settledAt(left: number, gesture?: () => void) {
+      vi.useFakeTimers();
+      const onPage = vi.fn();
+      render(<Pager page="a" onPage={onPage} />);
+      const live = row().querySelector<HTMLElement>("[data-kloq-live-page]")!;
+      vi.spyOn(live, "offsetLeft", "get").mockReturnValue(2800);
+      vi.spyOn(row().querySelector("[data-pager-snap]")!, "getBoundingClientRect").mockReturnValue({ width: COLUMN } as DOMRect);
+      gesture?.();
+      row().scrollLeft = left;
+      fireEvent.scroll(row());
+      vi.advanceTimersByTime(200);
+      return onPage;
+    }
+
+    it("a resize at launch that leaves the row 21 days off moves no date, and puts the row back", () => {
+      const onPage = settledAt(2800 - 21 * COLUMN);
+      expect(onPage).not.toHaveBeenCalled();
+      expect(row().scrollLeft).toBe(2800);
+      expect(row().dataset.paging).toBeUndefined();
+    });
+
+    it("a sideways wheel makes it a swipe", () => {
+      const onPage = settledAt(2800 + 3 * COLUMN, () => fireEvent.wheel(row(), { deltaX: 40 }));
+      expect(onPage).toHaveBeenCalledExactlyOnceWith(3);
+    });
+
+    it("so does a finger", () => {
+      const onPage = settledAt(2800 - 2 * COLUMN, () => fireEvent.touchMove(row()));
+      expect(onPage).toHaveBeenCalledExactlyOnceWith(-2);
+    });
+
+    it("a vertical wheel doesn't", () => {
+      const onPage = settledAt(2800 + 3 * COLUMN, () => fireEvent.wheel(row(), { deltaY: 40 }));
+      expect(onPage).not.toHaveBeenCalled();
+    });
+
+    it("a swipe that came to nothing doesn't count for a later resize", () => {
+      const onPage = settledAt(2800, () => fireEvent.wheel(row(), { deltaX: 1 }));
+      row().scrollLeft = 2800 - 21 * COLUMN;
+      fireEvent.scroll(row());
+      vi.advanceTimersByTime(200);
+      expect(onPage).not.toHaveBeenCalled();
+    });
+
+    it("settledDays waits for a swipe between two days", () => {
+      expect(settledDays(true, 150, COLUMN)).toBeNull();
+      expect(settledDays(false, 150, COLUMN)).toBe(0);
+    });
+  });
+
+  describe("a fast swipe", () => {
+    const COLUMN = 100;
+
+    function mounted() {
+      const onPage = vi.fn();
+      render(<Pager page="a" onPage={onPage} />);
+      const scrollBy = vi.fn();
+      row().scrollBy = scrollBy;
+      vi.spyOn(row().querySelector<HTMLElement>("[data-kloq-live-page]")!, "offsetLeft", "get").mockReturnValue(2800);
+      vi.spyOn(row().querySelector("[data-pager-snap]")!, "getBoundingClientRect").mockReturnValue({ width: COLUMN } as DOMRect);
+      return { onPage, scrollBy };
+    }
+
+    function scrollTo(left: number) {
+      fireEvent.wheel(row(), { deltaX: 40 });
+      row().scrollLeft = left;
+      fireEvent.scroll(row());
+    }
+
+    it("draws real pages where the row is, not around the live page", () => {
+      mounted();
+      scrollTo(2800 + 2.5 * 700);
+      for (const id of ["copy1", "copy2", "copy3", "copy4"]) expect(el(id)).toBeTruthy();
+      expect(screen.queryByTestId("copy-1")).toBeNull();
+      expect(screen.queryByTestId("far2")).toBeNull();
+      expect(el("far-1")).toBeTruthy();
+    });
+
+    it("renders nothing while it stays between the same two pages", () => {
+      const copyPage = vi.fn(copy);
+      function Counted() {
+        const scrollRef = useRef<HTMLDivElement>(null);
+        return (
+          <TimeGridPager enabled columns={7} gutter={null} page="a" onPage={() => {}} scrollRef={scrollRef} copy={copyPage} placeholder={placeholder}>
+            <div ref={scrollRef} data-testid="live" />
+          </TimeGridPager>
+        );
+      }
+      render(<Counted />);
+      vi.spyOn(row().querySelector("[data-pager-snap]")!, "getBoundingClientRect").mockReturnValue({ width: COLUMN } as DOMRect);
+      vi.spyOn(row().querySelector<HTMLElement>("[data-kloq-live-page]")!, "offsetLeft", "get").mockReturnValue(2800);
+      scrollTo(2800 + 110);
+      const calls = copyPage.mock.calls.length;
+      scrollTo(2800 + 300);
+      scrollTo(2800 + 500);
+      expect(copyPage.mock.calls.length).toBe(calls);
+    });
+
+    it("goes back to the middle before the end of the track, moving no date and leaving the pages under the viewport", () => {
+      const { onPage, scrollBy } = mounted();
+      const live = row().querySelector<HTMLElement>("[data-kloq-live-page]")!;
+      const before = live.style.left;
+      scrollTo(4500);
+      expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ left: -1700, behavior: "instant" });
+      expect(live.style.left).not.toBe(before);
+      expect(live.style.left).toContain("calc(11 *");
+      expect(onPage).not.toHaveBeenCalled();
+    });
+
+    it("doesn't go back again on the stale position a mid-flight write reads back", () => {
+      const { scrollBy } = mounted();
+      scrollTo(4500);
+      scrollTo(4530);
+      expect(scrollBy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it("collapses to the live page for a view transition, and back", () => {
+    render(<Pager page="a" />);
+    const restore = compactPagers();
+    expect(row().dataset.pagerCompact).toBe("");
+    restore();
+    expect(row().dataset.pagerCompact).toBeUndefined();
+  });
+
+  it("pagesNear takes the pages on screen and one further each way", () => {
+    expect(pagesNear(0)).toEqual({ lo: -1, hi: 1 });
+    expect(pagesNear(0.004)).toEqual({ lo: -1, hi: 1 });
+    expect(pagesNear(2.5)).toEqual({ lo: 1, hi: 4 });
+    expect(pagesNear(-1.2)).toEqual({ lo: -3, hi: 0 });
+  });
+
+  it("bounds the track to nine pages, however wide a window it's in", () => {
+    for (const columns of [1, 7]) {
+      const { unmount } = render(<Pager page="a" columns={columns} />);
+      expect(row().querySelectorAll("[data-pager-snap]")).toHaveLength(9 * columns);
+      const track = row().firstElementChild as HTMLElement;
+      expect(track.style.width).toContain(`calc(${9 * columns} *`);
+      unmount();
+    }
+  });
+
+  it("never touches the snap list: WebKit re-snaps by index into it", () => {
+    const { rerender } = render(<Pager page="a" />);
+    const snaps = () => Array.from(row().querySelectorAll("[data-pager-snap]"));
+    const before = snaps();
+    rerender(<Pager page="b" />);
+    expect(snaps()).toEqual(before);
+  });
+});

@@ -1,6 +1,7 @@
 import { prefersReducedMotion } from "./springs";
 /** kloq themes — metadata and apply/persist for the `[data-kloq-theme]` token blocks in CSS. */
 
+import { compactPagers } from "./compact-pagers";
 import { storageEnabled, storageKey } from "./storage";
 
 /** Default keys; `configureStorage()` re-prefixes them. */
@@ -96,7 +97,11 @@ export function themeTransition(apply: () => void): void {
   }
   const root = document.documentElement;
   root.setAttribute("data-kloq-swapping", "");
-  const done = () => root.removeAttribute("data-kloq-swapping");
+  const restore = compactPagers();
+  const done = () => {
+    root.removeAttribute("data-kloq-swapping");
+    restore();
+  };
   try {
     const transition = doc.startViewTransition(apply);
     // A transition skipped for the next one (a quick second swap) rejects `ready` with an
