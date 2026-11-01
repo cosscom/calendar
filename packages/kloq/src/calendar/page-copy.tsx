@@ -133,7 +133,7 @@ export function PagePlaceholder({
       <DayHeaderRow view={view} showWeekNumbers={showWeekNumbers} gutterDate={gutterDate} />
       <AllDayLaneFrame />
       <div data-pager-scroll className="min-h-0 flex-1 overflow-hidden pr-(--kloq-scrollbar-width)">
-        <WeekGridFrame />
+        <WeekGridFrame dayCount={view.dayCount} />
       </div>
     </GutterDateProvider>
   );

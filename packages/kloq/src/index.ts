@@ -1,6 +1,7 @@
 // kloq — public API
 
 export { CalendarApp as Kloq, type KloqProps } from "./calendar/calendar-app";
+export { compactPagers } from "./lib/compact-pagers";
 
 /* chrome — the app bar as opt-in parts; `<Kloq>` itself renders none of it */
 export {

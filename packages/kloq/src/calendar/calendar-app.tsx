@@ -54,7 +54,6 @@ import {
   type KloqChrome,
 } from "./chrome";
 import { type NavigationKeys } from "../lib/navigation";
-import type { ViewDescriptor } from "../lib/view";
 import type { Keymap } from "../lib/keymap";
 import { densityByDay, type DayLoad } from "../lib/year-grid";
 import { attendeeStatus, findAttendee } from "../lib/attendees";
@@ -784,31 +783,28 @@ function CalendarAppInner({
   const placed = timelinePlaced ?? projected.all;
 
   const paging = neighbours !== null && isClient && ready;
-  const neighbourPages = useMemo(() => {
-    if (!paging || !neighbours) return null;
-    const page = (v: ViewDescriptor) => ({
-      view: v,
-      projection: projectEvents(coloured, v, {
-        dayStartMin: g.dayStartMin,
-        dayEndMin: g.dayEndMin,
-        timeZone: g.displayZone,
-      }),
-    });
-    return { previous: page(neighbours.previous), next: page(neighbours.next) };
-  }, [paging, neighbours, coloured, g.dayStartMin, g.dayEndMin, g.displayZone]);
-  const pageCopies = useMemo(() => {
-    if (!neighbourPages) return null;
-    const copy = ({ view, projection }: typeof neighbourPages.previous) => (
-      <PageCopy view={view} projection={projection} showWeekNumbers={showWeekNumbers} workingHours={workingHours} cramped={cramped} />
-    );
-    return { previous: copy(neighbourPages.previous), next: copy(neighbourPages.next) };
-  }, [neighbourPages, showWeekNumbers, workingHours, cramped]);
+  const pageAt = neighbours?.at;
+  const pageCopy = useMemo(() => {
+    const made = new Map<number, ReactNode>();
+    return (offset: number) => {
+      if (!paging || !pageAt) return null;
+      if (!made.has(offset)) {
+        const page = pageAt(offset);
+        const projection = projectEvents(coloured, page, {
+          dayStartMin: g.dayStartMin,
+          dayEndMin: g.dayEndMin,
+          timeZone: g.displayZone,
+        });
+        made.set(offset, <PageCopy view={page} projection={projection} showWeekNumbers={showWeekNumbers} workingHours={workingHours} cramped={cramped} />);
+      }
+      return made.get(offset);
+    };
+  }, [paging, pageAt, coloured, g.dayStartMin, g.dayEndMin, g.displayZone, showWeekNumbers, workingHours, cramped]);
   const pageKey = `${view.days[0]?.toDateString()}:${view.dayCount}`;
   const gutter = useMemo(
     () => <PageCopy view={view} projection={EMPTY_PROJECTION} showWeekNumbers={showWeekNumbers} workingHours={workingHours} cramped={cramped} />,
     [view, showWeekNumbers, workingHours, cramped],
   );
-  const pageAt = neighbours?.at;
   const placeholderPage = useCallback(
     (offset: number) =>
       pageAt ? <PagePlaceholder view={pageAt(offset)} showWeekNumbers={showWeekNumbers} /> : null,
@@ -1385,8 +1381,7 @@ function CalendarAppInner({
                 page={pageKey}
                 onPage={shiftDays}
                 scrollRef={scrollRef}
-                previous={pageCopies?.previous}
-                next={pageCopies?.next}
+                copy={pageCopy}
                 placeholder={placeholderPage}
               >
               {!ready ? (

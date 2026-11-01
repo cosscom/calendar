@@ -1655,3 +1655,34 @@ body[data-cal-refused] [data-cal-event] {
   font-size: var(--text-2xs);
   text-overflow: clip;
 }
+
+/* each page shows only its day columns, so pages tile; overlapping, their borders drew twice.
+   at rest the live page's scrollbar strip stays its own, so the copies keep out of it too */
+[data-pager-track] [data-kloq-live-page] {
+  clip-path: inset(0 0 0 var(--kloq-gutter-width));
+}
+[data-pager-track] [data-pager-copy],
+[data-pager-track] [data-pager-blank] {
+  --kloq-pager-bar: var(--kloq-scrollbar-width, 0px);
+  clip-path: inset(0 var(--kloq-pager-bar) 0 calc(var(--kloq-gutter-width) + var(--kloq-pager-bar)));
+}
+[data-paging] [data-pager-track] [data-kloq-live-page] {
+  clip-path: inset(0 var(--kloq-scrollbar-width, 0px) 0 var(--kloq-gutter-width));
+}
+[data-paging] [data-pager-track] [data-pager-copy],
+[data-paging] [data-pager-track] [data-pager-blank] {
+  clip-path: inset(0 var(--kloq-scrollbar-width, 0px) 0 var(--kloq-gutter-width));
+}
+
+/* see compactPagers */
+[data-pager-compact] [data-pager-snap],
+[data-pager-compact] [data-pager-copy],
+[data-pager-compact] [data-pager-blank] {
+  display: none;
+}
+[data-pager-compact] [data-pager-track] {
+  width: 100cqw !important;
+}
+[data-pager-compact] [data-kloq-live-page] {
+  left: 0 !important;
+}

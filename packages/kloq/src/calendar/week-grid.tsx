@@ -69,7 +69,7 @@ const CONTENTS: React.CSSProperties = { display: "contents" };
 const SOLO_LAYOUT: EventLayout = { col: 0, cols: 1 };
 
 /** The grid before the calendar knows its date: the hour axis and its rules, no day columns. */
-export function WeekGridFrame() {
+export function WeekGridFrame({ dayCount = 0 }: { dayCount?: number }) {
   const C = useSlots();
   const g = useKloqSettings();
   // hour labels are printed only when they cannot differ between server and browser:
@@ -89,7 +89,11 @@ export function WeekGridFrame() {
       ) : (
         <div className="w-(--kloq-gutter-width) shrink-0" />
       )}</div>
-      <div className="cal-hour-lines min-w-0 flex-1" style={{ height: g.canvasHeight }} />
+      <div className="relative cal-hour-lines min-w-0 flex-1" style={{ height: g.canvasHeight }}>
+        {Array.from({ length: dayCount }, (_, i) => (
+          <div key={i} className="absolute inset-y-0 border-l border-border/70" style={{ left: `${(i / dayCount) * 100}%` }} />
+        ))}
+      </div>
     </div>
   );
 }

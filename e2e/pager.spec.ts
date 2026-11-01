@@ -72,6 +72,84 @@ test.describe("calendar pager at launch", () => {
   });
 });
 
+for (const [width, height] of [[1512, 949], [2200, 1400]] as const) {
+  test.describe(`fast flicks at ${width}x${height}`, () => {
+    test.use({ viewport: { width, height } });
+
+    test("chained flicks never leave the pages, never reach the track's end, and land on a day", async ({ page }) => {
+      await ready(page);
+      const before = await firstDay(page);
+      const seen = await page.evaluate(async () => {
+        const row = document.querySelector<HTMLElement>("[data-pager-root] .group\\/pager")!;
+        const column = row.querySelector("[data-pager-snap]")!.getBoundingClientRect().width;
+        const end = row.scrollWidth - row.clientWidth;
+        const frame = () => new Promise(requestAnimationFrame);
+        const out = { uncovered: 0, atEnd: 0, frames: 0 };
+        for (let i = 0; i < 180; i++) {
+          // momentum-like: a burst of wheel-driven scroll that decays, then the next flick on top of it
+          const speed = 90 * Math.pow(0.9, i % 30);
+          row.dispatchEvent(new WheelEvent("wheel", { deltaX: speed, bubbles: true }));
+          row.scrollBy({ left: speed * (column / 100), behavior: "instant" });
+          await frame();
+          const box = row.getBoundingClientRect();
+          const pages = Array.from(row.querySelectorAll<HTMLElement>("[data-kloq-live-page],[data-pager-copy],[data-pager-blank]")).map((p) => p.getBoundingClientRect());
+          for (let x = box.left + 80; x < box.right; x += box.width / 8) {
+            if (!pages.some((p) => p.left <= x && p.right > x)) out.uncovered++;
+          }
+          if (row.scrollLeft <= 0 || row.scrollLeft >= end - 1) out.atEnd++;
+          out.frames++;
+        }
+        return out;
+      });
+      expect(seen.uncovered).toBe(0);
+      expect(seen.atEnd).toBe(0);
+      await expect.poll(() => rowOffset(page)).toEqual({ columns: 0, paging: false });
+      expect(await firstDay(page)).not.toBe(before);
+      expect((await trackPages(page)).scrollable).toBeLessThanOrEqual(9.5);
+    });
+
+    test("a page crossed mid-flick is a real copy, with its day lines", async ({ page }) => {
+      await ready(page);
+      const near = await page.evaluate(async () => {
+        const row = document.querySelector<HTMLElement>("[data-pager-root] .group\\/pager")!;
+        const column = row.querySelector("[data-pager-snap]")!.getBoundingClientRect().width;
+        const columns = document.querySelectorAll("[data-kloq-live-page] [data-cal-canvas] [role=list]").length;
+        row.dispatchEvent(new WheelEvent("wheel", { deltaX: 40, bubbles: true }));
+        row.scrollBy({ left: 2.5 * columns * column, behavior: "instant" });
+        await new Promise((resolve) => setTimeout(resolve, 60));
+        const box = row.getBoundingClientRect();
+        const visible = (p: Element) => {
+          const r = p.getBoundingClientRect();
+          return r.right > box.left + 100 && r.left < box.right;
+        };
+        return {
+          copies: Array.from(row.querySelectorAll("[data-pager-copy]")).filter(visible).length,
+          blanks: Array.from(row.querySelectorAll("[data-pager-blank]")).filter(visible).length,
+          dayLines: row.querySelector("[data-pager-blank] .cal-hour-lines")?.childElementCount ?? 0,
+        };
+      });
+      expect(near.copies).toBe(2);
+      expect(near.dayLines).toBeGreaterThan(0);
+    });
+
+    test("pages tile: nothing of one is drawn under the next, and no overlay covers the scrollbar strip", async ({ page }) => {
+      await ready(page);
+      const clips = await page.evaluate(() => {
+        const row = document.querySelector<HTMLElement>("[data-pager-root] .group\\/pager")!;
+        const strip = row.querySelector("[data-kloq-live-page] [data-pager-strip]")!;
+        return {
+          live: getComputedStyle(row.querySelector("[data-kloq-live-page]")!).clipPath,
+          copy: getComputedStyle(row.querySelector("[data-pager-copy]")!).clipPath,
+          overlay: getComputedStyle(strip, "::after").content,
+        };
+      });
+      expect(clips.live).toContain("inset");
+      expect(clips.copy).toContain("inset");
+      expect(clips.overlay).toBe("none");
+    });
+  });
+}
+
 test.describe("calendar pager", () => {
   test("the track stays nine pages wide through many landings, each by one day", async ({ page }) => {
     test.setTimeout(150_000);
@@ -160,7 +238,11 @@ test.describe("calendar pager", () => {
     await page.mouse.move(box.x + box.width / 2, box.y + 100);
     await page.mouse.wheel(box.width / 3, 0);
     await expect.poll(() => firstDay(page)).not.toBe(before);
-    await page.waitForTimeout(400);
+    await expect.poll(() => rowOffset(page)).toEqual({ columns: 0, paging: false });
+    // the date stays where the row is: it isn't pulled back a day after landing
+    const landed = await firstDay(page);
+    await page.waitForTimeout(800);
+    expect(await firstDay(page)).toBe(landed);
     expect(await rowOffset(page)).toEqual({ columns: 0, paging: false });
   });
 
