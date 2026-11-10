@@ -142,8 +142,13 @@ export function AllDayLane({
     const handle = e.currentTarget;
     const startY = e.clientY;
     handle.setPointerCapture(e.pointerId);
-    const onMove = (m: PointerEvent) => resizeTo(fullRows + Math.round((m.clientY - startY) / rowH));
-    const onUp = () => {
+    let moved = false;
+    const onMove = (m: PointerEvent) => {
+      if (Math.abs(m.clientY - startY) > 3) moved = true;
+      if (moved) resizeTo(fullRows + Math.round((m.clientY - startY) / rowH));
+    };
+    const onUp = (u: PointerEvent) => {
+      if (!moved && u.type === "pointerup") resizeTo(truncated ? usedRows : DEFAULT_ROWS);
       handle.removeEventListener("pointermove", onMove);
       handle.removeEventListener("pointerup", onUp);
       handle.removeEventListener("pointercancel", onUp);
@@ -245,7 +250,7 @@ export function AllDayLane({
               e.stopPropagation();
               resizeTo(fullRows + (e.key === "ArrowDown" ? 1 : -1));
             }}
-            className="absolute inset-x-0 -bottom-1 z-30 h-2 cursor-row-resize outline-none focus-visible:bg-ring/40"
+            className="absolute inset-x-0 -bottom-1 z-30 h-2 cursor-grab outline-none active:cursor-grabbing focus-visible:bg-ring/40"
           />
         ) : null}
 

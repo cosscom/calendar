@@ -500,5 +500,9 @@ describe("<Kloq> all-day lane", () => {
     expect(live.querySelector("[role=separator]")!.getAttribute("aria-valuenow")).toBe("1");
     for (let i = 0; i < 2; i++) act(() => fireEvent.keyDown(handle, { key: "ArrowDown" }));
     expect(live.style.height).toBe("86px");
+    for (const height of ["150px", "86px"]) {
+      drag(0);
+      expect(live.style.height).toBe(height);
+    }
   });
 });
