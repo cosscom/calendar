@@ -3,10 +3,9 @@
 /** all-day-lane — the banner strip between the day headers and the scrollable grid. */
 
 import type React from "react";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useSyncExternalStore } from "react";
 import type { PlacedEvent } from "../lib/calendar-types";
 import { useSlots } from "./slots";
-import { EventOverflow } from "./event-overflow";
 import { ContextMenu, ContextMenuTrigger } from "../ui/context-menu";
 import {
   EventContextMenu,
@@ -16,7 +15,6 @@ import {
 } from "./event-context-menu";
 import { useLatest } from "../lib/use-latest";
 import { rovingTab } from "../lib/roving";
-import { plural } from "../lib/event-text";
 import { disabledAllDayColumns } from "../lib/constraints";
 import { useConstraints } from "./constraints-context";
 import { useCoarsePointer } from "./use-responsive";
@@ -24,8 +22,23 @@ import { useCoarsePointer } from "./use-responsive";
 
 const ROW_H = 24; // chip height (22) + 2px gap
 const ROW_H_TOUCH = 26; // the 24px touch minimum + the same gap
-const MAX_ROWS = 3;
-const MORE_H = 18;
+// full rows; a truncated lane adds half a row, so it opens at 3.5 and shrinks to 1.5
+const DEFAULT_ROWS = 3;
+const MIN_ROWS = 1;
+const CHIP_PAD = 3;
+const HALF_CHIP = 11;
+
+// shared by the live lane, its pager copies and the fixed gutter; resets on launch
+let shownRows = DEFAULT_ROWS;
+const listeners = new Set<() => void>();
+const subscribeRows = (fn: () => void) => {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+};
+const setShownRows = (rows: number) => {
+  shownRows = rows;
+  for (const fn of listeners) fn();
+};
 
 /** Greedy row assignment — first row whose last chip ends before this one starts. */
 function layoutRows(events: PlacedEvent[]): Map<string, number> {
@@ -107,15 +120,38 @@ export function AllDayLane({
     (ev: PlacedEvent) => onSelectRef.current?.(ev.id, { click: true }),
     [],
   );
-  const { allDay, rows, rowCount, hidden, visible } = useMemo(() => {
+  const limit = useSyncExternalStore(subscribeRows, () => shownRows, () => DEFAULT_ROWS);
+  const { allDay, rows, usedRows } = useMemo(() => {
     const allDay = events.filter((e) => e.allDay);
     const rows = layoutRows(allDay);
     const usedRows = rows.size ? Math.max(...rows.values()) + 1 : 1;
-    const rowCount = Math.max(1, Math.min(MAX_ROWS, usedRows));
-    const hidden = allDay.filter((e) => (rows.get(e.id) ?? 0) >= MAX_ROWS);
-    const visible = allDay.filter((e) => (rows.get(e.id) ?? 0) < MAX_ROWS);
-    return { allDay, rows, rowCount, hidden, visible };
+    return { allDay, rows, usedRows };
   }, [events]);
+  const fullRows = Math.min(limit, usedRows);
+  const truncated = usedRows > fullRows;
+  // a truncated lane ends halfway through the next row, which fades out
+  const height = truncated ? fullRows * rowH + CHIP_PAD + HALF_CHIP : usedRows * rowH + 2 * CHIP_PAD;
+  const visible = allDay.filter((e) => (rows.get(e.id) ?? 0) <= fullRows);
+  const fade = `linear-gradient(to bottom, #000 calc(100% - ${HALF_CHIP + CHIP_PAD}px), transparent)`;
+
+  const resizeTo = (rows: number) => setShownRows(Math.max(MIN_ROWS, Math.min(usedRows, rows)));
+  const onResizePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    e.stopPropagation();
+    e.preventDefault();
+    const handle = e.currentTarget;
+    const startY = e.clientY;
+    handle.setPointerCapture(e.pointerId);
+    const onMove = (m: PointerEvent) => resizeTo(fullRows + Math.round((m.clientY - startY) / rowH));
+    const onUp = () => {
+      handle.removeEventListener("pointermove", onMove);
+      handle.removeEventListener("pointerup", onUp);
+      handle.removeEventListener("pointercancel", onUp);
+    };
+    handle.addEventListener("pointermove", onMove);
+    handle.addEventListener("pointerup", onUp);
+    handle.addEventListener("pointercancel", onUp);
+  };
 
   const columns = days ?? fallbackDays(dayCount, -1);
   const { constraints } = useConstraints();
@@ -145,7 +181,7 @@ export function AllDayLane({
             data-craft="allday-promote"
             onPointerDown={onLanePointerDown}
             className="relative min-w-0 flex-1 touch-none select-none"
-            style={{ height: rowCount * rowH + 6 + (hidden.length > 0 ? rowH - ROW_H + MORE_H : 0) }}
+            style={{ height }}
           />
         }
       >
@@ -171,7 +207,8 @@ export function AllDayLane({
         <div
           role="list"
           aria-label={`All-day events, ${allDay.length === 1 ? "1 event" : `${allDay.length} events`}`}
-          className="pointer-events-none absolute inset-0"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+          style={truncated ? { maskImage: fade, WebkitMaskImage: fade } : undefined}
         >
           {visible.map((event) => (
             <div key={event.id} role="listitem" style={CONTENTS}>
@@ -191,15 +228,26 @@ export function AllDayLane({
           ))}
         </div>
 
-        <EventOverflow
-          count={hidden.length}
-          events={hidden}
-          label={`Show ${plural(hidden.length, "more all-day event")}`}
-          heading="All day"
-          onSelect={onChipActivate}
-          align="end"
-          className="absolute right-1 bottom-0.5"
-        />
+        {usedRows > MIN_ROWS ? (
+          <div
+            role="separator"
+            aria-orientation="horizontal"
+            aria-label="Resize all-day events"
+            aria-valuemin={MIN_ROWS}
+            aria-valuemax={usedRows}
+            aria-valuenow={fullRows}
+            tabIndex={-1}
+            data-cal-more
+            onPointerDown={onResizePointerDown}
+            onKeyDown={(e) => {
+              if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+              e.preventDefault();
+              e.stopPropagation();
+              resizeTo(fullRows + (e.key === "ArrowDown" ? 1 : -1));
+            }}
+            className="absolute inset-x-0 -bottom-1 z-30 h-2 cursor-row-resize outline-none focus-visible:bg-ring/40"
+          />
+        ) : null}
 
         <div ref={laneDraftRef} hidden data-cal-lane-draft className="absolute z-30">
           <span data-slot="draft-label" />

@@ -89,7 +89,7 @@ function isTyping(e: KeyboardEvent): boolean {
 }
 
 type ArrowKey = "ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight";
-/** A "+N more" trigger: a month day index, or the all-day lane. */
+/** A "+N more" trigger: a month day index, or the all-day lane's resize handle. */
 type MoreTarget = number | "lane";
 type WalkView = Pick<ViewDescriptor, "kind" | "dayCount" | "todayIndex">;
 export type WalkStep = { event: PlacedEvent } | { more: MoreTarget } | null;
@@ -250,7 +250,7 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
         ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
 
-    // an event the view drew: hidden ones sit behind a "+N more" and have no node
+    // an event the view drew: hidden ones sit behind a "+N more" or below the lane's edge and have no node
     const drawn = (ev: PlacedEvent) =>
       o.current.registry.size === 0 || nodeFor(o.current.registry, ev.id) !== undefined;
 
@@ -263,13 +263,11 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
     };
 
     const focusMore = (target: MoreTarget) => {
-      o.current.rootRef.current
-        ?.querySelector<HTMLElement>(
-          target === "lane"
-            ? "[data-cal-lane] [data-cal-more]"
-            : `[data-month-day="${target}"] [data-cal-more]`,
-        )
-        ?.focus();
+      const triggers = o.current.rootRef.current?.querySelectorAll<HTMLElement>(
+        target === "lane" ? "[data-cal-lane] [data-cal-more]" : `[data-month-day="${target}"] [data-cal-more]`,
+      );
+      // the pager's off-screen copies and fixed gutter repeat the lane, inert
+      [...(triggers ?? [])].find((el) => !el.closest("[inert]"))?.focus();
     };
 
     const onKey = (e: KeyboardEvent) => {
