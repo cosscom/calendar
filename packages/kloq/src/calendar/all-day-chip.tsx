@@ -72,7 +72,7 @@ export const AllDayChip = memo(function AllDayChip({
         }
       }}
       className={cn(
-        "group absolute flex h-5.5 cursor-grab items-center overflow-hidden rounded-md pl-2.5 pr-2 transition-[background-color,box-shadow] duration-150",
+        "group absolute flex h-5.5 cursor-grab items-center overflow-hidden rounded-md pl-2.5 pr-2 transition-[background-color,box-shadow] duration-150 active:cursor-grabbing",
         // the list wrapper is `pointer-events-none`
         "pointer-events-auto",
         "focus-visible:z-20",
@@ -99,7 +99,7 @@ export const AllDayChip = memo(function AllDayChip({
       <div
         aria-hidden
         data-lane-edge="left"
-        className="absolute -left-1 top-0 bottom-0 flex w-2 cursor-ew-resize items-center justify-center pointer-coarse:-left-3 pointer-coarse:w-6"
+        className="absolute -left-1 top-0 bottom-0 flex w-2 cursor-grab items-center justify-center active:cursor-grabbing pointer-coarse:-left-3 pointer-coarse:w-6"
       >
         <span
           className={cn(
@@ -111,7 +111,7 @@ export const AllDayChip = memo(function AllDayChip({
       <div
         aria-hidden
         data-lane-edge="right"
-        className="absolute -right-1 top-0 bottom-0 flex w-2 cursor-ew-resize items-center justify-center pointer-coarse:-right-3 pointer-coarse:w-6"
+        className="absolute -right-1 top-0 bottom-0 flex w-2 cursor-grab items-center justify-center active:cursor-grabbing pointer-coarse:-right-3 pointer-coarse:w-6"
       >
         <span
           className={cn(
