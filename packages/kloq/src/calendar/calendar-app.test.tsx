@@ -467,3 +467,38 @@ describe("week grids and a host render", () => {
     expect(TimeGutter.mock.calls.length).toBe(drawn);
   });
 });
+
+describe("<Kloq> all-day lane", () => {
+  afterEach(cleanup);
+
+  it("reveals all-day rows one at a time as its bottom edge is dragged", () => {
+    const events: CalEvent[] = Array.from({ length: 6 }, (_, i) => ({
+      id: String(i),
+      title: `All day ${i}`,
+      allDay: true,
+      start: "2026-08-12",
+      end: "2026-08-13",
+    }));
+    const { container } = mount(events);
+    const live = container.querySelector<HTMLElement>("[data-kloq-live-page] [data-cal-lane]")!;
+    const handle = live.querySelector<HTMLElement>("[role=separator]")!;
+    const drag = (dy: number) =>
+      act(() => {
+        handle.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, clientY: 100 }));
+        handle.dispatchEvent(new PointerEvent("pointermove", { clientY: 100 + dy }));
+        handle.dispatchEvent(new PointerEvent("pointerup", { clientY: 100 + dy }));
+      });
+
+    // 3 rows and half of the 4th
+    expect(live.style.height).toBe("86px");
+    expect(live.querySelectorAll("[data-cal-event]")).toHaveLength(4);
+    expect(container.querySelector("[data-cal-lane] [aria-haspopup]")).toBeNull();
+    for (const [dy, height] of [[48, "134px"], [500, "150px"], [-500, "38px"]] as const) {
+      drag(dy);
+      expect(live.style.height).toBe(height);
+    }
+    expect(live.querySelector("[role=separator]")!.getAttribute("aria-valuenow")).toBe("1");
+    for (let i = 0; i < 2; i++) act(() => fireEvent.keyDown(handle, { key: "ArrowDown" }));
+    expect(live.style.height).toBe("86px");
+  });
+});
