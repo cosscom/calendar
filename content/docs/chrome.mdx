@@ -8,6 +8,14 @@ compose as children. It used to render its own header, wordmark and all; that
 made it an app, not a component. Now naming the product is the host's
 business.
 
+<Callout title="Installing in pieces">
+  The bar is the `toolbar` piece. `Kloq.Toolbar`, `Kloq.Nav` and `Kloq.Reset`
+  hang off the full `<Kloq>` only; on the bare core, import `KloqToolbar`,
+  `KloqNav` and `KloqReset` from `@/components/kloq/toolbar` and render them as
+  children. `useKloq()` is part of `core`, so a bar of your own needs no piece
+  at all. See [Pick your pieces](/docs/registry#pick-your-pieces).
+</Callout>
+
 ## The parts
 
 ```tsx

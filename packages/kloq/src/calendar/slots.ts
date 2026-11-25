@@ -9,6 +9,10 @@
  * drag engine requires. Skip them and the physics break — honor them and a
  * custom component inherits the full interaction model for free.
  *
+ * The core ships defaults for its own slots only. The rest are filled by the
+ * piece that draws them (the event panel, the timeline), which registers its
+ * components through a plugin; without that piece the slot is simply empty.
+ *
  * Engine contract summary:
  *  - EventBlock root:  data-cal-event={id}, registerNode(id, node),
  *    onPointerDown forwarding, a [data-slot="event-time"] text node for live
@@ -17,6 +21,9 @@
  *    forwarding, [data-lane-edge="left" | "right"] resize zones.
  *  - TimeGutter: position labels with the provided minutesToPx — never a
  *    re-derived scale.
+ *  - MenuHost: render the `render` element itself as the surface — the drag
+ *    engine measures against it (see `menu-host.tsx`).
+ *  - JumpToNow, Tooltip: presentation only, no engine hooks.
  *  - TimelineBlock root: data-cal-event={id}, registerNode(id, node),
  *    onPointerDown forwarding, a [data-slot="event-time"] text node, and
  *    [data-resize-edge="start" | "end"] resize zones — the timeline's own
@@ -29,23 +36,29 @@
  */
 
 import { createContext, useContext } from "react";
-import type { ComponentType } from "react";
+import type { ComponentType, ReactElement, ReactNode } from "react";
 import { AllDayChip, type AllDayChipProps } from "./all-day-chip";
 import { DayHeader, type DayHeaderProps } from "./day-header";
 import { EventBlock, type EventBlockProps } from "./event-block";
-import { EventPanel, type EventPanelProps } from "./event-panel";
+import { JumpToNow, type JumpToNowProps } from "./jump-to-now";
+import { PlainMenuHost, type MenuHostProps } from "./menu-host";
 import { NowIndicator, type NowIndicatorProps } from "./now-indicator";
 import { TimeGutter, type TimeGutterProps } from "./time-gutter";
-import { ResourceGutter, type ResourceGutterProps } from "../timeline/resource-gutter";
-import { TimelineHeader, type TimelineHeaderProps } from "../timeline/timeline-header";
-import { TimelineRow, type TimelineRowProps } from "../timeline/timeline-row";
-import { TimelineBlock, type TimelineBlockProps } from "../timeline/timeline-block";
+import type {
+  EventPanelProps,
+  ResourceGutterProps,
+  TimelineBlockProps,
+  TimelineHeaderProps,
+  TimelineRowProps,
+} from "./slot-types";
 
 export type {
   AllDayChipProps,
   DayHeaderProps,
   EventBlockProps,
   EventPanelProps,
+  JumpToNowProps,
+  MenuHostProps,
   NowIndicatorProps,
   TimeGutterProps,
   ResourceGutterProps,
@@ -54,37 +67,63 @@ export type {
   TimelineBlockProps,
 };
 
-export interface KloqComponents {
+export interface TooltipSlotProps {
+  /** what the tip says */
+  label: ReactNode;
+  /** the one element the tip describes */
+  children: ReactElement;
+}
+
+/** The slots the core draws itself. */
+export interface KloqCoreComponents {
   EventBlock: ComponentType<EventBlockProps>;
   AllDayChip: ComponentType<AllDayChipProps>;
-  EventPanel: ComponentType<EventPanelProps>;
   TimeGutter: ComponentType<TimeGutterProps>;
   DayHeader: ComponentType<DayHeaderProps>;
   NowIndicator: ComponentType<NowIndicatorProps>;
+  /** The pill that scrolls the grid back to the now-line. */
+  JumpToNow: ComponentType<JumpToNowProps>;
+  /** A hover/focus tip on one of the core's own controls. The default shows none. */
+  Tooltip: ComponentType<TooltipSlotProps>;
+  /** Wraps a grid surface so a right-click menu can open on it. The default opens none. */
+  MenuHost: ComponentType<MenuHostProps>;
+}
+
+/** The slots an optional piece fills. */
+export interface KloqOptionalComponents {
+  EventPanel: ComponentType<EventPanelProps>;
   ResourceGutter: ComponentType<ResourceGutterProps>;
   TimelineHeader: ComponentType<TimelineHeaderProps>;
   TimelineRow: ComponentType<TimelineRowProps>;
   TimelineBlock: ComponentType<TimelineBlockProps>;
 }
 
-export const DEFAULT_COMPONENTS: KloqComponents = {
+/** Every slot. `<Kloq components>` takes any subset. */
+export type KloqComponents = KloqCoreComponents & KloqOptionalComponents;
+
+/** What is actually mounted: the core's slots, plus whichever optional ones a plugin or the host supplied. */
+export type KloqSlots = KloqCoreComponents & Partial<KloqOptionalComponents>;
+
+function PlainTooltip({ children }: TooltipSlotProps) {
+  return children;
+}
+
+export const CORE_COMPONENTS: KloqCoreComponents = {
   EventBlock,
   AllDayChip,
-  EventPanel,
   TimeGutter,
   DayHeader,
   NowIndicator,
-  ResourceGutter,
-  TimelineHeader,
-  TimelineRow,
-  TimelineBlock,
+  JumpToNow,
+  Tooltip: PlainTooltip,
+  MenuHost: PlainMenuHost,
 };
 
-const SlotsContext = createContext<KloqComponents>(DEFAULT_COMPONENTS);
+const SlotsContext = createContext<KloqSlots>(CORE_COMPONENTS);
 
 export const SlotsProvider = SlotsContext.Provider;
 
-/** Resolved slot map — defaults merged with any overrides. */
-export function useSlots(): KloqComponents {
+/** Resolved slot map — core defaults, then plugin slots, then the host's overrides. */
+export function useSlots(): KloqSlots {
   return useContext(SlotsContext);
 }

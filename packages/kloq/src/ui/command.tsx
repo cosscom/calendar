@@ -1,7 +1,7 @@
 "use client";
 
 import { Dialog as CommandDialogPrimitive } from "@base-ui/react/dialog";
-import { ScopedPortal } from "./portal-container";
+import { ScopedPortal } from "../lib/portal-container";
 import { SearchIcon } from "lucide-react";
 import * as React from "react";
 import { cn } from "../lib/utils";

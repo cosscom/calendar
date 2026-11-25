@@ -7,7 +7,7 @@ import { GUTTER_WIDTH } from "./timeline-grid";
 import { SettingsProvider } from "../calendar/settings-context";
 import { StoreProvider } from "../calendar/store-context";
 import { RecurrenceScopeProvider } from "../calendar/use-recurrence-scope";
-import { DEFAULT_COMPONENTS, SlotsProvider } from "../calendar/slots";
+import { CORE_COMPONENTS, SlotsProvider } from "../calendar/slots";
 import { InternalStore } from "../lib/calendar-store";
 import { createSettings } from "../lib/calendar-config";
 import { byResourceId, type Lane } from "../lib/lane";
@@ -166,7 +166,7 @@ describe("TimelineApp — slot overrides are honoured", () => {
   it("reads TimelineHeader through the slots context", () => {
     render(
       <SlotsProvider
-        value={{ ...DEFAULT_COMPONENTS, TimelineHeader: () => <div data-testid="custom-header" /> }}
+        value={{ ...CORE_COMPONENTS, TimelineHeader: () => <div data-testid="custom-header" /> }}
       >
         <SettingsProvider value={createSettings({})}>
           <StoreProvider value={new InternalStore([], false)}>
@@ -189,7 +189,7 @@ describe("TimelineApp — slot overrides are honoured", () => {
     render(
       <SlotsProvider
         value={{
-          ...DEFAULT_COMPONENTS,
+          ...CORE_COMPONENTS,
           TimelineRow: ({ lane }) => <div data-testid="custom-row">{lane.label}</div>,
         }}
       >

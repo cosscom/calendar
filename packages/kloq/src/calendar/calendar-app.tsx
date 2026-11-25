@@ -14,11 +14,6 @@ import {
 import { EASE_OUT, prefersReducedMotion } from "../lib/springs";
 import { flushSync } from "react-dom";
 import {
-  DesignModeHint,
-  DesignModeOverlay,
-  DesignModeProvider,
-} from "../design-mode";
-import {
   type OnCommit,
   type PersistenceAdapter,
 } from "../lib/calendar-store";
@@ -34,10 +29,11 @@ import {
   type CalEvent,
   type KloqView,
 } from "../lib/calendar-types";
+import { viewKind } from "../lib/view";
 import { capabilitiesOf } from "./view-registry";
 import { createSettings, type KloqConfig } from "../lib/calendar-config";
 import { configureStorage, type StorageSetting } from "../lib/storage";
-import { PortalContainerProvider, usePortalContainer } from "../ui/portal-container";
+import { PortalContainerProvider, usePortalContainer } from "../lib/portal-container";
 
 const UNSET = Symbol("unset");
 import {
@@ -46,13 +42,15 @@ import {
   subscribeDensity,
 } from "../lib/density";
 import { SettingsProvider, useKloqSettings } from "./settings-context";
+import { ChromeProvider, type KloqChrome } from "./chrome-context";
+import { AppProvider, type KloqApp } from "./app-context";
 import {
-  ChromeProvider,
-  KloqNav,
-  KloqReset,
-  KloqToolbar,
-  type KloqChrome,
-} from "./chrome";
+  PLUGIN,
+  resolvePlugins,
+  type KloqPlugin,
+  type KloqViewContext,
+  type PluginViewKind,
+} from "./plugin";
 import { type NavigationKeys } from "../lib/navigation";
 import type { Keymap } from "../lib/keymap";
 import { densityByDay, type DayLoad } from "../lib/year-grid";
@@ -86,40 +84,30 @@ import {
   useCalendarSources,
 } from "../lib/calendar-sources";
 import { useIsClient } from "../lib/use-is-client";
-import { AgendaView } from "./agenda-view";
-import { MonthView } from "./month-view";
-import { YearView } from "./year-view";
 import { AllDayLane, AllDayLaneFrame } from "./all-day-lane";
-import { KloqCommandMenu, DEFAULT_QUICK_ADD_MIN } from "./kloq-command";
-import { ShortcutsOverlay } from "./shortcuts-overlay";
 import { useCalendarKeys } from "./use-calendar-keys";
-import {
-  RecurrenceScopeProvider,
-  useRecurrenceScope,
-} from "./use-recurrence-scope";
+import { useRecurrenceScope } from "./recurrence-scope-context";
 import { useHistory } from "./use-history";
 import {
-  DEFAULT_COMPONENTS,
+  CORE_COMPONENTS,
   SlotsProvider,
   useSlots,
   type KloqComponents,
+  type KloqSlots,
 } from "./slots";
-import { JumpToNow } from "./jump-to-now";
 import { GutterDateProvider, gutterDateFor } from "./time-gutter";
 import { createConstraints, slotAllowed, type KloqConstraints } from "../lib/constraints";
 import { ConstraintsProvider } from "./constraints-context";
 import { GUTTER_WIDTH, multiZoneGutterWidth } from "./multi-tz-gutter";
-import type { WorkingHours } from "./time-shade";
+import { DEFAULT_WORKING_HOURS, type WorkingHours } from "./time-shade";
 import { useDragEngine } from "./use-drag-engine";
 import { WeekGrid, WeekGridFrame } from "./week-grid";
 import { DayHeaderRow, PageCopy, PagePlaceholder } from "./page-copy";
 import { TimeGridPager } from "./time-grid-pager";
-import { DEFAULT_WORKING_HOURS } from "../timeline/timeline-shade";
 import { byResourceId, type Lane, type LaneAdapter } from "../lib/lane";
 import { resolveWindow, type TimelineWindowConfig } from "../lib/timeline-window";
-import { TimelineApp } from "../timeline/timeline-app";
 import { projectTimeline } from "../lib/timeline-projection";
-import { panelPlacement } from "../timeline/panel-placement";
+import { panelPlacement } from "../lib/panel-placement";
 import { cn } from "../lib/utils";
 import { AnnounceProvider, LiveRegions, useAnnouncer } from "./live-region";
 import {
@@ -159,6 +147,11 @@ export interface KloqProps extends KloqConfig {
   onViewChange?: (view: KloqView) => void;
   /** Slot overrides — swap any visual piece while the engine keeps the physics. See slots.ts. */
   components?: Partial<KloqComponents>;
+  /**
+   * The optional pieces to mount: extra views, the event panel, ⌘K, right-click menus, design mode.
+   * The core alone is the time grid. Pass a stable array — a module-level constant, or memoised.
+   */
+  plugins?: readonly KloqPlugin[];
   /** 0 = Sunday … 6 = Saturday; default Monday */
   weekStartsOn?: number;
   /** Anchor date for the view. Controlled when provided, like `view`: navigation only reports via `onDateChange`. */
@@ -187,7 +180,7 @@ export interface KloqProps extends KloqConfig {
   storage?: StorageSetting;
   /** Optimistic seam — called on every committed change; a rejected promise reverts it. */
   onCommit?: OnCommit;
-  /** Figma-style design mode (⌥D). Default on; `{ hint: false }` hides the pill. */
+  /** Figma-style design mode (⌥D), when its plugin is mounted. Default on; `{ hint: false }` hides the pill. */
   designMode?: boolean | { hint?: boolean };
   /**
    * ⌘K. `false` removes the binding and the menu — the key is left untouched for the host's
@@ -246,7 +239,7 @@ export interface KloqProps extends KloqConfig {
    * controlled, `date`/`defaultDate` is supplied and `displayTimeZone` is supplied.
    */
   ssr?: boolean;
-  /** Rows for `view="timeline"`. Ignored by every other view. Empty by default — nothing renders without lanes. */
+  /** Rows for `view="timeline"`, which needs the timeline plugin. Ignored by every other view. Empty by default — nothing renders without lanes. */
   lanes?: readonly Lane[];
   /** How an event maps onto a lane. Defaults to `byResourceId()`, reading `event.resourceId`. */
   laneAdapter?: LaneAdapter;
@@ -277,9 +270,40 @@ function atNoon(day: Date | undefined): Date {
   return d;
 }
 
+const NO_PLUGINS: readonly KloqPlugin[] = [];
+
+/** The time-grid kinds the core draws itself; every other kind needs a plugin. */
+const isCoreKind = (kind: string) => kind === "day" || kind === "days" || kind === "week";
+
+/** Nests every plugin's `Provider` around the calendar, first plugin outermost. */
+function PluginProviders({
+  plugins,
+  rootRef,
+  globalShortcuts,
+  children,
+}: {
+  plugins: readonly KloqPlugin[];
+  rootRef: React.RefObject<HTMLDivElement | null>;
+  globalShortcuts: boolean;
+  children: ReactNode;
+}) {
+  return plugins.reduceRight<ReactNode>(
+    (inner, { Provider }) =>
+      Provider ? (
+        <Provider rootRef={rootRef} globalShortcuts={globalShortcuts}>
+          {inner}
+        </Provider>
+      ) : (
+        inner
+      ),
+    children,
+  );
+}
+
 export function CalendarApp({
   weekStartsOn = 1,
   components,
+  plugins: pluginsProp = NO_PLUGINS,
   theme: themeProp,
   scheme: schemeProp,
   storage,
@@ -303,10 +327,14 @@ export function CalendarApp({
   timeZones,
   ...storeProps
 }: KloqProps = {}) {
-  const slots = useMemo(
-    () => ({ ...DEFAULT_COMPONENTS, ...components }),
-    [components],
-  );
+  const plugins = useMemo(() => resolvePlugins(pluginsProp), [pluginsProp]);
+  const slots = useMemo<KloqSlots>(() => {
+    const merged: KloqSlots = { ...CORE_COMPONENTS };
+    for (const plugin of plugins) Object.assign(merged, plugin.slots);
+    return { ...merged, ...components };
+  }, [plugins, components]);
+  // owned here, not by the inner component, so a plugin's provider can scope itself to the root
+  const rootRef = useRef<HTMLDivElement>(null);
   // a body-level home for portals that still carries the calendar's tokens
   const [portalEl, setPortalEl] = useState<HTMLElement | null>(null);
   useLayoutEffect(() => {
@@ -394,9 +422,11 @@ export function CalendarApp({
     <PortalContainerProvider value={portalEl}>
     <SettingsProvider value={settings}>
       <SlotsProvider value={slots}>
-        {/* above CalendarAppInner because it calls `useRecurrenceScope()` itself */}
-        <RecurrenceScopeProvider>
+        {/* above CalendarAppInner because it reads their contexts itself (`useRecurrenceScope()`) */}
+        <PluginProviders plugins={plugins} rootRef={rootRef} globalShortcuts={globalShortcuts}>
           <CalendarAppInner
+            rootRef={rootRef}
+            plugins={plugins}
             weekStartsOn={weekStartsOn}
             theme={theme}
             scheme={scheme}
@@ -408,16 +438,12 @@ export function CalendarApp({
             persistence={storage === false && persistence === undefined ? false : persistence}
             {...storeProps}
           />
-        </RecurrenceScopeProvider>
+        </PluginProviders>
       </SlotsProvider>
     </SettingsProvider>
     </PortalContainerProvider>
   );
 }
-
-CalendarApp.Toolbar = KloqToolbar;
-CalendarApp.Nav = KloqNav;
-CalendarApp.Reset = KloqReset;
 
 interface InnerProps
   extends Pick<
@@ -446,6 +472,8 @@ interface InnerProps
     | "theme"
     | "scheme"
   > {
+  rootRef: React.RefObject<HTMLDivElement | null>;
+  plugins: readonly KloqPlugin[];
   weekStartsOn: number;
   designMode: boolean | { hint?: boolean };
   commandPalette: boolean | { commands?: readonly string[] };
@@ -559,6 +587,8 @@ const EMPTY_LANES: readonly Lane[] = [];
 const DEFAULT_LANE_ADAPTER: LaneAdapter = byResourceId();
 
 function CalendarAppInner({
+  rootRef,
+  plugins,
   weekStartsOn,
   theme,
   scheme,
@@ -623,7 +653,21 @@ function CalendarAppInner({
   // the panel is not the selection: it shows only while `panelId` is also the selection lead
   const [panelId, setPanelId] = useState<string | null>(null);
 
-  const rootRef = useRef<HTMLDivElement>(null);
+  const pluginViews = useMemo(() => {
+    const views = new Map<PluginViewKind, (context: KloqViewContext) => ReactNode>();
+    for (const { view } of plugins) if (view) views.set(view.kind, view.render);
+    return views;
+  }, [plugins]);
+  const hasView = useCallback(
+    (v: KloqView) => {
+      const kind = viewKind(v);
+      return isCoreKind(kind) || pluginViews.has(kind as PluginViewKind);
+    },
+    [pluginViews],
+  );
+  // a view whose piece is not mounted cannot be drawn: fall back to the week rather than an empty surface
+  const drawable = (v: KloqView | undefined) => (v === undefined || hasView(v) ? v : "week");
+
   // hosts with no scheme convention at all (no `dark`/`light` on <html>) follow the OS, scoped to the calendar
   const portalEl = usePortalContainer();
   useLayoutEffect(() => {
@@ -644,10 +688,10 @@ function CalendarAppInner({
       mq.removeEventListener("change", apply);
       mo.disconnect();
     };
-  }, [portalEl, scheme]);
+  }, [rootRef, portalEl, scheme]);
   const nav = useViewNavigation({
-    viewProp,
-    defaultView,
+    viewProp: drawable(viewProp),
+    defaultView: drawable(defaultView),
     onViewChange,
     dateProp,
     defaultDate,
@@ -672,7 +716,7 @@ function CalendarAppInner({
     anchorDate,
     view,
     lastStep,
-    switchView,
+    switchView: switchAnyView,
     jumpToDay,
     openMonth,
     step,
@@ -686,6 +730,12 @@ function CalendarAppInner({
     ready,
     neighbours,
   } = nav;
+  const switchView = useCallback(
+    (next: KloqView) => {
+      if (hasView(next)) switchAnyView(next);
+    },
+    [hasView, switchAnyView],
+  );
   const pendingMorph = pending.morph;
   const caps = capabilitiesOf(view.kind);
   // columns too narrow for a bar, a time and a title: blocks drop to the title alone
@@ -814,10 +864,15 @@ function CalendarAppInner({
   // everything below the app bar — the element a range step slides
   const surfaceRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  // The pager switches on a render after the grid and wraps it in a different tree, which remounts
+  // the scroller at 0 (midnight). Its position is carried across; leaving the time grid forgets it,
+  // so coming back opens at the usual hour.
+  const scrollTopRef = useRef<number | null>(null);
   const scrollerRef = useCallback((scroller: HTMLDivElement | null) => {
     scrollRef.current = scroller;
     const page = scroller?.closest<HTMLElement>("[data-kloq-live-page]");
     if (!scroller || !page) return;
+    if (scroller.scrollTop === 0 && scrollTopRef.current) scroller.scrollTop = scrollTopRef.current;
     const host = page.closest<HTMLElement>("[data-pager-root]") ?? page;
     const measure = () =>
       host.style.setProperty("--kloq-scrollbar-width", `${scroller.offsetWidth - scroller.clientWidth}px`);
@@ -825,6 +880,8 @@ function CalendarAppInner({
     const observer = new ResizeObserver(measure);
     observer.observe(scroller);
     return () => {
+      // refs detach before the node leaves the document, so this still reads where it was
+      scrollTopRef.current = scroller.scrollTop;
       observer.disconnect();
       scrollRef.current = null;
     };
@@ -1098,7 +1155,8 @@ function CalendarAppInner({
   );
 
   const [commandOpen, setCommandOpen] = useState(false);
-  const paletteOn = commandPalette !== false;
+  const paletteOn =
+    commandPalette !== false && plugins.some((plugin) => plugin.name === PLUGIN.command);
   const paletteCommands =
     typeof commandPalette === "object" ? commandPalette.commands : undefined;
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -1162,6 +1220,9 @@ function CalendarAppInner({
 
   useEffect(() => watchSystemScheme(), []);
   const { initialScrollTop } = useGridMount({ rootRef, scrollRef, canvasRef, laneRef, isTimeGrid });
+  useEffect(() => {
+    if (!isTimeGrid) scrollTopRef.current = null;
+  }, [isTimeGrid]);
 
   // A rule edit can rename the occurrence under the panel (`id` → `id#instant`
   // when an event starts repeating) or drop it entirely (weekly → monthly).
@@ -1202,7 +1263,6 @@ function CalendarAppInner({
     selection.clear();
     calendarStore.reset();
   });
-  const openShortcuts = useStable(() => setShortcutsOpen(true));
   const paletteQuickCreate = useStable(() => quickCreate());
   const paletteSelectEvent = useStable((e: CalEvent) => {
     pendingMorph.current = captureSnapshot(rootRef.current);
@@ -1238,7 +1298,8 @@ function CalendarAppInner({
       collapsed: responsiveView.collapsed,
       narrow: responsiveView.width > 0 ? responsiveView.narrow : undefined,
       ready,
-      timeline: lanes !== undefined,
+      timeline: lanes !== undefined && pluginViews.has("timeline"),
+      hasView,
       fits: (v: KloqView) =>
         !resolveEffectiveView(responsiveView.width, v, responsiveView.config).collapsed,
       date: anchorDate,
@@ -1278,11 +1339,60 @@ function CalendarAppInner({
       paletteOn,
       lanes,
       ready,
+      pluginViews,
+      hasView,
     ],
   );
 
+  const app: KloqApp = useMemo(
+    () => ({
+      keymap,
+      view,
+      viewSetting: effectiveView,
+      events,
+      selected: selectedEvent,
+      hasView,
+      switchView,
+      jumpToDay,
+      goToday,
+      step,
+      quickCreate: paletteQuickCreate,
+      reset: resetAll,
+      revealEvent: paletteSelectEvent,
+      command: paletteOn
+        ? { open: commandOpen, setOpen: setCommandOpen, commands: paletteCommands }
+        : null,
+      shortcuts: { open: shortcutsOpen, setOpen: setShortcutsOpen, onCustomize: onCustomizeKeybinds },
+      designMode: { enabled: dmEnabled, hint: dmHint },
+    }),
+    [
+      keymap,
+      view,
+      effectiveView,
+      events,
+      selectedEvent,
+      hasView,
+      switchView,
+      jumpToDay,
+      goToday,
+      step,
+      paletteQuickCreate,
+      resetAll,
+      paletteSelectEvent,
+      paletteOn,
+      commandOpen,
+      paletteCommands,
+      shortcutsOpen,
+      onCustomizeKeybinds,
+      dmEnabled,
+      dmHint,
+    ],
+  );
+
+  const renderView = pluginViews.get(view.kind as PluginViewKind);
+
   return (
-    <DesignModeProvider scopeRef={rootRef} globalToggle={globalShortcuts}>
+    <AppProvider value={app}>
     <AnnounceProvider value={announce}>
     <StoreProvider value={calendarStore}>
     <SelectionProvider value={speakingSelection}>
@@ -1322,56 +1432,34 @@ function CalendarAppInner({
           /* no focus ring: a landing pad, never tabbed to */
           className="relative isolate flex min-h-0 flex-1 flex-col outline-none">
           {/* not ready = no date to print yet: the structure at its final size, nothing that names a day */}
-          {!ready && !isTimeGrid ? null : view.kind === "year" ? (
-            <YearView
-              view={view}
-              weekStartsOn={weekStartsOn}
-              density={density}
-              onOpenDay={jumpToDay}
-              onOpenMonth={openMonth}
-            />
-          ) : view.kind === "month" ? (
-            <MonthView
-              view={view}
-              compact={responsiveView.narrow}
-              events={projected.all}
-              selectedId={selectedId}
-              registerNode={registerNode}
-              onSelect={select}
-              onOpenDay={jumpToDay}
-              viewSetting={effectiveView}
-              onSwitchView={switchView}
-              rovingId={rovingId}
-              onMoveByDays={onMoveByDays}
-            />
-          ) : view.kind === "agenda" ? (
-            <AgendaView
-              view={view}
-              events={projected.all}
-              selectedId={selectedId}
-              registerNode={registerNode}
-              onSelect={select}
-              onOpenDay={jumpToDay}
-              viewSetting={effectiveView}
-              onSwitchView={switchView}
-              rovingId={rovingId}
-            />
-          ) : view.kind === "timeline" ? (
-            <TimelineApp
-              lanes={lanes ?? EMPTY_LANES}
-              adapter={laneAdapter ?? DEFAULT_LANE_ADAPTER}
-              window={resolvedTimelineWindow}
-              selectedId={selectedId}
-              onSelect={select}
-              registerNode={registerNode}
-              workingHours={workingHours}
-              rovingId={rovingId}
-              onDefaultCalendar={onDefaultCalendar}
-              authoredZone={authoredZone}
-              announce={announce}
-              events={timelinePlaced ?? undefined}
-              keymap={keymap}
-            />
+          {!ready && !isTimeGrid ? null : renderView ? (
+            renderView({
+              view,
+              viewSetting: effectiveView,
+              weekStartsOn,
+              narrow: responsiveView.narrow,
+              events: projected.all,
+              density,
+              selectedId,
+              rovingId,
+              registerNode,
+              select,
+              jumpToDay,
+              openMonth,
+              switchView,
+              moveByDays: onMoveByDays,
+              workingHours,
+              keymap,
+              announce,
+              onDefaultCalendar,
+              authoredZone,
+              timeline: {
+                lanes: lanes ?? EMPTY_LANES,
+                adapter: laneAdapter ?? DEFAULT_LANE_ADAPTER,
+                window: resolvedTimelineWindow,
+                events: timelinePlaced,
+              },
+            })
           ) : (
             <GutterDateProvider value={gutterDate}>
               <TimeGridPager
@@ -1412,7 +1500,7 @@ function CalendarAppInner({
                 {/* before the grid in the DOM: its tab stop comes and goes with the time of day,
                     and must never sit between the grid and the event panel */}
                 {ready ? (
-                  <JumpToNow
+                  <C.JumpToNow
                     scrollRef={scrollRef}
                     todayIndex={view.todayIndex}
                     narrow={responsiveView.narrow}
@@ -1464,7 +1552,7 @@ function CalendarAppInner({
         </div>
 
         <ExitPresence>
-          {selectedEvent && panelOpen ? (
+          {selectedEvent && panelOpen && C.EventPanel ? (
             <C.EventPanel
               event={timelinePanel?.event ?? selectedEvent}
               onSelectOccurrence={(id, date) => {
@@ -1508,46 +1596,13 @@ function CalendarAppInner({
           ) : null}
         </ExitPresence>
 
-        {paletteOn ? (
-        <KloqCommandMenu
-          keymap={keymap}
-          commands={paletteCommands}
-          open={commandOpen}
-          onOpenChange={setCommandOpen}
-          selectedEvent={selectedEvent?.source ?? null}
-          selectedOccurrence={selectedEvent?.occurrence ?? null}
-          days={view.days}
-          namesLong={view.namesLong}
-          viewSetting={effectiveView}
-          onSwitchView={switchView}
-          onJumpToDay={jumpToDay}
-          onToday={goToday}
-          onQuickCreate={paletteQuickCreate}
-          onReset={resetAll}
-          onShortcuts={openShortcuts}
-          /* search reads the whole store, not the visible projection */
-          events={events}
-          onStepRange={step}
-          defaultDurationMin={DEFAULT_QUICK_ADD_MIN}
-          onSelectEvent={paletteSelectEvent}
-        />
-        ) : null}
-        <ShortcutsOverlay
-          open={shortcutsOpen}
-          onOpenChange={setShortcutsOpen}
-          keymap={keymap}
-          commandPalette={paletteOn}
-          onCustomize={onCustomizeKeybinds}
-        />
-
-        {dmEnabled ? <DesignModeOverlay /> : null}
-        {dmHint ? <DesignModeHint /> : null}
+        {plugins.map(({ name, Overlay }) => (Overlay ? <Overlay key={name} /> : null))}
       </div>
     </ConstraintsProvider>
     </ChromeProvider>
     </SelectionProvider>
     </StoreProvider>
     </AnnounceProvider>
-    </DesignModeProvider>
+    </AppProvider>
   );
 }

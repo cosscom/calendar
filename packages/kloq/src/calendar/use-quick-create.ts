@@ -10,7 +10,7 @@ import { slotAllowed, timedSlot, type Constraints } from "../lib/constraints";
 import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS, prefersReducedMotion } from "../lib/springs";
 import { useLatest } from "../lib/use-latest";
 import { useKloqSettings } from "./settings-context";
-import { DEFAULT_QUICK_ADD_MIN } from "./kloq-command";
+import { DEFAULT_QUICK_ADD_MIN } from "../lib/grid-defaults";
 import type { WhenInput } from "./use-placement-commits";
 
 export function useQuickCreate({

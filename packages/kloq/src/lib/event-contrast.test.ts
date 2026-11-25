@@ -42,12 +42,13 @@ import {
 /* ── reading the real stylesheets ──────────────────────────────────── */
 
 const here = dirname(fileURLToPath(import.meta.url));
-const KLOQ_CSS = resolve(here, "../styles/kloq.css");
+// the default tokens and the named themes, in the order the built stylesheet has them
+const KLOQ_CSS = ["../styles/kloq.css", "../styles/themes.css"].map((file) => resolve(here, file));
 const TAILWIND_CSS = createRequire(import.meta.url).resolve(
   "tailwindcss/theme.css",
 );
 
-const css = readFileSync(KLOQ_CSS, "utf8");
+const css = KLOQ_CSS.map((file) => readFileSync(file, "utf8")).join("\n");
 const tailwind = readFileSync(TAILWIND_CSS, "utf8");
 
 type Vars = Map<string, string>;

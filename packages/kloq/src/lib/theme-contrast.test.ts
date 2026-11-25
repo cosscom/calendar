@@ -12,7 +12,11 @@ import { describe, expect, it } from "vitest";
 import { contrastRatio, mixOklab, mixSrgb, over, parseColor, type RGB, type RGBA } from "./color";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const css = readFileSync(resolve(here, "../styles/kloq.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+// the default tokens and the named themes, in the order the built stylesheet has them
+const css = ["../styles/kloq.css", "../styles/themes.css"]
+  .map((file) => readFileSync(resolve(here, file), "utf8"))
+  .join("\n")
+  .replace(/\/\*[\s\S]*?\*\//g, "");
 const tailwind = readFileSync(createRequire(import.meta.url).resolve("tailwindcss/theme.css"), "utf8");
 
 type Vars = Map<string, string>;

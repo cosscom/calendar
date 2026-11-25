@@ -1,7 +1,7 @@
 "use client";
 
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
-import { ScopedPortal } from "./portal-container";
+import { ScopedPortal } from "../lib/portal-container";
 import type React from "react";
 import { cn } from "../lib/utils";
 

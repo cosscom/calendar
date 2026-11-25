@@ -1,0 +1,237 @@
+{
+  "repo": "cosscom/calendar",
+  "namespace": "@kloq",
+  "pieces": [
+    {
+      "name": "core",
+      "title": "kloq core",
+      "description": "Headless calendar: the data model, drag engine, time grid and default event blocks, with no UI primitives.",
+      "needs": [],
+      "entry": "core",
+      "stylesheet": "styles/kloq.css"
+    },
+    {
+      "name": "themes",
+      "title": "kloq themes",
+      "description": "The eighteen named themes, light and dark, as one stylesheet.",
+      "needs": [
+        "core"
+      ],
+      "group": "Look",
+      "stylesheet": "styles/themes.css"
+    },
+    {
+      "name": "ui",
+      "title": "kloq ui primitives",
+      "description": "The coss ui primitives the optional pieces are built from.",
+      "needs": [
+        "core"
+      ]
+    },
+    {
+      "name": "parts",
+      "title": "coss parts",
+      "description": "coss ui renderings of the core's plain controls, and the small composites other pieces share.",
+      "needs": [
+        "core",
+        "ui"
+      ],
+      "entry": "parts",
+      "plugin": "cossParts"
+    },
+    {
+      "name": "recurrence",
+      "title": "Recurrence scope chooser",
+      "description": "The this / this-and-following / all chooser for recurring events.",
+      "needs": [
+        "core",
+        "ui",
+        "parts"
+      ],
+      "group": "Features",
+      "entry": "recurrence",
+      "plugin": "recurrenceScope"
+    },
+    {
+      "name": "month-view",
+      "title": "Month view",
+      "description": "Month view.",
+      "needs": [
+        "core",
+        "parts"
+      ],
+      "group": "Views",
+      "entry": "month",
+      "plugin": "monthView"
+    },
+    {
+      "name": "year-view",
+      "title": "Year view",
+      "description": "Year view.",
+      "needs": [
+        "core",
+        "ui",
+        "parts"
+      ],
+      "group": "Views",
+      "entry": "year",
+      "plugin": "yearView"
+    },
+    {
+      "name": "agenda-view",
+      "title": "Schedule view",
+      "description": "Schedule (agenda) view.",
+      "needs": [
+        "core",
+        "ui",
+        "parts"
+      ],
+      "group": "Views",
+      "entry": "agenda",
+      "plugin": "agendaView"
+    },
+    {
+      "name": "context-menus",
+      "title": "Context menus",
+      "description": "Right-click menus for events and empty slots.",
+      "needs": [
+        "core",
+        "ui",
+        "parts"
+      ],
+      "group": "Features",
+      "entry": "context-menus",
+      "plugin": "contextMenus"
+    },
+    {
+      "name": "timeline-view",
+      "title": "Resource timeline view",
+      "description": "Resource timeline view, with its own right-click menus.",
+      "needs": [
+        "core",
+        "ui",
+        "parts",
+        "context-menus"
+      ],
+      "group": "Views",
+      "entry": "timeline",
+      "plugin": "timelineView"
+    },
+    {
+      "name": "event-panel",
+      "title": "Event panel",
+      "description": "The event editor, with the recurrence builder and reminders.",
+      "needs": [
+        "core",
+        "ui",
+        "parts"
+      ],
+      "group": "Features",
+      "entry": "event-panel",
+      "plugin": "eventPanel"
+    },
+    {
+      "name": "command",
+      "title": "Command palette",
+      "description": "The ⌘K palette, quick add and move-to.",
+      "needs": [
+        "core",
+        "ui",
+        "parts",
+        "themes"
+      ],
+      "group": "Features",
+      "entry": "command",
+      "plugin": "commandPalette"
+    },
+    {
+      "name": "shortcuts",
+      "title": "Shortcuts sheet",
+      "description": "The keyboard shortcuts sheet.",
+      "needs": [
+        "core",
+        "ui",
+        "parts"
+      ],
+      "group": "Features",
+      "entry": "shortcuts",
+      "plugin": "shortcuts"
+    },
+    {
+      "name": "toolbar",
+      "title": "Toolbar",
+      "description": "The app bar: navigation, view switcher, date picker.",
+      "needs": [
+        "core",
+        "ui",
+        "parts"
+      ],
+      "group": "Chrome",
+      "entry": "toolbar",
+      "child": "KloqToolbar"
+    },
+    {
+      "name": "calendar-list",
+      "title": "Calendar list",
+      "description": "The calendar sidebar list.",
+      "needs": [
+        "core",
+        "ui",
+        "parts"
+      ],
+      "group": "Chrome",
+      "entry": "calendar-list"
+    },
+    {
+      "name": "settings",
+      "title": "Settings dialog",
+      "description": "The settings dialog.",
+      "needs": [
+        "core",
+        "ui",
+        "calendar-list",
+        "parts"
+      ],
+      "group": "Chrome",
+      "entry": "settings"
+    },
+    {
+      "name": "design-mode",
+      "title": "Design mode",
+      "description": "Design mode: annotations, inspector and theme picker.",
+      "needs": [
+        "core",
+        "ui",
+        "themes",
+        "parts"
+      ],
+      "group": "Features",
+      "entry": "design-mode",
+      "plugin": "designMode"
+    },
+    {
+      "name": "kloq",
+      "title": "kloq",
+      "description": "The calendar itself — every piece wired together: the full MIT-licensed source (drag engine, views, themes, ⌘K, design mode) copied into your repo.",
+      "needs": [
+        "core",
+        "themes",
+        "ui",
+        "parts",
+        "recurrence",
+        "month-view",
+        "year-view",
+        "agenda-view",
+        "context-menus",
+        "timeline-view",
+        "event-panel",
+        "command",
+        "shortcuts",
+        "toolbar",
+        "calendar-list",
+        "settings",
+        "design-mode"
+      ]
+    }
+  ]
+}

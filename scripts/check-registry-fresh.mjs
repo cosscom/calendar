@@ -10,15 +10,29 @@
  * a tree that is perfectly up to date.
  */
 import { readFile } from "node:fs/promises";
-import { buildRegistry, GENERATED_PATH, WHAT_LANDS_PATH } from "./build-registry.mjs";
+import { buildRegistry, GENERATED_PATH, GITHUB_PATH, PICKER_PATH, WHAT_LANDS_PATH } from "./build-registry.mjs";
 
 const rel = (path) => path.replace(process.cwd() + "/", "");
 
-const [committed, whatLands, { items, json, whatLandsJson }] = await Promise.all([
+const [committed, whatLands, github, picker, { items, json, whatLandsJson, githubJson, pickerJson }] = await Promise.all([
   readFile(GENERATED_PATH, "utf8").catch(() => null),
   readFile(WHAT_LANDS_PATH, "utf8").catch(() => null),
+  readFile(GITHUB_PATH, "utf8").catch(() => null),
+  readFile(PICKER_PATH, "utf8").catch(() => null),
   buildRegistry(),
 ]);
+
+// what the init wizard and the docs picker choose from
+if (picker !== pickerJson) {
+  console.error(`registry: ${rel(PICKER_PATH)} is stale — run \`npm run registry:build\` and commit the result`);
+  process.exit(1);
+}
+
+// the file list `npx shadcn add cosscom/calendar/<item>` installs from
+if (github !== githubJson) {
+  console.error(`registry: ${rel(GITHUB_PATH)} is stale — run \`npm run registry:build\` and commit the result`);
+  process.exit(1);
+}
 
 if (whatLands !== whatLandsJson) {
   console.error(`registry: ${rel(WHAT_LANDS_PATH)} is stale — run \`npm run registry:build\` and commit the result`);

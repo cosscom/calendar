@@ -1,0 +1,1410 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "kloq",
+  "homepage": "https://www.kloq.dev",
+  "items": [
+    {
+      "name": "core",
+      "type": "registry:component",
+      "title": "kloq core",
+      "description": "Headless calendar: the data model, drag engine, time grid and default event blocks, with no UI primitives.",
+      "dependencies": [
+        "class-variance-authority",
+        "clsx",
+        "lucide-react",
+        "tailwind-merge"
+      ],
+      "files": [
+        {
+          "path": "packages/kloq/src/calendar/all-day-chip.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/all-day-chip.tsx"
+        },
+        {
+          "path": "packages/kloq/src/calendar/all-day-lane.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/all-day-lane.tsx"
+        },
+        {
+          "path": "packages/kloq/src/calendar/app-context.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/app-context.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/calendar-app.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/calendar-app.tsx"
+        },
+        {
+          "path": "packages/kloq/src/calendar/cell-classes.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/cell-classes.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/chrome-context.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/chrome-context.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/constraints-context.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/constraints-context.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/day-header.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/day-header.tsx"
+        },
+        {
+          "path": "packages/kloq/src/calendar/event-block.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/event-block.tsx"
+        },
+        {
+          "path": "packages/kloq/src/calendar/gutter-zone-labels.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/gutter-zone-labels.tsx"
+        },
+        {
+          "path": "packages/kloq/src/calendar/jump-to-now.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/jump-to-now.tsx"
+        },
+        {
+          "path": "packages/kloq/src/calendar/live-region.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/live-region.tsx"
+        },
+        {
+          "path": "packages/kloq/src/calendar/menu-host.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/menu-host.tsx"
+        },
+        {
+          "path": "packages/kloq/src/calendar/multi-tz-gutter.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/multi-tz-gutter.tsx"
+        },
+        {
+          "path": "packages/kloq/src/calendar/now-indicator.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/now-indicator.tsx"
+        },
+        {
+          "path": "packages/kloq/src/calendar/page-copy.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/page-copy.tsx"
+        },
+        {
+          "path": "packages/kloq/src/calendar/panel-rows.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/panel-rows.tsx"
+        },
+        {
+          "path": "packages/kloq/src/calendar/plugin.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/plugin.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/recurrence-scope-context.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/recurrence-scope-context.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/settings-context.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/settings-context.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/slot-types.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/slot-types.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/slots.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/slots.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/store-context.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/store-context.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/swatch-dot.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/swatch-dot.tsx"
+        },
+        {
+          "path": "packages/kloq/src/calendar/time-grid-pager.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/time-grid-pager.tsx"
+        },
+        {
+          "path": "packages/kloq/src/calendar/time-gutter.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/time-gutter.tsx"
+        },
+        {
+          "path": "packages/kloq/src/calendar/time-shade.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/time-shade.tsx"
+        },
+        {
+          "path": "packages/kloq/src/calendar/use-calendar-keys.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/use-calendar-keys.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/use-conflicts.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/use-conflicts.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/use-disclosure.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/use-disclosure.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/use-drag-engine.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/use-drag-engine.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/use-event-store.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/use-event-store.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/use-focus-follow.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/use-focus-follow.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/use-grid-mount.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/use-grid-mount.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/use-history.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/use-history.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/use-marquee.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/use-marquee.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/use-placement-commits.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/use-placement-commits.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/use-quick-create.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/use-quick-create.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/use-responsive.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/use-responsive.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/use-return-focus.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/use-return-focus.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/use-revert-animation.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/use-revert-animation.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/use-selection.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/use-selection.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/use-view-navigation.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/use-view-navigation.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/view-meta.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/view-meta.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/view-morph.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/view-morph.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/view-registry.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/view-registry.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/week-grid.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/week-grid.tsx"
+        },
+        {
+          "path": "packages/kloq/src/core.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/core.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/agenda.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/agenda.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/announce.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/announce.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/attendees.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/attendees.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/axis.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/axis.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/calendar-config.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/calendar-config.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/calendar-sources.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/calendar-sources.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/calendar-store.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/calendar-store.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/calendar-types.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/calendar-types.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/clipboard.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/clipboard.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/color.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/color.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/command-model.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/command-model.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/command-registry.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/command-registry.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/compact-pagers.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/compact-pagers.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/conflicts.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/conflicts.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/constraints.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/constraints.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/craft-bus.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/craft-bus.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/date-format.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/date-format.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/date-math.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/date-math.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/density.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/density.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/drag-engine/constants.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/drag-engine/constants.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/drag-engine/dom.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/drag-engine/dom.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/drag-engine/types.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/drag-engine/types.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/drag-physics.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/drag-physics.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/edge-autoscroll.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/edge-autoscroll.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/event-palette.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/event-palette.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/event-search.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/event-search.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/event-text.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/event-text.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/event-types.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/event-types.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/event-window.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/event-window.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/grid-defaults.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/grid-defaults.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/ics-format.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/ics-format.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/ics-import.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/ics-import.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/ics.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/ics.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/ids.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/ids.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/instant.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/instant.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/keyboard-scope.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/keyboard-scope.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/keymap.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/keymap.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/lane.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/lane.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/long-press.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/long-press.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/migrate.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/migrate.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/month-grid.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/month-grid.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/move-to.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/move-to.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/navigation.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/navigation.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/overlap.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/overlap.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/panel-placement.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/panel-placement.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/placement-patch.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/placement-patch.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/placement.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/placement.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/portal-container.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/portal-container.tsx"
+        },
+        {
+          "path": "packages/kloq/src/lib/projection.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/projection.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/quick-add-kinds.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/quick-add-kinds.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/quick-add-view.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/quick-add-view.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/quick-add.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/quick-add.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/recurrence.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/recurrence.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/reminders.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/reminders.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/responsive.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/responsive.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/roving.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/roving.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/rrule.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/rrule.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/segmented-control.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/segmented-control.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/selection.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/selection.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/springs.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/springs.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/storage.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/storage.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/themes.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/themes.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/time-format.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/time-format.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/timeline-layout.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/timeline-layout.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/timeline-projection.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/timeline-projection.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/timeline-window.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/timeline-window.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/timezone.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/timezone.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/use-escape-capture.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/use-escape-capture.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/use-is-client.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/use-is-client.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/use-latest.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/use-latest.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/utils.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/utils.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/view.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/view.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/year-grid.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/year-grid.ts"
+        },
+        {
+          "path": "packages/kloq/src/styles/kloq.css",
+          "type": "registry:file",
+          "target": "@components/kloq/styles/kloq.css"
+        },
+        {
+          "path": "packages/kloq/src/styles/tokens.css",
+          "type": "registry:file",
+          "target": "@components/kloq/styles/tokens.css"
+        },
+        {
+          "path": "LICENSE",
+          "type": "registry:file",
+          "target": "@components/kloq/LICENSE"
+        }
+      ]
+    },
+    {
+      "name": "themes",
+      "type": "registry:component",
+      "title": "kloq themes",
+      "description": "The eighteen named themes, light and dark, as one stylesheet.",
+      "dependencies": [],
+      "registryDependencies": [
+        "cosscom/calendar/core"
+      ],
+      "files": [
+        {
+          "path": "packages/kloq/src/styles/themes.css",
+          "type": "registry:file",
+          "target": "@components/kloq/styles/themes.css"
+        }
+      ]
+    },
+    {
+      "name": "ui",
+      "type": "registry:component",
+      "title": "kloq ui primitives",
+      "description": "The coss ui primitives the optional pieces are built from.",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cosscom/calendar/core"
+      ],
+      "files": [
+        {
+          "path": "packages/kloq/src/ui/autocomplete.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/ui/autocomplete.tsx"
+        },
+        {
+          "path": "packages/kloq/src/ui/badge.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/ui/badge.tsx"
+        },
+        {
+          "path": "packages/kloq/src/ui/button.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/ui/button.tsx"
+        },
+        {
+          "path": "packages/kloq/src/ui/card.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/ui/card.tsx"
+        },
+        {
+          "path": "packages/kloq/src/ui/checkbox.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/ui/checkbox.tsx"
+        },
+        {
+          "path": "packages/kloq/src/ui/command.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/ui/command.tsx"
+        },
+        {
+          "path": "packages/kloq/src/ui/context-menu.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/ui/context-menu.tsx"
+        },
+        {
+          "path": "packages/kloq/src/ui/dialog.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/ui/dialog.tsx"
+        },
+        {
+          "path": "packages/kloq/src/ui/input-group.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/ui/input-group.tsx"
+        },
+        {
+          "path": "packages/kloq/src/ui/input.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/ui/input.tsx"
+        },
+        {
+          "path": "packages/kloq/src/ui/kbd.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/ui/kbd.tsx"
+        },
+        {
+          "path": "packages/kloq/src/ui/label.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/ui/label.tsx"
+        },
+        {
+          "path": "packages/kloq/src/ui/menu.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/ui/menu.tsx"
+        },
+        {
+          "path": "packages/kloq/src/ui/number-field.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/ui/number-field.tsx"
+        },
+        {
+          "path": "packages/kloq/src/ui/popover.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/ui/popover.tsx"
+        },
+        {
+          "path": "packages/kloq/src/ui/radio-group.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/ui/radio-group.tsx"
+        },
+        {
+          "path": "packages/kloq/src/ui/scroll-area.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/ui/scroll-area.tsx"
+        },
+        {
+          "path": "packages/kloq/src/ui/segmented-control.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/ui/segmented-control.tsx"
+        },
+        {
+          "path": "packages/kloq/src/ui/select.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/ui/select.tsx"
+        },
+        {
+          "path": "packages/kloq/src/ui/separator.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/ui/separator.tsx"
+        },
+        {
+          "path": "packages/kloq/src/ui/slider.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/ui/slider.tsx"
+        },
+        {
+          "path": "packages/kloq/src/ui/spinner.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/ui/spinner.tsx"
+        },
+        {
+          "path": "packages/kloq/src/ui/switch.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/ui/switch.tsx"
+        },
+        {
+          "path": "packages/kloq/src/ui/tabs.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/ui/tabs.tsx"
+        },
+        {
+          "path": "packages/kloq/src/ui/textarea.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/ui/textarea.tsx"
+        },
+        {
+          "path": "packages/kloq/src/ui/toggle-group.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/ui/toggle-group.tsx"
+        },
+        {
+          "path": "packages/kloq/src/ui/toggle.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/ui/toggle.tsx"
+        },
+        {
+          "path": "packages/kloq/src/ui/tooltip.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/ui/tooltip.tsx"
+        }
+      ]
+    },
+    {
+      "name": "parts",
+      "type": "registry:component",
+      "title": "coss parts",
+      "description": "coss ui renderings of the core's plain controls, and the small composites other pieces share.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cosscom/calendar/core",
+        "cosscom/calendar/ui"
+      ],
+      "files": [
+        {
+          "path": "packages/kloq/src/calendar/coss-parts.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/coss-parts.tsx"
+        },
+        {
+          "path": "packages/kloq/src/calendar/event-overflow.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/event-overflow.tsx"
+        },
+        {
+          "path": "packages/kloq/src/calendar/kbd-keys.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/kbd-keys.tsx"
+        },
+        {
+          "path": "packages/kloq/src/parts.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/parts.ts"
+        }
+      ]
+    },
+    {
+      "name": "recurrence",
+      "type": "registry:component",
+      "title": "Recurrence scope chooser",
+      "description": "The this / this-and-following / all chooser for recurring events.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cosscom/calendar/core",
+        "cosscom/calendar/ui",
+        "cosscom/calendar/parts"
+      ],
+      "files": [
+        {
+          "path": "packages/kloq/src/calendar/recurrence-scope-dialog.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/recurrence-scope-dialog.tsx"
+        },
+        {
+          "path": "packages/kloq/src/calendar/use-recurrence-scope.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/use-recurrence-scope.tsx"
+        },
+        {
+          "path": "packages/kloq/src/recurrence.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/recurrence.tsx"
+        }
+      ]
+    },
+    {
+      "name": "month-view",
+      "type": "registry:component",
+      "title": "Month view",
+      "description": "Month view.",
+      "dependencies": [],
+      "registryDependencies": [
+        "cosscom/calendar/core",
+        "cosscom/calendar/parts"
+      ],
+      "files": [
+        {
+          "path": "packages/kloq/src/calendar/month-view.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/month-view.tsx"
+        },
+        {
+          "path": "packages/kloq/src/month.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/month.tsx"
+        }
+      ]
+    },
+    {
+      "name": "year-view",
+      "type": "registry:component",
+      "title": "Year view",
+      "description": "Year view.",
+      "dependencies": [],
+      "registryDependencies": [
+        "cosscom/calendar/core",
+        "cosscom/calendar/ui",
+        "cosscom/calendar/parts"
+      ],
+      "files": [
+        {
+          "path": "packages/kloq/src/calendar/year-view.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/year-view.tsx"
+        },
+        {
+          "path": "packages/kloq/src/year.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/year.tsx"
+        }
+      ]
+    },
+    {
+      "name": "agenda-view",
+      "type": "registry:component",
+      "title": "Schedule view",
+      "description": "Schedule (agenda) view.",
+      "dependencies": [],
+      "registryDependencies": [
+        "cosscom/calendar/core",
+        "cosscom/calendar/ui",
+        "cosscom/calendar/parts"
+      ],
+      "files": [
+        {
+          "path": "packages/kloq/src/agenda.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/agenda.tsx"
+        },
+        {
+          "path": "packages/kloq/src/calendar/agenda-view.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/agenda-view.tsx"
+        }
+      ]
+    },
+    {
+      "name": "context-menus",
+      "type": "registry:component",
+      "title": "Context menus",
+      "description": "Right-click menus for events and empty slots.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cosscom/calendar/core",
+        "cosscom/calendar/ui",
+        "cosscom/calendar/parts"
+      ],
+      "files": [
+        {
+          "path": "packages/kloq/src/calendar/context-menu-shared.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/context-menu-shared.tsx"
+        },
+        {
+          "path": "packages/kloq/src/calendar/event-context-menu.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/event-context-menu.tsx"
+        },
+        {
+          "path": "packages/kloq/src/context-menus.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/context-menus.tsx"
+        }
+      ]
+    },
+    {
+      "name": "timeline-view",
+      "type": "registry:component",
+      "title": "Resource timeline view",
+      "description": "Resource timeline view, with its own right-click menus.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cosscom/calendar/core",
+        "cosscom/calendar/ui",
+        "cosscom/calendar/parts",
+        "cosscom/calendar/context-menus"
+      ],
+      "files": [
+        {
+          "path": "packages/kloq/src/timeline/index.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/timeline/index.tsx"
+        },
+        {
+          "path": "packages/kloq/src/timeline/resource-gutter.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/timeline/resource-gutter.tsx"
+        },
+        {
+          "path": "packages/kloq/src/timeline/timeline-app.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/timeline/timeline-app.tsx"
+        },
+        {
+          "path": "packages/kloq/src/timeline/timeline-block.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/timeline/timeline-block.tsx"
+        },
+        {
+          "path": "packages/kloq/src/timeline/timeline-context-menu.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/timeline/timeline-context-menu.tsx"
+        },
+        {
+          "path": "packages/kloq/src/timeline/timeline-grid.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/timeline/timeline-grid.tsx"
+        },
+        {
+          "path": "packages/kloq/src/timeline/timeline-header.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/timeline/timeline-header.tsx"
+        },
+        {
+          "path": "packages/kloq/src/timeline/timeline-now.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/timeline/timeline-now.tsx"
+        },
+        {
+          "path": "packages/kloq/src/timeline/timeline-row.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/timeline/timeline-row.tsx"
+        },
+        {
+          "path": "packages/kloq/src/timeline/timeline-shade.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/timeline/timeline-shade.ts"
+        },
+        {
+          "path": "packages/kloq/src/timeline/use-timeline-drag.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/timeline/use-timeline-drag.ts"
+        },
+        {
+          "path": "packages/kloq/src/timeline/use-timeline-keys.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/timeline/use-timeline-keys.ts"
+        }
+      ]
+    },
+    {
+      "name": "event-panel",
+      "type": "registry:component",
+      "title": "Event panel",
+      "description": "The event editor, with the recurrence builder and reminders.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cosscom/calendar/core",
+        "cosscom/calendar/ui",
+        "cosscom/calendar/parts"
+      ],
+      "files": [
+        {
+          "path": "packages/kloq/src/calendar/attendee-chip.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/attendee-chip.tsx"
+        },
+        {
+          "path": "packages/kloq/src/calendar/calendar-field.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/calendar-field.tsx"
+        },
+        {
+          "path": "packages/kloq/src/calendar/event-panel.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/event-panel.tsx"
+        },
+        {
+          "path": "packages/kloq/src/calendar/reminder-field.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/reminder-field.tsx"
+        },
+        {
+          "path": "packages/kloq/src/calendar/rrule-builder.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/rrule-builder.tsx"
+        },
+        {
+          "path": "packages/kloq/src/calendar/use-anchored-panel.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/use-anchored-panel.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/use-follow-drag.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/use-follow-drag.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/use-panel-keys.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/use-panel-keys.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/use-time-edit.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/use-time-edit.ts"
+        },
+        {
+          "path": "packages/kloq/src/event-panel.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/event-panel.tsx"
+        }
+      ]
+    },
+    {
+      "name": "command",
+      "type": "registry:component",
+      "title": "Command palette",
+      "description": "The ⌘K palette, quick add and move-to.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cosscom/calendar/core",
+        "cosscom/calendar/ui",
+        "cosscom/calendar/parts",
+        "cosscom/calendar/themes"
+      ],
+      "files": [
+        {
+          "path": "packages/kloq/src/calendar/kloq-command.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/kloq-command.tsx"
+        },
+        {
+          "path": "packages/kloq/src/calendar/move-to-input.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/move-to-input.tsx"
+        },
+        {
+          "path": "packages/kloq/src/calendar/quick-add-input.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/quick-add-input.tsx"
+        },
+        {
+          "path": "packages/kloq/src/command.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/command.tsx"
+        }
+      ]
+    },
+    {
+      "name": "shortcuts",
+      "type": "registry:component",
+      "title": "Shortcuts sheet",
+      "description": "The keyboard shortcuts sheet.",
+      "dependencies": [],
+      "registryDependencies": [
+        "cosscom/calendar/core",
+        "cosscom/calendar/ui",
+        "cosscom/calendar/parts"
+      ],
+      "files": [
+        {
+          "path": "packages/kloq/src/calendar/shortcuts-overlay.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/shortcuts-overlay.tsx"
+        },
+        {
+          "path": "packages/kloq/src/shortcuts.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/shortcuts.tsx"
+        }
+      ]
+    },
+    {
+      "name": "toolbar",
+      "type": "registry:component",
+      "title": "Toolbar",
+      "description": "The app bar: navigation, view switcher, date picker.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cosscom/calendar/core",
+        "cosscom/calendar/ui",
+        "cosscom/calendar/parts"
+      ],
+      "files": [
+        {
+          "path": "packages/kloq/src/calendar/chrome.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/chrome.tsx"
+        },
+        {
+          "path": "packages/kloq/src/calendar/month-year-picker.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/month-year-picker.tsx"
+        },
+        {
+          "path": "packages/kloq/src/calendar/nav.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/nav.tsx"
+        },
+        {
+          "path": "packages/kloq/src/toolbar.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/toolbar.ts"
+        }
+      ]
+    },
+    {
+      "name": "calendar-list",
+      "type": "registry:component",
+      "title": "Calendar list",
+      "description": "The calendar sidebar list.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cosscom/calendar/core",
+        "cosscom/calendar/ui",
+        "cosscom/calendar/parts"
+      ],
+      "files": [
+        {
+          "path": "packages/kloq/src/calendar-list.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar-list.ts"
+        },
+        {
+          "path": "packages/kloq/src/calendar/calendar-list.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/calendar-list.tsx"
+        }
+      ]
+    },
+    {
+      "name": "settings",
+      "type": "registry:component",
+      "title": "Settings dialog",
+      "description": "The settings dialog.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cosscom/calendar/core",
+        "cosscom/calendar/ui",
+        "cosscom/calendar/calendar-list",
+        "cosscom/calendar/parts"
+      ],
+      "files": [
+        {
+          "path": "packages/kloq/src/calendar/settings-dialog.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/settings-dialog.tsx"
+        },
+        {
+          "path": "packages/kloq/src/settings.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/settings.ts"
+        }
+      ]
+    },
+    {
+      "name": "design-mode",
+      "type": "registry:component",
+      "title": "Design mode",
+      "description": "Design mode: annotations, inspector and theme picker.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cosscom/calendar/core",
+        "cosscom/calendar/ui",
+        "cosscom/calendar/themes",
+        "cosscom/calendar/parts"
+      ],
+      "files": [
+        {
+          "path": "packages/kloq/src/design-mode/design-mode-hint.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/design-mode/design-mode-hint.tsx"
+        },
+        {
+          "path": "packages/kloq/src/design-mode/design-mode-overlay.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/design-mode/design-mode-overlay.tsx"
+        },
+        {
+          "path": "packages/kloq/src/design-mode/design-mode-provider.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/design-mode/design-mode-provider.tsx"
+        },
+        {
+          "path": "packages/kloq/src/design-mode/index.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/design-mode/index.ts"
+        },
+        {
+          "path": "packages/kloq/src/design-mode/inspect.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/design-mode/inspect.tsx"
+        },
+        {
+          "path": "packages/kloq/src/design-mode/kloq-design-mode.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/design-mode/kloq-design-mode.tsx"
+        },
+        {
+          "path": "packages/kloq/src/design-mode/motion.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/design-mode/motion.tsx"
+        },
+        {
+          "path": "packages/kloq/src/design-mode/network-sim.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/design-mode/network-sim.ts"
+        },
+        {
+          "path": "packages/kloq/src/design-mode/network.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/design-mode/network.tsx"
+        },
+        {
+          "path": "packages/kloq/src/design-mode/overlays.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/design-mode/overlays.tsx"
+        },
+        {
+          "path": "packages/kloq/src/design-mode/panel-state.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/design-mode/panel-state.ts"
+        },
+        {
+          "path": "packages/kloq/src/design-mode/panel.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/design-mode/panel.tsx"
+        },
+        {
+          "path": "packages/kloq/src/design-mode/plugin.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/design-mode/plugin.tsx"
+        },
+        {
+          "path": "packages/kloq/src/design-mode/resolve-color.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/design-mode/resolve-color.ts"
+        },
+        {
+          "path": "packages/kloq/src/design-mode/theme.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/design-mode/theme.tsx"
+        },
+        {
+          "path": "packages/kloq/src/design-mode/timeline-axis.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/design-mode/timeline-axis.ts"
+        }
+      ]
+    },
+    {
+      "name": "kloq",
+      "type": "registry:component",
+      "title": "kloq",
+      "description": "The calendar itself — every piece wired together: the full MIT-licensed source (drag engine, views, themes, ⌘K, design mode) copied into your repo.",
+      "dependencies": [],
+      "registryDependencies": [
+        "cosscom/calendar/core",
+        "cosscom/calendar/themes",
+        "cosscom/calendar/ui",
+        "cosscom/calendar/parts",
+        "cosscom/calendar/recurrence",
+        "cosscom/calendar/month-view",
+        "cosscom/calendar/year-view",
+        "cosscom/calendar/agenda-view",
+        "cosscom/calendar/context-menus",
+        "cosscom/calendar/timeline-view",
+        "cosscom/calendar/event-panel",
+        "cosscom/calendar/command",
+        "cosscom/calendar/shortcuts",
+        "cosscom/calendar/toolbar",
+        "cosscom/calendar/calendar-list",
+        "cosscom/calendar/settings",
+        "cosscom/calendar/design-mode"
+      ],
+      "files": [
+        {
+          "path": "packages/kloq/src/index.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/index.ts"
+        },
+        {
+          "path": "packages/kloq/src/kloq.tsx",
+          "type": "registry:component",
+          "target": "@components/kloq/kloq.tsx"
+        }
+      ]
+    }
+  ]
+}

@@ -7,26 +7,18 @@
  */
 
 import {
-  Calendar,
   CalendarArrowDown,
-  CalendarDays,
-  CalendarRange,
   Clipboard,
-  Columns3,
   CopyPlus,
-  List,
   Pencil,
   Scissors,
-  Square,
   Trash2,
-  type LucideIcon,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type React from "react";
-import { EVENT_COLORS } from "../lib/event-palette";
-import type { EventColor, KloqView, PlacedEvent } from "../lib/calendar-types";
+import { EVENT_COLOR_KEYS, EVENT_COLORS } from "../lib/event-palette";
+import type { EventColor, PlacedEvent } from "../lib/calendar-types";
 import { toICS } from "../lib/ics";
-import type { KeyActionId } from "../lib/keymap";
 import type { PlacedOccurrence } from "../lib/projection";
 import { applyPlan, deleteOccurrence } from "../lib/recurrence";
 import {
@@ -43,34 +35,16 @@ import {
   ContextMenuSeparator,
 } from "../ui/context-menu";
 import { KbdKeys } from "./kbd-keys";
+import { SwatchDot } from "./swatch-dot";
 import { useKloqStore } from "./store-context";
-import { useRecurrenceScope } from "./use-recurrence-scope";
+import { useRecurrenceScope } from "./recurrence-scope-context";
 import { useKloqSelection } from "./use-selection";
-
-export const COLOR_KEYS = Object.keys(EVENT_COLORS) as EventColor[];
 
 // mirrors --overlay-exit
 const OVERLAY_EXIT_MS = 100;
 
 /** The popup's own enter/exit comes from the primitive; this is only its width. */
 export const POPUP_MOTION = "min-w-52";
-
-/** One label, key action and icon per view, for every place that lists views. */
-export const VIEW_META: readonly {
-  key: KloqView;
-  label: string;
-  /** how the ⌘K menu names it */
-  command: string;
-  action: KeyActionId;
-  icon: LucideIcon;
-}[] = [
-  { key: "day", label: "Day", command: "Day view", action: "view-day", icon: Square },
-  { key: 3, label: "3 days", command: "3-day view", action: "view-3days", icon: Columns3 },
-  { key: "week", label: "Week", command: "Week view", action: "view-week", icon: CalendarRange },
-  { key: "month", label: "Month", command: "Month view", action: "view-month", icon: CalendarDays },
-  { key: "year", label: "Year", command: "Year view", action: "view-year", icon: Calendar },
-  { key: "agenda", label: "Schedule", command: "Schedule view", action: "view-agenda", icon: List },
-];
 
 export const findNode = (host: HTMLElement | null, id: string) =>
   host?.querySelector<HTMLElement>(`[data-cal-event="${CSS.escape(id)}"]`) ??
@@ -128,30 +102,6 @@ const count = (n: number) => `${n} ${n === 1 ? "event" : "events"}`;
 
 export function Hint({ keys }: { keys: readonly string[] }) {
   return <KbdKeys keys={keys} className="ms-auto ps-4" />;
-}
-
-/** The dot inside a 24px swatch target; `on` draws the selection ring. */
-export function SwatchDot({
-  color,
-  on,
-  surface = "card",
-}: {
-  color: EventColor;
-  on?: boolean;
-  surface?: "card" | "popover";
-}) {
-  return (
-    <span
-      aria-hidden
-      className={
-        "size-3.5 rounded-full transition-[scale,box-shadow] duration-(--overlay-enter) group-hover/swatch:scale-110 motion-reduce:transition-none" +
-        (on
-          ? ` ring-2 ring-ring/40 ring-offset-2 ${surface === "card" ? "ring-offset-card" : "ring-offset-popover"}`
-          : "")
-      }
-      style={{ backgroundColor: EVENT_COLORS[color].solid }}
-    />
-  );
 }
 
 export interface EventMenuItemsProps {
@@ -361,11 +311,11 @@ export function EventMenuItems({
           if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
           e.preventDefault();
           e.stopPropagation();
-          const i = COLOR_KEYS.indexOf(active);
+          const i = EVENT_COLOR_KEYS.indexOf(active);
           preview(
-            COLOR_KEYS[
-              (i + (e.key === "ArrowRight" ? 1 : COLOR_KEYS.length - 1)) %
-                COLOR_KEYS.length
+            EVENT_COLOR_KEYS[
+              (i + (e.key === "ArrowRight" ? 1 : EVENT_COLOR_KEYS.length - 1)) %
+                EVENT_COLOR_KEYS.length
             ],
           );
         }}
@@ -375,7 +325,7 @@ export function EventMenuItems({
         }}
       >
         <span aria-hidden className="-mx-1 flex items-center">
-          {COLOR_KEYS.map((key) => (
+          {EVENT_COLOR_KEYS.map((key) => (
             <span
               key={key}
               data-color-swatch={key}

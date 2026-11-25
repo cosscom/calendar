@@ -10,6 +10,7 @@
 /* The library's stylesheet: coss tokens, calendar engine surfaces, themes,
    design mode. */
 @import "../../packages/kloq/src/styles/kloq.css";
+@import "../../packages/kloq/src/styles/themes.css";
 /* page-level resets; <body data-kloq-root> in layout.tsx makes the tokens page-wide */
 @import "../../packages/kloq/src/styles/tokens.css";
 

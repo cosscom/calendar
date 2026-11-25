@@ -5,14 +5,10 @@
 import { memo, useMemo } from "react";
 import { useKloqSettings } from "../calendar/settings-context";
 import { displayDate } from "../lib/instant";
-import { axisLabels, createHorizontalAxis, type TimelineWindow } from "../lib/timeline-window";
+import { axisLabels, createHorizontalAxis } from "../lib/timeline-window";
+import type { TimelineHeaderProps } from "../calendar/slot-types";
 
-export interface TimelineHeaderProps {
-  window: TimelineWindow;
-  locale?: string;
-  /** px width of the sticky resource gutter, so the ticks line up with the canvas */
-  gutterWidth: number;
-}
+export type { TimelineHeaderProps } from "../calendar/slot-types";
 
 export const TimelineHeader = memo(function TimelineHeader({
   window,

@@ -8,6 +8,13 @@ Calendar: *if it's an action, it's in ⌘K*. The registry is open — your
 commands appear grouped alongside the built-ins, and registering one is a
 plain function call, no provider, no prop threading.
 
+<Callout title="Installing in pieces">
+  ⌘K is the `command` piece, and quick add and move-to come with it. The full
+  `<Kloq>` mounts it; on the bare core, pass `commandPalette` from
+  `@/components/kloq/command` in `plugins`. Without it the registry on this
+  page still works — there is just no palette to show the commands. See [Pick your pieces](/docs/registry#pick-your-pieces).
+</Callout>
+
 ## Registering commands
 
 `registerCommands` is variadic — pass one command or several — and returns an

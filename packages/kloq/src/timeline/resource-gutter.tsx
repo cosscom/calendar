@@ -3,16 +3,10 @@
 /** resource-gutter — the sticky left column naming each row. */
 
 import { memo } from "react";
-import type { Lane } from "../lib/lane";
 import { cn } from "../lib/utils";
+import type { ResourceGutterProps } from "../calendar/slot-types";
 
-export interface ResourceGutterProps {
-  lane: Lane;
-  height: number;
-  width: number;
-  /** a squeezed gutter: the name wraps to two lines and the sublabel moves to the tooltip */
-  narrow?: boolean;
-}
+export type { ResourceGutterProps } from "../calendar/slot-types";
 
 export const ResourceGutter = memo(function ResourceGutter({
   lane,

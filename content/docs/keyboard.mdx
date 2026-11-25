@@ -8,6 +8,13 @@ the <Kbd>?</Kbd> shortcuts sheet renders from it, so a remapped key can never
 make the sheet lie. Everything is scoped to the component — a calendar dropped
 into your page claims no keys it hasn't earned.
 
+<Callout title="Installing in pieces">
+  The keyboard layer and the `keymap` prop belong to `core`. The <Kbd>?</Kbd>
+  sheet is the `shortcuts` piece: the full `<Kloq>` mounts it, and on the bare
+  core you pass `shortcuts` from `@/components/kloq/shortcuts` in `plugins`.
+  See [Pick your pieces](/docs/registry#pick-your-pieces).
+</Callout>
+
 ## The default mnemonics
 
 | Action | Default key | What it does |

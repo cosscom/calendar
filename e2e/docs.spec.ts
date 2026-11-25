@@ -184,7 +184,7 @@ test.describe("playground", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/docs/views");
     const playground = page.locator("[data-playground]").first();
-    const dayHeaders = () => playground.locator("[data-cal-day-header]").count();
+    const dayHeaders = () => playground.locator("[data-kloq-live-page] [data-cal-day-header]").count();
     await expect.poll(dayHeaders, { timeout: 30_000 }).toBe(7);
     await playground.getByRole("combobox", { name: "defaultView" }).click();
     await page.getByRole("option", { name: "3-day" }).click();
@@ -243,5 +243,34 @@ test.describe("playground", () => {
     if ((await playground.count()) === 0) test.skip();
     await expect(playground.getByRole("combobox", { name: "density" })).toBeVisible();
     await expect(playground.getByRole("combobox", { name: "defaultView" })).toHaveCount(0);
+  });
+});
+
+test.describe("registry piece picker", () => {
+  test("ticking pieces rewrites the command and the component", async ({ page }) => {
+    await page.goto("/docs/registry");
+    const picker = page.locator("[data-piece-picker]");
+    const command = picker.locator("figure").filter({ hasText: "npx shadcn" }).locator("pre");
+    const component = picker.locator("figure").filter({ hasText: "export function Calendar" }).locator("pre");
+
+    // nothing ticked: the headless core, with nothing to mount
+    await expect(command).toHaveText("npx shadcn@latest add cosscom/calendar/core");
+    await expect(component).toContainText('from "@/components/kloq/core"');
+    await expect(component).not.toContainText("plugins");
+
+    await picker.getByRole("checkbox", { name: /month-view/ }).click();
+    await picker.getByRole("checkbox", { name: /toolbar/ }).click();
+    await expect(command).toHaveText("npx shadcn@latest add cosscom/calendar/month-view cosscom/calendar/toolbar");
+    await expect(component).toContainText("const plugins = [cossParts, monthView];");
+    await expect(component).toContainText("<KloqToolbar />");
+
+    // the timeline brings the context menus' files with it: shown, but not the user's to untick
+    await picker.getByRole("checkbox", { name: /timeline-view/ }).click();
+    await expect(picker.getByRole("checkbox", { name: /context-menus/ })).toBeDisabled();
+    await expect(component).not.toContainText("contextMenus");
+
+    await picker.getByRole("button", { name: "Everything" }).click();
+    await expect(command).toHaveText("npx shadcn@latest add cosscom/calendar/kloq");
+    await expect(component).toContainText('import { Kloq } from "@/components/kloq";');
   });
 });

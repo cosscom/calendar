@@ -40,6 +40,45 @@ registry URL from the live installation guide.
 npx shadcn@latest add @kloq/kloq
 ```
 
+The registry also lives in the repository, so the CLI can install by GitHub
+address with nothing in `components.json` — the whole calendar, or one piece
+of it and whatever that piece depends on:
+
+```bash
+npx shadcn@latest add cosscom/calendar/kloq        # everything
+npx shadcn@latest add cosscom/calendar/core        # the headless time grid, no UI primitives
+npx shadcn@latest add cosscom/calendar/month-view  # one piece
+```
+
+Or let the wizard ask: it runs the shadcn CLI for the pieces you tick and
+prints the component that mounts them.
+
+```bash
+npx kloq init                              # choose interactively
+npx kloq init --pieces month-view,toolbar  # or name them
+npx kloq init --all --dry-run              # print the command and the component, run nothing
+npx kloq list                              # what there is to choose
+```
+
+Run it from your app's root. Outside a terminal it needs `--all` or
+`--pieces`; `--hosted` installs from the `@kloq` registry instead of GitHub.
+The [registry docs](https://www.kloq.dev/docs/registry) list every piece and
+option.
+
+`core` is `<Kloq>` with nothing mounted. Each optional piece is a plugin you
+pass in; `@/components/kloq` (and `kloq` on npm) is the same component with
+all of them already mounted:
+
+```tsx
+import { Kloq } from "@/components/kloq/core"; // npm: "kloq/core"
+import { monthView } from "@/components/kloq/month";
+import { eventPanel } from "@/components/kloq/event-panel";
+
+const plugins = [monthView, eventPanel]; // module-level: keep the array's identity
+
+<Kloq plugins={plugins} />;
+```
+
 Assumes `react@^19`, `react-dom@^19` and Tailwind CSS v4 — the same
 assumptions every shadcn project already meets. The registry route installs the five npm
 dependencies (`@base-ui/react`, `class-variance-authority`, `clsx`,

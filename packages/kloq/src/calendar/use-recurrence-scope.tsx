@@ -5,40 +5,16 @@
  * Dismissal resolves `null` — never treat `null` as "all", that deletes whole series.
  */
 
-import { createContext, useCallback, useContext, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import type { CalEvent } from "../lib/calendar-types";
 import { describeRRule, parseRRule } from "../lib/rrule";
+import { RECURRENCE_SCOPES, type RecurrenceScope } from "../lib/recurrence";
 import {
-  RECURRENCE_SCOPES,
-  type Occurrence,
-  type RecurrenceScope,
-} from "../lib/recurrence";
-import {
-  RecurrenceScopeDialog,
-  type RecurrenceScopeAction,
-} from "./recurrence-scope-dialog";
-
-interface RecurrenceScopeRequest {
-  /** what the answer will be used for — copy and button colour hang off it */
-  action: RecurrenceScopeAction;
-  /** the MASTER store event, never a placement */
-  event: CalEvent;
-  /** which instance of the series is being acted on */
-  occurrence: Occurrence;
-}
-
-/** Ask, and get an answer or `null` for "they dismissed it". */
-export type AskRecurrenceScope = (
-  request: RecurrenceScopeRequest,
-) => Promise<RecurrenceScope | null>;
-
-const ScopeContext = createContext<AskRecurrenceScope | null>(null);
-
-/** The asker, or `null` outside a provider — callers must branch, not assume "all". */
-export function useRecurrenceScope(): AskRecurrenceScope | null {
-  return useContext(ScopeContext);
-}
+  RecurrenceScopeContext,
+  type AskRecurrenceScope,
+  type RecurrenceScopeRequest,
+} from "./recurrence-scope-context";
+import { RecurrenceScopeDialog } from "./recurrence-scope-dialog";
 
 export function RecurrenceScopeProvider({ children }: { children: ReactNode }) {
   const [request, setRequest] = useState<RecurrenceScopeRequest | null>(null);
@@ -71,7 +47,7 @@ export function RecurrenceScopeProvider({ children }: { children: ReactNode }) {
   const parts = request?.event.rrule ? parseRRule(request.event.rrule) : null;
 
   return (
-    <ScopeContext.Provider value={ask}>
+    <RecurrenceScopeContext.Provider value={ask}>
       {children}
       <RecurrenceScopeDialog
         open={request !== null}
@@ -86,6 +62,6 @@ export function RecurrenceScopeProvider({ children }: { children: ReactNode }) {
         onChoose={settle}
         onCancel={() => settle(null)}
       />
-    </ScopeContext.Provider>
+    </RecurrenceScopeContext.Provider>
   );
 }

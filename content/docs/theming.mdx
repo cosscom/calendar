@@ -7,6 +7,13 @@ Nineteen themes, each shipping light *and* dark token blocks, all driven from
 the `@/components/kloq/lib/themes` module. A theme is a set of coss token
 overrides in CSS; this module is the metadata and the apply/persist side.
 
+<Callout title="Installing in pieces">
+  The default coss look is part of `core`. The eighteen named themes are the
+  `themes` piece — one stylesheet, `styles/themes.css`, imported next to
+  `styles/kloq.css`. Leave it out and a named theme has no styles to apply,
+  so the calendar keeps the default look. See [Pick your pieces](/docs/registry#pick-your-pieces).
+</Callout>
+
 ## How a theme works
 
 Each theme is a `[data-kloq-theme="<id>"]` block in the stylesheet that

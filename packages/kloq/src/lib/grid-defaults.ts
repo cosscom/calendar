@@ -6,6 +6,8 @@ export const DAY_END_HOUR = 24;
 export const SNAP_MIN = 15;
 export const SNAP_FINE_MIN = 5; // with ⌥ held
 export const MIN_EVENT_MIN = 15;
+/** Default length of an event created without a drag: quick-create, ⌘K, the timeline. */
+export const DEFAULT_QUICK_ADD_MIN = 30;
 export const DRAG_THRESHOLD_PX = 4;
 
 /** Default-geometry px↔time. Configured geometry lives on `KloqSettings`. */

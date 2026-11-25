@@ -52,6 +52,18 @@ test.describe("calendar pager at launch", () => {
     await page.locator("[data-pager-root]").waitFor({ state: "attached" });
   };
 
+  test("the grid still opens at 7:30 once the pager has mounted around it", async ({ page }) => {
+    await ready(page);
+    // the pager switches on a render after the grid, and used to remount the scroller at midnight
+    const opened = () =>
+      page.evaluate(() => {
+        const scroller = document.querySelector<HTMLElement>("[data-cal-scroll]")!;
+        const hour = parseFloat(getComputedStyle(scroller).getPropertyValue("--kloq-hour-height"));
+        return scroller.scrollTop / hour;
+      });
+    await expect.poll(opened).toBe(7.5);
+  });
+
   test("a window that's sized during startup stays on today", async ({ page }) => {
     await page.setViewportSize({ width: 1100, height: 800 });
     await launch(page);
@@ -234,7 +246,8 @@ test.describe("calendar pager", () => {
   test("a real wheel swipe lands", async ({ page }) => {
     await ready(page);
     const before = await firstDay(page);
-    const box = (await page.locator("[data-kloq-live-page] [data-cal-canvas]").boundingBox())!;
+    // the scroller, not the canvas: the grid opens at 7:30, so the canvas's own top is above the screen
+    const box = (await page.locator("[data-kloq-live-page] [data-cal-scroll]").boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + 100);
     await page.mouse.wheel(box.width / 3, 0);
     await expect.poll(() => firstDay(page)).not.toBe(before);

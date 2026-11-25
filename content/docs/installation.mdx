@@ -4,8 +4,8 @@ description: Two ways in — the npm package, or the source registry that lands 
 ---
 
 kloq ships two ways. **npm** gives you the compiled, typed build.
-The **source registry** copies the whole calendar — engine, views, themes,
-design mode — into your repo as MIT-licensed source you can edit,
+The **source registry** copies the calendar — all of it, or the pieces you
+pick — into your repo as MIT-licensed source you can edit,
 through one shadcn CLI command.
 Same component, same API; the difference is whether the code lives in
 `node_modules` or in your tree.
@@ -30,6 +30,7 @@ import "kloq/styles.css";
 | `kloq/themes` | The theme system: `setTheme` / `setScheme`, and the pre-paint restore script for zero-flash SSR. |
 | `kloq/settings` | The optional preferences dialog and its `KloqPreferences` model. |
 | `kloq/design-mode` | The ⌥D design-mode surface, importable on its own. |
+| `kloq/core` | `<Kloq>` with no plugins mounted: the headless time grid. Add pieces from `kloq/month`, `kloq/year`, `kloq/agenda`, `kloq/timeline`, `kloq/event-panel`, `kloq/command`, `kloq/context-menus`, `kloq/shortcuts`, `kloq/recurrence`, `kloq/parts`. |
 | `kloq/styles.css` | The single stylesheet. Import once. |
 
 ## Registry — edit the source
@@ -45,13 +46,29 @@ Point the CLI at the public registry once:
 npx shadcn@latest add @kloq/kloq
 ```
 
+Or skip the configuration and install straight from GitHub — the whole
+calendar, or [only the pieces you want](/docs/registry#pick-your-pieces):
+
+```bash title="terminal"
+npx shadcn@latest add cosscom/calendar/kloq
+```
+
+To choose pieces from a checkbox list instead, run the
+[init wizard](/docs/registry#the-init-wizard). It runs the shadcn CLI for what
+you tick and prints the component that mounts it:
+
+```bash title="terminal"
+npx kloq init
+```
+
 The CLI lands the library under `components/kloq/` and installs its five npm
 dependencies (`@base-ui/react`, `class-variance-authority`, `clsx`,
 `lucide-react`, `tailwind-merge`). Import paths change from `kloq/...` to
-`@/components/kloq/...`:
+`@/components/kloq/...`, and the one npm stylesheet is two files:
 
 ```tsx title="app/layout.tsx"
 import "@/components/kloq/styles/kloq.css";
+import "@/components/kloq/styles/themes.css"; // the named themes; leave out if you only want the default look
 ```
 
 | Import | Type | Notes |
@@ -60,7 +77,9 @@ import "@/components/kloq/styles/kloq.css";
 | `@/components/kloq/lib/themes` | theme system | `kloq/themes`. |
 | `@/components/kloq/settings` | settings dialog | `kloq/settings`. |
 | `@/components/kloq/design-mode` | inspector | `kloq/design-mode`. |
-| `@/components/kloq/styles/kloq.css` | stylesheet | `kloq/styles.css`. |
+| `@/components/kloq/core` | component + API | `kloq/core` — no plugins mounted. |
+| `@/components/kloq/styles/kloq.css` | stylesheet | `kloq/styles.css`, without the named themes. |
+| `@/components/kloq/styles/themes.css` | stylesheet | The named themes. |
 
 <Callout>
   The stylesheet is scoped: every token lives on `[data-kloq-root]` — the

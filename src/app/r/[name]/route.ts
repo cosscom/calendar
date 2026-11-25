@@ -1,16 +1,22 @@
 /** Public shadcn registry: `/r/{name}.json`. */
 
 import registry from "@/registry/generated.json";
-import { CORE_ITEM_URL, REGISTRY_ITEMS } from "@/registry/manifest";
+import { REGISTRY_ORIGIN } from "@/registry/manifest";
 import { abs } from "@/lib/site";
 
 type RegistryItem = (typeof registry.items)[number];
 
-/** Registry dependencies use the deployed host and path, not the host used when JSON was generated. */
-function currentItem<T extends { name: string }>(item: T): T {
-  const dependencies = REGISTRY_ITEMS.find((entry) => entry.name === item.name)?.registryDependencies;
-  return dependencies
-    ? { ...item, registryDependencies: dependencies.map((url) => url === CORE_ITEM_URL ? abs("/r/kloq.json") : url) }
+const HOSTED = `${REGISTRY_ORIGIN}/r/`;
+
+/** Registry dependencies use the deployed host and path, not the host written when the JSON was generated. */
+function currentItem<T extends { registryDependencies?: string[] }>(item: T): T {
+  return item.registryDependencies
+    ? {
+        ...item,
+        registryDependencies: item.registryDependencies.map((url) =>
+          url.startsWith(HOSTED) ? abs(`/r/${url.slice(HOSTED.length)}`) : url,
+        ),
+      }
     : item;
 }
 

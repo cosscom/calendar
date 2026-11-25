@@ -5,6 +5,13 @@ description: "⌥D: a calendar-aware inspector, live spring tuning with slow mot
 
 Press `⌥D` and the calendar opens its own design tool: a calendar-aware inspector, live spring tuning with slow motion, overlays for the grid's hidden geometry, and a theme picker that scores its own contrast. It ships on by default because it *is* the product pitch — and turns off with one prop.
 
+<Callout title="Installing in pieces">
+  Design mode is the `design-mode` piece. The full `<Kloq>` mounts it; on the
+  bare core, pass `designMode` from `@/components/kloq/design-mode` in
+  `plugins`. Without the plugin the `designMode` prop has nothing to switch on.
+  See [Pick your pieces](/docs/registry#pick-your-pieces).
+</Callout>
+
 ## The prop
 
 ```tsx

@@ -32,9 +32,9 @@ import {
 } from "../lib/announce";
 import { useKloqSettings } from "./settings-context";
 import type { CommitResult } from "../lib/drag-engine/types";
-import type { AskRecurrenceScope } from "./use-recurrence-scope";
+import type { AskRecurrenceScope } from "./recurrence-scope-context";
 import type { PlacedEventPatch } from "./use-calendar-keys";
-import { DEFAULT_QUICK_ADD_MIN } from "./kloq-command";
+import { DEFAULT_QUICK_ADD_MIN } from "../lib/grid-defaults";
 
 /** A block demoted from all-day lands at 9am. */
 const DEMOTED_START_MIN = 9 * 60;
