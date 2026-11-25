@@ -29,7 +29,7 @@ import {
   type TimelineWindow,
 } from "../lib/timeline-window";
 import type { TimelineCreateInput } from "./use-timeline-drag";
-import { DEFAULT_QUICK_ADD_MIN } from "../calendar/kloq-command";
+import { DEFAULT_QUICK_ADD_MIN } from "../lib/grid-defaults";
 
 export type TimelineMenuTarget =
   | { kind: "event"; event: PlacedOccurrence }

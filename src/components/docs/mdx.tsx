@@ -13,6 +13,7 @@ import { Heading } from "./ui/heading";
 import { ConstraintsDemo, QuickAddInputDemo } from "./ui/demos";
 import { DocDemo } from "./doc-demo";
 import { Playground } from "./playground";
+import { PiecePicker } from "./piece-picker";
 import { snippetPalette } from "./ui/snippet-palette";
 import { PropsReference } from "./props-reference";
 import { Example } from "./example";
@@ -27,6 +28,10 @@ function Pre({ children, ...props }: ComponentProps<"pre">) {
       ? cloneElement(children as ReactElement<{ block?: boolean }>, { block: true })
       : children;
   return <CodeBlock {...(props as CodeBlockProps)}>{code}</CodeBlock>;
+}
+
+async function PiecePickerEntry() {
+  return <PiecePicker palette={await snippetPalette()} />;
 }
 
 async function PlaygroundEntry(props: Omit<ComponentProps<typeof Playground>, "palette">) {
@@ -56,6 +61,7 @@ export function getMDXComponents({ a = defaultMdxComponents.a, ...components }: 
     QuickAddInputDemo,
     DocDemo,
     Playground: PlaygroundEntry,
+    PiecePicker: PiecePickerEntry,
     PropsReference,
     Example,
     ExampleGallery,

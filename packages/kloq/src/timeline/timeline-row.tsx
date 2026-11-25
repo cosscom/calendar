@@ -4,42 +4,18 @@
 
 import { memo, useMemo } from "react";
 import type React from "react";
-import type { KloqAxis } from "../lib/axis";
-import type { PlacedEvent } from "../lib/calendar-types";
-import type { Lane } from "../lib/lane";
 import { layoutLane, maxSubRows } from "../lib/timeline-layout";
 import type { PlacedOccurrence } from "../lib/projection";
 import { useSlots } from "../calendar/slots";
 import { useKloqSettings } from "../calendar/settings-context";
 import { EventOverflow } from "../calendar/event-overflow";
 import { samePlacement } from "../calendar/event-block";
-import type { TimelineWindow } from "../lib/timeline-window";
 import { rovingTab } from "../lib/roving";
 import { plural } from "../lib/event-text";
-import { ALL_DAY_LABEL, formatBarRange } from "./timeline-block";
+import { ALL_DAY_LABEL, formatBarRange, TimelineBlock } from "./timeline-block";
+import type { TimelineRowProps } from "../calendar/slot-types";
 
-export interface TimelineRowProps {
-  lane: Lane;
-  events: PlacedOccurrence[];
-  axis: KloqAxis;
-  /** the window `events`' `startMin`/`endMin` are measured from */
-  window: TimelineWindow;
-  rowHeight: number;
-  barHeight: number;
-  selectedId: string | null;
-  /** every selected bar, when several can be; omit and `selectedId` alone decides */
-  selectedIds?: ReadonlySet<string>;
-  registerNode: (id: string, node: HTMLElement | null) => void;
-  onEventPointerDown?: (
-    e: React.PointerEvent<HTMLElement>,
-    event: PlacedEvent,
-  ) => void;
-  onEventActivate?: (event: PlacedEvent) => void;
-  /** the one event carrying `tabIndex={0}` — see `lib/roving.ts` */
-  rovingId?: string | null;
-  /** the drag engine's horizontal origin; passed only on the first rendered row */
-  trackRef?: React.RefObject<HTMLDivElement | null>;
-}
+export type { TimelineRowProps } from "../calendar/slot-types";
 
 /** Runs of overlapping bars that contain at least one hidden one. */
 function hiddenClusters(
@@ -107,7 +83,7 @@ export const TimelineRow = memo(function TimelineRow({
   rovingId,
   trackRef,
 }: TimelineRowProps) {
-  const C = useSlots();
+  const C = { TimelineBlock: useSlots().TimelineBlock ?? TimelineBlock };
   const g = useKloqSettings();
   const height = lane.height ?? rowHeight;
   const cap = maxSubRows(lane, rowHeight, barHeight);

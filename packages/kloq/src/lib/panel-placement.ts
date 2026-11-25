@@ -4,8 +4,8 @@
  * re-expresses one bar in that shape, with the day names it needs.
  */
 
-import { displayDate, minutesOfDate, parseInstant, wallMinutesBetween } from "../lib/instant";
-import type { PlacedOccurrence } from "../lib/projection";
+import { displayDate, minutesOfDate, parseInstant, wallMinutesBetween } from "./instant";
+import type { PlacedOccurrence } from "./projection";
 
 const MS_PER_DAY = 86_400_000;
 

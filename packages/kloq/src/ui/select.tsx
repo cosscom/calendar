@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import * as React from "react";
 import { cn } from "../lib/utils";
-import { ScopedPortal } from "./portal-container";
+import { ScopedPortal } from "../lib/portal-container";
 
 export const Select: typeof SelectPrimitive.Root = SelectPrimitive.Root;
 

@@ -16,13 +16,9 @@ import { cn } from "../lib/utils";
 import { useKloqSettings } from "./settings-context";
 import { formatDate } from "../lib/date-format";
 import { formatViewTitle } from "../lib/navigation";
-import { ContextMenu, ContextMenuTrigger } from "../ui/context-menu";
 import { EVENT_COLORS } from "../lib/event-palette";
-import {
-  EventContextMenu,
-  GridContextMenu,
-  type CalendarMenuTarget,
-} from "./event-context-menu";
+import type { CalendarMenuTarget } from "./menu-host";
+import { useSlots } from "./slots";
 import { rovingTab } from "../lib/roving";
 import { eventTitle, fullDate, plural } from "../lib/event-text";
 import { Badge } from "../ui/badge";
@@ -60,25 +56,20 @@ export function AgendaView({
   const hostRef = useRef<HTMLDivElement>(null);
   const agenda = useMemo(() => groupAgenda(events, view), [events, view]);
 
-  const [target, setTarget] = useState<CalendarMenuTarget | null>(null);
-  const pending = useRef<CalendarMenuTarget | null>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  const onContextMenuCapture = useCallback(
-    (e: React.MouseEvent) => {
-      pending.current = null;
+  const C = useSlots();
+  const resolveTarget = useCallback(
+    (e: React.MouseEvent): CalendarMenuTarget | null => {
       const el = e.target as HTMLElement | null;
       const row = el?.closest?.("[data-cal-event]") as HTMLElement | null;
       const id = row?.dataset.calEvent;
       if (id) {
         const event = events.find((ev) => ev.id === id);
-        if (event) pending.current = { kind: "event", event };
-        return;
+        return event ? { kind: "event", event } : null;
       }
       const group = el?.closest?.("[data-agenda-day]") as HTMLElement | null;
       const col = Number(group?.dataset.agendaDay);
-      if (!Number.isFinite(col)) return;
-      pending.current = {
+      if (!Number.isFinite(col)) return null;
+      return {
         kind: "slot",
         col,
         // clamped into the configured day range
@@ -88,12 +79,6 @@ export function AgendaView({
     },
     [events, g],
   );
-
-  const onOpenChange = (next: boolean) => {
-    if (next && !pending.current) return;
-    if (next) setTarget(pending.current);
-    setMenuOpen(next);
-  };
 
   // one day heading is in the tab order; ↑/↓ move it
   const [leadDay, setLeadDay] = useState<number | null>(null);
@@ -115,9 +100,15 @@ export function AgendaView({
   }, []);
 
   return (
-    <ContextMenu open={menuOpen} onOpenChange={onOpenChange}>
-      <ContextMenuTrigger
-        onContextMenuCapture={onContextMenuCapture}
+      <C.MenuHost
+        resolveTarget={resolveTarget}
+        host={hostRef}
+        days={view.days}
+        todayIndex={-1}
+        isSelected={(event) => event.id === selectedId}
+        viewSetting={viewSetting}
+        onSwitchView={onSwitchView}
+        onSelect={onSelect}
         render={
           <div
             ref={hostRef}
@@ -191,30 +182,7 @@ export function AgendaView({
             ) : null}
           </div>
         )}
-      </ContextMenuTrigger>
-
-      {target?.kind === "event" ? (
-        <EventContextMenu
-          event={target.event}
-          selected={target.event.id === selectedId}
-          host={hostRef}
-          days={view.days}
-          onSelect={onSelect}
-          close={() => setMenuOpen(false)}
-        />
-      ) : target ? (
-        <GridContextMenu
-          slot={target}
-          host={hostRef}
-          days={view.days}
-          todayIndex={-1}
-          viewSetting={viewSetting}
-          onSwitchView={onSwitchView}
-          onSelect={onSelect}
-          close={() => setMenuOpen(false)}
-        />
-      ) : null}
-    </ContextMenu>
+      </C.MenuHost>
   );
 }
 

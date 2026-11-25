@@ -1,11 +1,25 @@
 import { defineConfig } from "tsup";
 
 export default defineConfig({
+  // one entry per installable piece, matching the registry items in src/registry/pieces.ts
   entry: {
     index: "src/index.ts",
+    core: "src/core.ts",
     themes: "src/lib/themes.ts",
     "design-mode": "src/design-mode/index.ts",
     settings: "src/settings.ts",
+    month: "src/month.tsx",
+    year: "src/year.tsx",
+    agenda: "src/agenda.tsx",
+    timeline: "src/timeline/index.tsx",
+    "event-panel": "src/event-panel.tsx",
+    command: "src/command.tsx",
+    "context-menus": "src/context-menus.tsx",
+    shortcuts: "src/shortcuts.tsx",
+    recurrence: "src/recurrence.tsx",
+    toolbar: "src/toolbar.ts",
+    "calendar-list": "src/calendar-list.ts",
+    parts: "src/parts.ts",
   },
   format: ["esm"],
   dts: true,

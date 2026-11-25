@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * event-context-menu — the right-click layer: one host hook that resolves the
- * target under the pointer, plus an event menu and an empty-surface menu.
+ * event-context-menu — the right-click layer: the `MenuHost` that opens a menu
+ * on a grid's surface, plus the event menu and the empty-surface menu it shows.
  */
 
 import { CalendarPlus, ClipboardPaste, LocateFixed } from "lucide-react";
@@ -15,20 +15,22 @@ import {
   dateOnlyAt,
   instantAt,
   instantPlus,
-  snapMinutes,
   wallMinutesBetween,
   type KloqView,
   type PlacedEvent,
 } from "../lib/calendar-types";
 import { useKloqSettings } from "./settings-context";
 import {
+  ContextMenu,
   ContextMenuGroupLabel,
   ContextMenuItem,
   ContextMenuPopup,
   ContextMenuRadioGroup,
   ContextMenuRadioItem,
   ContextMenuSeparator,
+  ContextMenuTrigger,
 } from "../ui/context-menu";
+import type { CalendarMenuTarget, MenuHostProps } from "./menu-host";
 import { useKloqStore } from "./store-context";
 import { useKloqSelection } from "./use-selection";
 import { prefersReducedMotion } from "../lib/springs";
@@ -37,108 +39,12 @@ import {
   Hint,
   popIn,
   POPUP_MOTION,
-  VIEW_META,
 } from "./context-menu-shared";
+import { VIEW_META } from "./view-meta";
 import { clamp } from "../lib/date-math";
 
 /** Menu-created events match the double-click quick-create length. */
 const NEW_EVENT_MIN = 30;
-
-export type CalendarMenuTarget =
-  | { kind: "event"; event: PlacedEvent }
-  | { kind: "slot"; col: number; startMin: number; allDay: boolean };
-
-/**
- * Fallback column dates for a host that doesn't pass `days`: anchored on
- * today's column, else the Monday-start week containing today.
- */
-export function fallbackDays(dayCount: number, todayIndex: number): Date[] {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const offset = todayIndex >= 0 ? todayIndex : (today.getDay() + 6) % 7;
-  return Array.from({ length: dayCount }, (_, i) => {
-    const d = new Date(today);
-    d.setDate(today.getDate() + i - offset);
-    return d;
-  });
-}
-
-interface CalendarContextMenuOptions {
-  hostRef: React.RefObject<HTMLElement | null>;
-  events: PlacedEvent[];
-  dayCount: number;
-  /** Lane hosts have no time axis: every slot is all-day. */
-  allDay?: boolean;
-}
-
-interface CalendarContextMenuState {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  close: () => void;
-  target: CalendarMenuTarget | null;
-  /** Spread on the trigger element. */
-  onContextMenuCapture: (e: React.MouseEvent) => void;
-}
-
-/**
- * Resolve the right-click target in the capture phase, before Base UI's
- * bubble-phase trigger opens the menu. A ref carries it across that gap.
- */
-export function useCalendarContextMenu({
-  hostRef,
-  events,
-  dayCount,
-  allDay = false,
-}: CalendarContextMenuOptions): CalendarContextMenuState {
-  const g = useKloqSettings();
-  const pending = useRef<CalendarMenuTarget | null>(null);
-  const [target, setTarget] = useState<CalendarMenuTarget | null>(null);
-  const [open, setOpen] = useState(false);
-
-  const onContextMenuCapture = (e: React.MouseEvent) => {
-    pending.current = null;
-    const host = hostRef.current;
-    if (!host) return;
-
-    const node = (e.target as HTMLElement | null)?.closest?.(
-      "[data-cal-event]",
-    ) as HTMLElement | null;
-    const id = node?.dataset.calEvent;
-    if (id) {
-      const event = events.find((ev) => ev.id === id);
-      if (event) pending.current = { kind: "event", event };
-      return;
-    }
-
-    const rect = host.getBoundingClientRect();
-    const col = clamp(
-      Math.floor(((e.clientX - rect.left) / rect.width) * dayCount),
-      0,
-      dayCount - 1,
-    );
-    if (allDay) {
-      pending.current = { kind: "slot", col, startMin: 0, allDay: true };
-      return;
-    }
-    const startMin = clamp(
-      snapMinutes(g.pxToMinutes(e.clientY - rect.top), g.snapMinutes),
-      g.dayStartMin,
-      g.dayEndMin - NEW_EVENT_MIN,
-    );
-    pending.current = { kind: "slot", col, startMin, allDay: false };
-  };
-
-  const onOpenChange = (next: boolean) => {
-    if (next && !pending.current) return;
-    if (next) setTarget(pending.current);
-    setOpen(next);
-  };
-
-  const close = () => setOpen(false);
-
-  return { open, onOpenChange, close, target, onContextMenuCapture };
-}
-
 
 function springScrollTo(scroller: HTMLElement, target: number) {
   const to = clamp(target, 0, scroller.scrollHeight - scroller.clientHeight);
@@ -373,5 +279,69 @@ export function GridContextMenu({
         </>
       ) : null}
     </ContextMenuPopup>
+  );
+}
+
+/**
+ * The `MenuHost` slot with a menu on it. The target is resolved in the capture
+ * phase, before Base UI's bubble-phase trigger opens the menu; a ref carries it
+ * across that gap.
+ */
+export function CalendarMenuHost({
+  render,
+  children,
+  resolveTarget,
+  host,
+  days,
+  todayIndex,
+  isSelected,
+  viewSetting,
+  onSwitchView,
+  onSelect,
+}: MenuHostProps) {
+  const pending = useRef<CalendarMenuTarget | null>(null);
+  const [target, setTarget] = useState<CalendarMenuTarget | null>(null);
+  const [open, setOpen] = useState(false);
+
+  const onOpenChange = (next: boolean) => {
+    if (next && !pending.current) return;
+    if (next) setTarget(pending.current);
+    setOpen(next);
+  };
+  const close = () => setOpen(false);
+
+  return (
+    <ContextMenu open={open} onOpenChange={onOpenChange}>
+      <ContextMenuTrigger
+        onContextMenuCapture={(e) => {
+          pending.current = resolveTarget(e);
+        }}
+        render={render}
+      >
+        {children}
+      </ContextMenuTrigger>
+
+      {target?.kind === "event" ? (
+        <EventContextMenu
+          event={target.event}
+          selected={isSelected(target.event)}
+          host={host}
+          days={days}
+          onSelect={onSelect}
+          close={close}
+        />
+      ) : target ? (
+        <GridContextMenu
+          slot={target}
+          host={host}
+          days={days}
+          todayIndex={todayIndex}
+          viewSetting={viewSetting}
+          onSwitchView={onSwitchView}
+          onSelect={onSelect}
+          close={close}
+        />
+      ) : null}
+    </ContextMenu>
   );
 }

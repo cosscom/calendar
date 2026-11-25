@@ -9,6 +9,8 @@ import type { PlacedEvent } from "../lib/calendar-types";
 import { bucketByLane, type Lane } from "../lib/lane";
 import type { PlacedOccurrence } from "../lib/projection";
 import { useSlots } from "../calendar/slots";
+import { ResourceGutter } from "./resource-gutter";
+import { TimelineRow } from "./timeline-row";
 import { useKloqSelection } from "../calendar/use-selection";
 import type { WorkingHours } from "../calendar/time-shade";
 import { ContextMenu, ContextMenuTrigger } from "../ui/context-menu";
@@ -19,7 +21,8 @@ import {
 } from "./timeline-context-menu";
 import type { TimelineCreateInput } from "./use-timeline-drag";
 import { TimelineNow } from "./timeline-now";
-import { DEFAULT_WORKING_HOURS, offHoursBands } from "./timeline-shade";
+import { offHoursBands } from "./timeline-shade";
+import { DEFAULT_WORKING_HOURS } from "../calendar/time-shade";
 
 /** the gutter's default width; `gutterWidth` overrides it on narrow hosts */
 export const GUTTER_WIDTH = 160;
@@ -90,7 +93,12 @@ export function TimelineGrid({
   gutterWidth = GUTTER_WIDTH,
   gutterNarrow = false,
 }: TimelineGridProps) {
-  const C = useSlots();
+  // standalone use (no plugin registered the slots) falls back to the timeline's own components
+  const slots = useSlots();
+  const C = {
+    ResourceGutter: slots.ResourceGutter ?? ResourceGutter,
+    TimelineRow: slots.TimelineRow ?? TimelineRow,
+  };
   const selection = useKloqSelection();
   const selectedIds = useMemo(
     () => (selection ? new Set(selection.ids) : undefined),

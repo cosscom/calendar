@@ -9,7 +9,7 @@ import { useKloqSettings } from "../calendar/settings-context";
 import { useKloqStore } from "../calendar/store-context";
 import { useConstraints } from "../calendar/constraints-context";
 import { useKloqSelection } from "../calendar/use-selection";
-import { useRecurrenceScope } from "../calendar/use-recurrence-scope";
+import { useRecurrenceScope } from "../calendar/recurrence-scope-context";
 import { useStoreEvents, type KloqBatchOp } from "../lib/calendar-store";
 import type { CommitResult } from "../lib/drag-engine/types";
 import type { CalEvent, CalEventPatch } from "../lib/event-types";
@@ -41,10 +41,10 @@ import { bucketByLane, laneIndexOf, type Lane, type LaneAdapter } from "../lib/l
 import { layoutLane, maxSubRows } from "../lib/timeline-layout";
 import type { Keymap } from "../lib/keymap";
 import { useLatest } from "../lib/use-latest";
-import type { WorkingHours } from "../calendar/time-shade";
+import { DEFAULT_WORKING_HOURS, type WorkingHours } from "../calendar/time-shade";
+import { EVENT_COLOR_KEYS } from "../lib/event-palette";
 import { GUTTER_WIDTH, TimelineGrid } from "./timeline-grid";
 import { ALL_DAY_LABEL, formatBarRange } from "./timeline-block";
-import { DEFAULT_WORKING_HOURS } from "./timeline-shade";
 import {
   announceColor,
   announceCreated,
@@ -54,9 +54,9 @@ import {
   count,
   eventName,
 } from "../lib/announce";
-import { DEFAULT_QUICK_ADD_MIN } from "../calendar/kloq-command";
-import { COLOR_KEYS } from "../calendar/context-menu-shared";
+import { DEFAULT_QUICK_ADD_MIN } from "../lib/grid-defaults";
 import { useSlots } from "../calendar/slots";
+import { TimelineHeader } from "./timeline-header";
 import {
   clampDayResize,
   clampDayShift,
@@ -155,7 +155,7 @@ export function TimelineApp({
   keymap,
   anchorDate,
 }: TimelineAppProps) {
-  const C = useSlots();
+  const Header = useSlots().TimelineHeader ?? TimelineHeader;
   const g = useKloqSettings();
   const store = useKloqStore();
   const storeEvents = useStoreEvents(store);
@@ -614,7 +614,7 @@ export function TimelineApp({
     move: keyMove,
     resize: keyResize,
     recolor: (targets, index) => {
-      const color = COLOR_KEYS[index];
+      const color = EVENT_COLOR_KEYS[index];
       const editable = targets.filter((t) => !t.readOnly);
       if (!color || editable.length === 0) return;
       if (editable.length === 1) store.update(editable[0].source.id, { color });
@@ -720,7 +720,7 @@ export function TimelineApp({
       >
         <div className="relative min-w-full" style={{ width: gutterWidth + axis.extentPx }}>
           <div ref={headerRef} className="sticky top-0 z-10 bg-background">
-            <C.TimelineHeader window={zoomed} locale={g.locale} gutterWidth={gutterWidth} />
+            <Header window={zoomed} locale={g.locale} gutterWidth={gutterWidth} />
           </div>
           {/* its own stacking context: bars, the draft and a lifted bar all stay under the sticky gutter */}
           <div className="relative z-0">

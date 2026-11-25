@@ -4,7 +4,7 @@
 
 import { memo, useEffect, useState } from "react";
 import { cn } from "../lib/utils";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
+import { useSlots } from "./slots";
 import { FOCUS_RING } from "./cell-classes";
 import { ZONE_CAPTION } from "./multi-tz-gutter";
 import { useIsClient } from "../lib/use-is-client";
@@ -21,6 +21,7 @@ interface GutterZoneLabelsProps {
 
 export const GutterZoneLabels = memo(function GutterZoneLabels({ day, onPress }: GutterZoneLabelsProps) {
   const g = useKloqSettings();
+  const C = useSlots();
   const contextDay = useGutterDate();
   const isClient = useIsClient();
   const columns = g.timeZones;
@@ -79,24 +80,19 @@ export const GutterZoneLabels = memo(function GutterZoneLabels({ day, onPress }:
     );
   }
   return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <button
-            type="button"
-            onClick={onPress}
-            aria-label="Change time zones"
-            className={cn(
-              ZONE_CAPTION,
-              "flex min-h-6 cursor-pointer items-center rounded-sm transition-colors hover:bg-accent hover:text-foreground",
-              FOCUS_RING,
-            )}
-          />
-        }
+    <C.Tooltip label="Time zones">
+      <button
+        type="button"
+        onClick={onPress}
+        aria-label="Change time zones"
+        className={cn(
+          ZONE_CAPTION,
+          "flex min-h-6 cursor-pointer items-center rounded-sm transition-colors hover:bg-accent hover:text-foreground",
+          FOCUS_RING,
+        )}
       >
         {row}
-      </TooltipTrigger>
-      <TooltipPopup>Time zones</TooltipPopup>
-    </Tooltip>
+      </button>
+    </C.Tooltip>
   );
 });

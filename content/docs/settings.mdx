@@ -8,6 +8,12 @@ optional: the calendar works with no settings surface at all, and a host with
 its own preferences screen wants the `KloqPreferences` model without pulling
 in a dialog it will never render.
 
+<Callout title="Installing in pieces">
+  The dialog is the `settings` piece, and the `calendar-list` piece comes with
+  it. Neither is a plugin: you import the component and render it yourself,
+  next to any `<Kloq>`, full or bare. See [Pick your pieces](/docs/registry#pick-your-pieces).
+</Callout>
+
 ## The dialog owns no settings
 
 `SettingsDialog` is a `value` / `onChange` pair over a plain `KloqPreferences`

@@ -9,7 +9,6 @@
 import { memo, useCallback } from "react";
 import type React from "react";
 import { displayDate, minutesOfDate } from "../lib/instant";
-import type { PlacedEvent } from "../lib/calendar-types";
 import { isBusy } from "../lib/event-types";
 import { eventTitle } from "../lib/event-text";
 import { EVENT_COLORS, EVENT_TEXT_CSS, EVENT_TIME_CSS } from "../lib/event-palette";
@@ -19,6 +18,7 @@ import { samePlacement } from "../calendar/event-block";
 import { FOCUS_RING } from "../calendar/cell-classes";
 import type { KloqSettings } from "../lib/calendar-config";
 import { cn } from "../lib/utils";
+import type { TimelineBlockProps } from "../calendar/slot-types";
 
 const MS_PER_DAY = 86_400_000;
 
@@ -45,24 +45,7 @@ export function formatBarRange(
   return g.formatRange(startOfDay, startOfDay + (endMin - startMin));
 }
 
-export interface TimelineBlockProps {
-  event: PlacedEvent;
-  /** the window the bar's `startMin`/`endMin` are measured from (window origin, not midnight) */
-  window: TimelineWindow;
-  left: number;
-  width: number;
-  top: number;
-  height: number;
-  selected: boolean;
-  /** part of a selection of several bars */
-  multi?: boolean;
-  /** roving tabindex from the owning grid; defaults to -1 (no default focus stop) */
-  tabIndex?: number;
-  registerNode: (id: string, node: HTMLElement | null) => void;
-  onPointerDown?: (e: React.PointerEvent<HTMLElement>, event: PlacedEvent) => void;
-  /** keyboard/AT activation — Enter, Space, synthesised clicks; never pointer gestures */
-  onActivate?: (event: PlacedEvent) => void;
-}
+export type { TimelineBlockProps } from "../calendar/slot-types";
 
 function sameBar(a: TimelineBlockProps, b: TimelineBlockProps): boolean {
   return (

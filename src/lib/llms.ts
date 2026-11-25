@@ -4,6 +4,8 @@ import type * as PageTree from "fumadocs-core/page-tree";
 import { source } from "@/lib/source";
 import { abs } from "@/lib/site";
 import { registryConfigJson, registryIndexUrl } from "@/lib/registry-public";
+import pieces from "../../packages/kloq/bin/pieces.json";
+import { groupedChoices, plan, type PickerData } from "../../packages/kloq/bin/plan.mjs";
 
 type Page = ReturnType<typeof source.getPages>[number];
 
@@ -53,6 +55,33 @@ export function readSource(page: Page): string {
 
 const FRONTMATTER = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/;
 
+/** What the picker's example ticks: one view and one feature, so the output shows both. */
+const PICKER_EXAMPLE = ["month-view", "event-panel"];
+
+/**
+ * The docs picker is a client component, so the markdown twin gets what it
+ * would show instead: the pieces on offer, and one worked choice from the same
+ * planner the picker and `kloq init` run.
+ */
+export function piecePickerMarkdown(): string {
+  const data = pieces as PickerData;
+  const fence = (lang: string, title: string, body: string) =>
+    `\`\`\`${lang} title="${title}"\n${body.trimEnd()}\n\`\`\``;
+  const offered = groupedChoices(data).map(
+    ({ group, pieces }) =>
+      `**${group}**\n\n${pieces.map((piece) => `- \`${piece.name}\` — ${piece.description}`).join("\n")}`,
+  );
+  const example = plan(data, PICKER_EXAMPLE);
+  return [
+    "The page has an interactive picker here. The pieces it offers:",
+    ...offered,
+    `Ticking ${example.chosen.map((name) => `\`${name}\``).join(" and ")} gives:`,
+    fence("bash", "terminal", example.command),
+    fence("tsx", "app/layout.tsx", example.styles),
+    fence("tsx", "calendar.tsx", example.component),
+  ].join("\n\n");
+}
+
 /**
  * One page as standalone markdown: a real h1 and description (the frontmatter
  * carries those, and a stripped body would otherwise start mid-sentence),
@@ -64,6 +93,7 @@ export function pageMarkdown(page: Page): string {
     .replaceAll("<RegistryConfig />", `\`\`\`json title="components.json"\n${registryConfigJson()}\n\`\`\``)
     .replaceAll("<code><RegistryIndexUrl /></code>", `\`${registryIndexUrl()}\``)
     .replaceAll("<RegistryIndexUrl />", registryIndexUrl())
+    .replaceAll("<PiecePicker />", piecePickerMarkdown)
     .trim();
   const head = [`# ${page.data.title}`];
   if (page.data.description) head.push("", `> ${page.data.description}`);

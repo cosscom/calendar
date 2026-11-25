@@ -6,13 +6,8 @@ import type React from "react";
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import type { PlacedEvent } from "../lib/calendar-types";
 import { useSlots } from "./slots";
-import { ContextMenu, ContextMenuTrigger } from "../ui/context-menu";
-import {
-  EventContextMenu,
-  fallbackDays,
-  GridContextMenu,
-  useCalendarContextMenu,
-} from "./event-context-menu";
+import { useKloqSettings } from "./settings-context";
+import { fallbackDays, gridMenuTarget } from "./menu-host";
 import { useLatest } from "../lib/use-latest";
 import { rovingTab } from "../lib/roving";
 import { disabledAllDayColumns } from "../lib/constraints";
@@ -120,6 +115,7 @@ export function AllDayLane({
     (ev: PlacedEvent) => onSelectRef.current?.(ev.id, { click: true }),
     [],
   );
+  const g = useKloqSettings();
   const limit = useSyncExternalStore(subscribeRows, () => shownRows, () => DEFAULT_ROWS);
   const { allDay, rows, usedRows } = useMemo(() => {
     const allDay = events.filter((e) => e.allDay);
@@ -164,20 +160,20 @@ export function AllDayLane({
     () => disabledAllDayColumns({ days: columns }, constraints),
     [columns, constraints],
   );
-  const menu = useCalendarContextMenu({
-    hostRef: laneRef,
-    events: allDay,
-    dayCount,
-    allDay: true,
-  });
 
   return (
     <div data-pager-strip className="relative flex shrink-0 border-b pr-(--kloq-scrollbar-width)">
       {/* gutter width grows with `timeZones`, hence the custom property */}
       <div data-pager-gutter className={LANE_LABEL}>All day</div>
-      <ContextMenu open={menu.open} onOpenChange={menu.onOpenChange}>
-      <ContextMenuTrigger
-        onContextMenuCapture={menu.onContextMenuCapture}
+      <C.MenuHost
+        resolveTarget={(e) =>
+          gridMenuTarget(e, { host: laneRef.current, events: allDay, dayCount, allDay: true, settings: g })
+        }
+        host={laneRef}
+        days={columns}
+        todayIndex={-1}
+        isSelected={(event) => event.id === selectedId}
+        onSelect={onSelect}
         render={
           <div
             ref={laneRef}
@@ -257,28 +253,7 @@ export function AllDayLane({
         <div ref={laneDraftRef} hidden data-cal-lane-draft className="absolute z-30">
           <span data-slot="draft-label" />
         </div>
-      </ContextMenuTrigger>
-
-      {menu.target?.kind === "event" ? (
-        <EventContextMenu
-          event={menu.target.event}
-          selected={menu.target.event.id === selectedId}
-          host={laneRef}
-          days={columns}
-          onSelect={onSelect}
-          close={menu.close}
-        />
-      ) : menu.target ? (
-        <GridContextMenu
-          slot={menu.target}
-          host={laneRef}
-          days={columns}
-          todayIndex={-1}
-          onSelect={onSelect}
-          close={menu.close}
-        />
-      ) : null}
-      </ContextMenu>
+      </C.MenuHost>
     </div>
   );
 }

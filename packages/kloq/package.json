@@ -3,15 +3,26 @@
   "version": "0.1.0",
   "description": "A calendar obsessed with micro-perfection. Hand-tuned drag interactions, swappable coss-ui components, and a Figma-style design mode.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cosscom/calendar.git",
+    "directory": "packages/kloq"
+  },
   "type": "module",
   "sideEffects": [
     "**/*.css"
   ],
   "files": [
     "dist",
+    "bin/kloq.mjs",
+    "bin/plan.mjs",
+    "bin/pieces.json",
     "README.md",
     "LICENSE"
   ],
+  "bin": {
+    "kloq": "bin/kloq.mjs"
+  },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -30,6 +41,58 @@
     "./settings": {
       "types": "./dist/settings.d.ts",
       "default": "./dist/settings.js"
+    },
+    "./core": {
+      "types": "./dist/core.d.ts",
+      "default": "./dist/core.js"
+    },
+    "./month": {
+      "types": "./dist/month.d.ts",
+      "default": "./dist/month.js"
+    },
+    "./year": {
+      "types": "./dist/year.d.ts",
+      "default": "./dist/year.js"
+    },
+    "./agenda": {
+      "types": "./dist/agenda.d.ts",
+      "default": "./dist/agenda.js"
+    },
+    "./timeline": {
+      "types": "./dist/timeline.d.ts",
+      "default": "./dist/timeline.js"
+    },
+    "./event-panel": {
+      "types": "./dist/event-panel.d.ts",
+      "default": "./dist/event-panel.js"
+    },
+    "./command": {
+      "types": "./dist/command.d.ts",
+      "default": "./dist/command.js"
+    },
+    "./context-menus": {
+      "types": "./dist/context-menus.d.ts",
+      "default": "./dist/context-menus.js"
+    },
+    "./shortcuts": {
+      "types": "./dist/shortcuts.d.ts",
+      "default": "./dist/shortcuts.js"
+    },
+    "./recurrence": {
+      "types": "./dist/recurrence.d.ts",
+      "default": "./dist/recurrence.js"
+    },
+    "./toolbar": {
+      "types": "./dist/toolbar.d.ts",
+      "default": "./dist/toolbar.js"
+    },
+    "./calendar-list": {
+      "types": "./dist/calendar-list.d.ts",
+      "default": "./dist/calendar-list.js"
+    },
+    "./parts": {
+      "types": "./dist/parts.d.ts",
+      "default": "./dist/parts.js"
     },
     "./styles.css": "./dist/styles.css"
   },

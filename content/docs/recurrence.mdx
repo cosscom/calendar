@@ -5,6 +5,15 @@ description: RRULE on CalEvent, the expansion seam, occurrence placements, and t
 
 A repeating event is one stored master carrying an RFC 5545 `RRULE`, expanded into occurrences at render time. Parsing, expansion and the "this event / this and following / all events" semantics are all pure, all exported, and the expansion engine is a seam you can replace.
 
+<Callout title="Installing in pieces">
+  The rules, the expansion and the scope semantics are all `core`. The dialog
+  that asks "this event, this and following, or all events" is the `recurrence`
+  piece: the full `<Kloq>` mounts it, and on the bare core you pass
+  `recurrenceScope` from `@/components/kloq/recurrence` in `plugins`. Without
+  it nobody is asked, and dragging one occurrence moves the whole series.
+  See [Pick your pieces](/docs/registry#pick-your-pieces).
+</Callout>
+
 ## The fields on CalEvent
 
 ```tsx

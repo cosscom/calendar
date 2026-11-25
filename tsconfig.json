@@ -25,7 +25,20 @@
       "kloq/design-mode": [
         "./packages/kloq/src/design-mode/index.ts"
       ],
-      "kloq/settings": ["./packages/kloq/src/settings.ts"]
+      "kloq/settings": ["./packages/kloq/src/settings.ts"],
+      "kloq/core": ["./packages/kloq/src/core.ts"],
+      "kloq/month": ["./packages/kloq/src/month.tsx"],
+      "kloq/year": ["./packages/kloq/src/year.tsx"],
+      "kloq/agenda": ["./packages/kloq/src/agenda.tsx"],
+      "kloq/timeline": ["./packages/kloq/src/timeline/index.tsx"],
+      "kloq/event-panel": ["./packages/kloq/src/event-panel.tsx"],
+      "kloq/command": ["./packages/kloq/src/command.tsx"],
+      "kloq/context-menus": ["./packages/kloq/src/context-menus.tsx"],
+      "kloq/shortcuts": ["./packages/kloq/src/shortcuts.tsx"],
+      "kloq/recurrence": ["./packages/kloq/src/recurrence.tsx"],
+      "kloq/toolbar": ["./packages/kloq/src/toolbar.ts"],
+      "kloq/calendar-list": ["./packages/kloq/src/calendar-list.ts"],
+      "kloq/parts": ["./packages/kloq/src/parts.ts"]
     }
   },
   "include": [

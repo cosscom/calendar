@@ -8,7 +8,7 @@ import { byResourceId, type Lane } from "../lib/lane";
 import type { CalEvent } from "../lib/event-types";
 import { createRef } from "react";
 import type React from "react";
-import { DEFAULT_COMPONENTS, SlotsProvider } from "../calendar/slots";
+import { CORE_COMPONENTS, SlotsProvider } from "../calendar/slots";
 
 const LANES: Lane[] = [
   { id: "room-a", label: "Room A" },
@@ -129,7 +129,7 @@ describe("TimelineGrid — slot overrides are honoured", () => {
     render(
       <SlotsProvider
         value={{
-          ...DEFAULT_COMPONENTS,
+          ...CORE_COMPONENTS,
           ResourceGutter: ({ lane }) => <div data-testid="custom-gutter">{lane.label} (custom)</div>,
         }}
       >
@@ -156,7 +156,7 @@ describe("TimelineGrid — slot overrides are honoured", () => {
     render(
       <SlotsProvider
         value={{
-          ...DEFAULT_COMPONENTS,
+          ...CORE_COMPONENTS,
           TimelineBlock: ({ event }) => <div data-testid="custom-block">{event.title}!!</div>,
         }}
       >

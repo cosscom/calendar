@@ -20,6 +20,9 @@ export interface WorkingHours {
   end: number;
 }
 
+/** The default working day, shared by the time grid and the timeline so they never drift apart. */
+export const DEFAULT_WORKING_HOURS: WorkingHours = { start: 9, end: 17 };
+
 /**
  * "Now" in the display zone as minutes into the day; null until the first client tick.
  * Ticks align to wall-clock 30s boundaries so every consumer moves in the same frame.

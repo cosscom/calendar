@@ -11,3 +11,4 @@ export {
   type NetworkSimHandle,
 } from "./network-sim";
 export { KloqDesignMode } from "./kloq-design-mode";
+export { designMode } from "./plugin";

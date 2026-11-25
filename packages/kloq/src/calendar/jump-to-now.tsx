@@ -5,12 +5,11 @@
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { memo, useEffect, useRef, useState } from "react";
 import { cn } from "../lib/utils";
-import { Button } from "../ui/button";
 import { useKloqSettings } from "./settings-context";
 import { useNowMinutes } from "./time-shade";
 import { prefersReducedMotion } from "../lib/springs";
 
-interface JumpToNowProps {
+export interface JumpToNowProps {
   scrollRef: React.RefObject<HTMLDivElement | null>;
   /** -1 hides the pill entirely. */
   todayIndex: number;
@@ -18,7 +17,11 @@ interface JumpToNowProps {
   narrow?: boolean;
 }
 
-export const JumpToNow = memo(function JumpToNow({ scrollRef, todayIndex, narrow = false }: JumpToNowProps) {
+/** Which way the now-line is off-screen (`null` = in view, or not on this page), and the spring scroll back to it. */
+export function useJumpToNow({ scrollRef, todayIndex }: Pick<JumpToNowProps, "scrollRef" | "todayIndex">): {
+  dir: "up" | "down" | null;
+  jump: () => void;
+} {
   const g = useKloqSettings();
   const minutes = useNowMinutes();
   const [dir, setDir] = useState<"up" | "down" | null>(null);
@@ -68,8 +71,6 @@ export const JumpToNow = memo(function JumpToNow({ scrollRef, todayIndex, narrow
 
   useEffect(() => () => cancelAnimationFrame(animRaf.current), []);
 
-  if (dir === null) return null;
-
   const jump = () => {
     const scroll = scrollRef.current;
     if (!scroll || minutes === null) return;
@@ -106,22 +107,29 @@ export const JumpToNow = memo(function JumpToNow({ scrollRef, todayIndex, narrow
     animRaf.current = requestAnimationFrame(step);
   };
 
+  return { dir, jump };
+}
+
+/** Where the pill sits over the grid; shared by every rendering of it. */
+export const jumpToNowFrame = (narrow: boolean) =>
+  cn(
+    "pointer-events-none absolute inset-x-0 bottom-3 z-30 flex",
+    narrow ? "justify-end pr-3" : "justify-center",
+  );
+
+export const JumpToNow = memo(function JumpToNow({ scrollRef, todayIndex, narrow = false }: JumpToNowProps) {
+  const { dir, jump } = useJumpToNow({ scrollRef, todayIndex });
+  if (dir === null) return null;
   return (
-    <div
-      className={cn(
-        "pointer-events-none absolute inset-x-0 bottom-3 z-30 flex",
-        narrow ? "justify-end pr-3" : "justify-center",
-      )}
-    >
-      <Button
-        variant="outline"
-        size="xs"
-        className="pointer-events-auto rounded-full shadow-md"
+    <div className={jumpToNowFrame(narrow)}>
+      <button
+        type="button"
+        className="pointer-events-auto inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border border-input bg-popover px-2 text-sm font-medium text-foreground shadow-md outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring sm:h-6 sm:text-xs [&_svg]:size-3.5"
         onClick={jump}
       >
         {dir === "up" ? <ArrowUp /> : <ArrowDown />}
         Now
-      </Button>
+      </button>
     </div>
   );
 });

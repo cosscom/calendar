@@ -1,6 +1,6 @@
 ---
 title: Slots
-description: Ten swappable visual pieces with typed contracts. The engine, grid math and craft-bus stay fixed; overrides plug into them.
+description: Thirteen swappable visual pieces with typed contracts. The engine, grid math and craft-bus stay fixed; overrides plug into them.
 ---
 
 Every visual piece of the calendar can be swapped via `components`. The
@@ -18,6 +18,22 @@ interaction model for free.
 | `TimeGutter` | `TimeGutterProps` | The hour axis. Receives the engine's px↔time mapping. |
 | `DayHeader` | `DayHeaderProps` | One column header: date, short name, today marker. |
 | `NowIndicator` | `NowIndicatorProps` | The now-line, drawn in the display zone's clock. |
+
+## The three seams
+
+The core draws these with plain elements and no design system. The full
+calendar fills them with coss ui; on the bare core they are where your own
+components go.
+
+| Slot | Type | Notes |
+| --- | --- | --- |
+| `MenuHost` | `MenuHostProps` | Wraps a grid surface so a right-click menu can open on it. The default opens none. Render the `render` element itself — the drag engine measures against it. |
+| `JumpToNow` | `JumpToNowProps` | The pill that scrolls back to the now-line. `useJumpToNow()` gives a custom one the direction and the scroll. |
+| `Tooltip` | `TooltipSlotProps` | The tip on the time-zone corner button. The default shows none. |
+
+`EventPanel` is the one calendar slot the core leaves empty: without the
+`event-panel` piece, or a component of your own in that slot, selecting an
+event opens nothing.
 
 ## The four timeline slots
 

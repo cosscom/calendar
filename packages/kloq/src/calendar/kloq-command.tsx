@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { useDesignMode } from "../design-mode";
+import { useDesignModeToggle } from "./app-context";
 import { resolveScheme, getTheme, setScheme, setTheme, THEMES } from "../lib/themes";
 import {
   addDays,
@@ -68,7 +68,7 @@ import {
   CommandItem,
   CommandList,
 } from "../ui/command";
-import { VIEW_META } from "./context-menu-shared";
+import { VIEW_META } from "./view-meta";
 import { KbdKeys } from "./kbd-keys";
 import {
   displayKey,
@@ -87,11 +87,9 @@ import {
 } from "../lib/recurrence";
 import { useKloqStore } from "./store-context";
 import { useKloqSettings } from "./settings-context";
-import { useRecurrenceScope } from "./use-recurrence-scope";
+import { useRecurrenceScope } from "./recurrence-scope-context";
 import { eventTitle } from "../lib/event-text";
-
-/** Default length of an event created from ⌘K, matching quick-create. */
-export const DEFAULT_QUICK_ADD_MIN = 30;
+import { DEFAULT_QUICK_ADD_MIN } from "../lib/grid-defaults";
 
 interface Action {
   id: string;
@@ -123,6 +121,8 @@ interface KloqCommandMenuProps {
   days: Date[];
   namesLong: string[];
   viewSetting: KloqView;
+  /** Which views can be drawn; omit and every view is offered. */
+  hasView?: (view: KloqView) => boolean;
   onSwitchView: (view: KloqView) => void;
   onJumpToDay: (date: Date) => void;
   onToday: () => void;
@@ -185,6 +185,7 @@ function CommandMenuBody({
   days,
   namesLong,
   viewSetting,
+  hasView,
   onSwitchView,
   onJumpToDay,
   onToday,
@@ -200,7 +201,8 @@ function CommandMenuBody({
   keymap,
   commands,
 }: KloqCommandMenuProps) {
-  const { toggle: toggleDesignMode } = useDesignMode();
+  // null when design mode is not mounted: the command is then left out
+  const toggleDesignMode = useDesignModeToggle();
   const store = useKloqStore();
   const g = useKloqSettings();
   const askScope = useRecurrenceScope();
@@ -414,6 +416,7 @@ function CommandMenuBody({
       });
     });
     VIEW_META.forEach(({ key, command: label, action, icon: Icon }, order) => {
+      if (hasView && !hasView(key)) return;
       out.push({
         id: `view:${String(key)}`,
         search: `view ${label}`,
@@ -460,16 +463,6 @@ function CommandMenuBody({
         },
       },
       {
-        id: "design-mode",
-        search: "design mode inspect annotate",
-        label: "Toggle design mode",
-        hint: ["⌥", "D"],
-        icon: <PenTool />,
-        group: "App",
-        order: 0,
-        run: () => cb.current.toggleDesignMode(),
-      },
-      {
         id: "shortcuts",
         search: "keyboard shortcuts help",
         label: "Keyboard shortcuts",
@@ -480,6 +473,17 @@ function CommandMenuBody({
         run: () => cb.current.onShortcuts(),
       },
     );
+    if (toggleDesignMode)
+      out.push({
+        id: "design-mode",
+        search: "design mode inspect annotate",
+        label: "Toggle design mode",
+        hint: ["⌥", "D"],
+        icon: <PenTool />,
+        group: "App",
+        order: 0,
+        run: () => cb.current.toggleDesignMode?.(),
+      });
 
     // a registered command sharing a built-in's id replaces it; the rest pass the allowlist
     const shadowed = new Set(registered.map((c) => c.id));
@@ -512,6 +516,8 @@ function CommandMenuBody({
     themeId,
     movableTitle,
     canStep,
+    hasView,
+    toggleDesignMode,
   ]);
 
   const queryActions = useMemo<Action[]>(() => {

@@ -9,6 +9,13 @@ string name or a number: pass `3` and you have a 3-day view, up to 14.
 Switching animates: events shared across views FLIP to their new columns
 rather than teleporting.
 
+<Callout title="Installing in pieces">
+  Day, week, workweek and n-day belong to `core`. Month, year, agenda and the
+  timeline are pieces of their own — `month-view`, `year-view`, `agenda-view`
+  and `timeline-view` — and a view whose plugin is not mounted is not offered.
+  The full `<Kloq>` mounts all four. See [Pick your pieces](/docs/registry#pick-your-pieces).
+</Callout>
+
 ## Try them
 
 <Playground knobs={["defaultView", "weekStartsOn", "showWeekNumbers"]} toolbar height="30rem" />

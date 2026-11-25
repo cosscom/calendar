@@ -12,7 +12,10 @@ import { expect, test, type Page, type Locator } from "@playwright/test";
  * placement ids are `seed-standup#<instant>`.
  */
 
-const STANDUP = '[data-cal-event^="seed-standup"]';
+/* The pager keeps inert copies of the neighbouring pages in the DOM, events
+   and all. Only the live page is the one a user sees and drags on. */
+const LIVE = "[data-kloq-live-page]";
+const STANDUP = `${LIVE} [data-cal-event^="seed-standup"]`;
 
 async function ready(page: Page) {
   /* A fresh context has no localStorage, so the demo's onboarding dialog
@@ -118,7 +121,7 @@ test.describe("dragging one occurrence", () => {
     await ready(page);
     const blocks = page.locator(STANDUP);
     const seriesBefore = await blocks.count();
-    const totalBefore = await page.locator("[data-cal-event]").count();
+    const totalBefore = await page.locator(`${LIVE} [data-cal-event]`).count();
 
     await dragOnto(page, blocks.nth(2), blocks.nth(0));
     await page.getByRole("dialog").waitFor();
@@ -130,7 +133,7 @@ test.describe("dragging one occurrence", () => {
        the series prefix — the series loses one and a standalone event appears.
        Nothing is created or destroyed on net, which is the invariant. */
     expect(await blocks.count()).toBe(seriesBefore - 1);
-    expect(await page.locator("[data-cal-event]").count()).toBe(totalBefore);
+    expect(await page.locator(`${LIVE} [data-cal-event]`).count()).toBe(totalBefore);
   });
 });
 

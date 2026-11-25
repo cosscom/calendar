@@ -51,7 +51,7 @@ test.describe("views and navigation", () => {
     await ready(page);
     /* The title is month + year, so stepping one week inside August does not
        change it. The day headers are what actually move. */
-    const headers = page.locator("[data-cal-day-header]");
+    const headers = page.locator("[data-kloq-live-page] [data-cal-day-header]");
     const start = await headers.allInnerTexts();
 
     await page.getByRole("button", { name: /next/i }).first().click();
@@ -332,7 +332,7 @@ test.describe("responsive", () => {
     await ready(page);
     await switchView(page, "Week");
 
-    const headers = page.locator("[data-cal-day-header]");
+    const headers = page.locator("[data-kloq-live-page] [data-cal-day-header]");
     expect(await headers.count()).toBeGreaterThan(1);
 
     await page.setViewportSize({ width: 480, height: 900 });
@@ -389,23 +389,23 @@ test.describe("demo settings", () => {
     const settings = page.getByRole("dialog", { name: "Settings" });
     await expect(settings).toBeVisible();
     await settings.getByRole("switch", { name: "Show week numbers" }).click();
-    await expect(page.locator('[title^="ISO week "]')).toHaveCount(1);
+    await expect(page.locator('[data-kloq-live-page] [title^="ISO week "]')).toHaveCount(1);
     await settings.getByRole("switch", { name: "Show declined events" }).click();
     await settings.getByRole("radiogroup", { name: "Start week on" }).getByRole("radio", { name: "Sunday" }).click();
-    await expect(page.locator("[data-cal-day-header]").first()).toContainText(/Sun/);
+    await expect(page.locator("[data-kloq-live-page] [data-cal-day-header]").first()).toContainText(/Sun/);
     await settings.getByRole("radiogroup", { name: "Arrow keys move by" }).getByRole("radio", { name: "One day" }).click();
     await settings.getByRole("combobox", { name: "Language" }).click();
     await page.getByRole("option", { name: "Deutsch" }).click();
     await settings.getByRole("switch", { name: "Show weekends" }).click();
-    await expect(page.locator("[data-cal-day-header]")).toHaveCount(5);
-    const workweek = await page.locator("[data-cal-day-header]").allInnerTexts();
+    await expect(page.locator("[data-kloq-live-page] [data-cal-day-header]")).toHaveCount(5);
+    const workweek = await page.locator("[data-kloq-live-page] [data-cal-day-header]").allInnerTexts();
     expect(workweek[0]).toMatch(/Mo/);
     expect(workweek[4]).toMatch(/Fr/);
 
     await settings.getByRole("button", { name: "Close" }).click();
     await page.getByRole("button", { name: "Next workweek" }).click();
-    await expect(page.locator("[data-cal-day-header]")).toHaveCount(5);
-    const nextWorkweek = await page.locator("[data-cal-day-header]").allInnerTexts();
+    await expect(page.locator("[data-kloq-live-page] [data-cal-day-header]")).toHaveCount(5);
+    const nextWorkweek = await page.locator("[data-kloq-live-page] [data-cal-day-header]").allInnerTexts();
     expect(nextWorkweek[0]).toMatch(/Mo/);
     expect(nextWorkweek[4]).toMatch(/Fr/);
     await page.keyboard.press(`${MOD}+k`);
@@ -420,8 +420,8 @@ test.describe("demo settings", () => {
     await page.getByRole("option", { name: "30 min" }).click();
 
     await page.reload();
-    await expect(page.locator("[data-cal-day-header]")).toHaveCount(5);
-    await expect(page.locator('[title^="ISO week "]')).toHaveCount(1);
+    await expect(page.locator("[data-kloq-live-page] [data-cal-day-header]")).toHaveCount(5);
+    await expect(page.locator('[data-kloq-live-page] [title^="ISO week "]')).toHaveCount(1);
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("kloq-demo-preferences") || "{}"));
     expect(saved).toMatchObject({
       showWeekends: false,

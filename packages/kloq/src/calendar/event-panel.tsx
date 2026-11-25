@@ -62,9 +62,7 @@ import {
   previousOccurrence,
   type Occurrence,
 } from "../lib/recurrence";
-import type { PlacedOccurrence } from "../lib/projection";
-import type { RecurrenceScopeAction } from "./recurrence-scope-dialog";
-import { useRecurrenceScope } from "./use-recurrence-scope";
+import { useRecurrenceScope, type RecurrenceScopeAction } from "./recurrence-scope-context";
 import { useDisclosure, type Field } from "./use-disclosure";
 import { RRuleBuilder } from "./rrule-builder";
 import { ReminderField } from "./reminder-field";
@@ -78,12 +76,12 @@ import {
   type EventColor,
 } from "../lib/calendar-types";
 import { cn } from "../lib/utils";
-import { EVENT_COLORS } from "../lib/event-palette";
+import { EVENT_COLOR_KEYS, EVENT_COLORS } from "../lib/event-palette";
 import { announceCalendar, announceColor, announceDeleted } from "../lib/announce";
 import { useAnnounce } from "./live-region";
 import { eventTitle, formatDuration } from "../lib/event-text";
 import { AttendeeChip } from "./attendee-chip";
-import { COLOR_KEYS, SwatchDot } from "./context-menu-shared";
+import { SwatchDot } from "./swatch-dot";
 import { KbdKeys } from "./kbd-keys";
 import {
   GHOST_FIELD,
@@ -99,6 +97,7 @@ import { useFollowDrag } from "./use-follow-drag";
 import { useConflicts } from "./use-conflicts";
 import { usePanelKeys } from "./use-panel-keys";
 import { useTimeEdit } from "./use-time-edit";
+import type { EventPanelProps } from "./slot-types";
 
 const ADDABLE: readonly [Field, typeof MapPin, string][] = [
   ["rrule", Repeat, "Add recurrence"],
@@ -117,27 +116,7 @@ const SHORT_LABEL: Record<Field, string> = {
   attendees: "Guests",
 };
 
-export interface EventPanelProps {
-  /** The selected placement; `event.id` is the placement key, `event.source.id` the store id. */
-  event: PlacedOccurrence;
-  /** per-column labels from the view descriptor */
-  dayNamesLong: string[];
-  dayNamesShort: string[];
-  /** true right after drag-create; focuses the title */
-  isNew: boolean;
-  /** The viewer's address; enables the RSVP control and attendee-aware conflicts. */
-  currentUserEmail?: string;
-  getAnchor: (id: string) => HTMLElement | null;
-  onClose: () => void;
-  /** Escape handler; the host discards an `isNew` event. Falls back to `onClose`. */
-  onCancel?: () => void;
-  /** Promote to / demote from the all-day lane. Omit and the control doesn't render. */
-  onToggleAllDay?: (allDay: boolean) => void;
-  /** Select another placement (`id` is a placement id). Omit and the stepper doesn't render. */
-  onSelectOccurrence?: (id: string, date: Date) => void;
-  /** Commit a time range in minutes from the event's own start day; `endMin` > 1440 is next day. */
-  onEditTime?: (startMin: number, endMin: number) => void;
-}
+export type { EventPanelProps } from "./slot-types";
 
 export function EventPanel({
   event,
@@ -545,7 +524,7 @@ export function EventPanel({
                     announce(announceColor([event], color));
                   }}
                 >
-                  {COLOR_KEYS.map((key) => (
+                  {EVENT_COLOR_KEYS.map((key) => (
                     <RadioPrimitive.Root
                       key={key}
                       value={key}

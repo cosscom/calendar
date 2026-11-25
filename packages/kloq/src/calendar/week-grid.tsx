@@ -16,13 +16,7 @@ import {
 import { bucketByDay, layoutDay } from "../lib/overlap";
 import { withoutSegment } from "../lib/recurrence";
 import { eventKeyOf } from "../lib/selection";
-import { ContextMenu, ContextMenuTrigger } from "../ui/context-menu";
-import {
-  EventContextMenu,
-  fallbackDays,
-  GridContextMenu,
-  useCalendarContextMenu,
-} from "./event-context-menu";
+import { fallbackDays, gridMenuTarget } from "./menu-host";
 import { useLatest } from "../lib/use-latest";
 import { rovingTab } from "../lib/roving";
 import { fullDate, plural } from "../lib/event-text";
@@ -135,11 +129,6 @@ export const WeekGrid = memo(function WeekGrid({
   }, [events, dayCount]);
 
   const columns = days ?? fallbackDays(dayCount, todayIndex);
-  const menu = useCalendarContextMenu({
-    hostRef: canvasRef,
-    events: timed,
-    dayCount,
-  });
 
   // read per rAF frame, so the hit test goes through a ref and must not allocate
   const timedRef = useLatest(timed);
@@ -245,9 +234,17 @@ export const WeekGrid = memo(function WeekGrid({
       /></div>
 
       {/* `render` keeps the canvas the same element the engine measures against */}
-      <ContextMenu open={menu.open} onOpenChange={menu.onOpenChange}>
-      <ContextMenuTrigger
-        onContextMenuCapture={menu.onContextMenuCapture}
+      <C.MenuHost
+        resolveTarget={(e) =>
+          gridMenuTarget(e, { host: canvasRef.current, events: timed, dayCount, settings: g })
+        }
+        host={canvasRef}
+        days={columns}
+        todayIndex={todayIndex}
+        isSelected={isSelected}
+        viewSetting={viewSetting}
+        onSwitchView={onSwitchView}
+        onSelect={onSelect}
         render={
           <div
             ref={canvasRef}
@@ -330,30 +327,7 @@ export const WeekGrid = memo(function WeekGrid({
         />
 
         <C.NowIndicator todayIndex={todayIndex} dayCount={dayCount} />
-      </ContextMenuTrigger>
-
-      {menu.target?.kind === "event" ? (
-        <EventContextMenu
-          event={menu.target.event}
-          selected={isSelected(menu.target.event)}
-          host={canvasRef}
-          days={columns}
-          onSelect={onSelect}
-          close={menu.close}
-        />
-      ) : menu.target ? (
-        <GridContextMenu
-          slot={menu.target}
-          host={canvasRef}
-          days={columns}
-          todayIndex={todayIndex}
-          viewSetting={viewSetting}
-          onSwitchView={onSwitchView}
-          onSelect={onSelect}
-          close={menu.close}
-        />
-      ) : null}
-      </ContextMenu>
+      </C.MenuHost>
     </div>
   );
 });

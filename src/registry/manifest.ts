@@ -1,18 +1,24 @@
 /**
- * The registry catalog — which items exist and which source files each
- * ships. `scripts/build-registry.mjs` imports this (Node's native type
- * stripping), inlines the file contents, and writes
- * `src/registry/generated.json`; the `/r/[name]` route serves that.
+ * The registry catalog. Two kinds of item ship:
+ *
+ *  - the library's pieces — `core`, the views, the event panel, ⌘K and so on,
+ *    plus `kloq`, which is all of them wired together. They are defined in
+ *    `./pieces.ts` and their file lists are computed from the source.
+ *  - the add-on blocks below, hand-listed files built on the library.
+ *
+ * `scripts/build-registry.mjs` imports both (Node's native type stripping) and
+ * writes two things: `src/registry/generated.json`, with file contents
+ * inlined, which the hosted `/r/[name]` route serves; and the root
+ * `registry.json`, which `npx shadcn add cosscom/calendar/<name>` reads
+ * straight from GitHub.
  *
  * The npm package `kloq` is the compiled build. The registry serves the
- * source: the `kloq` item IS the calendar — the whole library source,
- * copied into the consumer's repo — and the add-on items build on it.
+ * source, copied into the consumer's repo under `components/kloq/…`.
  *
- * Items with `sourceRoot` have their source file list computed by the build
- * script (everything under the root except tests and benches), targeted to
- * `components/kloq/…` preserving structure. Explicit `files` are appended,
- * and their imports are rewritten from the workspace's `"kloq"` specifiers
- * to the copied-source paths — see IMPORT_REWRITES in the script.
+ * The blocks are written against the workspace's `"kloq"` specifiers so they
+ * compile in this repo; the build rewrites those imports to the copied-source
+ * paths (IMPORT_REWRITES in the script). GitHub serves files untouched, so the
+ * blocks are on the hosted registry only.
  */
 
 export interface RegistryItemDef {
@@ -24,9 +30,7 @@ export interface RegistryItemDef {
   dependencies: string[];
   /** other registry items (full URLs) the CLI must install first */
   registryDependencies?: string[];
-  /** copy an entire tree (repo-relative) */
-  sourceRoot?: string;
-  files?: {
+  files: {
     /** repo path under src/registry */
     path: string;
     /** where the CLI drops it in the consumer's project */
@@ -34,31 +38,30 @@ export interface RegistryItemDef {
   }[];
 }
 
-/** The registry dependency every add-on block declares on the core. */
-export const CORE_ITEM_URL = "https://www.kloq.dev/r/kloq.json";
+/** Where the hosted registry lives. The route swaps in the deployed origin at request time. */
+export const REGISTRY_ORIGIN = "https://www.kloq.dev";
 
-export const REGISTRY_ITEMS: RegistryItemDef[] = [
-  {
-    name: "kloq",
-    title: "kloq",
-    description:
-      "The calendar itself — the full MIT-licensed source (drag engine, views, themes, ⌘K, design mode) copied into your repo.",
-    type: "registry:component",
-    dependencies: [
-      "@base-ui/react",
-      "class-variance-authority",
-      "clsx",
-      "lucide-react",
-      "tailwind-merge",
-    ],
-    sourceRoot: "packages/kloq/src",
-    files: [
-      {
-        path: "LICENSE",
-        target: "components/kloq/LICENSE",
-      },
-    ],
-  },
+/** The GitHub address prefix: `npx shadcn add cosscom/calendar/<name>`. */
+export const GITHUB_REPO = "cosscom/calendar";
+
+export const itemUrl = (name: string) => `${REGISTRY_ORIGIN}/r/${name}.json`;
+
+/** The whole calendar — the registry dependency every add-on block declares. */
+export const CORE_ITEM_URL = itemUrl("kloq");
+
+/**
+ * Every npm package the library source imports. The build computes each
+ * piece's own list from its imports and fails if their union is not this.
+ */
+export const LIBRARY_DEPENDENCIES = [
+  "@base-ui/react",
+  "class-variance-authority",
+  "clsx",
+  "lucide-react",
+  "tailwind-merge",
+];
+
+export const BLOCK_ITEMS: RegistryItemDef[] = [
   {
     name: "calendar",
     title: "Calendar starter",

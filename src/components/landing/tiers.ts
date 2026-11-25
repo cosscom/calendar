@@ -1,14 +1,12 @@
-import { REGISTRY_ITEMS } from "@/registry/manifest";
+import { BLOCK_ITEMS, LIBRARY_DEPENDENCIES } from "@/registry/manifest";
 
 export const SOURCE_HREF = "/docs/registry";
 export const INSTALL_HREF = "/docs/installation";
 
-const core = REGISTRY_ITEMS.find((item) => item.name === "kloq");
-
 /** What the registry ships, read from its manifest. */
 export const SOURCE_FACTS = {
-  dependencies: core?.dependencies ?? [],
-  blocks: REGISTRY_ITEMS.filter((item) => item.name !== "kloq").map((item) => item.name),
+  dependencies: LIBRARY_DEPENDENCIES,
+  blocks: BLOCK_ITEMS.map((item) => item.name),
 };
 
 export const CTA = {

@@ -90,6 +90,7 @@ export const KLOQ_PROPS: KloqPropDef[] = [
   { name: "theme", type: "string", description: "Scope a theme to this calendar and its portals — no `<html>` attribute, no `localStorage`. Omit to follow the page (`setTheme`). See Theming.", group: "Behaviour" },
   { name: "scheme", type: '"light" | "dark"', description: "Pin this calendar's colour scheme regardless of the page's `.dark`. Omit to follow the page.", group: "Behaviour" },
   { name: "components", type: "Partial<KloqComponents>", description: "Slot overrides — swap any visual piece; the engine keeps the physics.", group: "Advanced" },
+  { name: "plugins", type: "KloqPlugin[]", description: "Optional pieces to mount on top of the built-in set — extra views, overlays, slot defaults. A plugin with a built-in's name replaces it. On the bare core (`kloq/core`) this is the whole set. See The registry.", group: "Advanced" },
   { name: "makeId", type: "() => string", description: "Id factory for everything the calendar creates.", default: "random UUID", group: "Advanced" },
   { name: "ssr", type: "boolean", description: "Render the event layer on the server too. Only hydration-safe with controlled `events`, a `date` and `displayTimeZone`.", default: "false", group: "Advanced" },
   { name: "laneAdapter", type: "LaneAdapter", description: "How an event maps onto a lane, for `view=\"timeline\"`. See Resources & lanes.", default: "byResourceId()", group: "Advanced" },

@@ -77,6 +77,8 @@ interface CalendarNavProps {
   collapsed?: boolean;
   /** which views fit the box right now; falls back to `isNarrowSafe` when absent */
   fits?: (view: KloqView) => boolean;
+  /** which views can be drawn at all; omit and every preset is offered */
+  hasView?: (view: KloqView) => boolean;
   /** the box is phone-width: short title, no standalone Today; `undefined` = not measured yet, CSS decides */
   narrow?: boolean;
   /** false while the calendar has no date to print (server + hydration pass of an undated calendar) */
@@ -115,6 +117,7 @@ export function CalendarNav({
   lastStep,
   collapsed = false,
   fits,
+  hasView,
   narrow,
   ready = true,
   locale,
@@ -130,8 +133,12 @@ export function CalendarNav({
   const title = forms[Math.min(fit, forms.length - 1)] ?? "";
   // before the box is measured a container query stands in for `narrow`
   const unmeasured = narrow === undefined;
-  const options =
-    timeline || viewSetting === "timeline" ? [...VIEW_OPTIONS, TIMELINE_OPTION] : VIEW_OPTIONS;
+  const options = useMemo(() => {
+    const all =
+      timeline || viewSetting === "timeline" ? [...VIEW_OPTIONS, TIMELINE_OPTION] : VIEW_OPTIONS;
+    // the current view always stays listed, so the switcher can show what is selected
+    return hasView ? all.filter((o) => o.key === viewSetting || hasView(o.key)) : all;
+  }, [timeline, viewSetting, hasView]);
   const viewLabel =
     typeof viewSetting === "number"
       ? `${viewSetting} days`

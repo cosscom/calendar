@@ -14,7 +14,6 @@ import {
 import { hiddenOn, layoutMonth, type MonthLayout, type MonthChip } from "../lib/month-grid";
 import { useKloqSettings } from "./settings-context";
 import { cn } from "../lib/utils";
-import { ContextMenu, ContextMenuTrigger } from "../ui/context-menu";
 import { EVENT_COLORS, EVENT_TEXT_CSS } from "../lib/event-palette";
 import {
   createJiggle,
@@ -25,11 +24,8 @@ import {
   type JiggleState,
 } from "../lib/drag-physics";
 import type { CommitResult } from "../lib/drag-engine/types";
-import {
-  EventContextMenu,
-  GridContextMenu,
-  type CalendarMenuTarget,
-} from "./event-context-menu";
+import type { CalendarMenuTarget } from "./menu-host";
+import { useSlots } from "./slots";
 import { SPRING, SPRING_MS, ms, prefersReducedMotion } from "../lib/springs";
 import { rovingTab } from "../lib/roving";
 import { eventTitle, fullDate, plural } from "../lib/event-text";
@@ -159,25 +155,20 @@ export function MonthView({
     [view.dayCount],
   );
 
-  const [target, setTarget] = useState<CalendarMenuTarget | null>(null);
-  const pending = useRef<CalendarMenuTarget | null>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  const onContextMenuCapture = useCallback(
-    (e: React.MouseEvent) => {
-      pending.current = null;
+  const C = useSlots();
+  const resolveTarget = useCallback(
+    (e: React.MouseEvent): CalendarMenuTarget | null => {
       const el = e.target as HTMLElement | null;
       const chip = el?.closest?.("[data-cal-event]") as HTMLElement | null;
       const id = chip?.dataset.calEvent;
       if (id) {
         const event = events.find((ev) => ev.id === id);
-        if (event) pending.current = { kind: "event", event };
-        return;
+        return event ? { kind: "event", event } : null;
       }
       const cell = el?.closest?.("[data-month-day]") as HTMLElement | null;
       const col = Number(cell?.dataset.monthDay);
-      if (!Number.isFinite(col)) return;
-      pending.current = {
+      if (!Number.isFinite(col)) return null;
+      return {
         kind: "slot",
         col,
         startMin: MONTH_NEW_EVENT_MIN,
@@ -187,16 +178,17 @@ export function MonthView({
     [events],
   );
 
-  const onOpenChange = (next: boolean) => {
-    if (next && !pending.current) return;
-    if (next) setTarget(pending.current);
-    setMenuOpen(next);
-  };
-
   return (
-    <ContextMenu open={menuOpen} onOpenChange={onOpenChange}>
-      <ContextMenuTrigger
-        onContextMenuCapture={onContextMenuCapture}
+      <C.MenuHost
+        resolveTarget={resolveTarget}
+        host={gridRef}
+        days={view.days}
+        // no hour axis: "Jump to now" stays disabled
+        todayIndex={-1}
+        isSelected={(event) => event.id === selectedId}
+        viewSetting={viewSetting}
+        onSwitchView={onSwitchView}
+        onSelect={onSelect}
         render={
           <div
             ref={gridRef}
@@ -258,31 +250,7 @@ export function MonthView({
             );
           })}
         </div>
-      </ContextMenuTrigger>
-
-      {target?.kind === "event" ? (
-        <EventContextMenu
-          event={target.event}
-          selected={target.event.id === selectedId}
-          host={gridRef}
-          days={view.days}
-          onSelect={onSelect}
-          close={() => setMenuOpen(false)}
-        />
-      ) : target ? (
-        <GridContextMenu
-          slot={target}
-          host={gridRef}
-          days={view.days}
-          // no hour axis: "Jump to now" stays disabled
-          todayIndex={-1}
-          viewSetting={viewSetting}
-          onSwitchView={onSwitchView}
-          onSelect={onSelect}
-          close={() => setMenuOpen(false)}
-        />
-      ) : null}
-    </ContextMenu>
+      </C.MenuHost>
   );
 }
 

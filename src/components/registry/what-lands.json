@@ -1,46 +1,51 @@
 {
-  "files": 201,
-  "lines": 42340,
+  "files": 223,
+  "lines": 42962,
   "dirs": [
     {
       "path": "calendar/",
-      "files": 66,
-      "lines": 18487
+      "files": 75,
+      "lines": 18875
     },
     {
       "path": "lib/",
-      "files": 71,
-      "lines": 12425
+      "files": 73,
+      "lines": 12507
+    },
+    {
+      "path": "ui/",
+      "files": 28,
+      "lines": 3607
     },
     {
       "path": "timeline/",
       "files": 12,
-      "lines": 3649
+      "lines": 3592
     },
     {
-      "path": "ui/",
-      "files": 29,
-      "lines": 3637
+      "path": "design-mode/",
+      "files": 16,
+      "lines": 1740
     },
     {
       "path": "styles/",
       "files": 3,
-      "lines": 1718
+      "lines": 1720
     },
     {
-      "path": "design-mode/",
-      "files": 15,
-      "lines": 1700
-    },
-    {
-      "path": "index.ts",
+      "path": "core.ts",
       "files": 1,
-      "lines": 581
+      "lines": 553
     },
     {
-      "path": "test/",
-      "files": 2,
-      "lines": 87
+      "path": "kloq.tsx",
+      "files": 1,
+      "lines": 56
+    },
+    {
+      "path": "command.tsx",
+      "files": 1,
+      "lines": 53
     },
     {
       "path": "settings.ts",
@@ -48,9 +53,64 @@
       "lines": 34
     },
     {
+      "path": "month.tsx",
+      "files": 1,
+      "lines": 29
+    },
+    {
+      "path": "agenda.tsx",
+      "files": 1,
+      "lines": 27
+    },
+    {
+      "path": "shortcuts.tsx",
+      "files": 1,
+      "lines": 26
+    },
+    {
+      "path": "year.tsx",
+      "files": 1,
+      "lines": 25
+    },
+    {
       "path": "LICENSE",
       "files": 1,
       "lines": 22
+    },
+    {
+      "path": "event-panel.tsx",
+      "files": 1,
+      "lines": 22
+    },
+    {
+      "path": "recurrence.tsx",
+      "files": 1,
+      "lines": 21
+    },
+    {
+      "path": "index.ts",
+      "files": 1,
+      "lines": 20
+    },
+    {
+      "path": "context-menus.tsx",
+      "files": 1,
+      "lines": 14
+    },
+    {
+      "path": "toolbar.ts",
+      "files": 1,
+      "lines": 9
+    },
+    {
+      "path": "parts.ts",
+      "files": 1,
+      "lines": 6
+    },
+    {
+      "path": "calendar-list.ts",
+      "files": 1,
+      "lines": 4
     }
   ]
 }

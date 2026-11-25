@@ -25,8 +25,7 @@ import {
   RECURRENCE_SCOPES,
   type RecurrenceScope,
 } from "../lib/recurrence";
-
-export type RecurrenceScopeAction = "edit" | "delete";
+import type { RecurrenceScopeAction } from "./recurrence-scope-context";
 
 const LABELS: Record<RecurrenceScope, string> = {
   this: "This event",

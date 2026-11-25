@@ -1,18 +1,200 @@
 ---
 title: The registry
-description: "The calendar and its add-on blocks, delivered as MIT-licensed source by the shadcn CLI."
+description: "The calendar, whole or in pieces, delivered as MIT-licensed source by the shadcn CLI."
 ---
 
 The npm package is the compiled build. The registry delivers every item
 through the shadcn CLI as source files copied into
-your project — the calendar itself, and the add-on blocks built around it.
+your project — the whole calendar, or only the pieces of it you want.
 You can edit the code from the moment it lands. The source is MIT licensed;
 the license is included in the installed calendar files.
 
-## Point the CLI at kloq
+## Install from GitHub
 
-Add the public registry to `components.json` once, then install items by name
-with the `@kloq` namespace.
+The registry lives in the kloq repository, so the shadcn CLI can install an
+item by its GitHub address with nothing to configure:
+
+```bash title="terminal"
+npx shadcn@latest add cosscom/calendar/kloq        # the whole calendar
+npx shadcn@latest add cosscom/calendar/core        # only the headless time grid
+npx shadcn@latest add cosscom/calendar/month-view  # one piece; its dependencies come with it
+```
+
+Files land under your `components` alias at `kloq/…`, with their relative
+imports intact.
+
+## Pick your pieces
+
+`kloq` is every piece wired together. Each piece is also an item of its own,
+and the CLI pulls in whatever it depends on. Tick what you want and copy the
+result:
+
+<PiecePicker />
+
+`core` is always part of the install. A piece that arrives only because
+another one needs it — `context-menus` under `timeline-view`, say — shows
+ticked and locked: its files land, but its plugin is left out of the
+component until you tick it yourself.
+
+### The init wizard
+
+`kloq init` is the same choice from a terminal. Run it from your app's root,
+where `components.json` is:
+
+```bash title="terminal"
+npx kloq init
+```
+
+It shows the pieces as a checkbox list, runs the shadcn CLI for the ones you
+tick, and then prints the two things to paste: the stylesheet imports for your
+root layout, and a `calendar.tsx` that mounts what you installed. It writes no
+file of its own.
+
+| Key | Does |
+| --- | --- |
+| <Kbd>↑</Kbd> <Kbd>↓</Kbd> or <Kbd>k</Kbd> <Kbd>j</Kbd> | Move. |
+| <Kbd>Space</Kbd> | Tick or untick the piece under the cursor. |
+| <Kbd>a</Kbd> | Tick everything; again to clear. |
+| <Kbd>Enter</Kbd> | Install what is ticked. With nothing ticked, that is `core` alone. |
+| <Kbd>Ctrl</Kbd> <Kbd>C</Kbd> | Cancel. Nothing has run yet. |
+
+Flags skip the list:
+
+```bash title="terminal"
+npx kloq init --pieces month-view,toolbar  # name the pieces
+npx kloq init --all                        # every piece: the kloq item
+npx kloq init --all --dry-run              # print it all, run nothing
+npx kloq list                              # the pieces, by group
+```
+
+| Option | Notes |
+| --- | --- |
+| `--pieces <a,b,…>` | Install these pieces without asking. An unknown name stops the run before anything is installed. |
+| `--all` | Every piece. The command collapses to the one `kloq` item. |
+| `--hosted` | Install from the [hosted registry](#the-hosted-registry) as `@kloq/<item>` instead of from GitHub. The `@kloq` namespace has to be in `components.json` first. |
+| `--dry-run` | Print the shadcn command, the layout imports and the component. Run nothing. |
+| `-h`, `--help` | The usage text. |
+
+Outside a terminal — CI, a script, an agent — there is nobody to ask, so
+`init` stops with an error unless `--all` or `--pieces` says what to install.
+If the shadcn CLI fails, `init` exits with its status and prints no component.
+
+### Every item
+
+How each one is mounted once it lands:
+
+| Item | What lands | Mount it with |
+| --- | --- | --- |
+| `core` | The headless calendar: data model, drag engine, day / week / n-day time grid, the default event blocks, and the stylesheet. No UI primitives. | `<Kloq>` from `@/components/kloq/core` |
+| `themes` | The eighteen named themes, as `styles/themes.css`. | import the stylesheet |
+| `ui` | The coss ui primitives the pieces below are built from. | — |
+| `parts` | coss ui renderings of the core's two plain controls (the jump-to-now pill, the time-zone tip). | `cossParts` |
+| `month-view` | Month view. | `monthView` |
+| `year-view` | Year view. | `yearView` |
+| `agenda-view` | Schedule view. | `agendaView` |
+| `timeline-view` | Resource timeline, with its own right-click menus. | `timelineView` |
+| `event-panel` | The event editor, the recurrence builder and reminders. | `eventPanel` |
+| `recurrence` | The "this event / this and following / all events" chooser. | `recurrenceScope` |
+| `context-menus` | Right-click menus on events and empty slots. | `contextMenus` |
+| `command` | The ⌘K palette, quick add and move-to. | `commandPalette` |
+| `shortcuts` | The "?" shortcuts sheet. | `shortcuts` |
+| `design-mode` | Design mode (⌥D). | `designMode` |
+| `toolbar` | `KloqToolbar`, `KloqNav`, `KloqReset`. | render as children of `<Kloq>` |
+| `calendar-list` | The sidebar calendar list. | render it yourself |
+| `settings` | The settings dialog. | render it yourself |
+| `kloq` | All of the above, and a `<Kloq>` with every plugin already mounted. | `<Kloq>` from `@/components/kloq` |
+
+## Compose your own
+
+The core draws the time grid and nothing else. Everything optional reaches it
+as a **plugin**: a view, a set of slot components, a provider, or an overlay.
+
+```tsx title="my-calendar.tsx"
+import { Kloq } from "@/components/kloq/core";
+import { monthView } from "@/components/kloq/month";
+import { eventPanel } from "@/components/kloq/event-panel";
+import { cossParts } from "@/components/kloq/parts";
+
+// module-level, so the array keeps its identity between renders
+const plugins = [cossParts, monthView, eventPanel];
+
+export function MyCalendar() {
+  return <Kloq plugins={plugins} />;
+}
+```
+
+A view that is not mounted is not offered: the switcher and ⌘K list only what
+can be drawn, and `view="month"` without `monthView` falls back to the week.
+`import { Kloq } from "@/components/kloq"` is the same component with every
+plugin mounted; its `plugins` prop adds to that set, and a plugin with a
+built-in's name replaces it.
+
+### Write a plugin
+
+A plugin is a plain object, and the built-in pieces are nothing more. Yours
+go in the same array.
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `name` | `string` | Unique. A later plugin with the same name replaces an earlier one — the way to swap out a built-in on the full `<Kloq>`. |
+| `view` | `{ kind, render }` | Draws one of the four optional views: `"month"`, `"year"`, `"agenda"` or `"timeline"`. `render` receives a `KloqViewContext` — the visible events, the selection, and the navigation calls. Day, week and n-day stay the core's. |
+| `slots` | `Partial<KloqComponents>` | Default components for [slots](/docs/slots). A later plugin's slot wins over an earlier one's; the host's `components` prop wins over both. |
+| `Provider` | component | Wraps the whole calendar, outside its root element. Receives `rootRef`, `globalShortcuts` and `children`. |
+| `Overlay` | component | Rendered inside the calendar's root, after the grid. It takes no props: read `useKloqApp()` for the view, every stored event, the selection and the navigation calls. |
+
+```tsx title="my-plugins.tsx"
+"use client";
+
+import { useKloqApp, type KloqPlugin } from "@/components/kloq/core";
+
+function EventCount() {
+  const { events, goToday } = useKloqApp();
+  return (
+    <button type="button" onClick={goToday}>
+      {events.length} events · back to today
+    </button>
+  );
+}
+
+export const eventCount: KloqPlugin = { name: "event-count", Overlay: EventCount };
+
+// your own schedule view, in place of the agenda-view piece
+export const myAgenda: KloqPlugin = {
+  name: "agenda",
+  view: {
+    kind: "agenda",
+    render: ({ events, select }) => (
+      <ul>
+        {events.map((event) => (
+          <li key={event.id}>
+            <button type="button" onClick={() => select(event.id, { open: true })}>
+              {event.title}
+            </button>
+          </li>
+        ))}
+      </ul>
+    ),
+  },
+};
+```
+
+Keep plugins and the array that holds them at module level. The calendar keys
+its work on the array's identity, so an array built during render makes it
+redo that work on every render.
+
+### Bring your own components
+
+The headless route is `core` on its own. It has no dependency on coss ui or
+Base UI — the pieces that need a design system are the optional ones. Supply
+your own through [slots](/docs/slots): an `EventPanel` for the editor, a
+`MenuHost` for right-click menus, a `Tooltip` and a `JumpToNow` for the two
+controls the core draws with plain elements.
+
+## The hosted registry
+
+The same items are served from kloq.dev, with file contents inlined, along
+with the add-on blocks. Add the registry to `components.json` once, then
+install by name with the `@kloq` namespace.
 
 <RegistryConfig />
 
@@ -21,20 +203,16 @@ npx shadcn@latest add @kloq/kloq       # the calendar
 npx shadcn@latest add @kloq/calendar   # blocks built on it
 ```
 
-## The catalog
-
 | Item | Type | Notes |
 | --- | --- | --- |
-| `@kloq/kloq` | component | The calendar itself — the full MIT-licensed source (drag engine, views, themes, ⌘K, design mode) copied into your repo. |
 | `@kloq/calendar` | block | A full-page kloq calendar with the stock toolbar — the quick start as a drop-in block. |
 | `@kloq/timeline` | block | A full-page resource timeline — rooms as lanes, `byResourceId()` as the adapter, drag to book, drag across rows to reassign. See [Resource timeline](/docs/timeline). |
 | `@kloq/utc-gutter` | component | A two-column time axis (UTC + local) for the TimeGutter slot — the slot contract in its simplest useful form. |
 | `@kloq/zone-gutter` | component | A time axis with extra columns for any IANA zones, DST-correct against the represented day. |
 
-`@kloq/kloq` is the whole library — the drag engine, every view, themes, the
-⌘K palette, design mode — landing under `components/kloq/`. The other items
-declare it as a registry dependency, so the CLI pulls the calendar in
-automatically the first time you install any block.
+The blocks declare `@kloq/kloq` as a registry dependency, so the CLI pulls the
+calendar in automatically the first time you install one. They are on the
+hosted registry only.
 
 <Callout>
   The machine-readable index at <code><RegistryIndexUrl /></code> lists

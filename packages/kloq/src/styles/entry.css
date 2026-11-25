@@ -1,6 +1,7 @@
-/* dist/styles.css build entry — the only stylesheet consumers get. kloq.css itself never reaches dist. */
+/* dist/styles.css build entry — the only stylesheet npm consumers get: kloq.css and themes.css in one file. */
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
 @source "../";
 @import "./kloq.css";
+@import "./themes.css";

@@ -3,8 +3,10 @@
 A calendar obsessed with micro-perfection. Built on [coss ui](https://coss.com/ui).
 
 > Two ways in: `npm install kloq` (the compiled build) or the kloq
-> shadcn registry (`npx shadcn add @kloq/kloq`), which lands the whole library
-> in your repo as MIT-licensed source you can edit. [`packages/kloq`](packages/kloq) is that
+> shadcn registry (`npx shadcn add cosscom/calendar/kloq`), which lands the library
+> in your repo as MIT-licensed source you can edit — all of it, or one piece at a
+> time (`cosscom/calendar/core`, `…/month-view`, `…/event-panel`), or picked
+> from a list with `npx kloq init`. [`packages/kloq`](packages/kloq) is that
 > source's home; this repo root is the docs site, live demo, and registry
 > server.
 

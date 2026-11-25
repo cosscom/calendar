@@ -11,6 +11,13 @@ the odd one out: it doesn't draw the all-day lane, it isn't part of the
 narrower n-day span to fall back to, so a timeline just scrolls), and it
 keeps its own visible-span model instead of `view.days`.
 
+<Callout title="Installing in pieces">
+  The timeline is the `timeline-view` piece. The full `<Kloq>` mounts it; on the
+  bare core, pass `timelineView` from `@/components/kloq/timeline` in `plugins`.
+  It brings the `context-menus` files with it for its own right-click menus.
+  See [Pick your pieces](/docs/registry#pick-your-pieces).
+</Callout>
+
 ## Rows: the `lanes` prop
 
 ```tsx
