@@ -1,6 +1,6 @@
 "use client";
 
-/** `kloq/month` — the month view, as a plugin for `<Kloq plugins>`. */
+/** `@kloq/kloq/month` — the month view, as a plugin for `<Kloq plugins>`. */
 
 import { MonthView } from "./calendar/month-view";
 import type { KloqPlugin } from "./calendar/plugin";

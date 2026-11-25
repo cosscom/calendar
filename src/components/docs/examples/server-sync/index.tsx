@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, useSyncExternalStore } from "react";
-import { buildSeedEvents, Kloq, type KloqChange } from "kloq";
+import { buildSeedEvents, Kloq, type KloqChange } from "@kloq/kloq";
 import { Label } from "@/components/ui/label";
 import { Slider, SliderValue } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";

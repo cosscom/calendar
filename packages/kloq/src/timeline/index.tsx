@@ -1,6 +1,6 @@
 "use client";
 
-/** `kloq/timeline` — the resource timeline, as a plugin for `<Kloq plugins>`. Rows come from `<Kloq lanes>`. */
+/** `@kloq/kloq/timeline` — the resource timeline, as a plugin for `<Kloq plugins>`. Rows come from `<Kloq lanes>`. */
 
 import type { KloqPlugin } from "../calendar/plugin";
 import { ResourceGutter } from "./resource-gutter";

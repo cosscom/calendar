@@ -14,13 +14,13 @@ Import the stylesheet once, in your root layout — CSS imported inside a page
 or component only reaches that route.
 
 ```tsx title="app/layout.tsx"
-import "kloq/styles.css";
+import "@kloq/kloq/styles.css";
 ```
 
 Then render the calendar. It works straight from a server component:
 
 ```tsx title="app/page.tsx"
-import { Kloq, KloqToolbar } from "kloq";
+import { Kloq, KloqToolbar } from "@kloq/kloq";
 
 export default function Page() {
   return (

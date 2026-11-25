@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { Play } from "lucide-react";
-import { MOTION_DEFAULTS, springLinear, springSamples, type SpringSpec } from "kloq";
+import { MOTION_DEFAULTS, springLinear, springSamples, type SpringSpec } from "@kloq/kloq";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { MiniEvent, type MiniEventColor } from "./mini-event";

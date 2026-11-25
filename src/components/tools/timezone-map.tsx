@@ -24,7 +24,7 @@ import {
   zoneOffsetLabel,
   zoneOffsetMinutes,
   type ZoneOption,
-} from "kloq";
+} from "@kloq/kloq";
 import { Mono } from "@/components/site/section";
 import { Button } from "@/components/ui/button";
 import {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Kloq, useIsClient, type CalEvent } from "kloq";
+import { Kloq, useIsClient, type CalEvent } from "@kloq/kloq";
 import { Bar, Nav } from "../parts";
 import { monthEvents } from "./data";
 

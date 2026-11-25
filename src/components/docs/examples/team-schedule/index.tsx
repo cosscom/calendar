@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CalendarList, Kloq, isVisible, useCalendarSources } from "kloq";
+import { CalendarList, Kloq, isVisible, useCalendarSources } from "@kloq/kloq";
 import { Bar } from "../parts";
 import { ME, registerTeam, teamEvents } from "./data";
 

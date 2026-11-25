@@ -1,6 +1,6 @@
 "use client";
 
-/** `kloq/event-panel` — the event editor, as a plugin for `<Kloq plugins>`, and the fields it is built from. */
+/** `@kloq/kloq/event-panel` — the event editor, as a plugin for `<Kloq plugins>`, and the fields it is built from. */
 
 import { EventPanel } from "./calendar/event-panel";
 import type { KloqPlugin } from "./calendar/plugin";

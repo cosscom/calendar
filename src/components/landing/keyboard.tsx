@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
-import { KEY_ACTIONS } from "kloq";
+import { KEY_ACTIONS } from "@kloq/kloq";
 import { Frame } from "@/components/ui/frame";
 import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
 import { cn } from "@/lib/utils";

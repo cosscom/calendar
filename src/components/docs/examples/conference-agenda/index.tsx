@@ -11,7 +11,7 @@ import {
   useKloq,
   type EventPanelProps,
   type KloqView,
-} from "kloq";
+} from "@kloq/kloq";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";

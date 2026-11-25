@@ -9,7 +9,7 @@ import {
   type CalEvent,
   type PayloadV2,
   type PersistenceAdapter,
-} from "kloq";
+} from "@kloq/kloq";
 
 export const TENANTS = ["acme", "globex"] as const;
 export type Tenant = (typeof TENANTS)[number];

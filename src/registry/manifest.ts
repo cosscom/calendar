@@ -12,7 +12,7 @@
  * `registry.json`, which `npx shadcn add cosscom/calendar/<name>` reads
  * straight from GitHub.
  *
- * The npm package `kloq` is the compiled build. The registry serves the
+ * The npm package `@kloq/kloq` is the compiled build. The registry serves the
  * source, copied into the consumer's repo under `components/kloq/…`.
  *
  * The blocks are written against the workspace's `"kloq"` specifiers so they

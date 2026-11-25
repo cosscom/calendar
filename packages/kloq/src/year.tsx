@@ -1,6 +1,6 @@
 "use client";
 
-/** `kloq/year` — the year view, as a plugin for `<Kloq plugins>`. */
+/** `@kloq/kloq/year` — the year view, as a plugin for `<Kloq plugins>`. */
 
 import type { KloqPlugin } from "./calendar/plugin";
 import { YearView } from "./calendar/year-view";

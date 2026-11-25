@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Kloq, type CalEvent } from "kloq";
+import { Kloq, type CalEvent } from "@kloq/kloq";
 import { OPENING_HOURS, ROOMS, ROOM_ADAPTER, roomBookings } from "./data";
 
 export default function RoomBookingExample() {

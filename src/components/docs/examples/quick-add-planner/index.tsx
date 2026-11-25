@@ -13,7 +13,7 @@ import {
   useKloq,
   useKloqStore,
   type CalEvent,
-} from "kloq";
+} from "@kloq/kloq";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";

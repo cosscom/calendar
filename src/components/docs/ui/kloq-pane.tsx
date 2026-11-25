@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
-import { Kloq, useKloq, type KloqProps, type KloqView } from "kloq";
+import { Kloq, useKloq, type KloqProps, type KloqView } from "@kloq/kloq";
 
 export type KloqPaneProps = KloqProps & {
   /** the stock <Kloq.Toolbar /> */

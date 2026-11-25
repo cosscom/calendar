@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
-import { THEME_RESTORE_SCRIPT } from "kloq/themes";
+import { THEME_RESTORE_SCRIPT } from "@kloq/kloq/themes";
 import { SITE_URL } from "@/lib/site";
 import { ThemeScript } from "@/components/site/theme-script";
 

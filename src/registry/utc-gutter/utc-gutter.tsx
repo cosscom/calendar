@@ -11,7 +11,7 @@
  *   <Kloq components={{ TimeGutter: UtcGutter }} />
  */
 
-import type { TimeGutterProps } from "kloq";
+import type { TimeGutterProps } from "@kloq/kloq";
 
 const fmtHour = (h24: number) => {
   const h = ((h24 % 24) + 24) % 24;

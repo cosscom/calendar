@@ -10,7 +10,7 @@ import {
   type Attendee,
   type CalEvent,
   type KloqConstraints,
-} from "kloq";
+} from "@kloq/kloq";
 
 export const HOST = {
   name: "Priya Raman",

@@ -21,8 +21,8 @@ import {
   type CalEvent,
   type KloqChange,
   type KloqView,
-} from "kloq";
-import { registerNetworkSim } from "kloq/design-mode";
+} from "@kloq/kloq";
+import { registerNetworkSim } from "@kloq/kloq/design-mode";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -36,13 +36,13 @@ import {
   savePreferences,
   SettingsDemo,
 } from "./settings-demo";
-import { DEFAULT_PREFERENCES, type KloqPreferences } from "kloq/settings";
+import { DEFAULT_PREFERENCES, type KloqPreferences } from "@kloq/kloq/settings";
 import {
   getCalendarSources,
   isVisible,
   subscribeCalendarSources,
   toggleCalendarVisible,
-} from "kloq";
+} from "@kloq/kloq";
 import { mockSeedEvents, registerMockAccounts } from "./mock-accounts";
 import { parseStress, stressEvents, type StressOptions } from "./stress";
 

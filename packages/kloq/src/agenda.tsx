@@ -1,6 +1,6 @@
 "use client";
 
-/** `kloq/agenda` — the schedule (agenda) view, as a plugin for `<Kloq plugins>`. */
+/** `@kloq/kloq/agenda` — the schedule (agenda) view, as a plugin for `<Kloq plugins>`. */
 
 import { AgendaView } from "./calendar/agenda-view";
 import type { KloqPlugin } from "./calendar/plugin";

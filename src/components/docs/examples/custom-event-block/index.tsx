@@ -9,7 +9,7 @@ import {
   Kloq,
   useKloqSettings,
   type EventBlockProps,
-} from "kloq";
+} from "@kloq/kloq";
 import { CircleCheck, CircleX, Clock, LoaderCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Dot } from "../parts";

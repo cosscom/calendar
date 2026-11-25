@@ -34,7 +34,7 @@ function byResourceId(field: string = "resourceId"): LaneAdapter;
 ```
 
 ```tsx
-import { Kloq, byResourceId, type CalEvent, type Lane } from "kloq";
+import { Kloq, byResourceId, type CalEvent, type Lane } from "@kloq/kloq";
 
 type Booking = CalEvent & { resourceId: string };
 
@@ -64,7 +64,7 @@ a person or room — an event doesn't carry a "which lane" field, it carries a
 take:
 
 ```tsx
-import { Kloq, type CalEvent, type CalEventPatch, type Lane, type LaneAdapter } from "kloq";
+import { Kloq, type CalEvent, type CalEventPatch, type Lane, type LaneAdapter } from "@kloq/kloq";
 
 type Ticket = CalEvent & { status: "triage" | "in-progress" | "review" | "done" };
 

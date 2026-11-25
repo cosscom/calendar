@@ -26,7 +26,7 @@
     "fumadocs-core": "^16.15.4",
     "fumadocs-mdx": "^15.4.0",
     "fumadocs-ui": "^16.15.4",
-    "kloq": "*",
+    "@kloq/kloq": "*",
     "lucide-react": "^1.29.0",
     "next": "16.4.6",
     "react": "19.2.8",

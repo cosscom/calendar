@@ -42,7 +42,7 @@ component until you tick it yourself.
 where `components.json` is:
 
 ```bash title="terminal"
-npx kloq init
+npx @kloq/kloq init
 ```
 
 It shows the pieces as a checkbox list, runs the shadcn CLI for the ones you
@@ -61,10 +61,10 @@ file of its own.
 Flags skip the list:
 
 ```bash title="terminal"
-npx kloq init --pieces month-view,toolbar  # name the pieces
-npx kloq init --all                        # every piece: the kloq item
-npx kloq init --all --dry-run              # print it all, run nothing
-npx kloq list                              # the pieces, by group
+npx @kloq/kloq init --pieces month-view,toolbar  # name the pieces
+npx @kloq/kloq init --all                        # every piece: the kloq item
+npx @kloq/kloq init --all --dry-run              # print it all, run nothing
+npx @kloq/kloq list                              # the pieces, by group
 ```
 
 | Option | Notes |

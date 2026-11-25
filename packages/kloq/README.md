@@ -14,17 +14,17 @@ swappable through typed component slots.
 Two ways in. **npm** is the compiled build:
 
 ```bash
-npm install kloq
+npm install @kloq/kloq
 ```
 
 ```tsx
 // app/layout.tsx — once, in the root layout (CSS imported in a page only reaches that route)
-import "kloq/styles.css";
+import "@kloq/kloq/styles.css";
 ```
 
 The **source registry** copies the whole calendar (engine, views, themes,
 design mode) into your repo as source you can edit, through one shadcn CLI command.
-Same component, same API — imports change from `kloq/...` to
+Same component, same API — imports change from `@kloq/kloq/...` to
 `@/components/kloq/...`:
 
 Add this to `components.json`:
@@ -54,10 +54,10 @@ Or let the wizard ask: it runs the shadcn CLI for the pieces you tick and
 prints the component that mounts them.
 
 ```bash
-npx kloq init                              # choose interactively
-npx kloq init --pieces month-view,toolbar  # or name them
-npx kloq init --all --dry-run              # print the command and the component, run nothing
-npx kloq list                              # what there is to choose
+npx @kloq/kloq init                              # choose interactively
+npx @kloq/kloq init --pieces month-view,toolbar  # or name them
+npx @kloq/kloq init --all --dry-run              # print the command and the component, run nothing
+npx @kloq/kloq list                              # what there is to choose
 ```
 
 Run it from your app's root. Outside a terminal it needs `--all` or
@@ -71,7 +71,7 @@ pass in; `@/components/kloq` (and `kloq` on npm) is the same component with
 all of them already mounted:
 
 ```tsx
-import { Kloq } from "@/components/kloq/core"; // npm: "kloq/core"
+import { Kloq } from "@/components/kloq/core"; // npm: "@kloq/kloq/core"
 import { monthView } from "@/components/kloq/month";
 import { eventPanel } from "@/components/kloq/event-panel";
 
@@ -104,7 +104,7 @@ in memory, `storage="acme-user-42"` namespaces the keys.
 ## Quick start
 
 ```tsx
-import { Kloq } from "kloq";
+import { Kloq } from "@kloq/kloq";
 
 export default function Page() {
   return (
@@ -398,7 +398,7 @@ all O(year) — so it aggregates straight off the store instead. That
 aggregation is exported and pure:
 
 ```ts
-import { densityByDay, loadOn } from "kloq";
+import { densityByDay, loadOn } from "@kloq/kloq";
 
 const density = densityByDay(events, { start, end });
 loadOn(density, someDay); // { count: 3, minutes: 210, bucket: 2 }
@@ -514,7 +514,7 @@ array and animates the affected blocks back: a FLIP spring from where the failed
 commit put them (`springLinear()`, 320ms), followed by a 260ms shake.
 
 ```tsx
-import { Kloq, type KloqChange } from "kloq";
+import { Kloq, type KloqChange } from "@kloq/kloq";
 
 <Kloq
   onCommit={async (change: KloqChange) => {
@@ -572,7 +572,7 @@ import {
   Kloq,
   minutesToPx,
   type EventBlockProps,
-} from "kloq";
+} from "@kloq/kloq";
 
 function MyEventBlock({
   event, dayCount, layout, selected, registerNode, onPointerDown,
@@ -644,7 +644,7 @@ import {
   getTheme,    // current id, "coss" when unset
   setTheme,
   THEME_RESTORE_SCRIPT,
-} from "kloq/themes";
+} from "@kloq/kloq/themes";
 
 setTheme("dracula");
 ```
@@ -661,7 +661,7 @@ import {
   setScheme,
   toggleScheme,     // flips, resolving "system" first; returns the new scheme
   watchSystemScheme, // keeps "system" live; returns an unsubscribe
-} from "kloq/themes";
+} from "@kloq/kloq/themes";
 
 setScheme("dark");
 setScheme("system"); // clears the preference and follows the OS
@@ -701,7 +701,7 @@ Wrap any non-calendar subtree to get the same inspector over your own UI —
 annotate elements with `data-craft` / `data-craft-label`:
 
 ```tsx
-import { KloqDesignMode } from "kloq/design-mode";
+import { KloqDesignMode } from "@kloq/kloq/design-mode";
 
 <KloqDesignMode hint={false}>
   <YourApp />
@@ -715,7 +715,7 @@ network shim). Nothing renders when none is registered — this is how the demo
 drives latency and failure rates against the `onCommit` seam.
 
 ```tsx
-import { registerNetworkSim } from "kloq/design-mode";
+import { registerNetworkSim } from "@kloq/kloq/design-mode";
 
 useEffect(() => {
   registerNetworkSim({
@@ -778,7 +778,7 @@ built-in engine covers everything the builder can author; a host that needs
 more registers its own:
 
 ```ts
-import { registerRecurrenceEngine, expandRecurrence, canExpand } from "kloq";
+import { registerRecurrenceEngine, expandRecurrence, canExpand } from "@kloq/kloq";
 
 registerRecurrenceEngine((event, range) => myEngine.expand(event, range));
 ```
@@ -902,7 +902,7 @@ real files, so the wall clock is read as local and the zone name preserved on
 ## ICS export
 
 ```tsx
-import { toICS, downloadICS } from "kloq";
+import { toICS, downloadICS } from "@kloq/kloq";
 
 downloadICS(placedEvent, { prodId: "acme" });
 const text = toICS(placedEvent);
@@ -950,10 +950,10 @@ From `kloq`:
 | `craftBus`, `CraftEvent`, `DragFrame`, `DragKind` | Zero-render drag telemetry: `subscribe`, `emit`, `.frame`, `.designMode` |
 | `toICS`, `downloadICS`, `ToICSOptions` | ICS export |
 
-From `kloq/themes`: `THEMES`, `getTheme`, `setTheme`,
+From `@kloq/kloq/themes`: `THEMES`, `getTheme`, `setTheme`,
 `THEME_RESTORE_SCRIPT`.
 
-From `kloq/design-mode`: `KloqDesignMode`,
+From `@kloq/kloq/design-mode`: `KloqDesignMode`,
 `DesignModeProvider`, `DesignModeOverlay`, `DesignModeHint`, `useDesignMode`,
 `registerNetworkSim`, `getNetworkSim`, `subscribeNetworkSim`,
 `NetworkSimHandle`.

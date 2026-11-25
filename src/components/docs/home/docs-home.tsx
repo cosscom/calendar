@@ -31,7 +31,7 @@ const STEPS: { title: string; file: string; code: string; lang: string; command?
   {
     title: "Install",
     file: "terminal",
-    code: "npm install kloq",
+    code: "npm install @kloq/kloq",
     lang: "bash",
     command: true,
     note: <>React 19 and Tailwind v4 are assumed. Or land the whole calendar in your repo through the source registry.</>,
@@ -41,7 +41,7 @@ const STEPS: { title: string; file: string; code: string; lang: string; command?
   {
     title: "Import the stylesheet once",
     file: "app/layout.tsx",
-    code: `import "kloq/styles.css";`,
+    code: `import "@kloq/kloq/styles.css";`,
     lang: "tsx",
     note: <>In the root layout — CSS imported inside a page or component only reaches that route.</>,
     href: "/docs/installation#light-and-dark",

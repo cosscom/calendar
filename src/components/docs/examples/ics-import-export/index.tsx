@@ -12,7 +12,7 @@ import {
   useKloqStore,
   type CalEvent,
   type ICSImportResult,
-} from "kloq";
+} from "@kloq/kloq";
 import { CodePanes } from "@/components/site/code-panes";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";

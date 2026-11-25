@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
-import { Kloq, type KloqView } from "kloq";
+import { Kloq, type KloqView } from "@kloq/kloq";
 import { mockSeedEvents, registerMockAccounts } from "@/demo/mock-accounts";
 import { busyWeekday } from "./busy-weekday";
 

@@ -13,7 +13,7 @@ import {
   type RRuleFreq,
   type RRuleParts,
   type RRuleWeekday,
-} from "kloq";
+} from "@kloq/kloq";
 import { CodePanes } from "@/components/site/code-panes";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";

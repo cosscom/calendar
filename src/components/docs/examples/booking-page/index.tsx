@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Kloq, createConstraints, localZone, slotAllowed, useIsClient, type CalEvent } from "kloq";
+import { Kloq, createConstraints, localZone, slotAllowed, useIsClient, type CalEvent } from "@kloq/kloq";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";

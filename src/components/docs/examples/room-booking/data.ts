@@ -1,4 +1,4 @@
-import { byResourceId, formatInstant, type CalEvent, type Lane } from "kloq";
+import { byResourceId, formatInstant, type CalEvent, type Lane } from "@kloq/kloq";
 
 export type Booking = CalEvent & { resourceId: string };
 

@@ -20,8 +20,8 @@
  * give it.
  */
 
-import { Kloq, byResourceId, formatInstant, type CalEvent, type Lane } from "kloq";
-import "kloq/styles.css";
+import { Kloq, byResourceId, formatInstant, type CalEvent, type Lane } from "@kloq/kloq";
+import "@kloq/kloq/styles.css";
 
 type Booking = CalEvent & { resourceId: string };
 

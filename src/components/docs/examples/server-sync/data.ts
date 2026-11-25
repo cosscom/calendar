@@ -1,4 +1,4 @@
-import type { KloqChange } from "kloq";
+import type { KloqChange } from "@kloq/kloq";
 
 export interface CommitEntry {
   id: number;

@@ -2,7 +2,7 @@
 
 /**
  * The whole calendar: the core with every optional piece mounted. This is what
- * `import { Kloq } from "kloq"` gives you; `kloq/core` is the same component
+ * `import { Kloq } from "@kloq/kloq"` gives you; `@kloq/kloq/core` is the same component
  * with nothing mounted.
  */
 

@@ -8,7 +8,7 @@ import {
   type CalEvent,
   type ConstraintSlot,
   type KloqConstraints,
-} from "kloq";
+} from "@kloq/kloq";
 import { DocDemo } from "./doc-demo";
 
 /** Wednesday of the current week, so the per-date windows land on a visible column. */

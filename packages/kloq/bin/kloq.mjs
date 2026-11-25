@@ -4,11 +4,11 @@
  * `kloq init` — pick the pieces of the calendar you want, and it runs the
  * shadcn CLI for them and shows the component that mounts them.
  *
- *   npx kloq init                       choose interactively
- *   npx kloq init --all                 the whole calendar
- *   npx kloq init --pieces month-view,event-panel
- *   npx kloq init --dry-run             print the command, run nothing
- *   npx kloq list                       what there is to choose
+ *   npx @kloq/kloq init                       choose interactively
+ *   npx @kloq/kloq init --all                 the whole calendar
+ *   npx @kloq/kloq init --pieces month-view,event-panel
+ *   npx @kloq/kloq init --dry-run             print the command, run nothing
+ *   npx @kloq/kloq list                       what there is to choose
  *
  * No dependencies: the choosing is a few lines of readline, the installing is
  * the shadcn CLI's job.

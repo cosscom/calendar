@@ -7,7 +7,7 @@ import {
   type CalEvent,
   type CalendarAccount,
   type CalendarSource,
-} from "kloq";
+} from "@kloq/kloq";
 
 export const ME = "sam@lumen.dev";
 

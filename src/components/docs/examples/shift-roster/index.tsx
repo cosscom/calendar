@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { EVENT_COLORS, Kloq, type CalEvent } from "kloq";
+import { EVENT_COLORS, Kloq, type CalEvent } from "@kloq/kloq";
 import { Bar, Dot } from "../parts";
 import { LANES, PEOPLE, STAFF_ADAPTER, hoursByPerson, rosterEvents, rosterWindow } from "./data";
 

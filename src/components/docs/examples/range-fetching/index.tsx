@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { Kloq, type CalEvent } from "kloq";
+import { Kloq, type CalEvent } from "@kloq/kloq";
 import { Bar, Dot } from "../parts";
 import { EventServer } from "./data";
 

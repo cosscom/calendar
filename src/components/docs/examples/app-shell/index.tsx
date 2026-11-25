@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { BarChart3, CalendarDays, FolderKanban, Inbox, Share2 } from "lucide-react";
-import { Kloq, useKloq, type KloqView } from "kloq";
+import { Kloq, useKloq, type KloqView } from "@kloq/kloq";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";

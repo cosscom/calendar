@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { parseQuickAdd, QUICK_ADD_KIND_ORDER, QUICK_ADD_KINDS, type QuickAddTokenKind } from "kloq";
+import { parseQuickAdd, QUICK_ADD_KIND_ORDER, QUICK_ADD_KINDS, type QuickAddTokenKind } from "@kloq/kloq";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";

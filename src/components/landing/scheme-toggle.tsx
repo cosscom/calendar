@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
-import { toggleScheme } from "kloq/themes";
+import { toggleScheme } from "@kloq/kloq/themes";
 import { Button } from "@/components/ui/button";
 
 /* The `dark` class on <html> is the source of truth — the pre-paint restore script sets it before React runs. */

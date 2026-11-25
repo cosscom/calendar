@@ -24,8 +24,8 @@ const RAW: { id: string; label: string; note: string; panes: RawPane[] }[] = [
     label: "npm",
     note: "Compiled and typed, in node_modules. React 19 and Tailwind v4 assumed. Updates with npm update.",
     panes: [
-      { title: "terminal", code: "npm install kloq", lang: "bash", command: true },
-      { title: "app/layout.tsx", code: `import "kloq/styles.css";`, lang: "tsx" },
+      { title: "terminal", code: "npm install @kloq/kloq", lang: "bash", command: true },
+      { title: "app/layout.tsx", code: `import "@kloq/kloq/styles.css";`, lang: "tsx" },
       { title: "app/page.tsx", code: PAGE("kloq"), lang: "tsx" },
     ],
   },

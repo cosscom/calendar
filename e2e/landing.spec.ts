@@ -97,12 +97,12 @@ test.describe("landing page", () => {
     await page.goto("/#install");
     const section = page.locator("#install");
     const command = section.locator("code[data-code-command]");
-    await expect(command).toHaveText(/npm install kloq$/);
+    await expect(command).toHaveText(/npm install @kloq\/kloq$/);
     await expect(section.locator("[data-code-pane]")).toHaveCount(3);
     const copy = section.getByRole("button", { name: "Copy install command" });
     await copy.click();
     await expect(section.getByRole("button", { name: "Copied" })).toBeVisible();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("npm install kloq");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("npm install @kloq/kloq");
     const tabs = section.getByRole("tab");
     await tabs.first().focus();
     await page.keyboard.press("ArrowRight");

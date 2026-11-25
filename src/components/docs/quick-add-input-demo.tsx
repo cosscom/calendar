@@ -6,7 +6,7 @@ import {
   quickAddPreview,
   QuickAddInput,
   type QuickAddPreview,
-} from "kloq";
+} from "@kloq/kloq";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Bar } from "./examples/parts";

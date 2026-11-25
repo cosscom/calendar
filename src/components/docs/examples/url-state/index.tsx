@@ -10,7 +10,7 @@ import {
   parseInstant,
   toDateOnlyString,
   type KloqView,
-} from "kloq";
+} from "@kloq/kloq";
 import { CopyButton } from "@/components/site/copy-button";
 import { Bar } from "../parts";
 

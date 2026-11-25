@@ -19,7 +19,7 @@ import {
   useKloqStore,
   writeEventsToClipboard,
   type CalEvent,
-} from "kloq";
+} from "@kloq/kloq";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Kbd } from "@/components/ui/kbd";
