@@ -26,7 +26,7 @@ const RAW: { id: string; label: string; note: string; panes: RawPane[] }[] = [
     panes: [
       { title: "terminal", code: "npm install @kloq/kloq", lang: "bash", command: true },
       { title: "app/layout.tsx", code: `import "@kloq/kloq/styles.css";`, lang: "tsx" },
-      { title: "app/page.tsx", code: PAGE("kloq"), lang: "tsx" },
+      { title: "app/page.tsx", code: PAGE("@kloq/kloq"), lang: "tsx" },
     ],
   },
   {
@@ -40,7 +40,8 @@ const RAW: { id: string; label: string; note: string; panes: RawPane[] }[] = [
         lang: "json",
       },
       { title: "terminal", code: "npx shadcn@latest add @kloq/kloq", lang: "bash", command: true },
-      { title: "app/layout.tsx", code: `import "@/components/kloq/styles/kloq.css";`, lang: "tsx" },
+      // a stylesheet, not the layout: kloq.css carries Tailwind theme tokens, so it has to be in the app's Tailwind build
+      { title: "app/globals.css", code: `@import "../components/kloq/styles/kloq.css";`, lang: "css" },
       { title: "app/page.tsx", code: PAGE("@/components/kloq"), lang: "tsx" },
     ],
   },

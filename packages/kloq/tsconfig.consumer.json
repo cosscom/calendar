@@ -1,0 +1,16 @@
+{
+  // The shipped source, checked the way a stricter consumer project checks it:
+  // Vite's default flags, and no Node types. Run by `npm run typecheck:consumer`.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": [],
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/**/*.bench.ts", "src/**/*.bench.tsx", "src/test", "src/**/__tests__"]
+}

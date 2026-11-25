@@ -7,7 +7,6 @@
  */
 
 import { memo, useCallback } from "react";
-import type React from "react";
 import { displayDate, minutesOfDate } from "../lib/instant";
 import { isBusy } from "../lib/event-types";
 import { eventTitle } from "../lib/event-text";

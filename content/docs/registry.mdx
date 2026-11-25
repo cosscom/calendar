@@ -46,9 +46,12 @@ npx @kloq/kloq init
 ```
 
 It shows the pieces as a checkbox list, runs the shadcn CLI for the ones you
-tick, and then prints the two things to paste: the stylesheet imports for your
-root layout, and a `calendar.tsx` that mounts what you installed. It writes no
-file of its own.
+tick, and then prints the two things to paste: the `@import` lines for your
+global stylesheet, with the paths worked out from your `components.json`, and a
+`calendar.tsx` that mounts what you installed. It writes no file of its own.
+
+The stylesheet goes in your CSS, after `@import "tailwindcss"`, not in a
+layout: [it has to be part of your Tailwind build](/docs/installation#registry--edit-the-source).
 
 | Key | Does |
 | --- | --- |

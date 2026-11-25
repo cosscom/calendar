@@ -122,7 +122,8 @@ export function PiecePicker({ palette }: { /** from `snippetPalette()` on the se
       <CodeBlock flush title="terminal" className="shiki border-b">
         <Code text={result.command} />
       </CodeBlock>
-      <CodeBlock flush title="app/layout.tsx" className="shiki border-b">
+      {/* a stylesheet, not a layout: only CSS in the app's Tailwind build gets kloq's utilities generated */}
+      <CodeBlock flush title="app/globals.css" className="shiki border-b">
         <Code text={result.styles} palette={palette} />
       </CodeBlock>
       <CodeBlock flush title="calendar.tsx" className="shiki">

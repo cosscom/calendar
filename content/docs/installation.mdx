@@ -64,12 +64,22 @@ npx @kloq/kloq init
 The CLI lands the library under `components/kloq/` and installs its five npm
 dependencies (`@base-ui/react`, `class-variance-authority`, `clsx`,
 `lucide-react`, `tailwind-merge`). Import paths change from `@kloq/kloq/...` to
-`@/components/kloq/...`, and the one npm stylesheet is two files:
+`@/components/kloq/...`, and the one npm stylesheet is two files. Import them
+from your global stylesheet, after `@import "tailwindcss"`:
 
-```tsx title="app/layout.tsx"
-import "@/components/kloq/styles/kloq.css";
-import "@/components/kloq/styles/themes.css"; // the named themes; leave out if you only want the default look
+```css title="app/globals.css"
+@import "../components/kloq/styles/kloq.css";
+@import "../components/kloq/styles/themes.css"; /* the named themes; leave out if you only want the default look */
 ```
+
+<Callout type="warn" title="In your CSS, not your layout">
+  The source stylesheet is not compiled: it carries Tailwind theme tokens, and
+  Tailwind only generates the utilities that use them for CSS in the same build
+  as `@import "tailwindcss"`. Imported from a layout or a component it loads,
+  but some classes are never generated — small text renders at full size, for
+  one. The paths are relative to your CSS file; `npx @kloq/kloq init` prints
+  them for your project.
+</Callout>
 
 | Import | Type | Notes |
 | --- | --- | --- |
@@ -78,8 +88,8 @@ import "@/components/kloq/styles/themes.css"; // the named themes; leave out if 
 | `@/components/kloq/settings` | settings dialog | `@kloq/kloq/settings`. |
 | `@/components/kloq/design-mode` | inspector | `@kloq/kloq/design-mode`. |
 | `@/components/kloq/core` | component + API | `@kloq/kloq/core` — no plugins mounted. |
-| `@/components/kloq/styles/kloq.css` | stylesheet | `@kloq/kloq/styles.css`, without the named themes. |
-| `@/components/kloq/styles/themes.css` | stylesheet | The named themes. |
+| `components/kloq/styles/kloq.css` | stylesheet | `@kloq/kloq/styles.css`, without the named themes. `@import` it from your CSS. |
+| `components/kloq/styles/themes.css` | stylesheet | The named themes. `@import` it from your CSS. |
 
 <Callout>
   The stylesheet is scoped: every token lives on `[data-kloq-root]` — the
@@ -103,3 +113,26 @@ React 19+, Tailwind CSS v4, a browser with pointer events and WAAPI (every
 evergreen browser), and a container with a real height — `<Kloq>` is
 `h-full` and renders into whatever box you give it. There is no window-level
 layout: two calendars on one page work fine.
+
+### Next.js with Cache Components
+
+A calendar reads the current time to draw itself, which Next.js will not
+prerender when `cacheComponents` is on — the default in an app created by
+`create-next-app` 16.4. Wrap it in `<Suspense>` so the page prerenders around
+it; without the boundary, `next build` stops with "encountered the unstable
+value `Date.now()` in a Client Component".
+
+```tsx title="app/page.tsx"
+import { Suspense } from "react";
+import { Calendar } from "./calendar";
+
+export default function Page() {
+  return (
+    <div className="h-dvh">
+      <Suspense>
+        <Calendar />
+      </Suspense>
+    </div>
+  );
+}
+```

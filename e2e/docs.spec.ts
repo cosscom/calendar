@@ -253,6 +253,10 @@ test.describe("registry piece picker", () => {
     const command = picker.locator("figure").filter({ hasText: "npx shadcn" }).locator("pre");
     const component = picker.locator("figure").filter({ hasText: "export function Calendar" }).locator("pre");
 
+    // the stylesheet is an `@import` for the app's CSS, never a layout import: see the installation guide
+    const styles = picker.locator("figure").filter({ hasText: "@import" }).locator("pre");
+    await expect(styles).toHaveText('@import "../components/kloq/styles/kloq.css";');
+
     // nothing ticked: the headless core, with nothing to mount
     await expect(command).toHaveText("npx shadcn@latest add https://www.kloq.dev/r/core.json");
     await expect(component).toContainText('from "@/components/kloq/core"');

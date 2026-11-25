@@ -10,6 +10,10 @@ import {
   type PersistenceAdapter,
 } from "../lib/calendar-store";
 import type { CalEvent } from "../lib/event-types";
+
+// Declared here so the source compiles in a project without Node's types. Bundlers replace
+// `process.env.NODE_ENV` with a literal, so nothing is read at run time.
+declare const process: { env: { NODE_ENV?: string } };
 import { validateEventIds } from "../lib/ids";
 
 const warned = new Set<string>();

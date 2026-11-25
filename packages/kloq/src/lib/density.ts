@@ -180,8 +180,6 @@ export function minuteUnderAnchor(o: {
 
 /* ── persistence ── */
 
-const DENSITY_STORAGE_KEY = "kloq-density";
-const ZOOM_STORAGE_KEY = "kloq-zoom";
 /** Stamped on `<html>` so `styles/kloq.css` can key off it pre-hydration. */
 const DENSITY_ATTRIBUTE = "data-kloq-density";
 

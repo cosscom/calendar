@@ -1,16 +1,16 @@
 {
   "files": 223,
-  "lines": 42962,
+  "lines": 42967,
   "dirs": [
     {
       "path": "calendar/",
       "files": 75,
-      "lines": 18875
+      "lines": 18879
     },
     {
       "path": "lib/",
       "files": 73,
-      "lines": 12507
+      "lines": 12510
     },
     {
       "path": "ui/",
@@ -20,7 +20,7 @@
     {
       "path": "timeline/",
       "files": 12,
-      "lines": 3592
+      "lines": 3590
     },
     {
       "path": "design-mode/",

@@ -357,6 +357,9 @@ function foldBatch(
 export class InternalStore implements KloqStore {
   private events: CalEvent[];
   private readonly seeds: CalEvent[];
+  // plain fields, not constructor shorthand: the source must compile under `erasableSyntaxOnly`
+  private adapter: PersistenceAdapter | false;
+  private seam: Seam;
   private hydrated = false;
   private listeners = new Set<() => void>();
   private changeListener:
@@ -365,11 +368,13 @@ export class InternalStore implements KloqStore {
 
   constructor(
     seeds: CalEvent[],
-    private adapter: PersistenceAdapter | false,
-    private seam: Seam = {},
+    adapter: PersistenceAdapter | false,
+    seam: Seam = {},
   ) {
     this.seeds = seeds;
     this.events = seeds;
+    this.adapter = adapter;
+    this.seam = seam;
   }
 
   subscribe = (l: () => void) => {

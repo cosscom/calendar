@@ -1,6 +1,6 @@
 {
   "name": "@kloq/kloq",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A calendar obsessed with micro-perfection. Hand-tuned drag interactions, swappable coss-ui components, and a Figma-style design mode.",
   "license": "MIT",
   "repository": {
@@ -16,6 +16,7 @@
     "dist",
     "bin/kloq.mjs",
     "bin/plan.mjs",
+    "bin/project.mjs",
     "bin/pieces.json",
     "README.md",
     "LICENSE"
@@ -99,7 +100,8 @@
   "scripts": {
     "build": "tsup && npm run build:css",
     "build:css": "tailwindcss -i src/styles/entry.css -o dist/styles.css --minify",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && npm run typecheck:consumer",
+    "typecheck:consumer": "tsc -p tsconfig.consumer.json",
     "prepack": "npm run build",
     "test": "vitest run",
     "test:watch": "vitest",
