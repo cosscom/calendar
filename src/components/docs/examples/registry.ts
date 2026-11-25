@@ -8,6 +8,8 @@ export interface ExampleEntry {
   tags: string[];
   /** public API names the example leans on — rendered as mono chips */
   uses: string[];
+  /** exactly the source files shown as tabs, in order; omitted, `index.tsx`, `data.ts` and the shared parts file */
+  files?: string[];
 }
 
 export const EXAMPLE_GROUPS: { id: ExampleGroup; title: string; lede: string }[] = [
@@ -23,6 +25,9 @@ export const EXAMPLES: ExampleEntry[] = [
   { slug: "room-booking", title: "Room booking", description: "Four meeting rooms as timeline lanes — drag to book, drag across rooms to reassign, drag an edge to resize.", group: "products", tags: ["timeline", "lanes", "resources"], uses: ["view", "lanes", "laneAdapter", "byResourceId", "timelineWindow"] },
   { slug: "shift-roster", title: "Shift scheduler", description: "Five people, one week, as timeline lanes — drag to schedule, drag across rows to reassign a shift to someone else.", group: "products", tags: ["timeline", "lanes", "roster"], uses: ["view", "lanes", "laneAdapter", "timelineWindow", "workingHours"] },
   { slug: "conference-agenda", title: "Conference agenda", description: "A public, read-only programme in 24-hour time with tracks as locations and a details sheet on click.", group: "products", tags: ["read-only", "agenda", "24h"], uses: ["readOnly", "hour12", "locale", "components", "view", "date"] },
+  { slug: "theme-gallery", title: "Theme gallery", description: "Every theme the library ships, side by side on live calendars that share one list of events — each scoped by a prop, so the page keeps its own look.", group: "customization", tags: ["themes", "scheme"], uses: ["theme", "scheme", "THEMES", "events", "onEventsChange"] },
+  { slug: "swap-components", title: "Swap the components", description: "One engine, three looks of its own: a Swiss poster, a desk diary and a transit map — each a theme block and four slot components.", group: "customization", tags: ["slots", "skins"], uses: ["components", "EventBlockProps", "DayHeaderProps", "TimeGutterProps", "NowIndicatorProps", "theme"], files: ["index.tsx", "contract.tsx", "skins.css", "poster.tsx", "almanac.tsx", "transit.tsx", "data.ts"] },
+  { slug: "compose-pieces", title: "Compose from pieces", description: "The bare core with a checkbox per piece: tick a view, the event panel, ⌘K or a plugin of your own and the calendar gains it.", group: "customization", tags: ["plugins", "headless"], uses: ["plugins", "KloqPlugin", "useKloqApp", "monthView", "eventPanel", "commandPalette", "KloqToolbar"] },
   { slug: "app-shell", title: "Calendar in an app layout", description: "The calendar as one route of a product: sidebar nav, header, and a container that gives it a real height.", group: "customization", tags: ["layout", "container"], uses: ["children", "useKloq", "Kloq.Toolbar", "fits", "switchView"] },
   { slug: "server-sync", title: "Optimistic server sync", description: "Every change is committed to a fake server with latency and a reject switch; a rejection springs the block home.", group: "data", tags: ["onCommit", "failure"], uses: ["onCommit", "KloqChange", "defaultEvents"] },
   { slug: "range-fetching", title: "Lazy-load by date range", description: "A controlled calendar that only holds what onRangeChange has fetched, merged page by page.", group: "data", tags: ["controlled", "paging"], uses: ["onRangeChange", "rangePadding", "events", "onEventsChange"] },

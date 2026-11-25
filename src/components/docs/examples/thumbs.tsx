@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { THEMES } from "@kloq/kloq/themes";
 import { Kbd } from "@/components/ui/kbd";
 import { cn } from "@/lib/utils";
 
@@ -249,6 +250,72 @@ const THUMBS: Record<string, () => ReactNode> = {
           <Line className="ms-auto w-8" />
         </div>
       ))}
+    </Thumb>
+  ),
+  "theme-gallery": () => (
+    <Thumb className="grid grid-cols-3 grid-rows-2 gap-px bg-border">
+      {/* six small calendars, each on its theme's own page colour and primary */}
+      {THEMES.slice(1, 7).map((t) => (
+        <span key={t.id} className="flex flex-col gap-1 p-1.5" style={{ background: t.swatch[0] }}>
+          <span className="size-1.5 rounded-full" style={{ background: t.swatch[1] }} />
+          <span className="h-2 rounded-xs opacity-70" style={{ background: t.swatch[1] }} />
+          <span className="h-4 rounded-xs opacity-50" style={{ background: t.swatch[2] }} />
+          <span className="h-2 w-2/3 rounded-xs opacity-40" style={{ background: t.swatch[1] }} />
+        </span>
+      ))}
+    </Thumb>
+  ),
+  "swap-components": () => (
+    <Thumb>
+      <Strip>
+        <Segments n={4} />
+      </Strip>
+      <Grid cols={3}>
+        {/* one column per skin: a flat block of ink, a ruled wash, a line between two stations */}
+        {[0.12, 0.45].map((y, i) => (
+          <span key={`ink${i}`} className="absolute p-0.5" style={box(3, 0, y, i ? 0.4 : 0.2)}>
+            <span className={cn("flex h-full flex-col p-1.5", i ? "bg-foreground" : "bg-foreground/60")}>
+              <Line className="w-8 bg-background/90" />
+            </span>
+          </span>
+        ))}
+        {[0.12, 0.5].map((y, i) => (
+          <span key={`wash${i}`} className="absolute p-0.5" style={box(3, 1, y, i ? 0.35 : 0.25)}>
+            <span className="flex h-full flex-col gap-1 border-l-2 border-foreground/50 bg-foreground/8 p-1.5">
+              <Line className="w-8 bg-foreground/40" />
+              <Line className="w-5 bg-foreground/20" />
+            </span>
+          </span>
+        ))}
+        {[0.12, 0.55].map((y, i) => (
+          <span key={`line${i}`} className="absolute flex gap-1.5 p-0.5 pl-2" style={box(3, 2, y, i ? 0.35 : 0.3)}>
+            <span className="relative w-1.5 shrink-0">
+              <span className={cn("absolute inset-x-0.5 inset-y-1", i ? "bg-foreground/50" : "bg-brand")} />
+              <span className={cn("absolute top-0 size-1.5 rounded-full border bg-background", i ? "border-foreground/50" : "border-brand")} />
+              <span className={cn("absolute bottom-0 size-1.5 rounded-full border bg-background", i ? "border-foreground/50" : "border-brand")} />
+            </span>
+            <Line className="w-8 bg-foreground/40" />
+          </span>
+        ))}
+      </Grid>
+    </Thumb>
+  ),
+  "compose-pieces": () => (
+    <Thumb>
+      <Strip className="gap-3">
+        {[true, true, false, true, false].map((on, i) => (
+          <span key={i} className="flex shrink-0 items-center gap-1">
+            <span className={cn("size-2.5 rounded-[2px] border", on && "border-foreground/60 bg-foreground/60")} />
+            <Line className={on ? "w-6 bg-foreground/30" : "w-6"} />
+          </span>
+        ))}
+      </Strip>
+      <Week />
+      <Strip className="border-t border-b-0">
+        <Text>
+          <span className="text-foreground">plugins = [cossParts, monthView, eventPanel]</span>
+        </Text>
+      </Strip>
     </Thumb>
   ),
   "app-shell": () => (

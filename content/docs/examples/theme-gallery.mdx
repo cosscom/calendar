@@ -1,0 +1,57 @@
+---
+title: Theme gallery
+description: Every theme the library ships, side by side on live calendars that share one list of events — each scoped by a prop, so the page keeps its own look.
+---
+
+One day, six events, and a calendar for every theme in a family. Each
+calendar has one event of each colour, an all-day event and today's marker,
+so what differs between two neighbours is the theme and nothing else. Switch
+family to see the other themes, and scheme to see all of them in light or
+dark at once.
+
+The calendars are live and share their events: drag one in any theme and it
+moves in all of them.
+
+<Example name="theme-gallery" />
+
+## How it works
+
+Every calendar on the page is the same component with a different `theme`.
+The prop takes an id from `THEMES` and stamps `data-kloq-theme` on that
+calendar's root and on the container its menus, popovers and dialogs render
+into — click an event and the panel opens in that calendar's theme, beside
+neighbours that keep theirs. Nothing is written to `<html>` or localStorage,
+which is why this many themes can share a page, and why the docs around the
+frame do not change.
+
+`scheme` is the second axis. `Light` and `Dark` pin every calendar, because
+every theme carries both. `Auto` leaves the prop out, so each calendar
+follows the page: toggle the site's own theme switch and the gallery goes
+with it.
+
+That is the difference from `setTheme()` and `setScheme()`, which dress the
+whole page and persist the choice. Use the props for a themed embed, a
+picker that previews before committing, or two brands on one screen; use the
+functions when the calendar's theme is the app's theme.
+
+The tiles are drawn from data. `THEMES` lists every theme with its `id`,
+`name` and `family`; the gallery filters by family and maps the rest
+to calendars. The label above each one is the prop you would write.
+
+The events live in one `useState` and reach every calendar through `events`
+and `onEventsChange`, so a change committed in one is the next render's
+events for all. A theme is only tokens — colours, radius, shadows, type — and
+never changes what is drawn or how it behaves; the shared list makes that
+visible.
+
+Each calendar is clipped to the working day with `dayStartHour` and
+`dayEndHour` and drawn at 30 pixels an hour with `hourHeight`, so a whole day
+fits a tile without scrolling.
+
+## Take it further
+
+To change the shapes themselves, not only the tokens, see
+[Swap the components](/docs/examples/swap-components), which also writes
+three theme blocks of its own. [Theming](/docs/theming) covers how a
+`[data-kloq-theme]` block re-points the tokens, following the OS scheme, and
+the pre-paint script that restores a stored theme without a flash.

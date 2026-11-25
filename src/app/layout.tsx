@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Inter } from "next/font/google";
+import { Archivo, Geist, Geist_Mono, Inter, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { THEME_RESTORE_SCRIPT } from "@kloq/kloq/themes";
@@ -12,6 +12,10 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"], preload: false });
 
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+
+/* only the skins of the "Swap the components" example use these, so they load on demand */
+const almanac = Source_Serif_4({ variable: "--font-almanac", subsets: ["latin"], preload: false });
+const poster = Archivo({ variable: "--font-poster", subsets: ["latin"], preload: false });
 
 const TITLE = "kloq — a React calendar obsessed with micro-perfection";
 const DESCRIPTION =
@@ -43,6 +47,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         inter.variable,
         geistSans.variable,
         geistMono.variable,
+        almanac.variable,
+        poster.variable,
       )}
     >
       <head>

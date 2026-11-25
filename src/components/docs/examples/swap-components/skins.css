@@ -1,0 +1,103 @@
+/*
+ * A skin's tokens: one theme block apiece, written the way the library writes its own named
+ * themes. `theme="almanac"` stamps `data-kloq-theme="almanac"` on the calendar and on the
+ * container its popovers render into, so the event panel and the menus take these colours too.
+ *
+ * Below the library's tokens each block sets the skin's own: `--skin-accent`, which marks today
+ * and the current time and nothing else, and one colour per event colour. No event colour sits
+ * near the accent, so an event is never mistaken for "now".
+ *
+ * The font variables are optional. Define them where you load fonts and the skin uses them;
+ * leave them out and it falls back to the nearest system face.
+ */
+
+/* Almanac: a desk diary. Cream stock, black ink, a book serif, one spot colour. */
+[data-kloq-theme="almanac"][data-kloq-root] {
+  --font-sans: var(--font-almanac, "Iowan Old Style"), "Palatino Linotype", Palatino, Georgia, serif;
+  --font-heading: var(--font-sans);
+  --radius: 0.125rem;
+  --background: oklch(0.955 0.016 85);
+  --foreground: oklch(0.26 0.012 75);
+  --card: oklch(0.975 0.012 85);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.975 0.012 85);
+  --popover-foreground: var(--foreground);
+  --primary: var(--foreground);
+  --primary-foreground: var(--background);
+  --accent: oklch(0.26 0.012 75 / 7%);
+  --accent-foreground: var(--foreground);
+  --muted: oklch(0.26 0.012 75 / 5%);
+  --muted-foreground: oklch(0.5 0.02 75);
+  --border: oklch(0.26 0.012 75 / 16%);
+  --input: oklch(0.26 0.012 75 / 24%);
+  --ring: var(--skin-accent);
+
+  --skin-accent: oklch(0.52 0.18 32);
+  /* five inks at one lightness and one chroma: they differ in hue and nothing else */
+  --skin-blue: oklch(0.38 0.09 250);
+  --skin-violet: oklch(0.38 0.09 300);
+  --skin-emerald: oklch(0.38 0.09 155);
+  --skin-amber: oklch(0.38 0.09 75);
+  --skin-rose: oklch(0.38 0.09 350);
+}
+
+/* Transit: a network map. White paper, black type, a line colour per event. */
+[data-kloq-theme="transit"][data-kloq-root] {
+  --font-sans: var(--font-geist-sans, "Geist"), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --radius: 0.5rem;
+  --background: oklch(0.99 0.003 100);
+  --foreground: oklch(0.2 0.02 260);
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: #ffffff;
+  --popover-foreground: var(--foreground);
+  --primary: var(--foreground);
+  --primary-foreground: var(--background);
+  --accent: oklch(0.2 0.02 260 / 6%);
+  --accent-foreground: var(--foreground);
+  --muted: oklch(0.2 0.02 260 / 5%);
+  --muted-foreground: oklch(0.48 0.02 260);
+  --border: oklch(0.2 0.02 260 / 10%);
+  --input: oklch(0.2 0.02 260 / 20%);
+  --ring: var(--foreground);
+
+  /* the map's own black: no line is drawn in it */
+  --skin-accent: var(--foreground);
+  --skin-blue: oklch(0.55 0.19 255);
+  --skin-violet: oklch(0.52 0.19 310);
+  --skin-emerald: oklch(0.58 0.16 155);
+  --skin-amber: oklch(0.7 0.17 60);
+  --skin-rose: oklch(0.6 0.2 12);
+}
+
+/* Poster: Swiss typographic print. Off-white, black, one red, a bold grotesque, no corners. */
+[data-kloq-theme="poster"][data-kloq-root] {
+  --font-sans: var(--font-poster, "Helvetica Neue"), Helvetica, Arial, sans-serif;
+  --font-heading: var(--font-sans);
+  --radius: 0rem;
+  --background: oklch(0.965 0.006 95);
+  --foreground: oklch(0.15 0 0);
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: #ffffff;
+  --popover-foreground: var(--foreground);
+  --primary: var(--foreground);
+  --primary-foreground: var(--background);
+  --accent: oklch(0.15 0 0 / 8%);
+  --accent-foreground: var(--foreground);
+  --muted: oklch(0.15 0 0 / 6%);
+  --muted-foreground: oklch(0.44 0.01 95);
+  --border: oklch(0.15 0 0 / 20%);
+  --input: oklch(0.15 0 0 / 32%);
+  --ring: var(--foreground);
+
+  --skin-accent: oklch(0.58 0.24 28);
+  /* flat printing inks; the yellow is the one light enough to need dark type */
+  --skin-blue: oklch(0.42 0.17 258);
+  --skin-violet: oklch(0.4 0.16 305);
+  --skin-emerald: oklch(0.48 0.13 155);
+  --skin-amber: oklch(0.88 0.18 98);
+  --skin-amber-type: var(--foreground);
+  --skin-rose: oklch(0.5 0.2 355);
+}
