@@ -254,13 +254,13 @@ test.describe("registry piece picker", () => {
     const component = picker.locator("figure").filter({ hasText: "export function Calendar" }).locator("pre");
 
     // nothing ticked: the headless core, with nothing to mount
-    await expect(command).toHaveText("npx shadcn@latest add cosscom/calendar/core");
+    await expect(command).toHaveText("npx shadcn@latest add https://www.kloq.dev/r/core.json");
     await expect(component).toContainText('from "@/components/kloq/core"');
     await expect(component).not.toContainText("plugins");
 
     await picker.getByRole("checkbox", { name: /month-view/ }).click();
     await picker.getByRole("checkbox", { name: /toolbar/ }).click();
-    await expect(command).toHaveText("npx shadcn@latest add cosscom/calendar/month-view cosscom/calendar/toolbar");
+    await expect(command).toHaveText("npx shadcn@latest add https://www.kloq.dev/r/month-view.json https://www.kloq.dev/r/toolbar.json");
     await expect(component).toContainText("const plugins = [cossParts, monthView];");
     await expect(component).toContainText("<KloqToolbar />");
 
@@ -270,7 +270,7 @@ test.describe("registry piece picker", () => {
     await expect(component).not.toContainText("contextMenus");
 
     await picker.getByRole("button", { name: "Everything" }).click();
-    await expect(command).toHaveText("npx shadcn@latest add cosscom/calendar/kloq");
+    await expect(command).toHaveText("npx shadcn@latest add https://www.kloq.dev/r/kloq.json");
     await expect(component).toContainText('import { Kloq } from "@/components/kloq";');
   });
 });

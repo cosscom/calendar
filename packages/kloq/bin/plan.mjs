@@ -18,12 +18,14 @@
  * @property {string} [stylesheet] a stylesheet to import once
  *
  * @typedef {object} PickerData
+ * @property {string} url a hosted item's address, with `{name}` where the item name goes
+ * @property {string} namespace the hosted registry's namespace, for a project that has it configured
  * @property {string} repo the GitHub address prefix
- * @property {string} namespace the hosted registry namespace
  * @property {Piece[]} pieces in mount order
  *
  * @typedef {object} PlanOptions
- * @property {"github" | "hosted"} [source] which registry the command installs from; default GitHub
+ * @property {"hosted" | "namespace" | "github"} [source] how the command addresses an item: its public
+ *   URL (the default, nothing to configure), the hosted registry's namespace, or the GitHub repository
  * @property {string} [alias] the consumer's `components` alias; default `@/components`
  *
  * @typedef {object} Plan
@@ -84,7 +86,7 @@ export function withDependencies(data, names) {
  * @param {PlanOptions} [options]
  * @returns {Plan}
  */
-export function plan(data, selected, { source = "github", alias = "@/components" } = {}) {
+export function plan(data, selected, { source = "hosted", alias = "@/components" } = {}) {
   const picked = new Set(selected);
   const offered = choices(data);
   const chosen = offered.filter((piece) => picked.has(piece.name)).map((piece) => piece.name);
@@ -102,7 +104,11 @@ export function plan(data, selected, { source = "github", alias = "@/components"
   const items = everything ? [EVERYTHING] : roots.length > 0 ? roots : [CORE];
 
   const address = (/** @type {string} */ name) =>
-    source === "hosted" ? `${data.namespace}/${name}` : `${data.repo}/${name}`;
+    source === "github"
+      ? `${data.repo}/${name}`
+      : source === "namespace"
+        ? `${data.namespace}/${name}`
+        : data.url.replace("{name}", name);
   const command = `npx shadcn@latest add ${items.map(address).join(" ")}`;
 
   const base = `${alias}/kloq`;

@@ -1,6 +1,7 @@
 {
-  "repo": "cosscom/calendar",
+  "url": "https://www.kloq.dev/r/{name}.json",
   "namespace": "@kloq",
+  "repo": "cosscom/calendar",
   "pieces": [
     {
       "name": "core",

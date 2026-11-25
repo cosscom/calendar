@@ -30,7 +30,8 @@ const HELP = `kloq — install the calendar, whole or in pieces
 Options for init:
   --all                  every piece
   --pieces <a,b,…>       these pieces, without asking (see \`kloq list\`)
-  --hosted               install from the hosted @kloq registry instead of GitHub
+  --namespace            address items as @kloq/<item> (needs @kloq in components.json)
+  --github               install from the GitHub repository instead of kloq.dev
   --dry-run              print the command and the component, run nothing
   -h, --help             this text
 `;
@@ -40,13 +41,15 @@ const bold = (/** @type {string} */ text) => (process.stdout.isTTY ? `\x1b[1m${t
 
 /** @param {string[]} argv */
 function parse(argv) {
-  const [command, ...rest] = argv;
-  /** @type {{ command: string | undefined, all: boolean, hosted: boolean, dryRun: boolean, help: boolean, pieces: string[] | null }} */
-  const options = { command, all: false, hosted: false, dryRun: false, help: false, pieces: null };
+  // `kloq --help` has no command before its option
+  const [command, ...rest] = argv[0]?.startsWith("-") ? [undefined, ...argv] : argv;
+  /** @type {{ command: string | undefined, all: boolean, source: "hosted" | "namespace" | "github", dryRun: boolean, help: boolean, pieces: string[] | null }} */
+  const options = { command, all: false, source: "hosted", dryRun: false, help: false, pieces: null };
   for (let i = 0; i < rest.length; i++) {
     const arg = rest[i];
     if (arg === "--all") options.all = true;
-    else if (arg === "--hosted") options.hosted = true;
+    else if (arg === "--namespace") options.source = "namespace";
+    else if (arg === "--github") options.source = "github";
     else if (arg === "--dry-run") options.dryRun = true;
     else if (arg === "-h" || arg === "--help") options.help = true;
     else if (arg === "--pieces") options.pieces = (rest[++i] ?? "").split(",").map((s) => s.trim()).filter(Boolean);
@@ -150,7 +153,7 @@ async function init(options) {
   } else if (process.stdin.isTTY && process.stdout.isTTY) selected = await choose();
   else throw new Error("not a terminal: pass --all or --pieces <a,b,…>");
 
-  const result = plan(data, selected, { source: options.hosted ? "hosted" : "github" });
+  const result = plan(data, selected, { source: options.source });
 
   console.log(`\n${bold("Installing")} ${result.installed.join(", ")}`);
   console.log(`${dim("$")} ${result.command}\n`);

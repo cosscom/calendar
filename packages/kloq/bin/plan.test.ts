@@ -10,7 +10,7 @@ describe("plan", () => {
     const p = plan(data, []);
     expect(p.items).toEqual(["core"]);
     expect(p.installed).toEqual(["core"]);
-    expect(p.command).toBe("npx shadcn@latest add cosscom/calendar/core");
+    expect(p.command).toBe("npx shadcn@latest add https://www.kloq.dev/r/core.json");
     expect(p.component).toContain('import { Kloq } from "@/components/kloq/core";');
     expect(p.component).toContain("return <Kloq />;");
     expect(p.component).not.toContain("plugins");
@@ -49,8 +49,21 @@ describe("plan", () => {
     ]);
   });
 
+  it("addresses an item by its public URL unless told otherwise", () => {
+    const pick = ["month-view", "toolbar"];
+    expect(plan(data, pick).command).toBe(
+      "npx shadcn@latest add https://www.kloq.dev/r/month-view.json https://www.kloq.dev/r/toolbar.json",
+    );
+    expect(plan(data, pick, { source: "namespace" }).command).toBe(
+      "npx shadcn@latest add @kloq/month-view @kloq/toolbar",
+    );
+    expect(plan(data, pick, { source: "github" }).command).toBe(
+      "npx shadcn@latest add cosscom/calendar/month-view cosscom/calendar/toolbar",
+    );
+  });
+
   it("collapses every choice into the one all-in-one item", () => {
-    const p = plan(data, all, { source: "hosted" });
+    const p = plan(data, all, { source: "namespace" });
     expect(p.items).toEqual(["kloq"]);
     expect(p.command).toBe("npx shadcn@latest add @kloq/kloq");
     expect(p.component).toContain('import { Kloq } from "@/components/kloq";');

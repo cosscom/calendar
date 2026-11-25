@@ -9,15 +9,15 @@ your project — the whole calendar, or only the pieces of it you want.
 You can edit the code from the moment it lands. The source is MIT licensed;
 the license is included in the installed calendar files.
 
-## Install from GitHub
+## Install by URL
 
-The registry lives in the kloq repository, so the shadcn CLI can install an
-item by its GitHub address with nothing to configure:
+Every item is a public JSON file on kloq.dev, so the shadcn CLI can install
+one by its URL with nothing to configure:
 
 ```bash title="terminal"
-npx shadcn@latest add cosscom/calendar/kloq        # the whole calendar
-npx shadcn@latest add cosscom/calendar/core        # only the headless time grid
-npx shadcn@latest add cosscom/calendar/month-view  # one piece; its dependencies come with it
+npx shadcn@latest add https://www.kloq.dev/r/kloq.json        # the whole calendar
+npx shadcn@latest add https://www.kloq.dev/r/core.json        # only the headless time grid
+npx shadcn@latest add https://www.kloq.dev/r/month-view.json  # one piece; its dependencies come with it
 ```
 
 Files land under your `components` alias at `kloq/…`, with their relative
@@ -71,7 +71,8 @@ npx kloq list                              # the pieces, by group
 | --- | --- |
 | `--pieces <a,b,…>` | Install these pieces without asking. An unknown name stops the run before anything is installed. |
 | `--all` | Every piece. The command collapses to the one `kloq` item. |
-| `--hosted` | Install from the [hosted registry](#the-hosted-registry) as `@kloq/<item>` instead of from GitHub. The `@kloq` namespace has to be in `components.json` first. |
+| `--namespace` | Address items as `@kloq/<item>` instead of by URL. The [`@kloq` namespace](#install-by-name) has to be in `components.json` first. |
+| `--github` | Install from the [GitHub repository](#install-from-github) instead of kloq.dev. |
 | `--dry-run` | Print the shadcn command, the layout imports and the component. Run nothing. |
 | `-h`, `--help` | The usage text. |
 
@@ -190,11 +191,10 @@ your own through [slots](/docs/slots): an `EventPanel` for the editor, a
 `MenuHost` for right-click menus, a `Tooltip` and a `JumpToNow` for the two
 controls the core draws with plain elements.
 
-## The hosted registry
+## Install by name
 
-The same items are served from kloq.dev, with file contents inlined, along
-with the add-on blocks. Add the registry to `components.json` once, then
-install by name with the `@kloq` namespace.
+Add the registry to `components.json` once and the same items install by
+name with the `@kloq` namespace, along with the add-on blocks.
 
 <RegistryConfig />
 
@@ -211,13 +211,24 @@ npx shadcn@latest add @kloq/calendar   # blocks built on it
 | `@kloq/zone-gutter` | component | A time axis with extra columns for any IANA zones, DST-correct against the represented day. |
 
 The blocks declare `@kloq/kloq` as a registry dependency, so the CLI pulls the
-calendar in automatically the first time you install one. They are on the
-hosted registry only.
+calendar in automatically the first time you install one. They are served
+from kloq.dev only, not from GitHub.
 
 <Callout>
   The machine-readable index at <code><RegistryIndexUrl /></code> lists
   names, descriptions, and file paths. Every item payload is public too.
 </Callout>
+
+## Install from GitHub
+
+The registry is also a `registry.json` at the root of the kloq repository.
+With read access to that repository, the CLI installs the calendar and its
+pieces by GitHub address:
+
+```bash title="terminal"
+npx shadcn@latest add cosscom/calendar/kloq
+npx shadcn@latest add cosscom/calendar/month-view
+```
 
 ## Why source, not a dependency
 

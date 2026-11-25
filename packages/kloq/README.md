@@ -40,14 +40,14 @@ registry URL from the live installation guide.
 npx shadcn@latest add @kloq/kloq
 ```
 
-The registry also lives in the repository, so the CLI can install by GitHub
-address with nothing in `components.json` — the whole calendar, or one piece
-of it and whatever that piece depends on:
+Every item is also a public URL, so the CLI can install with nothing in
+`components.json` — the whole calendar, or one piece of it and whatever that
+piece depends on:
 
 ```bash
-npx shadcn@latest add cosscom/calendar/kloq        # everything
-npx shadcn@latest add cosscom/calendar/core        # the headless time grid, no UI primitives
-npx shadcn@latest add cosscom/calendar/month-view  # one piece
+npx shadcn@latest add https://www.kloq.dev/r/kloq.json        # everything
+npx shadcn@latest add https://www.kloq.dev/r/core.json        # the headless time grid, no UI primitives
+npx shadcn@latest add https://www.kloq.dev/r/month-view.json  # one piece
 ```
 
 Or let the wizard ask: it runs the shadcn CLI for the pieces you tick and
@@ -61,7 +61,8 @@ npx kloq list                              # what there is to choose
 ```
 
 Run it from your app's root. Outside a terminal it needs `--all` or
-`--pieces`; `--hosted` installs from the `@kloq` registry instead of GitHub.
+`--pieces`. It installs by URL from kloq.dev; `--namespace` addresses items as
+`@kloq/<item>`, and `--github` installs from the GitHub repository.
 The [registry docs](https://www.kloq.dev/docs/registry) list every piece and
 option.
 
