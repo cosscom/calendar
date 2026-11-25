@@ -199,8 +199,9 @@ export async function buildRegistry() {
  */
 function pickerData(pieces) {
   return {
-    repo: GITHUB_REPO,
+    url: itemUrl("{name}"),
     namespace: "@kloq",
+    repo: GITHUB_REPO,
     pieces: pieces.map((piece) => ({
       name: piece.name,
       title: piece.title,
