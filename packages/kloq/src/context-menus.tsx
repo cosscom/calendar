@@ -1,6 +1,6 @@
 "use client";
 
-/** `kloq/context-menus` — right-click menus on events and empty slots, as a plugin for `<Kloq plugins>`. */
+/** `@kloq/kloq/context-menus` — right-click menus on events and empty slots, as a plugin for `<Kloq plugins>`. */
 
 import { CalendarMenuHost } from "./calendar/event-context-menu";
 import type { KloqPlugin } from "./calendar/plugin";

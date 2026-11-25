@@ -2,7 +2,7 @@
 
 import type { ComponentProps } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { formatViewTitle, useIsClient, useKloq } from "kloq";
+import { formatViewTitle, useIsClient, useKloq } from "@kloq/kloq";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 

@@ -56,7 +56,7 @@ Per-date rules are just the callback reading the slot's date. Blocking 4–8 PM
 and 9–10 PM on one day:
 
 ```tsx
-import { toDateOnlyString, type ConstraintSlot } from "kloq";
+import { toDateOnlyString, type ConstraintSlot } from "@kloq/kloq";
 
 const BLOCKED: Record<string, [number, number][]> = {
   // minutes since midnight, [start, end)
@@ -164,7 +164,7 @@ window, and `disabledBands` returns the merged refused runs a custom
 [`TimeGutter`](/docs/slots) or availability picker can draw:
 
 ```tsx
-import { createConstraints, disabledBands, slotAllowed } from "kloq";
+import { createConstraints, disabledBands, slotAllowed } from "@kloq/kloq";
 
 const c = createConstraints({ isSlotDisabled: officeHours });
 slotAllowed(c, { start, end, allDay: false }); // boolean

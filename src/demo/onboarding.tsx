@@ -14,8 +14,8 @@
  */
 
 import * as React from "react";
-import { listCommonZones, localZone, registerCommands } from "kloq";
-import type { KloqPreferences, WeekStart } from "kloq/settings";
+import { listCommonZones, localZone, registerCommands } from "@kloq/kloq";
+import type { KloqPreferences, WeekStart } from "@kloq/kloq/settings";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

@@ -1,4 +1,4 @@
-import { instantAt, resolveView, toDateOnlyString, type CalEvent } from "kloq";
+import { instantAt, resolveView, toDateOnlyString, type CalEvent } from "@kloq/kloq";
 
 /** Three series anchored on the Monday-start week containing `now`, plus one detached occurrence. */
 export function buildSeries(now: Date = new Date()): CalEvent[] {

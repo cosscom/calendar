@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useMemo, useState, type CSSProperties } from "react";
-import type { KloqProps } from "kloq";
+import type { KloqProps } from "@kloq/kloq";
 import { RotateCcw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";

@@ -5,7 +5,7 @@ import {
   toDateOnlyString,
   type CalEvent,
   type EventColor,
-} from "kloq";
+} from "@kloq/kloq";
 
 const TITLES = [
   "Standup", "Design review", "1:1", "Deep work", "Customer call", "Planning",

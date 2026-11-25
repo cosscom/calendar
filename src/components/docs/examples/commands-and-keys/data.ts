@@ -1,4 +1,4 @@
-import { instantAt, resolveView, type CalEvent, type Keymap } from "kloq";
+import { instantAt, resolveView, type CalEvent, type Keymap } from "@kloq/kloq";
 
 /** A light week: a standup series to jump between and a few meetings to book around. */
 export function buildWeek(now: Date = new Date()): CalEvent[] {

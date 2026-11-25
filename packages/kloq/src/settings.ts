@@ -1,5 +1,5 @@
 /**
- * `kloq/settings` — the settings dialog and its preferences model.
+ * `@kloq/kloq/settings` — the settings dialog and its preferences model.
  * An optional subpath; nothing here stores anything.
  */
 

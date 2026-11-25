@@ -38,7 +38,7 @@ export const TIERS = {
   npm: {
     name: "npm",
     blurb: "The compiled, typed build in node_modules. Every feature, every theme, design mode included.",
-    points: ["npm install kloq", "All six views, nineteen themes, ⌘K, design mode", "Updates with npm update"],
+    points: ["npm install @kloq/kloq", "All six views, nineteen themes, ⌘K, design mode", "Updates with npm update"],
     cta: "Install from npm",
   },
   source: {

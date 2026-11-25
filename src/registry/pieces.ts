@@ -25,7 +25,7 @@ export interface PieceDef {
    * the imports.
    */
   requires?: readonly string[];
-  /** The import subpath: `@/components/kloq/<entry>` in source, `kloq/<entry>` on npm. */
+  /** The import subpath: `@/components/kloq/<entry>` in source, `@kloq/kloq/<entry>` on npm. */
   entry?: string;
   /** The plugin `entry` exports, for `<Kloq plugins>`. */
   plugin?: string;

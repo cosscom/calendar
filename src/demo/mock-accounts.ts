@@ -20,12 +20,12 @@ import {
   instantAt,
   resolveView,
   type CalEvent,
-} from "kloq";
+} from "@kloq/kloq";
 import {
   registerCalendarAccount,
   type CalendarAccount,
   type CalendarSource,
-} from "kloq";
+} from "@kloq/kloq";
 
 /**
  * Two accounts, each with the things an account actually owns: a provider, a

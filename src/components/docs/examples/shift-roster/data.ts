@@ -9,7 +9,7 @@ import {
   type EventColor,
   type Lane,
   type LaneAdapter,
-} from "kloq";
+} from "@kloq/kloq";
 
 export interface Person {
   id: string;

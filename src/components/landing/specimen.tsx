@@ -3,8 +3,8 @@
 import dynamic from "next/dynamic";
 import { useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
-import type { KloqView } from "kloq";
-import { THEMES, themeTransition } from "kloq/themes";
+import type { KloqView } from "@kloq/kloq";
+import { THEMES, themeTransition } from "@kloq/kloq/themes";
 import { LazyMount } from "@/components/docs/ui/lazy-mount";
 import { Button } from "@/components/ui/button";
 import { Frame, FramePanel } from "@/components/ui/frame";

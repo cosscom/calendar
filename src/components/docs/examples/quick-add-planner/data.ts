@@ -1,4 +1,4 @@
-import { instantAt, resolveView, type CalEvent } from "kloq";
+import { instantAt, resolveView, type CalEvent } from "@kloq/kloq";
 
 /** Each phrase exercises a different part of the grammar; the last one has a length the range overrules. */
 export const PHRASES = [

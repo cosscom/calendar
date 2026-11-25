@@ -1,4 +1,4 @@
-import { formatInstant, type CalEvent } from "kloq";
+import { formatInstant, type CalEvent } from "@kloq/kloq";
 import { MOCK_CALENDARS } from "./mock-accounts";
 
 const rng = (seed: number) => {

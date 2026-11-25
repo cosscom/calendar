@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Kloq, localZone, useIsClient, zoneCityLabel, zoneOffsetLabel } from "kloq";
+import { Kloq, localZone, useIsClient, zoneCityLabel, zoneOffsetLabel } from "@kloq/kloq";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "@/components/ui/select";

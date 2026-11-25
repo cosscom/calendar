@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * `kloq/recurrence` — the "this event / this and following / all events"
+ * `@kloq/kloq/recurrence` — the "this event / this and following / all events"
  * chooser, as a plugin for `<Kloq plugins>`. Without it, editing or deleting
  * one occurrence of a series never asks.
  */

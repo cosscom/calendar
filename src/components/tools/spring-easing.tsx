@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Play } from "lucide-react";
-import { springLinear, springSamples } from "kloq";
+import { springLinear, springSamples } from "@kloq/kloq";
 import { CodePanes } from "@/components/site/code-panes";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";

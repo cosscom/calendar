@@ -41,7 +41,7 @@ A single draggable panel, opened inside the calendar it belongs to — drop it o
 The sliders drive a small registry the whole engine reads from, and it is exported — set a house spring once and every settle, cancel and nudge follows it:
 
 ```tsx
-import { setMotion, getMotion, resetMotion, subscribeMotion } from "kloq";
+import { setMotion, getMotion, resetMotion, subscribeMotion } from "@kloq/kloq";
 
 setMotion({ drag: { stiffness: 500, damping: 34, ms: 280 } });
 setMotion({ scale: 4 });            // quarter speed, every animation

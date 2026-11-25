@@ -1,4 +1,4 @@
-import { instantAt, resolveView, type CalEvent, type EventColor } from "kloq";
+import { instantAt, resolveView, type CalEvent, type EventColor } from "@kloq/kloq";
 
 export type DeployStatus = "passed" | "running" | "failed" | "queued";
 

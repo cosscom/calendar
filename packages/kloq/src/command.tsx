@@ -1,6 +1,6 @@
 "use client";
 
-/** `kloq/command` — the ⌘K palette, as a plugin for `<Kloq plugins>`, plus the quick-add and move-to inputs. */
+/** `@kloq/kloq/command` — the ⌘K palette, as a plugin for `<Kloq plugins>`, plus the quick-add and move-to inputs. */
 
 import { useCallback } from "react";
 import { useKloqApp } from "./calendar/app-context";

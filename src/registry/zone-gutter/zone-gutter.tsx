@@ -15,7 +15,7 @@
  */
 
 import type { ComponentType } from "react";
-import { useGutterDate, type TimeGutterProps } from "kloq";
+import { useGutterDate, type TimeGutterProps } from "@kloq/kloq";
 
 function zoneShortName(zone: string, on: Date): string {
   const part = new Intl.DateTimeFormat("en-US", {

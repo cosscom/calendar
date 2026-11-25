@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import type { KloqProps, KloqView } from "kloq";
+import type { KloqProps, KloqView } from "@kloq/kloq";
 import { Dot, Live, LiveFrame, StatusBar, StatusText } from "./ui/live-frame";
 import { LiveKloq } from "./ui/live-kloq";
 

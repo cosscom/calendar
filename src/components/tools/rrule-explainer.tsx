@@ -2,7 +2,7 @@
 
 import { useId, useMemo, useState, useSyncExternalStore } from "react";
 import { AlertCircle, Check } from "lucide-react";
-import { describeRRule, expandRecurrence, parseRRule } from "kloq";
+import { describeRRule, expandRecurrence, parseRRule } from "@kloq/kloq";
 import { CodePanes } from "@/components/site/code-panes";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";

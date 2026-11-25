@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
-import { MoveToInput, QuickAddInput, parseQuickAdd, quickAddPreview, type CalEvent, type MoveTarget } from "kloq";
+import { MoveToInput, QuickAddInput, parseQuickAdd, quickAddPreview, type CalEvent, type MoveTarget } from "@kloq/kloq";
 import { Toggle } from "@/components/ui/toggle";
 import { Pin } from "@/components/site/pin";
 import { cn } from "@/lib/utils";

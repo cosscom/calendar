@@ -1,6 +1,6 @@
 "use client";
 
-/** `kloq/shortcuts` — the "?" keyboard shortcuts sheet, as a plugin for `<Kloq plugins>`. */
+/** `@kloq/kloq/shortcuts` — the "?" keyboard shortcuts sheet, as a plugin for `<Kloq plugins>`. */
 
 import { useKloqApp } from "./calendar/app-context";
 import { PLUGIN, type KloqPlugin } from "./calendar/plugin";

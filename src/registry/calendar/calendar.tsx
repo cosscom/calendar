@@ -8,8 +8,8 @@
  * h-full and renders into whatever box you give it.
  */
 
-import { Kloq } from "kloq";
-import "kloq/styles.css";
+import { Kloq } from "@kloq/kloq";
+import "@kloq/kloq/styles.css";
 
 export function Calendar() {
   return (

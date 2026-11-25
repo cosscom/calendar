@@ -12,13 +12,13 @@
  */
 
 import * as React from "react";
-import { registerCommands, type KloqView } from "kloq";
+import { registerCommands, type KloqView } from "@kloq/kloq";
 import {
   disconnectAccount,
   DEFAULT_PREFERENCES,
   SettingsDialog,
   type KloqPreferences,
-} from "kloq/settings";
+} from "@kloq/kloq/settings";
 import { toastManager } from "@/components/ui/toast";
 
 const STORAGE_KEY = "kloq-demo-preferences";

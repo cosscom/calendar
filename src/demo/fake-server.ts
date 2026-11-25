@@ -15,8 +15,8 @@ import type {
   CalEvent,
   KloqChange,
   PersistenceAdapter,
-} from "kloq";
-import type { NetworkSimHandle } from "kloq/design-mode";
+} from "@kloq/kloq";
+import type { NetworkSimHandle } from "@kloq/kloq/design-mode";
 
 export class FakeServer {
   /** Off by default: registered from mount, but inert until switched on. */

@@ -1,6 +1,6 @@
 "use client";
 
-import { useDesignMode } from "kloq/design-mode";
+import { useDesignMode } from "@kloq/kloq/design-mode";
 import { Button } from "@/components/ui/button";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { cn } from "@/lib/utils";

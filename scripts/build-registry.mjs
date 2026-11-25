@@ -22,7 +22,7 @@
  *    and its npm and registry dependencies from what those files import. Files keep their
  *    relative imports, so the tree lands intact under components/kloq/….
  *  - a block (`src/registry/manifest.ts`): hand-listed files written against
- *    the workspace's `"kloq"` specifiers so they compile in this repo; the
+ *    the workspace's `"@kloq/kloq"` specifiers so they compile in this repo; the
  *    build rewrites those imports to the copied-source paths. That rewrite is
  *    why blocks are hosted only.
  */
@@ -44,21 +44,21 @@ import { readPieceGraph, root, SOURCE_ROOT } from "./piece-graph.mjs";
 
 /** Longest-first, so subpaths win over the bare specifier. */
 const IMPORT_REWRITES = [
-  ["kloq/styles.css", "@/components/kloq/styles/kloq.css"],
-  ["kloq/design-mode", "@/components/kloq/design-mode"],
-  ["kloq/settings", "@/components/kloq/settings"],
-  ["kloq/themes", "@/components/kloq/lib/themes"],
-  ["kloq", "@/components/kloq"],
+  ["@kloq/kloq/styles.css", "@/components/kloq/styles/kloq.css"],
+  ["@kloq/kloq/design-mode", "@/components/kloq/design-mode"],
+  ["@kloq/kloq/settings", "@/components/kloq/settings"],
+  ["@kloq/kloq/themes", "@/components/kloq/lib/themes"],
+  ["@kloq/kloq", "@/components/kloq"],
 ];
 
 /** npm's one stylesheet is two files in the source: the base and the named themes. */
-const STYLES_IMPORT = /^import "kloq\/styles\.css";$/gm;
+const STYLES_IMPORT = /^import "@kloq\/kloq\/styles\.css";$/gm;
 const STYLES_SOURCE =
   'import "@/components/kloq/styles/kloq.css";\nimport "@/components/kloq/styles/themes.css";';
 
 function rewriteImports(source) {
   return source.replace(STYLES_IMPORT, STYLES_SOURCE).replace(
-    /(from\s+|import\s+)"(kloq[^"]*)"/g,
+    /(from\s+|import\s+)"(@kloq\/kloq[^"]*)"/g,
     (whole, lead, spec) => {
       for (const [from, to] of IMPORT_REWRITES) {
         if (spec === from) return `${lead}"${to}"`;

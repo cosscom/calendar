@@ -1,4 +1,4 @@
-import { instantAt, resolveView, zoneCityLabel, type CalEvent, type EventColor } from "kloq";
+import { instantAt, resolveView, zoneCityLabel, type CalEvent, type EventColor } from "@kloq/kloq";
 
 /** What the display-zone picker offers. `"local"` means "no `displayTimeZone`" — the browser's own zone. */
 export const DISPLAY_ZONES = [

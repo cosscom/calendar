@@ -11,7 +11,7 @@ import {
   parseInstant,
   useIsClient,
   useKloqStore,
-} from "kloq";
+} from "@kloq/kloq";
 import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
 import { Bar } from "../parts";
 import { SERIES } from "./data";
