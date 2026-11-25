@@ -77,7 +77,7 @@ export function piecePickerMarkdown(): string {
     ...offered,
     `Ticking ${example.chosen.map((name) => `\`${name}\``).join(" and ")} gives:`,
     fence("bash", "terminal", example.command),
-    fence("tsx", "app/layout.tsx", example.styles),
+    fence("css", "app/globals.css", example.styles),
     fence("tsx", "calendar.tsx", example.component),
   ].join("\n\n");
 }

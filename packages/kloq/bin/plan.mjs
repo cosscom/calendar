@@ -15,7 +15,7 @@
  * @property {string} [entry] its import subpath
  * @property {string} [plugin] the plugin `entry` exports
  * @property {string} [child] a component `entry` exports, rendered inside `<Kloq>`
- * @property {string} [stylesheet] a stylesheet to import once
+ * @property {string} [stylesheet] a stylesheet to `@import` once, relative to where kloq lands
  *
  * @typedef {object} PickerData
  * @property {string} url a hosted item's address, with `{name}` where the item name goes
@@ -27,13 +27,17 @@
  * @property {"hosted" | "namespace" | "github"} [source] how the command addresses an item: its public
  *   URL (the default, nothing to configure), the hosted registry's namespace, or the GitHub repository
  * @property {string} [alias] the consumer's `components` alias; default `@/components`
+ * @property {string} [stylesFrom] the path from the consumer's global stylesheet to the folder kloq
+ *   lands in; default `../components/kloq`, which is `app/globals.css` beside `components/`
  *
  * @typedef {object} Plan
  * @property {string[]} chosen the selected pieces, in mount order
  * @property {string[]} installed everything that lands, dependencies included
  * @property {string[]} items the registry items the command names
  * @property {string} command
- * @property {string} styles the stylesheet imports, for the root layout
+ * @property {string} styles the `@import` lines for the consumer's global stylesheet. They go there, not
+ *   in a layout: the stylesheet carries Tailwind theme tokens, and only a file in the same Tailwind build
+ *   as `@import "tailwindcss"` gets its utilities generated.
  * @property {string} component the component file that mounts the pieces
  */
 
@@ -86,7 +90,11 @@ export function withDependencies(data, names) {
  * @param {PlanOptions} [options]
  * @returns {Plan}
  */
-export function plan(data, selected, { source = "hosted", alias = "@/components" } = {}) {
+export function plan(
+  data,
+  selected,
+  { source = "hosted", alias = "@/components", stylesFrom = "../components/kloq" } = {},
+) {
   const picked = new Set(selected);
   const offered = choices(data);
   const chosen = offered.filter((piece) => picked.has(piece.name)).map((piece) => piece.name);
@@ -115,7 +123,7 @@ export function plan(data, selected, { source = "hosted", alias = "@/components"
   const pieces = data.pieces.filter((piece) => installed.includes(piece.name));
   const styles = pieces
     .filter((piece) => piece.stylesheet)
-    .map((piece) => `import "${base}/${piece.stylesheet}";`)
+    .map((piece) => `@import "${stylesFrom}/${piece.stylesheet}";`)
     .join("\n");
 
   return {

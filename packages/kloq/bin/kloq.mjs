@@ -2,7 +2,8 @@
 // @ts-check
 /**
  * `kloq init` — pick the pieces of the calendar you want, and it runs the
- * shadcn CLI for them and shows the component that mounts them.
+ * shadcn CLI for them, then shows the stylesheet lines and the component that
+ * mount them.
  *
  *   npx @kloq/kloq init                       choose interactively
  *   npx @kloq/kloq init --all                 the whole calendar
@@ -14,10 +15,11 @@
  * the shadcn CLI's job.
  */
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { emitKeypressEvents } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { choices, groupedChoices, plan } from "./plan.mjs";
+import { locateStyles } from "./project.mjs";
 
 /** @type {import("./plan.mjs").PickerData} */
 const data = JSON.parse(readFileSync(fileURLToPath(new URL("./pieces.json", import.meta.url)), "utf8"));
@@ -141,6 +143,17 @@ function choose() {
   });
 }
 
+/** A project file's text, or `null` when it is not there. @param {string} path */
+const read = (path) => (existsSync(path) ? readFileSync(path, "utf8") : null);
+
+/** Where this project's global stylesheet is, and the path from it to kloq. Read from the working directory. */
+const stylesLocation = () =>
+  locateStyles({
+    componentsJson: read("components.json"),
+    tsconfigs: ["tsconfig.json", "tsconfig.app.json", "jsconfig.json"].map(read),
+    exists: existsSync,
+  });
+
 async function init(options) {
   const offered = choices(data);
   const known = new Set(offered.map((piece) => piece.name));
@@ -153,13 +166,13 @@ async function init(options) {
   } else if (process.stdin.isTTY && process.stdout.isTTY) selected = await choose();
   else throw new Error("not a terminal: pass --all or --pieces <a,b,…>");
 
-  const result = plan(data, selected, { source: options.source });
+  const { installed, command } = plan(data, selected, { source: options.source });
 
-  console.log(`\n${bold("Installing")} ${result.installed.join(", ")}`);
-  console.log(`${dim("$")} ${result.command}\n`);
+  console.log(`\n${bold("Installing")} ${installed.join(", ")}`);
+  console.log(`${dim("$")} ${command}\n`);
 
   if (!options.dryRun) {
-    const [bin, ...args] = result.command.split(" ");
+    const [bin, ...args] = command.split(" ");
     const run = spawnSync(bin, args, { stdio: "inherit", shell: process.platform === "win32" });
     if (run.error) throw run.error;
     if (run.status !== 0) {
@@ -168,8 +181,13 @@ async function init(options) {
     }
   }
 
-  console.log(`\n${bold("In your root layout, once:")}\n`);
+  // after the install, so where the files landed can settle a project with no path alias to follow
+  const styles = stylesLocation();
+  const result = plan(data, selected, { source: options.source, stylesFrom: styles.from });
+  const where = styles.css ? styles.css : "your global stylesheet";
+  console.log(`\n${bold(`In ${where}, after @import "tailwindcss":`)}\n`);
   console.log(result.styles);
+  if (!styles.exact) console.log(dim("\nThe paths are relative to that file; adjust them to where kloq landed."));
   console.log(`\n${bold("Then mount it:")} ${dim("calendar.tsx")}\n`);
   console.log(result.component);
 }

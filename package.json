@@ -8,11 +8,11 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "build:lib": "npm run build -w kloq",
-    "typecheck": "next typegen && tsc --noEmit && npm run typecheck -w kloq",
+    "build:lib": "npm run build -w @kloq/kloq",
+    "typecheck": "next typegen && tsc --noEmit && npm run typecheck -w @kloq/kloq",
     "start": "next start",
     "lint": "eslint src packages/kloq/src packages/kloq/bin e2e scripts",
-    "test": "npm run test -w kloq",
+    "test": "npm run test -w @kloq/kloq",
     "test:e2e": "playwright test",
     "registry:build": "node scripts/build-registry.mjs",
     "registry:check": "node scripts/check-registry-fresh.mjs && node scripts/check-pieces.mjs"

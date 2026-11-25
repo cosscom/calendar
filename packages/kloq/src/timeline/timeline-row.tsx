@@ -3,7 +3,6 @@
 /** timeline-row — one lane's strip of canvas, with its bars stacked into sub-rows. */
 
 import { memo, useMemo } from "react";
-import type React from "react";
 import { layoutLane, maxSubRows } from "../lib/timeline-layout";
 import type { PlacedOccurrence } from "../lib/projection";
 import { useSlots } from "../calendar/slots";

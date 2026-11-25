@@ -51,10 +51,17 @@ const IMPORT_REWRITES = [
   ["@kloq/kloq", "@/components/kloq"],
 ];
 
-/** npm's one stylesheet is two files in the source: the base and the named themes. */
+/**
+ * A block imports npm's compiled stylesheet so it runs in this repo. The source
+ * stylesheet cannot be imported from a component — it has to be in the
+ * consumer's Tailwind build — so on the way out the import becomes a pointer
+ * to where it goes.
+ */
 const STYLES_IMPORT = /^import "@kloq\/kloq\/styles\.css";$/gm;
 const STYLES_SOURCE =
-  'import "@/components/kloq/styles/kloq.css";\nimport "@/components/kloq/styles/themes.css";';
+  '// The stylesheet goes in your global CSS, after `@import "tailwindcss"`:\n' +
+  '//   @import "../components/kloq/styles/kloq.css";\n' +
+  '//   @import "../components/kloq/styles/themes.css";';
 
 function rewriteImports(source) {
   return source.replace(STYLES_IMPORT, STYLES_SOURCE).replace(

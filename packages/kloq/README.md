@@ -66,8 +66,17 @@ Run it from your app's root. Outside a terminal it needs `--all` or
 The [registry docs](https://www.kloq.dev/docs/registry) list every piece and
 option.
 
+A source install's stylesheet goes in your global CSS, after
+`@import "tailwindcss"` — not in a layout, because it has to be part of your
+Tailwind build. The wizard prints the lines with the paths for your project:
+
+```css
+@import "../components/kloq/styles/kloq.css";
+@import "../components/kloq/styles/themes.css"; /* the named themes */
+```
+
 `core` is `<Kloq>` with nothing mounted. Each optional piece is a plugin you
-pass in; `@/components/kloq` (and `kloq` on npm) is the same component with
+pass in; `@/components/kloq` (and `@kloq/kloq` on npm) is the same component with
 all of them already mounted:
 
 ```tsx

@@ -200,7 +200,7 @@ export function MonthView({
         }
       >
         <div role="row" className="grid shrink-0 border-b" style={COLS}>
-          {view.days.slice(0, 7).map((d, i) => (
+          {view.days.slice(0, 7).map((_, i) => (
             <div
               key={i}
               role="columnheader"

@@ -14,7 +14,7 @@ describe("plan", () => {
     expect(p.component).toContain('import { Kloq } from "@/components/kloq/core";');
     expect(p.component).toContain("return <Kloq />;");
     expect(p.component).not.toContain("plugins");
-    expect(p.styles).toBe('import "@/components/kloq/styles/kloq.css";');
+    expect(p.styles).toBe('@import "../components/kloq/styles/kloq.css";');
   });
 
   it("names only the chosen pieces and mounts their plugins in mount order", () => {
@@ -44,9 +44,15 @@ describe("plan", () => {
     expect(p.component).toContain('import { KloqToolbar } from "@/components/kloq/toolbar";');
     expect(p.component).toContain("      <KloqToolbar />");
     expect(p.styles.split("\n")).toEqual([
-      'import "@/components/kloq/styles/kloq.css";',
-      'import "@/components/kloq/styles/themes.css";',
+      '@import "../components/kloq/styles/kloq.css";',
+      '@import "../components/kloq/styles/themes.css";',
     ]);
+  });
+
+  it("writes the stylesheet paths from wherever the project's CSS is", () => {
+    expect(plan(data, [], { stylesFrom: "./components/kloq" }).styles).toBe(
+      '@import "./components/kloq/styles/kloq.css";',
+    );
   });
 
   it("addresses an item by its public URL unless told otherwise", () => {
