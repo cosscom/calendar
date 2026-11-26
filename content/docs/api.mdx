@@ -115,14 +115,18 @@ The exports underneath:
 | `resolveWindow` | function | Props in (`TimelineWindowConfig` + the anchor date), a concrete `TimelineWindow` out. |
 | `TimelineWindow` / `TimelineWindowConfig` | types | The resolved window and what a host passes for it. |
 | `KloqAxis` | type | The shared px↔minute axis shape, used both vertically (the calendar) and horizontally (the timeline). |
+| `createHorizontalAxis` | function | The timeline's axis for a window: `toPx`, `durationToPx`, `extentPx`. `TimelineRow` and `TimelineHeader` are handed the same one as `axis`. |
+| `axisLabels` / `AxisLabels` | function + type | What the stock header prints: ticks at the first stride that keeps `minGapPx` between them, and a day tier when the window spans days. |
+| `minutesFromStart` / `instantAtMinute` | functions | An instant to minutes from the window's start, and back. |
 | `TimelineGrid` / `TimelineGridProps` | component + type | The row-laying-out grid beneath `TimelineRow`, exported for a standalone timeline outside `<Kloq>`. `gutterWidth` sets the sticky gutter's width in px (160 by default). |
 
 <Callout type="warn">
-  Everything the timeline needs to drive its own drag engine
-  (`projectTimeline`, `layoutLane`, `maxSubRows`, `ticksOf`, `zoomWindow`,
-  `createHorizontalAxis`) is deliberately **not** exported — the seam a host
-  is meant to use is `lanes` / `laneAdapter` / `timelineWindow` plus the four
-  [slots](/docs/slots), not the layout math underneath them.
+  What the timeline needs to drive its own drag engine (`projectTimeline`,
+  `layoutLane`, `maxSubRows`, `ticksOf`, `zoomWindow`) is deliberately **not**
+  exported — the seam a host is meant to use is `lanes` / `laneAdapter` /
+  `timelineWindow` plus the four [slots](/docs/slots), not the layout
+  underneath them. The axis is the exception: a slot that draws against time
+  has to use the rows' own pixel math or it drifts from them.
 </Callout>
 
 ## Time zones, recurrence, ICS, reminders

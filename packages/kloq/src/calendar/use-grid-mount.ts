@@ -3,6 +3,9 @@ import { useLayoutEffect, type RefObject } from "react";
 import { EASE_OUT, ms, prefersReducedMotion } from "../lib/springs";
 import { useKloqSettings } from "./settings-context";
 
+/** how far below its place a block starts its entrance */
+const RISE_PX = 6;
+
 export function useGridMount({
   rootRef,
   scrollRef,
@@ -38,10 +41,21 @@ export function useGridMount({
             "[data-cal-event]",
           ) ?? []),
         ];
+    // A block that starts 6px low and sits against its scroller's floor makes the scroll area
+    // taller for as long as the entrance runs: in a box that hugs its rows, scrollbars flash in
+    // and out. Those blocks fade without the rise. Read every rect before the first animation.
+    const scroller =
+      (canvasRef.current && scrollRef.current) ||
+      rootRef.current?.querySelector<HTMLElement>('[data-slot="timeline-scroll"]') ||
+      scrollRef.current;
+    const floor = scroller
+      ? scroller.getBoundingClientRect().top - scroller.scrollTop + scroller.scrollHeight
+      : Infinity;
+    const rises = blocks.map((el) => el.getBoundingClientRect().bottom + RISE_PX <= floor);
     blocks.forEach((el, i) => {
       el.animate(
         [
-          { opacity: 0, transform: "translateY(6px)" },
+          { opacity: 0, transform: rises[i] ? `translateY(${RISE_PX}px)` : "none" },
           { opacity: 1, transform: "none" },
         ],
         {

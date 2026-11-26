@@ -1375,6 +1375,112 @@ describe("constraint refusal (jsdom harness)", () => {
     expect(commitMove).not.toHaveBeenCalled();
     expect(barEl.style.transform).toBe("");
   });
+
+  it("tells the host's canDrop which row the bar would land on", () => {
+    const canvasEl = document.createElement("div");
+    const trackEl = document.createElement("div");
+    const draftEl = document.createElement("div");
+    const barEl = document.createElement("div");
+    document.body.append(canvasEl, trackEl, draftEl);
+    canvasEl.append(barEl);
+    // two 50px lanes; the bar starts in lane 0
+    canvasEl.getBoundingClientRect = () => rect({ top: 0, bottom: 100, left: 0, right: 800 });
+    trackEl.getBoundingClientRect = () => rect({ top: 0, bottom: 100, left: 0, right: 800 });
+    barEl.getBoundingClientRect = () => rect({ top: 0, bottom: 28, left: 240, right: 320, height: 28, width: 80 });
+    barEl.style.left = "240px";
+    barEl.style.top = "0px";
+
+    const lanes: Lane[] = [
+      { id: "room-a", label: "A" },
+      { id: "room-b", label: "B" },
+    ];
+    const source = {
+      id: "e1",
+      title: "Standup",
+      color: "blue",
+      start: "2026-01-01T03:00:00Z",
+      end: "2026-01-01T04:00:00Z",
+    } as CalEvent;
+    const event: PlacedEvent = {
+      id: asPlacementId("e1"),
+      title: "Standup",
+      color: "blue",
+      allDay: false,
+      laneIndex: 0,
+      endLaneIndex: 0,
+      dayIndex: 0,
+      endDayIndex: 0,
+      startMin: 180,
+      endMin: 240,
+      segment: { i: 0, n: 1 },
+      source,
+    };
+
+    const commitMove = vi.fn();
+    // a rule about the row, not the time: room B takes no bookings
+    const seen: (string | undefined)[] = [];
+    const constraints = createConstraints({
+      canDrop: (_event, target) => {
+        seen.push(target.laneId);
+        return target.laneId !== "room-b";
+      },
+    });
+
+    const opts: TimelineDragOpts = {
+      canvasRef: { current: canvasEl },
+      trackRef: { current: trackEl },
+      draftRef: { current: draftEl },
+      window: resolveWindow({
+        start: new Date(2026, 0, 1, 0, 0),
+        end: new Date(2026, 0, 1, 10, 0),
+        slotMinutes: 30,
+        pxPerSlot: 40,
+      }),
+      constraints,
+      lanes,
+      rowHeight: 50,
+      snapMinutes: 15,
+      minDurationMinutes: 15,
+      formatBarTime: (s, e) => `${s}-${e}`,
+      commitCreate: () => "unused",
+      commitMove,
+      commitResize: () => undefined,
+      openEditor: () => {},
+    };
+
+    const { result } = renderHook(() => useTimelineDrag(opts));
+
+    const downEvent = {
+      button: 0,
+      ctrlKey: false,
+      clientX: 240,
+      clientY: 10,
+      pointerId: 1,
+      pointerType: "mouse",
+      currentTarget: barEl,
+      target: barEl,
+      stopPropagation: () => {},
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any;
+
+    act(() => {
+      result.current.onEventPointerDown(downEvent, event);
+    });
+    // straight down into lane 1's band, no time change
+    act(() => {
+      window.dispatchEvent(
+        Object.assign(new Event("pointermove"), { pointerId: 1, clientX: 240, clientY: 60 }),
+      );
+    });
+    act(() => {
+      window.dispatchEvent(Object.assign(new Event("pointerup"), { pointerId: 1 }));
+    });
+
+    expect(commitMove).not.toHaveBeenCalled();
+    expect(barEl.style.transform).toBe("");
+    // asked about the row under the pointer, never left to guess from the event's own row
+    expect(seen.at(-1)).toBe("room-b");
+  });
 });
 
 /**

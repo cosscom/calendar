@@ -386,12 +386,14 @@ export function CalendarApp({
     getDensityState,
     getServerDensityState,
   );
+  const resolvedDensity = density ?? live.density;
+  const resolvedZoom = zoom ?? live.zoom;
   const settings = useMemo(
     () =>
       createSettings({
         hourHeight,
-        density: density ?? live.density,
-        zoom: zoom ?? live.zoom,
+        density: resolvedDensity,
+        zoom: resolvedZoom,
         dayStartHour,
         dayEndHour,
         snapMinutes: snapMin,
@@ -405,8 +407,8 @@ export function CalendarApp({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
       hourHeight,
-      density ?? live.density,
-      zoom ?? live.zoom,
+      resolvedDensity,
+      resolvedZoom,
       dayStartHour,
       dayEndHour,
       snapMin,
@@ -1321,7 +1323,6 @@ function CalendarAppInner({
     [
       view,
       effectiveView,
-      viewSetting,
       responsiveView.collapsed,
       responsiveView.narrow,
       responsiveView.width,

@@ -205,11 +205,11 @@ export const WeekGrid = memo(function WeekGrid({
       }
       onEventPointerDown(e, event);
     },
-    [],
+    [latest],
   );
   const onBlockActivate = useCallback(
     (ev: PlacedEvent) => latest.current.onSelect?.(ev.id, { click: true }),
-    [],
+    [latest],
   );
 
   // keyed by event key, not placement id: both segments of a cross-midnight event light up

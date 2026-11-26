@@ -14,10 +14,11 @@ export const TimelineHeader = memo(function TimelineHeader({
   window,
   locale,
   gutterWidth,
+  axis: rowAxis,
 }: TimelineHeaderProps) {
   const g = useKloqSettings();
   const zone = g.displayZone;
-  const axis = useMemo(() => createHorizontalAxis(window), [window]);
+  const axis = useMemo(() => rowAxis ?? createHorizontalAxis(window), [rowAxis, window]);
   const labels = useMemo(
     () => axisLabels(window, { wallClock: (at) => displayDate(at, zone) }),
     [window, zone],

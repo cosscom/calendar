@@ -53,6 +53,8 @@ export function usePanelKeys({
     return () => {
       const active = document.activeElement;
       if (!wrap || !active || !wrap.contains(active)) return;
+      // read at cleanup on purpose: focus goes to wherever the event's block is when the panel closes
+      // eslint-disable-next-line react-hooks/exhaustive-deps
       const { getAnchor: get, eventId: id } = restoreRef.current;
       const root = wrap.closest("[data-kloq-root]");
       const next =

@@ -191,7 +191,7 @@ export function useSelectionController({
         }
       }),
     );
-  }, []);
+  }, [latest]);
 
   const resolve = useCallback((ids?: readonly string[]): CalEvent[] => {
     const { state: s, store: st, order: ord } = latest.current;
@@ -201,7 +201,7 @@ export function useSelectionController({
       // strip only the segment suffix; recurring instances fall through to `resolveForCopy`
       .map((id) => st.get(id) ?? st.get(withoutSegment(id)))
       .filter((e): e is CalEvent => e !== undefined);
-  }, []);
+  }, [latest]);
 
   // a recurring instance materialises as that occurrence, detached
   const resolveForCopy = useCallback((ids?: readonly string[]): CalEvent[] => {
@@ -224,7 +224,7 @@ export function useSelectionController({
       out.push({ ...rest, start: occ.start, end: occ.end } as CalEvent);
     }
     return out;
-  }, []);
+  }, [latest]);
 
   const selectedEvents = useCallback((): CalEvent[] => resolve(), [resolve]);
 
@@ -247,7 +247,7 @@ export function useSelectionController({
     if (h) return instantAt(v, h.col, h.startMin);
     if (lead && !lead.allDay) return instantAt(v, lead.dayIndex, lead.startMin);
     return dateOnlyAt(v, v.todayIndex >= 0 ? v.todayIndex : 0);
-  }, []);
+  }, [latest]);
 
   const insert = useCallback(
     (events: CalEvent[]) => {
@@ -258,7 +258,7 @@ export function useSelectionController({
       setState(replaceSelection(events.map((e) => e.id)));
       popIn(events.map((e) => e.id));
     },
-    [popIn],
+    [latest, popIn],
   );
 
   const copy = useCallback(
@@ -270,7 +270,7 @@ export function useSelectionController({
         hour12: latest.current.g.hour12,
       });
     },
-    [resolveForCopy],
+    [latest, resolveForCopy],
   );
 
   const removeSelection = useCallback(
@@ -284,7 +284,7 @@ export function useSelectionController({
         ids ? removeFromSelection(cur, ids) : EMPTY_SELECTION,
       );
     },
-    [editable],
+    [editable, latest],
   );
 
   const cut = useCallback(
@@ -322,7 +322,7 @@ export function useSelectionController({
       minutesOfDate(new Date(startMs)) + 2 * span <= latest.current.g.dayEndMin;
     const target = fits ? shiftInstant(anchor.start, { minutes: span }) : anchor.start;
     insert(rebaseEvents(events, { target }));
-  }, [resolveForCopy, insert]);
+  }, [resolveForCopy, latest, insert]);
 
   const recolor = useCallback(
     (color: CalEvent["color"]) => {
@@ -336,7 +336,7 @@ export function useSelectionController({
         })),
       );
     },
-    [editable],
+    [editable, latest],
   );
 
   const nudge = useCallback(
@@ -357,7 +357,7 @@ export function useSelectionController({
         })),
       );
     },
-    [editable],
+    [editable, latest],
   );
 
   return useMemo<KloqSelectionHandle>(() => {
@@ -393,7 +393,7 @@ export function useSelectionController({
       recolor,
       nudge,
     };
-  }, [live, selectedEvents, copy, cut, paste, duplicate, removeSelection, recolor, nudge]);
+  }, [live, selectedEvents, copy, cut, paste, duplicate, removeSelection, recolor, nudge, latest]);
 }
 
 const SelectionContext = createContext<KloqSelectionHandle | null>(null);

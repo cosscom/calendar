@@ -75,8 +75,9 @@ for the one-time `components.json` entry.
 - **The rules live in `onCommit`.** `refusal()` in `salon.ts` checks the
   change kloq hands over, and a thrown error is all it takes: the store
   reverts and the bar springs home ([Optimistic sync](/docs/optimistic-sync)).
-  Constraints cannot do this job, because a constraint sees the time a drop
-  wants and not the row it lands on.
+  A `canDrop` could refuse the same drops while the bar is still in the air,
+  since `target.laneId` names the row, but it can only answer yes or no. In
+  `onCommit` the block gets to say why.
 - **The day fits the box.** `timelineWindow` is controlled, and `pxPerSlot`
   is measured from the container, so five hours fill the width. Below 22px a
   quarter hour the chart keeps 22 and scrolls sideways instead
@@ -90,6 +91,9 @@ for the one-time `components.json` entry.
 - Load a real day. `sampleDay()` is written around the current time so the
   demo is always mid-service; yours comes from `onRangeChange`
   ([Lazy-load by date range](/docs/examples/range-fetching)).
+- Refuse sooner. Put the row rules in `constraints.canDrop` as well and the
+  cursor shows the refusal mid-drag
+  ([Rules about a row](/docs/constraints#rules-about-a-row)).
 - Make `onCommit` a real request. It is already async; a `409` from your
   server becomes the same spring back.
 - Give the header strip another number: revenue booked per half hour, or

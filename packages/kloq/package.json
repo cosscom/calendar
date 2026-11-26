@@ -19,6 +19,7 @@
     "bin/project.mjs",
     "bin/pieces.json",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "bin": {

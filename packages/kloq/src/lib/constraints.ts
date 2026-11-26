@@ -17,6 +17,8 @@ export interface Slot {
   start: Date;
   end: Date;
   allDay: boolean;
+  /** The timeline row the gesture lands on. Absent on the calendar's own grid, which has no rows to name. */
+  laneId?: string;
 }
 
 export type ConstraintGesture =
@@ -45,9 +47,9 @@ export interface KloqConstraints {
   minDate?: Date;
   /** Nothing may end after this instant; all-day slots may run to the end of its day. */
   maxDate?: Date;
-  /** Return `true` to refuse a slot. Called with sub-slices and sampled to paint, so cheap and pure. */
+  /** Return `true` to refuse a slot. Called with sub-slices and sampled to paint, so cheap and pure. On a timeline `slot.laneId` is the row. */
   isSlotDisabled?(slot: Slot): boolean;
-  /** Whole-drop veto about the event, not the time. Called once with the full target, never on create. */
+  /** Whole-drop veto about the event, not the time. Called once with the full target (on a timeline, `target.laneId` is the row), never on create. */
   canDrop?(event: CalEvent, target: Slot): boolean;
 }
 
@@ -124,6 +126,8 @@ export function slotAllowed(c: Constraints, slot: Slot): boolean {
 /** The parts of `target` that `origin` did not already cover — 0, 1 or 2 pieces. */
 export function newlyOccupied(target: Slot, origin?: Slot): Slot[] {
   if (!origin || origin.allDay !== target.allDay) return [target];
+  // another row is all new ground: what the event covered on its own row excuses nothing there
+  if (origin.laneId !== target.laneId) return [target];
   const ts = target.start.getTime();
   const te = target.end.getTime();
   const os = origin.start.getTime();
@@ -131,9 +135,9 @@ export function newlyOccupied(target: Slot, origin?: Slot): Slot[] {
   if (oe <= ts || os >= te) return [target]; // disjoint
   const out: Slot[] = [];
   if (ts < os)
-    out.push({ start: target.start, end: new Date(os), allDay: target.allDay });
+    out.push({ ...target, end: new Date(os) });
   if (te > oe)
-    out.push({ start: new Date(oe), end: target.end, allDay: target.allDay });
+    out.push({ ...target, start: new Date(oe) });
   return out;
 }
 

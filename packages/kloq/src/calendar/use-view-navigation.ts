@@ -171,7 +171,7 @@ export function useViewNavigation({
       applyView(next);
       latest.current.onViewSwitched();
     },
-    [viewSetting, applyView],
+    [viewSetting, rootRef, latest, applyView],
   );
   switchViewRef.current = switchView;
 
@@ -183,7 +183,7 @@ export function useViewNavigation({
       applyDate(d);
       applyView("day");
     },
-    [applyDate, applyView],
+    [applyDate, applyView, latest, rootRef],
   );
 
   /** A year view's month heading — the other half of drilling in. */
@@ -194,7 +194,7 @@ export function useViewNavigation({
       applyDate(new Date(month.getFullYear(), month.getMonth(), 1));
       applyView("month");
     },
-    [applyDate, applyView],
+    [applyDate, applyView, latest, rootRef],
   );
 
   // `lastStep` is state because the nav reads it during render to pick its title's slide direction
@@ -209,7 +209,7 @@ export function useViewNavigation({
       latest.current.onNavigate();
       applyDate(stepAnchor(effectiveView, anchorDate, dir));
     },
-    [effectiveView, anchorDate, applyDate],
+    [latest, applyDate, effectiveView, anchorDate],
   );
 
   const shiftDays = useCallback(
@@ -220,7 +220,7 @@ export function useViewNavigation({
       applyDate(addDays(view.days[0], days));
       setUnaligned(true);
     },
-    [view, applyDate],
+    [latest, applyDate, view.days],
   );
 
   // one day, whatever the view — `navigationKeys: "day"`
@@ -231,7 +231,7 @@ export function useViewNavigation({
       latest.current.onNavigate();
       applyDate(addDays(startOfLocalDay(anchorDate), dir));
     },
-    [anchorDate, applyDate],
+    [anchorDate, applyDate, latest],
   );
 
   const goToday = useCallback(() => {
