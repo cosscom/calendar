@@ -545,5 +545,5 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
       document.removeEventListener("keydown", onKey);
       scope.dispose();
     };
-  }, []);
+  }, [o]);
 }

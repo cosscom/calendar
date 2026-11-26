@@ -355,18 +355,23 @@ export function TimelineApp({
 
   type Span = { startMin: number; endMin: number };
 
-  /** the same constraint check a drag ends with */
+  /** the same constraint check a drag ends with; `laneId` is the row the bar would be on afterwards */
   const allowed = (
     gesture: "lane-move" | "lane-resize",
     event: PlacedOccurrence,
     target: Span,
     origin: Span,
+    laneId: string | undefined = lanes[event.laneIndex]?.id,
   ) => {
     const allDay = event.allDay === true;
     return allows(constraints ?? NO_CONSTRAINTS, {
       gesture,
-      target: { ...slotForGesture(zoomed, target.startMin, target.endMin), allDay },
-      origin: { ...slotForGesture(zoomed, origin.startMin, origin.endMin), allDay },
+      target: { ...slotForGesture(zoomed, target.startMin, target.endMin), allDay, laneId },
+      origin: {
+        ...slotForGesture(zoomed, origin.startMin, origin.endMin),
+        allDay,
+        laneId: lanes[event.laneIndex]?.id,
+      },
       event: event.source,
     });
   };
@@ -389,7 +394,7 @@ export function TimelineApp({
         startMin: raw.startMin + slots * DAY_MIN,
         endMin: raw.endMin + slots * DAY_MIN,
       };
-      if (!allowed("lane-move", event, target, raw)) return null;
+      if (!allowed("lane-move", event, target, raw, lane.id)) return null;
       return {
         event,
         patch: allDayPatch(source, { laneId: lane.id, startDays: slots, endDays: slots }),
@@ -399,7 +404,7 @@ export function TimelineApp({
     const startMin = event.startMin + slots * zoomed.slotMinutes;
     const endMin = event.endMin + slots * zoomed.slotMinutes;
     if (startMin < 0 || endMin > total) return null;
-    if (!allowed("lane-move", event, { startMin, endMin }, event)) return null;
+    if (!allowed("lane-move", event, { startMin, endMin }, event, lane.id)) return null;
     return {
       event,
       patch: {
@@ -490,7 +495,7 @@ export function TimelineApp({
   const createOnLane = (laneId: string, rawMin: number) => {
     const { startMin, endMin } = defaultBookingSpan(zoomed, rawMin, DEFAULT_QUICK_ADD_MIN);
     const span = slotForGesture(zoomed, startMin, endMin);
-    if (!allows(constraints ?? NO_CONSTRAINTS, { gesture: "create", target: span })) {
+    if (!allows(constraints ?? NO_CONSTRAINTS, { gesture: "create", target: { ...span, laneId } })) {
       announce?.(announceRefused("create"), "assertive");
       return;
     }
@@ -566,6 +571,7 @@ export function TimelineApp({
               start: new Date(parseInstant(e.start)),
               end: new Date(parseInstant(e.end)),
               allDay: e.allDay === true,
+              laneId: lanes[laneIndexOf(adapter, lanes, e)]?.id,
             },
           }),
       );
@@ -680,7 +686,7 @@ export function TimelineApp({
       const rawMin = createHorizontalAxis(zoomed).pxToMinutes(e.clientX - rect.left);
       const { startMin, endMin } = defaultBookingSpan(zoomed, rawMin, DEFAULT_QUICK_ADD_MIN);
       const span = slotForGesture(zoomed, startMin, endMin);
-      if (!allows(constraints ?? NO_CONSTRAINTS, { gesture: "create", target: span })) return;
+      if (!allows(constraints ?? NO_CONSTRAINTS, { gesture: "create", target: { ...span, laneId } })) return;
 
       const id = commitCreate({ laneId, startMin, endMin, start: span.start, end: span.end });
       onSelect?.(id, { isNew: true });
@@ -720,7 +726,7 @@ export function TimelineApp({
       >
         <div className="relative min-w-full" style={{ width: gutterWidth + axis.extentPx }}>
           <div ref={headerRef} className="sticky top-0 z-10 bg-background">
-            <Header window={zoomed} locale={g.locale} gutterWidth={gutterWidth} />
+            <Header window={zoomed} locale={g.locale} gutterWidth={gutterWidth} axis={axis} />
           </div>
           {/* its own stacking context: bars, the draft and a lifted bar all stay under the sticky gutter */}
           <div className="relative z-0">

@@ -46,6 +46,8 @@ export interface TimelineHeaderProps {
   locale?: string;
   /** px width of the sticky resource gutter, so the ticks line up with the canvas */
   gutterWidth: number;
+  /** the rows' own px↔minute axis; `<Kloq>` always passes it, a header rendered on its own may leave it out */
+  axis?: KloqAxis;
 }
 
 export interface TimelineRowProps {

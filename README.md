@@ -50,6 +50,28 @@ npm install
 npm run dev   # → http://localhost:3000
 ```
 
+## Check it
+
+```bash
+npm run typecheck        # the site, the library, and the library under a stricter consumer's flags
+npm run lint             # zero warnings; CI fails on one
+npm test                 # the library's unit tests
+npm run registry:check   # the committed registry payloads match the source
+npm run test:e2e         # browser tests; starts its own dev server
+```
+
+CI runs all of these on every pull request (`.github/workflows/ci.yml`).
+
+## Release
+
+1. In [`packages/kloq/CHANGELOG.md`](packages/kloq/CHANGELOG.md), give **Unreleased** a version
+   and today's date. Anything under **Changed** makes it a minor version.
+2. Set the same version in `packages/kloq/package.json`, then `npm run registry:build` so the
+   registry payloads carry it.
+3. Merge to `main` once CI is green.
+4. `npm publish -w @kloq/kloq` from `main`. `prepack` builds the package first.
+5. `git tag v<version> && git push --tags`.
+
 ## Roadmap
 
 Shipped: npm packaging with controlled/uncontrolled events + persistence

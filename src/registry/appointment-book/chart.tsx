@@ -23,6 +23,10 @@ import {
 } from "react";
 import { AlarmClock } from "lucide-react";
 import {
+  axisLabels,
+  createHorizontalAxis,
+  instantAtMinute,
+  minutesFromStart,
   useKloqSettings,
   type KloqComponents,
   type ResourceGutterProps,
@@ -132,7 +136,7 @@ function useBar(props: TimelineBlockProps) {
   const service = serviceOf(a.service);
   const shown = shownOf(a, book.now);
 
-  const from = new Date(window.start.getTime() + event.startMin * MIN);
+  const from = instantAtMinute(window, event.startMin);
   const fromOfDay = from.getHours() * 60 + from.getMinutes();
   const time = g.formatRange(
     fromOfDay,
@@ -305,12 +309,25 @@ function ChairGutter({ lane, height, width, narrow }: ResourceGutterProps) {
 
 /* ── the hours, and how full the shop is ───────────────────────────────── */
 
-function BookHeader({ window, gutterWidth }: TimelineHeaderProps) {
+function BookHeader({
+  window,
+  gutterWidth,
+  axis: rowAxis,
+}: TimelineHeaderProps) {
   const g = useKloqSettings();
   const { appointments } = useBook();
-  const perMin = window.pxPerSlot / window.slotMinutes;
+  // the rows' own axis, handed in: a header that works its pixels out separately drifts from them
+  const axis = useMemo(
+    () => rowAxis ?? createHorizontalAxis(window),
+    [rowAxis, window],
+  );
+  // labelled on the hour until there is room for more
+  const ticks = useMemo(
+    () => axisLabels(window, { minGapPx: 72 }).ticks,
+    [window],
+  );
   const start = window.start.getTime();
-  const total = (window.end.getTime() - start) / MIN;
+  const total = minutesFromStart(window, window.end);
   const narrow = gutterWidth < GUTTER;
 
   const busy = useMemo(
@@ -318,14 +335,6 @@ function BookHeader({ window, gutterWidth }: TimelineHeaderProps) {
     [appointments, start, total],
   );
   const staffed = CHAIRS.filter((c) => c.stylist).length;
-
-  const hours = Array.from({ length: Math.ceil(total / 60) }, (_, i) => {
-    const at = new Date(start + i * 60 * MIN);
-    return {
-      min: i * 60,
-      label: g.formatMinutes(at.getHours() * 60 + at.getMinutes()),
-    };
-  });
 
   return (
     <div className="flex border-b border-border" data-slot="timeline-header">
@@ -346,7 +355,7 @@ function BookHeader({ window, gutterWidth }: TimelineHeaderProps) {
           <span className="shrink-0">Chair</span>
         </div>
       </div>
-      <div className="shrink-0" style={{ width: total * perMin }}>
+      <div className="shrink-0" style={{ width: axis.extentPx }}>
         <div
           role="img"
           aria-label={`Chairs busy in each half hour, out of ${staffed}. Busiest: ${Math.max(0, ...busy)}.`}
@@ -357,7 +366,10 @@ function BookHeader({ window, gutterWidth }: TimelineHeaderProps) {
               <div
                 key={i}
                 className="absolute inset-y-0 flex flex-col items-center justify-end gap-0.5 px-0.5"
-                style={{ left: i * 30 * perMin, width: 30 * perMin }}
+                style={{
+                  left: axis.toPx(i * 30),
+                  width: axis.durationToPx(30),
+                }}
               >
                 <span className="text-3xs leading-none text-muted-foreground tabular-nums">
                   {chairs}
@@ -376,14 +388,14 @@ function BookHeader({ window, gutterWidth }: TimelineHeaderProps) {
           )}
         </div>
         <div aria-hidden className="relative h-7 overflow-hidden">
-          {hours.map((h) => (
+          {ticks.map((tick) => (
             <div
-              key={h.min}
+              key={tick.min}
               className="absolute inset-y-0 border-l border-border"
-              style={{ left: h.min * perMin }}
+              style={{ left: axis.toPx(tick.min) }}
             >
               <span className="pl-1.5 text-2xs leading-7 whitespace-nowrap text-muted-foreground tabular-nums">
-                {h.label}
+                {g.formatMinutes(tick.minuteOfDay)}
               </span>
             </div>
           ))}
@@ -418,7 +430,7 @@ function ChairRow(props: TimelineRowProps) {
               : "bg-[color-mix(in_oklab,var(--success)_7%,var(--background))] hover:bg-[color-mix(in_oklab,var(--success)_15%,var(--background))]",
           )}
           style={{
-            left: axis.toPx((search.from - window.start.getTime()) / MIN),
+            left: axis.toPx(minutesFromStart(window, search.from)),
             width: axis.durationToPx((search.to - search.from) / MIN),
           }}
           // a press here books; it must not start the canvas's drag-to-create underneath
@@ -455,19 +467,12 @@ export const BOOK_COMPONENTS: Partial<KloqComponents> = {
 };
 
 /**
- * Classes for the box the chart sits in. They reach what the slots cannot: the rule across a row
- * where a section begins, the drag-to-create draft (moved down with the bars), the now line (sent
- * behind the bars, where it no longer cuts through a name), and the scroller.
- *
- * The scroller: kloq brings the bars in from 6px below on first paint. In a box that hugs its
- * rows exactly, that is enough to overflow it, and scrollbars would flash in and out with the
- * entrance. The box is the height of its rows, so there is never anything to scroll to vertically.
+ * Classes for the box the chart sits in. They reach three things the slots cannot: the rule
+ * across a row where a section begins, the drag-to-create draft (moved down with the bars), and
+ * the now line (sent behind the bars, where it no longer cuts through a name).
  */
 export const CHART_CLASSES = cn(
   "[&_[data-slot=timeline-lane]:has([data-section-start])]:shadow-[inset_0_1px_0_0_color-mix(in_oklab,var(--foreground)_32%,transparent)]",
   "[&_[data-cal-draft]]:translate-y-1",
   "[&_[data-slot=timeline-now]]:z-5",
-  "[&_[data-slot=timeline-scroll]]:overflow-y-hidden",
 );
-/** ...and nothing sideways either, while the whole day fits the box. */
-export const CHART_FITS = "[&_[data-slot=timeline-scroll]]:overflow-x-hidden";

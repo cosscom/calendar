@@ -92,18 +92,21 @@ export function usePlacementCommits({
   });
 
   /** Gesture-level refusal for the non-engine paths; the engine runs its own live probe. */
-  const refuse = (
-    gesture: "move" | "resize" | "duplicate",
-    target: Slot,
-    origin: Slot | undefined,
-    event?: CalEvent,
-  ): boolean => {
-    const { constraints: c, announce: say } = guard.current;
-    if (!c?.active) return false;
-    if (allows(c, { gesture, target, origin, event })) return false;
-    say(announceRefused(gesture, event));
-    return true;
-  };
+  const refuse = useCallback(
+    (
+      gesture: "move" | "resize" | "duplicate",
+      target: Slot,
+      origin: Slot | undefined,
+      event?: CalEvent,
+    ): boolean => {
+      const { constraints: c, announce: say } = guard.current;
+      if (!c?.active) return false;
+      if (allows(c, { gesture, target, origin, event })) return false;
+      say(announceRefused(gesture, event));
+      return true;
+    },
+    [guard],
+  );
 
   const commitPlacement = useCallback(
     (placementId: string, patch: CalEventPatch, say?: string): CommitResult => {
@@ -290,7 +293,7 @@ export function usePlacementCommits({
         }),
       );
     },
-    [commitPlacement, view, zone, g],
+    [g, view, zone, refuse, commitPlacement],
   );
 
   /** Month/agenda chips: shift by whole days, anchored off the placement. */
@@ -331,7 +334,7 @@ export function usePlacementCommits({
         announceMoved(placed.source, whenOf(landedWhen(placed, zone, target, duration, true))),
       );
     },
-    [projectedRef, view, zone, commitPlacement, whenOf],
+    [projectedRef, zone, view, refuse, commitPlacement, whenOf],
   );
 
   /** The keyboard patch is partial column space; reconstitute it against the full placement. */
@@ -418,7 +421,7 @@ export function usePlacementCommits({
                   );
       void commitPlacement(id, next, say);
     },
-    [projectedRef, view, zone, commitPlacement, whenOf, g],
+    [projectedRef, whenOf, g, zone, commitPlacement, view, refuse],
   );
 
   return useMemo(

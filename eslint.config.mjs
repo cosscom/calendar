@@ -29,6 +29,13 @@ const eslintConfig = defineConfig([
       "react-hooks/set-state-in-effect": "off",
     },
   },
+  // `const { secret: _drop, ...rest } = value` is how this code omits a field. The name left
+  // behind is never read, and that is the point.
+  {
+    rules: {
+      "@typescript-eslint/no-unused-vars": ["warn", { ignoreRestSiblings: true }],
+    },
+  },
   // Storage is read after hydration so the server and first client render
   // agree. The follow-up state update is intentional in these demo shells.
   {

@@ -45,7 +45,7 @@ horizontally.
 | --- | --- | --- |
 | `TimelineBlock` | `TimelineBlockProps` | One bar — the timeline's `EventBlock`. Same engine contract, mirrored exactly. `multi` is true while the bar is part of a selection of several. |
 | `ResourceGutter` | `ResourceGutterProps` | The sticky row label beside a `TimelineRow` — name, sublabel, no engine hooks. |
-| `TimelineHeader` | `TimelineHeaderProps` | The two-tier tick strip above the rows — no engine hooks. |
+| `TimelineHeader` | `TimelineHeaderProps` | The two-tier tick strip above the rows — no engine hooks. It is handed the rows' `axis`; position with `axis.toPx(minute)` and label with `axisLabels(window)`. |
 | `TimelineRow` | `TimelineRowProps` | One lane's strip of canvas: its bars, working-hours tint and overflow control. The grid draws the ticks behind it. |
 
 ```tsx

@@ -548,5 +548,15 @@ export type { KloqBatchOp } from "./lib/calendar-store";
 export { parseMoveTarget, describeMove, type MoveTarget, type MoveToOptions } from "./lib/move-to";
 /* timeline — the row-binding seam, the window and its axis, and the grid slot */
 export { byResourceId, type Lane, type LaneAdapter } from "./lib/lane";
-export { resolveWindow, type TimelineWindow, type TimelineWindowConfig } from "./lib/timeline-window";
+export {
+  resolveWindow,
+  // the same pixel math the stock header and rows use, for a custom TimelineHeader or anything drawn over a row
+  createHorizontalAxis,
+  axisLabels,
+  instantAtMinute,
+  minutesFromStart,
+  type AxisLabels,
+  type TimelineWindow,
+  type TimelineWindowConfig,
+} from "./lib/timeline-window";
 export type { KloqAxis } from "./lib/axis";

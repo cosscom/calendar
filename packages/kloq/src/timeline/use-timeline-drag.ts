@@ -543,36 +543,41 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
   const constraintsOf = () => optsRef.current.constraints ?? NO_CONSTRAINTS;
 
   /**
-   * Builds the `DropRequest` a gesture's current span wants checked. `create`
-   * gets no `origin`/`event` — `EXEMPTS_ORIGIN.create` is `false` and
-   * `canDrop` is documented as never called on create (`lib/constraints.ts`),
-   * so create's request must stay bare. `lane-move`/`lane-resize` carry the
-   * event's own current span as `origin` (so a shrink or a change that
+   * Builds the `DropRequest` a gesture's current span wants checked. Both
+   * slots name their row (`laneId`), so a host rule can refuse a row and not
+   * just a time: `target` is the lane the gesture would land on, `origin` the
+   * lane the event is on now. `create` gets no `origin`/`event` —
+   * `EXEMPTS_ORIGIN.create` is `false` and `canDrop` is documented as never
+   * called on create (`lib/constraints.ts`). `lane-move`/`lane-resize` carry
+   * the event's own current span as `origin` (so a shrink or a change that
    * vacates refused time isn't refused just because the event already
-   * overlapped it) and `event.source` (so a host `canDrop` sees the real
-   * event, the only lane-aware refusal channel that exists).
+   * overlapped it; a move to another row gets no such exemption) and
+   * `event.source` (so a host `canDrop` sees the real event).
    */
   function dropRequest(
     gesture: "create" | "lane-move" | "lane-resize",
     span: { startMin: number; endMin: number },
+    laneIndex: number,
     event?: PlacedEvent,
   ): DropRequest {
     const w = optsRef.current.window;
-    const target = slotForGesture(w, span.startMin, span.endMin);
+    const lanes = optsRef.current.lanes;
+    const target = { ...slotForGesture(w, span.startMin, span.endMin), laneId: lanes[laneIndex]?.id };
     if (gesture === "create" || !event) return { gesture, target };
+    const laneId = lanes[event.laneIndex]?.id;
     if (event.allDay) {
       const raw = rawSpanOf(w, event);
       return {
         gesture,
         target: { ...target, allDay: true },
-        origin: { ...slotForGesture(w, raw.startMin, raw.endMin), allDay: true },
+        origin: { ...slotForGesture(w, raw.startMin, raw.endMin), allDay: true, laneId },
         event: event.source,
       };
     }
     return {
       gesture,
       target,
-      origin: slotForGesture(w, event.startMin, event.endMin),
+      origin: { ...slotForGesture(w, event.startMin, event.endMin), laneId },
       event: event.source,
     };
   }
@@ -633,7 +638,7 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
       minDuration: floor,
     });
     const span = clampSpan(raw, a.startMin, a.endMin);
-    setRefused(!allows(constraintsOf(), dropRequest("create", span)), "create");
+    setRefused(!allows(constraintsOf(), dropRequest("create", span, d.laneIndex)), "create");
     return span;
   }
 
@@ -735,7 +740,7 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     }
 
     const lane = optsRef.current.lanes[d.laneIndex];
-    const ok = allows(constraintsOf(), dropRequest("create", span));
+    const ok = allows(constraintsOf(), dropRequest("create", span, d.laneIndex));
     if (!lane || !meetsMinDuration(span, optsRef.current.minDurationMinutes) || !ok) {
       // nothing to commit onto, too short, or refused by the host — a cancel, not a silent success
       node?.setAttribute("hidden", "");
@@ -820,7 +825,11 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     const originRel = d.event.laneIndex - d.from;
     const rel = canvasR && laneTops.length > 0 ? laneFromY(s.pointer.y, canvasR, laneTops) : originRel;
     const row = d.rows[rel] ?? { top: d.originTop, height: optsRef.current.rowHeight };
-    setRefused(!allows(constraintsOf(), dropRequest("lane-move", span, d.event)), "move", d.event);
+    setRefused(
+      !allows(constraintsOf(), dropRequest("lane-move", span, d.from + rel, d.event)),
+      "move",
+      d.event,
+    );
     return { span, laneIndex: d.from + rel, row, dx, days };
   }
 
@@ -914,7 +923,7 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     }
 
     const lane = optsRef.current.lanes[geo.laneIndex];
-    const ok = allows(constraintsOf(), dropRequest("lane-move", geo.span, d.event));
+    const ok = allows(constraintsOf(), dropRequest("lane-move", geo.span, geo.laneIndex, d.event));
     const commitAllDay = optsRef.current.commitAllDay;
     const stayed = d.allDay && geo.days === 0 && geo.laneIndex === d.event.laneIndex;
     if (
@@ -978,7 +987,7 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
         endMin: d.raw.endMin + endDays * DAY_MIN,
       };
       setRefused(
-        !allows(constraintsOf(), dropRequest("lane-resize", target, d.event)),
+        !allows(constraintsOf(), dropRequest("lane-resize", target, d.event.laneIndex, d.event)),
         "resize",
         d.event,
       );
@@ -996,7 +1005,7 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     });
     const span = clampSpan(raw, a.startMin, a.endMin);
     setRefused(
-      !allows(constraintsOf(), dropRequest("lane-resize", span, d.event)),
+      !allows(constraintsOf(), dropRequest("lane-resize", span, d.event.laneIndex, d.event)),
       "resize",
       d.event,
     );
@@ -1102,7 +1111,7 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
       return;
     }
 
-    const ok = allows(constraintsOf(), dropRequest("lane-resize", geo.target, d.event));
+    const ok = allows(constraintsOf(), dropRequest("lane-resize", geo.target, d.event.laneIndex, d.event));
     const commitAllDay = optsRef.current.commitAllDay;
     const lane = optsRef.current.lanes[d.event.laneIndex];
     const stayed = d.allDay && geo.startDays === 0 && geo.endDays === 0;

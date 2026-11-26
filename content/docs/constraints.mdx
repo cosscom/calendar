@@ -156,6 +156,30 @@ which surface asked:
 The calendar's own `"move"` and `"resize"` never fire on a timeline, and
 `"lane-move"`/`"lane-resize"` never fire on the calendar's time grid.
 
+### Rules about a row
+
+On a timeline every slot names its row: `slot.laneId` in `isSlotDisabled`,
+`target.laneId` in `canDrop`. It is the row the gesture would land on, not
+the row the bar came from, so a rule can refuse a place and not only a time.
+On the calendar's own grid it is `undefined`.
+
+```tsx
+<Kloq
+  view="timeline"
+  lanes={rooms}
+  constraints={{
+    // the boardroom is closed for refurbishment
+    isSlotDisabled: (slot) => slot.laneId === "boardroom",
+    // an interview is never held in the open-plan studio
+    canDrop: (event, target) => !(event.title.startsWith("Interview") && target.laneId === "studio"),
+  }}
+/>
+```
+
+The origin exemption stays inside a row. A bar may keep the refused time it
+already sits across on its own row, but dragging it to another row is all
+new ground there, and the whole span is checked.
+
 ## The pure layer
 
 The same primitives the grid uses are exported for your own surfaces —

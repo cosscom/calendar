@@ -69,7 +69,7 @@ export function useMarquee(opts: MarqueeOptions): MarqueeHandle {
         `[data-cal-event="${CSS.escape(id)}"]`,
       ) ?? null
     );
-  }, []);
+  }, [o]);
 
   const paint = useCallback(
     (ids: string[]) => {
@@ -125,7 +125,7 @@ export function useMarquee(opts: MarqueeOptions): MarqueeHandle {
     } catch {
     }
     s.current = null;
-  }, [unpaint]);
+  }, [o, unpaint]);
 
   const frame = useCallback(() => {
     const st = s.current;
@@ -162,7 +162,7 @@ export function useMarquee(opts: MarqueeOptions): MarqueeHandle {
     });
     paint(st.hits);
     st.raf = requestAnimationFrame(frame);
-  }, [paint]);
+  }, [gRef, o, paint]);
 
   const engage = useCallback(() => {
     const st = s.current;
@@ -175,7 +175,7 @@ export function useMarquee(opts: MarqueeOptions): MarqueeHandle {
         duration: ms(90),
         easing: "ease-out",
       });
-  }, []);
+  }, [o]);
 
   const tryStart = useCallback(
     (e: React.PointerEvent<HTMLElement>): boolean => {
@@ -206,7 +206,7 @@ export function useMarquee(opts: MarqueeOptions): MarqueeHandle {
       s.current.raf = requestAnimationFrame(frame);
       return true;
     },
-    [frame],
+    [frame, o],
   );
 
   useEffect(() => {
@@ -262,7 +262,7 @@ export function useMarquee(opts: MarqueeOptions): MarqueeHandle {
       window.removeEventListener("keydown", onKey, { capture: true });
       teardown();
     };
-  }, [engage, teardown]);
+  }, [engage, o, teardown]);
 
   return {
     tryStart,

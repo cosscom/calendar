@@ -1,6 +1,48 @@
 # kloq — plan & status
 
-_Last updated: 2026-08-07_
+_Last updated: 2026-11-26_
+
+## Status
+
+`@kloq/kloq` is on npm at 0.1.1. It ships as a compiled package and, through the shadcn registry,
+as source: all of it, or one piece at a time. Changes since then are in
+[`packages/kloq/CHANGELOG.md`](packages/kloq/CHANGELOG.md).
+
+Both structural problems the original plan was built around are fixed: events carry real
+instants, and `<Kloq>` is an embeddable component, not an app. Every view the plan listed is
+built (day, week, n-day, month, year, schedule, and the resource timeline), along with drop
+constraints, the discrete callbacks (`onEventClick`, `onSlotClick`, `onSelectionChange`), the
+`showWeekNumbers` / `showDeclinedEvents` / `navigationKeys` props, live regions, and a roving
+tab stop through the grid.
+
+## What is left before 1.0
+
+1. **The manual pass.** [`VERIFY.md`](./VERIFY.md) lists the checks no test can answer: screen
+   readers, real touch hardware, clipboard across browsers, recurrence edge cases. None has been
+   run.
+2. **Going public.** The repository is private while the package is public, so the package's
+   `repository` and `bugs` links and the "install from GitHub" path do not work for anyone
+   outside it.
+3. **npm housekeeping.** `0.1.0` wants a deprecation notice pointing at `0.1.1`, and
+   `0.0.0-stage` is a placeholder that should not be installable.
+4. **The timeline's stated limits.** No virtualization, tick labels that drift across a
+   daylight-saving change, and three keyboard gaps
+   ([what is not here](content/docs/timeline.mdx)). Each is either fixed or kept as a
+   documented limit.
+5. **The stylesheet is 299 kB.** Measure what a typical install uses, and whether the themes can
+   ship separately.
+6. **No imperative handle.** `createEvent` and `scrollTo` from outside the component are not
+   built.
+7. **Next.js Cache Components.** A calendar outside a `<Suspense>` boundary refuses to
+   prerender. Documented, not solved.
+
+---
+
+Everything below this line is the plan as it was written on 2026-08-07. It is kept for its
+reasoning. Its claims about what is and is not built are out of date; the two sections above are
+the current ones.
+
+## The original goal
 
 **Goal:** a full calendar **app you can drop in as a component** — obsessed with
 micro-perfection, built on coss ui, shipped as `kloq` with a demo

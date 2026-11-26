@@ -40,18 +40,21 @@ export function useQuickCreate({
   const cb = useLatest({ onCreated });
 
   // `pxToMinutes` already restores the day-window offset; don't add `dayStartMin` again
-  const slotAt = (canvas: HTMLElement, e: { clientX: number; clientY: number }) => {
-    const rect = canvas.getBoundingClientRect();
-    const col = Math.max(
-      0,
-      Math.min(view.dayCount - 1, Math.floor(((e.clientX - rect.left) / rect.width) * view.dayCount)),
-    );
-    const min = Math.min(
-      g.dayEndMin - DEFAULT_QUICK_ADD_MIN,
-      Math.max(g.dayStartMin, snapMinutes(g.pxToMinutes(e.clientY - rect.top), g.snapMinutes)),
-    );
-    return { col, min };
-  };
+  const slotAt = useCallback(
+    (canvas: HTMLElement, e: { clientX: number; clientY: number }) => {
+      const rect = canvas.getBoundingClientRect();
+      const col = Math.max(
+        0,
+        Math.min(view.dayCount - 1, Math.floor(((e.clientX - rect.left) / rect.width) * view.dayCount)),
+      );
+      const min = Math.min(
+        g.dayEndMin - DEFAULT_QUICK_ADD_MIN,
+        Math.max(g.dayStartMin, snapMinutes(g.pxToMinutes(e.clientY - rect.top), g.snapMinutes)),
+      );
+      return { col, min };
+    },
+    [view, g],
+  );
 
   const quickCreate = useCallback(
     (col?: number, startMin?: number) => {
@@ -127,7 +130,7 @@ export function useQuickCreate({
         allDay: false,
       };
     },
-    [view, g],
+    [canvasRef, slotAt, view, g.displayZone],
   );
 
   const onCanvasDoubleClick = useCallback(
@@ -138,7 +141,7 @@ export function useQuickCreate({
       const { col, min } = slotAt(canvas, e);
       quickCreate(col, min);
     },
-    [view, quickCreate, g],
+    [canvasRef, slotAt, quickCreate],
   );
 
   return { quickCreate, slotAtPointer, onCanvasDoubleClick };

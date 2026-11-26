@@ -30,7 +30,6 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
   CHART_CLASSES,
-  CHART_FITS,
   CHART_HEIGHT,
   LANES,
   BOOK_COMPONENTS,
@@ -469,7 +468,7 @@ export function AppointmentBook({ className }: { className?: string }) {
           </div>
           <div
             ref={fit}
-            className={cn(CHART_CLASSES, !scrolls && CHART_FITS)}
+            className={CHART_CLASSES}
             style={{ height: CHART_HEIGHT + (scrolls ? SCROLLBAR : 0) }}
           >
             {isClient ? (

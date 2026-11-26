@@ -113,7 +113,7 @@ export function AllDayLane({
   const onSelectRef = useLatest(onSelect);
   const onChipActivate = useCallback(
     (ev: PlacedEvent) => onSelectRef.current?.(ev.id, { click: true }),
-    [],
+    [onSelectRef],
   );
   const g = useKloqSettings();
   const limit = useSyncExternalStore(subscribeRows, () => shownRows, () => DEFAULT_ROWS);

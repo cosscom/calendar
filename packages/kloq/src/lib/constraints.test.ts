@@ -183,6 +183,17 @@ describe("newlyOccupied", () => {
     const target = allDay(at(2026, 8, 11), at(2026, 8, 12));
     expect(newlyOccupied(target, t(9, 10))).toEqual([target]);
   });
+
+  it("treats another row as entirely new territory", () => {
+    // same hours, different lane: nothing the event covered on its own row carries over
+    const target = { ...t(9, 10), laneId: "room-b" };
+    expect(newlyOccupied(target, { ...t(9, 10), laneId: "room-a" })).toEqual([target]);
+  });
+
+  it("keeps the row on the pieces it returns", () => {
+    const row = (h1: number, h2: number) => ({ ...t(h1, h2), laneId: "room-a" });
+    expect(newlyOccupied(row(8, 12), row(9, 10))).toEqual([row(8, 9), row(10, 12)]);
+  });
 });
 
 /* ── the per-gesture rules ─────────────────────────────────────────── */
@@ -414,6 +425,17 @@ describe("canDrop", () => {
 });
 
 describe("refusalOf", () => {
+  it("lets a slot rule refuse one row and leave the others open", () => {
+    const c = createConstraints({ isSlotDisabled: (slot) => slot.laneId === "room-b" });
+    const slot = (laneId: string) => ({ ...timed(at(2026, 8, 11, 9), at(2026, 8, 11, 10)), laneId });
+    expect(refusalOf(c, { gesture: "create", target: slot("room-a") })).toBeNull();
+    expect(refusalOf(c, { gesture: "create", target: slot("room-b") })?.reason).toBe("disabled");
+    // a bar already at 9-10 in room A gets no exemption for the same hour in room B
+    expect(
+      refusalOf(c, { gesture: "lane-move", target: slot("room-b"), origin: slot("room-a"), event: anEvent })?.reason,
+    ).toBe("disabled");
+  });
+
   it("returns null — not a reason — when nothing is constrained", () => {
     expect(
       refusalOf(NO_CONSTRAINTS, {
