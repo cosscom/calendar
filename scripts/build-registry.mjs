@@ -47,6 +47,9 @@ const IMPORT_REWRITES = [
   ["@kloq/kloq/styles.css", "@/components/kloq/styles/kloq.css"],
   ["@kloq/kloq/design-mode", "@/components/kloq/design-mode"],
   ["@kloq/kloq/settings", "@/components/kloq/settings"],
+  ["@kloq/kloq/timeline", "@/components/kloq/timeline"],
+  ["@kloq/kloq/parts", "@/components/kloq/parts"],
+  ["@kloq/kloq/core", "@/components/kloq/core"],
   ["@kloq/kloq/themes", "@/components/kloq/lib/themes"],
   ["@kloq/kloq", "@/components/kloq"],
 ];

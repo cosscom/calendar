@@ -28,7 +28,7 @@ export interface RegistryItemDef {
   type: "registry:block" | "registry:component";
   /** npm deps the shadcn CLI should install alongside the files */
   dependencies: string[];
-  /** other registry items (full URLs) the CLI must install first */
+  /** other registry items the CLI must install first: full URLs, or a bare name from the consumer's own ui registry */
   registryDependencies?: string[];
   files: {
     /** repo path under src/registry */
@@ -89,6 +89,34 @@ export const BLOCK_ITEMS: RegistryItemDef[] = [
       {
         path: "src/registry/timeline/timeline.tsx",
         target: "components/kloq-blocks/timeline.tsx",
+      },
+    ],
+  },
+  {
+    name: "appointment-book",
+    title: "Appointment book",
+    description:
+      "The chart a front desk runs its day from, on the resource timeline — a row per chair, room or bay, status as fill, and a slot finder that lays one-click openings into the rows. The sample is a salon.",
+    type: "registry:block",
+    dependencies: ["lucide-react"],
+    // the bare core and two pieces, not the whole calendar: this block mounts no event panel or ⌘K
+    registryDependencies: [itemUrl("core"), itemUrl("parts"), itemUrl("timeline-view"), "button"],
+    files: [
+      {
+        path: "src/registry/appointment-book/appointment-book.tsx",
+        target: "components/kloq-blocks/appointment-book/appointment-book.tsx",
+      },
+      {
+        path: "src/registry/appointment-book/chart.tsx",
+        target: "components/kloq-blocks/appointment-book/chart.tsx",
+      },
+      {
+        path: "src/registry/appointment-book/use-book.tsx",
+        target: "components/kloq-blocks/appointment-book/use-book.tsx",
+      },
+      {
+        path: "src/registry/appointment-book/salon.ts",
+        target: "components/kloq-blocks/appointment-book/salon.ts",
       },
     ],
   },
