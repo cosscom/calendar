@@ -58,6 +58,10 @@ function MyGutter(props: TimeGutterProps) {
 <Kloq components={{ TimeGutter: MyGutter }} />
 ```
 
+To see whole sets of slots swapped at once,
+[Swap the components](/docs/examples/swap-components) redraws one calendar as
+a poster, a desk diary and a transit map.
+
 `DEFAULT_COMPONENTS` exports the originals, so an override can *wrap* instead
 of replace — render the default inside your component, add what you need
 around it, and forward the props untouched.

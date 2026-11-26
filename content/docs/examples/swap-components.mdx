@@ -1,0 +1,94 @@
+---
+title: Swap the components
+description: One engine, three looks of its own — a Swiss poster, a desk diary and a transit map — each a theme block and four slot components.
+---
+
+The same twelve events, drawn four ways. Three are skins written for this
+page, each taken from an object that already tells the time, and none of
+them is a coss or shadcn look. **Poster** is Swiss print: flat inks, a bold
+grotesque, dates hung from a heavy rule. **Almanac** is a desk diary: cream
+stock, a book serif, entries washed in fountain-pen inks. **Transit** is a
+network map: an event is not a box but a line in its colour, with a station
+where it starts and one where it ends. `Stock` is kloq's own components, for
+comparison.
+
+Switch between them, then drag an event, resize one from its edge, or select
+one and press an arrow key. The behaviour does not change, because none of
+it lives in the components.
+
+<Example name="swap-components" />
+
+## How it works
+
+A skin is two things: a theme block for the tokens, and `components` for the
+pieces that are drawn differently.
+
+The tokens are in `skins.css`. Each skin has one
+`[data-kloq-theme="…"][data-kloq-root]` block that re-points the custom
+properties the library's named themes do — `--background`, `--foreground`,
+`--border`, `--primary`, `--radius`, `--font-sans` — and `theme="poster"`
+selects it. That block restyles everything the skin does not replace: the
+grid lines, the all-day lane, and the event panel and menus, which render in
+a container that carries the same attribute. Select an event in each skin to
+see the panel follow.
+
+Under those, each block defines the skin's own colours: `--skin-accent`, and
+one custom property per event colour. The components never name a colour.
+`useBlock()` sets `--ink` to the event's colour, `var(--skin-blue)` for a
+blue event, and a block paints from that: Poster fills with it, Almanac
+derives a wash from it with `oklch(from var(--ink) 0.9 0.045 h)` — the ink's
+hue at a lightness and chroma of the wash's own — and Transit draws its line
+in it. Changing a palette is an edit to one file.
+
+`--skin-accent` marks today and the current time and nothing else, and no
+event colour sits near it, so an event is never mistaken for "now".
+
+The components replace four of the [slots](/docs/slots):
+
+| Slot | What the skin decides |
+| --- | --- |
+| `EventBlock` | The event itself: its shape, its type, what a short event leaves out, how hover and selection look. |
+| `DayHeader` | One column's heading, and how today is marked. |
+| `TimeGutter` | The hour labels down the side. |
+| `NowIndicator` | The line at the current time. |
+
+`contract.tsx` holds what every skin shares. `useBlock()` is the
+[engine contract](/docs/slots#the-engine-contract) written once: it returns
+the props for a block's root element — `data-cal-event`, the `registerNode`
+ref, `onPointerDown`, the keyboard handlers, the accessible name, and the
+position worked out from `useKloqSettings()` — plus the formatted time and
+whether the block is too short for a second line. A skin's block spreads
+`root`, renders a `[data-slot="event-time"]` node for the engine to rewrite
+mid-drag, and adds `<Edges />` for the two resize zones, which grow from 8 to
+24 pixels under a finger. After that it is only markup — which is how
+Transit can draw no box at all and still drag, resize and select like the
+others.
+
+The other three slots carry no engine hooks. A `DayHeader` gets the date and
+`isToday`. A `TimeGutter` gets `minutesToPx` and positions its labels with
+it, so it cannot drift from the grid; it keeps the stock width. A
+`NowIndicator` gets today's column; `NowLine` in `contract.tsx` places it
+and each skin draws the line.
+
+Poster passes `hour12={false}`. The clock is the calendar's setting, not the
+component's: `useKloqSettings().formatRange` returns the times already
+formatted, so a block never formats one itself.
+
+<Callout title="Fonts">
+  Each theme block names an optional font variable first — `--font-poster`,
+  `--font-almanac`, `--font-geist-sans` — and a system face after it. On this
+  site those are Archivo, Source Serif 4 and Geist. Define them where you
+  load your fonts, or leave them out and the skins fall back to Helvetica,
+  Iowan Old Style or Palatino, and the system sans. `index.tsx` asks the
+  browser for all three on mount, so switching skins never shows a fallback
+  face first.
+</Callout>
+
+## Take it further
+
+Swap `EventPanel` and the editor is yours too — the
+[conference agenda](/docs/examples/conference-agenda) opens a read-only
+sheet from that slot. For a look that is only colour, radius and shadow you
+do not need components at all: the theme block alone is enough, and the
+[theme gallery](/docs/examples/theme-gallery) shows the nineteen the library
+ships.

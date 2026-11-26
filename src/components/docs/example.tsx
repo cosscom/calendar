@@ -25,12 +25,13 @@ const FlushPre = ({ className, ...props }: ComponentProps<"pre">) => (
 );
 
 const SHARED = "../parts.tsx";
+const DEFAULT_FILES = ["index.tsx", "data.ts"];
 
 async function highlighted(slug: string, file: string) {
   const code = await readExampleFile(slug, file);
   if (code === null) return null;
   const node = await highlight(code, {
-    lang: file.endsWith(".tsx") ? "tsx" : "ts",
+    lang: file.endsWith(".css") ? "css" : file.endsWith(".tsx") ? "tsx" : "ts",
     themes: THEMES,
     defaultColor: false,
     components: { pre: FlushPre },
@@ -41,11 +42,13 @@ async function highlighted(slug: string, file: string) {
 export async function Example({ name }: { name: string }) {
   const entry = exampleBySlug(name);
   if (!entry) throw new Error(`Unknown example "${name}" — add it to examples/registry.ts`);
-  const own = (await Promise.all(["index.tsx", "data.ts"].map((file) => highlighted(name, file)))).filter(
+  const own = (await Promise.all((entry.files ?? DEFAULT_FILES).map((file) => highlighted(name, file)))).filter(
     (f) => f !== null,
   );
-  // the shared bar / nav file is part of the source a reader copies, so it gets a tab wherever it is imported
-  const shared = own.some((f) => f.source.includes('from "../parts"')) ? await highlighted(name, SHARED) : null;
+  // the shared bar / nav file is part of the source a reader copies, so it gets a tab wherever it is imported;
+  // an example that lists its own files has chosen its tabs
+  const shared =
+    !entry.files && own.some((f) => f.source.includes('from "../parts"')) ? await highlighted(name, SHARED) : null;
   const files = [...own, ...(shared ? [shared] : [])].map(({ name: file, code }) => ({ name: file, code }));
   return (
     <ExampleFrame slug={name} title={entry.title} uses={entry.uses} preview={<ExamplePreview name={name} />} files={files} />

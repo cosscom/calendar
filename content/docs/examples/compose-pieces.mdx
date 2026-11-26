@@ -1,0 +1,51 @@
+---
+title: Compose from pieces
+description: The bare core with a checkbox per piece — tick a view, the event panel, ⌘K or a plugin of your own and the calendar gains it.
+---
+
+This calendar starts as the core and a toolbar: a time grid you can drag,
+resize and drive from the keyboard, and nothing else. Clicking an event
+selects it and opens no editor; the view switcher offers only the views the
+core draws. Tick a piece and it mounts. The line under the boxes says what
+to try, and the line under the calendar is the `plugins` array you would
+write.
+
+<Example name="compose-pieces" />
+
+## How it works
+
+`Kloq` is imported from `@kloq/kloq/core` here, not from `@kloq/kloq`. The
+core mounts no optional piece, so everything arrives through `plugins`: each
+checkbox adds one plain object to the array — `monthView` from
+`@kloq/kloq/month`, `eventPanel` from `@kloq/kloq/event-panel`, and so on.
+Installed [from the registry](/docs/registry#pick-your-pieces) the same
+imports read `@/components/kloq/month` and `@/components/kloq/event-panel`,
+and a piece you never tick is a piece whose files you never have to install.
+
+A plugin can do four things, and the pieces here cover all of them. A
+**view** (`monthView`, `agendaView`) draws when the calendar is switched to
+it, and appears in the switcher only once it is mounted. **Slots**
+(`eventPanel`, `contextMenus`) fill components the core leaves empty.
+An **overlay** (`commandPalette`, and the status bar) renders inside the
+calendar's root and reads `useKloqApp()`. `cossParts` is always in the
+array: it gives the core's two plain controls their coss ui rendering.
+
+The toolbar is not a plugin, which is why its box sits apart under
+`children`. `KloqToolbar` is a component you render as a child of `<Kloq>`,
+or leave out and draw a bar of your own with `useKloq()`.
+
+`statusBar`, under `yours`, is the one piece that is not kloq's. It is
+declared in this file in two lines — a `name` and an `Overlay` — and goes in the same array as the
+built-ins, because the built-ins are nothing more than that.
+
+The array is built with `useMemo`, keyed on the ticks. The calendar keys its
+work on the array's identity, so an array built during render would make it
+redo that work every time; in an app with a fixed set of pieces, declare the
+array once at module level instead.
+
+## Take it further
+
+A later plugin with the same `name` replaces an earlier one, which is how
+you swap a built-in on the full `<Kloq>`: pass your own
+`{ name: "agenda", view: … }` and yours draws the schedule.
+[Write a plugin](/docs/registry#write-a-plugin) has the field reference.
