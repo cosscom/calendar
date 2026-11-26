@@ -1,16 +1,16 @@
 {
   "files": 223,
-  "lines": 42967,
+  "lines": 43022,
   "dirs": [
     {
       "path": "calendar/",
       "files": 75,
-      "lines": 18879
+      "lines": 18904
     },
     {
       "path": "lib/",
       "files": 73,
-      "lines": 12510
+      "lines": 12514
     },
     {
       "path": "ui/",
@@ -20,7 +20,7 @@
     {
       "path": "timeline/",
       "files": 12,
-      "lines": 3590
+      "lines": 3606
     },
     {
       "path": "design-mode/",
@@ -35,7 +35,7 @@
     {
       "path": "core.ts",
       "files": 1,
-      "lines": 553
+      "lines": 563
     },
     {
       "path": "kloq.tsx",
