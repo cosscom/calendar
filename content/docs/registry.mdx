@@ -213,11 +213,13 @@ npx shadcn@latest add @kloq/calendar   # blocks built on it
 | --- | --- | --- |
 | `@kloq/calendar` | block | A full-page kloq calendar with the stock toolbar — the quick start as a drop-in block. |
 | `@kloq/timeline` | block | A full-page resource timeline — rooms as lanes, `byResourceId()` as the adapter, drag to book, drag across rows to reassign. See [Resource timeline](/docs/timeline). |
+| `@kloq/appointment-book` | block | The chart a front desk runs its day from: a row per chair, room or bay, status as fill, a slot finder that lays one-click openings into the rows. The sample is a salon. Built on `core`, `parts` and `timeline-view`, not the whole calendar. See [Appointment book](/docs/examples/appointment-book). |
 | `@kloq/utc-gutter` | component | A two-column time axis (UTC + local) for the TimeGutter slot — the slot contract in its simplest useful form. |
 | `@kloq/zone-gutter` | component | A time axis with extra columns for any IANA zones, DST-correct against the represented day. |
 
-The blocks declare `@kloq/kloq` as a registry dependency, so the CLI pulls the
-calendar in automatically the first time you install one. They are served
+The blocks declare what they are built on as registry dependencies (`@kloq/kloq`
+for most, three pieces for `appointment-book`), so the CLI pulls the calendar in
+automatically the first time you install one. They are served
 from kloq.dev only, not from GitHub.
 
 <Callout>

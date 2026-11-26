@@ -222,6 +222,21 @@ const THUMBS: Record<string, () => ReactNode> = {
       </Lanes>
     </Thumb>
   ),
+  "appointment-book": () => (
+    <Thumb>
+      <Lanes lanes={6}>
+        <Shift lanes={6} lane={0} x={0.08} w={0.3} tone="strong" />
+        <Shift lanes={6} lane={0} x={0.42} w={0.14} />
+        <Shift lanes={6} lane={1} x={0.22} w={0.2} tone="strong" />
+        <Shift lanes={6} lane={1} x={0.62} w={0.26} />
+        <Shift lanes={6} lane={2} x={0.3} w={0.14} tone="brand" />
+        <Shift lanes={6} lane={3} x={0.04} w={0.36} tone="strong" />
+        <Shift lanes={6} lane={3} x={0.5} w={0.3} />
+        <Shift lanes={6} lane={4} x={0.56} w={0.22} />
+        <Shift lanes={6} lane={5} x={0.16} w={0.5} tone="strong" />
+      </Lanes>
+    </Thumb>
+  ),
   "shift-roster": () => (
     <Thumb>
       <Lanes lanes={5}>
