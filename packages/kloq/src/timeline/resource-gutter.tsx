@@ -3,6 +3,7 @@
 /** resource-gutter — the sticky left column naming each row. */
 
 import { memo } from "react";
+import { useKloqSettings } from "../calendar/settings-context";
 import { cn } from "../lib/utils";
 import type { ResourceGutterProps } from "../calendar/slot-types";
 
@@ -14,6 +15,7 @@ export const ResourceGutter = memo(function ResourceGutter({
   width,
   narrow = false,
 }: ResourceGutterProps) {
+  const g = useKloqSettings();
   return (
     <div
       className={cn(
@@ -21,7 +23,11 @@ export const ResourceGutter = memo(function ResourceGutter({
         narrow ? "px-2" : "px-3",
       )}
       style={{ width, height }}
-      title={lane.sublabel ? `${lane.label} · ${lane.sublabel}` : lane.label}
+      title={
+        lane.sublabel
+          ? g.t("timeline_lane_title", { lane: lane.label, detail: lane.sublabel })
+          : lane.label
+      }
       data-slot="resource-gutter"
       data-narrow={narrow || undefined}
     >

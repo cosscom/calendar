@@ -182,6 +182,7 @@ export function TimelineSlotContextMenu({
   onSelect,
   close,
 }: TimelineSlotContextMenuProps) {
+  const g = useKloqSettings();
   const create = () => {
     const { startMin, endMin } = defaultBookingSpan(window, slot.startMin, DEFAULT_QUICK_ADD_MIN);
     const start = instantAtMinute(window, startMin);
@@ -196,7 +197,7 @@ export function TimelineSlotContextMenu({
     <ContextMenuPopup className={POPUP_MOTION}>
       <ContextMenuItem onClick={create}>
         <CalendarPlus />
-        New booking here
+        {g.t("timeline_menu_new_booking")}
         <Hint keys={["dbl-click"]} />
       </ContextMenuItem>
     </ContextMenuPopup>

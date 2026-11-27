@@ -31,7 +31,7 @@ export const NowIndicator = memo(function NowIndicator({ todayIndex, dayCount }:
     >
       {/* Text alternative for the line; static, not a live region. */}
       <span className="sr-only">
-        Current time, {g.formatMinutes(Math.round(minutes))}
+        {g.t("grid_now_time", { time: g.formatMinutes(Math.round(minutes)) })}
       </span>
       <span aria-hidden className="-ml-0.75 size-1.5 rounded-full bg-(--kloq-now)" />
       <span aria-hidden className="h-px flex-1 bg-(--kloq-now)" />

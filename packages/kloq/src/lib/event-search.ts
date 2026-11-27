@@ -9,6 +9,8 @@ import {
   type CalEvent,
 } from "./calendar-types";
 import { normalizeQuery } from "./command-model";
+import { formatDate } from "./date-format";
+import { EN_T, type KloqTranslate } from "./i18n";
 import { sameDay, MS_PER_MINUTE } from "./date-math";
 
 export interface EventSearchResult {
@@ -100,23 +102,31 @@ export function searchEvents(
 }
 
 /** `90` → `"1h 30m"`. */
-export function formatDurationShort(minutes: number): string {
+export function formatDurationShort(minutes: number, t: KloqTranslate = EN_T): string {
   const m = Math.max(0, Math.round(minutes));
   const h = Math.floor(m / 60);
   const rem = m % 60;
-  if (h === 0) return `${rem}m`;
-  if (rem === 0) return `${h}h`;
-  return `${h}h ${rem}m`;
+  if (h === 0) return t("duration_short_minutes", { minutes: rem });
+  if (rem === 0) return t("duration_short_hours", { hours: h });
+  return t("duration_short_hours_minutes", { hours: h, minutes: rem });
+}
+
+const DAY_LABEL: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" };
+const DAY_LABEL_YEAR: Intl.DateTimeFormatOptions = { ...DAY_LABEL, year: "numeric" };
+
+/** How these lines are written: the calendar's translator, and its clock when the host forced one. */
+export interface WhenFormat {
+  t?: KloqTranslate;
+  hour12?: boolean;
 }
 
 /** "Fri, 8 Aug"; the year is shown only when it differs from `now`'s. */
-export function formatDayLabel(date: Date, now: Date): string {
-  return date.toLocaleDateString("en-US", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    ...(date.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }),
-  });
+export function formatDayLabel(date: Date, now: Date, locale = "en-US"): string {
+  return formatDate(
+    date,
+    locale,
+    date.getFullYear() === now.getFullYear() ? DAY_LABEL : DAY_LABEL_YEAR,
+  );
 }
 
 /**
@@ -128,21 +138,32 @@ export function formatWhen(
   end: Date,
   allDay: boolean,
   now: Date,
+  format: WhenFormat = {},
 ): string {
-  const day = formatDayLabel(start, now);
+  const t = format.t ?? EN_T;
+  const day = formatDayLabel(start, now, t.locale);
   if (allDay) {
     return sameDay(start, end)
-      ? `${day} · All day`
-      : `${day} – ${formatDayLabel(end, now)} · All day`;
+      ? t("when_all_day", { day })
+      : t("when_all_day_range", { start: day, end: formatDayLabel(end, now, t.locale) });
   }
-  const startMin = minutesOfDate(start);
-  const endMin = minutesOfDate(end);
-  const durationMin = Math.round((end.getTime() - start.getTime()) / MS_PER_MINUTE);
-  const crossesDay = !sameDay(start, end);
-  const range = `${formatMinutes(startMin)} – ${formatMinutes(endMin)}${
-    crossesDay ? ` (${formatDayLabel(end, now)})` : ""
-  }`;
-  return `${day} · ${range} · ${formatDurationShort(durationMin)}`;
+  // no locale and no forced clock is the English default, which `formatMinutes` writes without `Intl`
+  const clock =
+    t.locale === undefined && format.hour12 === undefined
+      ? undefined
+      : { locale: t.locale, hour12: format.hour12 };
+  const range = {
+    day,
+    start: formatMinutes(minutesOfDate(start), clock),
+    end: formatMinutes(minutesOfDate(end), clock),
+    duration: formatDurationShort(
+      Math.round((end.getTime() - start.getTime()) / MS_PER_MINUTE),
+      t,
+    ),
+  };
+  return sameDay(start, end)
+    ? t("when_timed", range)
+    : t("when_timed_across_days", { ...range, endDay: formatDayLabel(end, now, t.locale) });
 }
 
 /** The inclusive last day of an all-day event, from the store's exclusive end. */
@@ -153,7 +174,7 @@ export function allDayDisplayEnd(startMs: number, endMs: number): Date {
 }
 
 /** `formatWhen` for a store event, handling the exclusive all-day end. */
-export function formatEventWhen(event: CalEvent, now: Date): string {
+export function formatEventWhen(event: CalEvent, now: Date, format: WhenFormat = {}): string {
   const startMs = parseInstant(event.start);
   const endMs = parseInstant(event.end);
   if (Number.isNaN(startMs)) return "";
@@ -163,7 +184,7 @@ export function formatEventWhen(event: CalEvent, now: Date): string {
     const end = Number.isNaN(endMs)
       ? start
       : allDayDisplayEnd(startMs, endMs);
-    return formatWhen(start, end, true, now);
+    return formatWhen(start, end, true, now, format);
   }
-  return formatWhen(start, Number.isNaN(endMs) ? start : new Date(endMs), false, now);
+  return formatWhen(start, Number.isNaN(endMs) ? start : new Date(endMs), false, now, format);
 }

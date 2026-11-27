@@ -29,8 +29,6 @@ export function setCramped(node: HTMLElement, widthPx: number): void {
   node.toggleAttribute("data-cramped", widthPx < CRAMPED_BAR_PX);
 }
 
-export const ALL_DAY_LABEL = "All day";
-
 /** Window-relative minutes → the time-range label the calendar prints; shared with the drag engine's live label. */
 export function formatBarRange(
   window: TimelineWindow,
@@ -79,9 +77,9 @@ export const TimelineBlock = memo(function TimelineBlock({
 }: TimelineBlockProps) {
   const g = useKloqSettings();
   const c = EVENT_COLORS[event.color];
-  const title = eventTitle(event);
+  const title = eventTitle(event, g.t);
   const timeText = event.allDay
-    ? ALL_DAY_LABEL
+    ? g.t("event_all_day")
     : formatBarRange(window, g, event.startMin, event.endMin);
   const manyDays = window.end.getTime() - window.start.getTime() > MS_PER_DAY;
   const day = manyDays
@@ -90,8 +88,10 @@ export const TimelineBlock = memo(function TimelineBlock({
         { weekday: "long" },
       )
     : null;
-  const label =
-    `${title}, ${timeText}` + (day ? `, ${day}` : "") + (multi ? ", selected" : "");
+  const named = { event: title, time: timeText };
+  const label = day
+    ? g.t(multi ? "timeline_bar_label_on_day_selected" : "timeline_bar_label_on_day", { ...named, day })
+    : g.t(multi ? "timeline_bar_label_selected" : "timeline_bar_label", named);
 
   const id = event.id;
   const ref = useCallback(
@@ -107,7 +107,7 @@ export const TimelineBlock = memo(function TimelineBlock({
       tabIndex={tabIndex ?? -1}
       aria-pressed={selected}
       aria-label={label}
-      title={`${title}, ${timeText}`}
+      title={g.t("timeline_bar_label", named)}
       data-all-day={event.allDay || undefined}
       data-cramped={width < CRAMPED_BAR_PX || undefined}
       data-selected={selected || undefined}

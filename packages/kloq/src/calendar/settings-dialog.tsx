@@ -9,6 +9,7 @@ import * as React from "react";
 import { Bell, CalendarCog, Settings2, Video } from "lucide-react";
 import { cn } from "../lib/utils";
 import {
+  conferencingName,
   CONFERENCING_PROVIDERS,
   defaultAccount,
   providerLabel,
@@ -18,8 +19,10 @@ import {
   type CalendarSource,
   type ConferencingProvider,
 } from "../lib/calendar-sources";
+import { dateFormatter } from "../lib/date-format";
 import { CalendarList } from "./calendar-list";
 import { SectionLabel } from "./panel-rows";
+import { useKloqSettings } from "./settings-context";
 import { useReturnFocus } from "./use-return-focus";
 import { Button } from "../ui/button";
 import {
@@ -85,7 +88,10 @@ export const DEFAULT_PREFERENCES: KloqPreferences = {
   dailyAgenda: false,
 };
 
-/** Languages the built-in picker offers. A host passes its own. */
+/**
+ * Languages the built-in picker offers. A host passes its own. Each reads in
+ * its own language; only "System" follows the calendar's.
+ */
 export const LANGUAGE_OPTIONS: readonly { id: string; label: string }[] = [
   { id: "", label: "System" },
   { id: "en-US", label: "English (US)" },
@@ -94,24 +100,34 @@ export const LANGUAGE_OPTIONS: readonly { id: string; label: string }[] = [
   { id: "fr-FR", label: "Français" },
 ];
 
+// the English is what prints when the host set no locale
 const WEEK_START_OPTIONS = [
   { id: "0", label: "Sunday" },
   { id: "1", label: "Monday" },
   { id: "6", label: "Saturday" },
 ] as const;
 
-const NAVIGATION_OPTIONS = [
-  { id: "range", label: "Whole view" },
-  { id: "day", label: "One day" },
-] as const;
+const WEEKDAY: Intl.DateTimeFormatOptions = { weekday: "long" };
 
-const REMINDER_OPTIONS = [
-  { id: "0", label: "At start" },
-  { id: "5", label: "5 min" },
-  { id: "10", label: "10 min" },
-  { id: "15", label: "15 min" },
-  { id: "30", label: "30 min" },
-] as const;
+function weekStartOptions(locale: string | undefined): readonly { id: string; label: string }[] {
+  if (!locale) return WEEK_START_OPTIONS;
+  const fmt = dateFormatter(locale, WEEKDAY);
+  // 4 January 2026 is a Sunday
+  return WEEK_START_OPTIONS.map((o) => ({
+    id: o.id,
+    label: fmt.format(new Date(2026, 0, 4 + Number(o.id))),
+  }));
+}
+
+const NAVIGATION_OPTIONS: readonly {
+  id: NavigationKeys;
+  label: `settings_arrow_keys_${NavigationKeys}`;
+}[] = [
+  { id: "range", label: "settings_arrow_keys_range" },
+  { id: "day", label: "settings_arrow_keys_day" },
+];
+
+const REMINDER_MINUTES = [0, 5, 10, 15, 30] as const;
 
 /** The dialog's four panes, in order. */
 export type SettingsSection =
@@ -122,13 +138,13 @@ export type SettingsSection =
 
 const SECTIONS: {
   id: SettingsSection;
-  label: string;
+  label: `settings_section_${SettingsSection}`;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { id: "general", label: "General", icon: Settings2 },
-  { id: "accounts", label: "Calendar accounts", icon: CalendarCog },
-  { id: "conferencing", label: "Conferencing", icon: Video },
-  { id: "notifications", label: "Notifications", icon: Bell },
+  { id: "general", label: "settings_section_general", icon: Settings2 },
+  { id: "accounts", label: "settings_section_accounts", icon: CalendarCog },
+  { id: "conferencing", label: "settings_section_conferencing", icon: Video },
+  { id: "notifications", label: "settings_section_notifications", icon: Bell },
 ];
 
 export interface SettingsDialogProps {
@@ -175,6 +191,7 @@ export function SettingsDialog({
   defaultSection = "general",
   className,
 }: SettingsDialogProps): React.ReactElement {
+  const { t } = useKloqSettings();
   const [section, setSection] = React.useState<SettingsSection>(defaultSection);
   // Re-sync during render, not in an effect, so a reopen never paints the last pane.
   const [wasOpen, setWasOpen] = React.useState(open);
@@ -208,12 +225,12 @@ export function SettingsDialog({
           onDisconnectAccount={onDisconnectAccount}
           onSetAccountConferencing={onSetAccountConferencing}
           empty={
-            <p className="text-sm text-muted-foreground">No accounts connected.</p>
+            <p className="text-sm text-muted-foreground">{t("settings_accounts_empty")}</p>
           }
         />
         {onAddAccount && (
           <Button variant="outline" size="sm" onClick={onAddAccount}>
-            Add calendar account
+            {t("settings_accounts_add")}
           </Button>
         )}
       </div>
@@ -237,10 +254,8 @@ export function SettingsDialog({
         data-craft-label="Settings — General / Accounts / Conferencing / Notifications"
       >
         <DialogHeader>
-          <DialogTitle>Settings</DialogTitle>
-          <DialogDescription>
-            Preferences are reported to the host — this dialog stores nothing.
-          </DialogDescription>
+          <DialogTitle>{t("settings_title")}</DialogTitle>
+          <DialogDescription>{t("settings_description")}</DialogDescription>
         </DialogHeader>
 
         {wide ? (
@@ -252,13 +267,13 @@ export function SettingsDialog({
           >
             <TabsList
               variant="underline"
-              aria-label="Settings sections"
+              aria-label={t("settings_sections")}
               className="w-44 shrink-0 self-start"
             >
               {SECTIONS.map((s) => (
                 <TabsTab key={s.id} value={s.id}>
                   <s.icon />
-                  {s.label}
+                  {t(s.label)}
                 </TabsTab>
               ))}
             </TabsList>
@@ -277,24 +292,24 @@ export function SettingsDialog({
           // sheet keeps one height while the pane scrolls
           <div className="flex min-h-0 flex-1 flex-col gap-3 px-6 pb-6">
             <Select
-              items={SECTIONS.map((s) => ({ value: s.id, label: s.label }))}
+              items={SECTIONS.map((s) => ({ value: s.id, label: t(s.label) }))}
               value={section}
               onValueChange={(next) => setSection(next as SettingsSection)}
             >
-              <SelectTrigger aria-label="Settings section">
+              <SelectTrigger aria-label={t("settings_section_label")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectPopup>
                 {SECTIONS.map((s) => (
                   <SelectItem key={s.id} value={s.id}>
-                    {s.label}
+                    {t(s.label)}
                   </SelectItem>
                 ))}
               </SelectPopup>
             </Select>
             <div
               role="region"
-              aria-label={SECTIONS.find((s) => s.id === section)?.label}
+              aria-label={t(`settings_section_${section}`)}
               className="min-h-0 flex-1 overflow-y-auto"
             >
               {panes[section]}
@@ -427,11 +442,27 @@ function GeneralSection({
   set: Setter;
   languages: readonly { id: string; label: string }[];
 }): React.ReactElement {
+  const { t, locale } = useKloqSettings();
+  const weekStarts = React.useMemo(() => weekStartOptions(locale), [locale]);
+  const arrowKeys = React.useMemo(
+    () => NAVIGATION_OPTIONS.map((o) => ({ id: o.id, label: t(o.label) })),
+    [t],
+  );
+  const languageOptions = React.useMemo(
+    () =>
+      languages.map((o) =>
+        o.id === "" && o.label === LANGUAGE_OPTIONS[0].label
+          ? { id: o.id, label: t("settings_language_system") }
+          : o,
+      ),
+    [languages, t],
+  );
+
   return (
     <div className="flex flex-col divide-y">
       <Row
-        label="Show weekends"
-        hint="Seven-day week instead of Monday–Friday workweek"
+        label={t("settings_weekends_label")}
+        hint={t("settings_weekends_hint")}
         htmlFor="kloq-pref-weekends"
         inline
       >
@@ -443,8 +474,8 @@ function GeneralSection({
       </Row>
 
       <Row
-        label="Show declined events"
-        hint="Events you've said no to stay on the grid"
+        label={t("settings_declined_label")}
+        hint={t("settings_declined_hint")}
         htmlFor="kloq-pref-declined"
         inline
       >
@@ -456,8 +487,8 @@ function GeneralSection({
       </Row>
 
       <Row
-        label="Show week numbers"
-        hint="ISO week number beside the date"
+        label={t("settings_week_numbers_label")}
+        hint={t("settings_week_numbers_hint")}
         htmlFor="kloq-pref-weeknums"
         inline
       >
@@ -468,38 +499,38 @@ function GeneralSection({
         />
       </Row>
 
-      <Row label="Start week on">
+      <Row label={t("settings_week_start")}>
         <Choice
           fill={stacked}
-          label="Start week on"
-          options={WEEK_START_OPTIONS}
+          label={t("settings_week_start")}
+          options={weekStarts}
           value={String(value.weekStartsOn)}
           onChange={(id) => set("weekStartsOn", Number(id) as WeekStart)}
         />
       </Row>
 
       <Row
-        label="Arrow keys move by"
-        hint="What ← and → step through"
+        label={t("settings_arrow_keys_label")}
+        hint={t("settings_arrow_keys_hint")}
       >
         <Choice
           fill={stacked}
-          label="Arrow keys move by"
-          options={NAVIGATION_OPTIONS}
+          label={t("settings_arrow_keys_label")}
+          options={arrowKeys}
           value={value.navigationKeys}
           onChange={(id) => set("navigationKeys", id as NavigationKeys)}
         />
       </Row>
 
       <Row
-        label="Language"
-        hint="Dates, times and weekday names"
+        label={t("settings_language_label")}
+        hint={t("settings_language_hint")}
         htmlFor="kloq-pref-language"
       >
         <Picker
           id="kloq-pref-language"
-          label="Language"
-          options={languages}
+          label={t("settings_language_label")}
+          options={languageOptions}
           value={value.language}
           onChange={(id) => set("language", id)}
         />
@@ -518,23 +549,26 @@ function ConferencingSection({
   conferencing: readonly ConferencingProvider[];
   onSetAccountConferencing?: (accountId: string, conferencing: string) => void;
 }): React.ReactElement {
+  const { t } = useKloqSettings();
   const registry = useCalendarSources();
   const list = accounts ?? registry.accounts;
   const primary = defaultAccount(list);
+  const options = React.useMemo(
+    () => conferencing.map((c) => ({ id: c.id, label: conferencingName(c, t) })),
+    [conferencing, t],
+  );
 
   if (list.length === 0)
     return (
-      <p className="text-sm text-muted-foreground">
-        Connect an account to choose how meetings are hosted.
-      </p>
+      <p className="text-sm text-muted-foreground">{t("settings_conferencing_empty")}</p>
     );
 
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-muted-foreground">
-        New events use the conferencing set on the account they&rsquo;re created in
-        {primary ? ` — currently ${primary.label}` : ""}. Nothing here mints a
-        link; the host&rsquo;s create path reads the choice and does that.
+        {primary
+          ? t("settings_conferencing_about_current", { account: primary.label })
+          : t("settings_conferencing_about")}
       </p>
       <Separator />
       <div className="flex flex-col divide-y">
@@ -542,11 +576,11 @@ function ConferencingSection({
           <Row
             key={account.id}
             label={account.label}
-            hint={providerLabel(account)}
+            hint={providerLabel(account, t)}
           >
             <Picker
-              label={`Conferencing for ${account.label}`}
-              options={conferencing}
+              label={t("settings_conferencing_for", { account: account.label })}
+              options={options}
               value={account.defaultConferencing ?? conferencing[0]?.id}
               onChange={(id) => {
                 if (onSetAccountConferencing)
@@ -568,11 +602,24 @@ function NotificationsSection({
   value: KloqPreferences;
   set: Setter;
 }): React.ReactElement {
+  const { t } = useKloqSettings();
+  const reminders = React.useMemo(
+    () =>
+      REMINDER_MINUTES.map((minutes) => ({
+        id: String(minutes),
+        label:
+          minutes === 0
+            ? t("settings_default_reminder_at_start")
+            : t.n("settings_default_reminder_minutes", minutes),
+      })),
+    [t],
+  );
+
   return (
     <div className="flex flex-col divide-y">
       <Row
-        label="Desktop notifications"
-        hint="The host asks the browser for permission; the package never does"
+        label={t("settings_desktop_label")}
+        hint={t("settings_desktop_hint")}
         htmlFor="kloq-pref-desktop"
         inline
       >
@@ -584,8 +631,8 @@ function NotificationsSection({
       </Row>
 
       <Row
-        label="Event reminders"
-        hint="Alert before an event starts"
+        label={t("settings_reminders_label")}
+        hint={t("settings_reminders_hint")}
         htmlFor="kloq-pref-reminders"
         inline
       >
@@ -597,22 +644,22 @@ function NotificationsSection({
       </Row>
 
       <Row
-        label="Default reminder"
-        hint="Your app can use this when creating events"
+        label={t("settings_default_reminder_label")}
+        hint={t("settings_default_reminder_hint")}
         htmlFor="kloq-pref-default-reminder"
       >
         <Picker
           id="kloq-pref-default-reminder"
-          label="Default reminder"
-          options={REMINDER_OPTIONS}
+          label={t("settings_default_reminder_label")}
+          options={reminders}
           value={String(value.defaultReminderMinutes)}
           onChange={(id) => set("defaultReminderMinutes", Number(id))}
         />
       </Row>
 
       <Row
-        label="Daily agenda"
-        hint="One summary each morning"
+        label={t("settings_daily_agenda_label")}
+        hint={t("settings_daily_agenda_hint")}
         htmlFor="kloq-pref-agenda"
         inline
       >
@@ -624,12 +671,9 @@ function NotificationsSection({
       </Row>
 
       <SectionLabel as="h3" className="pt-3">
-        Delivery
+        {t("settings_delivery_label")}
       </SectionLabel>
-      <p className="py-2 text-xs text-muted-foreground">
-        These switches record your preferences. kloq surfaces reminders in the
-        calendar; delivering notifications is up to your app.
-      </p>
+      <p className="py-2 text-xs text-muted-foreground">{t("settings_delivery_note")}</p>
     </div>
   );
 }

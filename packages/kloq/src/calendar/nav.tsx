@@ -5,6 +5,7 @@
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { KloqView, ViewDescriptor } from "../lib/calendar-types";
+import type { KloqTranslate } from "../lib/i18n";
 import {
   displayKey,
   resolveKeymap,
@@ -15,6 +16,8 @@ import { formatViewTitle, stepLabel, type StepDirection } from "../lib/navigatio
 import { isNarrowSafe } from "../lib/responsive";
 import { formatDate } from "../lib/date-format";
 import { MonthYearPicker } from "./month-year-picker";
+import { useKloqSettings } from "./settings-context";
+import { viewLabel } from "./view-meta";
 import { cn } from "../lib/utils";
 import { Button } from "../ui/button";
 import { Menu, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "../ui/menu";
@@ -24,22 +27,29 @@ import { EASE_OUT, ms, prefersReducedMotion } from "../lib/springs";
 
 interface ViewOption {
   key: KloqView;
-  label: string;
   action?: KeyActionId;
 }
 
 /** The switcher's presets. Any `number` 2–14 is still a valid `view` prop. */
 export const VIEW_OPTIONS: ViewOption[] = [
-  { key: "day", label: "Day", action: "view-day" },
-  { key: 3, label: "3 days", action: "view-3days" },
-  { key: "week", label: "Week", action: "view-week" },
-  { key: "workweek", label: "Workweek" },
-  { key: "month", label: "Month", action: "view-month" },
-  { key: "year", label: "Year", action: "view-year" },
-  { key: "agenda", label: "Schedule", action: "view-agenda" },
+  { key: "day", action: "view-day" },
+  { key: 3, action: "view-3days" },
+  { key: "week", action: "view-week" },
+  { key: "workweek" },
+  { key: "month", action: "view-month" },
+  { key: "year", action: "view-year" },
+  { key: "agenda", action: "view-agenda" },
 ];
 
-const TIMELINE_OPTION: ViewOption = { key: "timeline", label: "Timeline" };
+const TIMELINE_OPTION: ViewOption = { key: "timeline" };
+
+/** A view's name on the switcher; a day count other than the preset's reads as itself. */
+function viewName(view: KloqView, t: KloqTranslate): string {
+  if (view === "workweek") return t("nav_view_workweek");
+  if (view === "timeline") return t("nav_view_timeline");
+  if (typeof view === "number") return view === 3 ? viewLabel(3, t) : t.n("nav_view_days", view);
+  return viewLabel(view, t);
+}
 
 // the box of a `Button size="xs"`, for measuring a title before it is shown
 const TITLE_METRICS =
@@ -125,6 +135,7 @@ export function CalendarNav({
   keymap,
   className,
 }: CalendarNavProps) {
+  const { t } = useKloqSettings();
   const resolvedKeys = useMemo(() => resolveKeymap(keymap), [keymap]);
   const todayKey = resolvedKeys.byAction["today"];
   // longest first; the slot shows the longest one it has room for
@@ -139,10 +150,7 @@ export function CalendarNav({
     // the current view always stays listed, so the switcher can show what is selected
     return hasView ? all.filter((o) => o.key === viewSetting || hasView(o.key)) : all;
   }, [timeline, viewSetting, hasView]);
-  const viewLabel =
-    typeof viewSetting === "number"
-      ? `${viewSetting} days`
-      : options.find((o) => o.key === viewSetting)?.label ?? "Week";
+  const current = viewName(viewSetting, t);
   const titleRef = useRef<HTMLSpanElement>(null);
   const lastTitle = useRef(title);
 
@@ -207,14 +215,14 @@ export function CalendarNav({
                 )}
                 onClick={onToday}
               >
-                Today
+                {t("nav_today_label")}
               </Button>
             }
           />
           <TooltipPopup>
             <span className="flex items-center gap-1.5">
-              Jump to today{" "}
-              {todayKey ? <Kbd>{displayKey(todayKey)}</Kbd> : null}
+              {t("nav_today_hint")}{" "}
+              {todayKey ? <Kbd>{displayKey(todayKey, t)}</Kbd> : null}
             </span>
           </TooltipPopup>
         </Tooltip>
@@ -248,7 +256,7 @@ export function CalendarNav({
           visible text isn't part of its accessible name breaks speech input */}
       <Menu>
         <MenuTrigger
-          aria-label={`${viewLabel}, calendar view`}
+          aria-label={t("nav_view_switcher", { view: current })}
           render={
             <Button
               variant="outline"
@@ -261,7 +269,7 @@ export function CalendarNav({
             />
           }
         >
-          {viewLabel}
+          {current}
           <ChevronDown aria-hidden />
         </MenuTrigger>
         <MenuPopup align="end">
@@ -282,16 +290,19 @@ export function CalendarNav({
                 >
                   <span className="flex items-center gap-3">
                     <span className="flex-1">
-                      {typeof viewSetting === "number" && typeof opt.key === "number"
-                        ? `${viewSetting} days`
-                        : opt.label}
+                      {viewName(
+                        typeof viewSetting === "number" && typeof opt.key === "number"
+                          ? viewSetting
+                          : opt.key,
+                        t,
+                      )}
                     </span>
                     {unavailable ? (
                       <span className="text-xs text-muted-foreground">
-                        too narrow
+                        {t("nav_view_too_narrow")}
                       </span>
                     ) : hint ? (
-                      <Kbd>{displayKey(hint)}</Kbd>
+                      <Kbd>{displayKey(hint, t)}</Kbd>
                     ) : null}
                   </span>
                 </MenuRadioItem>
@@ -315,7 +326,8 @@ function StepButton({
   onStep: (dir: StepDirection) => void;
   hint?: string | null;
 }) {
-  const label = stepLabel(view, dir);
+  const { t } = useKloqSettings();
+  const label = stepLabel(view, dir, t);
   const Icon = dir < 0 ? ChevronLeft : ChevronRight;
 
   return (
@@ -347,7 +359,7 @@ function StepButton({
       />
       <TooltipPopup>
         <span className="flex items-center gap-1.5">
-          {label} <Kbd>{hint ? displayKey(hint) : dir < 0 ? "←" : "→"}</Kbd>
+          {label} <Kbd>{hint ? displayKey(hint, t) : dir < 0 ? "←" : "→"}</Kbd>
         </span>
       </TooltipPopup>
     </Tooltip>

@@ -19,6 +19,7 @@ import { EVENT_COLORS } from "./event-block";
 import {
   accountDefaultCalendar,
   conferencingLabel,
+  conferencingName,
   CONFERENCING_PROVIDERS,
   disconnectAccount,
   groupByAccount,
@@ -40,6 +41,7 @@ import { Checkbox } from "../ui/checkbox";
 import { SegmentedControl, SegmentedControlItem } from "../ui/segmented-control";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
+import { useKloqSettings } from "./settings-context";
 
 const PROVIDER_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   google: Mail,
@@ -103,10 +105,11 @@ export function CalendarList({
   onSetAccountConferencing,
   onSetDefaultAccount,
   onDisconnectAccount,
-  heading = "Calendars",
+  heading,
   empty = null,
   className,
 }: CalendarListProps): React.ReactElement | null {
+  const { t } = useKloqSettings();
   const registry = useCalendarSources();
   const resolvedAccounts = accounts ?? registry.accounts;
   const resolvedSources = sources ?? registry.sources;
@@ -171,7 +174,7 @@ export function CalendarList({
     >
       {heading !== null && (
         <h2 className="font-heading px-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-          {heading}
+          {heading === undefined ? t("calendars_heading") : heading}
         </h2>
       )}
 
@@ -194,7 +197,7 @@ export function CalendarList({
 
           {group.calendars.length === 0 ? (
             <p className="px-1 py-1 text-xs text-muted-foreground">
-              No calendars
+              {t("calendars_empty")}
             </p>
           ) : (
             <ul className="flex flex-col">
@@ -231,7 +234,8 @@ function AccountHeader({
   onMakeDefault: (accountId: string) => void;
   onDisconnect: (accountId: string) => void;
 }): React.ReactElement {
-  const conference = conferencingLabel(account, conferencing);
+  const { t } = useKloqSettings();
+  const conference = conferencingLabel(account, conferencing, t);
   const landing = accountDefaultCalendar(account, calendars);
 
   return (
@@ -262,13 +266,14 @@ function AccountHeader({
             <TooltipTrigger
               render={
                 <Badge variant="outline" size="sm">
-                  Default
+                  {t("calendars_account_default_label")}
                 </Badge>
               }
             />
             <TooltipPopup>
-              New events land in this account
-              {landing ? ` — ${landing.name}` : ""}
+              {landing
+                ? t("calendars_account_default_hint_in", { calendar: landing.name })
+                : t("calendars_account_default_hint")}
             </TooltipPopup>
           </Tooltip>
         )}
@@ -280,7 +285,7 @@ function AccountHeader({
             onClick={() => onMakeDefault(account.id)}
             className={cn(REVEAL, "group-hover/account:opacity-100 group-focus-within/account:opacity-100")}
           >
-            Set default
+            {t("calendars_account_set_default")}
           </Button>
         )}
 
@@ -291,7 +296,7 @@ function AccountHeader({
                 <Button
                   variant="ghost"
                   size="icon-xs"
-                  aria-label={`Disconnect ${account.label}`}
+                  aria-label={t("calendars_account_disconnect_label", { account: account.label })}
                   onClick={() => onDisconnect(account.id)}
                   className={cn(
                     REVEAL,
@@ -302,36 +307,36 @@ function AccountHeader({
                 </Button>
               }
             />
-            <TooltipPopup>Disconnect — removes its calendars</TooltipPopup>
+            <TooltipPopup>{t("calendars_account_disconnect_hint")}</TooltipPopup>
           </Tooltip>
         )}
 
         {!actions && (
           <span className="shrink-0 text-3xs text-muted-foreground uppercase">
-            {providerLabel(account)}
+            {providerLabel(account, t)}
           </span>
         )}
       </div>
 
       {actions ? (
         <div className="flex flex-wrap items-center justify-between gap-1.5 pl-7">
-          <span className="text-2xs text-muted-foreground">{providerLabel(account)}</span>
+          <span className="text-2xs text-muted-foreground">{providerLabel(account, t)}</span>
           <Select
-            items={conferencing.map((c) => ({ value: c.id, label: c.label }))}
+            items={conferencing.map((c) => ({ value: c.id, label: conferencingName(c, t) }))}
             value={account.defaultConferencing ?? conferencing[0]?.id}
             onValueChange={(id) => id && onSetConferencing(account.id, id as string)}
           >
             <SelectTrigger
               size="xs"
               className="w-auto min-w-28"
-              aria-label={`Default conferencing for ${account.label}`}
+              aria-label={t("calendars_account_conferencing", { account: account.label })}
             >
               <SelectValue />
             </SelectTrigger>
             <SelectPopup size="xs">
               {conferencing.map((c) => (
                 <SelectItem key={c.id} value={c.id}>
-                  {c.label}
+                  {conferencingName(c, t)}
                 </SelectItem>
               ))}
             </SelectPopup>
@@ -388,6 +393,7 @@ function CalendarRow({
   onToggle: (cal: CalendarSource) => void;
   onMakeDefault?: (cal: CalendarSource) => void;
 }): React.ReactElement {
+  const { t } = useKloqSettings();
   const visible = isVisible(calendar);
   const swatch = EVENT_COLORS[calendar.color];
 
@@ -421,13 +427,11 @@ function CalendarRow({
             <TooltipTrigger
               render={
                 <span className="shrink-0 text-muted-foreground">
-                  <Lock className="size-3" aria-label="Read-only" />
+                  <Lock className="size-3" aria-label={t("calendars_read_only_label")} />
                 </span>
               }
             />
-            <TooltipPopup>
-              Read-only — events can&rsquo;t be edited here
-            </TooltipPopup>
+            <TooltipPopup>{t("calendars_read_only_hint")}</TooltipPopup>
           </Tooltip>
         )}
       </label>
@@ -437,11 +441,11 @@ function CalendarRow({
           <TooltipTrigger
             render={
               <Badge variant="outline" size="sm">
-                Default
+                {t("calendars_default_label")}
               </Badge>
             }
           />
-          <TooltipPopup>New events land here</TooltipPopup>
+          <TooltipPopup>{t("calendars_default_hint")}</TooltipPopup>
         </Tooltip>
       ) : (
         onMakeDefault &&
@@ -452,7 +456,7 @@ function CalendarRow({
             onClick={() => onMakeDefault(calendar)}
             className={cn(REVEAL, "group-hover/cal:opacity-100 group-focus-within/cal:opacity-100")}
           >
-            Set default
+            {t("calendars_set_default")}
           </Button>
         )
       )}

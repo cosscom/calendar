@@ -5,6 +5,7 @@
 
 import { isDateOnly, parseInstant, type CalEvent, type Reminder } from "./calendar-types";
 import { MINUTES_PER_DAY, MS_PER_MINUTE } from "./date-math";
+import { EN_T, type KloqTranslate } from "./i18n";
 export { MINUTES_PER_DAY };
 
 const MINUTES_PER_HOUR = 60;
@@ -135,17 +136,10 @@ export function splitReminderUnit(minutes: number): {
   return { amount: abs / best.minutes, unit: best.unit };
 }
 
-const singular: Record<ReminderUnit, string> = {
-  minutes: "minute",
-  hours: "hour",
-  days: "day",
-  weeks: "week",
-};
-
 /** "10 minutes", "1 hour", "2 weeks". */
-export function formatReminderOffset(minutes: number): string {
+export function formatReminderOffset(minutes: number, t: KloqTranslate = EN_T): string {
   const { amount, unit } = splitReminderUnit(minutes);
-  return `${amount} ${amount === 1 ? singular[unit] : unit}`;
+  return t.n(`reminders_${unit}`, amount);
 }
 
 interface DescribeReminderOptions {
@@ -157,24 +151,31 @@ interface DescribeReminderOptions {
 export function describeReminder(
   reminder: Reminder,
   opts: DescribeReminderOptions = {},
+  t: KloqTranslate = EN_T,
 ): string {
   const r = normalizeReminder(reminder) ?? { minutesBefore: 0 };
+  const offset = formatReminderOffset(r.minutesBefore, t);
   const base =
     r.minutesBefore === 0
-      ? "At time of event"
-      : `${formatReminderOffset(r.minutesBefore)} ${r.minutesBefore > 0 ? "before" : "after"}`;
-  return opts.withMethod && r.method === "email" ? `${base} · email` : base;
+      ? t("reminders_at_time")
+      : r.minutesBefore > 0
+        ? t("reminders_before", { offset })
+        : t("reminders_after", { offset });
+  return opts.withMethod && r.method === "email"
+    ? t("reminders_with_email", { reminder: base })
+    : base;
 }
 
 /** "10 minutes before", or "3 reminders" once there's more than one. */
 export function describeReminders(
   list: readonly Reminder[] | undefined,
   opts: DescribeReminderOptions = {},
+  t: KloqTranslate = EN_T,
 ): string {
   const rs = normalizeReminders(list);
-  if (rs.length === 0) return "No reminders";
-  if (rs.length === 1) return describeReminder(rs[0], opts);
-  return `${rs.length} reminders`;
+  if (rs.length === 0) return t("reminders_none");
+  if (rs.length === 1) return describeReminder(rs[0], opts, t);
+  return t.n("reminders_count", rs.length);
 }
 
 /** "15" + "minutes" → 15. `null` for anything that isn't a whole positive amount inside the bound. */

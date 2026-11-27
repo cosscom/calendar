@@ -35,6 +35,13 @@ import {
 } from "./timezone";
 import { MINUTES_PER_DAY } from "./date-math";
 import { createVerticalAxis, type KloqAxis } from "./axis";
+import {
+  createTranslator,
+  EN_T,
+  type KloqMessages,
+  type KloqTranslate,
+  type KloqTranslator,
+} from "./i18n";
 
 /** Config as a host passes it — every field optional. */
 export interface KloqConfig {
@@ -63,6 +70,18 @@ export interface KloqConfig {
   locale?: string;
   /** Force a 12- or 24-hour clock; omit and the locale decides. */
   hour12?: boolean;
+  /**
+   * Overrides for the calendar's own strings, any subset of the keys in `EN`.
+   * Missing keys read in English. Pass a stable object.
+   */
+  messages?: KloqMessages;
+  /**
+   * Your i18n library's own lookup, for strings that live in its catalogue
+   * rather than in `messages` — i18next's `t` as is. Called with the calendar's
+   * key and the values for its `{{placeholders}}`; return the key or `""` for a
+   * string you do not have and it reads in English. Pass a stable function.
+   */
+  t?: KloqTranslator;
   /** Draw the calendar in this IANA zone instead of the browser's; unknown ids fall back. */
   displayTimeZone?: string;
   /**
@@ -97,6 +116,8 @@ export interface KloqSettings {
   readonly locale?: string;
   readonly hour12?: boolean;
   readonly timeFormat: TimeFormatOptions;
+  /** The calendar's strings: `t("key")`, `t.n("key", count)`, `t.list([...])`. */
+  readonly t: KloqTranslate;
 
   /**
    * The zone the grid is drawn in; always a real IANA id.
@@ -143,7 +164,10 @@ export interface KloqSettings {
 
 /** The values `<Kloq>` uses when a host passes nothing. */
 export const DEFAULT_CONFIG: Required<
-  Omit<KloqConfig, "locale" | "hour12" | "displayTimeZone" | "timeZones" | "makeId">
+  Omit<
+    KloqConfig,
+    "locale" | "hour12" | "messages" | "t" | "displayTimeZone" | "timeZones" | "makeId"
+  >
 > = {
   hourHeight: 64,
   density: DEFAULT_DENSITY,
@@ -207,6 +231,11 @@ export function createSettings(config: KloqConfig = {}): KloqSettings {
     hour12: config.hour12,
   };
 
+  const t =
+    config.locale === undefined && config.messages === undefined && config.t === undefined
+      ? EN_T
+      : createTranslator({ locale: config.locale, messages: config.messages, t: config.t });
+
   // displayZone's undefined is load-bearing: helpers treat it as the browser's wall clock.
   const browser = localZone();
   const hasDisplayZone =
@@ -237,6 +266,7 @@ export function createSettings(config: KloqConfig = {}): KloqSettings {
     locale: config.locale,
     hour12: config.hour12,
     timeFormat,
+    t,
 
     axis,
     minutesToPx: (min) => axis.toPx(min),
@@ -256,7 +286,7 @@ export function createSettings(config: KloqConfig = {}): KloqSettings {
     toDisplay: (t) => displayDate(t, displayZone),
     fromDisplay: (d) => (displayZone ? unzonedInstant(d, displayZone) : d.getTime()),
     displayNow: () => displayDate(Date.now(), displayZone),
-    zoneLabel: (at) => zoneAbbr(at ?? Date.now(), timeZone),
+    zoneLabel: (at) => zoneAbbr(at ?? Date.now(), timeZone, config.locale),
   };
 }
 

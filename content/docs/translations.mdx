@@ -1,0 +1,227 @@
+---
+title: Translations
+description: English by default. Override any string with messages, or hand the calendar your i18n library's own t.
+---
+
+kloq ships in English and nothing else. Every string it prints — labels,
+tooltips, menu items, accessible names, the sentences a screen reader hears
+after a drag — is a key in one typed dictionary, and you can replace any of
+them. Keys you leave alone stay English.
+
+This one is live. The German is about fifty overrides passed in from this page,
+not something the package carries — open an event or right-click the grid to
+see how far they reach, and where the English shows through:
+
+<TranslationsDemo />
+
+There are two ways in. Use whichever matches where your strings already live.
+
+<Callout title="Installing in pieces">
+  The dictionary and both props belong to `core`. Every piece reads its
+  strings through it, so one `messages` or `t` on `<Kloq>` covers whichever
+  pieces you installed. See [Pick your pieces](/docs/registry#pick-your-pieces).
+</Callout>
+
+## messages — a dictionary of overrides
+
+`messages` takes any subset of the keys. It is a plain object of strings, so
+it can be a JSON file, or cross from a server component to a client one.
+
+```tsx
+<Kloq
+  messages={{
+    nav_today_label: "Now",
+    event_untitled: "(no title)",
+    panel_create: "Save booking",
+  }}
+/>
+```
+
+Keep the object at module level or memoise it. It is compared by content, so
+an inline literal is safe, but it is compared on every render.
+
+## t — your i18n library's lookup
+
+If your translations already live in an i18n library, pass its lookup and the
+calendar asks it for every string. Nothing to copy into a prop, and a language
+change is whatever your library already does.
+
+```tsx
+import { useTranslation } from "react-i18next";
+
+const { t, i18n } = useTranslation("kloq");
+
+<Kloq locale={i18n.language} t={t} />
+```
+
+```ts
+type KloqTranslator = (
+  key: string,
+  values?: Record<string, string | number>,
+) => string;
+```
+
+- It is called as `t(key, values)` — the key, and the values for that
+  string's placeholders.
+- Return the key itself, an empty string or nothing for a string you do not
+  have, and that one reads in English. A `t` that throws is treated the same.
+- When both props have a key, `messages` wins — so `messages` can patch one
+  label on top of a full translation that comes through `t`.
+- Pass a stable function, the one a hook gives you. An inline arrow is a new
+  function every render, and the calendar rebuilds its settings for each one.
+
+Dates, times, weekday and month names are not strings in the dictionary. They
+come from `Intl` and follow [`locale`](/docs/api), so a translated calendar
+sets `locale` as well.
+
+## With i18next
+
+The dictionary is written in i18next's JSON format, so the calendar is one
+more namespace in a project that already uses it.
+
+**1. Add the English as a namespace.** From npm it ships as a JSON file,
+`@kloq/kloq/messages/en.json`: copy it next to your other English files as
+`locales/en/kloq.json`. With the source install, `EN` is the same object, so
+write it out once:
+
+```ts title="scripts/kloq-messages.ts"
+import { writeFileSync } from "node:fs";
+import { EN } from "@/components/kloq/lib/messages/en";
+
+writeFileSync("locales/en/kloq.json", `${JSON.stringify(EN, null, 2)}\n`);
+```
+
+**2. Translate it like everything else.** Whatever turns your English files
+into the other languages — translators, a TMS, a script — sees `kloq.json` as
+one more file. A locale that has not been translated yet can be empty; missing
+keys fall back to English.
+
+```json title="locales/de/kloq.json"
+{
+  "nav_today_label": "Heute",
+  "announce_moved_to": "{{event}} verschoben auf {{when}}",
+  "count_events_one": "{{count}} Termin",
+  "count_events_other": "{{count}} Termine"
+}
+```
+
+**3. Pass the namespace's `t`.**
+
+```tsx
+const { t, i18n } = useTranslation("kloq");
+
+<Kloq locale={i18n.language} t={t} />
+```
+
+<Callout title="escapeValue">
+  The calendar hands event titles and other text to `t` as values. Initialise
+  i18next with `interpolation: { escapeValue: false }`, as React apps do, or
+  "Tom & Jerry" is announced as "Tom &amp;amp; Jerry".
+</Callout>
+
+A library with another message syntax works through a small adapter: write a
+function of that shape which looks the key up and fills the values in.
+
+## The format
+
+| | Convention | Example |
+| --- | --- | --- |
+| Keys | Flat `snake_case`, starting with where the string appears. | `panel_create`, `agenda_empty_title` |
+| Placeholders | `{{name}}`. Keep every one the English has; put it wherever the sentence needs it. | `"{{event}} moved to {{when}}"` |
+| Plurals | One key per form, suffixed. | `count_events_one`, `count_events_other` |
+
+A string with a count comes in forms. English has two; a language with more
+adds `_zero`, `_two`, `_few` and `_many`, and one without a singular supplies
+only `_other`.
+
+```json title="locales/ru/kloq.json"
+{
+  "count_events_one": "{{count}} событие",
+  "count_events_few": "{{count}} события",
+  "count_events_many": "{{count}} событий",
+  "count_events_other": "{{count}} события"
+}
+```
+
+With `messages`, the calendar picks the form itself, by `Intl.PluralRules` for
+your `locale`. With `t`, it asks for the base key with `count` among the
+values — `t("count_events", { count: 3 })` — and your library picks. A count
+you have not translated is counted the English way, whatever the `locale`.
+
+## Finding a key
+
+`EN` is the English dictionary, exported from the package, and `KloqMessages`
+is typed from it: your editor completes every key and rejects one that does
+not exist.
+
+```ts
+import { EN, type KloqMessages } from "@/components/kloq";
+
+const messages: KloqMessages = {
+  agenda_empty_title: "Nothing booked",
+};
+
+console.log(Object.keys(EN).length); // every key there is
+```
+
+| Prefix | Where the strings appear |
+| --- | --- |
+| `nav_` | The toolbar: Today, the view switcher, the month picker. |
+| `view_` / `step_` | View names, and the previous / next buttons. |
+| `grid_` | The time grid: event blocks, the all-day lane, the hour gutter. |
+| `month_` / `year_` / `agenda_` / `timeline_` | Those views. |
+| `panel_` / `recurrence_` / `scope_` | The event editor, its repeat builder, and the this / following / all chooser. |
+| `menu_` | The right-click menus. |
+| `palette_` / `quick_add_` / `move_to_` | ⌘K, quick add and move-to. |
+| `shortcuts_` / `keys_` | The shortcuts sheet and the remappable actions. |
+| `settings_` / `calendars_` | The settings dialog and the calendar list. |
+| `announce_` | What a screen reader hears after a move, a resize, an undo. |
+| `count_` / `duration_` / `reminders_` / `guests_` / `rrule_` | Shared phrases: counts, durations, reminders, guests, the recurrence summary. |
+
+`KloqLocaleMessages` is the same shape with every key required, so the
+compiler tells you what a full translation still lacks.
+
+## Outside \<Kloq\>
+
+`SettingsDialog` and `CalendarList` follow the `<Kloq>` they are rendered
+inside. Rendered on their own, wrap them in `KloqLocale`, which takes the same
+`locale`, `messages`, `t` and `hour12`:
+
+```tsx
+import { KloqLocale } from "@/components/kloq";
+
+<KloqLocale locale={i18n.language} t={t}>
+  <SettingsDialog {...props} />
+</KloqLocale>
+```
+
+## Your own components
+
+`useKloqSettings().t` is the lookup the calendar itself uses — your
+`messages` and your `t` already applied — for a slot or a plugin that wants
+to match it.
+
+```tsx
+const { t } = useKloqSettings();
+
+t("event_untitled");                 // "Untitled"
+t("announce_deleted", { event });    // "Standup deleted"
+t.n("count_events", 3);              // "3 events"
+t.list(["Mon", "Wed", "Fri"]);       // "Mon, Wed and Fri"
+```
+
+Helpers that print the calendar's own names take it as their last argument:
+`viewLabel(key, t)`, `keyActionLabel(id, t)`, `stepLabel(view, dir, t)`,
+`describeRRule(rule, { t })`, `describeReminder(reminder, {}, t)`,
+`summaryLabel(attendees, t)`.
+
+## What stays English
+
+- **Quick add and move-to parsing.** "lunch tomorrow 1pm" and "next tuesday"
+  are read by an English grammar. The text around the field is translated;
+  what you type is not understood in another language. The example phrases
+  are keys (`quick_add_placeholder`, `move_to_placeholder`) so you can swap
+  them.
+- **Design mode.** It is a developer tool.
+- **Your data.** Event titles, calendar and account names, and commands you
+  register in ⌘K are printed as written.

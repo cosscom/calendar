@@ -150,11 +150,11 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
     document.body.setAttribute("data-cal-refused", "");
     if (s.refusedSaid) return;
     s.refusedSaid = true;
-    optsRef.current.announce?.(announceRefused(gesture, e));
+    optsRef.current.announce?.(announceRefused(gesture, e, g().t));
   }
 
   function refuseRelease(gesture: RefusedGesture, e?: PlacedEvent) {
-    optsRef.current.announce?.(announceRefused(gesture, e), "assertive");
+    optsRef.current.announce?.(announceRefused(gesture, e, g().t), "assertive");
   }
 
   // the release backstop: runs off the memo so a stale probe can never answer it
@@ -438,7 +438,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
     laneDraft.style.left = `${d.vLeft}px`;
     laneDraft.style.width = `${d.vWidth}px`;
     const label = laneDraft.querySelector<HTMLElement>("[data-slot=draft-label]");
-    if (label) setText(label, formatDaySpan(lo, hi, optsRef.current.view.namesShort));
+    if (label) setText(label, formatDaySpan(lo, hi, optsRef.current.view.namesShort, g().t));
   }
 
   // grid draft → lane chip: FLIP from the grid draft's rect while the grid draft hides
@@ -1415,7 +1415,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
 
   // a create refused at the threshold: nothing written yet, so no draft, no drag:start, no drag:end
   function standDownCreate(d: CreateDrag | LaneCreateDrag) {
-    if (!s.refusedSaid) optsRef.current.announce?.(announceRefused("create"));
+    if (!s.refusedSaid) optsRef.current.announce?.(announceRefused("create", undefined, g().t));
     cleanup(d);
     optsRef.current.draftRef.current?.setAttribute("hidden", "");
     optsRef.current.laneDraftRef.current?.setAttribute("hidden", "");

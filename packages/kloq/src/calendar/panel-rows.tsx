@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from "react";
+import { Fragment, type ReactNode, type Ref } from "react";
 import { cn } from "../lib/utils";
 import { EASE_OUT, prefersReducedMotion } from "../lib/springs";
 
@@ -97,6 +97,35 @@ export function ReadOnlyRow({
       <span className="min-w-0 flex-1 break-words">{children}</span>
     </div>
   );
+}
+
+const SLOT = /\{(\w+)\}/;
+
+/**
+ * A translated sentence with nodes in it — "{{input}} occurrences" around a number field.
+ * The caller fills each placeholder with its own name in single braces, and each such
+ * `{slot}` of `message` becomes its node and the words between go through `text`,
+ * so a language puts the field where it reads. A slot the message drops still renders, last.
+ */
+export function fillSlots(
+  message: string,
+  slots: Record<string, ReactNode>,
+  text: (words: string) => ReactNode = (words) => words,
+): ReactNode[] {
+  const left = new Set(Object.keys(slots));
+  const out = message.split(SLOT).map((piece, i) => {
+    if (i % 2 === 0) return <Fragment key={i}>{text(piece)}</Fragment>;
+    // keyed by name: a plural form that moves the field must not remount it mid-typing
+    return left.delete(piece) ? <Fragment key={piece}>{slots[piece]}</Fragment> : null;
+  });
+  for (const name of left) out.push(<Fragment key={name}>{slots[name]}</Fragment>);
+  return out;
+}
+
+/** `fillSlots` text for a row of controls: the gap spaces the words, so they are trimmed. */
+export function rowWords(words: string): ReactNode {
+  const trimmed = words.trim();
+  return trimmed ? <span className="text-2xs text-muted-foreground">{trimmed}</span> : null;
 }
 
 /** The small uppercase heading that splits an overlay into sections. */

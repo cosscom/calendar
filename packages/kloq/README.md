@@ -359,6 +359,8 @@ Every one of these is a prop; the old module constants (`HOUR_HEIGHT`,
 | `minEventMinutes` | `number` | `15` | Shortest event a drag can produce. |
 | `locale` | `string` | — | BCP 47 tag for every date and time label. Omit for `en-US`. |
 | `hour12` | `boolean` | — | Force a 12- or 24-hour clock; omit and the locale decides. |
+| `messages` | `KloqMessages` | — | Overrides for the calendar's own strings — any subset of the keys in `EN`. English for the rest. |
+| `t` | `(key, values?) => string` | — | Your i18n library's own lookup, i18next's `t` as is. Return the key for a string you do not have. |
 
 `dayStartHour`/`dayEndHour` **clip** the day: `<Kloq dayStartHour={7}
 dayEndHour={20} />` draws 7am–8pm, the canvas is 13 hours tall, drags clamp to

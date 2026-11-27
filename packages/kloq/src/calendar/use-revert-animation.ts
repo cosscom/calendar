@@ -4,6 +4,7 @@ import { entriesFor } from "../lib/recurrence";
 import { announceReverted } from "../lib/announce";
 import { ms, prefersReducedMotion, SPRING, SPRING_MS } from "../lib/springs";
 import type { Announce } from "./live-region";
+import { useKloqSettings } from "./settings-context";
 
 export function useRevertAnimation({
   registry,
@@ -14,10 +15,11 @@ export function useRevertAnimation({
   announce: Announce;
   eventOf: (id: string) => { title?: string };
 }) {
+  const { t } = useKloqSettings();
   return useCallback((ids: string[]) => {
     // assertive: with reduced motion the shake is gone and this is the only signal
     announce(
-      announceReverted(ids.map((id) => eventOf(id))),
+      announceReverted(ids.map((id) => eventOf(id)), t),
       "assertive",
     );
     if (prefersReducedMotion()) return;
@@ -74,5 +76,5 @@ export function useRevertAnimation({
         }
       }),
     );
-   }, [registry, announce, eventOf]);
+   }, [registry, announce, eventOf, t]);
 }

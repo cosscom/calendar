@@ -32,6 +32,7 @@ import {
 import { viewKind } from "../lib/view";
 import { capabilitiesOf } from "./view-registry";
 import { createSettings, type KloqConfig } from "../lib/calendar-config";
+import type { KloqMessages } from "../lib/i18n";
 import { configureStorage, type StorageSetting } from "../lib/storage";
 import { PortalContainerProvider, usePortalContainer } from "../lib/portal-container";
 
@@ -114,6 +115,7 @@ import {
   announceColor,
   announceDeleted,
   announceDuplicated,
+  announceDuplicatedMany,
   announceRedo,
   announceResized,
   announceUndo,
@@ -300,6 +302,25 @@ function PluginProviders({
   );
 }
 
+/**
+ * The same object for as long as its contents are the same, so a host that
+ * writes `messages={{ ... }}` inline does not rebuild the settings every render.
+ */
+function useStableMessages(messages: KloqMessages | undefined): KloqMessages | undefined {
+  const [held, setHeld] = useState(messages);
+  if (held === messages) return held;
+  if (held && messages) {
+    const keys = Object.keys(messages) as (keyof KloqMessages)[];
+    if (
+      keys.length === Object.keys(held).length &&
+      keys.every((key) => held[key] === messages[key])
+    )
+      return held;
+  }
+  setHeld(messages);
+  return messages;
+}
+
 export function CalendarApp({
   weekStartsOn = 1,
   components,
@@ -323,10 +344,13 @@ export function CalendarApp({
   minEventMinutes,
   locale,
   hour12,
+  messages: messagesProp,
+  t,
   displayTimeZone,
   timeZones,
   ...storeProps
 }: KloqProps = {}) {
+  const messages = useStableMessages(messagesProp);
   const plugins = useMemo(() => resolvePlugins(pluginsProp), [pluginsProp]);
   const slots = useMemo<KloqSlots>(() => {
     const merged: KloqSlots = { ...CORE_COMPONENTS };
@@ -401,6 +425,8 @@ export function CalendarApp({
         minEventMinutes,
         locale,
         hour12,
+        messages,
+        t,
         displayTimeZone,
         timeZones,
       }),
@@ -416,10 +442,18 @@ export function CalendarApp({
       minEventMinutes,
       locale,
       hour12,
+      messages,
+      t,
       displayTimeZone,
       zonesKey,
     ],
   );
+  // the portals live under <body>, outside the root: they carry the language themselves
+  useLayoutEffect(() => {
+    if (!portalEl) return;
+    if (locale) portalEl.setAttribute("lang", locale);
+    else portalEl.removeAttribute("lang");
+  }, [portalEl, locale]);
   return (
     <PortalContainerProvider value={portalEl}>
     <SettingsProvider value={settings}>
@@ -936,7 +970,10 @@ function CalendarAppInner({
         ? {
             day:
               p.endDayIndex !== undefined && p.endDayIndex !== p.dayIndex
-                ? `${view.namesLong[p.dayIndex] ?? ""} to ${view.namesLong[p.endDayIndex] ?? ""}`
+                ? g.t("announce_range", {
+                    first: view.namesLong[p.dayIndex] ?? "",
+                    last: view.namesLong[p.endDayIndex] ?? "",
+                  })
                 : view.namesLong[p.dayIndex],
             allDay: true,
           }
@@ -968,6 +1005,7 @@ function CalendarAppInner({
     selectedId,
     count: selection.count,
     announce,
+    t: g.t,
   });
 
   const handleReverted = useRevertAnimation({ registry, announce, eventOf });
@@ -1084,11 +1122,11 @@ function CalendarAppInner({
   };
   const undo = withHistory(
     controlled ? (onUndo ?? (() => {})) : history.undo,
-    announceUndo(),
+    announceUndo(g.t),
   );
   const redo = withHistory(
     controlled ? (onRedo ?? (() => {})) : history.redo,
-    announceRedo(),
+    announceRedo(g.t),
   );
 
   // announcement + post-delete focus wrapped around the selection handle once, not at each call site
@@ -1119,7 +1157,7 @@ function CalendarAppInner({
                 deleteOccurrence(master, occurrence, scope),
               );
               selection.clear();
-              announce(announceDeleted([master]));
+              announce(announceDeleted([master], g.t));
               requestAnimationFrame(() => focusEvent(next));
             });
             return;
@@ -1138,22 +1176,21 @@ function CalendarAppInner({
           requested.filter((id) => removedIds.has(withoutSegment(id))),
         );
         selection.remove(ids);
-        announce(announceDeleted(targets));
+        announce(announceDeleted(targets, g.t));
         requestAnimationFrame(() => focusEvent(next));
       },
       recolor: (color) => {
         selection.recolor(color);
-        announce(announceColor(selection.selectedEvents(), color));
+        announce(announceColor(selection.selectedEvents(), color, g.t));
       },
       duplicate: () => {
         const events = selection.selectedEvents();
         selection.duplicate();
-        if (events.length === 1) announce(announceDuplicated(events[0], {}));
-        else if (events.length > 1)
-          announce(`${events.length} events duplicated`);
+        if (events.length === 1) announce(announceDuplicated(events[0], {}, g.t));
+        else if (events.length > 1) announce(announceDuplicatedMany(events.length, g.t));
       },
     }),
-    [selection, order, calendarStore, announce, focusEvent, askScope],
+    [selection, order, calendarStore, announce, focusEvent, askScope, g.t],
   );
 
   const [commandOpen, setCommandOpen] = useState(false);
@@ -1412,6 +1449,7 @@ function CalendarAppInner({
           const ev = calendarStore.get(masterIdOf(id));
           if (ev) onEventDoubleClick(ev, id);
         }}
+        lang={g.locale}
         className={cn("flex h-full flex-col overflow-hidden", scheme, className)}
         style={
           {
@@ -1429,7 +1467,11 @@ function CalendarAppInner({
           ref={surfaceRef}
           role="region"
           tabIndex={-1}
-          aria-label={ready ? `${viewLabel(viewSetting)}, ${rangeLabel}` : viewLabel(viewSetting)}
+          aria-label={
+            ready
+              ? g.t("announce_view", { view: viewLabel(viewSetting, g.t), range: rangeLabel })
+              : viewLabel(viewSetting, g.t)
+          }
           /* no focus ring: a landing pad, never tabbed to */
           className="relative isolate flex min-h-0 flex-1 flex-col outline-none">
           {/* not ready = no date to print yet: the structure at its final size, nothing that names a day */}
@@ -1586,9 +1628,11 @@ function CalendarAppInner({
                     start,
                     end: instantPlus(start, endMin - startMin, g.displayZone),
                   },
-                  announceResized(selectedEvent.source, {
-                    time: g.formatRange(startMin, endMin),
-                  }),
+                  announceResized(
+                    selectedEvent.source,
+                    { time: g.formatRange(startMin, endMin) },
+                    g.t,
+                  ),
                 );
               }}
               onClose={closePanel}

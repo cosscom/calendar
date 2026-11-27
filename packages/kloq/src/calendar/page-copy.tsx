@@ -5,6 +5,7 @@ import { isoWeek } from "../lib/navigation";
 import { cn } from "../lib/utils";
 import { AllDayLane, AllDayLaneFrame } from "./all-day-lane";
 import { GutterZoneLabels } from "./gutter-zone-labels";
+import { useKloqSettings } from "./settings-context";
 import { ZONE_CAPTION } from "./multi-tz-gutter";
 import { useSlots } from "./slots";
 import { GutterDateProvider, gutterDateFor } from "./time-gutter";
@@ -24,6 +25,7 @@ export function DayHeaderRow({
   onTimeZonesClick?: () => void;
 }) {
   const C = useSlots();
+  const g = useKloqSettings();
   return (
     <div
       data-pager-strip
@@ -34,10 +36,10 @@ export function DayHeaderRow({
       <div data-pager-gutter className="absolute inset-y-0 left-0 flex w-(--kloq-gutter-width) flex-col items-stretch justify-center gap-0.5">
         {showWeekNumbers && view.days.length > 0 ? (
           <abbr
-            title={`ISO week ${isoWeek(view.days[0])}`}
+            title={g.t("app_week_title", { week: isoWeek(view.days[0]) })}
             className={cn(ZONE_CAPTION, "self-center no-underline")}
           >
-            W{isoWeek(view.days[0])}
+            {g.t("app_week_short", { week: isoWeek(view.days[0]) })}
           </abbr>
         ) : null}
         <GutterZoneLabels day={gutterDate} onPress={onTimeZonesClick} />

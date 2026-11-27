@@ -73,7 +73,7 @@ export function useQuickCreate({
         constraints?.active &&
         !slotAllowed(constraints, timedSlot(view, day, start, start + DEFAULT_QUICK_ADD_MIN, g.fromDisplay))
       ) {
-        announce(announceRefused("create"));
+        announce(announceRefused("create", undefined, g.t));
         return;
       }
       const id = g.makeId();
@@ -94,6 +94,7 @@ export function useQuickCreate({
             startMin: start,
             endMin: start + DEFAULT_QUICK_ADD_MIN,
           }),
+          g.t,
         ),
       );
       requestAnimationFrame(() =>

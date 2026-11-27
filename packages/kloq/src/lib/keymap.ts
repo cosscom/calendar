@@ -3,6 +3,8 @@
  * and the shortcuts sheet read this one table. A binding is one lowercased `KeyboardEvent.key`.
  */
 
+import { EN_T, snakeKey, type KloqTranslate } from "./i18n";
+
 /** The remappable actions. Order is display order AND conflict priority. */
 export const KEY_ACTIONS = [
   { id: "today", label: "Back to today", group: "Navigate", defaultKey: "t" },
@@ -49,6 +51,16 @@ export const KEY_ACTIONS = [
 ] as const;
 
 export type KeyActionId = (typeof KEY_ACTIONS)[number]["id"];
+
+export type KeyActionGroup = (typeof KEY_ACTIONS)[number]["group"];
+
+/** An action's name in the calendar's language; `KEY_ACTIONS[n].label` is the English. */
+export const keyActionLabel = (id: KeyActionId, t: KloqTranslate = EN_T): string =>
+  t(`keys_action_${snakeKey(id)}`);
+
+/** A group heading in the calendar's language. */
+export const keyGroupLabel = (group: KeyActionGroup, t: KloqTranslate = EN_T): string =>
+  t(`keys_group_${snakeKey(group)}`);
 
 /** Host overrides; `null` = unbound on purpose. Unknown ids and unusable keys are dropped. */
 export type Keymap = Partial<Record<KeyActionId, string | null>>;
@@ -146,8 +158,8 @@ export function actionForEvent(
   return resolved.byKey.get(key) ?? null;
 }
 
-export function displayKey(binding: string): string {
-  if (binding === " ") return "Space";
+export function displayKey(binding: string, t: KloqTranslate = EN_T): string {
+  if (binding === " ") return t("keys_space");
   return binding.length === 1
     ? binding.toUpperCase()
     : binding[0].toUpperCase() + binding.slice(1);

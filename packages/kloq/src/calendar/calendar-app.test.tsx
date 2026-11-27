@@ -507,3 +507,33 @@ describe("<Kloq> all-day lane", () => {
     }
   });
 });
+
+describe("<Kloq> messages and t", () => {
+  afterEach(cleanup);
+
+  it("prints a host's override in place of the English, and English everywhere else", () => {
+    const untitled: CalEvent = { ...timed("a", 2, 9, 10), title: "" };
+    const { container } = mount([untitled], {
+      messages: { event_untitled: "(sans titre)", grid_lane_label: "Journée" },
+    });
+    const block = container.querySelector("[data-cal-event]")!;
+    expect(block.textContent).toContain("(sans titre)");
+    expect(block.getAttribute("aria-label")).toContain("(sans titre)");
+    expect(container.textContent).toContain("Journée");
+    expect(container.textContent).not.toContain("Untitled");
+  });
+
+  it("reads its strings from a host's `t`", () => {
+    const t = (key: string) => (key === "grid_lane_label" ? "Ganztägig" : key);
+    const { container } = mount([], { t });
+    expect(container.textContent).toContain("Ganztägig");
+  });
+
+  it("marks its root and its portals with the locale's language", () => {
+    expect(mount([]).root.hasAttribute("lang")).toBe(false);
+    cleanup();
+    const german = mount([], { locale: "de-DE" });
+    expect(german.root.getAttribute("lang")).toBe("de-DE");
+    expect(document.querySelector("[data-kloq-portal]")!.getAttribute("lang")).toBe("de-DE");
+  });
+});

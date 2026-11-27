@@ -66,6 +66,7 @@ export function KloqNav({ className }: { className?: string }) {
 
 export function KloqReset({ className }: { className?: string }) {
   const k = useKloq();
+  const { t } = useKloqSettings();
   return (
     <Tooltip>
       <TooltipTrigger
@@ -87,12 +88,12 @@ export function KloqReset({ className }: { className?: string }) {
                     : undefined
               }
             >
-              Reset
+              {t("nav_reset_label")}
             </span>
           </Button>
         }
       />
-      <TooltipPopup>Restore sample events</TooltipPopup>
+      <TooltipPopup>{t("nav_reset_hint")}</TooltipPopup>
     </Tooltip>
   );
 }

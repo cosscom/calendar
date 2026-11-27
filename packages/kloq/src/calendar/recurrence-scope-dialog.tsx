@@ -20,44 +20,47 @@ import {
 import { Button } from "../ui/button";
 import { Label } from "../ui/label";
 import { Radio, RadioGroup } from "../ui/radio-group";
+import type { KloqMessageKey } from "../lib/i18n";
 import { cn } from "../lib/utils";
 import {
   RECURRENCE_SCOPES,
   type RecurrenceScope,
 } from "../lib/recurrence";
+import { fillSlots } from "./panel-rows";
 import type { RecurrenceScopeAction } from "./recurrence-scope-context";
+import { useKloqSettings } from "./settings-context";
 
-const LABELS: Record<RecurrenceScope, string> = {
-  this: "This event",
-  following: "This and following",
-  all: "All events",
-};
+const LABELS = {
+  this: "scope_this",
+  following: "scope_following",
+  all: "scope_all",
+} as const satisfies Record<RecurrenceScope, KloqMessageKey>;
 
-const HINTS: Record<RecurrenceScopeAction, Record<RecurrenceScope, string>> = {
+const HINTS = {
   edit: {
-    this: "Detaches from the series",
-    following: "Earlier ones stay as they are",
-    all: "Past and future, together",
+    this: "scope_edit_hint_this",
+    following: "scope_edit_hint_following",
+    all: "scope_edit_hint_all",
   },
   delete: {
-    this: "The rest of the series stays",
-    following: "Earlier ones stay as they are",
-    all: "Removes the whole series",
+    this: "scope_delete_hint_this",
+    following: "scope_delete_hint_following",
+    all: "scope_delete_hint_all",
   },
-};
+} as const satisfies Record<RecurrenceScopeAction, Record<RecurrenceScope, KloqMessageKey>>;
 
-const CONFIRM: Record<RecurrenceScopeAction, Record<RecurrenceScope, string>> = {
+const CONFIRM = {
   edit: {
-    this: "Change this event",
-    following: "Change following",
-    all: "Change all",
+    this: "scope_edit_confirm_this",
+    following: "scope_edit_confirm_following",
+    all: "scope_edit_confirm_all",
   },
   delete: {
-    this: "Delete this event",
-    following: "Delete following",
-    all: "Delete all",
+    this: "scope_delete_confirm_this",
+    following: "scope_delete_confirm_following",
+    all: "scope_delete_confirm_all",
   },
-};
+} as const satisfies Record<RecurrenceScopeAction, Record<RecurrenceScope, KloqMessageKey>>;
 
 const DOTS = 7;
 const THIS = 3;
@@ -134,6 +137,7 @@ export function RecurrenceScopeDialog({
   onCancel,
   scopes = RECURRENCE_SCOPES,
 }: RecurrenceScopeDialogProps) {
+  const g = useKloqSettings();
   const [scope, setScope] = useState<RecurrenceScope>("this");
   // Reset during render so the old choice never paints.
   const [wasOpen, setWasOpen] = useState(open);
@@ -151,7 +155,7 @@ export function RecurrenceScopeDialog({
     onOpenChange(false);
   };
 
-  const label = title?.trim() || "Untitled";
+  const label = <span className="text-foreground">{title?.trim() || g.t("event_untitled")}</span>;
   const destructive = action === "delete";
 
   const finalFocus = useReturnFocus(open);
@@ -178,20 +182,28 @@ export function RecurrenceScopeDialog({
       >
         <DialogHeader>
           <DialogTitle>
-            {destructive ? "Delete recurring event" : "Edit recurring event"}
+            {destructive ? g.t("scope_delete_title") : g.t("scope_edit_title")}
           </DialogTitle>
           <DialogDescription className="flex min-w-0 items-center gap-1.5">
             <Repeat aria-hidden className="size-3.5 shrink-0" />
             <span className="truncate">
-              <span className="text-foreground">{label}</span>
-              {summary ? ` · ${summary.toLowerCase()}` : ""}
+              {summary
+                ? fillSlots(
+                    g.t("scope_subject", {
+                      event: "{event}",
+                      // mid-line lower case is an English habit; German would lose its noun capitals
+                      summary: !g.locale || /^en\b/i.test(g.locale) ? summary.toLowerCase() : summary,
+                    }),
+                    { event: label },
+                  )
+                : label}
             </span>
           </DialogDescription>
         </DialogHeader>
 
         <DialogPanel>
           <RadioGroup
-            aria-label={destructive ? "Delete scope" : "Edit scope"}
+            aria-label={destructive ? g.t("scope_delete_label") : g.t("scope_edit_label")}
             className="gap-0 overflow-hidden rounded-xl border bg-background"
             value={scope}
             onValueChange={(next) => setScope(next as RecurrenceScope)}
@@ -204,10 +216,10 @@ export function RecurrenceScopeDialog({
                 <Radio value={value} />
                 <span className="min-w-0 flex-1">
                   <span className="block font-medium text-sm text-foreground">
-                    {LABELS[value]}
+                    {g.t(LABELS[value])}
                   </span>
                   <span className="block text-xs text-muted-foreground">
-                    {HINTS[action][value]}
+                    {g.t(HINTS[action][value])}
                   </span>
                 </span>
                 <Strip scope={value} action={action} active={scope === value} />
@@ -218,14 +230,14 @@ export function RecurrenceScopeDialog({
 
         <DialogFooter variant="bare">
           <Button variant="outline" size="sm" onClick={dismiss}>
-            Cancel
+            {g.t("scope_cancel")}
           </Button>
           <Button
             size="sm"
             variant={destructive ? "destructive" : "default"}
             onClick={confirm}
           >
-            {CONFIRM[action][scope]}
+            {g.t(CONFIRM[action][scope])}
           </Button>
         </DialogFooter>
       </DialogPopup>

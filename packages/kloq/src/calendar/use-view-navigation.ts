@@ -21,6 +21,7 @@ import { announceFolded, announceView, describeRange } from "../lib/announce";
 import { capabilitiesOf } from "./view-registry";
 import { useLatest } from "../lib/use-latest";
 import { formatDate } from "../lib/date-format";
+import type { KloqTranslate } from "../lib/i18n";
 import type { Projection } from "../lib/projection";
 import type { ResponsiveSetting } from "../lib/responsive";
 import { useKloqSettings } from "./settings-context";
@@ -33,9 +34,9 @@ const MONTH_DAY: Intl.DateTimeFormatOptions = { month: "long", day: "numeric" };
 /** What the structure is resolved around while the real date is unknown. Never printed. */
 const NEUTRAL_DATE = new Date(2024, 0, 1);
 
-export function viewLabel(view: KloqView): string {
-  if (typeof view === "number") return `${view} day view`;
-  return `${view[0].toUpperCase()}${view.slice(1)} view`;
+export function viewLabel(view: KloqView, t: KloqTranslate): string {
+  if (typeof view === "number") return t.n("app_view_days", view);
+  return t(`app_view_${view}`);
 }
 
 export interface ViewNavigationOptions {
@@ -250,8 +251,8 @@ export function useViewNavigation({
     () =>
       capabilitiesOf(view.kind).projects === "range"
         ? formatViewTitle(view, g.locale)
-        : describeRange(view.days, (d: Date) => formatDate(d, g.locale, MONTH_DAY)),
-    [view, g.locale],
+        : describeRange(view.days, (d: Date) => formatDate(d, g.locale, MONTH_DAY), g.t),
+    [view, g.locale, g.t],
   );
   const rangeCb = useRef(onRangeChange);
   // declared BEFORE the effect that reads it, so the mount fire sees the real callback
@@ -293,8 +294,10 @@ export function useViewNavigation({
     }
     if (lastWhere.current === key && !folded) return;
     lastWhere.current = key;
-    const where = announceView(viewLabel(effectiveView), rangeLabel);
-    latest.current.announce(folded ? announceFolded(viewLabel(viewSetting), where) : where);
+    const where = announceView(viewLabel(effectiveView, g.t), rangeLabel, g.t);
+    latest.current.announce(
+      folded ? announceFolded(viewLabel(viewSetting, g.t), where, g.t) : where,
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [effectiveView, rangeKey, viewSetting, ready]);
 

@@ -1,9 +1,11 @@
+import { EN_T, type KloqTranslate } from "./i18n";
 import type { QuickAddTokenKind } from "./quick-add";
 
 /**
  * How each understood phrase is labelled and drawn, everywhere quick add is shown. Themes may
  * give two kinds the same colour, so each also has its own underline style; `mark` carries both
- * and reads on plain text as well as in the field.
+ * and reads on plain text as well as in the field. `label` is the English; print
+ * `quickAddKindLabel(kind, t)`.
  */
 export const QUICK_ADD_KINDS: Record<
   QuickAddTokenKind,
@@ -35,3 +37,7 @@ export const QUICK_ADD_KINDS: Record<
 export const QUICK_ADD_KIND_ORDER = Object.keys(
   QUICK_ADD_KINDS,
 ) as QuickAddTokenKind[];
+
+/** A kind's name in the calendar's language. */
+export const quickAddKindLabel = (kind: QuickAddTokenKind, t: KloqTranslate = EN_T): string =>
+  t(`quick_add_kind_${kind}`);

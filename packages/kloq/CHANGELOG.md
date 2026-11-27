@@ -9,6 +9,23 @@ anything that does is listed under **Changed**.
 
 ### Added
 
+- **Every string is translatable.** Each label, tooltip, menu item, accessible name and
+  live-region sentence is a key in one typed English dictionary, exported as `EN`. English is the
+  only language shipped. `<Kloq messages>` overrides any subset of the keys; `<Kloq t>` takes your
+  i18n library's own lookup, i18next's `t` as is. A key is read from `messages`, then asked of
+  `t`, then printed in English.
+- **The dictionary is i18next's JSON format**: flat `snake_case` keys, `{{name}}` placeholders,
+  `_one` / `_other` plural suffixes. It also ships as `@kloq/kloq/messages/en.json`, to add to an
+  i18next project as a namespace.
+- `KloqLocale`: `locale`, `messages`, `t` and `hour12` for a `SettingsDialog` or `CalendarList`
+  rendered outside `<Kloq>`.
+- `createTranslator`, the types `KloqMessages`, `KloqLocaleMessages`, `KloqMessageKey`,
+  `KloqPluralKey`, `KloqTranslator` and `KloqTranslate`, and `useKloqSettings().t`.
+- Label helpers that take the translator last: `viewLabel`, `viewCommandLabel`, `keyActionLabel`,
+  `keyGroupLabel`, `commandGroupLabel`, `statusLabel`, `rsvpLabel`, `quickAddKindLabel`,
+  `conferencingName`. The exported tables (`VIEW_META`, `KEY_ACTIONS`,
+  `RSVP_CHOICES`, …) keep their English `label` fields.
+- The calendar's root and its portal container carry `lang` when `locale` is set.
 - **Timeline constraints name the row.** On a timeline every slot now carries `laneId`:
   `slot.laneId` in `isSlotDisabled`, `target.laneId` in `canDrop`. It is the row the gesture
   would land on, so a rule can refuse a place and not only a time. On the calendar's own grid it
@@ -20,6 +37,17 @@ anything that does is listed under **Changed**.
 
 ### Changed
 
+- **Text helpers take a translator.** `stepLabel`, `describeConflicts`, `describeReminder`,
+  `describeReminders`, `formatReminderOffset`, `summaryLabel`, `displayKey`, `describeLoad`,
+  `formatDurationShort`, `providerLabel` and `conferencingLabel` take it as a new last argument;
+  `describeRRule`, `presetsFor`, `formatWhen`, `formatEventWhen`, `quickAddPreview` and
+  `eventsToText` take it as `t` in their options. Without one they print the same English as
+  before.
+- **More of the calendar follows `locale`.** Time-zone abbreviations, the "when" line under a ⌘K
+  result, hour labels in extra time-zone columns, and the weekday and month names in a recurrence
+  summary were always en-US; with a `locale` set they now use it. With no `locale` nothing changes.
+- ⌘K matches a built-in command on its printed label as well as its English keywords, so a few
+  more English queries ("switch", "toggle") find a row.
 - **The origin exemption stays inside a row.** A timeline bar may still keep refused time it
   already sits across, but only on its own row. Moved to another row, its whole span is checked
   there. A host whose `isSlotDisabled` ignores `laneId` sees no difference unless a bar sitting

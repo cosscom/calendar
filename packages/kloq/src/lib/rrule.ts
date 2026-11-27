@@ -3,7 +3,9 @@
  * conversion. Parsing never throws; unrecognised properties round-trip on `extra`.
  */
 
+import { formatDate } from "./date-format";
 import { pad, daysInMonth } from "./date-math";
+import { EN_T, type KloqTranslate } from "./i18n";
 
 /** Supported frequencies. `SECONDLY`/`MINUTELY`/`HOURLY` are rejected by {@link parseRRule}. */
 export type RRuleFreq = "DAILY" | "WEEKLY" | "MONTHLY" | "YEARLY";
@@ -104,12 +106,6 @@ const toIntList = (
     out.push(n);
   }
   return out;
-};
-
-const listJoin = (items: string[], conjunction: string): string => {
-  if (items.length === 0) return "";
-  if (items.length === 1) return items[0];
-  return `${items.slice(0, -1).join(", ")} ${conjunction} ${items[items.length - 1]}`;
 };
 
 const FREQS: readonly string[] = ["DAILY", "WEEKLY", "MONTHLY", "YEARLY"];
@@ -415,6 +411,11 @@ export const untilFromDate = (
 
 /** Injectable names for {@link describeRRule}. */
 export interface DescribeOptions {
+  /**
+   * The calendar's translator (`useKloqSettings().t`). Supplies the sentence
+   * and, with a locale, the weekday and month names. Omit for English.
+   */
+  t?: KloqTranslate;
   /** long weekday names, Sunday-first */
   weekdays?: readonly string[];
   /** short weekday names, Sunday-first */
@@ -502,38 +503,104 @@ export const DEFAULT_DESCRIBE_OPTIONS = {
   fallback: "Custom rule",
 } as const satisfies DescribeOptions;
 
-interface Names {
+interface CalendarNames {
   weekdays: readonly string[];
   weekdaysShort: readonly string[];
   months: readonly string[];
   monthsShort: readonly string[];
-  ordinals: readonly string[];
+}
+
+const ENGLISH_NAMES: CalendarNames = {
+  weekdays: DEFAULT_WEEKDAYS,
+  weekdaysShort: DEFAULT_WEEKDAYS_SHORT,
+  months: DEFAULT_MONTHS,
+  monthsShort: DEFAULT_MONTHS_SHORT,
+};
+
+const namesByLocale = new Map<string, CalendarNames>();
+
+// 2023-01-01 is a Sunday, so day `1 + i` is weekday `i`; UTC keeps the runtime's zone out of it
+const localeNames = (locale: string | undefined): CalendarNames => {
+  if (locale === undefined) return ENGLISH_NAMES;
+  const hit = namesByLocale.get(locale);
+  if (hit) return hit;
+  let names = ENGLISH_NAMES;
+  try {
+    const of = (options: Intl.DateTimeFormatOptions, count: number, at: (i: number) => number) => {
+      const format = new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" });
+      return Array.from({ length: count }, (_, i) => format.format(at(i)));
+    };
+    const weekday = (i: number) => Date.UTC(2023, 0, 1 + i);
+    const month = (i: number) => Date.UTC(2023, i, 1);
+    names = {
+      weekdays: of({ weekday: "long" }, 7, weekday),
+      weekdaysShort: of({ weekday: "short" }, 7, weekday),
+      months: of({ month: "long" }, 12, month),
+      monthsShort: of({ month: "short" }, 12, month),
+    };
+  } catch {
+    /* an unknown tag reads in English */
+  }
+  namesByLocale.set(locale, names);
+  return names;
+};
+
+interface Names extends CalendarNames {
+  t: KloqTranslate;
+  /** the host's own ordinal words, which win over the messages */
+  ordinals?: readonly string[];
   lastOrdinal: string;
   formatUntil: (until: RRuleUntil) => string;
   fallback: string;
 }
 
 const resolveNames = (opts: DescribeOptions = {}): Names => {
-  const monthsShort = opts.monthsShort ?? DEFAULT_MONTHS_SHORT;
+  const t = opts.t ?? EN_T;
+  const own = localeNames(t.locale);
+  const monthsShort = opts.monthsShort ?? own.monthsShort;
   return {
-    weekdays: opts.weekdays ?? DEFAULT_WEEKDAYS,
-    weekdaysShort: opts.weekdaysShort ?? DEFAULT_WEEKDAYS_SHORT,
-    months: opts.months ?? DEFAULT_MONTHS,
+    t,
+    weekdays: opts.weekdays ?? own.weekdays,
+    weekdaysShort: opts.weekdaysShort ?? own.weekdaysShort,
+    months: opts.months ?? own.months,
     monthsShort,
-    ordinals: opts.ordinals ?? DEFAULT_ORDINALS,
-    lastOrdinal: opts.lastOrdinal ?? "last",
+    ordinals: opts.ordinals,
+    lastOrdinal: opts.lastOrdinal ?? t("rrule_ordinal_last"),
     formatUntil:
       opts.formatUntil ??
-      ((until) => `${until.day} ${monthsShort[until.month - 1]} ${until.year}`),
-    fallback: opts.fallback ?? "Custom rule",
+      (t.locale === undefined || opts.monthsShort
+        ? (until) => `${until.day} ${monthsShort[until.month - 1]} ${until.year}`
+        : (until) =>
+            formatDate(new Date(Date.UTC(until.year, until.month - 1, until.day)), t.locale, UNTIL_DATE)),
+    fallback: opts.fallback ?? t("rrule_custom"),
   };
 };
+
+const UNTIL_DATE: Intl.DateTimeFormatOptions = {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+};
+
+const ORDINAL_KEYS = [
+  "rrule_ordinal_1",
+  "rrule_ordinal_2",
+  "rrule_ordinal_3",
+  "rrule_ordinal_4",
+  "rrule_ordinal_5",
+] as const;
 
 const ordinalWord = (n: number, names: Names): string => {
   if (n === -1) return names.lastOrdinal;
   const magnitude = Math.abs(n);
-  const word = names.ordinals[magnitude - 1] ?? `${magnitude}th`;
-  return n < 0 ? `${word} to ${names.lastOrdinal}` : word;
+  const key = ORDINAL_KEYS[magnitude - 1];
+  const word =
+    names.ordinals?.[magnitude - 1] ??
+    (key ? names.t(key) : names.t("rrule_ordinal_nth", { n: String(magnitude) }));
+  return n < 0
+    ? names.t("rrule_ordinal_to_last", { ordinal: word, last: names.lastOrdinal })
+    : word;
 };
 
 const sameWeekdaySet = (
@@ -550,13 +617,13 @@ const weekdayList = (
   byDay: readonly RRuleByDay[],
   wkst: RRuleWeekday,
   names: Names,
-  conjunction = "and",
+  kind: "and" | "or" = "and",
 ) =>
-  listJoin(
+  names.t.list(
     sortByDay(byDay, wkst).map(
       (d) => names.weekdaysShort[WEEKDAY_INDEX[d.weekday]],
     ),
-    conjunction,
+    kind,
   );
 
 // "on the <nth> <weekday>"; `BYDAY=3TU` and `BYDAY=TU;BYSETPOS=3` both spell it.
@@ -581,45 +648,44 @@ const nthWeekdayPhrase = (
   if (position === undefined) return null;
 
   const wkst = parts.wkst ?? "MO";
-  const subject = sameWeekdaySet(
+  const weekday = sameWeekdaySet(
     byDay.map((d) => ({ weekday: d.weekday })),
     WORKWEEK,
   )
-    ? "weekday"
+    ? names.t("rrule_weekday")
     : byDay.length === 1
       ? names.weekdays[WEEKDAY_INDEX[byDay[0].weekday]]
       : weekdayList(byDay, wkst, names, "or");
 
-  return `the ${ordinalWord(position, names)} ${subject}`;
+  return names.t("rrule_nth", { ordinal: ordinalWord(position, names), weekday });
 };
 
 const monthDayPhrase = (days: readonly number[], names: Names): string => {
   const negatives = days.filter((d) => d < 0);
   if (negatives.length === days.length) {
-    return listJoin(
-      days.map((d) => `the ${ordinalWord(d, names)} day`),
-      "and",
+    return names.t.list(
+      days.map((d) => names.t("rrule_nth_day", { ordinal: ordinalWord(d, names) })),
     );
   }
-  const label = days.length === 1 ? "day" : "days";
-  return `${label} ${listJoin(days.map(String), "and")}`;
+  return names.t.n("rrule_month_days", days.length, {
+    days: names.t.list(days.map((d) => names.t.number(d))),
+  });
 };
 
 const monthList = (months: readonly number[], names: Names) =>
-  listJoin(
-    months.map((m) => names.months[m - 1]),
-    "and",
-  );
+  names.t.list(months.map((m) => names.months[m - 1]));
 
-const everyPhrase = (unit: string, interval: number) =>
-  interval === 1 ? `Every ${unit}` : `Every ${interval} ${unit}s`;
+type Unit = "day" | "week" | "month" | "year";
+
+const everyPhrase = (unit: Unit, interval: number, names: Names) =>
+  names.t.n(`rrule_every_${unit}`, interval);
+
+const on = (base: string, days: string, names: Names) => names.t("rrule_on", { base, days });
 
 const describeDaily = (parts: RRuleParts, names: Names): string => {
-  const base = everyPhrase("day", parts.interval ?? 1);
+  const base = everyPhrase("day", parts.interval ?? 1, names);
   const wkst = parts.wkst ?? "MO";
-  return parts.byDay?.length
-    ? `${base} on ${weekdayList(parts.byDay, wkst, names)}`
-    : base;
+  return parts.byDay?.length ? on(base, weekdayList(parts.byDay, wkst, names), names) : base;
 };
 
 const describeWeekly = (parts: RRuleParts, names: Names): string => {
@@ -628,13 +694,11 @@ const describeWeekly = (parts: RRuleParts, names: Names): string => {
   const byDay = parts.byDay;
 
   if (interval === 1 && byDay && sameWeekdaySet(byDay, WORKWEEK)) {
-    return "Every weekday";
+    return names.t("rrule_every_weekday");
   }
 
-  const base = everyPhrase("week", interval);
-  return byDay?.length
-    ? `${base} on ${weekdayList(byDay, wkst, names)}`
-    : base;
+  const base = everyPhrase("week", interval, names);
+  return byDay?.length ? on(base, weekdayList(byDay, wkst, names), names) : base;
 };
 
 const monthlyClause = (parts: RRuleParts, names: Names): string | null => {
@@ -648,31 +712,36 @@ const monthlyClause = (parts: RRuleParts, names: Names): string | null => {
 };
 
 const describeMonthly = (parts: RRuleParts, names: Names): string => {
-  const base = everyPhrase("month", parts.interval ?? 1);
+  const base = everyPhrase("month", parts.interval ?? 1, names);
   const clause = monthlyClause(parts, names);
-  return clause ? `${base} on ${clause}` : base;
+  return clause ? on(base, clause, names) : base;
 };
 
 const describeYearly = (parts: RRuleParts, names: Names): string => {
-  const base = everyPhrase("year", parts.interval ?? 1);
+  const base = everyPhrase("year", parts.interval ?? 1, names);
   const months = parts.byMonth;
   const nth = nthWeekdayPhrase(parts, names);
 
   if (!months?.length) {
     const clause = monthlyClause(parts, names);
-    return clause ? `${base} on ${clause}` : base;
+    return clause ? on(base, clause, names) : base;
   }
 
-  if (nth) return `${base} on ${nth} of ${monthList(months, names)}`;
+  const monthNames = monthList(months, names);
+  if (nth) return names.t("rrule_on_nth_of", { base, nth, months: monthNames });
 
   if (parts.byMonthDay?.length === 1 && parts.byMonthDay[0] > 0) {
-    return `${base} on ${parts.byMonthDay[0]} ${monthList(months, names)}`;
+    return names.t("rrule_on_date", {
+      base,
+      day: names.t.number(parts.byMonthDay[0]),
+      months: monthNames,
+    });
   }
 
   const clause = monthlyClause(parts, names);
   return clause
-    ? `${base} in ${monthList(months, names)} on ${clause}`
-    : `${base} in ${monthList(months, names)}`;
+    ? names.t("rrule_in_on", { base, months: monthNames, days: clause })
+    : names.t("rrule_in", { base, months: monthNames });
 };
 
 /** "Every 2 weeks on Mon and Wed, until 12 Dec 2026". Unparseable input returns `opts.fallback`. */
@@ -703,9 +772,10 @@ export const describeRRule = (
   }
 
   if (parts.count !== undefined) {
-    text += parts.count === 1 ? ", once" : `, ${parts.count} times`;
-  } else if (parts.until !== undefined) {
-    text += `, until ${names.formatUntil(parts.until)}`;
+    return names.t.n("rrule_times", parts.count, { rule: text });
+  }
+  if (parts.until !== undefined) {
+    return names.t("rrule_until", { rule: text, date: names.formatUntil(parts.until) });
   }
 
   return text;
@@ -821,35 +891,36 @@ export const presetsFor = (
   const nth = nthWeekdayOfMonth(date);
   const nthWord = ordinalWord(nth, names);
 
+  const { t } = names;
   return [
-    { id: "none", label: opts.noneLabel ?? "Does not repeat", rule: null },
-    { id: "daily", label: "Daily", rule: "FREQ=DAILY" },
+    { id: "none", label: opts.noneLabel ?? t("rrule_preset_none"), rule: null },
+    { id: "daily", label: t("rrule_preset_daily"), rule: "FREQ=DAILY" },
     {
       id: "weekly",
-      label: `Weekly on ${weekdayName}`,
+      label: t("rrule_preset_weekly", { weekday: weekdayName }),
       rule: `FREQ=WEEKLY;BYDAY=${weekday}`,
     },
     {
       id: "weekdays",
-      label: "Every weekday (Mon–Fri)",
+      label: t("rrule_preset_weekdays"),
       rule: `FREQ=WEEKLY;BYDAY=${WORKWEEK.join(",")}`,
     },
     {
       id: "monthly-day",
-      label: `Monthly on day ${dayOfMonth}`,
+      label: t("rrule_preset_monthly_day", { day: dayOfMonth }),
       rule: `FREQ=MONTHLY;BYMONTHDAY=${dayOfMonth}`,
     },
     {
       id: "monthly-nth",
-      label: `Monthly on the ${nthWord} ${weekdayName}`,
+      label: t("rrule_preset_monthly_nth", { ordinal: nthWord, weekday: weekdayName }),
       rule: `FREQ=MONTHLY;BYDAY=${nth}${weekday}`,
     },
     {
       id: "yearly",
-      label: `Annually on ${dayOfMonth} ${names.months[month - 1]}`,
+      label: t("rrule_preset_yearly", { day: dayOfMonth, month: names.months[month - 1] }),
       rule: `FREQ=YEARLY;BYMONTH=${month};BYMONTHDAY=${dayOfMonth}`,
     },
-    { id: "custom", label: opts.customLabel ?? "Custom…", rule: null },
+    { id: "custom", label: opts.customLabel ?? t("rrule_preset_custom"), rule: null },
   ];
 };
 

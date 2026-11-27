@@ -7,14 +7,25 @@ import {
   Square,
   type LucideIcon,
 } from "lucide-react";
-import type { KloqView } from "../lib/calendar-types";
+import { EN_T, type KloqTranslate } from "../lib/i18n";
 import type { KeyActionId } from "../lib/keymap";
+
+type ListedView = "day" | 3 | "week" | "month" | "year" | "agenda";
+
+/** A listed view's name in the calendar's language; `VIEW_META[n].label` is the English. */
+export const viewLabel = (key: ListedView, t: KloqTranslate = EN_T): string =>
+  t(`view_label_${key}`);
+
+/** How ⌘K names a listed view, in the calendar's language. */
+export const viewCommandLabel = (key: ListedView, t: KloqTranslate = EN_T): string =>
+  t(`view_command_${key}`);
 
 /** One label, key action and icon per view, for every place that lists views. */
 export const VIEW_META: readonly {
-  key: KloqView;
+  key: ListedView;
+  /** English; print `viewLabel(key, t)` */
   label: string;
-  /** how the ⌘K menu names it */
+  /** how the ⌘K menu names it, in English; print `viewCommandLabel(key, t)` */
   command: string;
   action: KeyActionId;
   icon: LucideIcon;

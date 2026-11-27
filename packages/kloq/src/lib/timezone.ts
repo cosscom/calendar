@@ -392,12 +392,15 @@ export function formatInstantInZone(
   );
 }
 
-/** Short zone label — `"BST"`, `"PDT"`, `"GMT+5:30"`. ICU-build dependent; a label, never an identifier. */
-export function zoneAbbr(instant: InstantLike, timeZone: string): string {
+/**
+ * Short zone label — `"BST"`, `"PDT"`, `"GMT+5:30"`. ICU-build dependent; a label, never an identifier.
+ * Abbreviations are a locale's own (`"MESZ"` in German), so pass the calendar's; without one they are en-US.
+ */
+export function zoneAbbr(instant: InstantLike, timeZone: string, locale = "en-US"): string {
   const ms = toMs(instant);
   try {
-    const part = formatter(`abbr:${timeZone}`, () =>
-      new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "short" }),
+    const part = formatter(`abbr:${locale}:${timeZone}`, () =>
+      new Intl.DateTimeFormat(locale, { timeZone, timeZoneName: "short" }),
     )
       .formatToParts(new Date(ms))
       .find((p) => p.type === "timeZoneName");

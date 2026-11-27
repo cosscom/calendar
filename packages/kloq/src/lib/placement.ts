@@ -1,5 +1,7 @@
 /** A store event placed into the current view. */
+import { formatDate } from "./date-format";
 import type { Attendee, CalEvent, EventColor } from "./event-types";
+import { EN_T, type KloqTranslate } from "./i18n";
 
 /**
  * The id of a PLACEMENT, not a store event. One of:
@@ -58,13 +60,25 @@ export const continuesAfter = (e: Pick<PlacedEvent, "segment">): boolean =>
 /** Canonical Monday-first short names. Fallback only — pass `view.namesShort` for user-visible labels. */
 const DAY_NAMES_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
+const WEEKDAY_SHORT: Intl.DateTimeFormatOptions = { weekday: "short", timeZone: "UTC" };
+
+/** `DAY_NAMES_SHORT` as `locale` writes them; 5 January 2026 is a Monday. */
+const dayNamesShortIn = (locale: string): string[] =>
+  DAY_NAMES_SHORT.map((_, i) =>
+    formatDate(new Date(Date.UTC(2026, 0, 5 + i)), locale, WEEKDAY_SHORT),
+  );
+
 /** "Thu – Fri" for a span of visible columns; `names` is per-column (`view.namesShort`). */
 export function formatDaySpan(
   startDay: number,
   endDay: number,
-  names: string[] = DAY_NAMES_SHORT,
+  names?: string[],
+  t: KloqTranslate = EN_T,
 ): string {
-  const a = names[startDay] ?? `Day ${startDay + 1}`;
-  const b = names[endDay] ?? `Day ${endDay + 1}`;
-  return startDay === endDay ? a : `${a} – ${b}`;
+  const list =
+    names ?? (t.locale === undefined ? DAY_NAMES_SHORT : dayNamesShortIn(t.locale));
+  const a = list[startDay] ?? t("grid_day_unnamed", { number: startDay + 1 });
+  if (startDay === endDay) return a;
+  const b = list[endDay] ?? t("grid_day_unnamed", { number: endDay + 1 });
+  return t("grid_day_span", { first: a, last: b });
 }

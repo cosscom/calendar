@@ -8,9 +8,10 @@ import {
   attendeeStatus,
   avatarHue,
   initialsFor,
-  STATUS_LABEL,
+  statusLabel,
 } from "../lib/attendees";
 import type { Attendee, AttendeeStatus } from "../lib/event-types";
+import { useKloqSettings } from "./settings-context";
 
 const STATUS_DOT: Record<AttendeeStatus, string> = {
   accepted: "bg-success",
@@ -46,9 +47,11 @@ export function AttendeeChip({
   onCycle: () => void;
   onToggleOptional: () => void;
 }) {
+  const g = useKloqSettings();
   const hue = avatarHue(attendee.email);
   const status = attendeeStatus(attendee);
   const label = attendeeLabel(attendee);
+  const reply = statusLabel(status, g.t);
   return (
     <li className="group/att flex items-center gap-2 rounded-md py-0.5 ps-2.5 pe-1 transition-colors hover:bg-accent/60">
       <span className="relative shrink-0">
@@ -89,25 +92,37 @@ export function AttendeeChip({
           ) : (
             label
           )}
-          {you ? <span className="ml-1 text-3xs text-muted-foreground">you</span> : null}
+          {you ? (
+            <span className="ml-1 text-3xs text-muted-foreground">{g.t("panel_guests_you")}</span>
+          ) : null}
         </span>
         <span className="block truncate text-3xs text-muted-foreground">
-          {STATUS_LABEL[status]}
-          {organizer ? " · Organizer" : ""}
-          {attendee.optional ? " · Optional" : ""}
+          {organizer
+            ? attendee.optional
+              ? g.t("panel_guests_detail_organizer_optional", { status: reply })
+              : g.t("panel_guests_detail_organizer", { status: reply })
+            : attendee.optional
+              ? g.t("panel_guests_detail_optional", { status: reply })
+              : reply}
         </span>
       </span>
 
       {readOnly ? null : (
         <span className="flex items-center opacity-0 transition-opacity group-hover/att:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100">
-          <Action tip={attendee.optional ? "Mark as required" : "Mark as optional"}>
+          <Action
+            tip={
+              attendee.optional
+                ? g.t("panel_guests_make_required")
+                : g.t("panel_guests_make_optional")
+            }
+          >
             <Button
               variant="ghost"
               size="icon-xs"
               aria-label={
                 attendee.optional
-                  ? `Mark ${label} as required`
-                  : `Mark ${label} as optional`
+                  ? g.t("panel_guests_make_required_named", { guest: label })
+                  : g.t("panel_guests_make_optional_named", { guest: label })
               }
               aria-pressed={attendee.optional === true}
               className={cn(
@@ -119,11 +134,11 @@ export function AttendeeChip({
               <Asterisk />
             </Button>
           </Action>
-          <Action tip={`${STATUS_LABEL[status]} — change`}>
+          <Action tip={g.t("panel_guests_change_status", { status: reply })}>
             <Button
               variant="ghost"
               size="icon-xs"
-              aria-label={`Set RSVP for ${label} — currently ${STATUS_LABEL[status]}`}
+              aria-label={g.t("panel_guests_set_status", { guest: label, status: reply })}
               className="text-muted-foreground"
               onClick={onCycle}
             >
@@ -133,11 +148,11 @@ export function AttendeeChip({
               />
             </Button>
           </Action>
-          <Action tip="Remove guest">
+          <Action tip={g.t("panel_guests_remove")}>
             <Button
               variant="ghost"
               size="icon-xs"
-              aria-label={`Remove ${label}`}
+              aria-label={g.t("panel_guests_remove_named", { guest: label })}
               className="text-muted-foreground hover:text-destructive-foreground"
               onClick={onRemove}
             >

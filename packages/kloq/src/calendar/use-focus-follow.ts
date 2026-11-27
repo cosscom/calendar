@@ -4,6 +4,7 @@ import { INTERACTIVE_WIDGET_SELECTOR } from "../lib/keyboard-scope";
 import { nodeFor } from "../lib/recurrence";
 import { shouldFollowFocus } from "../lib/roving";
 import { announceSelection } from "../lib/announce";
+import type { KloqTranslate } from "../lib/i18n";
 
 export function useFocusFollow({
   rootRef,
@@ -13,6 +14,7 @@ export function useFocusFollow({
   selectedId,
   count,
   announce,
+  t,
 }: {
   rootRef: RefObject<HTMLElement | null>;
   surfaceRef: RefObject<HTMLElement | null>;
@@ -21,6 +23,7 @@ export function useFocusFollow({
   selectedId: string | null;
   count: number;
   announce: (message: string) => void;
+  t: KloqTranslate;
 }) {
   // move focus to an event, or the surface; guarded so it never steals focus from the host or the panel
   const focusEvent = useCallback(
@@ -58,8 +61,8 @@ export function useFocusFollow({
     if (count === lastCount.current) return;
     const previous = lastCount.current;
     lastCount.current = count;
-    if (count > 1 || (previous > 1 && count === 0)) announce(announceSelection(count));
-  }, [count, announce]);
+    if (count > 1 || (previous > 1 && count === 0)) announce(announceSelection(count, t));
+  }, [count, announce, t]);
 
   return focusEvent;
 }

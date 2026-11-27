@@ -60,9 +60,10 @@ const LANE_LABEL =
 
 /** The lane before the calendar knows its date: the strip at its resting height, no columns. */
 export function AllDayLaneFrame() {
+  const g = useKloqSettings();
   return (
     <div data-pager-strip className="relative flex shrink-0 border-b pr-(--kloq-scrollbar-width)">
-      <div data-pager-gutter className={LANE_LABEL}>All day</div>
+      <div data-pager-gutter className={LANE_LABEL}>{g.t("grid_lane_label")}</div>
       <div className="h-7.5 min-w-0 flex-1 pointer-coarse:h-8" />
     </div>
   );
@@ -164,7 +165,7 @@ export function AllDayLane({
   return (
     <div data-pager-strip className="relative flex shrink-0 border-b pr-(--kloq-scrollbar-width)">
       {/* gutter width grows with `timeZones`, hence the custom property */}
-      <div data-pager-gutter className={LANE_LABEL}>All day</div>
+      <div data-pager-gutter className={LANE_LABEL}>{g.t("grid_lane_label")}</div>
       <C.MenuHost
         resolveTarget={(e) =>
           gridMenuTarget(e, { host: laneRef.current, events: allDay, dayCount, allDay: true, settings: g })
@@ -207,7 +208,7 @@ export function AllDayLane({
         {/* one list for the lane; `pointer-events-none` keeps drag-create working between chips */}
         <div
           role="list"
-          aria-label={`All-day events, ${allDay.length === 1 ? "1 event" : `${allDay.length} events`}`}
+          aria-label={g.t.n("grid_lane_events", allDay.length)}
           className="pointer-events-none absolute inset-0 overflow-hidden"
           style={truncated ? { maskImage: fade, WebkitMaskImage: fade } : undefined}
         >
@@ -233,7 +234,7 @@ export function AllDayLane({
           <div
             role="separator"
             aria-orientation="horizontal"
-            aria-label="Resize all-day events"
+            aria-label={g.t("grid_lane_resize")}
             aria-valuemin={MIN_ROWS}
             aria-valuemax={usedRows}
             aria-valuenow={fullRows}

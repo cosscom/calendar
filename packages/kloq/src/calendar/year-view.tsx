@@ -28,6 +28,7 @@ import { useKloqSettings } from "./settings-context";
 import { EASE_OUT, ms, prefersReducedMotion } from "../lib/springs";
 import { fullDate } from "../lib/event-text";
 import { formatDate } from "../lib/date-format";
+import type { KloqTranslate } from "../lib/i18n";
 import { FOCUS_RING } from "./cell-classes";
 
 const TILE_STAGGER_MS = 26;
@@ -269,6 +270,7 @@ export function YearView({
               todayKey={m.index === todayMonth ? todayKey : undefined}
               roving={m.index === rovingMonth ? roving : null}
               locale={g.locale}
+              t={g.t}
               registerNode={registerNode}
               onOpenDay={onOpenDay}
               onOpenMonth={onOpenMonth}
@@ -290,6 +292,7 @@ interface YearMonthTileProps {
   todayKey: string | undefined;
   roving: string | null;
   locale?: string;
+  t: KloqTranslate;
   registerNode: (key: string, node: HTMLButtonElement | null) => void;
   onOpenDay: (date: Date) => void;
   onOpenMonth: (month: Date) => void;
@@ -305,6 +308,7 @@ const YearMonthTile = memo(function YearMonthTile({
   todayKey,
   roving,
   locale,
+  t,
   registerNode,
   onOpenDay,
   onOpenMonth,
@@ -321,7 +325,7 @@ const YearMonthTile = memo(function YearMonthTile({
         variant="ghost"
         size="xs"
         onClick={() => onOpenMonth(m.first)}
-        aria-label={`Open ${label}`}
+        aria-label={t("year_open_month", { month: label })}
         className={cn("-mx-1 self-start", !current && "text-muted-foreground")}
       >
         {formatDate(m.first, locale, MONTH_LONG)}
@@ -355,6 +359,7 @@ const YearMonthTile = memo(function YearMonthTile({
                   isToday={key === todayKey}
                   tabbable={key === roving}
                   locale={locale}
+                  t={t}
                   registerNode={registerNode}
                   onOpenDay={onOpenDay}
                   onFocusDay={onFocusDay}
@@ -375,6 +380,7 @@ interface YearDayProps {
   isToday: boolean;
   tabbable: boolean;
   locale?: string;
+  t: KloqTranslate;
   registerNode: (key: string, node: HTMLButtonElement | null) => void;
   onOpenDay: (date: Date) => void;
   onFocusDay: (key: string) => void;
@@ -387,6 +393,7 @@ const YearDay = memo(function YearDay({
   isToday,
   tabbable,
   locale,
+  t,
   registerNode,
   onOpenDay,
   onFocusDay,
@@ -400,7 +407,7 @@ const YearDay = memo(function YearDay({
         tabIndex={tabbable ? 0 : -1}
         aria-current={isToday ? "date" : undefined}
         // the count is read aloud; the colour wash is never the only channel
-        aria-label={`${fullDate(date, locale)}, ${describeLoad(load)}`}
+        aria-label={t("year_day", { day: fullDate(date, locale), load: describeLoad(load, t) })}
         onFocus={() => onFocusDay(dayKey)}
         onClick={() => onOpenDay(date)}
         className={isToday ? TODAY_CLASS : DAY_CLASS}
@@ -415,7 +422,7 @@ const YearDay = memo(function YearDay({
                 }
         }
       >
-        {date.getDate()}
+        {t.number(date.getDate())}
       </button>
     </div>
   );
@@ -423,12 +430,13 @@ const YearDay = memo(function YearDay({
 
 // `aria-hidden`: the legend decodes a colour; screen readers get the real count per cell
 function DensityLegend() {
+  const g = useKloqSettings();
   return (
     <div
       aria-hidden
       className="flex items-center justify-end gap-1.5 text-3xs text-muted-foreground"
     >
-      <span>Less</span>
+      <span>{g.t("year_legend_less")}</span>
       {Array.from({ length: DENSITY_LEVELS + 1 }, (_, i) => (
         <span
           key={i}
@@ -438,7 +446,7 @@ function DensityLegend() {
           }}
         />
       ))}
-      <span>More</span>
+      <span>{g.t("year_legend_more")}</span>
     </div>
   );
 }

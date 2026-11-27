@@ -111,9 +111,9 @@
           "target": "@components/kloq/calendar/recurrence-scope-context.ts"
         },
         {
-          "path": "packages/kloq/src/calendar/settings-context.ts",
+          "path": "packages/kloq/src/calendar/settings-context.tsx",
           "type": "registry:component",
-          "target": "@components/kloq/calendar/settings-context.ts"
+          "target": "@components/kloq/calendar/settings-context.tsx"
         },
         {
           "path": "packages/kloq/src/calendar/slot-types.ts",
@@ -406,6 +406,11 @@
           "target": "@components/kloq/lib/grid-defaults.ts"
         },
         {
+          "path": "packages/kloq/src/lib/i18n.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/i18n.ts"
+        },
+        {
           "path": "packages/kloq/src/lib/ics-format.ts",
           "type": "registry:component",
           "target": "@components/kloq/lib/ics-format.ts"
@@ -449,6 +454,51 @@
           "path": "packages/kloq/src/lib/long-press.ts",
           "type": "registry:component",
           "target": "@components/kloq/lib/long-press.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/messages/en.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/messages/en.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/messages/en/app.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/messages/en/app.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/messages/en/chrome.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/messages/en/chrome.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/messages/en/command.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/messages/en/command.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/messages/en/core.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/messages/en/core.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/messages/en/grid.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/messages/en/grid.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/messages/en/panel.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/messages/en/panel.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/messages/en/timeline.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/messages/en/timeline.ts"
+        },
+        {
+          "path": "packages/kloq/src/lib/messages/en/views.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/messages/en/views.ts"
         },
         {
           "path": "packages/kloq/src/lib/migrate.ts",
