@@ -13,6 +13,7 @@ import { Heading } from "./ui/heading";
 import { ConstraintsDemo, QuickAddInputDemo } from "./ui/demos";
 import { DocDemo } from "./doc-demo";
 import { TranslationsDemo } from "./translations-demo";
+import { MessageCount, MessageKeys } from "./message-keys";
 import { Playground } from "./playground";
 import { PiecePicker } from "./piece-picker";
 import { snippetPalette } from "./ui/snippet-palette";
@@ -62,6 +63,8 @@ export function getMDXComponents({ a = defaultMdxComponents.a, ...components }: 
     QuickAddInputDemo,
     DocDemo,
     TranslationsDemo,
+    MessageKeys,
+    MessageCount,
     Playground: PlaygroundEntry,
     PiecePicker: PiecePickerEntry,
     PropsReference,

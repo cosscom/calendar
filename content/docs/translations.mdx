@@ -79,17 +79,14 @@ sets `locale` as well.
 The dictionary is written in i18next's JSON format, so the calendar is one
 more namespace in a project that already uses it.
 
-**1. Add the English as a namespace.** From npm it ships as a JSON file,
-`@kloq/kloq/messages/en.json`: copy it next to your other English files as
-`locales/en/kloq.json`. With the source install, `EN` is the same object, so
-write it out once:
+**1. Add the English as a namespace.** It is one JSON file. Save it next to
+your other English files:
 
-```ts title="scripts/kloq-messages.ts"
-import { writeFileSync } from "node:fs";
-import { EN } from "@/components/kloq/lib/messages/en";
-
-writeFileSync("locales/en/kloq.json", `${JSON.stringify(EN, null, 2)}\n`);
+```bash
+curl https://www.kloq.dev/messages/en.json > locales/en/kloq.json
 ```
+
+From npm the same file is `@kloq/kloq/messages/en.json`.
 
 **2. Translate it like everything else.** Whatever turns your English files
 into the other languages — translators, a TMS, a script — sees `kloq.json` as
@@ -163,6 +160,8 @@ const messages: KloqMessages = {
 
 console.log(Object.keys(EN).length); // every key there is
 ```
+
+[Translation keys](/docs/translation-keys) lists every one with its English.
 
 | Prefix | Where the strings appear |
 | --- | --- |

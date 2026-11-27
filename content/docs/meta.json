@@ -25,6 +25,7 @@
     "chrome",
     "settings",
     "translations",
+    "translation-keys",
     "---Interaction---",
     "command-palette",
     "keyboard",

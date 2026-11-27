@@ -79,6 +79,30 @@ test.describe("docs pages", () => {
   });
 });
 
+test.describe("translation keys", () => {
+  const en = JSON.parse(
+    readFileSync(join(process.cwd(), "packages/kloq/messages/en.json"), "utf8"),
+  ) as Record<string, string>;
+
+  test("the page lists every key the package ships, once, with its English", async ({ page }) => {
+    await page.goto("/docs/translation-keys");
+    const rows = await page
+      .locator("[data-message-key]")
+      .evaluateAll((trs) =>
+        trs.map((tr) => [tr.getAttribute("data-message-key")!, tr.querySelector("td:last-child")!.textContent!]),
+      );
+    expect(rows.map(([key]) => key).sort()).toEqual(Object.keys(en).sort());
+    for (const [key, text] of rows) expect(text, key).toBe(en[key]);
+  });
+
+  test("the English is served as the namespace file", async ({ request }) => {
+    const res = await request.get("/messages/en.json");
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toContain("application/json");
+    expect(await res.json()).toEqual(en);
+  });
+});
+
 test.describe("small screens", () => {
   test.use({ viewport: { width: 375, height: 812 } });
 

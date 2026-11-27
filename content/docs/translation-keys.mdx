@@ -1,0 +1,101 @@
+---
+title: Translation keys
+description: Every string the calendar prints, with its key and its English — the full list a translation has to cover.
+---
+
+This is the whole dictionary: <MessageCount /> strings, each with the key you
+pass to [`messages`](/docs/translations) or receive in [`t`](/docs/translations),
+and the English it prints when you supply nothing. The page is generated from
+the file the package ships, so it is never behind the code.
+
+The same list as a file, ready to drop into your locale folder:
+
+```bash
+curl https://www.kloq.dev/messages/en.json > locales/en/kloq.json
+```
+
+From npm it is also `@kloq/kloq/messages/en.json`, and in code it is the
+exported `EN`.
+
+## Reading the list
+
+- **`{{name}}`** is a placeholder the calendar fills in. Keep every one the
+  English has, and move it wherever your sentence needs it.
+- **`_one` / `_other`** are the plural forms of one string. Translate
+  `_other` always; add `_zero`, `_two`, `_few` or `_many` if your language
+  uses them, and drop `_one` if it has no singular.
+- **Lower-case strings** (`close`, `blue`, `all day`) sit mid-sentence or in a
+  footer hint. Follow your language's own rule for that position.
+- Weekday and month names, dates, times and numbers are not here. They come
+  from `Intl` and follow `locale`.
+
+## Toolbar
+
+Today, the previous and next buttons, the view switcher and the month picker.
+
+<MessageKeys areas={["nav", "step", "view"]} />
+
+## Time grid
+
+Event blocks, day columns, the all-day lane, the hour gutter, and how each
+view names itself to a screen reader.
+
+<MessageKeys areas={["grid", "app"]} />
+
+## Month, year and schedule
+
+<MessageKeys areas={["month", "year", "agenda"]} />
+
+## Timeline
+
+<MessageKeys areas={["timeline"]} />
+
+## Event panel
+
+The editor that opens on an event: its rows, fields, guests and reminders.
+
+<MessageKeys areas={["panel"]} />
+
+## Recurrence
+
+The repeat builder, the this / following / all chooser, and the sentence that
+summarises a rule — "Every 2 weeks on Mon and Wed, until 12 Dec 2026" is
+assembled from the `rrule_` keys.
+
+<MessageKeys areas={["recurrence", "scope", "rrule"]} />
+
+## Right-click menus
+
+<MessageKeys areas={["menu"]} />
+
+## Command palette
+
+⌘K, quick add and move-to. The quick-add and move-to fields understand English
+phrases only, so the example phrases in these strings should stay ones the
+parser can read.
+
+<MessageKeys areas={["palette", "command", "quick", "move"]} />
+
+## Keyboard shortcuts
+
+The shortcuts sheet and the names of the remappable actions.
+
+<MessageKeys areas={["shortcuts", "keys"]} />
+
+## Settings and calendar list
+
+<MessageKeys areas={["settings", "calendars", "accounts"]} />
+
+## Screen reader announcements
+
+What the live region says after a move, a resize, an undo. One sentence each,
+with no full stop — some voices read it aloud.
+
+<MessageKeys areas={["announce"]} />
+
+## Shared words
+
+Counts, durations, colours, guests, reminders and list joins that more than
+one part of the calendar uses.
+
+<MessageKeys areas={["event", "color", "count", "duration", "when", "clipboard", "conflicts", "guests", "reminders", "list", "ui"]} />
