@@ -6,7 +6,7 @@
  */
 
 import { Bell, ChevronDown, Plus } from "lucide-react";
-import { useState, type RefObject } from "react";
+import { useMemo, useState, type RefObject } from "react";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import { Input } from "../ui/input";
@@ -20,6 +20,7 @@ import {
   SelectValue,
 } from "../ui/select";
 import { Separator } from "../ui/separator";
+import type { KloqMessageKey } from "../lib/i18n";
 import { cn } from "../lib/utils";
 import {
   addReminder,
@@ -35,14 +36,15 @@ import {
 } from "../lib/reminders";
 import type { Reminder } from "../lib/calendar-types";
 import { useEscapeCapture } from "../lib/use-escape-capture";
-import { GHOST_TRIGGER, RowValue } from "./panel-rows";
+import { fillSlots, GHOST_TRIGGER, RowValue, rowWords } from "./panel-rows";
+import { useKloqSettings } from "./settings-context";
 
-const UNIT_ITEMS: { value: ReminderUnit; label: string }[] = REMINDER_UNITS.map(
-  (u) => ({
-    value: u.unit,
-    label: { minutes: "min", hours: "hours", days: "days", weeks: "weeks" }[u.unit],
-  }),
-);
+const UNIT_LABEL = {
+  minutes: "panel_reminders_unit_minutes",
+  hours: "panel_reminders_unit_hours",
+  days: "panel_reminders_unit_days",
+  weeks: "panel_reminders_unit_weeks",
+} as const satisfies Record<ReminderUnit, KloqMessageKey>;
 
 const isPreset = (r: Reminder) =>
   !r.method && REMINDER_PRESETS.some((p) => p.minutesBefore === r.minutesBefore);
@@ -70,9 +72,14 @@ export function ReminderField({
   const [unitOpen, setUnitOpen] = useState(false);
   const [amount, setAmount] = useState("");
   const [unit, setUnit] = useState<ReminderUnit>("minutes");
+  const g = useKloqSettings();
+  const unitItems = useMemo(
+    () => REMINDER_UNITS.map((u) => ({ value: u.unit, label: g.t(UNIT_LABEL[u.unit]) })),
+    [g],
+  );
 
   const reminders = normalizeReminders(value);
-  const summary = describeReminders(reminders);
+  const summary = describeReminders(reminders, {}, g.t);
   const full = reminders.length >= MAX_REMINDERS;
 
   // capture phase, to beat the panel's own Escape; the unit select answers its own
@@ -105,7 +112,7 @@ export function ReminderField({
   const rows: { key: string; label: string; on: boolean; toggle: () => void }[] = [
     ...reminders.filter((r) => !isPreset(r)).map((r) => ({
       key: `${r.minutesBefore}:${r.method ?? "popup"}`,
-      label: describeReminder(r, { withMethod: true }),
+      label: describeReminder(r, { withMethod: true }, g.t),
       on: true,
       toggle: () => onChange(removeReminder(reminders, r)),
     })),
@@ -115,7 +122,7 @@ export function ReminderField({
       );
       return {
         key: `preset:${p.minutesBefore}`,
-        label: p.label,
+        label: describeReminder({ minutesBefore: p.minutesBefore }, {}, g.t),
         on,
         toggle: () => {
           const next = on
@@ -131,7 +138,7 @@ export function ReminderField({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         ref={triggerRef}
-        aria-label={`Reminders — ${summary}`}
+        aria-label={g.t("panel_reminders_trigger", { summary })}
         className={cn(GHOST_TRIGGER, className)}
       >
         <Bell aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
@@ -150,7 +157,7 @@ export function ReminderField({
       </PopoverTrigger>
 
       <PopoverPopup side="bottom" align="start" padding="sm" className="w-64">
-        <div role="group" aria-label="Reminders" className="flex flex-col">
+        <div role="group" aria-label={g.t("panel_reminders_label")} className="flex flex-col">
           {rows.map((row) => (
             <Label
               key={row.key}
@@ -169,49 +176,58 @@ export function ReminderField({
         <Separator className="my-1" />
 
         <div className="flex items-center gap-1.5 px-1 pb-1">
-          <Input
-            size="xs"
-            inputMode="numeric"
-            aria-label="Custom reminder amount"
-            aria-invalid={amount.trim() !== "" && !customValid ? true : undefined}
-            placeholder="15"
-            className="w-14 shrink-0"
-            value={amount}
-            disabled={full}
-            onChange={(e) => setAmount(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key !== "Enter" || e.metaKey || e.ctrlKey) return;
-              e.preventDefault();
-              commitCustom();
-            }}
-          />
-          <Select
-            items={UNIT_ITEMS}
-            value={unit}
-            onValueChange={(v) => setUnit(v as ReminderUnit)}
-            onOpenChange={setUnitOpen}
-            disabled={full}
-          >
-            <SelectTrigger
-              size="xs"
-              aria-label="Custom reminder unit"
-              className="w-auto min-w-20 shrink-0"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectPopup size="xs">
-              {UNIT_ITEMS.map((u) => (
-                <SelectItem key={u.value} value={u.value}>
-                  {u.label}
-                </SelectItem>
-              ))}
-            </SelectPopup>
-          </Select>
-          <span className="text-2xs text-muted-foreground">before</span>
+          {fillSlots(
+            g.t("panel_reminders_custom", { amount: "{amount}", unit: "{unit}" }),
+            {
+              amount: (
+                <Input
+                  size="xs"
+                  inputMode="numeric"
+                  aria-label={g.t("panel_reminders_amount_label")}
+                  aria-invalid={amount.trim() !== "" && !customValid ? true : undefined}
+                  placeholder="15"
+                  className="w-14 shrink-0"
+                  value={amount}
+                  disabled={full}
+                  onChange={(e) => setAmount(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key !== "Enter" || e.metaKey || e.ctrlKey) return;
+                    e.preventDefault();
+                    commitCustom();
+                  }}
+                />
+              ),
+              unit: (
+                <Select
+                  items={unitItems}
+                  value={unit}
+                  onValueChange={(v) => setUnit(v as ReminderUnit)}
+                  onOpenChange={setUnitOpen}
+                  disabled={full}
+                >
+                  <SelectTrigger
+                    size="xs"
+                    aria-label={g.t("panel_reminders_unit_label")}
+                    className="w-auto min-w-20 shrink-0"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectPopup size="xs">
+                    {unitItems.map((u) => (
+                      <SelectItem key={u.value} value={u.value}>
+                        {u.label}
+                      </SelectItem>
+                    ))}
+                  </SelectPopup>
+                </Select>
+              ),
+            },
+            rowWords,
+          )}
           <Button
             variant="ghost"
             size="icon-xs"
-            aria-label="Add custom reminder"
+            aria-label={g.t("panel_reminders_add_custom")}
             className="ms-auto text-muted-foreground"
             disabled={!customValid || full}
             onClick={commitCustom}
@@ -222,7 +238,7 @@ export function ReminderField({
 
         {full ? (
           <p className="px-2 pb-1.5 text-2xs text-muted-foreground">
-            {MAX_REMINDERS} reminders is the limit — remove one to add another.
+            {g.t.n("panel_reminders_limit", MAX_REMINDERS)}
           </p>
         ) : null}
       </PopoverPopup>

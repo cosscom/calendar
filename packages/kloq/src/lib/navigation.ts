@@ -1,5 +1,6 @@
 /** navigation — stepping and naming the visible range. Month/year anchors are normalised to the 1st. */
 
+import { EN_T, type KloqTranslate } from "./i18n";
 import {
   AGENDA_DAYS,
   addDays,
@@ -110,17 +111,17 @@ export function formatViewTitle(
 }
 
 /** "Previous week" / "Next month" — the accessible name on the ‹ › buttons. */
-export function stepLabel(view: KloqView, dir: StepDirection): string {
-  if (view === "workweek")
-    return `${dir < 0 ? "Previous" : "Next"} workweek`;
+export function stepLabel(
+  view: KloqView,
+  dir: StepDirection,
+  t: KloqTranslate = EN_T,
+): string {
+  const way = dir < 0 ? "previous" : "next";
+  if (view === "workweek") return t(`step_${way}_workweek`);
   const kind = viewKind(view);
-  const unit =
-    kind === "days"
-      ? `${Math.max(1, Math.round(view as number))} days`
-      : kind === "agenda"
-        ? `${AGENDA_DAYS} days`
-        : kind;
-  return `${dir < 0 ? "Previous" : "Next"} ${unit}`;
+  if (kind === "days") return t.n(`step_${way}_days`, Math.max(1, Math.round(view as number)));
+  if (kind === "agenda") return t.n(`step_${way}_days`, AGENDA_DAYS);
+  return t(`step_${way}_${kind}`);
 }
 
 // ISO 8601 weeks: Monday-start, week 1 holds the first Thursday; independent of `weekStartsOn`

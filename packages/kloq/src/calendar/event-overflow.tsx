@@ -11,6 +11,7 @@ import { cn } from "../lib/utils";
 import { Button } from "../ui/button";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { CELL_HOVER, FOCUS_RING } from "./cell-classes";
+import { useKloqSettings } from "./settings-context";
 
 export interface EventOverflowProps<E extends PlacedEvent = PlacedEvent> {
   /** how many events are hidden; nothing renders at 0 */
@@ -48,6 +49,7 @@ export function EventOverflow<E extends PlacedEvent = PlacedEvent>({
   className,
   style,
 }: EventOverflowProps<E>) {
+  const g = useKloqSettings();
   const [open, setOpen] = useState(false);
   if (count <= 0) return null;
   const hidden = open ? (typeof events === "function" ? events() : events) : [];
@@ -67,7 +69,7 @@ export function EventOverflow<E extends PlacedEvent = PlacedEvent>({
         )}
         style={style}
       >
-        +{count} more
+        {g.t.n("month_more", count)}
       </PopoverTrigger>
       <PopoverPopup className="w-56" padding="sm" side={side} align={align}>
         <div className="flex w-full flex-col gap-0.5">
@@ -94,7 +96,7 @@ export function EventOverflow<E extends PlacedEvent = PlacedEvent>({
                   aria-hidden
                   className={cn("size-1.5 shrink-0 rounded-full", EVENT_COLORS[event.color].bar)}
                 />
-                <span className="min-w-0 flex-1 truncate text-left">{eventTitle(event)}</span>
+                <span className="min-w-0 flex-1 truncate text-left">{eventTitle(event, g.t)}</span>
                 {meta ? (
                   <span className="shrink-0 font-normal text-muted-foreground">{meta}</span>
                 ) : null}

@@ -2,6 +2,7 @@ import { useEffect, type RefObject } from "react";
 import { craftBus } from "../lib/craft-bus";
 import { useLatest } from "../lib/use-latest";
 import { formatDuration } from "../lib/event-text";
+import type { KloqTranslate } from "../lib/i18n";
 
 /** While the anchored block is dragged, ride along per frame and mirror its live time/day labels. */
 export function useFollowDrag({
@@ -23,6 +24,7 @@ export function useFollowDrag({
     dayNamesLong: string[];
     spanLabel: (a: number, b: number) => string;
     formatRange: (a: number, b: number) => string;
+    t: KloqTranslate;
   };
 }) {
   const { timeRef, dayRef, durRef } = refs;
@@ -52,7 +54,7 @@ export function useFollowDrag({
               e.frame.dayIndex,
               e.frame.endDayIndex,
             );
-          if (timeRef.current) timeRef.current.textContent = "All day";
+          if (timeRef.current) timeRef.current.textContent = live.t("event_all_day");
         } else {
           if (timeRef.current)
             timeRef.current.textContent = live.formatRange(
@@ -62,6 +64,7 @@ export function useFollowDrag({
           if (durRef.current)
             durRef.current.textContent = formatDuration(
               e.frame.endMin - e.frame.startMin,
+              live.t,
             );
           if (dayRef.current)
             dayRef.current.textContent = live.dayNamesLong[e.frame.dayIndex] ?? "";

@@ -3,6 +3,7 @@ import { downloadICS } from "../lib/ics";
 import { useLatest } from "../lib/use-latest";
 import type { PlacedEvent } from "../lib/placement";
 import { useAnnounce } from "./live-region";
+import { useKloqSettings } from "./settings-context";
 
 // surfaces above the panel that answer Escape first
 const OVERLAY_SELECTOR =
@@ -29,6 +30,7 @@ export function usePanelKeys({
   onCancel: () => void;
 }) {
   const announce = useAnnounce();
+  const g = useKloqSettings();
   // only a new event pulls focus; otherwise the grid's roving tabindex keeps it (non-modal)
   useEffect(() => {
     if (!isNew || readOnly) return;
@@ -41,7 +43,7 @@ export function usePanelKeys({
 
   useEffect(() => {
     if (isNew) return;
-    announce("Event details open, press Tab to edit");
+    announce(g.t("panel_opened"));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

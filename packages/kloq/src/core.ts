@@ -25,7 +25,7 @@ export {
   type RecurrenceScopeAction,
   type RecurrenceScopeRequest,
 } from "./calendar/recurrence-scope-context";
-export { VIEW_META } from "./calendar/view-meta";
+export { VIEW_META, viewCommandLabel, viewLabel } from "./calendar/view-meta";
 export { compactPagers } from "./lib/compact-pagers";
 /* configuration */
 export {
@@ -35,7 +35,18 @@ export {
   type KloqConfig,
   type KloqSettings,
 } from "./lib/calendar-config";
-export { useKloqSettings } from "./calendar/settings-context";
+export { KloqLocale, useKloqSettings, type KloqLocaleProps } from "./calendar/settings-context";
+/* language — every string is a key in `EN`; `<Kloq messages>` overrides any of them */
+export {
+  createTranslator,
+  type KloqLocaleMessages,
+  type KloqMessageKey,
+  type KloqMessages,
+  type KloqPluralKey,
+  type KloqTranslate,
+  type KloqTranslator,
+} from "./lib/i18n";
+export { EN } from "./lib/messages/en";
 export { EVENT_COLORS } from "./calendar/event-block";
 export {
   springLinear,
@@ -185,6 +196,7 @@ export {
   COMMAND_GROUPS,
   DEFAULT_COMMAND_GROUP,
   commandAllowed,
+  commandGroupLabel,
   groupCommands,
   matchesQuery,
   normalizeQuery,
@@ -208,7 +220,7 @@ export {
   type QuickAddSegment,
 } from "./lib/quick-add-view";
 export { DEFAULT_QUICK_ADD_MIN } from "./lib/grid-defaults";
-export { QUICK_ADD_KINDS, QUICK_ADD_KIND_ORDER } from "./lib/quick-add-kinds";
+export { QUICK_ADD_KINDS, QUICK_ADD_KIND_ORDER, quickAddKindLabel } from "./lib/quick-add-kinds";
 // event search + "when" formatters
 export {
   allDayDisplayEnd,
@@ -370,6 +382,8 @@ export {
   actionForEvent,
   bindingFromEvent,
   displayKey,
+  keyActionLabel,
+  keyGroupLabel,
   isBindableKey,
   resolveKeymap,
   type KeyActionId,
@@ -440,6 +454,8 @@ export {
   organizerOf,
   isOrganizer,
   RSVP_CHOICES,
+  rsvpLabel,
+  statusLabel,
 } from "./lib/attendees";
 /* multi-calendar */
 export {

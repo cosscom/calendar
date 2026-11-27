@@ -22,6 +22,7 @@ import { toICS, type ToICSOptions } from "./ics";
 import { vcalendar } from "./ics-format";
 import { parseICS } from "./ics-import";
 import { eventTitle } from "./event-text";
+import { EN_T, type KloqTranslate } from "./i18n";
 
 const ICS_MIME = "text/calendar";
 
@@ -55,6 +56,8 @@ export function eventsToICS(
 interface ClipboardTextOptions {
   locale?: string;
   hour12?: boolean;
+  /** the calendar's translator; English without it */
+  t?: KloqTranslate;
   /** replace the whole per-event block */
   formatEvent?: (event: CalEvent) => string;
 }
@@ -82,10 +85,11 @@ export function eventsToText(
   if (events.length === 0) return "";
   const day = dayFmt(opts.locale);
   const time = timeFmt(opts.locale, opts.hour12);
+  const t = opts.t ?? EN_T;
   const one =
     opts.formatEvent ??
     ((e: CalEvent): string => {
-      const lines: string[] = [eventTitle(e)];
+      const lines: string[] = [eventTitle(e, t)];
       const startMs = parseInstant(e.start);
       const endMs = parseInstant(e.end);
       if (Number.isNaN(startMs)) {
@@ -101,8 +105,8 @@ export function eventsToText(
             })();
         lines.push(
           daysBetween(start, last) === 0
-            ? `${day.format(start)} · all day`
-            : `${day.format(start)} – ${day.format(last)} · all day`,
+            ? t("clipboard_all_day", { day: day.format(start) })
+            : t("clipboard_all_day_range", { start: day.format(start), end: day.format(last) }),
         );
       } else {
         const start = new Date(startMs);

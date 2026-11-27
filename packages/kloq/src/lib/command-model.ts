@@ -8,6 +8,8 @@ import {
 } from "./instant";
 /** The pure half of the ⌘K menu: grouping, ordering and query matching. */
 
+import { EN_T, snakeKey, type KloqTranslate } from "./i18n";
+
 /** Built-in group order; anything else renders after it in registration order. */
 export const COMMAND_GROUPS = [
   "Quick add",
@@ -23,6 +25,19 @@ export type BuiltInCommandGroup = (typeof COMMAND_GROUPS)[number];
 
 /** Group for a command that doesn't name one. */
 export const DEFAULT_COMMAND_GROUP = "Commands";
+
+const BUILT_IN_GROUPS: ReadonlySet<string> = new Set([...COMMAND_GROUPS, DEFAULT_COMMAND_GROUP]);
+
+/**
+ * A group's heading. Groups are matched by their English name, so that stays
+ * the id; a built-in one is printed in the calendar's language and a host's
+ * own is printed as written.
+ */
+export function commandGroupLabel(group: string, t: KloqTranslate = EN_T): string {
+  return BUILT_IN_GROUPS.has(group)
+    ? t(`command_group_${snakeKey(group as BuiltInCommandGroup | typeof DEFAULT_COMMAND_GROUP)}`)
+    : group;
+}
 
 /**
  * Every built-in ⌘K command, as ids. A `:*` entry is a family whose members are

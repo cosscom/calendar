@@ -20,7 +20,7 @@ import {
 } from "./calendar-types";
 import { getRecurrenceEngine, type ExpandRecurrenceFn } from "./recurrence";
 import { MINUTES_PER_DAY } from "./date-math";
-import { plural } from "./event-text";
+import { EN_T, type KloqTranslate } from "./i18n";
 
 /** One slot in a mini-month: a real local-midnight date, or a pad. */
 export type YearCell = Date | null;
@@ -204,7 +204,7 @@ export function densityFill(bucket: DensityBucket): string {
 }
 
 /** How a day's load reads out loud: "4 events". */
-export function describeLoad(load: DayLoad): string {
-  if (load.count === 0) return "no events";
-  return plural(load.count, "event");
+export function describeLoad(load: DayLoad, t: KloqTranslate = EN_T): string {
+  if (load.count === 0) return t("count_no_events");
+  return t.n("count_events", load.count);
 }

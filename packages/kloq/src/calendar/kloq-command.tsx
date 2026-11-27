@@ -44,6 +44,7 @@ import {
 import {
   canEditEvent,
   commandAllowed,
+  commandGroupLabel,
   dayJumps,
   DEFAULT_COMMAND_GROUP,
   groupCommands,
@@ -51,7 +52,8 @@ import {
   movePatch,
   type CommandGroupModel,
 } from "../lib/command-model";
-import { formatEventWhen, searchEvents } from "../lib/event-search";
+import { formatDayLabel, formatEventWhen, searchEvents } from "../lib/event-search";
+import type { KloqMessageKey } from "../lib/i18n";
 import { parseQuickAdd } from "../lib/quick-add";
 import { quickAddPreview } from "../lib/quick-add-view";
 import { Button } from "../ui/button";
@@ -68,10 +70,11 @@ import {
   CommandItem,
   CommandList,
 } from "../ui/command";
-import { VIEW_META } from "./view-meta";
+import { VIEW_META, viewCommandLabel } from "./view-meta";
 import { KbdKeys } from "./kbd-keys";
 import {
   displayKey,
+  keyActionLabel,
   resolveKeymap,
   type KeyActionId,
   type Keymap,
@@ -113,6 +116,11 @@ interface Action {
   run: () => void;
 }
 
+/** A built-in: the filter matches what it prints, then `keywords` — English synonyms in every language. */
+function action({ keywords, ...a }: Omit<Action, "search"> & { keywords: string }): Action {
+  return { ...a, search: `${a.label} ${keywords}` };
+}
+
 type MenuMode = "commands" | "quick-add" | "move-to" | "date" | "theme";
 
 interface KloqCommandMenuProps {
@@ -147,32 +155,30 @@ interface KloqCommandMenuProps {
   commands?: readonly string[];
 }
 
-const DAY_LABEL = new Intl.DateTimeFormat("en-US", {
-  weekday: "short",
-  day: "numeric",
-  month: "short",
-});
-const DAY_LABEL_YEAR = new Intl.DateTimeFormat("en-US", {
-  weekday: "short",
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-});
-const dayLabel = (date: Date, now: Date): string =>
-  (date.getFullYear() === now.getFullYear() ? DAY_LABEL : DAY_LABEL_YEAR).format(date);
+// the phrase the parser reads, and the key its row is printed from
+const DATE_PRESETS = [
+  ["today", "palette_date_today"],
+  ["tomorrow", "palette_date_tomorrow"],
+  ["yesterday", "palette_date_yesterday"],
+  ["next monday", "palette_date_next_monday"],
+  ["next week", "palette_date_next_week"],
+] as const;
 
-const DATE_PRESETS: [string, string][] = [
-  ["today", "Today"],
-  ["tomorrow", "Tomorrow"],
-  ["yesterday", "Yesterday"],
-  ["next monday", "Next Monday"],
-  ["next week", "Next week"],
-];
+// the pickers' own groups; like the built-in ones, the English name is the id
+const PICKER_GROUPS: Partial<
+  Record<string, Extract<KloqMessageKey, `palette_group_${string}`>>
+> = {
+  "Go to": "palette_group_go_to",
+  "Quick jumps": "palette_group_quick_jumps",
+  "In view": "palette_group_in_view",
+  Theme: "palette_group_theme",
+};
 
 export function KloqCommandMenu(props: KloqCommandMenuProps) {
+  const g = useKloqSettings();
   return (
     <CommandDialog open={props.open} onOpenChange={props.onOpenChange}>
-      <CommandDialogPopup aria-label="Command menu">
+      <CommandDialogPopup aria-label={g.t("palette_label")}>
         <CommandMenuBody {...props} />
       </CommandDialogPopup>
     </CommandDialog>
@@ -214,6 +220,9 @@ function CommandMenuBody({
   const [isDark, setIsDark] = useState(() => resolveScheme() === "dark");
   const [themeId, setThemeId] = useState(getTheme);
   const [now] = useState(() => new Date());
+
+  const dayLabel = (date: Date, at: Date): string => formatDayLabel(date, at, g.locale);
+  const whenFormat = { t: g.t, hour12: g.hour12 };
 
   const [registered, setRegistered] = useState<KloqCommand[]>(getCommands);
   useEffect(() => subscribeCommands(() => setRegistered(getCommands())), []);
@@ -262,7 +271,7 @@ function CommandMenuBody({
   const commitQuickAdd = () => {
     const r = parsed;
     if (!r.start || !r.end) return;
-    const preview = quickAddPreview(r, now);
+    const preview = quickAddPreview(r, now, whenFormat);
     const calendarId = newEventCalendarId();
     const base = {
       id: g.makeId(),
@@ -303,59 +312,59 @@ function CommandMenuBody({
     a.run();
   };
 
-  const movableTitle = movable ? eventTitle(movable) : null;
+  const movableTitle = movable ? eventTitle(movable, g.t) : null;
 
   const staticActions = useMemo<Action[]>(() => {
     const bound = resolveKeymap(keymap).byAction;
     const hintFor = (id: KeyActionId): string | undefined => {
       const key = bound[id];
-      return key ? displayKey(key) : undefined;
+      return key ? displayKey(key, g.t) : undefined;
     };
     const out: Action[] = [
-      {
+      action({
         id: "new-event",
-        search: "new event create",
-        label: "New event",
+        keywords: "new event create",
+        label: g.t("palette_command_new_event"),
         hint: hintFor("create"),
         icon: <CalendarPlus />,
         group: "Calendar",
         order: 0,
         run: () => cb.current.onQuickCreate(),
-      },
-      {
+      }),
+      action({
         id: "quick-add",
-        search: "quick add natural language parse",
-        label: "Quick add…",
-        meta: "Type “lunch tomorrow 1pm”",
+        keywords: "quick add natural language parse",
+        label: g.t("palette_command_quick_add"),
+        meta: g.t("palette_command_quick_add_hint"),
         icon: <CalendarClock />,
         group: "Calendar",
         order: 1,
         nested: true,
         run: () => openQuickAdd(""),
-      },
-      {
+      }),
+      action({
         id: "reset",
-        search: "reset sample events restore",
-        label: "Reset sample events",
+        keywords: "reset sample events restore",
+        label: g.t("palette_command_reset"),
         icon: <RotateCcw />,
         group: "Calendar",
         order: 3,
         run: () => cb.current.onReset(),
-      },
-      {
+      }),
+      action({
         id: "today",
-        search: "go to today now",
-        label: "Go to today",
+        keywords: "go to today now",
+        label: g.t("palette_command_today"),
         hint: hintFor("today"),
         icon: <CalendarDays />,
         group: "Navigation",
         order: 0,
         run: () => cb.current.onToday(),
-      },
-      {
+      }),
+      action({
         id: "go-to-date",
-        search: "go to date jump picker calendar",
-        label: "Go to date…",
+        keywords: "go to date jump picker calendar",
+        label: g.t("palette_command_go_to_date"),
         icon: <CalendarSearch />,
         group: "Navigation",
         order: 1,
@@ -364,94 +373,101 @@ function CommandMenuBody({
           setQuery("");
           setMode("date");
         },
-      },
+      }),
     ];
     if (movableTitle !== null)
-      out.push({
-        id: "move-to",
-        search: "move to reschedule shift event",
-        label: `Move “${movableTitle}” to…`,
-        meta: "“next tuesday”, “3pm”, “+2h”",
-        icon: <CalendarClock />,
-        group: "Calendar",
-        order: 2,
-        nested: true,
-        run: () => {
-          setMoveValue("");
-          setMode("move-to");
-        },
-      });
+      out.push(
+        action({
+          id: "move-to",
+          keywords: "move to reschedule shift event",
+          label: g.t("palette_command_move_to", { event: movableTitle }),
+          meta: g.t("palette_command_move_to_hint"),
+          icon: <CalendarClock />,
+          group: "Calendar",
+          order: 2,
+          nested: true,
+          run: () => {
+            setMoveValue("");
+            setMode("move-to");
+          },
+        }),
+      );
     if (canStep)
       out.push(
-        {
+        action({
           id: "range:prev",
-          search: "previous range back week day month earlier",
-          label: "Previous range",
+          keywords: "previous range back week day month earlier",
+          label: keyActionLabel("prev-period", g.t),
           hint: "←",
           icon: <ChevronLeft />,
           group: "Navigation",
           order: 100,
           run: () => cb.current.onStepRange?.(-1),
-        },
-        {
+        }),
+        action({
           id: "range:next",
-          search: "next range forward week day month later",
-          label: "Next range",
+          keywords: "next range forward week day month later",
+          label: keyActionLabel("next-period", g.t),
           hint: "→",
           icon: <ChevronRight />,
           group: "Navigation",
           order: 101,
           run: () => cb.current.onStepRange?.(1),
-        },
+        }),
       );
     dayJumps(days).forEach((d, i) => {
-      out.push({
-        id: `jump:${d.toDateString()}`,
-        search: `jump ${namesLong[i] ?? ""} ${d.getDate()} ${dayLabel(d, now)}`,
-        label: `Jump to ${namesLong[i] ?? ""} ${d.getDate()}`,
-        icon: <CalendarDays />,
-        group: "Navigation",
-        order: 2 + i,
-        run: () => cb.current.onJumpToDay(d),
-      });
+      const weekday = namesLong[i] ?? "";
+      out.push(
+        action({
+          id: `jump:${d.toDateString()}`,
+          keywords: `jump ${weekday} ${d.getDate()} ${dayLabel(d, now)}`,
+          label: g.t("palette_command_jump_to_day", { weekday, day: d.getDate() }),
+          icon: <CalendarDays />,
+          group: "Navigation",
+          order: 2 + i,
+          run: () => cb.current.onJumpToDay(d),
+        }),
+      );
     });
-    VIEW_META.forEach(({ key, command: label, action, icon: Icon }, order) => {
+    VIEW_META.forEach(({ key, command, action: keyAction, icon: Icon }, order) => {
       if (hasView && !hasView(key)) return;
-      out.push({
-        id: `view:${String(key)}`,
-        search: `view ${label}`,
-        label,
-        hint: hintFor(action),
-        icon: <Icon />,
-        group: "View",
-        order,
-        checked: key === viewSetting,
-        run: () => cb.current.onSwitchView(key),
-      });
+      out.push(
+        action({
+          id: `view:${String(key)}`,
+          keywords: `view ${command}`,
+          label: viewCommandLabel(key, g.t),
+          hint: hintFor(keyAction),
+          icon: <Icon />,
+          group: "View",
+          order,
+          checked: key === viewSetting,
+          run: () => cb.current.onSwitchView(key),
+        }),
+      );
     });
     out.push(
-      {
+      action({
         id: "scheme:toggle",
-        search: `appearance ${isDark ? "light" : "dark"} mode theme`,
-        label: `Switch to ${isDark ? "light" : "dark"} mode`,
+        keywords: `appearance ${isDark ? "light" : "dark"} mode theme`,
+        label: isDark ? g.t("palette_command_light_mode") : g.t("palette_command_dark_mode"),
         icon: isDark ? <Sun /> : <Moon />,
         group: "Appearance",
         order: 0,
         run: () => setScheme(isDark ? "light" : "dark"),
-      },
-      {
+      }),
+      action({
         id: "scheme:system",
-        search: "appearance system mode follow os",
-        label: "Match system appearance",
+        keywords: "appearance system mode follow os",
+        label: g.t("palette_command_system_appearance"),
         icon: <MonitorSmartphone />,
         group: "Appearance",
         order: 1,
         run: () => setScheme("system"),
-      },
-      {
+      }),
+      action({
         id: "theme:picker",
-        search: `set theme ${THEMES.map((t) => `${t.name} ${t.credit ?? ""}`).join(" ")}`,
-        label: "Set theme…",
+        keywords: `set theme ${THEMES.map((t) => `${t.name} ${t.credit ?? ""}`).join(" ")}`,
+        label: g.t("palette_command_set_theme"),
         meta: THEMES.find((t) => t.id === themeId)?.name,
         icon: <Palette />,
         group: "Appearance",
@@ -461,29 +477,31 @@ function CommandMenuBody({
           setQuery("");
           setMode("theme");
         },
-      },
-      {
+      }),
+      action({
         id: "shortcuts",
-        search: "keyboard shortcuts help",
-        label: "Keyboard shortcuts",
+        keywords: "keyboard shortcuts help",
+        label: g.t("palette_command_shortcuts"),
         hint: hintFor("shortcuts"),
         icon: <Keyboard />,
         group: "App",
         order: 1,
         run: () => cb.current.onShortcuts(),
-      },
+      }),
     );
     if (toggleDesignMode)
-      out.push({
-        id: "design-mode",
-        search: "design mode inspect annotate",
-        label: "Toggle design mode",
-        hint: ["⌥", "D"],
-        icon: <PenTool />,
-        group: "App",
-        order: 0,
-        run: () => cb.current.toggleDesignMode?.(),
-      });
+      out.push(
+        action({
+          id: "design-mode",
+          keywords: "design mode inspect annotate",
+          label: g.t("palette_command_design_mode"),
+          hint: ["⌥", "D"],
+          icon: <PenTool />,
+          group: "App",
+          order: 0,
+          run: () => cb.current.toggleDesignMode?.(),
+        }),
+      );
 
     // a registered command sharing a built-in's id replaces it; the rest pass the allowlist
     const shadowed = new Set(registered.map((c) => c.id));
@@ -518,6 +536,8 @@ function CommandMenuBody({
     canStep,
     hasView,
     toggleDesignMode,
+    g.t,
+    g.locale,
   ]);
 
   const queryActions = useMemo<Action[]>(() => {
@@ -525,12 +545,12 @@ function CommandMenuBody({
     const out: Action[] = [];
     if (trimmed) {
       const r = parseQuickAdd(trimmed, now, { defaultDurationMin });
-      const preview = quickAddPreview(r, now);
+      const preview = quickAddPreview(r, now, whenFormat);
       out.push({
         id: "quick-add:query",
         search: trimmed,
         always: true,
-        label: `Quick add “${preview.title}”`,
+        label: g.t("palette_command_quick_add_query", { title: preview.title }),
         meta: preview.when ?? undefined,
         icon: <CalendarClock />,
         group: "Quick add",
@@ -543,7 +563,7 @@ function CommandMenuBody({
           id: "jump:typed",
           search: trimmed,
           always: true,
-          label: `Go to ${dayLabel(target, now)}`,
+          label: g.t("palette_command_go_to_day", { day: dayLabel(target, now) }),
           icon: <CalendarSearch />,
           group: "Navigation",
           order: -1,
@@ -556,8 +576,8 @@ function CommandMenuBody({
         id: `event:${e.id}`,
         search: `${e.title} ${e.location ?? ""}`,
         always: true,
-        label: e.title || "Untitled event",
-        meta: formatEventWhen(e, now),
+        label: e.title || g.t("event_untitled_name"),
+        meta: formatEventWhen(e, now, whenFormat),
         icon: <Search />,
         group: "Events",
         disabled: !canSelect,
@@ -566,13 +586,14 @@ function CommandMenuBody({
     }
     return out.filter((a) => commandAllowed(a.id, commands));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, now, defaultDurationMin, events, canSelect, commands]);
+  }, [query, now, defaultDurationMin, events, canSelect, commands, g.t, g.locale, g.hour12]);
 
   const datePresets = useMemo<Action[]>(() => {
     const out: Action[] = [];
-    DATE_PRESETS.forEach(([phrase, label], i) => {
+    DATE_PRESETS.forEach(([phrase, key], i) => {
       const d = parseQuickAdd(phrase, now).start;
       if (!d) return;
+      const label = g.t(key);
       out.push({
         id: `date:${phrase}`,
         search: `${label} ${phrase} ${dayLabel(d, now)}`,
@@ -597,7 +618,7 @@ function CommandMenuBody({
     });
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [now, days, namesLong]);
+  }, [now, days, namesLong, g.t, g.locale]);
 
   const typedDate = useMemo<Action[]>(() => {
     const trimmed = query.trim();
@@ -610,14 +631,14 @@ function CommandMenuBody({
         id: "date:parsed",
         search: trimmed,
         always: true,
-        label: `Go to ${dayLabel(target, now)}`,
+        label: g.t("palette_command_go_to_day", { day: dayLabel(target, now) }),
         icon: <CalendarSearch />,
         group: "Go to",
         run: () => cb.current.onJumpToDay(target),
       },
     ];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, query, now]);
+  }, [mode, query, now, g.t, g.locale]);
 
   const themeActions = useMemo<Action[]>(
     () => [
@@ -639,10 +660,10 @@ function CommandMenuBody({
           keepOpen: true,
         }),
       ),
-      {
+      action({
         id: "theme:light",
-        search: "light mode appearance",
-        label: "Light",
+        keywords: "light mode appearance",
+        label: g.t("palette_theme_light"),
         icon: <Sun />,
         group: "Appearance",
         order: 0,
@@ -652,11 +673,11 @@ function CommandMenuBody({
           setScheme("light");
           setIsDark(false);
         },
-      },
-      {
+      }),
+      action({
         id: "theme:dark",
-        search: "dark mode appearance",
-        label: "Dark",
+        keywords: "dark mode appearance",
+        label: g.t("palette_theme_dark"),
         icon: <Moon />,
         group: "Appearance",
         order: 1,
@@ -666,11 +687,11 @@ function CommandMenuBody({
           setScheme("dark");
           setIsDark(true);
         },
-      },
-      {
+      }),
+      action({
         id: "theme:system",
-        search: "system appearance follow os",
-        label: "Match system",
+        keywords: "system appearance follow os",
+        label: g.t("palette_theme_system"),
         icon: <MonitorSmartphone />,
         group: "Appearance",
         order: 2,
@@ -679,17 +700,17 @@ function CommandMenuBody({
           setScheme("system");
           setIsDark(resolveScheme() === "dark");
         },
-      },
+      }),
     ],
-    [themeId, isDark],
+    [themeId, isDark, g],
   );
 
   const surface = useMemo(() => {
     switch (mode) {
       case "date":
         return {
-          title: "Go to date",
-          placeholder: "Try “next friday”, “12 aug”, “tomorrow”…",
+          title: g.t("palette_date_title"),
+          placeholder: g.t("palette_date_placeholder"),
           groups: groupCommands(
             [...typedDate, ...datePresets],
             ["Go to", "Quick jumps", "In view"],
@@ -697,18 +718,23 @@ function CommandMenuBody({
         };
       case "theme":
         return {
-          title: "Set theme",
-          placeholder: "Search themes…",
+          title: g.t("palette_theme_title"),
+          placeholder: g.t("palette_theme_placeholder"),
           groups: groupCommands(themeActions, ["Theme", "Appearance"]),
         };
       default:
         return {
           title: null,
-          placeholder: "Search or type a command…",
+          placeholder: g.t("palette_placeholder"),
           groups: groupCommands([...queryActions, ...staticActions]),
         };
     }
-  }, [mode, typedDate, datePresets, themeActions, queryActions, staticActions]);
+  }, [mode, typedDate, datePresets, themeActions, queryActions, staticActions, g]);
+
+  const groupHeading = (group: string): string => {
+    const own = mode === "commands" ? undefined : PICKER_GROUPS[group];
+    return own ? g.t(own) : commandGroupLabel(group, g.t);
+  };
 
   const back = () => {
     setMode("commands");
@@ -718,7 +744,10 @@ function CommandMenuBody({
   if (mode === "move-to" && movable)
     return (
       <>
-        <SurfaceHeader title={`Move “${eventTitle(movable)}”`} onBack={back} />
+        <SurfaceHeader
+          title={g.t("move_to_title", { event: eventTitle(movable, g.t) })}
+          onBack={back}
+        />
         <MoveToInput
           value={moveValue}
           onValueChange={setMoveValue}
@@ -757,7 +786,7 @@ function CommandMenuBody({
   if (mode === "quick-add")
     return (
       <>
-        <SurfaceHeader title="Quick add" onBack={back} />
+        <SurfaceHeader title={g.t("quick_add_title")} onBack={back} />
         <QuickAddInput
           value={quickValue}
           onValueChange={setQuickValue}
@@ -792,11 +821,11 @@ function CommandMenuBody({
         }}
       />
       <CommandList className="max-h-80">
-        <CommandEmpty>Nothing matches.</CommandEmpty>
+        <CommandEmpty>{g.t("palette_empty")}</CommandEmpty>
         <CommandCollection>
           {(group: CommandGroupModel<Action>) => (
             <CommandGroup key={group.value} items={group.items}>
-              <CommandGroupLabel>{group.value}</CommandGroupLabel>
+              <CommandGroupLabel>{groupHeading(group.value)}</CommandGroupLabel>
               <CommandCollection>
                 {(a: Action) => (
                   <CommandItem
@@ -844,16 +873,16 @@ function CommandMenuBody({
       <CommandFooter>
         <span className="flex items-center gap-1.5">
           <KbdKeys keys={["↑", "↓"]} />
-          navigate
+          {g.t("palette_footer_navigate")}
         </span>
         <span className="flex items-center gap-3">
           <span className="flex items-center gap-1.5">
             <KbdKeys keys={["↵"]} />
-            run
+            {g.t("palette_footer_run")}
           </span>
           <span className="flex items-center gap-1.5">
             <KbdKeys keys={["esc"]} />
-            {mode === "commands" ? "close" : "back"}
+            {mode === "commands" ? g.t("palette_footer_close") : g.t("palette_footer_back")}
           </span>
         </span>
       </CommandFooter>
@@ -868,6 +897,7 @@ export function SurfaceHeader({
   title: string;
   onBack: () => void;
 }) {
+  const g = useKloqSettings();
   return (
     <div className="flex items-center gap-2 border-b px-3 py-2">
       <Button
@@ -877,7 +907,7 @@ export function SurfaceHeader({
         onClick={onBack}
       >
         <ArrowLeft />
-        Back
+        {g.t("palette_back")}
       </Button>
       <span className="min-w-0 truncate font-medium text-sm">{title}</span>
     </div>

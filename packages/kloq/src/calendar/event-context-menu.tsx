@@ -40,7 +40,7 @@ import {
   popIn,
   POPUP_MOTION,
 } from "./context-menu-shared";
-import { VIEW_META } from "./view-meta";
+import { VIEW_META, viewLabel } from "./view-meta";
 import { clamp } from "../lib/date-math";
 
 /** Menu-created events match the double-click quick-create length. */
@@ -234,13 +234,13 @@ export function GridContextMenu({
     <ContextMenuPopup className={POPUP_MOTION}>
       <ContextMenuItem onClick={create}>
         <CalendarPlus />
-        {slot.allDay ? "New all-day event here" : "New event here"}
+        {slot.allDay ? g.t("menu_new_all_day_event") : g.t("menu_new_event")}
         {slot.allDay ? null : <Hint keys={["dbl-click"]} />}
       </ContextMenuItem>
 
       <ContextMenuItem onClick={paste} disabled={!selection}>
         <ClipboardPaste />
-        Paste
+        {g.t("menu_paste")}
         <Hint keys={["⌘", "V"]} />
       </ContextMenuItem>
 
@@ -249,7 +249,7 @@ export function GridContextMenu({
           <ContextMenuSeparator />
           <ContextMenuItem onClick={jumpToNow} disabled={todayIndex < 0}>
             <LocateFixed />
-            Jump to now
+            {g.t("menu_jump_to_now")}
           </ContextMenuItem>
         </>
       )}
@@ -266,12 +266,12 @@ export function GridContextMenu({
               close();
             }}
           >
-            <ContextMenuGroupLabel>View</ContextMenuGroupLabel>
+            <ContextMenuGroupLabel>{g.t("menu_view")}</ContextMenuGroupLabel>
             {VIEW_META.map((opt) => (
               <ContextMenuRadioItem key={String(opt.key)} value={String(opt.key)}>
                 <span className="flex items-center gap-2">
                   <opt.icon className="size-4 opacity-80" />
-                  {opt.label}
+                  {viewLabel(opt.key, g.t)}
                 </span>
               </ContextMenuRadioItem>
             ))}

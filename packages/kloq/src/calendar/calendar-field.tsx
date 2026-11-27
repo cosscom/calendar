@@ -18,6 +18,7 @@ import {
 } from "../ui/menu";
 import { cn } from "../lib/utils";
 import { EVENT_COLORS } from "../lib/event-palette";
+import { EN_T, type KloqTranslate } from "../lib/i18n";
 import {
   findCalendar,
   groupByAccount,
@@ -27,6 +28,7 @@ import {
   type CalendarSource,
 } from "../lib/calendar-sources";
 import { GHOST_TRIGGER, RowValue } from "./panel-rows";
+import { useKloqSettings } from "./settings-context";
 
 // Read-only calendars are dropped unless the event is already on one (it must stay checked).
 export function calendarChoices(
@@ -40,8 +42,11 @@ export function calendarChoices(
   );
 }
 
-export function calendarSummary(calendar: CalendarSource | undefined): string {
-  return calendar?.name ?? "No calendar";
+export function calendarSummary(
+  calendar: CalendarSource | undefined,
+  t: KloqTranslate = EN_T,
+): string {
+  return calendar?.name ?? t("panel_calendar_none");
 }
 
 export interface CalendarFieldProps {
@@ -70,6 +75,7 @@ export function CalendarField({
   className,
 }: CalendarFieldProps) {
   const [open, setOpen] = useState(false);
+  const g = useKloqSettings();
 
   const registry = useCalendarSources();
   const resolvedAccounts = accounts ?? registry.accounts;
@@ -80,7 +86,7 @@ export function CalendarField({
 
   if (groups.length === 0) return null;
 
-  const summary = calendarSummary(current);
+  const summary = calendarSummary(current, g.t);
 
   if (readOnly) {
     if (!current) return null;
@@ -102,7 +108,7 @@ export function CalendarField({
     <Menu open={open} onOpenChange={setOpen}>
       <MenuTrigger
         ref={triggerRef}
-        aria-label={`Calendar — ${summary}`}
+        aria-label={g.t("panel_calendar_trigger", { calendar: summary })}
         className={cn(GHOST_TRIGGER, className)}
       >
         {current ? (
@@ -138,7 +144,10 @@ export function CalendarField({
                   value={cal.id}
                   disabled={cal.readOnly}
                   closeOnClick
-                  aria-label={`${cal.name} — ${group.account.label}`}
+                  aria-label={g.t("panel_calendar_option", {
+                    calendar: cal.name,
+                    account: group.account.label,
+                  })}
                 >
                   <span className="flex min-w-0 items-center gap-2">
                     <CalendarDot color={cal.color} />

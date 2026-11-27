@@ -1,6 +1,7 @@
 /** The pure shape of what the quick-add field draws: highlight segments and the preview line. */
 
-import { formatWhen } from "./event-search";
+import { formatWhen, type WhenFormat } from "./event-search";
+import { EN_T } from "./i18n";
 import type { QuickAddResult, QuickAddTokenKind, QuickAddToken } from "./quick-add";
 
 /** A run of the input: understood (`kind` set) or plain text. */
@@ -46,21 +47,23 @@ export interface QuickAddPreview {
   confidence: QuickAddResult["confidence"];
 }
 
+/** English; the preview prints `t("event_new")`. */
 export const UNTITLED = "New event";
 
 export function quickAddPreview(
   result: QuickAddResult,
   now: Date,
+  format: WhenFormat = {},
 ): QuickAddPreview {
   const chips: string[] = [];
   if (result.location) chips.push(result.location);
   for (const a of result.attendees) chips.push(a);
   return {
-    title: result.title.trim() || UNTITLED,
+    title: result.title.trim() || (format.t ?? EN_T)("event_new"),
     when:
       result.start && result.end
         ? // the parser's all-day `end` is already the inclusive last day
-          formatWhen(result.start, result.end, result.allDay, now)
+          formatWhen(result.start, result.end, result.allDay, now, format)
         : null,
     chips,
     confidence: result.confidence,

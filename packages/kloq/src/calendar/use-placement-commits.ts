@@ -83,7 +83,7 @@ export function usePlacementCommits({
   const g = useKloqSettings();
   const zone = g.displayZone;
   const cb = useLatest({ snapshot, onPlanSelected, onCreated });
-  const guard = useLatest({ constraints, announce });
+  const guard = useLatest({ constraints, announce, t: g.t });
 
   const timedWindow = (start: string, end: string): Slot => ({
     start: new Date(parseInstant(start)),
@@ -99,10 +99,10 @@ export function usePlacementCommits({
       origin: Slot | undefined,
       event?: CalEvent,
     ): boolean => {
-      const { constraints: c, announce: say } = guard.current;
+      const { constraints: c, announce: say, t } = guard.current;
       if (!c?.active) return false;
       if (allows(c, { gesture, target, origin, event })) return false;
-      say(announceRefused(gesture, event));
+      say(announceRefused(gesture, event, t));
       return true;
     },
     [guard],
@@ -183,7 +183,7 @@ export function usePlacementCommits({
             },
       );
       cb.current.onCreated(id);
-      announce(announceCreated({ title: "" }, whenOf(draft)));
+      announce(announceCreated({ title: "" }, whenOf(draft), g.t));
       return id;
     },
     [store, view, zone, g, onDefaultCalendar, authoredZone, cb, announce, whenOf],
@@ -200,11 +200,11 @@ export function usePlacementCommits({
       return commitPlacement(
         id,
         { start, end: instantPlus(start, duration, zone) },
-        announceMoved(ev, whenOf(landedWhen(placed, zone, patch, duration))),
+        announceMoved(ev, whenOf(landedWhen(placed, zone, patch, duration)), g.t),
       );
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [store, view, zone, commitPlacement, whenOf],
+    [store, view, zone, commitPlacement, whenOf, g.t],
   );
 
   const commitResize = useCallback(
@@ -220,7 +220,7 @@ export function usePlacementCommits({
           start: first ? instantAt(view, placed.dayIndex, patch.startMin, zone) : placed.start,
           end: last ? instantAt(view, placed.dayIndex, patch.endMin, zone) : placed.end,
         },
-        announceResized(eventOf(id), { time: g.formatRange(patch.startMin, patch.endMin) }),
+        announceResized(eventOf(id), { time: g.formatRange(patch.startMin, patch.endMin) }, g.t),
       );
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -232,9 +232,9 @@ export function usePlacementCommits({
       commitPlacement(
         id,
         { start: dateOnlyAt(view, patch.dayIndex), end: dateOnlyAfter(view, patch.endDayIndex) },
-        announceSpanned(eventOf(id), whenOf({ ...patch, allDay: true })),
+        announceSpanned(eventOf(id), whenOf({ ...patch, allDay: true }), g.t),
       ),
-    [view, commitPlacement, eventOf, whenOf],
+    [view, commitPlacement, eventOf, whenOf, g.t],
   );
 
   const commitDuplicate = useCallback(
@@ -252,7 +252,7 @@ export function usePlacementCommits({
         ? ({ rrule: undefined, exdates: undefined, recurrenceId: undefined } as const)
         : null;
       store.add({ ...src, ...detach, id, start, end });
-      announce(announceDuplicated(src, whenOf(landedWhen(placed, zone, patch, duration))));
+      announce(announceDuplicated(src, whenOf(landedWhen(placed, zone, patch, duration)), g.t));
       return id;
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -275,7 +275,7 @@ export function usePlacementCommits({
             start: dateOnlyAt(view, placed.dayIndex),
             end: dateOnlyAfter(view, placed.endDayIndex),
           } as CalEventPatch,
-          announceAllDay(placed.source, true, { day: view.namesLong[placed.dayIndex] }),
+          announceAllDay(placed.source, true, { day: view.namesLong[placed.dayIndex] }, g.t),
         );
         return;
       }
@@ -287,10 +287,12 @@ export function usePlacementCommits({
       void commitPlacement(
         id,
         { allDay: false, start, end } as CalEventPatch,
-        announceAllDay(placed.source, false, {
-          day: view.namesLong[placed.dayIndex],
-          time: g.formatRange(startMin, endMin),
-        }),
+        announceAllDay(
+          placed.source,
+          false,
+          { day: view.namesLong[placed.dayIndex], time: g.formatRange(startMin, endMin) },
+          g.t,
+        ),
       );
     },
     [g, view, zone, refuse, commitPlacement],
@@ -320,6 +322,7 @@ export function usePlacementCommits({
           announceMoved(
             placed.source,
             whenOf({ dayIndex: placed.dayIndex + lo, endDayIndex: placed.endDayIndex + lo, allDay: true }),
+            g.t,
           ),
         );
       }
@@ -331,10 +334,10 @@ export function usePlacementCommits({
       return commitPlacement(
         id,
         { start, end },
-        announceMoved(placed.source, whenOf(landedWhen(placed, zone, target, duration, true))),
+        announceMoved(placed.source, whenOf(landedWhen(placed, zone, target, duration, true)), g.t),
       );
     },
-    [projectedRef, zone, view, refuse, commitPlacement, whenOf],
+    [projectedRef, zone, view, refuse, commitPlacement, whenOf, g.t],
   );
 
   /** The keyboard patch is partial column space; reconstitute it against the full placement. */
@@ -392,16 +395,17 @@ export function usePlacementCommits({
       // the announcement is handed to the commit, which may be deferred behind the scope dialog
       const say =
         patch.color !== undefined
-          ? announceColor([placed.source], patch.color)
+          ? announceColor([placed.source], patch.color, g.t)
           : !movesInTime
             ? undefined
             : placed.allDay
               ? announceMoved(
                   placed.source,
                   whenOf({ dayIndex: col, endDayIndex: patch.endDayIndex ?? placed.endDayIndex, allDay: true }),
+                  g.t,
                 )
               : resizeOnly
-                ? announceResized(placed.source, { time: g.formatRange(placed.startMin, patch.endMin!) })
+                ? announceResized(placed.source, { time: g.formatRange(placed.startMin, patch.endMin!) }, g.t)
                 : announceMoved(
                     placed.source,
                     whenOf(
@@ -418,6 +422,7 @@ export function usePlacementCommits({
                             endMin: patch.endMin ?? placed.endMin,
                           },
                     ),
+                    g.t,
                   );
       void commitPlacement(id, next, say);
     },

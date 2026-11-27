@@ -143,10 +143,13 @@ export const TimeShade = memo(function TimeShade({ todayIndex, dayCount, working
         <ul style={SR_ONLY} data-kloq-unavailable="">
           {bands.map((b) => (
             <li key={`${b.dayIndex}:${b.startMin}`}>
-              {describeUnavailable({
-                day: days[b.dayIndex] && formatDate(days[b.dayIndex], g.locale, UNAVAILABLE_DAY),
-                time: g.formatRange(b.startMin, b.endMin),
-              })}
+              {describeUnavailable(
+                {
+                  day: days[b.dayIndex] && formatDate(days[b.dayIndex], g.locale, UNAVAILABLE_DAY),
+                  time: g.formatRange(b.startMin, b.endMin),
+                },
+                g.t,
+              )}
             </li>
           ))}
         </ul>

@@ -45,9 +45,10 @@ import {
   isOrganizer,
   removeAttendee,
   RSVP_CHOICES,
+  rsvpLabel,
   setAttendeeStatus,
   shortUrl,
-  STATUS_LABEL,
+  statusLabel,
   summaryLabel,
   toggleAttendeeOptional,
 } from "../lib/attendees";
@@ -75,6 +76,7 @@ import {
   wallMinutesBetween,
   type EventColor,
 } from "../lib/calendar-types";
+import type { KloqMessageKey } from "../lib/i18n";
 import { cn } from "../lib/utils";
 import { EVENT_COLOR_KEYS, EVENT_COLORS } from "../lib/event-palette";
 import { announceCalendar, announceColor, announceDeleted } from "../lib/announce";
@@ -99,22 +101,22 @@ import { usePanelKeys } from "./use-panel-keys";
 import { useTimeEdit } from "./use-time-edit";
 import type { EventPanelProps } from "./slot-types";
 
-const ADDABLE: readonly [Field, typeof MapPin, string][] = [
-  ["rrule", Repeat, "Add recurrence"],
-  ["reminders", Bell, "Add reminder"],
-  ["location", MapPin, "Add location"],
-  ["meetingUrl", Video, "Add video call"],
-  ["attendees", UserPlus, "Add guests"],
-];
+const ADDABLE = [
+  ["rrule", Repeat, "panel_add_rrule"],
+  ["reminders", Bell, "panel_add_reminders"],
+  ["location", MapPin, "panel_add_location"],
+  ["meetingUrl", Video, "panel_add_meeting_url"],
+  ["attendees", UserPlus, "panel_add_attendees"],
+] as const satisfies readonly (readonly [Field, typeof MapPin, KloqMessageKey])[];
 
 
-const SHORT_LABEL: Record<Field, string> = {
-  rrule: "Repeat",
-  reminders: "Remind",
-  location: "Place",
-  meetingUrl: "Meet",
-  attendees: "Guests",
-};
+const SHORT_LABEL = {
+  rrule: "panel_row_rrule",
+  reminders: "panel_row_reminders",
+  location: "panel_row_location",
+  meetingUrl: "panel_row_meeting_url",
+  attendees: "panel_row_attendees",
+} as const satisfies Record<Field, KloqMessageKey>;
 
 export type { EventPanelProps } from "./slot-types";
 
@@ -135,7 +137,9 @@ export function EventPanel({
   const announce = useAnnounce();
   const g = useKloqSettings();
   const spanLabel = (a: number, b: number) =>
-    a === b ? (dayNamesShort[a] ?? "") : `${dayNamesShort[a] ?? ""} – ${dayNamesShort[b] ?? ""}`;
+    a === b
+      ? (dayNamesShort[a] ?? "")
+      : g.t("panel_day_range", { start: dayNamesShort[a] ?? "", end: dayNamesShort[b] ?? "" });
   const wrapRef = useRef<HTMLDivElement>(null);
   const timeErrorId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -217,7 +221,7 @@ export function EventPanel({
       if (!scope) return;
       if (action === "delete") {
         applyPlan(calendarStore, deleteOccurrence(master, occurrence, scope));
-        announce(announceDeleted([event]));
+        announce(announceDeleted([event], g.t));
         onClose();
         return;
       }
@@ -236,7 +240,7 @@ export function EventPanel({
       return;
     }
     calendarStore.remove(storeId);
-    announce(announceDeleted([event]));
+    announce(announceDeleted([event], g.t));
     onClose();
   };
 
@@ -285,7 +289,7 @@ export function EventPanel({
     eventId,
     reanchor,
     refs: { timeRef, dayRef, durRef },
-    live: { dayNamesLong, spanLabel, formatRange: g.formatRange },
+    live: { dayNamesLong, spanLabel, formatRange: g.formatRange, t: g.t },
   });
   usePanelKeys({
     wrapRef,
@@ -320,7 +324,7 @@ export function EventPanel({
       data-event-panel
       // deliberately not aria-modal: the grid behind stays live
       role="dialog"
-      aria-label={`${event.title || "Untitled event"} — event details`}
+      aria-label={g.t("panel_label", { event: event.title || g.t("event_untitled_name") })}
       tabIndex={-1}
       className="fixed left-0 top-0 z-40 outline-none will-change-transform"
       style={{ width: PANEL_WIDTH }}
@@ -343,7 +347,7 @@ export function EventPanel({
                 style={{ backgroundColor: c.solid }}
               />
               <h2 className="min-w-0 flex-1 truncate font-medium text-sm text-foreground">
-                {eventTitle(event)}
+                {eventTitle(event, g.t)}
               </h2>
             </div>
           ) : (
@@ -358,8 +362,8 @@ export function EventPanel({
               <Input
                 ref={inputRef}
                 value={event.title}
-                placeholder="New event"
-                aria-label="Event title"
+                placeholder={g.t("event_new")}
+                aria-label={g.t("panel_title_label")}
                 className="font-medium"
                 onChange={(e) => calendarStore.update(storeId, { title: e.target.value })}
               />
@@ -377,7 +381,7 @@ export function EventPanel({
                     {spanLabel(event.dayIndex, event.endDayIndex)}
                   </span>
                   <span ref={timeRef} className="text-muted-foreground">
-                    All day
+                    {g.t("event_all_day")}
                   </span>
                 </>
               ) : timeEditing ? (
@@ -385,7 +389,7 @@ export function EventPanel({
                   ref={timeInputRef}
                   size="xs"
                   value={timeDraft}
-                  aria-label="Event time — a range like 11pm-5am; an inverted range ends the next day"
+                  aria-label={g.t("panel_time_edit")}
                   aria-invalid={timeInvalid || undefined}
                   aria-describedby={timeInvalid ? timeErrorId : undefined}
                   className="max-w-44 tabular-nums"
@@ -414,7 +418,9 @@ export function EventPanel({
                       size="xs"
                       onClick={beginTimeEdit}
                       className="-mx-2 cursor-text font-normal"
-                      aria-label={`Change time, currently ${g.formatRange(spanStartMin, spanEndMin)}`}
+                      aria-label={g.t("panel_time_change", {
+                        range: g.formatRange(spanStartMin, spanEndMin),
+                      })}
                     >
                       <span ref={timeRef} className="tabular-nums">
                         {g.formatRange(spanStartMin, spanEndMin)}
@@ -429,7 +435,7 @@ export function EventPanel({
                     {dayNamesLong[spanDayIndex] ?? ""}
                   </span>
                   <span ref={durRef} className="text-muted-foreground">
-                    {formatDuration(spanEndMin - spanStartMin)}
+                    {formatDuration(spanEndMin - spanStartMin, g.t)}
                   </span>
                 </>
               )}
@@ -442,7 +448,7 @@ export function EventPanel({
                 onPressedChange={onToggleAllDay}
                 className="shrink-0 font-normal text-muted-foreground data-pressed:text-foreground"
               >
-                All day
+                {g.t("event_all_day")}
               </Toggle>
             ) : null}
           </div>
@@ -453,7 +459,7 @@ export function EventPanel({
               role="status"
               className="px-2.5 text-2xs text-destructive-foreground"
             >
-              Enter a range like 11am–1pm
+              {g.t("panel_time_invalid")}
             </span>
           ) : null}
 
@@ -471,19 +477,18 @@ export function EventPanel({
                   aria-hidden
                   className="mt-px size-3.5 shrink-0 text-warning-foreground"
                 />
-                <span className="min-w-0 flex-1">{describeConflicts(conflicts)}</span>
+                <span className="min-w-0 flex-1">{describeConflicts(conflicts, g.t)}</span>
               </TooltipTrigger>
-              <TooltipPopup>{conflicts.map(eventTitle).join(", ")}</TooltipPopup>
+              <TooltipPopup>{conflicts.map((e) => eventTitle(e, g.t)).join(", ")}</TooltipPopup>
             </Tooltip>
           ) : null}
 
           {series && !readOnly ? (
             <div className="flex items-center justify-between gap-2 ps-2.5 text-2xs text-muted-foreground">
               <span className="min-w-0 flex-1 truncate">
-                Editing all events
                 {occurrence && !occurrence.isFirst
-                  ? ` · occurrence ${occurrence.index + 1}`
-                  : ""}
+                  ? g.t("panel_series_all_at", { index: occurrence.index + 1 })
+                  : g.t("panel_series_all")}
               </span>
               <Button
                 variant="ghost"
@@ -491,14 +496,14 @@ export function EventPanel({
                 className="shrink-0 font-normal text-muted-foreground"
                 onClick={() => changeScope("edit")}
               >
-                Change…
+                {g.t("panel_series_change")}
               </Button>
             </div>
           ) : null}
 
           <div className="flex flex-col gap-px pt-0.5">
             {hasCalendars ? (
-              <PropertyRow label="Calendar">
+              <PropertyRow label={g.t("panel_row_calendar")}>
                 {/* read off the store event, not the placement */}
                 <CalendarField
                   value={event.source.calendarId}
@@ -506,29 +511,29 @@ export function EventPanel({
                   triggerRef={calendarRef}
                   onChange={(calendar) => {
                     calendarStore.update(storeId, { calendarId: calendar.id });
-                    announce(announceCalendar(event, calendar.name));
+                    announce(announceCalendar(event, calendar.name, g.t));
                   }}
                 />
               </PropertyRow>
             ) : null}
 
             {readOnly ? null : (
-              <PropertyRow label="Color">
+              <PropertyRow label={g.t("panel_row_color")}>
                 <RadioGroupPrimitive
-                  aria-label="Event color"
+                  aria-label={g.t("panel_color_label")}
                   className={cn(ROW_H, "flex items-center px-0.5")}
                   value={own}
                   onValueChange={(key) => {
                     const color = key as EventColor;
                     calendarStore.update(storeId, { color });
-                    announce(announceColor([event], color));
+                    announce(announceColor([event], color, g.t));
                   }}
                 >
                   {EVENT_COLOR_KEYS.map((key) => (
                     <RadioPrimitive.Root
                       key={key}
                       value={key}
-                      aria-label={key}
+                      aria-label={g.t(`color_${key}`)}
                       data-color-swatch={key}
                       className="group/swatch grid size-6 cursor-pointer place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
@@ -541,23 +546,29 @@ export function EventPanel({
 
             {readOnly ? (
               busy ? null : (
-                <PropertyRow label="Show as">
-                  <RowValue className="text-muted-foreground">Free</RowValue>
+                <PropertyRow label={g.t("panel_row_show_as")}>
+                  <RowValue className="text-muted-foreground">
+                    {g.t("panel_availability_free")}
+                  </RowValue>
                 </PropertyRow>
               )
             ) : (
-              <PropertyRow label="Show as">
+              <PropertyRow label={g.t("panel_row_show_as")}>
                 <div className={cn(ROW_H, "flex items-center px-2")}>
                   <SegmentedControl
                     size="xs"
-                    aria-label="Availability"
+                    aria-label={g.t("panel_availability_label")}
                     value={busy ? "busy" : "free"}
                     onValueChange={(key) =>
                       calendarStore.update(storeId, { busy: key === "busy" })
                     }
                   >
-                    <SegmentedControlItem value="busy">Busy</SegmentedControlItem>
-                    <SegmentedControlItem value="free">Free</SegmentedControlItem>
+                    <SegmentedControlItem value="busy">
+                      {g.t("panel_availability_busy")}
+                    </SegmentedControlItem>
+                    <SegmentedControlItem value="free">
+                      {g.t("panel_availability_free")}
+                    </SegmentedControlItem>
                   </SegmentedControl>
                 </div>
               </PropertyRow>
@@ -566,7 +577,7 @@ export function EventPanel({
             {shows("rrule") ? (
               readOnly ? (
                 rrule ? (
-                  <PropertyRow label="Repeat">
+                  <PropertyRow label={g.t("panel_row_rrule")}>
                     <RRuleBuilder
                       value={rrule}
                       date={anchorDate}
@@ -576,7 +587,7 @@ export function EventPanel({
                   </PropertyRow>
                 ) : null
               ) : (
-                <PropertyRow label="Repeat" rowRef={revealRow}>
+                <PropertyRow label={g.t("panel_row_rrule")} rowRef={revealRow}>
                   <div className="flex items-center gap-0.5">
                     <div className="min-w-0 flex-1">
                       <RRuleBuilder
@@ -598,7 +609,7 @@ export function EventPanel({
                               <Button
                                 variant="ghost"
                                 size="icon-xs"
-                                aria-label="Previous occurrence"
+                                aria-label={g.t("panel_series_previous")}
                                 className="shrink-0 text-muted-foreground"
                                 disabled={!neighbours.prev}
                                 onClick={() => stepTo(neighbours.prev)}
@@ -607,7 +618,7 @@ export function EventPanel({
                               </Button>
                             }
                           />
-                          <TooltipPopup>Previous occurrence</TooltipPopup>
+                          <TooltipPopup>{g.t("panel_series_previous")}</TooltipPopup>
                         </Tooltip>
                         <Tooltip>
                           <TooltipTrigger
@@ -615,7 +626,7 @@ export function EventPanel({
                               <Button
                                 variant="ghost"
                                 size="icon-xs"
-                                aria-label="Next occurrence"
+                                aria-label={g.t("panel_series_next")}
                                 className="shrink-0 text-muted-foreground"
                                 disabled={!neighbours.next}
                                 onClick={() => stepTo(neighbours.next)}
@@ -624,7 +635,7 @@ export function EventPanel({
                               </Button>
                             }
                           />
-                          <TooltipPopup>Next occurrence</TooltipPopup>
+                          <TooltipPopup>{g.t("panel_series_next")}</TooltipPopup>
                         </Tooltip>
                       </>
                     ) : null}
@@ -636,11 +647,11 @@ export function EventPanel({
             {/* reminders are data only; the host owns scheduling */}
             {shows("reminders") ? (
               readOnly ? (
-                <PropertyRow label="Remind">
+                <PropertyRow label={g.t("panel_row_reminders")}>
                   <ReminderField value={reminders} readOnly onChange={() => {}} />
                 </PropertyRow>
               ) : (
-                <PropertyRow label="Remind" rowRef={revealRow}>
+                <PropertyRow label={g.t("panel_row_reminders")} rowRef={revealRow}>
                   <ReminderField
                     value={reminders}
                     triggerRef={reminderRef}
@@ -657,21 +668,21 @@ export function EventPanel({
             {shows("location") ? (
               readOnly ? (
                 event.location ? (
-                  <PropertyRow label="Place">
+                  <PropertyRow label={g.t("panel_row_location")}>
                     <RowValue>
                       <span className="min-w-0 truncate">{event.location}</span>
                     </RowValue>
                   </PropertyRow>
                 ) : null
               ) : (
-                <PropertyRow label="Place" rowRef={revealRow}>
+                <PropertyRow label={g.t("panel_row_location")} rowRef={revealRow}>
                   <InputGroup className={cn(GHOST_FIELD, ROW_H, "flex rounded-md")}>
                     <Input
                       ref={locationRef}
                       size="xs"
                       value={event.location ?? ""}
-                      placeholder="Add location"
-                      aria-label="Location"
+                      placeholder={g.t("panel_location_placeholder")}
+                      aria-label={g.t("panel_location_label")}
                       onChange={(e) =>
                         calendarStore.update(storeId, { location: e.target.value })
                       }
@@ -684,7 +695,7 @@ export function EventPanel({
             {shows("meetingUrl") ? (
               readOnly ? (
                 event.meetingUrl ? (
-                  <PropertyRow label="Meet">
+                  <PropertyRow label={g.t("panel_row_meeting_url")}>
                     <RowValue>
                       {joinable ? (
                         <a
@@ -703,14 +714,14 @@ export function EventPanel({
                   </PropertyRow>
                 ) : null
               ) : (
-                <PropertyRow label="Meet" rowRef={revealRow}>
+                <PropertyRow label={g.t("panel_row_meeting_url")} rowRef={revealRow}>
                   <InputGroup className={cn(GHOST_FIELD, ROW_H, "flex rounded-md")}>
                     <Input
                       ref={urlRef}
                       size="xs"
                       value={event.meetingUrl ?? ""}
-                      placeholder="Add video call link"
-                      aria-label="Video call link"
+                      placeholder={g.t("panel_meeting_url_placeholder")}
+                      aria-label={g.t("panel_meeting_url_label")}
                       className="text-ellipsis"
                       onChange={(e) =>
                         calendarStore.update(storeId, { meetingUrl: e.target.value })
@@ -724,7 +735,7 @@ export function EventPanel({
                               <Button
                                 variant="ghost"
                                 size="icon-xs"
-                                aria-label="Join call"
+                                aria-label={g.t("panel_meeting_url_join")}
                                 className="text-muted-foreground"
                                 render={
                                   <a
@@ -739,7 +750,9 @@ export function EventPanel({
                             }
                           />
                           <TooltipPopup>
-                            Join {shortUrl(event.meetingUrl ?? "")}
+                            {g.t("panel_meeting_url_join_url", {
+                              url: shortUrl(event.meetingUrl ?? ""),
+                            })}
                           </TooltipPopup>
                         </Tooltip>
                       </InputGroupAddon>
@@ -750,19 +763,19 @@ export function EventPanel({
             ) : null}
 
             {!readOnly && addable.length ? (
-              <PropertyRow label="Add">
+              <PropertyRow label={g.t("panel_row_add")}>
                 <div className="flex flex-wrap items-center gap-x-0.5 px-0.5">
                   {addable.map(([field, Icon, label]) => (
                     <Button
                       key={field}
                       variant="ghost"
                       size="xs"
-                      aria-label={label}
+                      aria-label={g.t(label)}
                       className="font-normal text-muted-foreground"
                       onClick={() => reveal(field)}
                     >
                       <Icon aria-hidden />
-                      {SHORT_LABEL[field]}
+                      {g.t(SHORT_LABEL[field])}
                     </Button>
                   ))}
                 </div>
@@ -794,8 +807,8 @@ export function EventPanel({
                 unstyled
                 rows={1}
                 value={event.description ?? ""}
-                placeholder="Add description"
-                aria-label="Event description"
+                placeholder={g.t("panel_description_placeholder")}
+                aria-label={g.t("panel_description_label")}
                 className="text-sm sm:text-xs"
                 onChange={(e) =>
                   calendarStore.update(storeId, { description: e.target.value })
@@ -811,27 +824,27 @@ export function EventPanel({
             <div ref={revealRow} className="flex flex-col gap-1 px-3 py-2.5">
               <div className="flex items-center gap-1.5 px-2.5 text-2xs text-muted-foreground">
                 <Users aria-hidden className="size-3.5" />
-                <span>{summaryLabel(attendees)}</span>
+                <span>{summaryLabel(attendees, g.t)}</span>
               </div>
               {me ? (
                 readOnly ? (
                   <span className="px-2.5 text-2xs text-muted-foreground">
-                    Going? {STATUS_LABEL[attendeeStatus(me)]}
+                    {g.t("panel_rsvp_answer", { status: statusLabel(attendeeStatus(me), g.t) })}
                   </span>
                 ) : (
                   <div className="flex items-center gap-2 px-2.5 py-0.5">
                     <span className="shrink-0 text-2xs text-muted-foreground">
-                      Going?
+                      {g.t("panel_rsvp_question")}
                     </span>
                     <SegmentedControl
                       size="xs"
-                      aria-label="Your RSVP"
+                      aria-label={g.t("panel_rsvp_label")}
                       value={attendeeStatus(me)}
                       onValueChange={setRsvp}
                     >
                       {RSVP_CHOICES.map((choice) => (
                         <SegmentedControlItem key={choice.status} value={choice.status}>
-                          {choice.label}
+                          {rsvpLabel(choice.status, g.t)}
                         </SegmentedControlItem>
                       ))}
                     </SegmentedControl>
@@ -879,8 +892,8 @@ export function EventPanel({
                     ref={guestRef}
                     size="xs"
                     value={draft}
-                    placeholder="Add guest by email"
-                    aria-label="Add guest by email"
+                    placeholder={g.t("panel_guests_add")}
+                    aria-label={g.t("panel_guests_add")}
                     aria-invalid={draftInvalid || undefined}
                     type="email"
                     autoComplete="off"
@@ -918,7 +931,7 @@ export function EventPanel({
               )}
               {draftInvalid ? (
                 <span role="status" className="px-2.5 text-2xs text-destructive-foreground">
-                  Enter a valid email address
+                  {g.t("panel_guests_invalid")}
                 </span>
               ) : null}
             </div>
@@ -933,7 +946,7 @@ export function EventPanel({
             {readOnly ? (
               <span className="flex items-center gap-1 text-2xs text-muted-foreground">
                 <Lock aria-hidden className="size-3" />
-                Read-only
+                {g.t("panel_read_only")}
               </span>
             ) : (
               <Tooltip>
@@ -942,7 +955,7 @@ export function EventPanel({
                     <Button
                       variant="ghost"
                       size="icon-xs"
-                      aria-label="Delete event"
+                      aria-label={g.t("panel_delete")}
                       className="text-muted-foreground hover:text-destructive-foreground"
                       onClick={requestDelete}
                     >
@@ -950,7 +963,7 @@ export function EventPanel({
                     </Button>
                   }
                 />
-                <TooltipPopup>Delete event</TooltipPopup>
+                <TooltipPopup>{g.t("panel_delete")}</TooltipPopup>
               </Tooltip>
             )}
             <Tooltip>
@@ -959,7 +972,7 @@ export function EventPanel({
                   <Button
                     variant="ghost"
                     size="icon-xs"
-                    aria-label="Export .ics"
+                    aria-label={g.t("panel_export")}
                     className="text-muted-foreground"
                     onClick={() => downloadICS(event)}
                   >
@@ -969,14 +982,14 @@ export function EventPanel({
               />
               <TooltipPopup>
                 <span className="flex items-center gap-2">
-                  Export .ics
+                  {g.t("panel_export")}
                   <KbdKeys keys={["⇧", "⌘", "E"]} />
                 </span>
               </TooltipPopup>
             </Tooltip>
             <span className="flex items-center gap-1.5 text-2xs text-muted-foreground in-data-sheet:hidden pointer-coarse:hidden">
               <KbdKeys keys={["esc"]} />
-              close
+              {g.t("panel_close_hint")}
             </span>
             <Button
               variant="ghost"
@@ -985,11 +998,11 @@ export function EventPanel({
               className="hidden font-normal text-muted-foreground in-data-sheet:inline-flex pointer-coarse:inline-flex"
               onClick={cancel}
             >
-              {isNew ? "Discard" : "Close"}
+              {isNew ? g.t("panel_discard") : g.t("panel_close")}
             </Button>
           </div>
           <Button size="xs" onClick={onClose}>
-            {isNew ? "Create event" : "Done"}
+            {isNew ? g.t("panel_create") : g.t("panel_done")}
             <KbdKeys
               keys={["⌘", "↵"]}
               className="*:border *:border-primary-foreground/40 *:bg-transparent *:text-primary-foreground pointer-coarse:hidden"

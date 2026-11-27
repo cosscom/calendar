@@ -11,6 +11,7 @@ import { memo } from "react";
 import { Button } from "../ui/button";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { jumpToNowFrame, useJumpToNow, type JumpToNowProps } from "./jump-to-now";
+import { useKloqSettings } from "./settings-context";
 import type { KloqPlugin } from "./plugin";
 import type { TooltipSlotProps } from "./slots";
 
@@ -19,6 +20,7 @@ export const CossJumpToNow = memo(function CossJumpToNow({
   todayIndex,
   narrow = false,
 }: JumpToNowProps) {
+  const { t } = useKloqSettings();
   const { dir, jump } = useJumpToNow({ scrollRef, todayIndex });
   if (dir === null) return null;
   return (
@@ -30,7 +32,7 @@ export const CossJumpToNow = memo(function CossJumpToNow({
         onClick={jump}
       >
         {dir === "up" ? <ArrowUp /> : <ArrowDown />}
-        Now
+        {t("grid_now_jump")}
       </Button>
     </div>
   );

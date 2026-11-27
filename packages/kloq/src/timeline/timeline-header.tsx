@@ -25,7 +25,7 @@ export const TimelineHeader = memo(function TimelineHeader({
   );
   const dayLabel = (at: Date) => {
     const d = displayDate(at, zone);
-    return `${d.toLocaleDateString(locale ?? g.locale, { weekday: "short" })} ${d.getDate()}`;
+    return `${d.toLocaleDateString(locale ?? g.locale, { weekday: "short" })} ${g.t.number(d.getDate())}`;
   };
 
   return (

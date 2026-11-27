@@ -6,6 +6,7 @@
  */
 
 import { useCallback, useSyncExternalStore } from "react";
+import { EN_T, type KloqTranslate } from "./i18n";
 import {
   DEFAULT_EVENT_COLOR,
   type CalEvent,
@@ -383,16 +384,31 @@ export function newEventCalendarId(): string | undefined {
   return resolveDefaultCalendar(getCalendarAccounts(), getCalendarSources())?.id;
 }
 
-export function providerLabel(account: CalendarAccount): string {
-  return account.providerLabel || account.provider || "Calendar";
+export function providerLabel(account: CalendarAccount, t: KloqTranslate = EN_T): string {
+  return account.providerLabel || account.provider || t("accounts_provider");
 }
 
 /** Label for an account's conferencing choice, or `undefined`. An unknown id renders as itself. */
 export function conferencingLabel(
   account: CalendarAccount,
   providers: readonly ConferencingProvider[] = CONFERENCING_PROVIDERS,
+  t: KloqTranslate = EN_T,
 ): string | undefined {
   const id = account.defaultConferencing;
   if (!id) return undefined;
-  return providers.find((p) => p.id === id)?.label ?? id;
+  const provider = providers.find((p) => p.id === id);
+  return provider ? conferencingName(provider, t) : id;
+}
+
+/**
+ * A provider's name as the menu prints it. "No conferencing" is the calendar's
+ * own string and follows the language; a product name is the host's and does not.
+ */
+export function conferencingName(
+  provider: ConferencingProvider,
+  t: KloqTranslate = EN_T,
+): string {
+  return provider.id === "none" && provider.label === CONFERENCING_PROVIDERS[0].label
+    ? t("accounts_no_conferencing")
+    : provider.label;
 }

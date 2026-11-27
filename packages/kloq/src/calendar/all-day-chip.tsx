@@ -11,6 +11,7 @@ import { EVENT_COLORS, EVENT_TEXT_CSS } from "../lib/event-palette";
 import { eventTitle } from "../lib/event-text";
 import { FOCUS_RING } from "./cell-classes";
 import { samePlacement } from "./event-block";
+import { useKloqSettings } from "./settings-context";
 
 export interface AllDayChipProps {
   event: PlacedEvent;
@@ -43,11 +44,15 @@ export const AllDayChip = memo(function AllDayChip({
   onPointerDown,
   onActivate,
 }: AllDayChipProps) {
+  const { t } = useKloqSettings();
   const c = EVENT_COLORS[event.color];
   const startDay = event.dayIndex;
   const endDay = event.endDayIndex;
-  const title = eventTitle(event);
-  const label = `${title}, ${formatDaySpan(startDay, endDay, dayNamesShort)}, all day`;
+  const title = eventTitle(event, t);
+  const label = t("grid_chip_name", {
+    title,
+    days: formatDaySpan(startDay, endDay, dayNamesShort, t),
+  });
   return (
     <div
       data-cal-event={event.id}

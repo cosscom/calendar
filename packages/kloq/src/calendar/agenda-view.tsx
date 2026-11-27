@@ -20,7 +20,8 @@ import { EVENT_COLORS } from "../lib/event-palette";
 import type { CalendarMenuTarget } from "./menu-host";
 import { useSlots } from "./slots";
 import { rovingTab } from "../lib/roving";
-import { eventTitle, fullDate, plural } from "../lib/event-text";
+import { eventTitle, fullDate } from "../lib/event-text";
+import type { KloqTranslate } from "../lib/i18n";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { FOCUS_RING_INSET } from "./cell-classes";
@@ -119,13 +120,13 @@ export function AgendaView({
       >
         {agenda.days.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-1 px-6 py-10 text-center">
-            <p className="text-sm font-medium">Nothing scheduled</p>
+            <p className="text-sm font-medium">{g.t("agenda_empty_title")}</p>
             <p className="text-sm text-muted-foreground">
-              {formatViewTitle(view, g.locale)} is clear.
+              {g.t("agenda_empty_body", { range: formatViewTitle(view, g.locale) })}
             </p>
           </div>
         ) : (
-          <div role="list" aria-label="Schedule" className="@container mx-auto w-full max-w-3xl">
+          <div role="list" aria-label={g.t("view_label_agenda")} className="@container mx-auto w-full max-w-3xl">
             {agenda.days.map((day) => {
               const dateLabel = fullDate(day.date, g.locale);
               return (
@@ -133,7 +134,7 @@ export function AgendaView({
                   key={day.dayIndex}
                   data-agenda-day={day.dayIndex}
                   role="listitem"
-                  aria-label={`${dateLabel}, ${plural(day.entries.length, "event")}`}
+                  aria-label={g.t.n("agenda_day", day.entries.length, { day: dateLabel })}
                   className="border-b last:border-b-0"
                 >
                   <h2 className="sticky top-0 z-10 flex items-center gap-2 border-b bg-background px-4 py-1">
@@ -144,12 +145,12 @@ export function AgendaView({
                       tabIndex={day.dayIndex === headingDay ? 0 : -1}
                       onFocus={() => setLeadDay(day.dayIndex)}
                       onClick={() => onOpenDay(day.date)}
-                      aria-label={`Open ${dateLabel}`}
+                      aria-label={g.t("agenda_open_day", { day: dateLabel })}
                       className="-mx-2.5"
                     >
                       {formatDate(day.date, g.locale, HEADING_DATE)}
                     </Button>
-                    {day.isToday ? <Badge size="sm">Today</Badge> : null}
+                    {day.isToday ? <Badge size="sm">{g.t("agenda_today")}</Badge> : null}
                   </h2>
 
                   <ul className="flex flex-col py-1">
@@ -176,8 +177,7 @@ export function AgendaView({
 
             {agenda.emptyDays > 0 ? (
               <p className="px-4 py-3 text-center text-2xs text-muted-foreground">
-                {agenda.emptyDays} empty {agenda.emptyDays === 1 ? "day" : "days"}{" "}
-                hidden
+                {g.t.n("agenda_empty_days", agenda.emptyDays)}
               </p>
             ) : null}
           </div>
@@ -204,11 +204,12 @@ interface AgendaRowProps {
 /** The time column: a range for a timed event, "All day" otherwise. */
 function agendaTimeLabel(
   entry: AgendaEntry,
-  opts?: TimeFormatOptions,
+  opts: TimeFormatOptions | undefined,
+  t: KloqTranslate,
 ): string {
   const { event, continuesBefore } = entry;
-  if (continuesBefore) return "Continues";
-  if (event.allDay) return "All day";
+  if (continuesBefore) return t("agenda_continues");
+  if (event.allDay) return t("event_all_day");
   return formatRange(event.startMin, event.endMin, opts);
 }
 
@@ -223,7 +224,7 @@ const AgendaRow = memo(function AgendaRow({
   const g = useKloqSettings();
   const { event } = entry;
   const c = EVENT_COLORS[event.color];
-  const time = agendaTimeLabel(entry, g.timeFormat);
+  const time = agendaTimeLabel(entry, g.timeFormat, g.t);
 
   return (
     <button
@@ -233,7 +234,7 @@ const AgendaRow = memo(function AgendaRow({
       onClick={() => onSelect(event.id, { click: true })}
       aria-pressed={selected}
       tabIndex={tabIndex}
-      aria-label={rowLabel(event, dateLabel, time, entry.continuesAfter)}
+      aria-label={rowLabel(event, dateLabel, time, entry.continuesAfter, g.t)}
       className={cn(
         "flex w-full cursor-pointer items-center gap-3 px-4 py-1.5 text-left transition-[background-color,box-shadow] duration-150 hover:bg-accent",
         FOCUS_RING_INSET,
@@ -250,7 +251,7 @@ const AgendaRow = memo(function AgendaRow({
         className={cn("size-2 shrink-0 rounded-full", c.bar)}
       />
       <span className="min-w-0 flex-1 truncate text-sm font-medium">
-        {eventTitle(event)}
+        {eventTitle(event, g.t)}
       </span>{" "}
       {event.location ? (
         <span className="hidden shrink-0 truncate text-xs text-muted-foreground @xl:block">
@@ -266,11 +267,15 @@ function rowLabel(
   dateLabel: string,
   time: string,
   continuesAfter: boolean,
+  t: KloqTranslate,
 ): string {
-  const title = eventTitle(event);
-  const tail = continuesAfter ? ", continues" : "";
-  const where = event.location ? `, ${event.location}` : "";
+  const title = eventTitle(event, t);
   // time then title then location, the order the row renders them: the visible
   // text has to be part of the accessible name (label-content-name-mismatch)
-  return `${time}, ${title}${where}, ${dateLabel}${tail}`;
+  if (event.location) {
+    const vars = { time, event: title, location: event.location, day: dateLabel };
+    return continuesAfter ? t("agenda_row_continues_at", vars) : t("agenda_row_event_at", vars);
+  }
+  const vars = { time, event: title, day: dateLabel };
+  return continuesAfter ? t("agenda_row_continues", vars) : t("agenda_row_event", vars);
 }

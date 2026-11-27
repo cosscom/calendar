@@ -27,6 +27,11 @@ Every export, grouped by area — the component and its chrome, then the pure la
 | `EVENT_COLORS` | constant | The five palette keys and their token mappings. |
 | `springLinear` | function | The damped spring sampled into a CSS `linear()` easing — the settle/cancel curve, exported. |
 | `KloqConfig` / `KloqSettings` | types | Props in, resolved numbers out. |
+| `EN` | constant | Every string the calendar prints, in English, keyed. The source of the `messages` keys — see [Translations](/docs/translations). |
+| `KloqLocale` | component | `locale`, `messages`, `t` and `hour12` for a `SettingsDialog` or `CalendarList` rendered outside `<Kloq>`. |
+| `createTranslator` | function | The `t()` lookup for a locale, a set of overrides and a host's own `t`. |
+| `KloqMessages` / `KloqLocaleMessages` / `KloqMessageKey` / `KloqPluralKey` / `KloqTranslator` / `KloqTranslate` | types | A partial and a complete set of overrides, the key unions, the host's `t` and the calendar's own. |
+| `viewLabel` / `viewCommandLabel` / `keyActionLabel` / `keyGroupLabel` / `commandGroupLabel` / `statusLabel` / `rsvpLabel` / `quickAddKindLabel` | functions | The calendar's own names for a view, a key action, a ⌘K group, an RSVP and a quick-add token, in the active language. Each takes `t` last. |
 
 ## Slots & store
 

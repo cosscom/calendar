@@ -1,7 +1,7 @@
 /** Attendee helpers: parse, dedupe, initials, RSVP. */
 
 import type { Attendee, AttendeeStatus, CalEvent } from "./calendar-types";
-import { plural } from "./event-text";
+import { EN_T, type KloqTranslate } from "./i18n";
 
 // permissive on purpose: UI-side sanity checking, not RFC 5322
 const EMAIL_RE = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]{2,}$/;
@@ -124,15 +124,21 @@ export function summarize(list: readonly Attendee[] | undefined): AttendeeSummar
 }
 
 /** "3 guests · 2 yes". */
-export function summaryLabel(list: readonly Attendee[] | undefined): string {
+export function summaryLabel(
+  list: readonly Attendee[] | undefined,
+  t: KloqTranslate = EN_T,
+): string {
   const s = summarize(list);
-  if (s.total === 0) return "No guests";
-  const head = plural(s.total, "guest");
+  if (s.total === 0) return t("guests_none");
+  const guests = t.n("count_guests", s.total);
   const parts: string[] = [];
-  if (s.accepted) parts.push(`${s.accepted} yes`);
-  if (s.declined) parts.push(`${s.declined} no`);
-  if (s.tentative) parts.push(`${s.tentative} maybe`);
-  return parts.length ? `${head} · ${parts.join(", ")}` : head;
+  if (s.accepted) parts.push(t("guests_yes", { count: s.accepted }));
+  if (s.declined) parts.push(t("guests_no", { count: s.declined }));
+  if (s.tentative) parts.push(t("guests_maybe", { count: s.tentative }));
+  if (parts.length === 0) return guests;
+  let answers = parts[0];
+  for (let i = 1; i < parts.length; i++) answers = t("list_middle", { a: answers, b: parts[i] });
+  return t("guests_summary", { guests, answers });
 }
 
 const CYCLE: AttendeeStatus[] = ["pending", "accepted", "tentative", "declined"];
@@ -141,6 +147,16 @@ export function cycleStatus(status: AttendeeStatus | undefined): AttendeeStatus 
   const i = CYCLE.indexOf(status ?? "pending");
   return CYCLE[(i + 1) % CYCLE.length];
 }
+
+/** A reply as the guest list prints it; `STATUS_LABEL` is the English. */
+export const statusLabel = (status: AttendeeStatus, t: KloqTranslate = EN_T): string =>
+  t(`guests_status_${status}`);
+
+/** An RSVP answer as its button prints it; `RSVP_CHOICES[n].label` is the English. */
+export const rsvpLabel = (
+  status: Extract<AttendeeStatus, "accepted" | "tentative" | "declined">,
+  t: KloqTranslate = EN_T,
+): string => t(`guests_rsvp_${status}`);
 
 export const STATUS_LABEL: Record<AttendeeStatus, string> = {
   accepted: "Accepted",

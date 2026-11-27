@@ -24,6 +24,7 @@
     "slots",
     "chrome",
     "settings",
+    "translations",
     "---Interaction---",
     "command-palette",
     "keyboard",

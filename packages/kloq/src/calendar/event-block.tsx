@@ -97,8 +97,9 @@ function sameBlock(a: EventBlockProps, b: EventBlockProps): boolean {
 export const EventBlock = memo(function EventBlock({ event, dayCount, dayNamesShort, layout, selected, selection, tabIndex, registerNode, onPointerDown, onActivate }: EventBlockProps) {
   const g = useKloqSettings();
   const c = EVENT_COLORS[event.color];
-  const title = eventTitle(event);
-  const dayName = dayNamesShort[event.dayIndex] ?? `Day ${event.dayIndex + 1}`;
+  const title = eventTitle(event, g.t);
+  const dayName =
+    dayNamesShort[event.dayIndex] ?? g.t("grid_day_unnamed", { number: event.dayIndex + 1 });
   const multi = selected && selection !== undefined && selection.count > 1;
   // a cross-midnight event is one block per day (`segment`)
   const before = continuesBefore(event);
@@ -120,11 +121,19 @@ export const EventBlock = memo(function EventBlock({ event, dayCount, dayNamesSh
   // title then time, in the order the block renders them: a labelled widget
   // whose visible text isn't part of its accessible name breaks speech input
   // (and trips axe's label-content-name-mismatch)
-  const label =
-    `${title}, ${timeText}, ${dayName}` +
-    (before ? ", continued from the previous day" : "") +
-    (after ? ", continues" : "") +
-    (multi ? `, ${selection!.index} of ${selection!.count} selected` : "");
+  const name = g.t(
+    before
+      ? after
+        ? "grid_event_name_middle"
+        : "grid_event_name_continued"
+      : after
+        ? "grid_event_name_continues"
+        : "grid_event_name",
+    { title, time: timeText, day: dayName },
+  );
+  const label = multi
+    ? g.t.n("grid_event_selected", selection!.count, { name, index: selection!.index })
+    : name;
   const top = g.minutesToPx(event.startMin);
   const height = g.durationToPx(event.endMin - event.startMin);
   const dayPct = 100 / dayCount;

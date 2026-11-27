@@ -12,6 +12,7 @@ import { tableComponents } from "./ui/table";
 import { Heading } from "./ui/heading";
 import { ConstraintsDemo, QuickAddInputDemo } from "./ui/demos";
 import { DocDemo } from "./doc-demo";
+import { TranslationsDemo } from "./translations-demo";
 import { Playground } from "./playground";
 import { PiecePicker } from "./piece-picker";
 import { snippetPalette } from "./ui/snippet-palette";
@@ -60,6 +61,7 @@ export function getMDXComponents({ a = defaultMdxComponents.a, ...components }: 
     ConstraintsDemo,
     QuickAddInputDemo,
     DocDemo,
+    TranslationsDemo,
     Playground: PlaygroundEntry,
     PiecePicker: PiecePickerEntry,
     PropsReference,

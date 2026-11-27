@@ -15,8 +15,10 @@ import {
   type RecurrenceScopeRequest,
 } from "./recurrence-scope-context";
 import { RecurrenceScopeDialog } from "./recurrence-scope-dialog";
+import { useKloqSettings } from "./settings-context";
 
 export function RecurrenceScopeProvider({ children }: { children: ReactNode }) {
+  const g = useKloqSettings();
   const [request, setRequest] = useState<RecurrenceScopeRequest | null>(null);
   // a ref, not state: settling a promise is not a render input
   const resolver = useRef<((scope: RecurrenceScope | null) => void) | null>(null);
@@ -57,7 +59,7 @@ export function RecurrenceScopeProvider({ children }: { children: ReactNode }) {
         }}
         action={request?.action ?? "edit"}
         title={request?.event.title}
-        summary={parts ? describeRRule(parts) : undefined}
+        summary={parts ? describeRRule(parts, { t: g.t }) : undefined}
         scopes={scopes}
         onChoose={settle}
         onCancel={() => settle(null)}

@@ -51,7 +51,7 @@ export const GutterZoneLabels = memo(function GutterZoneLabels({ day, onPress }:
     : g.hasDisplayZone
       ? g.zoneLabel(instant)
       : isClient
-        ? zoneAbbr(instant, localZone())
+        ? zoneAbbr(instant, localZone(), g.locale)
         : "";
 
   const row =
@@ -59,7 +59,7 @@ export const GutterZoneLabels = memo(function GutterZoneLabels({ day, onPress }:
       <span className="flex w-full items-baseline justify-between px-2">
         {columns.map((c) => (
           <span key={c.timeZone}>
-            {c.label ?? (instant === null ? "" : zoneAbbr(instant, c.timeZone))}
+            {c.label ?? (instant === null ? "" : zoneAbbr(instant, c.timeZone, g.locale))}
           </span>
         ))}
         <span>{mainLabel}</span>
@@ -80,11 +80,11 @@ export const GutterZoneLabels = memo(function GutterZoneLabels({ day, onPress }:
     );
   }
   return (
-    <C.Tooltip label="Time zones">
+    <C.Tooltip label={g.t("grid_zones_tooltip")}>
       <button
         type="button"
         onClick={onPress}
-        aria-label="Change time zones"
+        aria-label={g.t("grid_zones_change")}
         className={cn(
           ZONE_CAPTION,
           "flex min-h-6 cursor-pointer items-center rounded-sm transition-colors hover:bg-accent hover:text-foreground",

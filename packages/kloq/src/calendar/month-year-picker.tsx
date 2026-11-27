@@ -7,7 +7,8 @@ import { useMemo, useState } from "react";
 import { Button } from "../ui/button";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { cn } from "../lib/utils";
-import { dateFormatter } from "../lib/date-format";
+import { dateFormatter, formatDate } from "../lib/date-format";
+import { useKloqSettings } from "./settings-context";
 
 interface MonthYearPickerProps {
   /** current anchor — decides which cell reads as selected */
@@ -22,6 +23,7 @@ interface MonthYearPickerProps {
 }
 
 const MONTH_FORMAT: Intl.DateTimeFormatOptions = { month: "short" };
+const YEAR_FORMAT: Intl.DateTimeFormatOptions = { year: "numeric" };
 
 function monthNames(locale?: string): string[] {
   const fmt = dateFormatter(locale, MONTH_FORMAT);
@@ -30,6 +32,10 @@ function monthNames(locale?: string): string[] {
   );
 }
 
+// the locale's own digits and era; a bare number when the host set none
+const yearName = (year: number, locale?: string): string =>
+  locale ? formatDate(new Date(year, 0, 1), locale, YEAR_FORMAT) : String(year);
+
 export function MonthYearPicker({
   date,
   onPick,
@@ -37,6 +43,7 @@ export function MonthYearPicker({
   locale,
   className,
 }: MonthYearPickerProps) {
+  const { t } = useKloqSettings();
   const [open, setOpen] = useState(false);
   // the browsed year is separate from the anchor until a month is picked
   const [year, setYear] = useState(() => date.getFullYear());
@@ -64,7 +71,7 @@ export function MonthYearPicker({
             className={cn("max-w-full data-popup-open:bg-accent", className)}
           />
         }
-        aria-label={`${label} — jump to a month`}
+        aria-label={t("nav_picker_open", { range: label })}
       >
         <span className="truncate">{label}</span>
       </PopoverTrigger>
@@ -74,16 +81,16 @@ export function MonthYearPicker({
           <Button
             variant="ghost"
             size="icon-xs"
-            aria-label={`Go to ${year - 1}`}
+            aria-label={t("nav_picker_go_to_year", { year: yearName(year - 1, locale) })}
             onClick={() => setYear((y) => y - 1)}
           >
             <ChevronLeft />
           </Button>
-          <span className="text-sm font-medium tabular-nums">{year}</span>
+          <span className="text-sm font-medium tabular-nums">{yearName(year, locale)}</span>
           <Button
             variant="ghost"
             size="icon-xs"
-            aria-label={`Go to ${year + 1}`}
+            aria-label={t("nav_picker_go_to_year", { year: yearName(year + 1, locale) })}
             onClick={() => setYear((y) => y + 1)}
           >
             <ChevronRight />
@@ -92,7 +99,7 @@ export function MonthYearPicker({
 
         <div
           role="group"
-          aria-label={`Months of ${year}`}
+          aria-label={t("nav_picker_months", { year: yearName(year, locale) })}
           className="grid grid-cols-3 gap-1"
         >
           {months.map((name, m) => {
@@ -125,7 +132,7 @@ export function MonthYearPicker({
               onPick(new Date());
             }}
           >
-            Today
+            {t("nav_today_label")}
           </Button>
         </div>
       </PopoverPopup>

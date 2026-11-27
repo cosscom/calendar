@@ -14,11 +14,16 @@ import {
   quickAddPreview,
   type QuickAddSegment,
 } from "../lib/quick-add-view";
-import { QUICK_ADD_KIND_ORDER, QUICK_ADD_KINDS } from "../lib/quick-add-kinds";
+import {
+  QUICK_ADD_KIND_ORDER,
+  QUICK_ADD_KINDS,
+  quickAddKindLabel,
+} from "../lib/quick-add-kinds";
 import type { QuickAddResult } from "../lib/quick-add";
 import { Badge } from "../ui/badge";
 import { CommandFooter } from "../ui/command";
 import { KbdKeys } from "./kbd-keys";
+import { useKloqSettings } from "./settings-context";
 
 /** The ⌘K field row: the same box and type as `CommandInput`, ringed only outside the palette. */
 export const COMMAND_FIELD_ROW =
@@ -65,6 +70,7 @@ export function QuickAddInput({
   autoFocus = true,
   announce = true,
 }: QuickAddInputProps) {
+  const g = useKloqSettings();
   const inputRef = useRef<HTMLInputElement>(null);
   const mirrorRef = useRef<HTMLDivElement>(null);
   const previewId = useId();
@@ -77,14 +83,28 @@ export function QuickAddInput({
     [value, result],
   );
 
-  const preview = useMemo(() => quickAddPreview(result, now), [result, now]);
+  const preview = useMemo(
+    () => quickAddPreview(result, now, { t: g.t, hour12: g.hour12 }),
+    [result, now, g.t, g.hour12],
+  );
   const ready = value.trim().length > 0;
-  const ignored = result.ignored.map((t) => t.text).join(", ");
+  const commas = (items: string[]): string =>
+    items.length ? items.reduce((a, b) => g.t("list_middle", { a, b })) : "";
+  const ignored = commas(result.ignored.map((t) => t.text));
+  // the phrases are struck through wherever the sentence puts them
+  const [beforeIgnored, afterIgnored = ""] = g
+    .t("quick_add_ignored", { phrases: "\0" })
+    .split("\0");
   const spoken = useSpoken(
     ready
-      ? [preview.title, preview.when, ...preview.chips, ignored && `ignored: ${ignored}`]
-          .filter(Boolean)
-          .join(", ")
+      ? commas(
+          [
+            preview.title,
+            preview.when,
+            ...preview.chips,
+            ignored && g.t("quick_add_ignored", { phrases: ignored }),
+          ].filter((part): part is string => Boolean(part)),
+        )
       : "",
     announce,
   );
@@ -161,8 +181,8 @@ export function QuickAddInput({
               mirror.scrollLeft = inputRef.current.scrollLeft;
           }}
           onKeyDown={onKeyDown}
-          placeholder="lunch with sam@acme.com tomorrow 1pm at Padella"
-          aria-label="Quick add an event"
+          placeholder={g.t("quick_add_placeholder")}
+          aria-label={g.t("quick_add_label")}
           aria-describedby={previewId}
           autoComplete="off"
           spellCheck={false}
@@ -186,11 +206,15 @@ export function QuickAddInput({
               </span>
               {ignored ? (
                 <span className="min-w-0 shrink truncate text-2xs text-muted-foreground">
-                  ignored: <s>{ignored}</s>
+                  {beforeIgnored}
+                  <s>{ignored}</s>
+                  {afterIgnored}
                 </span>
               ) : preview.confidence !== "full" ? (
                 <span className="shrink-0 text-2xs text-muted-foreground">
-                  {preview.confidence === "none" ? "no date found" : "partial match"}
+                  {preview.confidence === "none"
+                    ? g.t("quick_add_no_date")
+                    : g.t("quick_add_partial")}
                 </span>
               ) : null}
             </div>
@@ -207,10 +231,7 @@ export function QuickAddInput({
             </div>
           </>
         ) : (
-          <p className="text-xs text-muted-foreground">
-            Type a sentence — a date, a time, “for 45 minutes”, “at Padella”,
-            or an email address all get picked up.
-          </p>
+          <p className="text-xs text-muted-foreground">{g.t("quick_add_hint")}</p>
         )}
       </div>
       <span className="sr-only" aria-live="polite">
@@ -227,19 +248,19 @@ export function QuickAddInput({
                 QUICK_ADD_KINDS[kind].mark,
               )}
             >
-              {QUICK_ADD_KINDS[kind].label}
+              {quickAddKindLabel(kind, g.t)}
             </span>
           ))}
         </span>
         <span className="flex shrink-0 items-center gap-3">
           <span className="flex items-center gap-1.5">
             <KbdKeys keys={["↵"]} />
-            create
+            {g.t("quick_add_create")}
           </span>
           {onBack ? (
             <span className="flex items-center gap-1.5">
               <KbdKeys keys={["esc"]} />
-              back
+              {g.t("palette_footer_back")}
             </span>
           ) : null}
         </span>

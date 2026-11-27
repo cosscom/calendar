@@ -18,6 +18,7 @@ export {
 export {
   accountDefaultCalendar,
   conferencingLabel,
+  conferencingName,
   defaultAccount,
   disconnectAccount,
   findAccount,

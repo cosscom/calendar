@@ -42,6 +42,7 @@ import {
   type DropRequest,
 } from "../lib/constraints";
 import { announceRefused, type RefusedGesture } from "../lib/announce";
+import type { KloqTranslate } from "../lib/i18n";
 
 export interface CreateDraftOptions {
   /** where the gesture started, in minutes from the window origin */
@@ -358,6 +359,8 @@ export interface TimelineDragOpts {
    * `DragEngineOpts.announce` (`../lib/drag-engine/types.ts`).
    */
   announce?: (message: string, politeness?: "polite" | "assertive") => void;
+  /** the settings' translator, for those sentences; omit and they read in English */
+  t?: KloqTranslate;
   /** where inside its row the draft is drawn — the sub-row the booking will land in; omit to fill the row */
   draftBand?: (
     laneIndex: number,
@@ -594,11 +597,11 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
     document.body.setAttribute("data-cal-refused", "");
     if (s.refusedSaid) return;
     s.refusedSaid = true;
-    optsRef.current.announce?.(announceRefused(gesture, e));
+    optsRef.current.announce?.(announceRefused(gesture, e, optsRef.current.t));
   }
 
   function refuseRelease(gesture: RefusedGesture, e?: PlacedEvent) {
-    optsRef.current.announce?.(announceRefused(gesture, e), "assertive");
+    optsRef.current.announce?.(announceRefused(gesture, e, optsRef.current.t), "assertive");
   }
 
   function visibleLanes() {

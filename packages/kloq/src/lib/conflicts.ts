@@ -11,6 +11,7 @@ import {
 } from "./calendar-types";
 import { attendeeStatus, emailKey } from "./attendees";
 import { eventTitle } from "./event-text";
+import { EN_T, type KloqTranslate } from "./i18n";
 
 /** Half-open epoch-ms range: `[start, end)`. */
 export interface EventInterval {
@@ -265,13 +266,15 @@ export function conflictClusters(
 }
 
 /** "Overlaps Design review" / "Overlaps Design review and 2 others"; `""` for none. */
-export function describeConflicts(conflicts: readonly CalEvent[]): string {
+export function describeConflicts(
+  conflicts: readonly CalEvent[],
+  t: KloqTranslate = EN_T,
+): string {
   if (conflicts.length === 0) return "";
-  const first = eventTitle(conflicts[0]);
-  if (conflicts.length === 1) return `Overlaps ${first}`;
+  const first = eventTitle(conflicts[0], t);
+  if (conflicts.length === 1) return t("conflicts_with", { event: first });
   if (conflicts.length === 2) {
-    const second = eventTitle(conflicts[1]);
-    return `Overlaps ${first} and ${second}`;
+    return t("conflicts_with_pair", { first, second: eventTitle(conflicts[1], t) });
   }
-  return `Overlaps ${first} and ${conflicts.length - 1} others`;
+  return t.n("conflicts_more", conflicts.length - 1, { event: first });
 }

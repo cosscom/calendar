@@ -19,7 +19,8 @@ import { eventKeyOf } from "../lib/selection";
 import { fallbackDays, gridMenuTarget } from "./menu-host";
 import { useLatest } from "../lib/use-latest";
 import { rovingTab } from "../lib/roving";
-import { fullDate, plural } from "../lib/event-text";
+import { fullDate } from "../lib/event-text";
+import type { KloqTranslate } from "../lib/i18n";
 
 interface WeekGridProps {
   events: PlacedEvent[];
@@ -53,10 +54,15 @@ interface WeekGridProps {
 }
 
 /** Per-column accessible name: "Tuesday 5 August, 3 events". */
-function columnLabel(date: Date | undefined, n: number, locale?: string): string {
+function columnLabel(
+  date: Date | undefined,
+  n: number,
+  locale: string | undefined,
+  t: KloqTranslate,
+): string {
   const when = date ? fullDate(date, locale) : "";
-  const events = n === 0 ? "no events" : plural(n, "event");
-  return when ? `${when}, ${events}` : events;
+  const events = n === 0 ? t("count_no_events") : t.n("count_events", n);
+  return when ? t("grid_column_name", { day: when, events }) : events;
 }
 
 const CONTENTS: React.CSSProperties = { display: "contents" };
@@ -282,7 +288,7 @@ export const WeekGrid = memo(function WeekGrid({
             <div
               key={day}
               role="list"
-              aria-label={columnLabel(columns[day], column.length, g.locale)}
+              aria-label={columnLabel(columns[day], column.length, g.locale, g.t)}
               className="pointer-events-none absolute inset-0"
             >
               {column.map((event) => (

@@ -118,6 +118,7 @@ export const jumpToNowFrame = (narrow: boolean) =>
   );
 
 export const JumpToNow = memo(function JumpToNow({ scrollRef, todayIndex, narrow = false }: JumpToNowProps) {
+  const g = useKloqSettings();
   const { dir, jump } = useJumpToNow({ scrollRef, todayIndex });
   if (dir === null) return null;
   return (
@@ -128,7 +129,7 @@ export const JumpToNow = memo(function JumpToNow({ scrollRef, todayIndex, narrow
         onClick={jump}
       >
         {dir === "up" ? <ArrowUp /> : <ArrowDown />}
-        Now
+        {g.t("grid_now_jump")}
       </button>
     </div>
   );

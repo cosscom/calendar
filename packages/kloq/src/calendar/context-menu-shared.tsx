@@ -36,6 +36,7 @@ import {
 } from "../ui/context-menu";
 import { KbdKeys } from "./kbd-keys";
 import { SwatchDot } from "./swatch-dot";
+import { useKloqSettings } from "./settings-context";
 import { useKloqStore } from "./store-context";
 import { useRecurrenceScope } from "./recurrence-scope-context";
 import { useKloqSelection } from "./use-selection";
@@ -98,8 +99,6 @@ export function paintColor(
   };
 }
 
-const count = (n: number) => `${n} ${n === 1 ? "event" : "events"}`;
-
 export function Hint({ keys }: { keys: readonly string[] }) {
   return <KbdKeys keys={keys} className="ms-auto ps-4" />;
 }
@@ -131,6 +130,7 @@ export function EventMenuItems({
   duplicateHint,
 }: EventMenuItemsProps) {
   const store = useKloqStore();
+  const g = useKloqSettings();
   const selection = useKloqSelection();
   const askScope = useRecurrenceScope();
   const restore = useRef<(() => void) | null>(null);
@@ -151,10 +151,12 @@ export function EventMenuItems({
   const locked = resolved.filter((e) => e.readOnly === true).length;
   const editable = resolved.length - locked;
   const repeating = n - resolved.length;
-  const skips = [
-    locked ? `${locked} read-only` : "",
-    repeating ? `${repeating} repeating` : "",
-  ].filter(Boolean);
+  const skippedLocked = locked ? g.t.n("menu_skipped_read_only", locked) : "";
+  const skippedRepeating = repeating ? g.t.n("menu_skipped_repeating", repeating) : "";
+  const skipped =
+    skippedLocked && skippedRepeating
+      ? g.t("menu_skipped_both", { readOnly: skippedLocked, repeating: skippedRepeating })
+      : skippedLocked || skippedRepeating;
   const readOnly = bulk ? editable === 0 : event.readOnly === true;
 
   const clearPreview = () => {
@@ -252,7 +254,7 @@ export function EventMenuItems({
   const duplicateItem = (
     <ContextMenuItem onClick={duplicate} disabled={bulk ? editable === 0 : false}>
       <CopyPlus />
-      {bulk ? `Duplicate ${count(editable)}` : "Duplicate"}
+      {bulk ? g.t.n("menu_duplicate_many", editable) : g.t("menu_duplicate")}
       {bulk ? (
         <Hint keys={["⌘", "D"]} />
       ) : duplicateHint ? (
@@ -266,8 +268,9 @@ export function EventMenuItems({
       {bulk ? (
         <ContextMenuGroup>
           <ContextMenuGroupLabel>
-            {count(n)} selected
-            {skips.length ? ` · skips ${skips.join(", ")}` : ""}
+            {skipped
+              ? g.t("menu_selected_skipping", { selected: g.t.n("announce_selected", n), skipped })
+              : g.t.n("announce_selected", n)}
           </ContextMenuGroupLabel>
           {duplicateItem}
         </ContextMenuGroup>
@@ -275,7 +278,7 @@ export function EventMenuItems({
         <>
           <ContextMenuItem onClick={() => onSelect?.(event.id)} disabled={!onSelect}>
             <Pencil />
-            Edit
+            {g.t("menu_edit")}
           </ContextMenuItem>
           {duplicateItem}
         </>
@@ -285,12 +288,12 @@ export function EventMenuItems({
 
       <ContextMenuItem onClick={copy} disabled={!selection}>
         <Clipboard />
-        {bulk ? `Copy ${count(n)}` : "Copy"}
+        {bulk ? g.t.n("menu_copy_many", n) : g.t("menu_copy")}
         <Hint keys={["⌘", "C"]} />
       </ContextMenuItem>
       <ContextMenuItem onClick={cut} disabled={!selection || readOnly}>
         <Scissors />
-        {bulk ? `Cut ${count(editable)}` : "Cut"}
+        {bulk ? g.t.n("menu_cut_many", editable) : g.t("menu_cut")}
         <Hint keys={["⌘", "X"]} />
       </ContextMenuItem>
 
@@ -299,7 +302,7 @@ export function EventMenuItems({
       {/* one menuitem: interactive descendants inside a menuitem are invalid ARIA */}
       <ContextMenuItem
         className="gap-3"
-        aria-label={`Event color — ${active}`}
+        aria-label={g.t("menu_event_color", { color: g.t(`color_${active}`) })}
         disabled={readOnly}
         onClick={() => commitColor(active)}
         onKeyDown={(e) => {
@@ -352,7 +355,7 @@ export function EventMenuItems({
             }}
           >
             <CalendarArrowDown />
-            Copy as ICS
+            {g.t("menu_copy_ics")}
           </ContextMenuItem>
         </>
       )}
@@ -361,7 +364,7 @@ export function EventMenuItems({
 
       <ContextMenuItem variant="destructive" onClick={remove} disabled={readOnly}>
         <Trash2 />
-        {bulk ? `Delete ${count(editable)}` : "Delete"}
+        {bulk ? g.t.n("menu_delete_many", editable) : g.t("menu_delete")}
         <Hint keys={["⌫"]} />
       </ContextMenuItem>
     </>

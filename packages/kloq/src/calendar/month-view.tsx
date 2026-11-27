@@ -28,7 +28,8 @@ import type { CalendarMenuTarget } from "./menu-host";
 import { useSlots } from "./slots";
 import { SPRING, SPRING_MS, ms, prefersReducedMotion } from "../lib/springs";
 import { rovingTab } from "../lib/roving";
-import { eventTitle, fullDate, plural } from "../lib/event-text";
+import { eventTitle, fullDate } from "../lib/event-text";
+import { EN_T, type KloqTranslate } from "../lib/i18n";
 import { formatDate } from "../lib/date-format";
 import { CELL_HOVER, FOCUS_RING } from "./cell-classes";
 import { EventOverflow } from "./event-overflow";
@@ -193,7 +194,9 @@ export function MonthView({
           <div
             ref={gridRef}
             role="table"
-            aria-label={`Month of ${view.month ? formatDate(view.month, g.locale, MONTH_YEAR) : ""}`}
+            aria-label={g.t("month_label", {
+              month: view.month ? formatDate(view.month, g.locale, MONTH_YEAR) : "",
+            })}
             className="flex min-h-0 min-w-0 flex-1 flex-col"
             onKeyDown={onKeyDown}
           />
@@ -323,7 +326,7 @@ const MonthWeekRow = memo(function MonthWeekRow({
             key={day}
             role="cell"
             data-month-day={day}
-            aria-label={cellLabel(date, view.namesLong[day], count, g.locale)}
+            aria-label={cellLabel(date, view.namesLong[day], count, g.locale, g.t)}
             className={cn(
               "relative min-w-0 border-l border-border/70 first:border-l-0 data-month-drop:bg-accent",
               !inMonth && "bg-muted/60",
@@ -336,7 +339,7 @@ const MonthWeekRow = memo(function MonthWeekRow({
                 tabIndex={day === rovingDay ? 0 : -1}
                 onClick={() => onOpenDay(date)}
                 onFocus={() => onFocusDay(day)}
-                aria-label={`Open ${full}`}
+                aria-label={g.t("month_open_day", { day: full })}
                 aria-current={isToday ? "date" : undefined}
                 className={cn(
                   DAY_BUTTON,
@@ -347,7 +350,7 @@ const MonthWeekRow = memo(function MonthWeekRow({
                       : "text-muted-foreground",
                 )}
               >
-                {date.getDate()}
+                {g.t.number(date.getDate())}
               </button>
             </div>
 
@@ -357,10 +360,10 @@ const MonthWeekRow = memo(function MonthWeekRow({
               <EventOverflow
                 count={overflow}
                 events={() => hiddenOn(layout, day)}
-                label={`Show ${plural(overflow, "more event")} on ${full}`}
+                label={g.t.n("month_show_more", overflow, { day: full })}
                 heading={full}
                 onSelect={(event) => onSelect(event.id, { click: true })}
-                rowLabel={(event) => chipLabel(event, date, g.timeFormat)}
+                rowLabel={(event) => chipLabel(event, date, g.timeFormat, g.t)}
                 rowMeta={(event) => (event.allDay ? null : g.formatMinutes(event.startMin))}
                 tabIndex={day === rovingDay ? 0 : -1}
                 className="absolute right-1"
@@ -374,7 +377,7 @@ const MonthWeekRow = memo(function MonthWeekRow({
       {/* a multi-day event is one element spanning columns; `cell` keeps the ARIA table valid */}
       <div
         role="cell"
-        aria-label="Events"
+        aria-label={g.t("month_events")}
         className="pointer-events-none absolute inset-0"
       >
         {compact ? null : chips.map((chip) => (
@@ -407,6 +410,7 @@ function CompactDay({
   date: Date;
   onOpenDay: (date: Date) => void;
 }) {
+  const g = useKloqSettings();
   if (events.length === 0) return null;
   const extra = events.length - COMPACT_DOTS;
   return (
@@ -421,7 +425,9 @@ function CompactDay({
         <span key={e.id} className={cn("size-1.5 rounded-full", EVENT_COLORS[e.color].bar)} />
       ))}
       {extra > 0 ? (
-        <span className="basis-full text-center text-3xs leading-none text-muted-foreground">+{extra}</span>
+        <span className="basis-full text-center text-3xs leading-none text-muted-foreground">
+          {g.t.n("month_compact_more", extra)}
+        </span>
       ) : null}
     </button>
   );
@@ -431,11 +437,12 @@ function cellLabel(
   date: Date,
   nameLong: string,
   count: number,
-  locale?: string,
+  locale: string | undefined,
+  t: KloqTranslate,
 ): string {
-  const when = fullDate(date, locale) || nameLong;
-  if (count === 0) return `${when}, no events`;
-  return `${when}, ${plural(count, "event")}`;
+  const day = fullDate(date, locale) || nameLong;
+  if (count === 0) return t("month_day_empty", { day });
+  return t.n("month_day_events", count, { day });
 }
 
 /** Accessible name for a chip: what, when, and for a bar how long. */
@@ -443,18 +450,23 @@ export function chipLabel(
   event: PlacedEvent,
   date: Date,
   opts?: TimeFormatOptions,
+  t: KloqTranslate = EN_T,
 ): string {
-  const title = eventTitle(event);
-  const when = fullDate(date, opts?.locale);
+  const title = eventTitle(event, t);
+  const day = fullDate(date, opts?.locale);
   if (event.allDay) {
     const span = event.endDayIndex - event.dayIndex + 1;
     return span > 1
-      ? `${title}, all day, ${span} days from ${when}`
-      : `${title}, all day, ${when}`;
+      ? t.n("month_event_all_day_from", span, { event: title, day })
+      : t("month_event_all_day", { event: title, day });
   }
   // title then time, in the order a chip renders them — the visible text has to
   // be part of the accessible name (label-content-name-mismatch)
-  return `${title}, ${formatRange(event.startMin, event.endMin, opts)}, ${when}`;
+  return t("month_event_timed", {
+    event: title,
+    time: formatRange(event.startMin, event.endMin, opts),
+    day,
+  });
 }
 
 interface ChipBarProps {
@@ -795,7 +807,7 @@ const MonthChipBar = memo(function MonthChipBar({
       {...dragHandlers}
       aria-pressed={selected}
       tabIndex={tabIndex}
-      aria-label={chipLabel(event, view.days[chip.startDay], g.timeFormat)}
+      aria-label={chipLabel(event, view.days[chip.startDay], g.timeFormat, g.t)}
       className={cn(
         "pointer-events-auto absolute z-10 flex cursor-pointer items-center gap-1 overflow-hidden rounded-xs px-1 text-left text-2xs leading-none transition-[background-color,box-shadow] duration-150 focus-visible:z-20",
         FOCUS_RING,
@@ -819,7 +831,7 @@ const MonthChipBar = memo(function MonthChipBar({
         />
       )}
       <span className="truncate font-medium">
-        {eventTitle(event)}
+        {eventTitle(event, g.t)}
       </span>{" "}
       {banner ? null : (
         <span className="shrink-0 truncate text-muted-foreground">

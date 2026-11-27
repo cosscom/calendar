@@ -52,7 +52,7 @@ export function TimelineNow({ window, axis, gutterWidth }: TimelineNowProps) {
       data-slot="timeline-now"
     >
       <span className="sr-only" suppressHydrationWarning>
-        Current time, {g.formatMinutes(Math.round(nowOfDay))}
+        {g.t("timeline_now", { time: g.formatMinutes(Math.round(nowOfDay)) })}
       </span>
       <span
         aria-hidden

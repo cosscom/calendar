@@ -35,7 +35,7 @@ export const DayHeader = memo(function DayHeader({ date, isToday, nameShort }: D
               : "flex size-5 shrink-0 items-center justify-center text-muted-foreground tabular-nums"
           }
         >
-          {date.getDate()}
+          {g.t.number(date.getDate())}
         </span>
       </div>
     </div>

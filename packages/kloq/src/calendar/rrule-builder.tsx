@@ -41,6 +41,8 @@ import {
 import { Separator } from "../ui/separator";
 import { ToggleGroup, ToggleGroupItem } from "../ui/toggle-group";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
+import { dateFormatter } from "../lib/date-format";
+import type { KloqMessageKey } from "../lib/i18n";
 import { cn } from "../lib/utils";
 import {
   describeRRule,
@@ -62,7 +64,8 @@ import {
 } from "../lib/rrule";
 import { pad2 } from "../lib/date-math";
 import { useEscapeCapture } from "../lib/use-escape-capture";
-import { GHOST_TRIGGER, ROW_H, RowValue } from "./panel-rows";
+import { fillSlots, GHOST_TRIGGER, ROW_H, RowValue, rowWords } from "./panel-rows";
+import { useKloqSettings } from "./settings-context";
 
 type MonthlyMode = "day" | "nth" | "last";
 
@@ -188,23 +191,64 @@ export const dateFromInputValue = (value: string): Date | null => {
   return Number.isNaN(date.getTime()) ? null : date;
 };
 
-const ORDINAL_WORDS = ["first", "second", "third", "fourth", "fifth"] as const;
+const ORDINAL_KEYS = [
+  "rrule_ordinal_1",
+  "rrule_ordinal_2",
+  "rrule_ordinal_3",
+  "rrule_ordinal_4",
+  "rrule_ordinal_5",
+] as const satisfies readonly KloqMessageKey[];
 
-const MONTH_ITEMS = [
+const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
-].map((label, i) => ({ value: String(i + 1), label }));
+] as const;
 
 const WEEKDAY_INITIALS = ["S", "M", "T", "W", "T", "F", "S"] as const;
 const WEEKDAY_NAMES = [
   "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
 ] as const;
 
+interface CalendarNames {
+  /** long weekday names, Sunday-first */
+  weekdays: readonly string[];
+  /** one letter per weekday, Sunday-first */
+  initials: readonly string[];
+  /** long month names, January-first */
+  months: readonly string[];
+}
+
+const ENGLISH_NAMES: CalendarNames = {
+  weekdays: WEEKDAY_NAMES,
+  initials: WEEKDAY_INITIALS,
+  months: MONTH_NAMES,
+};
+
+// 2023-01-01 is a Sunday, so day `1 + i` is weekday `i`; UTC keeps the runtime's zone out of it
+const calendarNames = (locale: string | undefined): CalendarNames => {
+  if (locale === undefined) return ENGLISH_NAMES;
+  try {
+    const of = (options: Intl.DateTimeFormatOptions, count: number, at: (i: number) => number) => {
+      const format = dateFormatter(locale, { ...options, timeZone: "UTC" });
+      return Array.from({ length: count }, (_, i) => format.format(at(i)));
+    };
+    const weekday = (i: number) => Date.UTC(2023, 0, 1 + i);
+    return {
+      weekdays: of({ weekday: "long" }, 7, weekday),
+      initials: of({ weekday: "narrow" }, 7, weekday),
+      months: of({ month: "long" }, 12, (i) => Date.UTC(2023, i, 1)),
+    };
+  } catch {
+    // an unknown tag reads in English
+    return ENGLISH_NAMES;
+  }
+};
+
 const END_OPTIONS = [
-  { key: "never", label: "Never" },
-  { key: "until", label: "On date" },
-  { key: "count", label: "After" },
-] as const;
+  { key: "never", label: "recurrence_end_never" },
+  { key: "until", label: "recurrence_end_until" },
+  { key: "count", label: "recurrence_end_count" },
+] as const satisfies readonly { key: string; label: KloqMessageKey }[];
 
 function Row({ label, children }: { label?: string; children: ReactNode }) {
   return (
@@ -263,6 +307,17 @@ export function RRuleBuilder({
   const ownRef = useRef<HTMLButtonElement>(null);
   const anchorRef = triggerRef ?? ownRef;
   const customClosedAt = useRef(0);
+  const g = useKloqSettings();
+  // the host's own translator wins; ours fills in when it brought none
+  const describeWith = useMemo<PresetOptions>(
+    () => (describeOptions?.t ? describeOptions : { ...describeOptions, t: g.t }),
+    [describeOptions, g.t],
+  );
+  const names = useMemo(() => calendarNames(g.locale), [g.locale]);
+  const monthItems = useMemo(
+    () => names.months.map((label, i) => ({ value: String(i + 1), label })),
+    [names],
+  );
 
   // `date` is re-created by the caller per render, so memos key on its epoch value
   const dateMs = date.getTime();
@@ -271,19 +326,19 @@ export function RRuleBuilder({
   const summary = useMemo(
     () =>
       value
-        ? describeRRule(value, describeOptions)
-        : (describeOptions?.noneLabel ?? "Does not repeat"),
-    [value, describeOptions],
+        ? describeRRule(value, describeWith)
+        : (describeWith.noneLabel ?? g.t("rrule_preset_none")),
+    [value, describeWith, g],
   );
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const presets = useMemo(() => presetsFor(date, describeOptions), [dateMs, describeOptions]);
+  const presets = useMemo(() => presetsFor(date, describeWith), [dateMs, describeWith]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const activeId = useMemo(() => presetIdFor(value ?? null, date), [value, dateMs]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const current = useMemo(() => parts ?? defaultPartsFor(date), [parts, dateMs]);
   const liveSummary = useMemo(
-    () => describeRRule(current, describeOptions),
-    [current, describeOptions],
+    () => describeRRule(current, describeWith),
+    [current, describeWith],
   );
 
   const commit = (next: RRuleParts) => onChange(serializeRRule(next));
@@ -322,7 +377,7 @@ export function RRuleBuilder({
             <TooltipTrigger
               render={
                 <Badge variant="secondary" size="sm" tabIndex={0}>
-                  Custom rule
+                  {g.t("rrule_custom")}
                 </Badge>
               }
             />
@@ -343,16 +398,16 @@ export function RRuleBuilder({
   };
 
   const interval = current.interval ?? 1;
-  const anchorWeekday = WEEKDAY_NAMES[date.getDay()];
-  const nthWord = ORDINAL_WORDS[forwardNth(date) - 1] ?? "fifth";
+  const anchorWeekday = names.weekdays[date.getDay()];
+  const nthWord = g.t(ORDINAL_KEYS[forwardNth(date) - 1] ?? "rrule_ordinal_5");
   const weekdays = (current.byDay ?? []).map((d) => d.weekday);
   const custom = presets.find((p) => p.id === "custom");
 
   const FREQ_OPTIONS = [
-    { key: "DAILY", label: interval === 1 ? "day" : "days" },
-    { key: "WEEKLY", label: interval === 1 ? "week" : "weeks" },
-    { key: "MONTHLY", label: interval === 1 ? "month" : "months" },
-    { key: "YEARLY", label: interval === 1 ? "year" : "years" },
+    { key: "DAILY", label: g.t.n("recurrence_unit_day", interval) },
+    { key: "WEEKLY", label: g.t.n("recurrence_unit_week", interval) },
+    { key: "MONTHLY", label: g.t.n("recurrence_unit_month", interval) },
+    { key: "YEARLY", label: g.t.n("recurrence_unit_year", interval) },
   ] as const;
 
   const editor = (
@@ -368,16 +423,16 @@ export function RRuleBuilder({
           }}
         >
           <ArrowLeft />
-          Back
+          {g.t("recurrence_back")}
         </Button>
-        <span className="font-medium text-sm">Custom recurrence</span>
+        <span className="font-medium text-sm">{g.t("recurrence_custom")}</span>
       </div>
 
-      <Row label="Every">
+      <Row label={g.t("recurrence_row_every")}>
         <Input
           size="xs"
           inputMode="numeric"
-          aria-label="Repeat interval"
+          aria-label={g.t("recurrence_label_interval")}
           className="w-12 shrink-0"
           value={typing.interval ?? String(interval)}
           onChange={(e) => {
@@ -390,7 +445,7 @@ export function RRuleBuilder({
         />
         <SegmentedControl
           size="xs"
-          aria-label="Repeat unit"
+          aria-label={g.t("recurrence_label_unit")}
           fill
           value={current.freq}
           onValueChange={(freq) =>
@@ -406,12 +461,12 @@ export function RRuleBuilder({
       </Row>
 
       {current.freq === "WEEKLY" ? (
-        <Row label="On">
+        <Row label={g.t("recurrence_row_on")}>
           <ToggleGroup
             multiple
             size="xs"
             variant="outline"
-            aria-label="Repeat on"
+            aria-label={g.t("recurrence_label_on")}
             fill
             value={weekdays}
             onValueChange={(next) => {
@@ -425,9 +480,9 @@ export function RRuleBuilder({
               <ToggleGroupItem
                 key={code}
                 value={code}
-                aria-label={WEEKDAY_NAMES[i]}
+                aria-label={names.weekdays[i]}
               >
-                {WEEKDAY_INITIALS[i]}
+                {names.initials[i]}
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
@@ -435,18 +490,18 @@ export function RRuleBuilder({
       ) : null}
 
       {current.freq === "YEARLY" ? (
-        <Row label="In">
+        <Row label={g.t("recurrence_row_in")}>
           <Select
-            items={MONTH_ITEMS}
+            items={monthItems}
             value={String((current.byMonth ?? [])[0] ?? date.getMonth() + 1)}
             onValueChange={(m) => commit({ ...current, byMonth: [Number(m)] })}
             onOpenChange={setMonthOpen}
           >
-            <SelectTrigger size="xs" aria-label="Month">
+            <SelectTrigger size="xs" aria-label={g.t("recurrence_label_month")}>
               <SelectValue />
             </SelectTrigger>
             <SelectPopup size="xs">
-              {MONTH_ITEMS.map((m) => (
+              {monthItems.map((m) => (
                 <SelectItem key={m.value} value={m.value}>
                   {m.label}
                 </SelectItem>
@@ -457,9 +512,9 @@ export function RRuleBuilder({
       ) : null}
 
       {current.freq === "MONTHLY" || current.freq === "YEARLY" ? (
-        <Row label="On">
+        <Row label={g.t("recurrence_row_on")}>
           <RadioGroup
-            aria-label="Repeat on"
+            aria-label={g.t("recurrence_label_on")}
             className="flex-1 gap-0"
             value={monthlyMode}
             onValueChange={(mode) =>
@@ -468,9 +523,12 @@ export function RRuleBuilder({
           >
             {(
               [
-                ["day", `Day ${date.getDate()}`],
-                ["nth", `The ${nthWord} ${anchorWeekday}`],
-                ["last", `The last ${anchorWeekday}`],
+                ["day", g.t("recurrence_monthly_day", { day: date.getDate() })],
+                [
+                  "nth",
+                  g.t("recurrence_monthly_nth", { ordinal: nthWord, weekday: anchorWeekday }),
+                ],
+                ["last", g.t("recurrence_monthly_last", { weekday: anchorWeekday })],
               ] as const
             ).map(([mode, label]) => (
               <Label
@@ -486,10 +544,10 @@ export function RRuleBuilder({
       ) : null}
 
       {/* routed through withEnd so COUNT/UNTIL stay exclusive */}
-      <Row label="Ends">
+      <Row label={g.t("recurrence_row_ends")}>
         <SegmentedControl
           size="xs"
-          aria-label="Ends"
+          aria-label={g.t("recurrence_row_ends")}
           fill
           value={end.type}
           onValueChange={(key) => {
@@ -509,7 +567,7 @@ export function RRuleBuilder({
         >
           {END_OPTIONS.map((o) => (
             <SegmentedControlItem key={o.key} value={o.key}>
-              {o.label}
+              {g.t(o.label)}
             </SegmentedControlItem>
           ))}
         </SegmentedControl>
@@ -520,7 +578,7 @@ export function RRuleBuilder({
           <Input
             type="date"
             size="xs"
-            aria-label="Repeat until"
+            aria-label={g.t("recurrence_label_until")}
             min={untilInputValue({ ...current, until: untilFromDate(date) })}
             value={untilInputValue(current)}
             onChange={(e) => {
@@ -534,23 +592,28 @@ export function RRuleBuilder({
 
       {end.type === "count" ? (
         <Row>
-          <Input
-            size="xs"
-            inputMode="numeric"
-            aria-label="Number of occurrences"
-            className="w-14 shrink-0"
-            value={typing.count ?? String(end.count)}
-            onChange={(e) => {
-              const raw = e.target.value;
-              setTyping((t) => ({ ...t, count: raw }));
-              const n = parseCount(raw);
-              if (n !== null) setEnd({ type: "count", count: n });
-            }}
-            onBlur={() => setTyping((t) => ({ ...t, count: undefined }))}
-          />
-          <span className="text-2xs text-muted-foreground">
-            {end.count === 1 ? "occurrence" : "occurrences"}
-          </span>
+          {fillSlots(
+            g.t.n("recurrence_end_occurrences", end.count, { input: "{input}" }),
+            {
+              input: (
+                <Input
+                  size="xs"
+                  inputMode="numeric"
+                  aria-label={g.t("recurrence_label_count")}
+                  className="w-14 shrink-0"
+                  value={typing.count ?? String(end.count)}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    setTyping((t) => ({ ...t, count: raw }));
+                    const n = parseCount(raw);
+                    if (n !== null) setEnd({ type: "count", count: n });
+                  }}
+                  onBlur={() => setTyping((t) => ({ ...t, count: undefined }))}
+                />
+              ),
+            },
+            rowWords,
+          )}
         </Row>
       ) : null}
 
@@ -577,7 +640,7 @@ export function RRuleBuilder({
             anchorRef.current?.focus();
           }}
         >
-          Remove recurrence
+          {g.t("recurrence_remove")}
         </Button>
         <Button
           size="xs"
@@ -587,7 +650,7 @@ export function RRuleBuilder({
             anchorRef.current?.focus();
           }}
         >
-          Done
+          {g.t("recurrence_done")}
         </Button>
       </div>
     </div>
@@ -607,7 +670,7 @@ export function RRuleBuilder({
       >
         <MenuTrigger
           ref={anchorRef}
-          aria-label={`Recurrence — ${summary}`}
+          aria-label={g.t("recurrence_trigger", { summary })}
           className={cn(
             GHOST_TRIGGER,
             customOpen && "border-input bg-background dark:bg-input/32",
@@ -643,7 +706,7 @@ export function RRuleBuilder({
           <MenuSeparator />
           <MenuItem onClick={openCustom}>
             <SlidersHorizontal />
-            {custom?.label ?? "Custom…"}
+            {custom?.label ?? g.t("rrule_preset_custom")}
           </MenuItem>
         </MenuPopup>
       </Menu>
@@ -653,7 +716,7 @@ export function RRuleBuilder({
             <div
               ref={inlineRef}
               role="group"
-              aria-label="Custom recurrence"
+              aria-label={g.t("recurrence_custom")}
               className="rounded-lg border bg-popover p-3 text-popover-foreground"
             >
               {editor}
@@ -673,7 +736,7 @@ export function RRuleBuilder({
           sideOffset={beside ? 8 : 12}
           collisionAvoidance={{ side: "flip", align: "shift" }}
           finalFocus={anchorRef}
-          aria-label="Custom recurrence"
+          aria-label={g.t("recurrence_custom")}
           className="w-80 max-w-(--available-width)"
         >
           {editor}

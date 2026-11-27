@@ -9,6 +9,7 @@ import type { PlacedEvent } from "../lib/calendar-types";
 import { bucketByLane, type Lane } from "../lib/lane";
 import type { PlacedOccurrence } from "../lib/projection";
 import { useSlots } from "../calendar/slots";
+import { useKloqSettings } from "../calendar/settings-context";
 import { ResourceGutter } from "./resource-gutter";
 import { TimelineRow } from "./timeline-row";
 import { useKloqSelection } from "../calendar/use-selection";
@@ -95,6 +96,7 @@ export function TimelineGrid({
 }: TimelineGridProps) {
   // standalone use (no plugin registered the slots) falls back to the timeline's own components
   const slots = useSlots();
+  const g = useKloqSettings();
   const C = {
     ResourceGutter: slots.ResourceGutter ?? ResourceGutter,
     TimelineRow: slots.TimelineRow ?? TimelineRow,
@@ -133,7 +135,7 @@ export function TimelineGrid({
           <div
             ref={canvasRef}
             role="group"
-            aria-label="Timeline"
+            aria-label={g.t("timeline_label")}
             className="relative flex flex-col"
             onPointerDown={onCanvasPointerDown}
             onDoubleClick={onCanvasDoubleClick}

@@ -6,10 +6,13 @@
  */
 
 import { useMemo } from "react";
+import type { KloqMessageKey } from "../lib/i18n";
 import {
-  KEY_ACTIONS,
   displayKey,
+  keyActionLabel,
+  keyGroupLabel,
   resolveKeymap,
+  type KeyActionGroup,
   type KeyActionId,
   type Keymap,
 } from "../lib/keymap";
@@ -25,105 +28,110 @@ import {
 import { Separator } from "../ui/separator";
 import { KbdKeys } from "./kbd-keys";
 import { SectionLabel } from "./panel-rows";
+import { useKloqSettings } from "./settings-context";
 import { useReturnFocus } from "./use-return-focus";
 
 interface Row {
   keys?: string[];
   /** Resolved from the keymap; the row hides while unbound. */
   action?: KeyActionId;
-  label: string;
+  /** Omitted, an action row prints the action's own name. */
+  label?: Extract<KloqMessageKey, `shortcuts_row_${string}`>;
 }
 
-const actionLabel = (id: KeyActionId): string =>
-  KEY_ACTIONS.find((a) => a.id === id)?.label ?? id;
+/** Headed by one of the keymap's groups, or by a title of the sheet's own. */
+type Section = { rows: Row[] } & (
+  | { group: KeyActionGroup; title?: undefined }
+  | { title: Extract<KloqMessageKey, `shortcuts_section_${string}`>; group?: undefined }
+);
 
-const SECTIONS: { title: string; rows: Row[] }[] = [
+const SECTIONS: Section[] = [
   {
-    title: "Create & edit",
+    group: "Create & edit",
     rows: [
-      { keys: ["drag"], label: "Draw an event on the grid" },
-      { action: "create", label: actionLabel("create") },
-      { keys: ["dbl-click"], label: "New 30-min event under the cursor" },
-      { keys: ["↵"], label: "Open the selected event" },
-      { keys: ["⌘", "↵"], label: "Save the open panel" },
-      { keys: ["esc"], label: "Close the panel, then clear the selection / cancel a drag" },
-      { keys: ["1", "–", "5"], label: "Recolor the selected event" },
-      { keys: ["⇧", "⌘", "E"], label: "Export the selected event as .ics" },
+      { keys: ["drag"], label: "shortcuts_row_draw" },
+      { action: "create" },
+      { keys: ["dbl-click"], label: "shortcuts_row_create_under_cursor" },
+      { keys: ["↵"], label: "shortcuts_row_open" },
+      { keys: ["⌘", "↵"], label: "shortcuts_row_save" },
+      { keys: ["esc"], label: "shortcuts_row_escape" },
+      { keys: ["1", "–", "5"], label: "shortcuts_row_recolor" },
+      { keys: ["⇧", "⌘", "E"], label: "shortcuts_row_export" },
     ],
   },
   {
-    title: "Select",
+    title: "shortcuts_section_select",
     rows: [
-      { keys: ["⌘", "drag"], label: "Marquee-select (⇧ adds to the selection)" },
-      { keys: ["⌘", "click"], label: "Add / remove one event" },
-      { keys: ["⇧", "click"], label: "Extend the selection to this event" },
-      { keys: ["⇧", "arrows"], label: "Extend as the arrows walk" },
-      { keys: ["⌘", "A"], label: "Select all visible events" },
+      { keys: ["⌘", "drag"], label: "shortcuts_row_marquee" },
+      { keys: ["⌘", "click"], label: "shortcuts_row_toggle_single" },
+      { keys: ["⇧", "click"], label: "shortcuts_row_extend_to" },
+      { keys: ["⇧", "arrows"], label: "shortcuts_row_extend_walk" },
+      { keys: ["⌘", "A"], label: "shortcuts_row_select_all" },
     ],
   },
   {
-    title: "Clipboard",
+    title: "shortcuts_section_clipboard",
     rows: [
-      { keys: ["⌘", "C"], label: "Copy the selection (.ics + text)" },
-      { keys: ["⌘", "X"], label: "Cut the selection" },
-      { keys: ["⌘", "V"], label: "Paste at the hovered slot" },
-      { keys: ["⌘", "D"], label: "Duplicate in place" },
-      { keys: ["⌫"], label: "Delete the selection" },
+      { keys: ["⌘", "C"], label: "shortcuts_row_copy" },
+      { keys: ["⌘", "X"], label: "shortcuts_row_cut" },
+      { keys: ["⌘", "V"], label: "shortcuts_row_paste" },
+      { keys: ["⌘", "D"], label: "shortcuts_row_duplicate" },
+      { keys: ["⌫"], label: "shortcuts_row_delete" },
     ],
   },
   {
-    title: "Pointer",
+    title: "shortcuts_section_pointer",
     rows: [
-      { keys: ["⌥", "drag"], label: "Move → duplicate (ghost solidifies)" },
-      { keys: ["⌥"], label: "Create/resize → 5-minute snap" },
-      { keys: ["edges"], label: "Resize — handles overhang the block" },
+      { keys: ["⌥", "drag"], label: "shortcuts_row_drag_duplicate" },
+      { keys: ["⌥"], label: "shortcuts_row_fine_snap" },
+      { keys: ["edges"], label: "shortcuts_row_resize" },
     ],
   },
   {
-    title: "Navigate",
+    group: "Navigate",
     rows: [
-      { keys: ["←", "→"], label: "Previous / next range (nothing selected)" },
-      { keys: ["PgUp", "PgDn"], label: "Previous / next range" },
-      { action: "prev-period", label: actionLabel("prev-period") },
-      { action: "next-period", label: actionLabel("next-period") },
-      { action: "today", label: actionLabel("today") },
-      { action: "view-day", label: actionLabel("view-day") },
-      { action: "view-3days", label: actionLabel("view-3days") },
-      { action: "view-week", label: actionLabel("view-week") },
-      { action: "view-month", label: actionLabel("view-month") },
-      { action: "view-year", label: actionLabel("view-year") },
-      { action: "view-agenda", label: actionLabel("view-agenda") },
+      { keys: ["←", "→"], label: "shortcuts_row_step_unselected" },
+      { keys: ["PgUp", "PgDn"], label: "shortcuts_row_step" },
+      { action: "prev-period" },
+      { action: "next-period" },
+      { action: "today" },
+      { action: "view-day" },
+      { action: "view-3days" },
+      { action: "view-week" },
+      { action: "view-month" },
+      { action: "view-year" },
+      { action: "view-agenda" },
     ],
   },
   {
-    title: "Keyboard",
+    title: "shortcuts_section_keyboard",
     rows: [
-      { keys: ["↑", "↓", "←", "→"], label: "Walk selection between events" },
-      { keys: ["⌥", "arrows"], label: "Nudge the selected event" },
-      { keys: ["⌥", "⇧", "↑↓"], label: "Grow / shrink from the end" },
-      { keys: ["⌥", "⇧", "⌘", "↑↓"], label: "Grow / shrink from the start" },
-      { keys: ["⌘", "Z"], label: "Undo" },
-      { keys: ["⇧", "⌘", "Z"], label: "Redo" },
+      { keys: ["↑", "↓", "←", "→"], label: "shortcuts_row_walk" },
+      { keys: ["⌥", "arrows"], label: "shortcuts_row_nudge" },
+      { keys: ["⌥", "⇧", "↑↓"], label: "shortcuts_row_resize_end" },
+      { keys: ["⌥", "⇧", "⌘", "↑↓"], label: "shortcuts_row_resize_start" },
+      { keys: ["⌘", "Z"], label: "shortcuts_row_undo" },
+      { keys: ["⇧", "⌘", "Z"], label: "shortcuts_row_redo" },
     ],
   },
   {
-    title: "App",
+    group: "App",
     rows: [
-      { keys: ["⌘", "K"], label: "Command menu — every action, grouped" },
-      { keys: ["⌥", "D"], label: "Design mode" },
-      { keys: ["⇧", "⌘", ",", "/", "."], label: "Zoom hours out / in" },
-      { keys: ["⇧", "⌘", "0"], label: "Default hour size" },
-      { action: "shortcuts", label: "This sheet" },
+      { keys: ["⌘", "K"], label: "shortcuts_row_command_menu" },
+      { keys: ["⌥", "D"], label: "shortcuts_row_design_mode" },
+      { keys: ["⇧", "⌘", ",", "/", "."], label: "shortcuts_row_zoom" },
+      { keys: ["⇧", "⌘", "0"], label: "shortcuts_row_zoom_reset" },
+      { action: "shortcuts", label: "shortcuts_row_this_sheet" },
     ],
   },
   {
-    title: "Inside ⌘K",
+    title: "shortcuts_section_command",
     rows: [
-      { keys: ["⌘", "K"], label: "Quick add — write “lunch tomorrow 1pm”" },
-      { keys: ["⌘", "K"], label: "Search every event, not just this week" },
-      { keys: ["⌘", "K"], label: "Go to date… · Go to today · Jump to a day" },
-      { keys: ["⌘", "K"], label: "Set theme… · light / dark / system" },
-      { keys: ["esc"], label: "Step back out of a ⌘K picker" },
+      { keys: ["⌘", "K"], label: "shortcuts_row_quick_add" },
+      { keys: ["⌘", "K"], label: "shortcuts_row_search" },
+      { keys: ["⌘", "K"], label: "shortcuts_row_go_to" },
+      { keys: ["⌘", "K"], label: "shortcuts_row_theme" },
+      { keys: ["esc"], label: "shortcuts_row_step_back" },
     ],
   },
 ];
@@ -148,39 +156,44 @@ export function ShortcutsOverlay({
   commandPalette = true,
   onCustomize,
 }: ShortcutsOverlayProps) {
+  const g = useKloqSettings();
   const resolved = useMemo(() => resolveKeymap(keymap), [keymap]);
   const sections = commandPalette
     ? SECTIONS
-    : SECTIONS.filter((s) => s.title !== "Inside ⌘K").map((s) => ({
+    : SECTIONS.filter((s) => s.title !== "shortcuts_section_command").map((s) => ({
         ...s,
         rows: s.rows.filter((r) => !isCmdK(r)),
       }));
   const keysOf = (row: Row): string[] | null => {
     if (row.keys) return row.keys;
     const binding = row.action ? resolved.byAction[row.action] : null;
-    return binding ? [displayKey(binding)] : null;
+    return binding ? [displayKey(binding, g.t)] : null;
   };
+  const labelOf = (row: Row): string =>
+    row.label ? g.t(row.label) : row.action ? keyActionLabel(row.action, g.t) : "";
   const finalFocus = useReturnFocus(open);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogPopup className="max-w-md" finalFocus={finalFocus}>
         <DialogHeader>
-          <DialogTitle>Keyboard shortcuts</DialogTitle>
+          <DialogTitle>{g.t("shortcuts_title")}</DialogTitle>
         </DialogHeader>
         <DialogPanel className="flex flex-col gap-4">
           {sections.map((section, i) => (
-            <div key={section.title} className="flex flex-col gap-2">
+            <div key={section.group ?? section.title} className="flex flex-col gap-2">
               {i > 0 ? <Separator className="mb-1" /> : null}
-              <SectionLabel>{section.title}</SectionLabel>
+              <SectionLabel>
+                {section.group ? keyGroupLabel(section.group, g.t) : g.t(section.title)}
+              </SectionLabel>
               {section.rows.map((row) => {
                 const keys = keysOf(row);
                 if (!keys) return null; // unbound — no dead keys advertised
                 return (
                   <div
-                    key={row.label}
+                    key={row.label ?? row.action}
                     className="flex items-center justify-between gap-4 text-sm"
                   >
-                    <span>{row.label}</span>
+                    <span>{labelOf(row)}</span>
                     <KbdKeys keys={keys} />
                   </div>
                 );
@@ -191,7 +204,7 @@ export function ShortcutsOverlay({
         {onCustomize ? (
           <DialogFooter variant="bare">
             <Button variant="outline" size="sm" onClick={onCustomize}>
-              Customize shortcuts…
+              {g.t("shortcuts_customize")}
             </Button>
           </DialogFooter>
         ) : null}

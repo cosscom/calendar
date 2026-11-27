@@ -66,18 +66,19 @@ export function MoveToInput({
     !target || target.relative || allDay
       ? null
       : !target.changed.date
-        ? "same day"
+        ? g.t("move_to_same_day")
         : !target.changed.time
-          ? "same time"
+          ? g.t("move_to_same_time")
           : null;
 
-  const from = formatEventWhen(event, now);
+  const format = { t: g.t, hour12: g.hour12 };
+  const from = formatEventWhen(event, now, format);
   const to = !target
     ? null
     : allDay
-      ? formatEventWhen({ ...event, ...movePatch(event, target) }, now)
-      : formatWhen(target.start, target.end, false, now);
-  const spoken = useSpoken(to ? `Moves to ${to}` : "", announce);
+      ? formatEventWhen({ ...event, ...movePatch(event, target) }, now, format)
+      : formatWhen(target.start, target.end, false, now, format);
+  const spoken = useSpoken(to ? g.t("move_to_spoken", { when: to }) : "", announce);
 
   return (
     <div className="flex flex-col">
@@ -98,8 +99,8 @@ export function MoveToInput({
               onBack();
             }
           }}
-          placeholder="next tuesday · 3pm · +2h · a day later"
-          aria-label={`Move ${eventTitle(event)} to`}
+          placeholder={g.t("move_to_placeholder")}
+          aria-label={g.t("move_to_label", { event: eventTitle(event, g.t) })}
           autoComplete="off"
           spellCheck={false}
           className="flex w-full text-base sm:text-sm"
@@ -123,8 +124,8 @@ export function MoveToInput({
               (!refused
                 ? "—"
                 : refused.changed.date
-                  ? "already on that day"
-                  : "all-day events move by date")}
+                  ? g.t("move_to_refused_same_day")
+                  : g.t("move_to_refused_all_day"))}
           </span>
           {inherited ? (
             <Badge variant="secondary" size="sm">
@@ -141,14 +142,14 @@ export function MoveToInput({
         <span className="flex items-center gap-3">
           <span className="flex items-center gap-1.5">
             <KbdKeys keys={["↵"]} />
-            move
+            {g.t("move_to_move")}
           </span>
           <span className="flex items-center gap-1.5">
             <KbdKeys keys={["esc"]} />
-            back
+            {g.t("palette_footer_back")}
           </span>
         </span>
-        <span>{allDay ? "moves by date" : "duration is kept"}</span>
+        <span>{allDay ? g.t("move_to_by_date") : g.t("move_to_duration_kept")}</span>
       </CommandFooter>
     </div>
   );

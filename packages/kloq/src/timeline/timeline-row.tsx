@@ -10,8 +10,7 @@ import { useKloqSettings } from "../calendar/settings-context";
 import { EventOverflow } from "../calendar/event-overflow";
 import { samePlacement } from "../calendar/event-block";
 import { rovingTab } from "../lib/roving";
-import { plural } from "../lib/event-text";
-import { ALL_DAY_LABEL, formatBarRange, TimelineBlock } from "./timeline-block";
+import { formatBarRange, TimelineBlock } from "./timeline-block";
 import type { TimelineRowProps } from "../calendar/slot-types";
 
 export type { TimelineRowProps } from "../calendar/slot-types";
@@ -130,11 +129,11 @@ export const TimelineRow = memo(function TimelineRow({
             key={cluster.hidden[0].id}
             count={n}
             events={cluster.hidden}
-            label={`Show ${plural(n, "more booking")} on ${lane.label}`}
-            heading={plural(n, "more booking")}
+            label={g.t.n("timeline_overflow_show", n, { lane: lane.label })}
+            heading={g.t.n("timeline_overflow_heading", n)}
             onSelect={onEventActivate}
             rowMeta={(e) =>
-              e.allDay ? ALL_DAY_LABEL : formatBarRange(window, g, e.startMin, e.endMin)
+              e.allDay ? g.t("event_all_day") : formatBarRange(window, g, e.startMin, e.endMin)
             }
             side="top"
             align="start"

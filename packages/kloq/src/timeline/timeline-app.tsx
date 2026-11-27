@@ -44,14 +44,13 @@ import { useLatest } from "../lib/use-latest";
 import { DEFAULT_WORKING_HOURS, type WorkingHours } from "../calendar/time-shade";
 import { EVENT_COLOR_KEYS } from "../lib/event-palette";
 import { GUTTER_WIDTH, TimelineGrid } from "./timeline-grid";
-import { ALL_DAY_LABEL, formatBarRange } from "./timeline-block";
+import { formatBarRange } from "./timeline-block";
 import {
   announceColor,
   announceCreated,
   announceMoved,
   announceRefused,
   announceResized,
-  count,
   eventName,
 } from "../lib/announce";
 import { DEFAULT_QUICK_ADD_MIN } from "../lib/grid-defaults";
@@ -216,6 +215,7 @@ export function TimelineApp({
         announceCreated(
           { title: "" },
           { day: lane?.label, time: formatBarRange(zoomed, g, input.startMin, input.endMin) },
+          g.t,
         ),
       );
       return id;
@@ -348,6 +348,7 @@ export function TimelineApp({
     openEditor: (id) => onSelect?.(id, { click: true }),
     onCanvasClick: () => onSelect?.(null),
     announce,
+    t: g.t,
   });
 
   const onEventActivate = useStableCallback((event: PlacedEvent) => onSelect?.(event.id, { click: true }));
@@ -398,7 +399,13 @@ export function TimelineApp({
       return {
         event,
         patch: allDayPatch(source, { laneId: lane.id, startDays: slots, endDays: slots }),
-        when: { day: `${lane.label}, ${weekdayAt(Math.max(0, target.startMin))}`, allDay: true },
+        when: {
+          day: g.t("timeline_announce_lane_day", {
+            lane: lane.label,
+            day: weekdayAt(Math.max(0, target.startMin)),
+          }),
+          allDay: true,
+        },
       };
     }
     const startMin = event.startMin + slots * zoomed.slotMinutes;
@@ -426,8 +433,8 @@ export function TimelineApp({
     if (ready.length === 0 || ready.length !== targets.length) {
       announce?.(
         targets.length > 1
-          ? `${count(targets.length, "event")} cannot be moved there`
-          : announceRefused("move", targets[0]),
+          ? g.t.n("timeline_announce_events_not_moved", targets.length)
+          : announceRefused("move", targets[0], g.t),
         "assertive",
       );
       return false;
@@ -439,8 +446,8 @@ export function TimelineApp({
       );
     announce?.(
       ready.length === 1
-        ? announceMoved(ready[0].event, ready[0].when)
-        : `${count(ready.length, "event")} moved`,
+        ? announceMoved(ready[0].event, ready[0].when, g.t)
+        : g.t.n("timeline_announce_events_moved", ready.length),
     );
     return true;
   };
@@ -452,11 +459,11 @@ export function TimelineApp({
     slots: number,
     selected: number,
   ): boolean => {
-    const refuse = (message = announceRefused("resize", event)) => {
+    const refuse = (message = announceRefused("resize", event, g.t)) => {
       announce?.(message, "assertive");
       return false;
     };
-    if (selected > 1) return refuse(`${count(selected, "event")} selected, resize one at a time`);
+    if (selected > 1) return refuse(g.t.n("timeline_announce_resize_one", selected));
     const lane = lanes[event.laneIndex];
     const source = store.get(event.source.id);
     if (event.readOnly || event.occurrence || !lane || !source) return refuse();
@@ -473,7 +480,11 @@ export function TimelineApp({
       void commitAllDay(source.id, { laneId: lane.id, startDays, endDays });
       const days = Math.round((target.endMin - target.startMin) / DAY_MIN);
       announce?.(
-        announceResized(event, { day: `${lane.label}, ${count(days, "day")}`, allDay: true }),
+        announceResized(
+          event,
+          { day: g.t.n("timeline_announce_lane_days", days, { lane: lane.label }), allDay: true },
+          g.t,
+        ),
       );
       return true;
     }
@@ -484,10 +495,11 @@ export function TimelineApp({
     if (!allowed("lane-resize", event, { startMin, endMin }, event)) return refuse();
     void commitResize(source.id, { startMin, endMin });
     announce?.(
-      announceResized(event, {
-        day: lane.label,
-        time: formatBarRange(zoomed, g, startMin, endMin),
-      }),
+      announceResized(
+        event,
+        { day: lane.label, time: formatBarRange(zoomed, g, startMin, endMin) },
+        g.t,
+      ),
     );
     return true;
   };
@@ -496,7 +508,7 @@ export function TimelineApp({
     const { startMin, endMin } = defaultBookingSpan(zoomed, rawMin, DEFAULT_QUICK_ADD_MIN);
     const span = slotForGesture(zoomed, startMin, endMin);
     if (!allows(constraints ?? NO_CONSTRAINTS, { gesture: "create", target: { ...span, laneId } })) {
-      announce?.(announceRefused("create"), "assertive");
+      announce?.(announceRefused("create", undefined, g.t), "assertive");
       return;
     }
     const id = commitCreate({ laneId, startMin, endMin, start: span.start, end: span.end });
@@ -576,7 +588,7 @@ export function TimelineApp({
           }),
       );
       if (refused) {
-        announce?.(announceRefused("paste", refused), "assertive");
+        announce?.(announceRefused("paste", refused, g.t), "assertive");
         return;
       }
 
@@ -586,14 +598,18 @@ export function TimelineApp({
       else onSelect?.(ids[0], { open: false });
       const first = pasted[0];
       const span = spanOf(first);
+      const event = eventName(first, g.t);
+      const lane = lanes[laneIndexes[0]].label;
       announce?.(
         pasted.length > 1
-          ? `${count(pasted.length, "event")} pasted`
-          : `${eventName(first)} pasted to ${lanes[laneIndexes[0]].label}, ${
-              first.allDay
-                ? ALL_DAY_LABEL.toLowerCase()
-                : formatBarRange(zoomed, g, span.startMin, span.endMin)
-            }`,
+          ? g.t.n("timeline_announce_events_pasted", pasted.length)
+          : first.allDay
+            ? g.t("timeline_announce_pasted_all_day", { event, lane })
+            : g.t("timeline_announce_pasted", {
+                event,
+                lane,
+                time: formatBarRange(zoomed, g, span.startMin, span.endMin),
+              }),
       );
       focusBar(canvasRef.current, ids[0]);
     });
@@ -628,7 +644,7 @@ export function TimelineApp({
         store.batch(
           editable.map((t): KloqBatchOp => ({ type: "update", id: t.source.id, patch: { color } })),
         );
-      announce?.(announceColor(editable, color));
+      announce?.(announceColor(editable, color, g.t));
     },
     create: (cursor) => {
       const lane = lanes[cursor?.laneIndex ?? 0];
@@ -646,8 +662,6 @@ export function TimelineApp({
     },
     clipboard: selection
       ? (action, targets, cursor) => {
-          const named = (list: readonly PlacedOccurrence[]) =>
-            list.length === 1 ? eventName(list[0]) : count(list.length, "event");
           const ids = targets.map((t) => t.id);
           if (action === "paste") {
             paste(cursor);
@@ -655,16 +669,29 @@ export function TimelineApp({
           }
           if (action === "copy") {
             selection.copy(ids);
-            announce?.(`${named(targets)} copied`);
+            announce?.(
+              targets.length === 1
+                ? g.t("timeline_announce_copied", { event: eventName(targets[0], g.t) })
+                : g.t.n("timeline_announce_events_copied", targets.length),
+            );
             return true;
           }
           const editable = targets.filter((t) => !t.readOnly);
           if (editable.length === 0) {
-            announce?.(`${named(targets)} cannot be cut`, "assertive");
+            announce?.(
+              targets.length === 1
+                ? g.t("timeline_announce_not_cut", { event: eventName(targets[0], g.t) })
+                : g.t.n("timeline_announce_events_not_cut", targets.length),
+              "assertive",
+            );
             return "refused";
           }
           selection.cut(ids);
-          announce?.(`${named(editable)} cut`);
+          announce?.(
+            editable.length === 1
+              ? g.t("timeline_announce_cut", { event: eventName(editable[0], g.t) })
+              : g.t.n("timeline_announce_events_cut", editable.length),
+          );
           return true;
         }
       : undefined,

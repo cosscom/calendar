@@ -14,6 +14,8 @@ import {
   zoneOffsetMinutes,
   type TimeZoneColumn,
 } from "../lib/timezone";
+import { dateFormatter } from "../lib/date-format";
+import { formatMinutes } from "../lib/time-format";
 import { useGutterDate, type TimeGutterProps } from "./time-gutter";
 
 export type { TimeZoneColumn };
@@ -41,6 +43,8 @@ export function hasFractionalOffset(
 }
 
 export const formatZoneTime = hourLabel;
+
+const HOUR: Intl.DateTimeFormatOptions = { hour: "numeric" };
 
 /** The zone caption above a gutter column. */
 export const ZONE_CAPTION =
@@ -86,7 +90,18 @@ export function MultiTimeZoneGutter({
   const contextDate = useGutterDate();
   const isClient = useIsClient();
   const columns = zones ? normalizeLocal(zones) : g.timeZones;
-  const use12 = hour12 ?? g.hour12 ?? true;
+  // nobody forced a clock: the locale's own, and 12-hour without one
+  const use12 =
+    hour12 ??
+    g.hour12 ??
+    (g.locale === undefined
+      ? true
+      : (dateFormatter(g.locale, HOUR).resolvedOptions().hour12 ?? false));
+  // a locale writes its own AM and PM; `hourLabel`'s are English
+  const zoneHour = (h: number, m: number) =>
+    use12 && g.locale !== undefined
+      ? formatMinutes(h * 60 + m, { locale: g.locale, hour12: true })
+      : hourLabel(h, m, use12);
 
   // without a display zone the axis is the browser's clock; foreign cells wait for hydration
   const zonesReady = g.hasDisplayZone || isClient;
@@ -114,7 +129,7 @@ export function MultiTimeZoneGutter({
     : GUTTER_WIDTH + columns.length * 46;
 
   // no display zone → no zone label (server and browser would disagree)
-  const mainLabel = g.hasDisplayZone ? g.zoneLabel(noonish) : "local";
+  const mainLabel = g.hasDisplayZone ? g.zoneLabel(noonish) : g.t("grid_zones_local");
 
   return (
     <div
@@ -129,7 +144,7 @@ export function MultiTimeZoneGutter({
               key={c.timeZone}
               className={ZONE_CAPTION}
             >
-              {c.label ?? zoneAbbrOf(noonish, c.timeZone)}
+              {c.label ?? zoneAbbrOf(noonish, c.timeZone, g.locale)}
             </span>
           ))}
           <span className={ZONE_CAPTION}>
@@ -154,12 +169,12 @@ export function MultiTimeZoneGutter({
                   key={c.timeZone}
                   className={zh === 0 ? "font-medium text-foreground" : "text-muted-foreground"}
                 >
-                  {hourLabel(zh, zm, use12)}
+                  {zoneHour(zh, zm)}
                 </span>
               );
             })}
             <span className="pr-0.5 text-foreground">
-              {formatHour ? formatHour(hour) : hourLabel(hour, 0, use12)}
+              {formatHour ? formatHour(hour) : zoneHour(hour, 0)}
             </span>
           </span>
         );

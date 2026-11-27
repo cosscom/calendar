@@ -74,6 +74,8 @@ export const KLOQ_PROPS: KloqPropDef[] = [
     knob: { kind: "select", defaultValue: "en-US", options: [ { label: "en-US", value: "en-US" }, { label: "en-GB", value: "en-GB" }, { label: "de-DE", value: "de-DE" }, { label: "ja-JP", value: "ja-JP" } ] } },
   { name: "hour12", type: "boolean", description: "Force a 12- or 24-hour clock; omit and the locale decides.", group: "Time",
     knob: { kind: "select", defaultValue: "", options: [ { label: "locale decides", value: "" }, { label: "12-hour", value: true }, { label: "24-hour", value: false } ] } },
+  { name: "messages", type: "KloqMessages", description: "Overrides for the calendar's own strings, any subset of the keys in `EN`. Missing keys read in English.", group: "Time" },
+  { name: "t", type: "(key: string, values?: Record<string, string | number>) => string", description: "Your i18n library's own lookup — i18next's `t` as is. Asked for every string; return the key for one you do not have.", group: "Time" },
   { name: "displayTimeZone", type: "string", description: "Draw the calendar in this IANA zone instead of the browser's.", group: "Time" },
   { name: "timeZones", type: "(string | TimeZoneColumn)[]", description: "Extra gutter zone columns, in order.", group: "Time",
     knob: { kind: "select", defaultValue: "", options: [ { label: "none", value: "" }, { label: "+ UTC", value: ["UTC"] }, { label: "+ Tokyo, NYC", value: ["Asia/Tokyo", "America/New_York"] } ] } },

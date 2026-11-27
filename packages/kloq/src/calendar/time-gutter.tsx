@@ -50,8 +50,12 @@ function SingleZoneGutter({
   startHour,
   endHour,
   height,
-  formatHour = legacyHour,
+  formatHour,
 }: TimeGutterProps) {
+  const g = useKloqSettings();
+  const label =
+    formatHour ??
+    (g.locale === undefined ? legacyHour : (hour: number) => g.formatMinutes(hour * 60));
   const hours: number[] = [];
   for (let h = startHour; h < endHour; h++) hours.push(h);
   // no zone caption: the gutter scrolls; the label lives in `GutterZoneLabels`
@@ -67,7 +71,7 @@ function SingleZoneGutter({
           className="absolute right-2.5 -translate-y-1/2 text-2xs tabular-nums text-muted-foreground"
           style={{ top: minutesToPx(hour * 60) }}
         >
-          {formatHour(hour)}
+          {label(hour)}
         </span>
       ))}
     </div>
