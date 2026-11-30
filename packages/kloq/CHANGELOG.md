@@ -34,6 +34,9 @@ anything that does is listed under **Changed**.
   and `instantAtMinute` (with the `AxisLabels` type) from the package root and `/core`, for a
   slot that draws against time.
 - `TimelineHeaderProps.axis`: the header slot is handed the same axis the rows use.
+- **`onRangeChange` is handed the visible days.** A third argument, `visible`, is the
+  `{ start, end }` on screen without the padding. Day and week views report at least a page either
+  side for swiping, so a host with a row cap can fetch `visible` first and the rest after it.
 
 ### Changed
 

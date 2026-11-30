@@ -49,7 +49,7 @@ export interface ViewNavigationOptions {
   responsive?: ResponsiveSetting;
   weekStartsOn: number;
   rangePadding: number | { before: number; after: number };
-  onRangeChange?: (start: Date, end: Date) => void;
+  onRangeChange?: (start: Date, end: Date, visible: { start: Date; end: Date }) => void;
   rootRef: RefObject<HTMLDivElement | null>;
   /** clear selection state before the view or date moves */
   onNavigate: () => void;
@@ -275,6 +275,7 @@ export function useViewNavigation({
     rangeCb.current?.(
       addDays(range.start, -padBefore),
       addDays(range.end, padAfter),
+      { start: range.start, end: range.end },
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rangeKey, padBefore, padAfter, ready]);

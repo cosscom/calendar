@@ -70,7 +70,7 @@ state setter is the revert mechanism, so there is nothing extra to wire.
 ## Fetching the visible range
 
 `onCommit` is the write path; `onRangeChange` is the read path. It reports the
-visible range as `[start, end)` on mount and on every view or date change —
+range to fetch as `[start, end)` on mount and on every view or date change —
 fetch that window, hand the result to `events`, and the two seams together are
 a complete backend integration:
 
