@@ -323,8 +323,8 @@ All props are optional; `<Kloq />` renders with sample seed events.
 | `weekStartsOn` | `number` | `1` (Monday) | `0` = Sunday … `6` = Saturday. Affects which week `view="week"` resolves to and which column a month grid starts on. |
 | `date` | `Date` | — | **Controlled** anchor date when provided. `"week"` = the week containing it; `"workweek"` = its Monday–Friday; `"day"` = that day; n-day = n days starting there; `"month"` = its month; `"year"` = its year; `"agenda"` = 30 days starting there. |
 | `defaultDate` | `Date` | today | Uncontrolled starting anchor. Ignored when `date` is set. |
-| `onDateChange` | `(date: Date) => void` | `undefined` | Fired by ‹ ›, **Today**, `←`/`→`, `PageUp`/`PageDown`, `t`, ⌘K jump-to-day and clicking a month/agenda date. Fires in both modes. |
-| `onRangeChange` | `(start: Date, end: Date) => void` | `undefined` | The fetch range `[start, end)`. Time-grid views include at least one adjacent page on each side for swiping; other views report the visible range. Fires once on mount and then on every view or date change. |
+| `onDateChange` | `(date: Date) => void` | `undefined` | Fired by ‹ ›, **Today**, `←`/`→`, `PageUp`/`PageDown`, `t`, ⌘K jump-to-day, clicking a month/agenda date, and a swipe across a day or week view, which reports the first day it landed on. Fires in both modes. |
+| `onRangeChange` | `(start: Date, end: Date, visible: { start: Date; end: Date }) => void` | `undefined` | The fetch range `[start, end)`. Time-grid views include at least one adjacent page on each side for swiping; other views report the visible range. `visible` is the days on screen alone, for a host that loads them first. Fires once on mount and then on every view or date change. |
 | `events` | `CalEvent[]` | `undefined` | Providing this enables controlled mode. |
 | `onEventsChange` | `(events: CalEvent[]) => void` | `undefined` | Controlled mode only; called with the full next array. |
 | `defaultEvents` | `CalEvent[]` | `SEED_EVENTS` | Uncontrolled starting events. Also what **Reset** restores to. |

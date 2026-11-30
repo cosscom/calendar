@@ -20,7 +20,7 @@ still there, because it was written through to the server.
   array. There are no seeds, no built-in persistence and no store of its own.
   See [Controlled state](/docs/controlled-state).
 - `onRangeChange(start, end)` is the read signal. It fires once on mount and
-  then on every view or date change, with the visible range as `[start, end)`.
+  then on every view or date change, with the range to fetch as `[start, end)`.
   `rangePadding={7}` widens what it reports by a week on each side, so the
   fetch for this week already covers the next one and stepping into it shows
   no gap. `EventServer.fetchRange` filters on overlap — an event *touching*

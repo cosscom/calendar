@@ -53,12 +53,27 @@ const [events, setEvents] = useState<CalEvent[]>(initial);
 
 ## onRangeChange — what to fetch
 
-`onRangeChange(start, end)` reports the visible range as `[start, end)`, `end`
-being midnight after the last visible day. It fires once on mount and then on
-every view or date change — exactly the signal a host with a real backend needs
-to know what to fetch. `rangePadding` widens what it reports by N days (or
+`onRangeChange(start, end)` reports the range to fetch as `[start, end)`, `end`
+being midnight after its last day. It fires once on mount and then on every
+view or date change — exactly the signal a host with a real backend needs to
+know what to fetch. `rangePadding` widens what it reports by N days (or
 `{ before, after }`), so each fetch already covers the next page and stepping
 into it never shows a stale one.
+
+Day and week views always report at least one page either side, whatever
+`rangePadding` says: a swipe draws those pages before it lands. A third
+argument, `visible`, is the days on screen alone. When one request for the
+whole range would be too large, fetch `visible` first and the rest after it:
+
+```tsx
+<Kloq
+  onRangeChange={(start, end, visible) => {
+    void load(visible.start, visible.end);
+    void load(start, visible.start);
+    void load(visible.end, end);
+  }}
+/>
+```
 
 ```tsx
 <Kloq
@@ -83,8 +98,8 @@ Controlled, the component cannot know what "undo" means in your store — provid
     "view / defaultView / onViewChange": { type: "KloqView", description: "The current view. Controlled when view is set." },
     "date / defaultDate / onDateChange": { type: "Date", description: "The anchor date. Controlled when date is set." },
     "events / defaultEvents / onEventsChange": { type: "CalEvent[]", description: "The store. Controlled when events is set — persistence off." },
-    onRangeChange: { optional: true, type: "(start: Date, end: Date) => void", description: "Visible [start, end); fires on mount and every view/date change." },
-    rangePadding: { optional: true, type: "number | { before, after }", description: "Days to widen the reported range by, so a fetch prefetches the neighbouring page. Default 0." },
+    onRangeChange: { optional: true, type: "(start: Date, end: Date, visible: { start, end }) => void", description: "The range to fetch, [start, end), and the visible days inside it; fires on mount and every view/date change." },
+    rangePadding: { optional: true, type: "number | { before, after }", description: "Days to widen the reported range by, so a fetch prefetches the neighbouring page. Default 0; day and week views never widen by less than a page." },
     "onUndo / onRedo": { type: "() => void", description: "⌘Z/⇧⌘Z targets in controlled mode; ignored when uncontrolled." },
   }}
 />

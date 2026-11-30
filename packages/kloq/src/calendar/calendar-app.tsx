@@ -162,9 +162,13 @@ export interface KloqProps extends KloqConfig {
   defaultDate?: Date;
   /** Fired whenever something asks to move the anchor date. */
   onDateChange?: (date: Date) => void;
-  /** The visible range changed — `[start, end)`. Fires once on mount, then on every view or date change. */
-  onRangeChange?: (start: Date, end: Date) => void;
-  /** Days to widen the range `onRangeChange` reports; a number pads both ends. Default 0. */
+  /**
+   * The range to fetch changed — `[start, end)`, the visible days widened by `rangePadding`. Day and week
+   * views widen by at least one page either side, which a swipe shows. `visible` is the days on screen
+   * alone. Fires once on mount, then on every view or date change.
+   */
+  onRangeChange?: (start: Date, end: Date, visible: { start: Date; end: Date }) => void;
+  /** Days to widen the range `onRangeChange` reports; a number pads both ends. Default 0, and never less than a page in day and week views. */
   rangePadding?: number | { before: number; after: number };
   /** Controlled events. Providing this switches the internal store off — pair with `onEventsChange`. */
   events?: CalEvent[];

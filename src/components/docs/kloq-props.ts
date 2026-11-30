@@ -43,8 +43,8 @@ export const KLOQ_PROPS: KloqPropDef[] = [
   { name: "onCommit", type: "OnCommit", description: "Optimistic seam — called on every committed change; a rejected promise reverts it.", group: "Callbacks" },
   { name: "onUndo", type: "() => void", description: "Controlled-mode undo — ⌘Z calls it.", group: "Callbacks" },
   { name: "onRedo", type: "() => void", description: "Controlled-mode redo — ⇧⌘Z calls it.", group: "Callbacks" },
-  { name: "onRangeChange", type: "(start: Date, end: Date) => void", description: "The visible range changed — [start, end). Fires once on mount, then on every view or date change.", group: "Callbacks" },
-  { name: "rangePadding", type: "number | { before: number; after: number }", description: "Days to widen the range `onRangeChange` reports.", default: "0", group: "Advanced" },
+  { name: "onRangeChange", type: "(start: Date, end: Date, visible: { start: Date; end: Date }) => void", description: "The range to fetch changed — [start, end), the visible days widened by `rangePadding`. `visible` is the days on screen alone. Fires once on mount, then on every view or date change.", group: "Callbacks" },
+  { name: "rangePadding", type: "number | { before: number; after: number }", description: "Days to widen the range `onRangeChange` reports. Day and week views never widen by less than a page.", default: "0", group: "Advanced" },
 
   // ── Geometry ───────────────────────────────────────────────────────────
   { name: "density", type: '"comfortable" | "compact"', description: "Hour height, event type size and padding together.", default: '"comfortable"', group: "Geometry",
