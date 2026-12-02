@@ -9,6 +9,7 @@ import {
   formatRange,
   type TimeFormatOptions,
 } from "./calendar-types";
+import { DEFAULT_QUICK_ADD_MIN } from "./grid-defaults";
 import { randomId } from "./ids";
 import {
   clampZoom,
@@ -66,6 +67,17 @@ export interface KloqConfig {
   snapMinutes?: number;
   snapFineMinutes?: number;
   minEventMinutes?: number;
+  /**
+   * Length of an event made without a drag — a click, a double-click, the keyboard, a menu — and
+   * the span `onSlotClick` reports and `constraints` are asked about. Default 30.
+   */
+  defaultEventMinutes?: number;
+  /**
+   * `false` and no gesture makes a new event: no drag, double-click or keyboard create, no ⌘K
+   * quick add, no paste, no duplicate. A click on empty time still reports through `onSlotClick`,
+   * and existing events move and resize as before. Default on.
+   */
+  creatable?: boolean;
   /** BCP 47 tag for every date and time label; undefined means `en-US` 12-hour. */
   locale?: string;
   /** Force a 12- or 24-hour clock; omit and the locale decides. */
@@ -113,6 +125,10 @@ export interface KloqSettings {
   readonly snapMinutes: number;
   readonly snapFineMinutes: number;
   readonly minEventMinutes: number;
+  /** length of an event made without a drag, and of the slot a click reports */
+  readonly defaultEventMinutes: number;
+  /** may a gesture make a new event? every create, paste and duplicate path asks */
+  readonly creatable: boolean;
   readonly locale?: string;
   readonly hour12?: boolean;
   readonly timeFormat: TimeFormatOptions;
@@ -177,6 +193,8 @@ export const DEFAULT_CONFIG: Required<
   snapMinutes: 15,
   snapFineMinutes: 5,
   minEventMinutes: 15,
+  defaultEventMinutes: DEFAULT_QUICK_ADD_MIN,
+  creatable: true,
 };
 
 const num = (v: number | undefined, fallback: number, lo: number, hi: number) =>
@@ -217,6 +235,13 @@ export function createSettings(config: KloqConfig = {}): KloqSettings {
   const minEvent = num(
     config.minEventMinutes,
     DEFAULT_CONFIG.minEventMinutes,
+    1,
+    MINUTES_PER_DAY,
+  );
+
+  const defaultEvent = num(
+    config.defaultEventMinutes,
+    DEFAULT_CONFIG.defaultEventMinutes,
     1,
     MINUTES_PER_DAY,
   );
@@ -263,6 +288,8 @@ export function createSettings(config: KloqConfig = {}): KloqSettings {
     snapMinutes: snap,
     snapFineMinutes: snapFine,
     minEventMinutes: minEvent,
+    defaultEventMinutes: defaultEvent,
+    creatable: config.creatable !== false,
     locale: config.locale,
     hour12: config.hour12,
     timeFormat,

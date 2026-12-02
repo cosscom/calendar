@@ -53,7 +53,6 @@ import {
   announceResized,
   eventName,
 } from "../lib/announce";
-import { DEFAULT_QUICK_ADD_MIN } from "../lib/grid-defaults";
 import { useSlots } from "../calendar/slots";
 import { TimelineHeader } from "./timeline-header";
 import {
@@ -341,6 +340,7 @@ export function TimelineApp({
     snapMinutes: zoomed.slotMinutes,
     minDurationMinutes: zoomed.slotMinutes,
     commitCreate,
+    creatable: g.creatable,
     commitMove,
     commitResize,
     commitAllDay,
@@ -505,7 +505,8 @@ export function TimelineApp({
   };
 
   const createOnLane = (laneId: string, rawMin: number) => {
-    const { startMin, endMin } = defaultBookingSpan(zoomed, rawMin, DEFAULT_QUICK_ADD_MIN);
+    if (!g.creatable) return;
+    const { startMin, endMin } = defaultBookingSpan(zoomed, rawMin, g.defaultEventMinutes);
     const span = slotForGesture(zoomed, startMin, endMin);
     if (!allows(constraints ?? NO_CONSTRAINTS, { gesture: "create", target: { ...span, laneId } })) {
       announce?.(announceRefused("create", undefined, g.t), "assertive");
@@ -655,7 +656,7 @@ export function TimelineApp({
         now >= 0 && now < total
           ? now
           : cursor
-            ? (nextFree(cursor.laneIndex, cursor.startMin, DEFAULT_QUICK_ADD_MIN) ??
+            ? (nextFree(cursor.laneIndex, cursor.startMin, g.defaultEventMinutes) ??
               cursor.startMin)
             : firstVisibleMin();
       createOnLane(lane.id, at);
@@ -704,14 +705,14 @@ export function TimelineApp({
       const hit = direct.closest('[data-slot="timeline-row"], [data-cal-event]')
         ? direct
         : ((document.elementFromPoint?.(e.clientX, e.clientY) as HTMLElement | null) ?? direct);
-      if (hit.closest("[data-cal-event]")) return;
+      if (!g.creatable || hit.closest("[data-cal-event]")) return;
       const row = hit.closest('[data-slot="timeline-row"]') as HTMLElement | null;
       const laneId = row?.dataset.lane;
       if (!row || !laneId) return;
 
       const rect = trackRef.current?.getBoundingClientRect() ?? row.getBoundingClientRect();
       const rawMin = createHorizontalAxis(zoomed).pxToMinutes(e.clientX - rect.left);
-      const { startMin, endMin } = defaultBookingSpan(zoomed, rawMin, DEFAULT_QUICK_ADD_MIN);
+      const { startMin, endMin } = defaultBookingSpan(zoomed, rawMin, g.defaultEventMinutes);
       const span = slotForGesture(zoomed, startMin, endMin);
       if (!allows(constraints ?? NO_CONSTRAINTS, { gesture: "create", target: { ...span, laneId } })) return;
 
@@ -776,7 +777,7 @@ export function TimelineApp({
               workingHours={workingHours}
               rovingId={rovingId}
               onSelect={onSelect}
-              commitCreate={commitCreate}
+              commitCreate={g.creatable ? commitCreate : undefined}
               gutterWidth={gutterWidth}
               gutterNarrow={gutterWidth < GUTTER_WIDTH}
             />

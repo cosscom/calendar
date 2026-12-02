@@ -29,7 +29,6 @@ import {
   type TimelineWindow,
 } from "../lib/timeline-window";
 import type { TimelineCreateInput } from "./use-timeline-drag";
-import { DEFAULT_QUICK_ADD_MIN } from "../lib/grid-defaults";
 
 export type TimelineMenuTarget =
   | { kind: "event"; event: PlacedOccurrence }
@@ -184,7 +183,7 @@ export function TimelineSlotContextMenu({
 }: TimelineSlotContextMenuProps) {
   const g = useKloqSettings();
   const create = () => {
-    const { startMin, endMin } = defaultBookingSpan(window, slot.startMin, DEFAULT_QUICK_ADD_MIN);
+    const { startMin, endMin } = defaultBookingSpan(window, slot.startMin, g.defaultEventMinutes);
     const start = instantAtMinute(window, startMin);
     const end = instantAtMinute(window, endMin);
     const id = commitCreate({ laneId: slot.laneId, startMin, endMin, start, end });

@@ -9,7 +9,7 @@ import { StoreProvider } from "../calendar/store-context";
 import { RecurrenceScopeProvider } from "../calendar/use-recurrence-scope";
 import { CORE_COMPONENTS, SlotsProvider } from "../calendar/slots";
 import { InternalStore } from "../lib/calendar-store";
-import { createSettings } from "../lib/calendar-config";
+import { createSettings, type KloqConfig } from "../lib/calendar-config";
 import { byResourceId, type Lane } from "../lib/lane";
 import { parseInstant } from "../lib/instant";
 import { resolveWindow } from "../lib/timeline-window";
@@ -42,9 +42,10 @@ function mount(
   events: CalEvent[] = [],
   overrides: Partial<React.ComponentProps<typeof TimelineApp>> = {},
   withScope = false,
+  config: KloqConfig = {},
 ) {
   const store = new InternalStore(events, false);
-  const g = createSettings({});
+  const g = createSettings(config);
   const { registry, registerNode } = makeRegistry();
   const timeline = (
     <TimelineApp
@@ -334,6 +335,27 @@ describe("TimelineApp — double-click creates a booking (task 15B)", () => {
     expect(parseInstant(ev.start)).toBe(new Date(2026, 8, 1, 9, 0).getTime());
     // default duration is 30 minutes, same as the calendar's own quick-create
     expect(parseInstant(ev.end)).toBe(new Date(2026, 8, 1, 9, 30).getTime());
+  });
+
+  it("is as long as `defaultEventMinutes`", () => {
+    const { container, store } = mount(vi.fn(), [], {}, false, { defaultEventMinutes: 60 });
+    const rowEl = container.querySelector('[data-slot="timeline-row"]') as HTMLElement;
+    rowEl.getBoundingClientRect = () => rect({ top: 0, bottom: 48, left: GUTTER_WIDTH, right: 960 });
+
+    fireEvent.doubleClick(rowEl, { clientX: GUTTER_WIDTH + 80, clientY: 10 });
+
+    const ev = store.getSnapshot()[0] as unknown as { start: string; end: string };
+    expect(parseInstant(ev.end) - parseInstant(ev.start)).toBe(60 * 60_000);
+  });
+
+  it("creates nothing when the calendar is not `creatable`", () => {
+    const { container, store } = mount(vi.fn(), [], {}, false, { creatable: false });
+    const rowEl = container.querySelector('[data-slot="timeline-row"]') as HTMLElement;
+    rowEl.getBoundingClientRect = () => rect({ top: 0, bottom: 48, left: GUTTER_WIDTH, right: 960 });
+
+    fireEvent.doubleClick(rowEl, { clientX: GUTTER_WIDTH + 80, clientY: 10 });
+
+    expect(store.getSnapshot()).toHaveLength(0);
   });
 
   it("a created booking carries the shell's default calendarId", () => {

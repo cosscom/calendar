@@ -1,21 +1,21 @@
 {
-  "files": 233,
-  "lines": 44916,
+  "files": 235,
+  "lines": 45196,
   "dirs": [
     {
       "path": "calendar/",
-      "files": 75,
-      "lines": 19393
+      "files": 77,
+      "lines": 19632
     },
     {
       "path": "lib/",
       "files": 83,
-      "lines": 13858
+      "lines": 13890
     },
     {
       "path": "timeline/",
       "files": 12,
-      "lines": 3644
+      "lines": 3649
     },
     {
       "path": "ui/",
@@ -35,7 +35,7 @@
     {
       "path": "core.ts",
       "files": 1,
-      "lines": 579
+      "lines": 582
     },
     {
       "path": "kloq.tsx",
@@ -45,7 +45,7 @@
     {
       "path": "command.tsx",
       "files": 1,
-      "lines": 53
+      "lines": 54
     },
     {
       "path": "settings.ts",

@@ -4,8 +4,10 @@ import { memo, useCallback, useEffect, useMemo, useRef } from "react";
 import type React from "react";
 import type { EventLayout } from "./event-block";
 import { useSlots } from "./slots";
+import { gridCellAt, type GridSlot } from "./grid-slot";
+import { NoSlotPreview, SlotPreviewLayer } from "./slot-preview";
 import { TimeShade, type WorkingHours } from "./time-shade";
-import { snapMinutes, type KloqView, type PlacedEvent } from "../lib/calendar-types";
+import type { KloqView, PlacedEvent } from "../lib/calendar-types";
 import { useKloqSettings } from "./settings-context";
 import { useMarquee } from "./use-marquee";
 import {
@@ -35,6 +37,8 @@ interface WeekGridProps {
   onCanvasPointerDown: (e: React.PointerEvent<HTMLDivElement>) => void;
   onCanvasDoubleClick?: (e: React.MouseEvent<HTMLDivElement>) => void;
   onEventPointerDown: (e: React.PointerEvent<HTMLElement>, event: PlacedEvent) => void;
+  /** The slot a click at a point would report; the live grid's only, and what the `SlotPreview` slot draws. */
+  slotAt?: (point: { clientX: number; clientY: number }) => GridSlot | null;
   selectedId: string | null;
   /** false = no working-hours tint */
   workingHours: WorkingHours | false;
@@ -110,6 +114,7 @@ export const WeekGrid = memo(function WeekGrid({
   onCanvasPointerDown,
   onCanvasDoubleClick,
   onEventPointerDown,
+  slotAt,
   selectedId,
   workingHours,
   days,
@@ -172,20 +177,14 @@ export const WeekGrid = memo(function WeekGrid({
         hoverFrame.current = 0;
         const canvas = canvasRef.current;
         if (!canvas) return;
-        const rect = canvas.getBoundingClientRect();
         const { x, y } = hoverPoint.current;
-        const col = Math.max(
-          0,
-          Math.min(dayCount - 1, Math.floor(((x - rect.left) / rect.width) * dayCount)),
+        hover.current = gridCellAt(
+          canvas.getBoundingClientRect(),
+          { clientX: x, clientY: y },
+          dayCount,
+          g,
+          g.snapMinutes,
         );
-        const startMin = Math.max(
-          g.dayStartMin,
-          Math.min(
-            g.dayEndMin - g.snapMinutes,
-            snapMinutes(g.pxToMinutes(y - rect.top), g.snapMinutes),
-          ),
-        );
-        hover.current = { col, startMin };
       });
     },
     [selection, canvasRef, dayCount, g],
@@ -317,6 +316,18 @@ export const WeekGrid = memo(function WeekGrid({
             </div>
           );
         })}
+
+        {slotAt && C.SlotPreview !== NoSlotPreview ? (
+          <SlotPreviewLayer
+            /* another page under a resting pointer is other days: start over */
+            key={`${columns[0]?.getTime()}:${dayCount}`}
+            Preview={C.SlotPreview}
+            canvasRef={canvasRef}
+            dayCount={dayCount}
+            slotAt={slotAt}
+            minutesToPx={g.minutesToPx}
+          />
+        ) : null}
 
         <div ref={draftRef} hidden data-cal-draft className="absolute z-30">
           <span aria-hidden data-slot="draft-bar" />

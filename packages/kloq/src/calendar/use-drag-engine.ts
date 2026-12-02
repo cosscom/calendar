@@ -173,7 +173,8 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
     s.pointerType = e.pointerType || "mouse";
     s.holdSpan = 0;
     s.scale = g().hourHeight;
-    if (!isTouch()) {
+    // nothing to hold for when a press can't create: a tap still clicks, a moved finger scrolls
+    if (!isTouch() || (mode === "create" && !g().creatable)) {
       s.press = null;
       s.pressMode = null;
       return;
@@ -1423,6 +1424,11 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
 
   function engage(d: Drag) {
     d.moved = true;
+    // not creatable: a press that moved is not a click and draws no draft
+    if (!g().creatable && (d.kind === "create" || d.kind === "lane-create")) {
+      abandonPress(d);
+      return;
+    }
     if (d.kind === "create") {
       const t = createTargets(d);
       if (cs().active && !d.everOk) {
@@ -1504,6 +1510,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
 
   // ⌥ mid-move toggles duplicate; the ghost solidifying to full opacity is the tell
   function setDup(d: MoveDrag, dup: boolean) {
+    if (dup && !g().creatable) return;
     if (d.dup === dup) return;
     d.dup = dup;
     if (d.ghost) {

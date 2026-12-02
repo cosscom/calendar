@@ -43,9 +43,6 @@ import {
 import { VIEW_META, viewLabel } from "./view-meta";
 import { clamp } from "../lib/date-math";
 
-/** Menu-created events match the double-click quick-create length. */
-const NEW_EVENT_MIN = 30;
-
 function springScrollTo(scroller: HTMLElement, target: number) {
   const to = clamp(target, 0, scroller.scrollHeight - scroller.clientHeight);
   if (prefersReducedMotion()) {
@@ -215,7 +212,8 @@ export function GridContextMenu({
             title: "",
             ...on,
             start: instantAt({ days }, slot.col, slot.startMin),
-            end: instantAt({ days }, slot.col, slot.startMin + NEW_EVENT_MIN),
+            // the double-click quick-create length
+            end: instantAt({ days }, slot.col, slot.startMin + g.defaultEventMinutes),
           },
     );
     popIn(host.current, id);
@@ -232,21 +230,25 @@ export function GridContextMenu({
 
   return (
     <ContextMenuPopup className={POPUP_MOTION}>
-      <ContextMenuItem onClick={create}>
-        <CalendarPlus />
-        {slot.allDay ? g.t("menu_new_all_day_event") : g.t("menu_new_event")}
-        {slot.allDay ? null : <Hint keys={["dbl-click"]} />}
-      </ContextMenuItem>
+      {g.creatable ? (
+        <>
+          <ContextMenuItem onClick={create}>
+            <CalendarPlus />
+            {slot.allDay ? g.t("menu_new_all_day_event") : g.t("menu_new_event")}
+            {slot.allDay ? null : <Hint keys={["dbl-click"]} />}
+          </ContextMenuItem>
 
-      <ContextMenuItem onClick={paste} disabled={!selection}>
-        <ClipboardPaste />
-        {g.t("menu_paste")}
-        <Hint keys={["⌘", "V"]} />
-      </ContextMenuItem>
+          <ContextMenuItem onClick={paste} disabled={!selection}>
+            <ClipboardPaste />
+            {g.t("menu_paste")}
+            <Hint keys={["⌘", "V"]} />
+          </ContextMenuItem>
+        </>
+      ) : null}
 
       {slot.allDay ? null : (
         <>
-          <ContextMenuSeparator />
+          {g.creatable ? <ContextMenuSeparator /> : null}
           <ContextMenuItem onClick={jumpToNow} disabled={todayIndex < 0}>
             <LocateFixed />
             {g.t("menu_jump_to_now")}
@@ -299,9 +301,13 @@ export function CalendarMenuHost({
   onSwitchView,
   onSelect,
 }: MenuHostProps) {
+  const g = useKloqSettings();
   const pending = useRef<CalendarMenuTarget | null>(null);
   const [target, setTarget] = useState<CalendarMenuTarget | null>(null);
   const [open, setOpen] = useState(false);
+  // with nothing creatable, an all-day slot's menu is its view switcher or nothing
+  const hasItems = (t: CalendarMenuTarget | null) =>
+    t?.kind !== "slot" || g.creatable || !t.allDay || Boolean(onSwitchView);
 
   const onOpenChange = (next: boolean) => {
     if (next && !pending.current) return;
@@ -314,7 +320,8 @@ export function CalendarMenuHost({
     <ContextMenu open={open} onOpenChange={onOpenChange}>
       <ContextMenuTrigger
         onContextMenuCapture={(e) => {
-          pending.current = resolveTarget(e);
+          const at = resolveTarget(e);
+          pending.current = hasItems(at) ? at : null;
         }}
         render={render}
       >

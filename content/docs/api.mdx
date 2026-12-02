@@ -44,8 +44,10 @@ Every export, grouped by area — the component and its chrome, then the pure la
 | `useKloqApp` / `KloqApp` | hook + type | What a plugin's overlay reads: the view, the store's events, the selection, and the ⌘K and shortcuts sheet state. |
 | `KloqViewContext` / `KloqPluginProviderProps` / `PluginViewKind` | types | What a plugin's `view.render` and `Provider` receive, and the four view kinds a plugin can draw. See [Write a plugin](/docs/registry#write-a-plugin). |
 | `useDesignModeToggle()` | hook | Design mode's toggle, for a piece that wants to offer it. `null` when the `design-mode` piece is not mounted. |
-| `KloqComponents` + per-slot prop types | types | `EventBlockProps`, `AllDayChipProps`, `EventPanelProps`, `TimeGutterProps`, `DayHeaderProps`, `NowIndicatorProps`, `TimelineBlockProps`, `ResourceGutterProps`, `TimelineHeaderProps`, `TimelineRowProps`. |
+| `KloqComponents` + per-slot prop types | types | `EventBlockProps`, `AllDayChipProps`, `EventPanelProps`, `TimeGutterProps`, `DayHeaderProps`, `NowIndicatorProps`, `SlotPreviewProps`, `TimelineBlockProps`, `ResourceGutterProps`, `TimelineHeaderProps`, `TimelineRowProps`. |
 | `useKloqStore()` | hook | The event store, inside slots. |
+| `gridCellAt` / `GridCell` / `GridSlot` | function + types | The column and snap cell under a pointer on the time grid — what a click, a double-click and the `SlotPreview` slot all resolve through. |
+| `NoSlotPreview` | component | The default `SlotPreview`: it draws nothing, and the grid tracks no pointer while it is the one mounted. |
 | `localStorageAdapter` / `STORAGE_KEY` / `eventsStorageKey` | adapter + constant + function | The default persistence, its default key, and the key under the current `storage` prefix. |
 | `SEED_EVENTS` / `buildSeedEvents` / `newEventId` | data + functions | The sample events and the id factory. |
 | `PersistenceAdapter` / `OnCommit` / `KloqChange` / `KloqStore` / `KloqBatchOp` | types | The store's contracts — see [Persistence](/docs/persistence) and [Optimistic sync](/docs/optimistic-sync). |

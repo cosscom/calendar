@@ -34,7 +34,6 @@ import { useKloqSettings } from "./settings-context";
 import type { CommitResult } from "../lib/drag-engine/types";
 import type { AskRecurrenceScope } from "./recurrence-scope-context";
 import type { PlacedEventPatch } from "./use-calendar-keys";
-import { DEFAULT_QUICK_ADD_MIN } from "../lib/grid-defaults";
 
 /** A block demoted from all-day lands at 9am. */
 const DEMOTED_START_MIN = 9 * 60;
@@ -280,7 +279,7 @@ export function usePlacementCommits({
         return;
       }
       const startMin = g.clampMinutes(DEMOTED_START_MIN);
-      const endMin = Math.min(g.dayEndMin, startMin + Math.max(g.minEventMinutes, DEFAULT_QUICK_ADD_MIN));
+      const endMin = Math.min(g.dayEndMin, startMin + Math.max(g.minEventMinutes, g.defaultEventMinutes));
       const start = instantAt(view, placed.dayIndex, startMin, zone);
       const end = instantAt(view, placed.dayIndex, endMin, zone);
       if (refuse("move", timedWindow(start, end), undefined, placed.source)) return;

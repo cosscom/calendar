@@ -320,6 +320,8 @@ export interface TimelineDragOpts {
   formatBarTime: (startMin: number, endMin: number) => string;
   /** commits the draft, returning the id of the created placement */
   commitCreate: (input: TimelineCreateInput) => string;
+  /** `false`: a press on empty canvas can only be a click — no draft, no long-press create. Default on. */
+  creatable?: boolean;
   /**
    * commits a move, including a cross-row reassignment — the engine always
    * reports the resolved `laneId`, even when it's unchanged, and leaves it to
@@ -1168,8 +1170,11 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
   // -- shared lifecycle -----------------------------------------------------
 
   function engage(d: Drag) {
-    if (d.kind === "create") engageCreate(d);
-    else if (d.kind === "move") engageMove(d);
+    if (d.kind === "create") {
+      // not creatable: a press that moved is not a click and draws no draft
+      if (optsRef.current.creatable === false) abandonCreate(d);
+      else engageCreate(d);
+    } else if (d.kind === "move") engageMove(d);
     else engageResize(d);
   }
 
@@ -1299,7 +1304,7 @@ function createTimelineDragEngine(optsRef: { readonly current: TimelineDragOpts 
       ) ?? null,
     };
     s.drag = d;
-    s.press = isTouch()
+    s.press = isTouch() && optsRef.current.creatable !== false
       ? beginLongPress(e.clientX, e.clientY, performance.now(), {
           delayMs: LONG_PRESS_MS,
           movePx: DRAG_THRESHOLD_PX,

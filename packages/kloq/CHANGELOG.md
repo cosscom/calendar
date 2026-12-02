@@ -37,8 +37,31 @@ anything that does is listed under **Changed**.
 - **`onRangeChange` is handed the visible days.** A third argument, `visible`, is the
   `{ start, end }` on screen without the padding. Day and week views report at least a page either
   side for swiping, so a host with a row cap can fetch `visible` first and the rest after it.
+- **`creatable`.** `<Kloq creatable={false}>` and no gesture makes a new event: no drag,
+  double-click or long-press create on the grid, the all-day lane or the timeline, no keyboard
+  create, no ⌘K "New event" or quick add, no paste and no duplicate. A click on empty time still
+  fires `onSlotClick`, and existing events move and resize as their own `readOnly` allows. For a
+  viewer, or a time picker that reports clicks and never draws a draft. Default on.
+- **`defaultEventMinutes`.** The length of an event made without a drag — a click, a
+  double-click, the keyboard, a menu, a timeline booking — and of the slot `onSlotClick` reports.
+  `constraints` are asked about that whole span, so a booking page with 45-minute calls sets it
+  to 45 and a click whose call would run into busy time never arrives. Default 30, the value
+  `DEFAULT_QUICK_ADD_MIN` still exports. Also on `useKloqSettings()`.
+- **A `SlotPreview` slot.** While a mouse or pen rests over empty, allowed time on the day and
+  week grid, the slot is rendered inside the canvas for exactly the slot a click there would
+  report, with the slot's box as `style`. The default draws nothing, and then the grid tracks no
+  pointer. `SlotPreviewProps`, `NoSlotPreview`, `gridCellAt`, `GridCell` and `GridSlot` are
+  exported.
+- **`allDayLane`.** `<Kloq allDayLane={false}>` leaves the all-day lane out of the day, week and
+  n-day views. All-day events are not drawn there and cannot be selected from the keyboard;
+  month, agenda and year views still show them. Default on.
 
 ### Changed
+
+- **A click lands in the snap cell under the pointer.** `onSlotClick`, double-click create, the
+  right-click menu's "New event" and a paste at the pointer rounded to the nearest snap line, so
+  with `snapMinutes={30}` a click at 9:20 made a 9:30 event, below the pointer. They now take the
+  cell the pointer is in: 9:00. Drag-create is unchanged; its start is still the nearest line.
 
 - **Text helpers take a translator.** `stepLabel`, `describeConflicts`, `describeReminder`,
   `describeReminders`, `formatReminderOffset`, `summaryLabel`, `displayKey`, `describeLoad`,

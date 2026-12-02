@@ -24,6 +24,8 @@
  *  - MenuHost: render the `render` element itself as the surface — the drag
  *    engine measures against it (see `menu-host.tsx`).
  *  - JumpToNow, Tooltip: presentation only, no engine hooks.
+ *  - SlotPreview: stay pointer-transparent (`pointer-events: none`, which the
+ *    provided `style` carries) — it sits over the time a click is about to land on.
  *  - TimelineBlock root: data-cal-event={id}, registerNode(id, node),
  *    onPointerDown forwarding, a [data-slot="event-time"] text node, and
  *    [data-resize-edge="start" | "end"] resize zones — the timeline's own
@@ -43,6 +45,7 @@ import { EventBlock, type EventBlockProps } from "./event-block";
 import { JumpToNow, type JumpToNowProps } from "./jump-to-now";
 import { PlainMenuHost, type MenuHostProps } from "./menu-host";
 import { NowIndicator, type NowIndicatorProps } from "./now-indicator";
+import { NoSlotPreview, type SlotPreviewProps } from "./slot-preview";
 import { TimeGutter, type TimeGutterProps } from "./time-gutter";
 import type {
   EventPanelProps,
@@ -60,6 +63,7 @@ export type {
   JumpToNowProps,
   MenuHostProps,
   NowIndicatorProps,
+  SlotPreviewProps,
   TimeGutterProps,
   ResourceGutterProps,
   TimelineHeaderProps,
@@ -87,6 +91,8 @@ export interface KloqCoreComponents {
   Tooltip: ComponentType<TooltipSlotProps>;
   /** Wraps a grid surface so a right-click menu can open on it. The default opens none. */
   MenuHost: ComponentType<MenuHostProps>;
+  /** The slot a click would report, under a resting mouse or pen. The default draws none. */
+  SlotPreview: ComponentType<SlotPreviewProps>;
 }
 
 /** The slots an optional piece fills. */
@@ -117,6 +123,7 @@ export const CORE_COMPONENTS: KloqCoreComponents = {
   JumpToNow,
   Tooltip: PlainTooltip,
   MenuHost: PlainMenuHost,
+  SlotPreview: NoSlotPreview,
 };
 
 const SlotsContext = createContext<KloqSlots>(CORE_COMPONENTS);
