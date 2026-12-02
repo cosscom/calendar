@@ -54,6 +54,8 @@ import {
   eventName,
 } from "../lib/announce";
 import { useSlots } from "../calendar/slots";
+import { ScrollViewport } from "../calendar/scroll-viewport";
+import { ScrollAreaPrimitive, ScrollBar } from "../ui/scroll-area";
 import { TimelineHeader } from "./timeline-header";
 import {
   clampDayResize,
@@ -746,12 +748,15 @@ export function TimelineApp({
 
   return (
     <div className="flex h-full flex-col" data-slot="timeline" data-kloq-density={g.density}>
-      <div
+      <ScrollAreaPrimitive.Root className="flex min-h-0 flex-1 flex-col">
+      <ScrollViewport
         ref={scrollRef}
-        className="relative flex-1 overflow-auto"
+        className="relative min-h-0 flex-1"
         style={{ scrollPaddingLeft: gutterWidth, scrollPaddingTop: headerHeight }}
         data-slot="timeline-scroll"
       >
+        {/* no `minWidth: 0` here: the content is as wide as the axis, and that is what scrolls sideways */}
+        <ScrollAreaPrimitive.Content data-slot="scroll-area-content">
         <div className="relative min-w-full" style={{ width: gutterWidth + axis.extentPx }}>
           <div ref={headerRef} className="sticky top-0 z-10 bg-background">
             <Header window={zoomed} locale={g.locale} gutterWidth={gutterWidth} axis={axis} />
@@ -790,7 +795,13 @@ export function TimelineApp({
             </div>
           </div>
         </div>
-      </div>
+        </ScrollAreaPrimitive.Content>
+      </ScrollViewport>
+      {/* over the sticky header and gutter, as a native bar would be */}
+      <ScrollBar orientation="vertical" className="z-20" />
+      <ScrollBar orientation="horizontal" className="z-20" />
+      <ScrollAreaPrimitive.Corner data-slot="scroll-area-corner" />
+      </ScrollAreaPrimitive.Root>
     </div>
   );
 }

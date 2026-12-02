@@ -1581,11 +1581,15 @@ function CalendarAppInner({
                     narrow={responsiveView.narrow}
                   />
                 ) : null}
-                <div
-                  ref={scrollerRef}
-                  data-cal-scroll
-                  data-craft="edge-scroll"
-                  className="min-h-0 flex-1 overflow-y-auto overscroll-y-none overscroll-x-auto group-data-paging/pager:[scrollbar-color:transparent_transparent]"
+                <C.Scroller
+                  render={
+                    <div
+                      ref={scrollerRef}
+                      data-cal-scroll
+                      data-craft="edge-scroll"
+                      className="min-h-0 flex-1 overflow-y-auto overscroll-y-none overscroll-x-auto group-data-paging/pager:[scrollbar-color:transparent_transparent]"
+                    />
+                  }
                 >
                   {!ready ? <WeekGridFrame /> : (
                   <WeekGrid
@@ -1612,12 +1616,12 @@ function CalendarAppInner({
                     cramped={cramped}
                   />
                   )}
-                </div>
+                </C.Scroller>
                 {ssr || !ready ? (
                   /* pre-paint scroll: the layout effect runs at hydration, after SSR HTML painted at midnight */
                   <script
                     dangerouslySetInnerHTML={{
-                      __html: `(function(){var s=document.currentScript;if(!s)return;var el=s.previousElementSibling;if(el&&!el.scrollTop)el.scrollTop=${initialScrollTop};})()`,
+                      __html: `(function(){var s=document.currentScript;if(!s)return;var el=s.parentElement.querySelector("[data-cal-scroll]");if(el&&!el.scrollTop)el.scrollTop=${initialScrollTop};})()`,
                     }}
                   />
                 ) : null}

@@ -33,6 +33,7 @@ import {
   DialogTitle,
 } from "../ui/dialog";
 import { Label } from "../ui/label";
+import { ScrollArea } from "../ui/scroll-area";
 import { SegmentedControl, SegmentedControlItem } from "../ui/segmented-control";
 import {
   Select,
@@ -278,12 +279,8 @@ export function SettingsDialog({
               ))}
             </TabsList>
             {SECTIONS.map((s) => (
-              <TabsPanel
-                key={s.id}
-                value={s.id}
-                className="min-h-0 min-w-0 overflow-y-auto"
-              >
-                {panes[s.id]}
+              <TabsPanel key={s.id} value={s.id} className="min-h-0 min-w-0">
+                <ScrollArea>{panes[s.id]}</ScrollArea>
               </TabsPanel>
             ))}
           </Tabs>
@@ -307,13 +304,13 @@ export function SettingsDialog({
                 ))}
               </SelectPopup>
             </Select>
-            <div
+            <ScrollArea
               role="region"
               aria-label={t(`settings_section_${section}`)}
-              className="min-h-0 flex-1 overflow-y-auto"
+              className="flex flex-1 flex-col"
             >
               {panes[section]}
-            </div>
+            </ScrollArea>
           </div>
         )}
       </DialogPopup>

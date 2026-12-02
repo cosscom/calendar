@@ -55,8 +55,31 @@ anything that does is listed under **Changed**.
 - **`allDayLane`.** `<Kloq allDayLane={false}>` leaves the all-day lane out of the day, week and
   n-day views. All-day events are not drawn there and cannot be selected from the keyboard;
   month, agenda and year views still show them. Default on.
+- **A `Scroller` slot.** The box the time grid scrolls in is a component slot. The core's
+  default, `PlainScroller`, is the scrolling element as it always was, with the browser's
+  scrollbar. A scroller is handed that element as `render` and must render it as the one that
+  scrolls: the engine scrolls, measures and listens through it. `ScrollerProps` is exported.
+- `CossScroller` and `ScrollViewport` from `@kloq/kloq/parts`: the time grid in a ScrollArea,
+  and the ScrollArea's viewport for a view that composes the parts because it needs the element
+  that scrolls.
 
 ### Changed
+
+- **Scroll areas are the coss ui ScrollArea.** The time grid (through `cossParts`), the schedule
+  and year views, the timeline, both panes of the settings dialog, the event panel's guest list
+  and design mode's panel scroll in a `ScrollArea` instead of a native `overflow` box. The
+  scrollbar is its thin thumb, drawn over the content when the pointer is on the area or it is
+  scrolling. It takes no strip of layout, so where the browser draws classic scrollbars the grid
+  and the year view are a scrollbar's width wider, and the day headers need no gutter to line up
+  with the columns. On the bare core the grid still scrolls natively, with `--kloq-scrollbar-width`
+  measured as before.
+- The four views keep their tab order: the element they scroll in is not a tab stop, on any of
+  them. The settings panes, the guest list and design mode's panel use `ScrollArea` as it
+  ships, which makes a pane a tab stop while it overflows.
+- Still native: the day and week pager's sideways scroll and the quick-add chips row, which
+  hide their scrollbar on purpose, and the event panel as a bottom sheet on a phone.
+- The script that scrolls server-rendered markup to the opening hour finds the grid's
+  scrolling element by `data-cal-scroll` inside its own parent, not as its previous sibling.
 
 - **A click lands in the snap cell under the pointer.** `onSlotClick`, double-click create, the
   right-click menu's "New event" and a paste at the pointer rounded to the nearest snap line, so

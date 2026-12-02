@@ -1,6 +1,6 @@
 ---
 title: Slots
-description: Fourteen swappable visual pieces with typed contracts. The engine, grid math and craft-bus stay fixed; overrides plug into them.
+description: Fifteen swappable visual pieces with typed contracts. The engine, grid math and craft-bus stay fixed; overrides plug into them.
 ---
 
 Every visual piece of the calendar can be swapped via `components`. The
@@ -19,7 +19,7 @@ interaction model for free.
 | `DayHeader` | `DayHeaderProps` | One column header: date, short name, today marker. |
 | `NowIndicator` | `NowIndicatorProps` | The now-line, drawn in the display zone's clock. |
 
-## The four seams
+## The five seams
 
 The core draws these with plain elements and no design system. The full
 calendar fills them with coss ui; on the bare core they are where your own
@@ -30,6 +30,7 @@ components go.
 | `MenuHost` | `MenuHostProps` | Wraps a grid surface so a right-click menu can open on it. The default opens none. Render the `render` element itself — the drag engine measures against it. |
 | `JumpToNow` | `JumpToNowProps` | The pill that scrolls back to the now-line. `useJumpToNow()` gives a custom one the direction and the scroll. |
 | `Tooltip` | `TooltipSlotProps` | The tip on the time-zone corner button. The default shows none. |
+| `Scroller` | `ScrollerProps` | The box the time grid scrolls in. The default scrolls natively, with the browser's scrollbar; `cossParts` draws it as a coss ui ScrollArea. Render the `render` element itself as the element that scrolls — the engine scrolls, measures and listens through it. |
 | `SlotPreview` | `SlotPreviewProps` | The slot a click would report, under a resting mouse or pen. The default draws none, and then the grid tracks no pointer. |
 
 `EventPanel` is the one calendar slot the core leaves empty: without the

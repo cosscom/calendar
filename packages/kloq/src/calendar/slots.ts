@@ -24,6 +24,8 @@
  *  - MenuHost: render the `render` element itself as the surface — the drag
  *    engine measures against it (see `menu-host.tsx`).
  *  - JumpToNow, Tooltip: presentation only, no engine hooks.
+ *  - Scroller: render the `render` element itself as the element that scrolls —
+ *    the engine scrolls, measures and listens through it (see `scroller.tsx`).
  *  - SlotPreview: stay pointer-transparent (`pointer-events: none`, which the
  *    provided `style` carries) — it sits over the time a click is about to land on.
  *  - TimelineBlock root: data-cal-event={id}, registerNode(id, node),
@@ -45,6 +47,7 @@ import { EventBlock, type EventBlockProps } from "./event-block";
 import { JumpToNow, type JumpToNowProps } from "./jump-to-now";
 import { PlainMenuHost, type MenuHostProps } from "./menu-host";
 import { NowIndicator, type NowIndicatorProps } from "./now-indicator";
+import { PlainScroller, type ScrollerProps } from "./scroller";
 import { NoSlotPreview, type SlotPreviewProps } from "./slot-preview";
 import { TimeGutter, type TimeGutterProps } from "./time-gutter";
 import type {
@@ -63,6 +66,7 @@ export type {
   JumpToNowProps,
   MenuHostProps,
   NowIndicatorProps,
+  ScrollerProps,
   SlotPreviewProps,
   TimeGutterProps,
   ResourceGutterProps,
@@ -91,6 +95,8 @@ export interface KloqCoreComponents {
   Tooltip: ComponentType<TooltipSlotProps>;
   /** Wraps a grid surface so a right-click menu can open on it. The default opens none. */
   MenuHost: ComponentType<MenuHostProps>;
+  /** The box the time grid scrolls in. The default scrolls natively, with the browser's scrollbar. */
+  Scroller: ComponentType<ScrollerProps>;
   /** The slot a click would report, under a resting mouse or pen. The default draws none. */
   SlotPreview: ComponentType<SlotPreviewProps>;
 }
@@ -123,6 +129,7 @@ export const CORE_COMPONENTS: KloqCoreComponents = {
   JumpToNow,
   Tooltip: PlainTooltip,
   MenuHost: PlainMenuHost,
+  Scroller: PlainScroller,
   SlotPreview: NoSlotPreview,
 };
 
