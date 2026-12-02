@@ -251,7 +251,7 @@ export function EventMenuItems({
     animation.finished.then(commitDrop, commitDrop);
   };
 
-  const duplicateItem = (
+  const duplicateItem = g.creatable ? (
     <ContextMenuItem onClick={duplicate} disabled={bulk ? editable === 0 : false}>
       <CopyPlus />
       {bulk ? g.t.n("menu_duplicate_many", editable) : g.t("menu_duplicate")}
@@ -261,7 +261,7 @@ export function EventMenuItems({
         <Hint keys={duplicateHint} />
       ) : null}
     </ContextMenuItem>
-  );
+  ) : null;
 
   return (
     <>

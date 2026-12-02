@@ -296,15 +296,17 @@ export function useSelectionController({
   );
 
   const paste = useCallback(() => {
+    if (!latest.current.g.creatable) return;
     const target = pasteTarget();
     void readEventsFromClipboard().then(({ events }) => {
       if (events.length === 0) return;
       insert(rebaseEvents(events, { target, newId: g.makeId }));
     });
-  }, [pasteTarget, insert, g.makeId]);
+  }, [latest, pasteTarget, insert, g.makeId]);
 
   // deliberately never touches the clipboard
   const duplicate = useCallback(() => {
+    if (!latest.current.g.creatable) return;
     const events = resolveForCopy();
     if (events.length === 0) return;
     // copies land below the whole selection's span; if that doesn't fit the day, exactly on top

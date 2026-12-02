@@ -70,12 +70,15 @@ export function PageCopy({
   view,
   projection,
   showWeekNumbers,
+  allDayLane = true,
   workingHours,
   cramped,
 }: {
   view: ViewDescriptor;
   projection: Projection;
   showWeekNumbers: boolean;
+  /** the live page's `allDayLane`: a copy without the lane is as tall as a page without one */
+  allDayLane?: boolean;
   workingHours: WorkingHours | false;
   cramped: boolean;
 }) {
@@ -87,6 +90,7 @@ export function PageCopy({
   return (
     <GutterDateProvider value={gutterDate}>
       <DayHeaderRow view={view} showWeekNumbers={showWeekNumbers} gutterDate={gutterDate} />
+      {allDayLane ? (
       <AllDayLane
         events={projection.allDay}
         dayCount={view.dayCount}
@@ -100,6 +104,7 @@ export function PageCopy({
         days={view.days}
         cramped={cramped}
       />
+      ) : null}
       <div data-pager-scroll className="min-h-0 flex-1 overflow-hidden pr-(--kloq-scrollbar-width)">
         <WeekGrid
           events={projection.timed}
@@ -125,15 +130,17 @@ export function PageCopy({
 export function PagePlaceholder({
   view,
   showWeekNumbers,
+  allDayLane = true,
 }: {
   view: ViewDescriptor;
   showWeekNumbers: boolean;
+  allDayLane?: boolean;
 }) {
   const gutterDate = gutterDateFor(view.days, view.todayIndex);
   return (
     <GutterDateProvider value={gutterDate}>
       <DayHeaderRow view={view} showWeekNumbers={showWeekNumbers} gutterDate={gutterDate} />
-      <AllDayLaneFrame />
+      {allDayLane ? <AllDayLaneFrame /> : null}
       <div data-pager-scroll className="min-h-0 flex-1 overflow-hidden pr-(--kloq-scrollbar-width)">
         <WeekGridFrame dayCount={view.dayCount} />
       </div>

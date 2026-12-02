@@ -4,8 +4,9 @@ description: A Cal.com-style availability picker — busy time hatched and refus
 ---
 
 Three days of a host's calendar, clipped to 9–18. The hatched bands are her
-busy time — not events, just refused time the grid draws and defends. Click
-any free half-hour and a green draft appears with a confirm card beside it;
+busy time — not events, just refused time the grid draws and defends. Rest
+the pointer on free time and a dashed outline shows the half-hour a click
+would book. Click and a green draft appears with a confirm card beside it;
 drag or resize the draft to adjust it, then confirm. Try dragging the draft
 into a hatch: the snap holds it out.
 
@@ -24,10 +25,14 @@ into a hatch: the snap holds it out.
 - The constraints are rebuilt from `busy` and `events` in a `useMemo`, so the
   moment a booking is confirmed its time joins the hatch for the next
   visitor.
-- `onSlotClick` fires for a click on free canvas, already snapped. The
-  example re-checks the full 30-minute call with `createConstraints` +
-  `slotAllowed` — the same pure helpers the grid runs — because a click near
-  the end of the day proposes an end the clicked slot alone can't vouch for.
+- `onSlotClick` fires for a click on free canvas with the snap cell under
+  the pointer. `defaultEventMinutes={HOST.minutes}` makes that slot one whole
+  call, and the grid asks `constraints` about all of it before it reports, so
+  a click whose call would run into a busy window never arrives.
+- The dashed outline is the `SlotPreview` [slot](/docs/slots): the grid hands
+  it the slot a click there would report, and draws nothing over refused time
+  or over an event. `allDayLane={false}` leaves the all-day lane out — a call
+  is never all-day.
 - `dayStartHour={9}` / `dayEndHour={18}` clip the grid; `workingHours` tints
   the bookable band inside it ([Settings](/docs/settings)). `snapMinutes={30}`
   and `minEventMinutes={30}` make every drag land on a half-hour.

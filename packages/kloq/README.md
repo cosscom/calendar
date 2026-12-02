@@ -339,6 +339,8 @@ All props are optional; `<Kloq />` renders with sample seed events.
 | `currentUserEmail` | `string` | — | Who "you" are. Enables the panel's RSVP control, makes conflict detection personal, and is what `showDeclinedEvents` filters against. |
 | `showDeclinedEvents` | `boolean` | `true` | With `false` **and** a `currentUserEmail` that appears on an event's attendee list as `declined`, that event is drawn nowhere — grid, lane, month cells, year heat map. It stays in the store and stays findable through ⌘K search. |
 | `showWeekNumbers` | `boolean` | `false` | ISO 8601 week numbers in the time grid's gutter corner. ISO, not "the nth week since 1 January" — the two disagree at both ends of a year. Month and year views don't draw them yet. |
+| `allDayLane` | `boolean` | `true` | `false` leaves the all-day lane out of the day, week and n-day views. All-day events are not drawn there; month, agenda and year views still show them. |
+| `creatable` | `boolean` | `true` | `false` and no gesture makes a new event: no drag, double-click, long-press or keyboard create, no ⌘K quick add, no paste, no duplicate. A click on empty time still fires `onSlotClick`; existing events move and resize as before. |
 | `navigationKeys` | `"range" \| "day"` | `"range"` | What `←`/`→` step by: the whole visible range, or exactly one day whatever the view. `PageUp`/`PageDown` always step the range. |
 | `responsive` | `boolean \| { breakpoint?: number; collapseTo?: KloqView }` | `true` | Collapse to a single day when the component's own box is narrower than 640px. The collapse is reported through `onViewChange` and undone on widening; your `view` is never rewritten. |
 
@@ -357,6 +359,7 @@ Every one of these is a prop; the old module constants (`HOUR_HEIGHT`,
 | `snapMinutes` | `number` | `15` | Drag/keyboard snap step. |
 | `snapFineMinutes` | `number` | `5` | Snap with ⌥ held. |
 | `minEventMinutes` | `number` | `15` | Shortest event a drag can produce. |
+| `defaultEventMinutes` | `number` | `30` | Length of an event made without a drag — a click, a double-click, the keyboard, a menu — and of the slot `onSlotClick` reports and `constraints` are asked about. |
 | `locale` | `string` | — | BCP 47 tag for every date and time label. Omit for `en-US`. |
 | `hour12` | `boolean` | — | Force a 12- or 24-hour clock; omit and the locale decides. |
 | `messages` | `KloqMessages` | — | Overrides for the calendar's own strings — any subset of the keys in `EN`. English for the rest. |

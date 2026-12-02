@@ -6,7 +6,7 @@ import { useCallback } from "react";
 import { useKloqApp } from "./calendar/app-context";
 import { KloqCommandMenu } from "./calendar/kloq-command";
 import { PLUGIN, type KloqPlugin } from "./calendar/plugin";
-import { DEFAULT_QUICK_ADD_MIN } from "./lib/grid-defaults";
+import { useKloqSettings } from "./calendar/settings-context";
 
 // the ⌘K fields themselves, for hosts that want the surface outside the menu
 export { QuickAddInput } from "./calendar/quick-add-input";
@@ -14,6 +14,7 @@ export { MoveToInput } from "./calendar/move-to-input";
 
 function CommandOverlay() {
   const app = useKloqApp();
+  const { defaultEventMinutes } = useKloqSettings();
   const openShortcuts = app.shortcuts.setOpen;
   const onShortcuts = useCallback(() => openShortcuts(true), [openShortcuts]);
   // the host switched ⌘K off: the key is left alone for its own palette
@@ -39,7 +40,7 @@ function CommandOverlay() {
       /* search reads the whole store, not the visible projection */
       events={app.events}
       onStepRange={app.step}
-      defaultDurationMin={DEFAULT_QUICK_ADD_MIN}
+      defaultDurationMin={defaultEventMinutes}
       onSelectEvent={app.revealEvent}
     />
   );
