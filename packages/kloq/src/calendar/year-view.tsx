@@ -24,6 +24,8 @@ import {
 } from "../lib/year-grid";
 import { cn } from "../lib/utils";
 import { Button } from "../ui/button";
+import { ScrollAreaPrimitive, ScrollBar } from "../ui/scroll-area";
+import { ScrollViewport } from "./scroll-viewport";
 import { useKloqSettings } from "./settings-context";
 import { EASE_OUT, ms, prefersReducedMotion } from "../lib/springs";
 import { fullDate } from "../lib/event-text";
@@ -253,11 +255,13 @@ export function YearView({
   if (year === undefined) return null;
 
   return (
-    <div
+    <ScrollAreaPrimitive.Root
       ref={rootRef}
-      className="@container flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto"
+      className="@container flex min-h-0 min-w-0 flex-1 flex-col"
       onKeyDown={onKeyDown}
     >
+      <ScrollViewport className="min-h-0 flex-1">
+      <ScrollAreaPrimitive.Content data-slot="scroll-area-content" style={{ minWidth: 0 }}>
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 p-3 @md:gap-4 @md:p-4">
         <div className="grid grid-cols-1 gap-3 @[22rem]:grid-cols-2 @md:gap-4 @xl:grid-cols-3 @4xl:grid-cols-4">
           {months.map((m) => (
@@ -280,7 +284,10 @@ export function YearView({
         </div>
         <DensityLegend />
       </div>
-    </div>
+      </ScrollAreaPrimitive.Content>
+      </ScrollViewport>
+      <ScrollBar orientation="vertical" />
+    </ScrollAreaPrimitive.Root>
   );
 }
 

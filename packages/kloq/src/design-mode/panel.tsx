@@ -5,6 +5,7 @@ import { ChevronDown, ChevronsDownUp, ChevronsUpDown, GripHorizontal, Move, X } 
 import { cn } from "../lib/utils";
 import { Button } from "../ui/button";
 import { Label } from "../ui/label";
+import { ScrollArea } from "../ui/scroll-area";
 import { SegmentedControl, SegmentedControlItem } from "../ui/segmented-control";
 import { Slider } from "../ui/slider";
 import { Switch } from "../ui/switch";
@@ -130,9 +131,9 @@ export const Panel = React.forwardRef<HTMLDivElement, PanelProps>(function Panel
             </Button>
           </div>
           {state.collapsed ? null : (
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain font-mono text-xs">
+            <ScrollArea overscrollContain className="flex flex-1 flex-col font-mono text-xs">
               {children}
-            </div>
+            </ScrollArea>
           )}
         </div>
       </div>

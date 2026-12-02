@@ -44,7 +44,7 @@ const FEATURE = [CORE, "ui", "parts"] as const;
 
 /**
  * Every piece drawn with coss ui brings `parts` along, imported or not, so the
- * core's own two controls match the rest of what was installed.
+ * core's own controls and scroll area match the rest of what was installed.
  */
 const COSS_LOOK = ["parts"] as const;
 
@@ -89,6 +89,7 @@ export const PIECES: readonly PieceDef[] = [
       "calendar/coss-parts.tsx",
       "calendar/kbd-keys.tsx",
       "calendar/event-overflow.tsx",
+      "calendar/scroll-viewport.tsx",
     ],
   },
   {

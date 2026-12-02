@@ -24,7 +24,9 @@ import { eventTitle, fullDate } from "../lib/event-text";
 import type { KloqTranslate } from "../lib/i18n";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
+import { ScrollAreaPrimitive, ScrollBar } from "../ui/scroll-area";
 import { FOCUS_RING_INSET } from "./cell-classes";
+import { ScrollViewport } from "./scroll-viewport";
 
 /** Where a "New event here" from an agenda row lands. */
 const AGENDA_NEW_EVENT_MIN = 9 * 60;
@@ -101,6 +103,7 @@ export function AgendaView({
   }, []);
 
   return (
+    <ScrollAreaPrimitive.Root className="flex min-h-0 flex-1 flex-col">
       <C.MenuHost
         resolveTarget={resolveTarget}
         host={hostRef}
@@ -111,15 +114,20 @@ export function AgendaView({
         onSwitchView={onSwitchView}
         onSelect={onSelect}
         render={
-          <div
+          <ScrollViewport
             ref={hostRef}
-            className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+            className="min-h-0 flex-1 overscroll-contain"
             onKeyDown={onKeyDown}
           />
         }
       >
+        <ScrollAreaPrimitive.Content
+          data-slot="scroll-area-content"
+          className="flex min-h-full flex-col"
+          style={{ minWidth: 0 }}
+        >
         {agenda.days.length === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center gap-1 px-6 py-10 text-center">
+          <div className="flex flex-1 flex-col items-center justify-center gap-1 px-6 py-10 text-center">
             <p className="text-sm font-medium">{g.t("agenda_empty_title")}</p>
             <p className="text-sm text-muted-foreground">
               {g.t("agenda_empty_body", { range: formatViewTitle(view, g.locale) })}
@@ -182,7 +190,11 @@ export function AgendaView({
             ) : null}
           </div>
         )}
+        </ScrollAreaPrimitive.Content>
       </C.MenuHost>
+      {/* over the sticky day headings */}
+      <ScrollBar orientation="vertical" className="z-20" />
+    </ScrollAreaPrimitive.Root>
   );
 }
 
