@@ -56,6 +56,11 @@
           "target": "@components/kloq/calendar/day-header.tsx"
         },
         {
+          "path": "packages/kloq/src/calendar/day-shade-context.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/calendar/day-shade-context.ts"
+        },
+        {
           "path": "packages/kloq/src/calendar/event-block.tsx",
           "type": "registry:component",
           "target": "@components/kloq/calendar/event-block.tsx"

@@ -2,13 +2,14 @@
 
 /**
  * Time-awareness washes over the grid canvas: past wash, working-hours tint,
- * and the unavailable hatch. All pointer-transparent, above hour lines, below events.
+ * host-chosen day tint, and the unavailable hatch. All pointer-transparent, above hour lines, below events.
  */
 
 import { memo, useEffect, useMemo, useState } from "react";
 import { describeUnavailable } from "../lib/announce";
 import { disabledBands } from "../lib/constraints";
 import { useConstraints } from "./constraints-context";
+import { useShadeDay } from "./day-shade-context";
 import { useKloqSettings } from "./settings-context";
 import { formatDate } from "../lib/date-format";
 import { useIsClient } from "../lib/use-is-client";
@@ -50,6 +51,8 @@ interface TimeShadeProps {
   dayCount: number;
   /** false disables the working-hours tint entirely */
   workingHours: WorkingHours | false;
+  /** this grid's own columns; a pager's neighbouring pages show other days than the view */
+  columns: readonly Date[];
 }
 
 // visually hidden but not from AT; inline so it survives a host without the stylesheet
@@ -75,10 +78,14 @@ const UNAVAILABLE_DAY: Intl.DateTimeFormatOptions = {
 const sameHours = (a: WorkingHours | false, b: WorkingHours | false) =>
   a === b || (!!a && !!b && a.start === b.start && a.end === b.end);
 
-export const TimeShade = memo(function TimeShade({ todayIndex, dayCount, workingHours }: TimeShadeProps) {
+const sameDays = (a: readonly Date[], b: readonly Date[]) =>
+  a === b || (a.length === b.length && a.every((day, i) => day.getTime() === b[i].getTime()));
+
+export const TimeShade = memo(function TimeShade({ todayIndex, dayCount, workingHours, columns }: TimeShadeProps) {
   const g = useKloqSettings();
   const isClient = useIsClient();
   const { constraints, days } = useConstraints();
+  const shadeDay = useShadeDay();
   const minutes = useNowMinutes();
   const colPct = 100 / dayCount;
   const bottom = g.canvasHeight;
@@ -123,6 +130,20 @@ export const TimeShade = memo(function TimeShade({ todayIndex, dayCount, working
           />
         </>
       ) : null}
+
+      {shadeDay
+        ? columns.map((day, i) =>
+            shadeDay(day) ? (
+              <div
+                key={day.getTime()}
+                aria-hidden
+                className="cal-dayshade"
+                data-cal-dayshade=""
+                style={{ top: 0, height: bottom, left: `${i * colPct}%`, width: `${colPct}%` }}
+              />
+            ) : null,
+          )
+        : null}
 
       {bands.map((b) => (
         <div
@@ -187,5 +208,6 @@ export const TimeShade = memo(function TimeShade({ todayIndex, dayCount, working
 }, (a, b) =>
   a.todayIndex === b.todayIndex &&
   a.dayCount === b.dayCount &&
-  sameHours(a.workingHours, b.workingHours),
+  sameHours(a.workingHours, b.workingHours) &&
+  sameDays(a.columns, b.columns),
 );

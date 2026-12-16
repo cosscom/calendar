@@ -9,6 +9,9 @@ anything that does is listed under **Changed**.
 
 ### Added
 
+- **`shadeDay` tints whole day columns.** `<Kloq shadeDay={(day) => …}>` paints every day it
+  returns `true` for, in `--muted`, so it stays visible on dark. It is paint only: unlike the
+  `constraints` hatch, it refuses nothing, so you can still create, move and resize events inside it.
 - **Every string is translatable.** Each label, tooltip, menu item, accessible name and
   live-region sentence is a key in one typed English dictionary, exported as `EN`. English is the
   only language shipped. `<Kloq messages>` overrides any subset of the keys; `<Kloq t>` takes your

@@ -99,6 +99,7 @@ import {
 import { GutterDateProvider, gutterDateFor } from "./time-gutter";
 import { createConstraints, type KloqConstraints } from "../lib/constraints";
 import { ConstraintsProvider } from "./constraints-context";
+import { DayShadeProvider, type ShadeDay } from "./day-shade-context";
 import { GUTTER_WIDTH, multiZoneGutterWidth } from "./multi-tz-gutter";
 import { DEFAULT_WORKING_HOURS, type WorkingHours } from "./time-shade";
 import { useDragEngine } from "./use-drag-engine";
@@ -197,6 +198,8 @@ export interface KloqProps extends KloqConfig {
   commandPalette?: boolean | { commands?: readonly string[] };
   /** Working-hours tint boundaries (default 9–17); `false` disables the tint. */
   workingHours?: WorkingHours | false;
+  /** Return `true` to tint a day's whole column. Paint only: gestures inside it still work. */
+  shadeDay?: ShadeDay;
   /**
    * What the grid refuses: date bounds (`minDate`/`maxDate`), a per-slot refusal
    * (`isSlotDisabled`) and a per-event drop veto (`canDrop`). Refused time is hatched,
@@ -344,6 +347,7 @@ export function CalendarApp({
   designMode = true,
   commandPalette = true,
   workingHours = DEFAULT_WORKING_HOURS,
+  shadeDay,
   onEventClick,
   globalShortcuts = false,
   hourHeight,
@@ -478,20 +482,22 @@ export function CalendarApp({
       <SlotsProvider value={slots}>
         {/* above CalendarAppInner because it reads their contexts itself (`useRecurrenceScope()`) */}
         <PluginProviders plugins={plugins} rootRef={rootRef} globalShortcuts={globalShortcuts}>
-          <CalendarAppInner
-            rootRef={rootRef}
-            plugins={plugins}
-            weekStartsOn={weekStartsOn}
-            theme={theme}
-            scheme={scheme}
-            designMode={designMode}
-            commandPalette={commandPalette}
-            workingHours={workingHours}
-            globalShortcuts={globalShortcuts}
-            onEventClick={onEventClick}
-            persistence={storage === false && persistence === undefined ? false : persistence}
-            {...storeProps}
-          />
+          <DayShadeProvider value={shadeDay}>
+            <CalendarAppInner
+              rootRef={rootRef}
+              plugins={plugins}
+              weekStartsOn={weekStartsOn}
+              theme={theme}
+              scheme={scheme}
+              designMode={designMode}
+              commandPalette={commandPalette}
+              workingHours={workingHours}
+              globalShortcuts={globalShortcuts}
+              onEventClick={onEventClick}
+              persistence={storage === false && persistence === undefined ? false : persistence}
+              {...storeProps}
+            />
+          </DayShadeProvider>
         </PluginProviders>
       </SlotsProvider>
     </SettingsProvider>

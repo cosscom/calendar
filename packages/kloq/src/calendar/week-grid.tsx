@@ -269,6 +269,7 @@ export const WeekGrid = memo(function WeekGrid({
           todayIndex={todayIndex}
           dayCount={dayCount}
           workingHours={workingHours}
+          columns={columns}
         />
 
         {Array.from({ length: dayCount }, (_, i) => (

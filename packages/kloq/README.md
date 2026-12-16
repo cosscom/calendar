@@ -332,6 +332,7 @@ All props are optional; `<Kloq />` renders with sample seed events.
 | `onCommit` | `(change: KloqChange) => void \| Promise<void>` | `undefined` | Optimistic seam — reject to revert. See below. |
 | `designMode` | `boolean \| { hint?: boolean }` | `true` | `false` disables ⌥D entirely; `{ hint: false }` keeps it but hides the corner pill. |
 | `workingHours` | `{ start: number; end: number } \| false` | `{ start: 9, end: 17 }` | Hour numbers; `end` is exclusive. `false` disables the tint. The past-dim wash is always on and is not configurable. |
+| `shadeDay` | `(day: Date) => boolean` | `undefined` | Tints the whole column of each day it returns `true` for, e.g. weekends on a working-hours editor. Paint only: creating, moving and resizing inside a tinted column still work. |
 | `components` | `Partial<KloqComponents>` | `DEFAULT_COMPONENTS` | Slot overrides, merged over the defaults. |
 | `onUndo` | `() => void` | `undefined` | Controlled mode only — ⌘Z calls this. Ignored when uncontrolled. |
 | `onRedo` | `() => void` | `undefined` | Controlled mode only — ⇧⌘Z calls this. Ignored when uncontrolled. |
