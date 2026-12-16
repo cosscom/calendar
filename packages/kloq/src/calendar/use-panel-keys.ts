@@ -19,6 +19,7 @@ export function usePanelKeys({
   readOnly,
   getAnchor,
   onCancel,
+  focusTitle = true,
 }: {
   wrapRef: RefObject<HTMLDivElement | null>;
   inputRef: RefObject<HTMLInputElement | null>;
@@ -28,18 +29,20 @@ export function usePanelKeys({
   readOnly: boolean;
   getAnchor: (id: string) => HTMLElement | null;
   onCancel: () => void;
+  /** A custom panel that puts another field first can leave the title unfocused. Default `true`. */
+  focusTitle?: boolean;
 }) {
   const announce = useAnnounce();
   const g = useKloqSettings();
   // only a new event pulls focus; otherwise the grid's roving tabindex keeps it (non-modal)
   useEffect(() => {
-    if (!isNew || readOnly) return;
+    if (!isNew || readOnly || !focusTitle) return;
     const t = requestAnimationFrame(() => {
       inputRef.current?.focus();
       inputRef.current?.select();
     });
     return () => cancelAnimationFrame(t);
-  }, [isNew, eventId, readOnly, inputRef]);
+  }, [isNew, eventId, readOnly, inputRef, focusTitle]);
 
   useEffect(() => {
     if (isNew) return;

@@ -1559,7 +1559,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
     }
   }
 
-  function finishCreate(d: CreateDrag, commitIn: boolean) {
+  function finishCreate(d: CreateDrag, commitIn: boolean, cancelled = false) {
     let commit = commitIn;
     const draft = optsRef.current.draftRef.current;
     const laneDraft = optsRef.current.laneDraftRef.current;
@@ -1601,10 +1601,11 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
       cleanup(d);
       draft?.setAttribute("hidden", "");
       endPublish(frame, true);
-      if (!d.moved)
+      if (!d.moved && !cancelled)
         optsRef.current.onCanvasClick?.({
           clientX: s.pointer.x,
           clientY: s.pointer.y,
+          surface: "grid",
         });
       return;
     }
@@ -1641,7 +1642,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
     );
   }
 
-  function finishLaneCreate(d: LaneCreateDrag, commitIn: boolean) {
+  function finishLaneCreate(d: LaneCreateDrag, commitIn: boolean, cancelled = false) {
     let commit = commitIn;
     const laneDraft = optsRef.current.laneDraftRef.current;
     const frame = laneCreateFrame(d);
@@ -1655,10 +1656,11 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
     if (!commit || !d.moved) {
       laneDraft?.setAttribute("hidden", "");
       endPublish(frame, true);
-      if (!d.moved)
+      if (!d.moved && !cancelled)
         optsRef.current.onCanvasClick?.({
           clientX: s.pointer.x,
           clientY: s.pointer.y,
+          surface: "lane",
         });
       return;
     }
@@ -2184,8 +2186,8 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
     }
 
     function cancelDrag(d: Drag) {
-      if (d.kind === "create") finishCreate(d, false);
-      else if (d.kind === "lane-create") finishLaneCreate(d, false);
+      if (d.kind === "create") finishCreate(d, false, true);
+      else if (d.kind === "lane-create") finishLaneCreate(d, false, true);
       else if (d.kind === "resize") finishResize(d, true);
       else if (d.kind === "lane-resize") finishLaneResize(d, true);
       else if (d.kind === "lane-move") finishLaneMove(d, true);
@@ -2210,7 +2212,8 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
       if (e.key === "Escape" && e.type === "keydown") {
         e.preventDefault();
         e.stopImmediatePropagation();
-        cancelDrag(d);
+        if (!d.moved) abandonPress(d);
+        else cancelDrag(d);
       }
     }
 

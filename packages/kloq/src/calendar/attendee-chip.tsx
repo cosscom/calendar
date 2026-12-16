@@ -29,6 +29,18 @@ function Action({ tip, children }: { tip: string; children: ReactElement }) {
   );
 }
 
+export interface AttendeeChipProps {
+  attendee: Attendee;
+  readOnly: boolean;
+  /** RFC 5545 ORGANIZER */
+  organizer: boolean;
+  you: boolean;
+  onRemove: () => void;
+  /** Omit when the viewer cannot change another guest's RSVP status. */
+  onCycle?: () => void;
+  onToggleOptional: () => void;
+}
+
 export function AttendeeChip({
   attendee,
   readOnly,
@@ -37,16 +49,7 @@ export function AttendeeChip({
   onRemove,
   onCycle,
   onToggleOptional,
-}: {
-  attendee: Attendee;
-  readOnly: boolean;
-  /** RFC 5545 ORGANIZER */
-  organizer: boolean;
-  you: boolean;
-  onRemove: () => void;
-  onCycle: () => void;
-  onToggleOptional: () => void;
-}) {
+}: AttendeeChipProps) {
   const g = useKloqSettings();
   const hue = avatarHue(attendee.email);
   const status = attendeeStatus(attendee);
@@ -134,20 +137,22 @@ export function AttendeeChip({
               <Asterisk />
             </Button>
           </Action>
-          <Action tip={g.t("panel_guests_change_status", { status: reply })}>
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              aria-label={g.t("panel_guests_set_status", { guest: label, status: reply })}
-              className="text-muted-foreground"
-              onClick={onCycle}
-            >
-              <span
-                aria-hidden
-                className={cn("size-2.5 rounded-full", STATUS_DOT[status])}
-              />
-            </Button>
-          </Action>
+          {onCycle ? (
+            <Action tip={g.t("panel_guests_change_status", { status: reply })}>
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                aria-label={g.t("panel_guests_set_status", { guest: label, status: reply })}
+                className="text-muted-foreground"
+                onClick={onCycle}
+              >
+                <span
+                  aria-hidden
+                  className={cn("size-2.5 rounded-full", STATUS_DOT[status])}
+                />
+              </Button>
+            </Action>
+          ) : null}
           <Action tip={g.t("panel_guests_remove")}>
             <Button
               variant="ghost"

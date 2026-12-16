@@ -29,7 +29,7 @@ import {
   type CalEvent,
   type KloqView,
 } from "../lib/calendar-types";
-import { viewKind } from "../lib/view";
+import { isTimeGridView, viewKind } from "../lib/view";
 import { capabilitiesOf } from "./view-registry";
 import { createSettings, type KloqConfig } from "../lib/calendar-config";
 import type { KloqMessages } from "../lib/i18n";
@@ -222,6 +222,8 @@ export interface KloqProps extends KloqConfig {
    * that default length, not a selection. Not called for a slot `constraints` refuse.
    */
   onSlotClick?: (slot: { start: Date; end: Date; allDay: boolean }) => void;
+  /** Opt in to creating a timed draft on one empty-slot click as well as drag. Disables double-click create while on. */
+  createOnSingleClick?: boolean;
   /** The selection changed. Fires with every selected event, in reading order. */
   onSelectionChange?: (events: CalEvent[]) => void;
   /** Let ⌘K / ⌘Z / ⌥D fire when focus is outside the calendar. Off by default; other keys are always scoped. */
@@ -535,6 +537,7 @@ interface InnerProps
   onEventClick?: KloqProps["onEventClick"];
   onEventDoubleClick?: KloqProps["onEventDoubleClick"];
   onSlotClick?: KloqProps["onSlotClick"];
+  createOnSingleClick?: boolean;
   onSelectionChange?: KloqProps["onSelectionChange"];
   globalShortcuts: boolean;
   responsive?: ResponsiveSetting;
@@ -667,6 +670,7 @@ function CalendarAppInner({
   onEventClick,
   onEventDoubleClick,
   onSlotClick,
+  createOnSingleClick,
   onSelectionChange,
   globalShortcuts,
   responsive,
@@ -1127,9 +1131,11 @@ function CalendarAppInner({
       onCanvasClick: (e) => {
         setNewId(null);
         selection.clear();
-        if (onSlotClick && e) {
+        if (e?.surface === "grid") {
           const at = slotAtPointer(e);
-          if (at) onSlotClick(at.slot);
+          if (at && createOnSingleClick && g.creatable && isTimeGridView(view.kind))
+            quickCreate(at.dayIndex, at.startMin);
+          if (at) onSlotClick?.(at.slot);
         }
       },
       commitCreate,
@@ -1603,7 +1609,7 @@ function CalendarAppInner({
                     registerNode={registerNode}
                     registry={registry}
                     onCanvasPointerDown={onCanvasPointerDown}
-                    onCanvasDoubleClick={onCanvasDoubleClick}
+                    onCanvasDoubleClick={createOnSingleClick ? undefined : onCanvasDoubleClick}
                     onEventPointerDown={onEventPointerDown}
                     slotAt={previewSlotAt}
                     selectedId={selectedId}

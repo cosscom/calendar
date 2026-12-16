@@ -341,6 +341,7 @@ All props are optional; `<Kloq />` renders with sample seed events.
 | `showWeekNumbers` | `boolean` | `false` | ISO 8601 week numbers in the time grid's gutter corner. ISO, not "the nth week since 1 January" — the two disagree at both ends of a year. Month and year views don't draw them yet. |
 | `allDayLane` | `boolean` | `true` | `false` leaves the all-day lane out of the day, week and n-day views. All-day events are not drawn there; month, agenda and year views still show them. |
 | `creatable` | `boolean` | `true` | `false` and no gesture makes a new event: no drag, double-click, long-press or keyboard create, no ⌘K quick add, no paste, no duplicate. A click on empty time still fires `onSlotClick`; existing events move and resize as before. |
+| `createOnSingleClick` | `boolean` | `false` | `true` lets a single click on an empty time-grid slot create a draft through the same constraint-checked quick-create path as double-click, and disables double-click create so a rapid double-click does not make two drafts. |
 | `navigationKeys` | `"range" \| "day"` | `"range"` | What `←`/`→` step by: the whole visible range, or exactly one day whatever the view. `PageUp`/`PageDown` always step the range. |
 | `responsive` | `boolean \| { breakpoint?: number; collapseTo?: KloqView }` | `true` | Collapse to a single day when the component's own box is narrower than 640px. The collapse is reported through `onViewChange` and undone on widening; your `view` is never rewritten. |
 
@@ -576,7 +577,7 @@ interaction model; skip them and the physics break.
 | --- | --- | --- |
 | `EventBlock` | `event, dayCount, dayNamesShort, layout {col, cols}, selected, registerNode, onPointerDown` | `data-cal-event={id}` on the root, `registerNode(id, node)`, forward `onPointerDown(e, event)`, a `[data-slot="event-time"]` node for live label writes, `[data-resize-edge="start"\|"end"]` zones |
 | `AllDayChip` | `event, dayCount, dayNamesShort, row, rowHeight, selected, registerNode, onPointerDown` | same, but `[data-lane-edge="left"\|"right"]` for horizontal resize; must use the same left/width math |
-| `EventPanel` | `event, dayNamesLong, dayNamesShort, isNew, getAnchor, onClose, onToggleAllDay` | `getAnchor(id)` returns the live block node to anchor against; `onToggleAllDay(allDay)` promotes to / demotes from the all-day lane — the keyboard's only route in, since the drag gesture needs a pointer |
+| `EventPanel` | `event, dayNamesLong, dayNamesShort, isNew, getAnchor, onClose, onToggleAllDay` | `getAnchor(id)` returns the live block node to anchor against; `onToggleAllDay(allDay)` promotes to / demotes from the all-day lane — the keyboard's only route in, since the drag gesture needs a pointer. Reuse `useAnchoredPanel`, `useFollowDrag`, `usePanelKeys`, `useTimeEdit`, `PANEL_WIDTH`, and `AttendeeChip` from `@kloq/kloq/event-panel` (or `@kloq/kloq`) when authoring a custom panel |
 | `TimeGutter` | `minutesToPx, startHour, endHour, height` | position labels with the provided `minutesToPx` — never a re-derived scale |
 | `DayHeader` | `date, index, isToday, nameShort` | `data-cal-day-header` on the root (used by the view-switch FLIP) |
 | `NowIndicator` | `todayIndex, dayCount` | none |
