@@ -1,6 +1,6 @@
 ---
 title: Slots
-description: Thirteen swappable visual pieces with typed contracts. The engine, grid math and craft-bus stay fixed; overrides plug into them.
+description: Fifteen swappable visual pieces with typed contracts. The engine, grid math and craft-bus stay fixed; overrides plug into them.
 ---
 
 Every visual piece of the calendar can be swapped via `components`. The
@@ -19,7 +19,7 @@ interaction model for free.
 | `DayHeader` | `DayHeaderProps` | One column header: date, short name, today marker. |
 | `NowIndicator` | `NowIndicatorProps` | The now-line, drawn in the display zone's clock. |
 
-## The three seams
+## The five seams
 
 The core draws these with plain elements and no design system. The full
 calendar fills them with coss ui; on the bare core they are where your own
@@ -30,6 +30,8 @@ components go.
 | `MenuHost` | `MenuHostProps` | Wraps a grid surface so a right-click menu can open on it. The default opens none. Render the `render` element itself — the drag engine measures against it. |
 | `JumpToNow` | `JumpToNowProps` | The pill that scrolls back to the now-line. `useJumpToNow()` gives a custom one the direction and the scroll. |
 | `Tooltip` | `TooltipSlotProps` | The tip on the time-zone corner button. The default shows none. |
+| `Scroller` | `ScrollerProps` | The box the time grid scrolls in. The default scrolls natively, with the browser's scrollbar; `cossParts` draws it as a coss ui ScrollArea. Render the `render` element itself as the element that scrolls — the engine scrolls, measures and listens through it. |
+| `SlotPreview` | `SlotPreviewProps` | The slot a click would report, under a resting mouse or pen. The default draws none, and then the grid tracks no pointer. |
 
 `EventPanel` is the one calendar slot the core leaves empty: without the
 `event-panel` piece, or a component of your own in that slot, selecting an
@@ -96,6 +98,12 @@ things a custom pair has to keep: the gutter stays `sticky left-0 z-50
 shrink-0`, or it scrolls away with the canvas and bars slide over it; and
 `ResourceGutter` and `TimelineRow` each draw their own bottom border. The
 tick lines are the grid's, behind the rows.
+
+`SlotPreview` has one obligation: stay pointer-transparent. It is drawn over
+the very time a click is about to land on, so a preview that takes pointer
+events swallows the click it advertises. The `style` it is handed carries
+`pointer-events: none` along with the slot's box; spread it, or keep the rule
+on whatever you lay out yourself.
 
 <Callout type="warn">
   Skip the contract and the physics break — the weld, the snap magnetism, the
@@ -196,6 +204,42 @@ The props also carry `formatHour` — a label formatter honoring the calendar's
 `locale` / `hour12` — and `day`, the display-zone date this axis represents. A
 second-zone gutter cannot be correct without the date: whether London reads
 GMT or BST depends on it, and the answer changes mid-week twice a year.
+
+## A slot preview: show what a click picks
+
+On a booking page or any time picker, empty time is the thing being chosen,
+and a visitor should see which slot a click lands in before they click.
+`SlotPreview` is rendered inside the grid while a mouse or pen rests over
+empty, allowed time — never over an event, during a drag, for a finger, or
+over time [`constraints`](/docs/constraints) refuse. Its `slot` is exactly
+what `onSlotClick` would be handed for a click at that point: the snap cell
+under the pointer, `defaultEventMinutes` long.
+
+```tsx title="slot-preview.tsx"
+import { Kloq, useKloqSettings, type SlotPreviewProps } from "@/components/kloq";
+
+function SlotPreview({ style, startMin, endMin }: SlotPreviewProps) {
+  const g = useKloqSettings();
+  return (
+    // `style` is the slot's box in the canvas, already pointer-transparent
+    <div style={style} className="my-slot-preview">
+      {g.formatRange(startMin, endMin)}
+    </div>
+  );
+}
+
+<Kloq
+  creatable={false} // a click reports; nothing is drawn or created
+  defaultEventMinutes={45}
+  components={{ SlotPreview }}
+  onSlotClick={({ start, end }) => book(start, end)}
+/>
+```
+
+The props also carry `dayIndex` and `dayCount` for a preview that lays out
+its own box — to snap to a host's own slot starts, say — from
+`useKloqSettings()`. The [booking calendar](/docs/examples/booking-page)
+example uses the slot as is.
 
 ## The event panel slot
 

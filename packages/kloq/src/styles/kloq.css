@@ -614,7 +614,8 @@ html[data-dm-hit] [data-lane-edge] > * {
 /* time-awareness washes — past dim + off-hours tint (see time-shade.tsx) */
 
 .cal-past-shade,
-.cal-offhours {
+.cal-offhours,
+.cal-dayshade {
   position: absolute;
   pointer-events: none;
   z-index: 1; /* above hour lines, below every event block */
@@ -626,6 +627,11 @@ html[data-dm-hit] [data-lane-edge] > * {
 
 .cal-offhours {
   background: color-mix(in oklab, var(--foreground) 2.5%, transparent);
+}
+
+/* --muted, not the foreground wash: that one disappears on dark */
+.cal-dayshade {
+  background: color-mix(in oklab, var(--muted) 70%, transparent);
 }
 
 /* agenda days off-screen skip layout and paint */

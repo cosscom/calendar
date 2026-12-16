@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { createSettings, DEFAULT_SETTINGS } from "./calendar-config";
 import {
+  DEFAULT_QUICK_ADD_MIN,
   formatMinutes,
   formatRange,
   HOUR_HEIGHT,
   minutesToPx,
   pxToMinutes,
   resolveView,
+  snapCell,
+  snapMinutes,
 } from "./calendar-types";
 
 describe("createSettings — defaults", () => {
@@ -18,6 +21,8 @@ describe("createSettings — defaults", () => {
     expect(g.snapMinutes).toBe(15);
     expect(g.snapFineMinutes).toBe(5);
     expect(g.minEventMinutes).toBe(15);
+    expect(g.defaultEventMinutes).toBe(DEFAULT_QUICK_ADD_MIN);
+    expect(g.creatable).toBe(true);
     expect(g.canvasHeight).toBe(24 * 64);
   });
 
@@ -132,6 +137,32 @@ describe("createSettings — snap + minimum event", () => {
   it("refuses a zero step, which would snap everything to NaN", () => {
     expect(createSettings({ snapMinutes: 0 }).snapMinutes).toBe(1);
     expect(createSettings({ minEventMinutes: 0 }).minEventMinutes).toBe(1);
+  });
+});
+
+describe("createSettings — default event length and creatable", () => {
+  it("passes the values through", () => {
+    const g = createSettings({ defaultEventMinutes: 45, creatable: false });
+    expect(g.defaultEventMinutes).toBe(45);
+    expect(g.creatable).toBe(false);
+  });
+
+  it("clamps the length to a real duration and reads anything but `false` as creatable", () => {
+    expect(createSettings({ defaultEventMinutes: 0 }).defaultEventMinutes).toBe(1);
+    expect(createSettings({ defaultEventMinutes: Number.NaN }).defaultEventMinutes).toBe(30);
+    expect(createSettings({ creatable: undefined }).creatable).toBe(true);
+  });
+});
+
+describe("snapCell", () => {
+  it("is the start of the cell a minute is in, where snapMinutes is the nearest line", () => {
+    expect(snapCell(560, 30)).toBe(540);
+    expect(snapMinutes(560, 30)).toBe(570);
+    expect(snapCell(540, 30)).toBe(540);
+  });
+
+  it("keeps a minute a hair under a line in the cell that starts there", () => {
+    expect(snapCell(539.9999999, 30)).toBe(540);
   });
 });
 

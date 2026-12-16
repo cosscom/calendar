@@ -28,7 +28,8 @@ it, and appears in the switcher only once it is mounted. **Slots**
 (`eventPanel`, `contextMenus`) fill components the core leaves empty.
 An **overlay** (`commandPalette`, and the status bar) renders inside the
 calendar's root and reads `useKloqApp()`. `cossParts` is always in the
-array: it gives the core's two plain controls their coss ui rendering.
+array: it gives what the core draws plainly — its two controls and the time
+grid's scroll area — a coss ui rendering.
 
 The toolbar is not a plugin, which is why its box sits apart under
 `children`. `KloqToolbar` is a component you render as a child of `<Kloq>`,

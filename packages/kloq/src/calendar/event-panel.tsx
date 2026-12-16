@@ -28,6 +28,7 @@ import { Card } from "../ui/card";
 import { Input } from "../ui/input";
 import { InputGroup, InputGroupAddon } from "../ui/input-group";
 import { RadioGroupPrimitive, RadioPrimitive } from "../ui/radio-group";
+import { ScrollArea } from "../ui/scroll-area";
 import { SegmentedControl, SegmentedControlItem } from "../ui/segmented-control";
 import { Separator } from "../ui/separator";
 import { Textarea } from "../ui/textarea";
@@ -853,7 +854,8 @@ export function EventPanel({
               ) : null}
 
               {attendees.length ? (
-                <ul className="flex max-h-36 flex-col overflow-y-auto">
+                <ScrollArea className="flex max-h-36 flex-col">
+                <ul className="flex flex-col">
                   {attendees.map((a) => (
                     <AttendeeChip
                       key={a.email.toLowerCase()}
@@ -882,6 +884,7 @@ export function EventPanel({
                     />
                   ))}
                 </ul>
+                </ScrollArea>
               ) : null}
               {readOnly ? null : (
                 <InputGroup className={cn(GHOST_FIELD, ROW_H, "mt-0.5 flex rounded-md")}>

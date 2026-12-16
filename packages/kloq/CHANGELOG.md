@@ -10,6 +10,9 @@ anything that does is listed under **Changed**.
 ### Added
 
 - `<Kloq paging={false}>` disables sideways swipe and scroll paging in time-grid views.
+- **`shadeDay` tints whole day columns.** `<Kloq shadeDay={(day) => …}>` paints every day it
+  returns `true` for, in `--muted`, so it stays visible on dark. It is paint only: unlike the
+  `constraints` hatch, it refuses nothing, so you can still create, move and resize events inside it.
 - **Every string is translatable.** Each label, tooltip, menu item, accessible name and
   live-region sentence is a key in one typed English dictionary, exported as `EN`. English is the
   only language shipped. `<Kloq messages>` overrides any subset of the keys; `<Kloq t>` takes your
@@ -38,8 +41,54 @@ anything that does is listed under **Changed**.
 - **`onRangeChange` is handed the visible days.** A third argument, `visible`, is the
   `{ start, end }` on screen without the padding. Day and week views report at least a page either
   side for swiping, so a host with a row cap can fetch `visible` first and the rest after it.
+- **`creatable`.** `<Kloq creatable={false}>` and no gesture makes a new event: no drag,
+  double-click or long-press create on the grid, the all-day lane or the timeline, no keyboard
+  create, no ⌘K "New event" or quick add, no paste and no duplicate. A click on empty time still
+  fires `onSlotClick`, and existing events move and resize as their own `readOnly` allows. For a
+  viewer, or a time picker that reports clicks and never draws a draft. Default on.
+- **`defaultEventMinutes`.** The length of an event made without a drag — a click, a
+  double-click, the keyboard, a menu, a timeline booking — and of the slot `onSlotClick` reports.
+  `constraints` are asked about that whole span, so a booking page with 45-minute calls sets it
+  to 45 and a click whose call would run into busy time never arrives. Default 30, the value
+  `DEFAULT_QUICK_ADD_MIN` still exports. Also on `useKloqSettings()`.
+- **A `SlotPreview` slot.** While a mouse or pen rests over empty, allowed time on the day and
+  week grid, the slot is rendered inside the canvas for exactly the slot a click there would
+  report, with the slot's box as `style`. The default draws nothing, and then the grid tracks no
+  pointer. `SlotPreviewProps`, `NoSlotPreview`, `gridCellAt`, `GridCell` and `GridSlot` are
+  exported.
+- **`allDayLane`.** `<Kloq allDayLane={false}>` leaves the all-day lane out of the day, week and
+  n-day views. All-day events are not drawn there and cannot be selected from the keyboard;
+  month, agenda and year views still show them. Default on.
+- **A `Scroller` slot.** The box the time grid scrolls in is a component slot. The core's
+  default, `PlainScroller`, is the scrolling element as it always was, with the browser's
+  scrollbar. A scroller is handed that element as `render` and must render it as the one that
+  scrolls: the engine scrolls, measures and listens through it. `ScrollerProps` is exported.
+- `CossScroller` and `ScrollViewport` from `@kloq/kloq/parts`: the time grid in a ScrollArea,
+  and the ScrollArea's viewport for a view that composes the parts because it needs the element
+  that scrolls.
 
 ### Changed
+
+- **Scroll areas are the coss ui ScrollArea.** The time grid (through `cossParts`), the schedule
+  and year views, the timeline, both panes of the settings dialog, the event panel's guest list
+  and design mode's panel scroll in a `ScrollArea` instead of a native `overflow` box. The
+  scrollbar is its thin thumb, drawn over the content when the pointer is on the area or it is
+  scrolling. It takes no strip of layout, so where the browser draws classic scrollbars the grid
+  and the year view are a scrollbar's width wider, and the day headers need no gutter to line up
+  with the columns. On the bare core the grid still scrolls natively, with `--kloq-scrollbar-width`
+  measured as before.
+- The four views keep their tab order: the element they scroll in is not a tab stop, on any of
+  them. The settings panes, the guest list and design mode's panel use `ScrollArea` as it
+  ships, which makes a pane a tab stop while it overflows.
+- Still native: the day and week pager's sideways scroll and the quick-add chips row, which
+  hide their scrollbar on purpose, and the event panel as a bottom sheet on a phone.
+- The script that scrolls server-rendered markup to the opening hour finds the grid's
+  scrolling element by `data-cal-scroll` inside its own parent, not as its previous sibling.
+
+- **A click lands in the snap cell under the pointer.** `onSlotClick`, double-click create, the
+  right-click menu's "New event" and a paste at the pointer rounded to the nearest snap line, so
+  with `snapMinutes={30}` a click at 9:20 made a 9:30 event, below the pointer. They now take the
+  cell the pointer is in: 9:00. Drag-create is unchanged; its start is still the nearest line.
 
 - **Text helpers take a translator.** `stepLabel`, `describeConflicts`, `describeReminder`,
   `describeReminders`, `formatReminderOffset`, `summaryLabel`, `displayKey`, `describeLoad`,

@@ -10,9 +10,8 @@
 import { cloneElement } from "react";
 import type React from "react";
 import type { KloqSettings } from "../lib/calendar-config";
-import { snapMinutes, type KloqView, type PlacedEvent } from "../lib/calendar-types";
-import { clamp } from "../lib/date-math";
-import { DEFAULT_QUICK_ADD_MIN } from "../lib/grid-defaults";
+import type { KloqView, PlacedEvent } from "../lib/calendar-types";
+import { gridCellAt } from "./grid-slot";
 
 export type CalendarMenuTarget =
   | { kind: "event"; event: PlacedEvent }
@@ -68,7 +67,7 @@ interface GridTargetOptions {
   settings: KloqSettings;
 }
 
-/** The event under the pointer, else the column and snapped minute of the empty slot. */
+/** The event under the pointer, else the column and snap cell of the empty slot. */
 export function gridMenuTarget(
   e: React.MouseEvent,
   { host, events, dayCount, allDay = false, settings: g }: GridTargetOptions,
@@ -84,17 +83,8 @@ export function gridMenuTarget(
     return event ? { kind: "event", event } : null;
   }
 
-  const rect = host.getBoundingClientRect();
-  const col = clamp(
-    Math.floor(((e.clientX - rect.left) / rect.width) * dayCount),
-    0,
-    dayCount - 1,
-  );
-  if (allDay) return { kind: "slot", col, startMin: 0, allDay: true };
-  const startMin = clamp(
-    snapMinutes(g.pxToMinutes(e.clientY - rect.top), g.snapMinutes),
-    g.dayStartMin,
-    g.dayEndMin - DEFAULT_QUICK_ADD_MIN,
-  );
-  return { kind: "slot", col, startMin, allDay: false };
+  const { col, startMin } = gridCellAt(host.getBoundingClientRect(), e, dayCount, g);
+  return allDay
+    ? { kind: "slot", col, startMin: 0, allDay: true }
+    : { kind: "slot", col, startMin, allDay: false };
 }

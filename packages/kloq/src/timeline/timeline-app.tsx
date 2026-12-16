@@ -53,8 +53,9 @@ import {
   announceResized,
   eventName,
 } from "../lib/announce";
-import { DEFAULT_QUICK_ADD_MIN } from "../lib/grid-defaults";
 import { useSlots } from "../calendar/slots";
+import { ScrollViewport } from "../calendar/scroll-viewport";
+import { ScrollAreaPrimitive, ScrollBar } from "../ui/scroll-area";
 import { TimelineHeader } from "./timeline-header";
 import {
   clampDayResize,
@@ -341,6 +342,7 @@ export function TimelineApp({
     snapMinutes: zoomed.slotMinutes,
     minDurationMinutes: zoomed.slotMinutes,
     commitCreate,
+    creatable: g.creatable,
     commitMove,
     commitResize,
     commitAllDay,
@@ -505,7 +507,8 @@ export function TimelineApp({
   };
 
   const createOnLane = (laneId: string, rawMin: number) => {
-    const { startMin, endMin } = defaultBookingSpan(zoomed, rawMin, DEFAULT_QUICK_ADD_MIN);
+    if (!g.creatable) return;
+    const { startMin, endMin } = defaultBookingSpan(zoomed, rawMin, g.defaultEventMinutes);
     const span = slotForGesture(zoomed, startMin, endMin);
     if (!allows(constraints ?? NO_CONSTRAINTS, { gesture: "create", target: { ...span, laneId } })) {
       announce?.(announceRefused("create", undefined, g.t), "assertive");
@@ -655,7 +658,7 @@ export function TimelineApp({
         now >= 0 && now < total
           ? now
           : cursor
-            ? (nextFree(cursor.laneIndex, cursor.startMin, DEFAULT_QUICK_ADD_MIN) ??
+            ? (nextFree(cursor.laneIndex, cursor.startMin, g.defaultEventMinutes) ??
               cursor.startMin)
             : firstVisibleMin();
       createOnLane(lane.id, at);
@@ -704,14 +707,14 @@ export function TimelineApp({
       const hit = direct.closest('[data-slot="timeline-row"], [data-cal-event]')
         ? direct
         : ((document.elementFromPoint?.(e.clientX, e.clientY) as HTMLElement | null) ?? direct);
-      if (hit.closest("[data-cal-event]")) return;
+      if (!g.creatable || hit.closest("[data-cal-event]")) return;
       const row = hit.closest('[data-slot="timeline-row"]') as HTMLElement | null;
       const laneId = row?.dataset.lane;
       if (!row || !laneId) return;
 
       const rect = trackRef.current?.getBoundingClientRect() ?? row.getBoundingClientRect();
       const rawMin = createHorizontalAxis(zoomed).pxToMinutes(e.clientX - rect.left);
-      const { startMin, endMin } = defaultBookingSpan(zoomed, rawMin, DEFAULT_QUICK_ADD_MIN);
+      const { startMin, endMin } = defaultBookingSpan(zoomed, rawMin, g.defaultEventMinutes);
       const span = slotForGesture(zoomed, startMin, endMin);
       if (!allows(constraints ?? NO_CONSTRAINTS, { gesture: "create", target: { ...span, laneId } })) return;
 
@@ -745,12 +748,15 @@ export function TimelineApp({
 
   return (
     <div className="flex h-full flex-col" data-slot="timeline" data-kloq-density={g.density}>
-      <div
+      <ScrollAreaPrimitive.Root className="flex min-h-0 flex-1 flex-col">
+      <ScrollViewport
         ref={scrollRef}
-        className="relative flex-1 overflow-auto"
+        className="relative min-h-0 flex-1"
         style={{ scrollPaddingLeft: gutterWidth, scrollPaddingTop: headerHeight }}
         data-slot="timeline-scroll"
       >
+        {/* no `minWidth: 0` here: the content is as wide as the axis, and that is what scrolls sideways */}
+        <ScrollAreaPrimitive.Content data-slot="scroll-area-content">
         <div className="relative min-w-full" style={{ width: gutterWidth + axis.extentPx }}>
           <div ref={headerRef} className="sticky top-0 z-10 bg-background">
             <Header window={zoomed} locale={g.locale} gutterWidth={gutterWidth} axis={axis} />
@@ -776,7 +782,7 @@ export function TimelineApp({
               workingHours={workingHours}
               rovingId={rovingId}
               onSelect={onSelect}
-              commitCreate={commitCreate}
+              commitCreate={g.creatable ? commitCreate : undefined}
               gutterWidth={gutterWidth}
               gutterNarrow={gutterWidth < GUTTER_WIDTH}
             />
@@ -789,7 +795,13 @@ export function TimelineApp({
             </div>
           </div>
         </div>
-      </div>
+        </ScrollAreaPrimitive.Content>
+      </ScrollViewport>
+      {/* over the sticky header and gutter, as a native bar would be */}
+      <ScrollBar orientation="vertical" className="z-20" />
+      <ScrollBar orientation="horizontal" className="z-20" />
+      <ScrollAreaPrimitive.Corner data-slot="scroll-area-corner" />
+      </ScrollAreaPrimitive.Root>
     </div>
   );
 }

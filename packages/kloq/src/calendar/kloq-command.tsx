@@ -123,6 +123,9 @@ function action({ keywords, ...a }: Omit<Action, "search"> & { keywords: string 
 
 type MenuMode = "commands" | "quick-add" | "move-to" | "date" | "theme";
 
+/** The built-ins that make an event; left out when the calendar is not `creatable`. */
+const CREATES: ReadonlySet<string> = new Set(["new-event", "quick-add", "quick-add:query"]);
+
 interface KloqCommandMenuProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -506,7 +509,10 @@ function CommandMenuBody({
     // a registered command sharing a built-in's id replaces it; the rest pass the allowlist
     const shadowed = new Set(registered.map((c) => c.id));
     const merged = out.filter(
-      (a) => !shadowed.has(a.id) && commandAllowed(a.id, commands),
+      (a) =>
+        !shadowed.has(a.id) &&
+        commandAllowed(a.id, commands) &&
+        (g.creatable || !CREATES.has(a.id)),
     );
     for (const c of registered)
       merged.push({
@@ -538,6 +544,7 @@ function CommandMenuBody({
     toggleDesignMode,
     g.t,
     g.locale,
+    g.creatable,
   ]);
 
   const queryActions = useMemo<Action[]>(() => {
@@ -584,9 +591,11 @@ function CommandMenuBody({
         run: () => selectEvent(e),
       });
     }
-    return out.filter((a) => commandAllowed(a.id, commands));
+    return out.filter(
+      (a) => commandAllowed(a.id, commands) && (g.creatable || !CREATES.has(a.id)),
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, now, defaultDurationMin, events, canSelect, commands, g.t, g.locale, g.hour12]);
+  }, [query, now, defaultDurationMin, events, canSelect, commands, g.t, g.locale, g.hour12, g.creatable]);
 
   const datePresets = useMemo<Action[]>(() => {
     const out: Action[] = [];

@@ -60,6 +60,7 @@ export const KLOQ_PROPS: KloqPropDef[] = [
     knob: { kind: "select", defaultValue: 15, options: [ { label: "5 min", value: 5 }, { label: "10 min", value: 10 }, { label: "15 min", value: 15 }, { label: "30 min", value: 30 } ] } },
   { name: "snapFineMinutes", type: "number", description: "Snap grid while ⌥ is held.", default: "5", group: "Geometry" },
   { name: "minEventMinutes", type: "number", description: "Shortest event a resize can produce.", default: "15", group: "Geometry" },
+  { name: "defaultEventMinutes", type: "number", description: "Length of an event made without a drag — a click, double-click, the keyboard or a menu — and of the slot `onSlotClick` reports and `constraints` are asked about.", default: "30", group: "Geometry" },
   { name: "weekStartsOn", type: "0 | 1 | 2 | 3 | 4 | 5 | 6", description: "`0` = Sunday … `6` = Saturday.", default: "1", group: "Geometry",
     knob: { kind: "select", defaultValue: 1, options: [ { label: "Monday", value: 1 }, { label: "Sunday", value: 0 }, { label: "Saturday", value: 6 } ] } },
   { name: "constraints", type: "KloqConstraints", description: "Bounds (`minDate` / `maxDate`), a per-slot refusal and a per-event veto. Refused time draws as a hatch; every gesture honours it.", group: "Behaviour" },
@@ -67,6 +68,8 @@ export const KLOQ_PROPS: KloqPropDef[] = [
     knob: { kind: "select", defaultValue: { start: 9, end: 17 }, options: [ { label: "9–17", value: { start: 9, end: 17 } }, { label: "8–18", value: { start: 8, end: 18 } }, { label: "off", value: false } ] } },
   { name: "showWeekNumbers", type: "boolean", description: "ISO 8601 week numbers in the gutter corner (time-grid views).", default: "false", group: "Geometry",
     knob: { kind: "boolean", defaultValue: false } },
+  { name: "allDayLane", type: "boolean", description: "The all-day lane above the time grid. `false` leaves it out of the day, week and n-day views; all-day events are not drawn there.", default: "true", group: "Geometry" },
+  { name: "creatable", type: "boolean", description: "`false` and no gesture makes a new event: no drag, double-click or keyboard create, no ⌘K quick add, no paste, no duplicate. A click on empty time still fires `onSlotClick`.", default: "true", group: "Behaviour" },
   { name: "responsive", type: "ResponsiveSetting", description: "Collapse a week to three days, then to one, as the box narrows. `view` is never rewritten.", default: "true", group: "Behaviour" },
 
   // ── Time ───────────────────────────────────────────────────────────────
@@ -102,7 +105,7 @@ export const KLOQ_PROPS: KloqPropDef[] = [
   // ── Callbacks ──────────────────────────────────────────────────────────
   { name: "onEventClick", type: "(event: CalEvent, placementId: string) => void", description: "An event was clicked or opened from the keyboard, not dragged.", group: "Callbacks" },
   { name: "onEventDoubleClick", type: "(event: CalEvent, placementId: string) => void", description: "Double-click on an event; fires after `onEventClick`.", group: "Callbacks" },
-  { name: "onSlotClick", type: "(slot: { start: Date; end: Date; allDay: boolean }) => void", description: "An empty slot was clicked, snapped like drag-create.", group: "Callbacks" },
+  { name: "onSlotClick", type: "(slot: { start: Date; end: Date; allDay: boolean }) => void", description: "An empty slot was clicked: the snap cell under the pointer, `defaultEventMinutes` long. Not called for a slot `constraints` refuse.", group: "Callbacks" },
   { name: "onSelectionChange", type: "(events: CalEvent[]) => void", description: "The selection changed, in reading order.", group: "Callbacks" },
   { name: "onTimeZonesClick", type: "() => void", description: "The gutter-corner zone labels were pressed; providing it renders them as a button.", group: "Callbacks" },
   { name: "onCustomizeKeybinds", type: "() => void", description: '"Customize shortcuts…" was pressed in the ? sheet.', group: "Callbacks" },

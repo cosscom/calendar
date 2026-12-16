@@ -1,7 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Kloq, createConstraints, localZone, slotAllowed, useIsClient, type CalEvent } from "@kloq/kloq";
+import {
+  Kloq,
+  localZone,
+  useIsClient,
+  useKloqSettings,
+  type CalEvent,
+  type SlotPreviewProps,
+} from "@kloq/kloq";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
@@ -18,8 +25,20 @@ import {
   whenLabel,
 } from "./data";
 
+/** The half hour a click would book, drawn under the pointer. */
+function SlotPreview({ style, startMin, endMin }: SlotPreviewProps) {
+  const g = useKloqSettings();
+  return (
+    <div style={style} className="p-px">
+      <div className="h-full rounded-md border border-dashed border-emerald-500/60 bg-emerald-500/8 px-2 py-0.5 font-mono text-2xs text-emerald-800 tabular-nums dark:text-emerald-200">
+        {g.formatRange(startMin, endMin)}
+      </div>
+    </div>
+  );
+}
+
 // the confirm card beside the grid is the panel; the built-in editor never opens
-const SLOTS = { EventPanel: () => null };
+const SLOTS = { EventPanel: () => null, SlotPreview };
 
 export default function BookingPageExample() {
   const [events, setEvents] = useState<CalEvent[]>([]);
@@ -35,10 +54,8 @@ export default function BookingPageExample() {
     setEvents(proposed ? [...confirmed, asDraft(proposed)] : confirmed);
   };
 
-  const propose = ({ start }: { start: Date }) => {
-    const end = new Date(start.getTime() + HOST.minutes * 60_000);
-    // a 30-minute call has to fit, not just the slot that was clicked
-    if (!slotAllowed(createConstraints(constraints), { start, end, allDay: false })) return;
+  // `defaultEventMinutes` makes the slot a whole call, and the grid has already asked `constraints` about it
+  const propose = ({ start, end }: { start: Date; end: Date }) => {
     setBooked(null);
     setEvents((prev) => [...prev.filter((e) => e.readOnly), draftBooking(start, end)]);
   };
@@ -106,6 +123,8 @@ export default function BookingPageExample() {
             dayEndHour={18}
             snapMinutes={30}
             minEventMinutes={30}
+            defaultEventMinutes={HOST.minutes}
+            allDayLane={false}
             workingHours={HOST.hours}
             constraints={constraints}
             events={events}

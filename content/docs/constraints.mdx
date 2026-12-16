@@ -122,7 +122,10 @@ same pattern feeding events.
 Every gesture that would put an event somewhere new honours the constraints:
 drag-create, move, resize, the all-day lane's move and resize, duplicate,
 paste, and the keyboard forms of each. Clicking a refused empty slot fires no
-`onSlotClick`, and double-click quick-create refuses too. During a pointer
+`onSlotClick`, and double-click quick-create refuses too. Both are asked
+about the whole slot — the snap cell under the pointer, `defaultEventMinutes`
+long — so a click whose event would run into refused time is refused, and
+the `SlotPreview` [slot](/docs/slots) draws nothing there. During a pointer
 drag nothing needs to spring back — a refused candidate is simply never
 accepted, so the eased snap holds the block at the last allowed position.
 

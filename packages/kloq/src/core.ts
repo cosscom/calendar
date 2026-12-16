@@ -19,6 +19,9 @@ export {
   type CalendarMenuTarget,
 } from "./calendar/menu-host";
 export { JumpToNow, jumpToNowFrame, useJumpToNow } from "./calendar/jump-to-now";
+export { PlainScroller } from "./calendar/scroller";
+export { NoSlotPreview } from "./calendar/slot-preview";
+export { gridCellAt, type GridCell, type GridSlot } from "./calendar/grid-slot";
 export {
   useRecurrenceScope,
   type AskRecurrenceScope,
@@ -74,6 +77,8 @@ export {
   type JumpToNowProps,
   type MenuHostProps,
   type NowIndicatorProps,
+  type ScrollerProps,
+  type SlotPreviewProps,
   type TimeGutterProps,
   type TooltipSlotProps,
   type ResourceGutterProps,

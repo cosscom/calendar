@@ -97,8 +97,9 @@ import {
   type KloqSlots,
 } from "./slots";
 import { GutterDateProvider, gutterDateFor } from "./time-gutter";
-import { createConstraints, slotAllowed, type KloqConstraints } from "../lib/constraints";
+import { createConstraints, type KloqConstraints } from "../lib/constraints";
 import { ConstraintsProvider } from "./constraints-context";
+import { DayShadeProvider, type ShadeDay } from "./day-shade-context";
 import { GUTTER_WIDTH, multiZoneGutterWidth } from "./multi-tz-gutter";
 import { DEFAULT_WORKING_HOURS, type WorkingHours } from "./time-shade";
 import { useDragEngine } from "./use-drag-engine";
@@ -197,6 +198,8 @@ export interface KloqProps extends KloqConfig {
   commandPalette?: boolean | { commands?: readonly string[] };
   /** Working-hours tint boundaries (default 9–17); `false` disables the tint. */
   workingHours?: WorkingHours | false;
+  /** Return `true` to tint a day's whole column. Paint only: gestures inside it still work. */
+  shadeDay?: ShadeDay;
   /**
    * What the grid refuses: date bounds (`minDate`/`maxDate`), a per-slot refusal
    * (`isSlotDisabled`) and a per-event drop veto (`canDrop`). Refused time is hatched,
@@ -217,7 +220,10 @@ export interface KloqProps extends KloqConfig {
   onEventClick?: (event: CalEvent, placementId: string) => void;
   /** Double-click on an event. Fires after `onEventClick`, as the DOM does. */
   onEventDoubleClick?: (event: CalEvent, placementId: string) => void;
-  /** An empty slot was clicked, snapped like drag-create; `end` is the default length, not a selection. */
+  /**
+   * An empty slot was clicked: the snap cell under the pointer, `defaultEventMinutes` long. `end` is
+   * that default length, not a selection. Not called for a slot `constraints` refuse.
+   */
   onSlotClick?: (slot: { start: Date; end: Date; allDay: boolean }) => void;
   /** The selection changed. Fires with every selected event, in reading order. */
   onSelectionChange?: (events: CalEvent[]) => void;
@@ -227,6 +233,11 @@ export interface KloqProps extends KloqConfig {
   currentUserEmail?: string;
   /** ISO 8601 week numbers in the time grid's gutter corner. Off by default; time-grid views only. */
   showWeekNumbers?: boolean;
+  /**
+   * The all-day lane above the time grid. `false` leaves it out of the day, week and n-day views:
+   * all-day events are not drawn there, and nothing can be made or dropped all-day. Default on.
+   */
+  allDayLane?: boolean;
   /**
    * Draw events you have declined. On by default. With `false` and a `currentUserEmail` marked
    * declined on an event, that event is hidden from every view but stays in the store and ⌘K search.
@@ -338,6 +349,7 @@ export function CalendarApp({
   designMode = true,
   commandPalette = true,
   workingHours = DEFAULT_WORKING_HOURS,
+  shadeDay,
   onEventClick,
   globalShortcuts = false,
   hourHeight,
@@ -348,6 +360,8 @@ export function CalendarApp({
   snapMinutes: snapMin,
   snapFineMinutes,
   minEventMinutes,
+  defaultEventMinutes,
+  creatable,
   locale,
   hour12,
   messages: messagesProp,
@@ -429,6 +443,8 @@ export function CalendarApp({
         snapMinutes: snapMin,
         snapFineMinutes,
         minEventMinutes,
+        defaultEventMinutes,
+        creatable,
         locale,
         hour12,
         messages,
@@ -446,6 +462,8 @@ export function CalendarApp({
       snapMin,
       snapFineMinutes,
       minEventMinutes,
+      defaultEventMinutes,
+      creatable,
       locale,
       hour12,
       messages,
@@ -466,20 +484,22 @@ export function CalendarApp({
       <SlotsProvider value={slots}>
         {/* above CalendarAppInner because it reads their contexts itself (`useRecurrenceScope()`) */}
         <PluginProviders plugins={plugins} rootRef={rootRef} globalShortcuts={globalShortcuts}>
-          <CalendarAppInner
-            rootRef={rootRef}
-            plugins={plugins}
-            weekStartsOn={weekStartsOn}
-            theme={theme}
-            scheme={scheme}
-            designMode={designMode}
-            commandPalette={commandPalette}
-            workingHours={workingHours}
-            globalShortcuts={globalShortcuts}
-            onEventClick={onEventClick}
-            persistence={storage === false && persistence === undefined ? false : persistence}
-            {...storeProps}
-          />
+          <DayShadeProvider value={shadeDay}>
+            <CalendarAppInner
+              rootRef={rootRef}
+              plugins={plugins}
+              weekStartsOn={weekStartsOn}
+              theme={theme}
+              scheme={scheme}
+              designMode={designMode}
+              commandPalette={commandPalette}
+              workingHours={workingHours}
+              globalShortcuts={globalShortcuts}
+              onEventClick={onEventClick}
+              persistence={storage === false && persistence === undefined ? false : persistence}
+              {...storeProps}
+            />
+          </DayShadeProvider>
         </PluginProviders>
       </SlotsProvider>
     </SettingsProvider>
@@ -529,6 +549,7 @@ interface InnerProps
   responsive?: ResponsiveSetting;
   currentUserEmail?: string;
   showWeekNumbers?: boolean;
+  allDayLane?: boolean;
   showDeclinedEvents?: boolean;
   navigationKeys?: NavigationKeys;
   onTimeZonesClick?: () => void;
@@ -660,6 +681,7 @@ function CalendarAppInner({
   responsive,
   currentUserEmail,
   showWeekNumbers = false,
+  allDayLane = true,
   showDeclinedEvents = true,
   navigationKeys = "range",
   paging: pagingAllowed = true,
@@ -844,7 +866,7 @@ function CalendarAppInner({
   );
   // a year view is not projected (365 columns for one integer per day); it aggregates off the store
   const isYear = caps.projects === "range";
-  const projected = useMemo(
+  const everyPlacement = useMemo(
     () =>
       (ssr || isClient) && ready && !isYear
         ?
@@ -855,6 +877,15 @@ function CalendarAppInner({
           })
         : EMPTY_PROJECTION,
     [coloured, view, ssr, isClient, ready, isYear, g.dayStartMin, g.dayEndMin, g.displayZone],
+  );
+  // without the lane a time grid has nowhere to draw an all-day event, so nothing may select one either
+  const laneless = !allDayLane && isCoreKind(view.kind);
+  const projected = useMemo(
+    () =>
+      laneless
+        ? { all: everyPlacement.timed, timed: everyPlacement.timed, allDay: EMPTY_PROJECTION.allDay }
+        : everyPlacement,
+    [laneless, everyPlacement],
   );
   // a timeline's bars are lane placements over its own window, not day columns
   const timelineStart = resolvedTimelineWindow.start.getTime();
@@ -889,20 +920,20 @@ function CalendarAppInner({
           dayEndMin: g.dayEndMin,
           timeZone: g.displayZone,
         });
-        made.set(offset, <PageCopy view={page} projection={projection} showWeekNumbers={showWeekNumbers} workingHours={workingHours} cramped={cramped} />);
+        made.set(offset, <PageCopy view={page} projection={projection} showWeekNumbers={showWeekNumbers} allDayLane={allDayLane} workingHours={workingHours} cramped={cramped} />);
       }
       return made.get(offset);
     };
-  }, [paging, pageAt, coloured, g.dayStartMin, g.dayEndMin, g.displayZone, showWeekNumbers, workingHours, cramped]);
+  }, [paging, pageAt, coloured, g.dayStartMin, g.dayEndMin, g.displayZone, showWeekNumbers, allDayLane, workingHours, cramped]);
   const pageKey = `${view.days[0]?.toDateString()}:${view.dayCount}`;
   const gutter = useMemo(
-    () => <PageCopy view={view} projection={EMPTY_PROJECTION} showWeekNumbers={showWeekNumbers} workingHours={workingHours} cramped={cramped} />,
-    [view, showWeekNumbers, workingHours, cramped],
+    () => <PageCopy view={view} projection={EMPTY_PROJECTION} showWeekNumbers={showWeekNumbers} allDayLane={allDayLane} workingHours={workingHours} cramped={cramped} />,
+    [view, showWeekNumbers, allDayLane, workingHours, cramped],
   );
   const placeholderPage = useCallback(
     (offset: number) =>
-      pageAt ? <PagePlaceholder view={pageAt(offset)} showWeekNumbers={showWeekNumbers} /> : null,
-    [pageAt, showWeekNumbers],
+      pageAt ? <PagePlaceholder view={pageAt(offset)} showWeekNumbers={showWeekNumbers} allDayLane={allDayLane} /> : null,
+    [pageAt, showWeekNumbers, allDayLane],
   );
 
   // everything below the app bar — the element a range step slides
@@ -1107,8 +1138,8 @@ function CalendarAppInner({
         setNewId(null);
         selection.clear();
         if (onSlotClick && e) {
-          const slot = slotAtPointer(e);
-          if (slot && slotAllowed(resolvedConstraints, slot)) onSlotClick(slot);
+          const at = slotAtPointer(e);
+          if (at) onSlotClick(at.slot);
         }
       },
       commitCreate,
@@ -1192,13 +1223,14 @@ function CalendarAppInner({
         announce(announceColor(selection.selectedEvents(), color, g.t));
       },
       duplicate: () => {
+        if (!g.creatable) return;
         const events = selection.selectedEvents();
         selection.duplicate();
         if (events.length === 1) announce(announceDuplicated(events[0], {}, g.t));
         else if (events.length > 1) announce(announceDuplicatedMany(events.length, g.t));
       },
     }),
-    [selection, order, calendarStore, announce, focusEvent, askScope, g.t],
+    [selection, order, calendarStore, announce, focusEvent, askScope, g.t, g.creatable],
   );
 
   const [commandOpen, setCommandOpen] = useState(false);
@@ -1311,6 +1343,8 @@ function CalendarAppInner({
     calendarStore.reset();
   });
   const paletteQuickCreate = useStable(() => quickCreate());
+  // fixed identity: the grid is memoised, and the preview re-listens when this changes
+  const previewSlotAt = useStable(slotAtPointer);
   const paletteSelectEvent = useStable((e: CalEvent) => {
     pendingMorph.current = captureSnapshot(rootRef.current);
     setNewId(null);
@@ -1529,7 +1563,7 @@ function CalendarAppInner({
               <DayHeaderRow view={view} showWeekNumbers={showWeekNumbers} gutterDate={gutterDate} onTimeZonesClick={onTimeZonesClick} />
               )}
 
-              {!ready ? <AllDayLaneFrame /> : (
+              {!allDayLane ? null : !ready ? <AllDayLaneFrame /> : (
               <AllDayLane
                 events={projected.allDay}
                 dayCount={view.dayCount}
@@ -1557,11 +1591,15 @@ function CalendarAppInner({
                     narrow={responsiveView.narrow}
                   />
                 ) : null}
-                <div
-                  ref={scrollerRef}
-                  data-cal-scroll
-                  data-craft="edge-scroll"
-                  className="min-h-0 flex-1 overflow-y-auto overscroll-y-none overscroll-x-auto group-data-paging/pager:[scrollbar-color:transparent_transparent]"
+                <C.Scroller
+                  render={
+                    <div
+                      ref={scrollerRef}
+                      data-cal-scroll
+                      data-craft="edge-scroll"
+                      className="min-h-0 flex-1 overflow-y-auto overscroll-y-none overscroll-x-auto group-data-paging/pager:[scrollbar-color:transparent_transparent]"
+                    />
+                  }
                 >
                   {!ready ? <WeekGridFrame /> : (
                   <WeekGrid
@@ -1577,6 +1615,7 @@ function CalendarAppInner({
                     onCanvasPointerDown={onCanvasPointerDown}
                     onCanvasDoubleClick={onCanvasDoubleClick}
                     onEventPointerDown={onEventPointerDown}
+                    slotAt={previewSlotAt}
                     selectedId={selectedId}
                     workingHours={workingHours}
                     days={view.days}
@@ -1587,12 +1626,12 @@ function CalendarAppInner({
                     cramped={cramped}
                   />
                   )}
-                </div>
+                </C.Scroller>
                 {ssr || !ready ? (
                   /* pre-paint scroll: the layout effect runs at hydration, after SSR HTML painted at midnight */
                   <script
                     dangerouslySetInnerHTML={{
-                      __html: `(function(){var s=document.currentScript;if(!s)return;var el=s.previousElementSibling;if(el&&!el.scrollTop)el.scrollTop=${initialScrollTop};})()`,
+                      __html: `(function(){var s=document.currentScript;if(!s)return;var el=s.parentElement.querySelector("[data-cal-scroll]");if(el&&!el.scrollTop)el.scrollTop=${initialScrollTop};})()`,
                     }}
                   />
                 ) : null}

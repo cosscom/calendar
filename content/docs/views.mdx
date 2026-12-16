@@ -34,7 +34,8 @@ rather than teleporting.
 | `"timeline"` | resource rows | Rooms, staff or machines as rows along a horizontal time axis. See [Resource timeline](/docs/timeline). |
 
 Only the time-grid shapes — day, n-day, week, workweek — draw the scrollable hour grid
-and its all-day lane. Month and agenda are selection-and-navigation surfaces;
+and its all-day lane (`allDayLane={false}` leaves the lane out, for a grid that only
+ever holds timed events). Month and agenda are selection-and-navigation surfaces;
 drags there are deliberately not a thing. The timeline draws its own
 horizontal surface, with the drag engine and a now indicator of its own —
 next section.
