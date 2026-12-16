@@ -105,6 +105,22 @@ describe("<Kloq> createOnSingleClick", () => {
     }).click(at(2, 9));
     expect(onCommit).not.toHaveBeenCalled();
   });
+
+  it("does not scroll the grid when creating from a visible pointer click", async () => {
+    const scrollIntoView = vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(() => {});
+    try {
+      mount([], {
+        events: undefined,
+        creatable: true,
+        createOnSingleClick: true,
+        components: { EventPanel: () => null },
+      }).click(at(2, 9));
+      await act(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+      expect(scrollIntoView).not.toHaveBeenCalled();
+    } finally {
+      scrollIntoView.mockRestore();
+    }
+  });
 });
 
 describe("AttendeeChip optional status cycling", () => {

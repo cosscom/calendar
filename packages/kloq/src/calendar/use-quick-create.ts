@@ -49,6 +49,7 @@ export function useQuickCreate({
   const quickCreate = useCallback(
     (col?: number, startMin?: number) => {
       if (!g.creatable) return;
+      const fromPointer = col !== undefined && startMin !== undefined;
       const length = g.defaultEventMinutes;
       const day = col ?? (view.todayIndex >= 0 ? view.todayIndex : 0);
       // the display zone's next whole hour, clamped into the configured day range
@@ -93,7 +94,7 @@ export function useQuickCreate({
         requestAnimationFrame(() => {
           const node = nodeFor(registry, id);
           if (!node) return;
-          node.scrollIntoView({ block: "center", behavior: "smooth" });
+          if (!fromPointer) node.scrollIntoView({ block: "center", behavior: "smooth" });
           if (!prefersReducedMotion())
             node.animate(
               [
