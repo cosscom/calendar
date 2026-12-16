@@ -170,8 +170,8 @@ export interface DragEngineOpts {
   laneRef: React.RefObject<HTMLDivElement | null>;
   laneDraftRef: React.RefObject<HTMLDivElement | null>;
   openEditor: (id: string) => void;
-  /** a true click on empty grid — the gesture never crossed the threshold */
-  onCanvasClick?: (at?: { clientX: number; clientY: number }) => void;
+  /** a true click on empty grid or all-day lane — the gesture never crossed the threshold */
+  onCanvasClick?: (at?: { clientX: number; clientY: number; surface: "grid" | "lane" }) => void;
   commitCreate: (draft: {
     dayIndex: number;
     startMin: number;

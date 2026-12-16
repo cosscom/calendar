@@ -1131,7 +1131,7 @@ function CalendarAppInner({
       onCanvasClick: (e) => {
         setNewId(null);
         selection.clear();
-        if (e) {
+        if (e?.surface === "grid") {
           const at = slotAtPointer(e);
           if (at && createOnSingleClick && g.creatable && isTimeGridView(view.kind))
             quickCreate(at.dayIndex, at.startMin);

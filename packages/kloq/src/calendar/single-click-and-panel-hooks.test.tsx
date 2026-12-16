@@ -121,6 +121,48 @@ describe("<Kloq> createOnSingleClick", () => {
       scrollIntoView.mockRestore();
     }
   });
+
+  it("does not create a timed event or fire onSlotClick when clicking empty all-day lane space", () => {
+    const onCommit = vi.fn();
+    const onSlotClick = vi.fn();
+    const { root, canvas } = mount([], {
+      creatable: true,
+      createOnSingleClick: true,
+      components: { EventPanel: () => null },
+      onCommit,
+      onSlotClick,
+    });
+    const lane = root.querySelector<HTMLElement>("[data-kloq-live-page] [data-cal-lane]")!;
+    canvas.getBoundingClientRect = () =>
+      ({ left: 0, top: 80, right: WIDTH, bottom: 80 + 24 * HOUR, width: WIDTH, height: 24 * HOUR, x: 0, y: 80 }) as DOMRect;
+    lane.getBoundingClientRect = () =>
+      ({ left: 0, top: 40, right: WIDTH, bottom: 80, width: WIDTH, height: 40, x: 0, y: 40 }) as DOMRect;
+
+    act(() => void fireEvent.pointerDown(lane, { button: 0, pointerId: 1, clientX: 250, clientY: 60 }));
+    act(() => void fireEvent.pointerUp(window, { pointerId: 1, clientX: 250, clientY: 60 }));
+
+    expect(onCommit).not.toHaveBeenCalled();
+    expect(onSlotClick).not.toHaveBeenCalled();
+  });
+
+  it("suppresses creation when Escape is pressed before pointer movement", () => {
+    const onCommit = vi.fn();
+    const onSlotClick = vi.fn();
+    const { canvas } = mount([], {
+      creatable: true,
+      createOnSingleClick: true,
+      components: { EventPanel: () => null },
+      onCommit,
+      onSlotClick,
+    });
+    const point = at(2, 9);
+    act(() => void fireEvent.pointerDown(canvas, { button: 0, pointerId: 1, ...point }));
+    act(() => void fireEvent.keyDown(window, { key: "Escape" }));
+    act(() => void fireEvent.pointerUp(window, { pointerId: 1, ...point }));
+
+    expect(onCommit).not.toHaveBeenCalled();
+    expect(onSlotClick).not.toHaveBeenCalled();
+  });
 });
 
 describe("AttendeeChip optional status cycling", () => {
