@@ -9,6 +9,7 @@ anything that does is listed under **Changed**.
 
 ### Added
 
+- `<Kloq paging={false}>` disables sideways swipe and scroll paging in time-grid views.
 - **Every string is translatable.** Each label, tooltip, menu item, accessible name and
   live-region sentence is a key in one typed English dictionary, exported as `EN`. English is the
   only language shipped. `<Kloq messages>` overrides any subset of the keys; `<Kloq t>` takes your

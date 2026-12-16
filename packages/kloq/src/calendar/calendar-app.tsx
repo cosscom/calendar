@@ -234,6 +234,8 @@ export interface KloqProps extends KloqConfig {
   showDeclinedEvents?: boolean;
   /** What `←`/`→` move by: the visible range (default) or one day. `PageUp`/`PageDown` always step the range. */
   navigationKeys?: NavigationKeys;
+  /** Swipe or scroll sideways into the neighbouring range on time grids. On by default. */
+  paging?: boolean;
   /** The gutter-corner zone labels were pressed; providing it renders them as a button. The host owns the picker. */
   onTimeZonesClick?: () => void;
   /** Overrides for the remappable keyboard mnemonics (see `lib/keymap.ts`). Unknown ids and unusable keys are ignored. */
@@ -511,6 +513,7 @@ interface InnerProps
     | "timelineWindow"
     | "theme"
     | "scheme"
+    | "paging"
   > {
   rootRef: React.RefObject<HTMLDivElement | null>;
   plugins: readonly KloqPlugin[];
@@ -659,6 +662,7 @@ function CalendarAppInner({
   showWeekNumbers = false,
   showDeclinedEvents = true,
   navigationKeys = "range",
+  paging: pagingAllowed = true,
   onTimeZonesClick,
   ssr = false,
   keymap,
@@ -872,7 +876,7 @@ function CalendarAppInner({
   );
   const placed = timelinePlaced ?? projected.all;
 
-  const paging = neighbours !== null && isClient && ready;
+  const paging = pagingAllowed && neighbours !== null && isClient && ready;
   const pageAt = neighbours?.at;
   const pageCopy = useMemo(() => {
     const made = new Map<number, ReactNode>();

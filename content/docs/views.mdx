@@ -84,6 +84,12 @@ const title = formatViewTitle(view);         // "Feb – Mar 2026"
 a cursor that always moves one day. `PageUp`/`PageDown` always page — they mean
 "page" everywhere else on the web.
 
+Day, multi-day, and week views also let you swipe or scroll sideways into
+neighbouring ranges. Set `paging={false}` to disable that gesture and render
+only the current range. This does not change keyboard or toolbar navigation.
+To show a fixed template week, pass a controlled `date` and leave it unchanged
+when the calendar requests a new date.
+
 ## The responsive collapse
 
 A seven-column week squeezed into 360px is unusable — a column is ~43px,

@@ -86,6 +86,7 @@ export const KLOQ_PROPS: KloqPropDef[] = [
   { name: "globalShortcuts", type: "boolean", description: "Let ⌘K / ⌘Z / ⌥D fire when focus is outside the calendar.", default: "false", group: "Behaviour" },
   { name: "navigationKeys", type: '"range" | "day"', description: "What ←/→ move by. `PageUp` / `PageDown` always step the range.", default: '"range"', group: "Behaviour",
     knob: { kind: "select", defaultValue: "range", options: [ { label: "range", value: "range" }, { label: "day", value: "day" } ] } },
+  { name: "paging", type: "boolean", description: "Swipe or scroll sideways to neighbouring ranges in time-grid views. Does not affect keyboard or toolbar navigation.", default: "true", group: "Behaviour" },
   { name: "currentUserEmail", type: "string", description: 'Who "you" are. Enables RSVP, per-person conflicts and `showDeclinedEvents`.', group: "Behaviour" },
   { name: "showDeclinedEvents", type: "boolean", description: "Draw events you have declined.", default: "true", group: "Behaviour" },
   { name: "keymap", type: "Keymap", description: "Overrides for the remappable mnemonics.", group: "Behaviour" },
