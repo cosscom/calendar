@@ -1,11 +1,11 @@
 {
   "files": 237,
-  "lines": 45318,
+  "lines": 45338,
   "dirs": [
     {
       "path": "calendar/",
       "files": 79,
-      "lines": 19739
+      "lines": 19753
     },
     {
       "path": "lib/",
@@ -58,6 +58,11 @@
       "lines": 29
     },
     {
+      "path": "event-panel.tsx",
+      "files": 1,
+      "lines": 28
+    },
+    {
       "path": "agenda.tsx",
       "files": 1,
       "lines": 27
@@ -74,11 +79,6 @@
     },
     {
       "path": "LICENSE",
-      "files": 1,
-      "lines": 22
-    },
-    {
-      "path": "event-panel.tsx",
       "files": 1,
       "lines": 22
     },

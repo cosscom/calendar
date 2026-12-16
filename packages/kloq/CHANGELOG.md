@@ -9,6 +9,17 @@ anything that does is listed under **Changed**.
 
 ### Added
 
+- **`createOnSingleClick`.** `<Kloq createOnSingleClick>` lets a single click on an empty time-grid
+  slot create a draft through the same constraint-checked quick-create path as double-click, while
+  disabling double-click create so it cannot spawn a second draft.
+- **Composable `EventPanel` building blocks.** `@kloq/kloq/event-panel` (and the package root) now
+  also export `AttendeeChip` (with `AttendeeChipProps`), `PANEL_WIDTH`, `useAnchoredPanel`,
+  `useFollowDrag`, `usePanelKeys` (with `focusTitle = true`), and `useTimeEdit` so a custom
+  `components.EventPanel` slot can reuse Kloq's anchoring, drag-follow, focus/Escape handling, and
+  inline time editing without copying internals.
+- **`AttendeeChip.onCycle` is optional.** Omitting it hides the status-cycle control when a host
+  should not overwrite an invitee's RSVP.
+
 - **Every string is translatable.** Each label, tooltip, menu item, accessible name and
   live-region sentence is a key in one typed English dictionary, exported as `EN`. English is the
   only language shipped. `<Kloq messages>` overrides any subset of the keys; `<Kloq t>` takes your

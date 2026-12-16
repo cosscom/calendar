@@ -6,6 +6,12 @@ import { EventPanel } from "./calendar/event-panel";
 import type { KloqPlugin } from "./calendar/plugin";
 
 export { EventPanel };
+/* building blocks for a custom EventPanel slot */
+export { AttendeeChip, type AttendeeChipProps } from "./calendar/attendee-chip";
+export { PANEL_WIDTH, useAnchoredPanel } from "./calendar/use-anchored-panel";
+export { useFollowDrag } from "./calendar/use-follow-drag";
+export { usePanelKeys } from "./calendar/use-panel-keys";
+export { useTimeEdit } from "./calendar/use-time-edit";
 /* recurrence builder UI */
 export { RRuleBuilder, type RRuleBuilderProps } from "./calendar/rrule-builder";
 export { ReminderField, type ReminderFieldProps } from "./calendar/reminder-field";
