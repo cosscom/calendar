@@ -86,6 +86,22 @@ describe("<Kloq> mount smoke", () => {
   });
 });
 
+describe("<Kloq> paging", () => {
+  afterEach(cleanup);
+
+  it("draws neighbouring ranges by default", () => {
+    const { root } = mount([]);
+    expect(root.querySelector("[data-pager-row]")).not.toBeNull();
+    expect(root.querySelectorAll("[data-cal-canvas]").length).toBeGreaterThan(1);
+  });
+
+  it("draws just the current range without a horizontal pager when paging is off", () => {
+    const { root } = mount([], { paging: false });
+    expect(root.querySelector("[data-pager-row]")).toBeNull();
+    expect(root.querySelectorAll("[data-cal-canvas]")).toHaveLength(1);
+  });
+});
+
 describe("<Kloq> onEventClick", () => {
   afterEach(cleanup);
 

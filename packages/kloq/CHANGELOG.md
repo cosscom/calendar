@@ -9,6 +9,7 @@ anything that does is listed under **Changed**.
 
 ### Added
 
+- `<Kloq paging={false}>` disables sideways swipe and scroll paging in time-grid views.
 - **`shadeDay` tints whole day columns.** `<Kloq shadeDay={(day) => …}>` paints every day it
   returns `true` for, in `--muted`, so it stays visible on dark. It is paint only: unlike the
   `constraints` hatch, it refuses nothing, so you can still create, move and resize events inside it.
