@@ -409,9 +409,7 @@ export function CalendarApp({
     if (!portalEl) return;
     if (theme && theme !== "coss") portalEl.setAttribute("data-kloq-theme", theme);
     else portalEl.removeAttribute("data-kloq-theme");
-    portalEl.classList.toggle("dark", scheme === "dark");
-    portalEl.classList.toggle("light", scheme === "light");
-  }, [portalEl, theme, scheme]);
+  }, [portalEl, theme]);
   // during render, not an effect: children hydrate theme/density in their own layout effects, which run first
   const storageSeen = useRef<StorageSetting | symbol>(UNSET);
   if (storageSeen.current !== storage) {
@@ -734,17 +732,28 @@ function CalendarAppInner({
   // a view whose piece is not mounted cannot be drawn: fall back to the week rather than an empty surface
   const drawable = (v: KloqView | undefined) => (v === undefined || hasView(v) ? v : "week");
 
-  // hosts with no scheme convention at all (no `dark`/`light` on <html>) follow the OS, scoped to the calendar
+  // The host can resolve the pinned scheme only in the browser, so keep it out of the SSR className.
   const portalEl = usePortalContainer();
+  const rootClassName = cn("flex h-full flex-col overflow-hidden", className);
   useLayoutEffect(() => {
-    const els = [rootRef.current, portalEl].filter((el): el is HTMLElement => !!el);
+    const root = rootRef.current;
+    const rootClasses = rootClassName.split(/\s+/);
+    root?.classList.toggle("light", scheme === "light" || rootClasses.includes("light"));
+    portalEl?.classList.toggle("light", scheme === "light");
+    if (scheme) {
+      root?.classList.toggle("dark", scheme === "dark" || rootClasses.includes("dark"));
+      portalEl?.classList.toggle("dark", scheme === "dark");
+      return;
+    }
+
+    // hosts with no scheme convention at all (no `dark`/`light` on <html>) follow the OS, scoped to the calendar
     const mq = matchMedia("(prefers-color-scheme: dark)");
     const html = document.documentElement;
     const apply = () => {
-      if (scheme) return; // a pinned `scheme` owns the class
       const bare = !html.classList.contains("dark") && !html.classList.contains("light");
       const on = bare && getScheme() === "system" && mq.matches;
-      for (const el of els) el.classList.toggle("dark", on);
+      root?.classList.toggle("dark", on);
+      portalEl?.classList.toggle("dark", on);
     };
     apply();
     mq.addEventListener("change", apply);
@@ -754,7 +763,7 @@ function CalendarAppInner({
       mq.removeEventListener("change", apply);
       mo.disconnect();
     };
-  }, [rootRef, portalEl, scheme]);
+  }, [rootRef, rootClassName, portalEl, scheme]);
   const nav = useViewNavigation({
     viewProp: drawable(viewProp),
     defaultView: drawable(defaultView),
@@ -1492,7 +1501,7 @@ function CalendarAppInner({
           if (ev) onEventDoubleClick(ev, id);
         }}
         lang={g.locale}
-        className={cn("flex h-full flex-col overflow-hidden", scheme, className)}
+        className={rootClassName}
         style={
           {
             "--kloq-hour-height": `${g.hourHeight}px`,

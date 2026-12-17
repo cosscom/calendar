@@ -363,12 +363,46 @@ describe("<Kloq> scoped theme and scheme", () => {
     expect(portal().classList.contains("light")).toBe(true);
     rerender(
       <div style={{ height: 800 }}>
+        <Kloq events={[]} view="week" date={ANCHOR} persistence={false} theme="nord" scheme="light" className="host" />
+      </div>,
+    );
+    expect(root.classList.contains("host")).toBe(true);
+    expect(root.classList.contains("light")).toBe(true);
+    rerender(
+      <div style={{ height: 800 }}>
         <Kloq events={[]} view="week" date={ANCHOR} persistence={false} />
       </div>,
     );
     expect(root.hasAttribute("data-kloq-theme")).toBe(false);
+    expect(root.classList.contains("light")).toBe(false);
     expect(portal().hasAttribute("data-kloq-theme")).toBe(false);
     expect(portal().classList.contains("light")).toBe(false);
+  });
+
+  it.each(["light", "dark"] as const)("hydrates a client-only %s pin without a mismatch or transition", (scheme) => {
+    const container = document.body.appendChild(document.createElement("div"));
+    const props = { persistence: false, storage: false } as const;
+    container.innerHTML = renderToString(<Kloq {...props} />);
+    const root = container.querySelector<HTMLElement>("[data-kloq-root]")!;
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    const doc = document as unknown as {
+      startViewTransition?: (update: () => void) => { finished: Promise<void> };
+    };
+    const startViewTransition = vi.fn((update: () => void) => {
+      update();
+      return { finished: Promise.resolve() };
+    });
+    doc.startViewTransition = startViewTransition;
+    try {
+      render(<Kloq {...props} scheme={scheme} />, { container, hydrate: true });
+      expect(consoleError).not.toHaveBeenCalled();
+      expect(startViewTransition).not.toHaveBeenCalled();
+      expect(root.classList.contains(scheme)).toBe(true);
+      expect(portal().classList.contains(scheme)).toBe(true);
+    } finally {
+      delete doc.startViewTransition;
+      consoleError.mockRestore();
+    }
   });
 
   it('theme="coss" means the base tokens — no attribute, like setTheme("coss")', () => {
