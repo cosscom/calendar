@@ -38,7 +38,8 @@ export interface AttendeeChipProps {
   onRemove: () => void;
   /** Omit when the viewer cannot change another guest's RSVP status. */
   onCycle?: () => void;
-  onToggleOptional: () => void;
+  /** Omit when this surface cannot store an optional guest. */
+  onToggleOptional?: () => void;
 }
 
 export function AttendeeChip({
@@ -112,31 +113,33 @@ export function AttendeeChip({
 
       {readOnly ? null : (
         <span className="flex items-center opacity-0 transition-opacity group-hover/att:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100">
-          <Action
-            tip={
-              attendee.optional
-                ? g.t("panel_guests_make_required")
-                : g.t("panel_guests_make_optional")
-            }
-          >
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              aria-label={
+          {onToggleOptional ? (
+            <Action
+              tip={
                 attendee.optional
-                  ? g.t("panel_guests_make_required_named", { guest: label })
-                  : g.t("panel_guests_make_optional_named", { guest: label })
+                  ? g.t("panel_guests_make_required")
+                  : g.t("panel_guests_make_optional")
               }
-              aria-pressed={attendee.optional === true}
-              className={cn(
-                "text-muted-foreground",
-                attendee.optional && "text-foreground",
-              )}
-              onClick={onToggleOptional}
             >
-              <Asterisk />
-            </Button>
-          </Action>
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                aria-label={
+                  attendee.optional
+                    ? g.t("panel_guests_make_required_named", { guest: label })
+                    : g.t("panel_guests_make_optional_named", { guest: label })
+                }
+                aria-pressed={attendee.optional === true}
+                className={cn(
+                  "text-muted-foreground",
+                  attendee.optional && "text-foreground",
+                )}
+                onClick={onToggleOptional}
+              >
+                <Asterisk />
+              </Button>
+            </Action>
+          ) : null}
           {onCycle ? (
             <Action tip={g.t("panel_guests_change_status", { status: reply })}>
               <Button

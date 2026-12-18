@@ -210,6 +210,39 @@ describe("AttendeeChip optional status cycling", () => {
   });
 });
 
+describe("AttendeeChip optional guest controls", () => {
+  afterEach(cleanup);
+
+  const guest = { email: "sam@example.com", name: "Sam", status: "pending" as const };
+
+  it("hides the optional toggle without a callback while retaining removal", () => {
+    const onRemove = vi.fn();
+    const { queryByLabelText, getByLabelText } = render(
+      <ul>
+        <AttendeeChip attendee={guest} readOnly={false} organizer={false} you={false} onRemove={onRemove} />
+      </ul>,
+    );
+
+    expect(queryByLabelText("Mark Sam as optional")).toBeNull();
+    expect(queryByLabelText("Mark Sam as required")).toBeNull();
+    fireEvent.click(getByLabelText("Remove Sam"));
+    expect(onRemove).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the optional toggle functional when a callback is supplied", () => {
+    const onToggleOptional = vi.fn();
+    const { getByLabelText } = render(
+      <ul>
+        <AttendeeChip attendee={guest} readOnly={false} organizer={false} you={false}
+          onRemove={() => {}} onToggleOptional={onToggleOptional} />
+      </ul>,
+    );
+
+    fireEvent.click(getByLabelText("Mark Sam as optional"));
+    expect(onToggleOptional).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("usePanelKeys focusTitle", () => {
   afterEach(cleanup);
 

@@ -17,6 +17,8 @@ anything that does is listed under **Changed**.
   `useFollowDrag`, `usePanelKeys` (with `focusTitle = true`), and `useTimeEdit` so a custom
   `components.EventPanel` slot can reuse Kloq's anchoring, drag-follow, focus/Escape handling, and
   inline time editing without copying internals.
+- **`AttendeeChip.onToggleOptional` is optional.** Omitting it hides the optional/required toggle
+  when a custom panel cannot persist that choice. Removal remains available.
 - **`AttendeeChip.onCycle` is optional.** Omitting it hides the status-cycle control when a host
   should not overwrite an invitee's RSVP.
 

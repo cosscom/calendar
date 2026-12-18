@@ -582,6 +582,10 @@ interaction model; skip them and the physics break.
 | `DayHeader` | `date, index, isToday, nameShort` | `data-cal-day-header` on the root (used by the view-switch FLIP) |
 | `NowIndicator` | `todayIndex, dayCount` | none |
 
+`AttendeeChip` hides the RSVP status control when `onCycle` is omitted and the optional/required
+toggle when `onToggleOptional` is omitted. Custom panels can expose only the choices they persist;
+the remove action remains available when the chip is editable.
+
 ```tsx
 import {
   Kloq,
