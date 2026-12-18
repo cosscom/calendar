@@ -1,16 +1,16 @@
 {
   "files": 238,
-  "lines": 45381,
+  "lines": 45660,
   "dirs": [
     {
       "path": "calendar/",
       "files": 80,
-      "lines": 19796
+      "lines": 20070
     },
     {
       "path": "lib/",
       "files": 83,
-      "lines": 13890
+      "lines": 13895
     },
     {
       "path": "timeline/",

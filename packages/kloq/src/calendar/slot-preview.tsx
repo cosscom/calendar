@@ -48,6 +48,8 @@ interface SlotPreviewLayerProps {
   dayCount: number;
   /** The slot a click at this point would report, or `null` where the grid refuses one. */
   slotAt: (point: { clientX: number; clientY: number }) => GridSlot | null;
+  /** The slot focused from the keyboard, shown when the pointer is not hovering another. */
+  focusedSlot?: GridSlot | null;
   minutesToPx: (min: number) => number;
 }
 
@@ -57,6 +59,7 @@ export function SlotPreviewLayer({
   canvasRef,
   dayCount,
   slotAt,
+  focusedSlot = null,
   minutesToPx,
 }: SlotPreviewLayerProps) {
   const [hovered, setHovered] = useState<GridSlot | null>(null);
@@ -106,20 +109,21 @@ export function SlotPreviewLayer({
     };
   }, [canvasRef, slotAt]);
 
-  if (!hovered || hovered.dayIndex >= dayCount) return null;
-  const top = minutesToPx(hovered.startMin);
+  const active = hovered ?? focusedSlot;
+  if (!active || active.dayIndex >= dayCount) return null;
+  const top = minutesToPx(active.startMin);
   return (
     <Preview
-      slot={hovered.slot}
-      dayIndex={hovered.dayIndex}
+      slot={active.slot}
+      dayIndex={active.dayIndex}
       dayCount={dayCount}
-      startMin={hovered.startMin}
-      endMin={hovered.endMin}
+      startMin={active.startMin}
+      endMin={active.endMin}
       style={{
         position: "absolute",
         top,
-        height: minutesToPx(hovered.endMin) - top,
-        left: `${(hovered.dayIndex / dayCount) * 100}%`,
+        height: minutesToPx(active.endMin) - top,
+        left: `${(active.dayIndex / dayCount) * 100}%`,
         width: `${100 / dayCount}%`,
         // above the shade and the hatch, below every event block
         zIndex: 3,

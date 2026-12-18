@@ -1,10 +1,10 @@
 "use client";
 
-import { memo, useCallback, useEffect, useMemo, useRef } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type React from "react";
 import type { EventLayout } from "./event-block";
 import { useSlots } from "./slots";
-import { gridCellAt, type GridSlot } from "./grid-slot";
+import { gridCellAt, type GridSlot, type SlotStepKey } from "./grid-slot";
 import { NoSlotPreview, SlotPreviewLayer } from "./slot-preview";
 import { TimeShade, type WorkingHours } from "./time-shade";
 import type { KloqView, PlacedEvent } from "../lib/calendar-types";
@@ -39,6 +39,14 @@ interface WeekGridProps {
   onEventPointerDown: (e: React.PointerEvent<HTMLElement>, event: PlacedEvent) => void;
   /** The slot a click at a point would report; the live grid's only, and what the `SlotPreview` slot draws. */
   slotAt?: (point: { clientX: number; clientY: number }) => GridSlot | null;
+  /** Keyboard slot picking on the live grid when `creatable={false}` and `onSlotClick` is set. */
+  slotPicker?: {
+    first: () => GridSlot | null;
+    step: (current: GridSlot, key: SlotStepKey) => GridSlot | null;
+    pick: (slot: GridSlot) => void;
+    announce: (slot: GridSlot | null) => void;
+    label: (slot: GridSlot | null) => string;
+  };
   selectedId: string | null;
   /** false = no working-hours tint */
   workingHours: WorkingHours | false;
@@ -115,6 +123,7 @@ export const WeekGrid = memo(function WeekGrid({
   onCanvasDoubleClick,
   onEventPointerDown,
   slotAt,
+  slotPicker,
   selectedId,
   workingHours,
   days,
@@ -154,9 +163,86 @@ export const WeekGrid = memo(function WeekGrid({
     onCommit: (ids, additive) => selection?.applyMarquee(ids, additive),
   });
 
+  const [focusedSlot, setFocusedSlot] = useState<GridSlot | null>(null);
+  const cursorRef = useRef<HTMLDivElement>(null);
+  const pickerRef = useLatest(slotPicker);
+  const rangeKey = `${columns[0]?.getTime()}:${dayCount}`;
+
+  useEffect(() => {
+    const picker = pickerRef.current;
+    if (!picker) {
+      setFocusedSlot(null);
+      return;
+    }
+    if (cursorRef.current && document.activeElement === cursorRef.current) {
+      const next = picker.first();
+      setFocusedSlot(next);
+      picker.announce(next);
+    } else {
+      setFocusedSlot(null);
+    }
+  }, [rangeKey, pickerRef]);
+
+  const revealCursor = useCallback(() => {
+    requestAnimationFrame(() =>
+      cursorRef.current?.scrollIntoView?.({ block: "nearest" }),
+    );
+  }, []);
+
+  const onCursorFocus = useCallback(() => {
+    const picker = pickerRef.current;
+    if (!picker) return;
+    const next = picker.first();
+    setFocusedSlot(next);
+    picker.announce(next);
+    if (next) revealCursor();
+  }, [pickerRef, revealCursor]);
+
+  const onCursorBlur = useCallback(() => {
+    setFocusedSlot(null);
+  }, []);
+
+  const onCursorKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLDivElement>) => {
+      const picker = pickerRef.current;
+      if (!picker || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (
+        e.key === "ArrowUp" ||
+        e.key === "ArrowDown" ||
+        e.key === "ArrowLeft" ||
+        e.key === "ArrowRight" ||
+        e.key === "Home" ||
+        e.key === "End"
+      ) {
+        e.preventDefault();
+        const next = focusedSlot ? picker.step(focusedSlot, e.key) : picker.first();
+        if (next) {
+          setFocusedSlot(next);
+          picker.announce(next);
+          revealCursor();
+        } else if (!focusedSlot) {
+          picker.announce(null);
+        }
+        return;
+      }
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusedSlot) picker.pick(focusedSlot);
+        return;
+      }
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setFocusedSlot(null);
+        cursorRef.current?.blur();
+      }
+    },
+    [focusedSlot, pickerRef, revealCursor],
+  );
+
   // marquee gets first refusal on the pointerdown; create-drag only if it declines
   const onPointerDown = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
+      setFocusedSlot(null);
       if (selection && marquee.tryStart(e)) return;
       onCanvasPointerDown(e);
     },
@@ -321,12 +407,41 @@ export const WeekGrid = memo(function WeekGrid({
         {slotAt && C.SlotPreview !== NoSlotPreview ? (
           <SlotPreviewLayer
             /* another page under a resting pointer is other days: start over */
-            key={`${columns[0]?.getTime()}:${dayCount}`}
+            key={rangeKey}
             Preview={C.SlotPreview}
             canvasRef={canvasRef}
             dayCount={dayCount}
             slotAt={slotAt}
+            focusedSlot={focusedSlot}
             minutesToPx={g.minutesToPx}
+          />
+        ) : null}
+
+        {slotPicker ? (
+          <div
+            ref={cursorRef}
+            data-cal-slot-cursor
+            role="button"
+            tabIndex={0}
+            aria-label={focusedSlot ? slotPicker.label(focusedSlot) : g.t("grid_slot_picker_label")}
+            onFocus={onCursorFocus}
+            onBlur={onCursorBlur}
+            onKeyDown={onCursorKeyDown}
+            className={
+              focusedSlot
+                ? "pointer-events-none absolute z-4 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                : "pointer-events-none absolute left-0 top-0 size-0 overflow-hidden outline-none"
+            }
+            style={
+              focusedSlot && focusedSlot.dayIndex < dayCount
+                ? {
+                    top: g.minutesToPx(focusedSlot.startMin),
+                    height: g.minutesToPx(focusedSlot.endMin) - g.minutesToPx(focusedSlot.startMin),
+                    left: `${(focusedSlot.dayIndex / dayCount) * 100}%`,
+                    width: `${100 / dayCount}%`,
+                  }
+                : undefined
+            }
           />
         ) : null}
 

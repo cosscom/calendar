@@ -5,7 +5,10 @@
  */
 
 import type { KloqSettings } from "../lib/calendar-config";
+import { slotAllowed, type Constraints } from "../lib/constraints";
 import { snapCell } from "../lib/grid-defaults";
+import { instantAt, instantPlus, parseInstant } from "../lib/instant";
+import type { ViewDescriptor } from "../lib/view";
 
 export interface GridCell {
   col: number;
@@ -19,6 +22,14 @@ export interface GridSlot {
   startMin: number;
   endMin: number;
 }
+
+export type SlotStepKey =
+  | "ArrowUp"
+  | "ArrowDown"
+  | "ArrowLeft"
+  | "ArrowRight"
+  | "Home"
+  | "End";
 
 /**
  * The column and snap cell under a point on a canvas `dayCount` columns wide.
@@ -42,4 +53,115 @@ export function gridCellAt(
     Math.max(g.dayStartMin, snapCell(g.pxToMinutes(point.clientY - rect.top), g.snapMinutes)),
   );
   return { col, startMin };
+}
+
+/** The open slot at `(dayIndex, startMin)`, or `null` when `constraints` refuse it. */
+export function gridSlotAt(
+  view: ViewDescriptor,
+  dayIndex: number,
+  startMin: number,
+  g: KloqSettings,
+  constraints?: Constraints,
+): GridSlot | null {
+  if (dayIndex < 0 || dayIndex >= view.dayCount) return null;
+  const endMin = startMin + g.defaultEventMinutes;
+  if (startMin < g.dayStartMin || endMin > g.dayEndMin) return null;
+  const start = instantAt(view, dayIndex, startMin, g.displayZone);
+  const slot = {
+    start: new Date(parseInstant(start)),
+    end: new Date(parseInstant(instantPlus(start, g.defaultEventMinutes, g.displayZone))),
+    allDay: false as const,
+  };
+  if (constraints && !slotAllowed(constraints, slot)) return null;
+  return { slot, dayIndex, startMin, endMin };
+}
+
+function scanDay(
+  view: ViewDescriptor,
+  dayIndex: number,
+  from: number,
+  to: number,
+  delta: number,
+  g: KloqSettings,
+  constraints?: Constraints,
+): GridSlot | null {
+  for (let min = from; delta > 0 ? min <= to : min >= to; min += delta) {
+    const found = gridSlotAt(view, dayIndex, min, g, constraints);
+    if (found) return found;
+  }
+  return null;
+}
+
+function closestOpenInDay(
+  view: ViewDescriptor,
+  dayIndex: number,
+  targetMin: number,
+  g: KloqSettings,
+  constraints?: Constraints,
+): GridSlot | null {
+  const step = g.snapMinutes;
+  const last = g.dayEndMin - g.defaultEventMinutes;
+  const clamped = Math.max(g.dayStartMin, Math.min(last, targetMin));
+  const exact = gridSlotAt(view, dayIndex, clamped, g, constraints);
+  if (exact) return exact;
+  const maxOffset = Math.max(clamped - g.dayStartMin, last - clamped);
+  for (let offset = step; offset <= maxOffset; offset += step) {
+    const earlier = gridSlotAt(view, dayIndex, clamped - offset, g, constraints);
+    if (earlier) return earlier;
+    const later = gridSlotAt(view, dayIndex, clamped + offset, g, constraints);
+    if (later) return later;
+  }
+  return null;
+}
+
+/** First open slot in reading order across the visible days, or `null` when every cell is refused. */
+export function firstOpenSlot(
+  view: ViewDescriptor,
+  g: KloqSettings,
+  constraints?: Constraints,
+): GridSlot | null {
+  const last = g.dayEndMin - g.defaultEventMinutes;
+  for (let day = 0; day < view.dayCount; day++) {
+    const found = scanDay(view, day, g.dayStartMin, last, g.snapMinutes, g, constraints);
+    if (found) return found;
+  }
+  return null;
+}
+
+/** Next open slot from `current` in the direction of `key`, or `null` at the boundary. */
+export function stepOpenSlot(
+  current: GridSlot,
+  key: SlotStepKey,
+  view: ViewDescriptor,
+  g: KloqSettings,
+  constraints?: Constraints,
+): GridSlot | null {
+  const step = g.snapMinutes;
+  const last = g.dayEndMin - g.defaultEventMinutes;
+  if (key === "ArrowDown") {
+    return scanDay(view, current.dayIndex, current.startMin + step, last, step, g, constraints);
+  }
+  if (key === "ArrowUp") {
+    return scanDay(
+      view,
+      current.dayIndex,
+      current.startMin - step,
+      g.dayStartMin,
+      -step,
+      g,
+      constraints,
+    );
+  }
+  if (key === "Home") {
+    return scanDay(view, current.dayIndex, g.dayStartMin, last, step, g, constraints);
+  }
+  if (key === "End") {
+    return scanDay(view, current.dayIndex, last, g.dayStartMin, -step, g, constraints);
+  }
+  const dir = key === "ArrowRight" ? 1 : -1;
+  for (let day = current.dayIndex + dir; day >= 0 && day < view.dayCount; day += dir) {
+    const found = closestOpenInDay(view, day, current.startMin, g, constraints);
+    if (found) return found;
+  }
+  return null;
 }

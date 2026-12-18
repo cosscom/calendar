@@ -73,6 +73,8 @@ interface CalendarKeysOpts {
   /** omit and ⌘A/⌘C/⌘X/⌘V/⌘D and ⇧arrows don't fire; ⌥arrows / 1–5 act on `selectedId` alone */
   selection?: KloqSelectionHandle | null;
   keymap?: Keymap;
+  /** Focus the keyboard slot cursor when Up/Down is pressed on a slot-picking grid with no events. */
+  onFocusSlot?: () => void;
 }
 
 const VIEW_ACTIONS: Partial<Record<KeyActionId, KloqView>> = {
@@ -525,6 +527,8 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
         if (first) {
           o.current.select(first.id);
           reveal(first.id);
+        } else {
+          o.current.onFocusSlot?.();
         }
         return;
       }
