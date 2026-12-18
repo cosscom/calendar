@@ -335,3 +335,122 @@ describe("<Kloq allDayLane={false}>", () => {
     expect(container.textContent).toContain("+2 more");
   });
 });
+
+describe("<Kloq creatable={false}> keyboard slot picking", () => {
+  afterEach(cleanup);
+
+  const cursorOf = (container: HTMLElement) =>
+    container.querySelector<HTMLElement>("[data-kloq-live-page] [data-cal-slot-cursor]");
+  const politeOf = (container: HTMLElement) =>
+    container.querySelector<HTMLElement>('[aria-live="polite"]');
+  const flushFrame = () =>
+    act(() => new Promise<void>((done) => requestAnimationFrame(() => done())));
+
+  it("renders a focusable slot cursor only when creatable is false and onSlotClick is set", () => {
+    const onSlotClick = vi.fn();
+    expect(cursorOf(mount([], { creatable: false, onSlotClick }).container)).not.toBeNull();
+    cleanup();
+    expect(cursorOf(mount([], { creatable: true, onSlotClick }).container)).toBeNull();
+    cleanup();
+    expect(cursorOf(mount([], { creatable: false }).container)).toBeNull();
+  });
+
+  it("moves across open slots with arrow keys, announces each time, shows SlotPreview, and picks on Enter/Space", async () => {
+    const onSlotClick = vi.fn();
+    const Preview = vi.fn((props: SlotPreviewProps) => (
+      <div data-testid="kb-preview" data-day={props.dayIndex} data-start={props.startMin} />
+    ));
+    // Open slots: Monday (10th) 9:00 and 10:00 (9:30 disabled), Tuesday (11th) closed, Wednesday (12th) 14:00
+    const constraints = {
+      isSlotDisabled: (slot: { start: Date }) => {
+        const d = slot.start.getDate();
+        const h = slot.start.getHours();
+        const m = slot.start.getMinutes();
+        if (d === 10 && m === 0 && (h === 9 || h === 10)) return false;
+        if (d === 12 && m === 0 && h === 14) return false;
+        return true;
+      },
+    };
+    const { container } = mount([], {
+      creatable: false,
+      onSlotClick,
+      constraints,
+      snapMinutes: 30,
+      defaultEventMinutes: 30,
+      components: { SlotPreview: Preview },
+    });
+
+    const cursor = cursorOf(container)!;
+    act(() => {
+      cursor.focus();
+    });
+    await flushFrame();
+    expect(cursor.getAttribute("aria-label")).toContain("10");
+    expect(politeOf(container)?.textContent).toContain("10");
+    expect(container.querySelector('[data-testid="kb-preview"]')?.getAttribute("data-start")).toBe(
+      String(9 * 60),
+    );
+
+    // ArrowDown skips disabled 9:30 and lands on Monday 10:00
+    act(() => void fireEvent.keyDown(cursor, { key: "ArrowDown" }));
+    expect(container.querySelector('[data-testid="kb-preview"]')?.getAttribute("data-start")).toBe(
+      String(10 * 60),
+    );
+
+    // ArrowRight skips closed Tuesday and lands on Wednesday 14:00
+    act(() => void fireEvent.keyDown(cursor, { key: "ArrowRight" }));
+    await flushFrame();
+    const preview = container.querySelector('[data-testid="kb-preview"]');
+    expect(preview?.getAttribute("data-day")).toBe("2");
+    expect(preview?.getAttribute("data-start")).toBe(String(14 * 60));
+    expect(politeOf(container)?.textContent).toContain("12");
+
+    // Enter picks Wednesday 14:00
+    act(() => void fireEvent.keyDown(cursor, { key: "Enter" }));
+    expect(onSlotClick).toHaveBeenCalledTimes(1);
+    expect(onSlotClick.mock.calls[0][0].start.getDate()).toBe(12);
+    expect(hm(onSlotClick.mock.calls[0][0].start)).toBe("14:00");
+    expect(hm(onSlotClick.mock.calls[0][0].end)).toBe("14:30");
+
+    // ArrowLeft returns to Monday at closest open slot (10:00), Space also picks
+    act(() => void fireEvent.keyDown(cursor, { key: "ArrowLeft" }));
+    act(() => void fireEvent.keyDown(cursor, { key: " " }));
+    expect(onSlotClick).toHaveBeenCalledTimes(2);
+    expect(onSlotClick.mock.calls[1][0].start.getDate()).toBe(10);
+    expect(hm(onSlotClick.mock.calls[1][0].start)).toBe("10:00");
+
+    // Escape clears preview and blurs
+    act(() => void fireEvent.keyDown(cursor, { key: "Escape" }));
+    expect(container.querySelector('[data-testid="kb-preview"]')).toBeNull();
+  });
+
+  it("focuses the slot cursor on ArrowDown from the calendar root when there are no events", () => {
+    const onSlotClick = vi.fn();
+    const { container, root } = mount([], {
+      creatable: false,
+      onSlotClick,
+      snapMinutes: 30,
+    });
+    const cursor = cursorOf(container)!;
+    act(() => void keydown(root, "ArrowDown"));
+    expect(document.activeElement).toBe(cursor);
+  });
+
+  it("announces no available times and ignores Enter when every slot is disabled", async () => {
+    const onSlotClick = vi.fn();
+    const { container } = mount([], {
+      creatable: false,
+      onSlotClick,
+      constraints: { isSlotDisabled: () => true },
+      snapMinutes: 60,
+    });
+    const cursor = cursorOf(container)!;
+    act(() => {
+      cursor.focus();
+    });
+    await flushFrame();
+    expect(politeOf(container)?.textContent).toBe("No available times");
+    act(() => void fireEvent.keyDown(cursor, { key: "Enter" }));
+    expect(onSlotClick).not.toHaveBeenCalled();
+  });
+});

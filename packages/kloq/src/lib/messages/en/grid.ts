@@ -28,4 +28,9 @@ export const grid = {
   "grid_zones_local": "local",
   "grid_zones_tooltip": "Time zones",
   "grid_zones_change": "Change time zones",
+
+  /* keyboard slot picking (`creatable={false}` with `onSlotClick`) */
+  "grid_slot_picker_label": "Pick a time",
+  "grid_slot_name": "{{day}}, {{time}}",
+  "grid_slot_none": "No available times",
 } as const;

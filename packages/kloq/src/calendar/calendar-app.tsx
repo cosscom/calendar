@@ -122,6 +122,8 @@ import {
   announceUndo,
   type WhenRef,
 } from "../lib/announce";
+import { fullDate } from "../lib/event-text";
+import { firstOpenSlot, stepOpenSlot, type GridSlot, type SlotStepKey } from "./grid-slot";
 import { focusAfterRemoval, rovingTarget } from "../lib/roving";
 import { eventKeyOf, selectionOrder } from "../lib/selection";
 import type React from "react";
@@ -1267,6 +1269,31 @@ function CalendarAppInner({
     },
   });
 
+  const focusSlotCursor = useCallback(() => {
+    const cursors = rootRef.current?.querySelectorAll<HTMLElement>("[data-cal-slot-cursor]");
+    [...(cursors ?? [])].find((el) => !el.closest("[inert]"))?.focus();
+  }, [rootRef]);
+
+  const slotPicker = useMemo(() => {
+    if (g.creatable || !onSlotClick) return undefined;
+    const label = (slot: GridSlot | null) => {
+      if (!slot) return g.t("grid_slot_none");
+      const day = view.days[slot.dayIndex];
+      return g.t("grid_slot_name", {
+        day: day ? fullDate(day, g.locale) : "",
+        time: g.formatRange(slot.startMin, slot.endMin),
+      });
+    };
+    return {
+      first: () => firstOpenSlot(view, g, resolvedConstraints),
+      step: (current: GridSlot, key: SlotStepKey) =>
+        stepOpenSlot(current, key, view, g, resolvedConstraints),
+      pick: (slot: GridSlot) => onSlotClick(slot.slot),
+      announce: (slot: GridSlot | null) => announce(label(slot)),
+      label,
+    };
+  }, [g, onSlotClick, view, resolvedConstraints, announce]);
+
   useCalendarKeys({
     rootRef,
     globalShortcuts,
@@ -1304,6 +1331,7 @@ function CalendarAppInner({
     goToday,
     switchView,
     selection: speakingSelection,
+    onFocusSlot: slotPicker && isTimeGrid ? focusSlotCursor : undefined,
   });
 
   useEffect(() => watchSystemScheme(), []);
@@ -1625,6 +1653,7 @@ function CalendarAppInner({
                     onCanvasDoubleClick={onCanvasDoubleClick}
                     onEventPointerDown={onEventPointerDown}
                     slotAt={previewSlotAt}
+                    slotPicker={slotPicker}
                     selectedId={selectedId}
                     workingHours={workingHours}
                     days={view.days}
