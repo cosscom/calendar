@@ -98,7 +98,7 @@ function Stepper({
         disabled={!canPrevious}
         onClick={() => onStep(-1)}
       >
-        <ChevronLeft />
+        <ChevronLeft className="rtl:rotate-180" />
       </Button>
       <output
         className={cn(
@@ -115,7 +115,7 @@ function Stepper({
         disabled={!canNext}
         onClick={() => onStep(1)}
       >
-        <ChevronRight />
+        <ChevronRight className="rtl:rotate-180" />
       </Button>
     </div>
   );

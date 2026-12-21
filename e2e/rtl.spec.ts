@@ -74,8 +74,26 @@ test.describe("right to left", () => {
     const previous = frame.getByRole("button", { name: /^Previous week/ });
     const next = frame.getByRole("button", { name: /^Next week/ });
     expect((await previous.boundingBox())!.x).toBeGreaterThan((await next.boundingBox())!.x);
-    await expect(previous.locator("svg")).toHaveClass(/chevron-right/);
-    await expect(next.locator("svg")).toHaveClass(/chevron-left/);
+    // left and right chevrons, turned around by CSS
+    await expect(previous.locator("svg")).toHaveClass(/chevron-left/);
+    await expect(previous.locator("svg")).toHaveCSS("rotate", "180deg");
+    await expect(next.locator("svg")).toHaveClass(/chevron-right/);
+    await expect(next.locator("svg")).toHaveCSS("rotate", "180deg");
+  });
+
+  test("a live switch of direction turns the week and the chevrons around", async ({ page }) => {
+    const frame = await open(page);
+    const row = frame.locator("[data-pager-row]");
+    const live = frame.locator("[data-kloq-live-page]");
+    const previous = frame.getByRole("button", { name: /^Previous week/ }).locator("svg");
+    await frame.getByText("Left to right", { exact: true }).click();
+    await expect.poll(async () => (await headers(frame))[0].x < (await headers(frame))[6].x).toBe(true);
+    await expect(previous).toHaveCSS("rotate", "none");
+    await frame.getByText("Right to left", { exact: true }).click();
+    await expect.poll(async () => (await headers(frame))[0].x > (await headers(frame))[6].x).toBe(true);
+    await expect(previous).toHaveCSS("rotate", "180deg");
+    // the live page still fills the row
+    await expect.poll(async () => Math.round((await live.boundingBox())!.x - (await row.boundingBox())!.x)).toBe(0);
   });
 
   test("a dragged event lands on the day under the pointer", async ({ page }) => {

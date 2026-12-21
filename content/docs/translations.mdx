@@ -227,9 +227,9 @@ and year grids mirror too.
 
 <RightToLeftDemo />
 
-The direction is read from the page, not passed in. The calendar reads it as it
-mounts, so to switch a mounted calendar to the other direction, remount it: a
-`key` that changes with `dir`, as the demo above does.
+The direction is read from the page, not passed in, and read each time it is
+needed: change `dir` around a mounted calendar, as the demo above does, and the
+next swipe, drag, key or step follows it.
 
 The resource timeline (`view="timeline"`) still lays time out left to right.
 

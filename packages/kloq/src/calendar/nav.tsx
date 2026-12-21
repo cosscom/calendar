@@ -154,12 +154,6 @@ export function CalendarNav({
   const current = viewName(viewSetting, t);
   const titleRef = useRef<HTMLSpanElement>(null);
   const lastTitle = useRef(title);
-  const navRef = useRef<HTMLDivElement>(null);
-  // right to left, the next range is on the left: the chevrons and slides flip
-  const [rtl, setRtl] = useState(false);
-  useLayoutEffect(() => {
-    if (navRef.current) setRtl(isRtl(navRef.current));
-  }, []);
 
   // a shorter date before an ellipsis: measure every form against the slot, before paint
   useLayoutEffect(() => {
@@ -188,7 +182,8 @@ export function CalendarNav({
     if (lastTitle.current === title) return;
     lastTitle.current = title;
     if (prefersReducedMotion() || !lastStep) return;
-    const dx = (rtl ? -lastStep : lastStep) * 8;
+    // right to left, the next range lies to the left
+    const dx = (isRtl(node) ? -lastStep : lastStep) * 8;
     node.animate(
       [
         { transform: `translateX(${dx}px)`, opacity: 0 },
@@ -196,15 +191,15 @@ export function CalendarNav({
       ],
       { duration: ms(200), easing: EASE_OUT },
     );
-  }, [title, lastStep, rtl]);
+  }, [title, lastStep]);
 
   return (
     // steppers lead and the title takes the slack, so nothing before the title ever moves.
     // No `min-w-0`: the nav keeps its own minimum, and a host toolbar wraps around it instead
-    <div ref={navRef} className={cn("flex flex-auto items-center gap-2", className)}>
+    <div className={cn("flex flex-auto items-center gap-2", className)}>
       <div className="flex shrink-0 items-center">
-        <StepButton dir={-1} rtl={rtl} view={viewSetting} onStep={onStep} hint={resolvedKeys.byAction["prev-period"]} />
-        <StepButton dir={1} rtl={rtl} view={viewSetting} onStep={onStep} hint={resolvedKeys.byAction["next-period"]} />
+        <StepButton dir={-1} view={viewSetting} onStep={onStep} hint={resolvedKeys.byAction["prev-period"]} />
+        <StepButton dir={1} view={viewSetting} onStep={onStep} hint={resolvedKeys.byAction["next-period"]} />
       </div>
 
       {/* phone width: Today lives in the title's popover */}
@@ -324,27 +319,32 @@ export function CalendarNav({
 
 function StepButton({
   dir,
-  rtl,
   view,
   onStep,
   hint,
 }: {
   dir: StepDirection;
-  rtl: boolean;
   view: KloqView;
   onStep: (dir: StepDirection) => void;
   hint?: string | null;
 }) {
   const { t } = useKloqSettings();
   const label = stepLabel(view, dir, t);
-  const leftward = dir < 0 !== rtl;
-  const Icon = leftward ? ChevronLeft : ChevronRight;
+  const Icon = dir < 0 ? ChevronLeft : ChevronRight;
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  // the arrow key that steps this way, read as the tooltip opens: a page can change its direction live
+  const [rtl, setRtl] = useState(false);
 
   return (
-    <Tooltip>
+    <Tooltip
+      onOpenChange={(open) => {
+        if (open && buttonRef.current) setRtl(isRtl(buttonRef.current));
+      }}
+    >
       <TooltipTrigger
         render={
           <Button
+            ref={buttonRef}
             variant="ghost"
             size="icon-xs"
             aria-label={label}
@@ -353,23 +353,19 @@ function StepButton({
               const icon = (e.currentTarget as HTMLElement).querySelector("svg");
               if (icon && !prefersReducedMotion())
                 icon.animate(
-                  [
-                    { transform: "none" },
-                    { transform: `translateX(${leftward ? -3 : 3}px)` },
-                    { transform: "none" },
-                  ],
+                  [{ transform: "none" }, { transform: `translateX(${dir * 3}px)` }, { transform: "none" }],
                   { duration: ms(220), easing: EASE_OUT },
                 );
               onStep(dir);
             }}
           >
-            <Icon />
+            <Icon className="rtl:rotate-180" />
           </Button>
         }
       />
       <TooltipPopup>
         <span className="flex items-center gap-1.5">
-          {label} <Kbd>{hint ? displayKey(hint, t) : leftward ? "←" : "→"}</Kbd>
+          {label} <Kbd>{hint ? displayKey(hint, t) : dir < 0 !== rtl ? "←" : "→"}</Kbd>
         </span>
       </TooltipPopup>
     </Tooltip>

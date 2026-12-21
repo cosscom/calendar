@@ -33,8 +33,7 @@ export function RightToLeftDemo() {
           </SegmentedControl>
         </div>
       </StatusBar>
-      {/* keyed: the calendar reads its direction when it mounts */}
-      <div key={dir} dir={dir} className="h-120 bg-background">
+      <div dir={dir} className="h-120 bg-background">
         <LiveKloq
           toolbar
           persistence={false}

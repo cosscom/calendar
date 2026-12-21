@@ -24,10 +24,10 @@ const at = (day: number, hour: number, minute = 0) => ({
   clientY: (hour + minute / 60) * HOUR,
 });
 
-function mount(events: CalEvent[], extra: KloqProps = {}, children?: React.ReactNode) {
+function mount(events: CalEvent[], extra: KloqProps = {}, children?: React.ReactNode, dir = "rtl") {
   const onEventsChange = vi.fn<(next: CalEvent[]) => void>();
   const r = render(
-    <div dir="rtl" style={{ height: 800 }}>
+    <div dir={dir} style={{ height: 800 }}>
       <Kloq
         events={events}
         onEventsChange={onEventsChange}
@@ -63,7 +63,8 @@ function mount(events: CalEvent[], extra: KloqProps = {}, children?: React.React
   };
   const key = (name: string, mods: Parameters<typeof keydown>[2] = {}) => act(() => void keydown(root, name, mods));
   const latest = (id: string) => onEventsChange.mock.calls.at(-1)?.[0].find((event) => event.id === id);
-  return { ...r, root, canvas: canvas!, onEventsChange, press, move, release, hover, key, latest };
+  const turn = (next: string) => r.container.firstElementChild!.setAttribute("dir", next);
+  return { ...r, root, canvas: canvas!, onEventsChange, press, move, release, hover, key, latest, turn };
 }
 
 const day = (event: CalEvent | undefined) => event && new Date(parseInstant(event.start)).getDate();
@@ -161,19 +162,54 @@ describe("<Kloq> keys right to left", () => {
     act(() => void fireEvent.keyDown(cursor, { key: "Enter" }));
     expect(onSlotClick.mock.calls[0][0].start.getDate()).toBe(11);
   });
+});
 
-  it("points the toolbar's previous chevron right and its next chevron left", () => {
-    const { container } = mount(
-      [],
-      {},
-      <KloqToolbar>
-        <KloqNav />
-      </KloqToolbar>,
-    );
+describe("<Kloq> toolbar after a live change of direction", () => {
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  const toolbar = (
+    <KloqToolbar>
+      <KloqNav />
+    </KloqToolbar>
+  );
+
+  it("points the chevrons the way the page reads now, not the way it read at mount", () => {
+    const { container, turn } = mount([], {}, toolbar);
+    turn("ltr");
     const previous = container.querySelector('[aria-label="Previous week"] svg')!;
     const next = container.querySelector('[aria-label="Next week"] svg')!;
-    expect(previous.getAttribute("class")).toContain("chevron-right");
-    expect(next.getAttribute("class")).toContain("chevron-left");
+    // a CSS turn, so it follows `dir` without a render
+    expect(previous.getAttribute("class")).toContain("chevron-left");
+    expect(previous.getAttribute("class")).toContain("rtl:rotate-180");
+    expect(next.getAttribute("class")).toContain("chevron-right");
+    expect(next.getAttribute("class")).toContain("rtl:rotate-180");
+  });
+
+  it("slides the title in from the left for the next range once the page turns right to left", () => {
+    // the 28th: the next week is in September, so the title changes
+    const { container, turn } = mount([], { date: undefined, defaultDate: new Date(2026, 7, 28) }, toolbar, "ltr");
+    turn("rtl");
+    const animate = vi.spyOn(Element.prototype, "animate");
+    act(() => container.querySelector<HTMLButtonElement>('[aria-label="Next week"]')!.click());
+    const moves = animate.mock.calls.flatMap(([frames]) => (Array.isArray(frames) ? frames.map((frame) => frame.transform) : []));
+    expect(moves).toContain("translateX(-8px)");
+    expect(moves).not.toContain("translateX(8px)");
+  });
+
+  it("hints → for the previous range once the page turns right to left", async () => {
+    const { container, turn } = mount([], {}, toolbar, "ltr");
+    turn("rtl");
+    const previous = container.querySelector<HTMLElement>('[aria-label="Previous week"]')!;
+    await act(async () => {
+      fireEvent.pointerEnter(previous, { pointerType: "mouse" });
+      fireEvent.mouseEnter(previous);
+      fireEvent.mouseMove(previous);
+      await new Promise((done) => setTimeout(done, 800));
+    });
+    expect(document.querySelector('[data-slot="tooltip-popup"] kbd, [role="tooltip"] kbd')?.textContent).toBe("→");
   });
 });
 

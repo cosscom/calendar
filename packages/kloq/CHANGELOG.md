@@ -69,12 +69,12 @@ anything that does is listed under **Changed**.
 - **Right to left.** Inside `dir="rtl"`, the day, week and n-day views run from the right: the
   first day is the rightmost column, the time gutter sits on the right, and a swipe or scroll to
   the left pages forward. Hover, click, drag-create, move, resize, the all-day lane and marquee
-  selection count columns from the right. The direction is read from the grid when a gesture
-  starts. The timeline still lays time out left to right.
+  selection count columns from the right. The direction is read where it is used, so a page can
+  change `dir` around a mounted calendar. The timeline still lays time out left to right.
 - **← and → follow the reading direction.** Right to left, ← steps to the next day and → to the
   day before: paging, moving and resizing a selected event with ⌥ and ⇧, the keyboard slot
-  picker, and focus in the month and year grids. The toolbar's chevrons point the way the dates
-  move.
+  picker, and focus in the month and year grids. The toolbar's chevrons and the month picker's
+  year chevrons are turned around by CSS (`rtl:rotate-180`), so they point the way the dates move.
 - `gridBox` and the `GridBox` type: a canvas's box with its direction, for `gridCellAt`.
 
 ### Changed

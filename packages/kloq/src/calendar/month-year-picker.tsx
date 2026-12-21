@@ -84,7 +84,7 @@ export function MonthYearPicker({
             aria-label={t("nav_picker_go_to_year", { year: yearName(year - 1, locale) })}
             onClick={() => setYear((y) => y - 1)}
           >
-            <ChevronLeft />
+            <ChevronLeft className="rtl:rotate-180" />
           </Button>
           <span className="text-sm font-medium tabular-nums">{yearName(year, locale)}</span>
           <Button
@@ -93,7 +93,7 @@ export function MonthYearPicker({
             aria-label={t("nav_picker_go_to_year", { year: yearName(year + 1, locale) })}
             onClick={() => setYear((y) => y + 1)}
           >
-            <ChevronRight />
+            <ChevronRight className="rtl:rotate-180" />
           </Button>
         </div>
 
