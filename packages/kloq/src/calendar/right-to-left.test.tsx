@@ -8,6 +8,7 @@ import { Kloq } from "../kloq";
 import { parseInstant, type CalEvent } from "../lib/calendar-types";
 import { resetMotion, setMotion } from "../lib/springs";
 import { ANCHOR, keydown, timed } from "../test/fixtures";
+import { captureSnapshot, playRangeSlide, playViewMorph } from "./view-morph";
 
 /**
  * The calendar in a right-to-left page: the week runs from the right, so Monday's column is the
@@ -238,6 +239,47 @@ describe("<Kloq> command palette right to left", () => {
   });
 });
 
+describe("view transitions right to left", () => {
+  const box = (left: number, top: number, width: number, height: number) =>
+    ({ x: left, y: top, left, top, width, height, right: left + width, bottom: top + height, toJSON: () => ({}) }) as DOMRect;
+
+  function surface() {
+    const root = document.body.appendChild(document.createElement("div"));
+    root.setAttribute("dir", "rtl");
+    const region = root.appendChild(document.createElement("div"));
+    region.setAttribute("role", "region");
+    const block = region.appendChild(document.createElement("div"));
+    block.dataset.calEvent = "standup";
+    block.style.position = "absolute";
+    block.style.insetInlineStart = "calc(42% + 2px)";
+    region.getBoundingClientRect = () => box(0, 0, 1000, 800);
+    return { root, region, block };
+  }
+
+  afterEach(() => {
+    document.body.replaceChildren();
+    vi.restoreAllMocks();
+  });
+
+  it("flies a block's ghost from where it is drawn, not from its inline start", () => {
+    const { root, region, block } = surface();
+    block.getBoundingClientRect = () => box(600, 100, 300, 60);
+    const before = captureSnapshot(root);
+    block.getBoundingClientRect = () => box(400, 100, 130, 60);
+    playViewMorph(root, before);
+    const ghost = region.querySelector<HTMLElement>("[data-cal-morph] > *")!;
+    expect(ghost.style.left).toBe("400px");
+    expect(ghost.style.insetInlineStart).toBe("");
+  });
+
+  it("slides the next range in from the left", () => {
+    const { region } = surface();
+    const animate = vi.spyOn(region, "animate");
+    playRangeSlide(region, 1);
+    expect((animate.mock.calls[0][0] as Keyframe[])[0].transform).toBe("translateX(-12px)");
+  });
+});
+
 describe("<Kloq> month view right to left", () => {
   afterEach(cleanup);
 
@@ -247,6 +289,21 @@ describe("<Kloq> month view right to left", () => {
     // Tuesday is the second column of a week that starts on Monday
     expect(chip.style.insetInlineStart).toBe("calc(14.2857% + 3px)");
     expect(chip.style.left).toBe("");
+  });
+
+  it("lifts a dragged chip from where it is drawn, not from its inline start", () => {
+    document.elementsFromPoint ??= () => [];
+    const { container } = mount([timed("tue", 1, 9, 10)], { view: "month" });
+    const chip = container.querySelector<HTMLElement>('[data-cal-event="tue"]')!;
+    act(() => {
+      fireEvent.pointerDown(chip, { button: 0, pointerId: 1, clientX: 300, clientY: 200 });
+      fireEvent.pointerMove(chip, { pointerId: 1, clientX: 340, clientY: 200 });
+    });
+    const lift = document.querySelector<HTMLElement>("[data-cal-lift]")!;
+    // a kept inline start would resolve to `right` and win over the lift's `left`
+    expect(lift.style.position).toBe("fixed");
+    expect(lift.style.insetInlineStart).toBe("");
+    act(() => void fireEvent.pointerCancel(chip, { pointerId: 1 }));
   });
 
   it("← moves focus to the next day", () => {

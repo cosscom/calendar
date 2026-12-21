@@ -70,7 +70,9 @@ anything that does is listed under **Changed**.
   first day is the rightmost column, the time gutter sits on the right, and a swipe or scroll to
   the left pages forward. Hover, click, drag-create, move, resize, the all-day lane and marquee
   selection count columns from the right. The direction is read where it is used, so a page can
-  change `dir` around a mounted calendar. The timeline still lays time out left to right.
+  change `dir` around a mounted calendar. A view change flies each block from where it is drawn,
+  and a step slides the new range in from the side it lies on. The timeline still lays time out
+  left to right.
 - **← and → follow the reading direction.** Right to left, ← steps to the next day and → to the
   day before: paging, moving and resizing a selected event with ⌥ and ⇧, the keyboard slot
   picker, and focus in the month and year grids. The step chevrons and back arrows — the
@@ -127,7 +129,8 @@ anything that does is listed under **Changed**.
 
 - **Month view right to left.** A multi-day chip was drawn under the mirrored day with its square
   end on the wrong side, "+N more" sat on the day number's side, and the cell borders were on the
-  wrong edge. They now follow the reading direction.
+  wrong edge. They now follow the reading direction, and a dragged chip lifts from where it is
+  drawn.
 - The entrance no longer flashes scrollbars in a container that hugs its rows. Blocks start 6px
   low and rise into place; one that sits against the scroller's floor now fades in without the
   rise, so the entrance cannot make the scroll area taller.

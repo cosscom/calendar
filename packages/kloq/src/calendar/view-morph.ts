@@ -2,6 +2,7 @@
 import { EASE_OUT, SPRING, ms, prefersReducedMotion } from "../lib/springs";
 import { masterIdOf } from "../lib/recurrence";
 import type { StepDirection } from "../lib/navigation";
+import { isRtl } from "../lib/inline-direction";
 
 export interface Snapshot {
   rects: Map<string, DOMRect>;
@@ -54,6 +55,8 @@ function ghostOf(el: HTMLElement, now: DOMRect, stage: DOMRect, hatch: string | 
   ghost.setAttribute("inert", "");
   Object.assign(ghost.style, {
     position: "absolute",
+    // placed physically; a kept inline start would resolve to `right` right to left and win over `left`
+    insetInlineStart: "",
     left: `${now.left - stage.left}px`,
     top: `${now.top - stage.top}px`,
     width: `${now.width}px`,
@@ -163,9 +166,11 @@ export function playViewMorph(root: HTMLElement | null, before: Snapshot) {
 // Range step: a slide, not the view morph — a step swaps the whole event set, so blocks don't correspond.
 export function playRangeSlide(surface: HTMLElement | null, dir: StepDirection) {
   if (!surface || prefersReducedMotion()) return;
+  // right to left, the next range lies to the left
+  const dx = (isRtl(surface) ? -dir : dir) * 12;
   surface.animate(
     [
-      { transform: `translateX(${dir * 12}px)`, opacity: 0.4 },
+      { transform: `translateX(${dx}px)`, opacity: 0.4 },
       { transform: "none", opacity: 1 },
     ],
     { duration: ms(220), easing: EASE_OUT },

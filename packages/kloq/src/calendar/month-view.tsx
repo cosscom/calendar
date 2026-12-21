@@ -579,6 +579,8 @@ const MonthChipBar = memo(function MonthChipBar({
     lift.tabIndex = -1;
     Object.assign(lift.style, {
       position: "fixed",
+      // placed physically; a kept inline start would resolve to `right` right to left and win over `left`
+      insetInlineStart: "",
       left: `${rect.left}px`,
       top: `${rect.top}px`,
       width: `${rect.width}px`,
