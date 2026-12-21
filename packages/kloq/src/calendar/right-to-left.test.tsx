@@ -213,6 +213,31 @@ describe("<Kloq> toolbar after a live change of direction", () => {
   });
 });
 
+describe("<Kloq> command palette right to left", () => {
+  afterEach(cleanup);
+
+  const row = (label: string) =>
+    Array.from(document.querySelectorAll<HTMLElement>('[role="option"]')).find((el) => el.textContent?.includes(label))!;
+
+  it("hints and points the range rows the way their arrow keys step", () => {
+    const { container, key } = mount(
+      [],
+      {},
+      <KloqToolbar>
+        <KloqNav />
+      </KloqToolbar>,
+    );
+    act(() => container.querySelector<HTMLElement>('[aria-label="Next week"]')!.focus());
+    key("k", { metaKey: true });
+    const previous = row("Previous range");
+    const next = row("Next range");
+    expect(previous.querySelector("kbd")?.textContent).toBe("→");
+    expect(previous.querySelector("svg")?.getAttribute("class")).toContain("chevron-right");
+    expect(next.querySelector("kbd")?.textContent).toBe("←");
+    expect(next.querySelector("svg")?.getAttribute("class")).toContain("chevron-left");
+  });
+});
+
 describe("<Kloq> month view right to left", () => {
   afterEach(cleanup);
 

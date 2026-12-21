@@ -75,6 +75,7 @@ anything that does is listed under **Changed**.
   day before: paging, moving and resizing a selected event with ⌥ and ⇧, the keyboard slot
   picker, and focus in the month and year grids. The toolbar's chevrons and the month picker's
   year chevrons are turned around by CSS (`rtl:rotate-180`), so they point the way the dates move.
+  The ⌘K palette's range rows show the arrow key that steps each way, and its rows mirror.
 - `gridBox` and the `GridBox` type: a canvas's box with its direction, for `gridCellAt`.
 
 ### Changed

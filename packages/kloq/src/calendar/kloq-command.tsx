@@ -79,6 +79,7 @@ import {
   type KeyActionId,
   type Keymap,
 } from "../lib/keymap";
+import { isRtl } from "../lib/inline-direction";
 import { QuickAddInput } from "./quick-add-input";
 import { MoveToInput } from "./move-to-input";
 import {
@@ -249,6 +250,8 @@ function CommandMenuBody({
   const [root] = useState<ParentNode>(
     () => document.activeElement?.closest("[data-kloq-root]") ?? document,
   );
+  // right to left, → steps back: the range rows point the way their arrow key does
+  const [rtl] = useState(() => isRtl(root instanceof Element ? root : document.documentElement));
   // the palette restores focus to where it came from unless focus has moved on; a command that
   // selects an event moves it to that event's block
   const selectEvent = (e: CalEvent) => {
@@ -401,8 +404,8 @@ function CommandMenuBody({
           id: "range:prev",
           keywords: "previous range back week day month earlier",
           label: keyActionLabel("prev-period", g.t),
-          hint: "←",
-          icon: <ChevronLeft />,
+          hint: rtl ? "→" : "←",
+          icon: rtl ? <ChevronRight /> : <ChevronLeft />,
           group: "Navigation",
           order: 100,
           run: () => cb.current.onStepRange?.(-1),
@@ -411,8 +414,8 @@ function CommandMenuBody({
           id: "range:next",
           keywords: "next range forward week day month later",
           label: keyActionLabel("next-period", g.t),
-          hint: "→",
-          icon: <ChevronRight />,
+          hint: rtl ? "←" : "→",
+          icon: rtl ? <ChevronLeft /> : <ChevronRight />,
           group: "Navigation",
           order: 101,
           run: () => cb.current.onStepRange?.(1),
@@ -540,6 +543,7 @@ function CommandMenuBody({
     themeId,
     movableTitle,
     canStep,
+    rtl,
     hasView,
     toggleDesignMode,
     g.t,
@@ -843,13 +847,13 @@ function CommandMenuBody({
                     disabled={a.disabled}
                     onClick={() => run(a)}
                   >
-                    <span className="mr-2 flex size-4 shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-4">
+                    <span className="me-2 flex size-4 shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-4">
                       {a.icon}
                     </span>
                     <span className="flex-1 truncate">
                       {a.label}
                       {a.meta ? (
-                        <span className="ml-2 text-muted-foreground text-xs">
+                        <span className="ms-2 text-muted-foreground text-xs">
                           {a.meta}
                         </span>
                       ) : null}
@@ -857,18 +861,18 @@ function CommandMenuBody({
                     {a.checked ? (
                       <Check
                         aria-hidden
-                        className="ml-2 size-4 shrink-0 text-muted-foreground"
+                        className="ms-2 size-4 shrink-0 text-muted-foreground"
                       />
                     ) : null}
                     {a.nested && !a.checked ? (
                       <ChevronRight
                         aria-hidden
-                        className="ml-2 size-4 shrink-0 text-muted-foreground"
+                        className="ms-2 size-4 shrink-0 text-muted-foreground rtl:rotate-180"
                       />
                     ) : null}
                     {a.hint ? (
                       <KbdKeys
-                        className="ml-2 in-data-highlighted:*:bg-background"
+                        className="ms-2 in-data-highlighted:*:bg-background"
                         keys={typeof a.hint === "string" ? [a.hint] : a.hint}
                       />
                     ) : null}
@@ -915,7 +919,7 @@ export function SurfaceHeader({
         className="font-normal text-muted-foreground"
         onClick={onBack}
       >
-        <ArrowLeft />
+        <ArrowLeft className="rtl:rotate-180" />
         {g.t("palette_back")}
       </Button>
       <span className="min-w-0 truncate font-medium text-sm">{title}</span>
