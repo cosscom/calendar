@@ -44,6 +44,8 @@ import { SPRING, SPRING_MS, RESIZE_SPRING, ms, prefersReducedMotion } from "../l
 import { MINUTES_PER_DAY } from "../lib/date-math";
 import { autoScrollDelta } from "../lib/edge-autoscroll";
 import { useLatest } from "../lib/use-latest";
+import { columnAt, isRtl } from "./grid-slot";
+import { startOffset } from "./time-grid-pager";
 
 import { EDGE_ZONE, EDGE_MAX_V, EASE, LABEL_FLIP_H, LANE_ROW_H, RESIZE_PUSH, ALIGN_PX, TOUCH_THRESHOLD_PX, BASEUI_LONG_PRESS_MOVE_PX, TOUCH_CREATE_MIN } from "../lib/drag-engine/constants";
 import { capturePointer, landCommit, segmentSiblings, setAttr, setLift, setStyle, setText, setTransformAll, animateAll, springHomeFrom, liftFrom, LIFT_REST } from "../lib/drag-engine/dom";
@@ -69,6 +71,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
     refused: false,
     refusedSaid: false,
     alignCands: null,
+    rtl: false,
   };
 
   const vc = () => optsRef.current.view.dayCount;
@@ -94,8 +97,10 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
     return { lane, rect, colWidth };
   };
 
-  const dayFromX = (x: number, rect: DOMRect, colWidth: number) =>
-    Math.max(0, Math.min(vc() - 1, Math.floor((x - rect.left) / colWidth)));
+  const dayFromX = (x: number, rect: DOMRect) => columnAt({ left: rect.left, width: rect.width, rtl: s.rtl }, x, vc());
+
+  /** A distance along the inline axis as a physical `translate` x. */
+  const physX = (dx: number) => (s.rtl ? -dx : dx);
 
   const spanPx = (startDay: number, endDay: number, colWidth: number) => ({
     left: startDay * colWidth + 2,
@@ -104,7 +109,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
 
   /** the React-managed calc() styles a chip must be restored to */
   const chipStyles = (startDay: number, endDay: number) => ({
-    left: `calc(${(startDay / vc()) * 100}% + 2px)`,
+    insetInlineStart: `calc(${(startDay / vc()) * 100}% + 2px)`,
     width: `calc(${((endDay - startDay + 1) / vc()) * 100}% - 5px)`,
   });
 
@@ -322,8 +327,8 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
     if (!draft) return;
 
     // into the lane promotes to all-day; crossing columns inside the grid means "on into that day"
-    const { rect: canvasRect, colWidth } = geom();
-    const overDay = dayFromX(s.pointer.x, canvasRect, colWidth);
+    const { rect: canvasRect } = geom();
+    const overDay = dayFromX(s.pointer.x, canvasRect);
     d.curDay =
       d.mode === "allday" ? guardLaneCreate(d, d.dayIndex, overDay) : overDay;
     const lane = optsRef.current.laneRef.current;
@@ -362,7 +367,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
       if (Math.abs(targetTop - d.vTop) < 0.5) d.vTop = targetTop;
       if (Math.abs(targetH - d.vHeight) < 0.5) d.vHeight = targetH;
     }
-    draft.style.left = `${d.dayIndex * (100 / vc())}%`;
+    draft.style.insetInlineStart = `${d.dayIndex * (100 / vc())}%`;
     draft.style.width = `calc(${100 / vc()}% - 5px)`;
     // past midnight the draft pins to its day's edge; the remainder is a ghost in the next column
     const over =
@@ -384,7 +389,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
       }
       const c = d.overflow;
       const dir = t.endMin > MINUTES_PER_DAY ? 1 : -1;
-      c.style.left = `${(d.dayIndex + dir) * (100 / vc())}%`;
+      c.style.insetInlineStart = `${(d.dayIndex + dir) * (100 / vc())}%`;
       c.style.width = `calc(${100 / vc()}% - 5px)`;
       c.style.translate = `0 ${
         dir === 1 ? 0 : g().minutesToPx(MINUTES_PER_DAY - over)
@@ -436,7 +441,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
       if (Math.abs(t.left - d.vLeft) < 0.5) d.vLeft = t.left;
       if (Math.abs(t.width - d.vWidth) < 0.5) d.vWidth = t.width;
     }
-    laneDraft.style.left = `${d.vLeft}px`;
+    laneDraft.style.insetInlineStart = `${d.vLeft}px`;
     laneDraft.style.width = `${d.vWidth}px`;
     const label = laneDraft.querySelector<HTMLElement>("[data-slot=draft-label]");
     if (label) setText(label, formatDaySpan(lo, hi, optsRef.current.view.namesShort, g().t));
@@ -457,14 +462,15 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
     const t = spanPx(lo, hi, colWidth);
     d.vLeft = t.left;
     d.vWidth = t.width;
-    laneDraft.style.left = `${t.left}px`;
+    laneDraft.style.insetInlineStart = `${t.left}px`;
     laneDraft.style.width = `${t.width}px`;
     laneDraft.removeAttribute("hidden");
 
     if (!s.reduced) {
       // the draft chip sits at top: 3px (see [data-cal-lane-draft] css)
+      // `startOffset` is its own inverse: from the inline start back to the left edge
       const toRect = {
-        x: laneRect.left + t.left,
+        x: laneRect.left + startOffset({ offsetLeft: t.left, offsetWidth: t.width }, laneRect.width, s.rtl),
         y: laneRect.top + 3,
         w: t.width,
         h: LANE_ROW_H,
@@ -494,7 +500,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
     const t = createTargets(d);
     d.vTop = g().minutesToPx(t.startMin);
     d.vHeight = g().durationToPx(t.endMin - t.startMin);
-    draft.style.left = `${d.dayIndex * (100 / vc())}%`;
+    draft.style.insetInlineStart = `${d.dayIndex * (100 / vc())}%`;
     draft.style.width = `calc(${100 / vc()}% - 5px)`;
     draft.style.translate = `0 ${d.vTop}px`;
     draft.style.height = `${Math.max(6, d.vHeight)}px`;
@@ -565,7 +571,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
         return;
       }
       el = pressEl(canvas);
-      el.style.left = `${d.dayIndex * colWidth + 1}px`;
+      el.style.insetInlineStart = `${d.dayIndex * colWidth + 1}px`;
       el.style.width = `${colWidth - 5}px`;
       el.style.top = `${g().minutesToPx(startMin)}px`;
       el.style.height = `${g().durationToPx(span)}px`;
@@ -584,7 +590,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
       el = pressEl(lane);
       const { colWidth } = laneGeom();
       const t = spanPx(d.anchorDay, d.anchorDay, colWidth);
-      el.style.left = `${t.left}px`;
+      el.style.insetInlineStart = `${t.left}px`;
       el.style.width = `${t.width}px`;
       el.style.top = "3px";
       el.style.height = `${LANE_ROW_H}px`;
@@ -728,7 +734,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
       id: d.event.id,
       velocity: s.velocity,
       rect: {
-        x: d.originLeft + d.vDx,
+        x: d.originLeft + physX(d.vDx),
         y: d.originTop + d.vDy,
         width: colWidth,
         height: g().durationToPx(duration),
@@ -744,7 +750,6 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
     const { rect, colWidth } = geom();
     const duration = d.event.endMin - d.event.startMin;
     const pointerY = s.pointer.y - rect.top;
-    const pointerX = s.pointer.x - rect.left;
     const rawTop = pointerY - d.grabOffsetY;
     // ⌥ on a move means duplicate, not fine snap
     const rawStart = g().pxToMinutes(rawTop);
@@ -762,7 +767,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
       const aligned = dStart <= dEnd ? aStart! : aEnd! - duration;
       startMin = Math.max(g().dayStartMin, Math.min(g().dayEndMin - duration, aligned));
     }
-    let dayIndex = Math.max(0, Math.min(vc() - 1, Math.floor(pointerX / colWidth)));
+    let dayIndex = dayFromX(s.pointer.x, rect);
 
     if (cs().active) {
       const gesture: ConstraintGesture = d.dup ? "duplicate" : "move";
@@ -786,7 +791,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
     d.targetStartMin = startMin;
     d.targetDayIndex = dayIndex;
     return {
-      dx: dayIndex * colWidth - d.originLeft,
+      dx: physX(dayIndex * colWidth - d.originLeft),
       dy: g().minutesToPx(startMin) - d.originTop,
     };
   }
@@ -855,16 +860,14 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
   }
 
   function resizeTargets(d: ResizeDrag) {
-    const { rect, colWidth } = geom();
+    const { rect } = geom();
     const pointerY = s.pointer.y - rect.top;
     const step = snapStep();
     const raw = g().pxToMinutes(pointerY);
     // midnight crossing: full-day grids only, no active constraints, one column at a time
     const crossable =
       g().dayStartMin === 0 && g().dayEndMin === MINUTES_PER_DAY && !cs().active;
-    const rawDelta = crossable
-      ? dayFromX(s.pointer.x, rect, colWidth) - d.event.dayIndex
-      : 0;
+    const rawDelta = crossable ? dayFromX(s.pointer.x, rect) - d.event.dayIndex : 0;
     const dayDelta =
       d.edge === "end"
         ? Math.max(0, Math.min(1, rawDelta))
@@ -965,7 +968,8 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
       const { colWidth } = geom();
       const c = d.overflow;
       const dir = d.edge === "end" ? 1 : -1;
-      c.style.left = `${d.node.offsetLeft + dir * colWidth}px`;
+      const canvasWidth = (d.node.offsetParent as HTMLElement | null)?.offsetWidth ?? 0;
+      c.style.insetInlineStart = `${startOffset(d.node, canvasWidth, s.rtl) + dir * colWidth}px`;
       c.style.width = `${d.node.offsetWidth}px`;
       c.style.top = `${d.edge === "end" ? 0 : g().minutesToPx(MINUTES_PER_DAY - over)}px`;
       c.style.height = `${Math.max(g().durationToPx(over) - 2, 4)}px`;
@@ -1017,7 +1021,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
 
   function laneResizeFrame(d: LaneResizeDrag): DragFrame {
     return {
-      kind: d.edge === "left" ? "resize-start" : "resize-end",
+      kind: d.edge === "start" ? "resize-start" : "resize-end",
       id: d.event.id,
       velocity: s.velocity,
       rect: { x: d.vLeft, y: 0, width: d.vWidth, height: LANE_ROW_H },
@@ -1032,7 +1036,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
   function renderLaneMove(d: LaneMoveDrag) {
     const { rect, colWidth } = laneGeom();
     const span = d.event.endDayIndex - d.event.dayIndex;
-    const pointerDay = dayFromX(s.pointer.x, rect, colWidth);
+    const pointerDay = dayFromX(s.pointer.x, rect);
     let startDay = Math.max(
       0,
       Math.min(vc() - 1 - span, pointerDay - d.grabOffsetDays),
@@ -1053,7 +1057,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
       }
     }
     d.targetStartDay = startDay;
-    const dx = (d.targetStartDay - d.event.dayIndex) * colWidth;
+    const dx = physX((d.targetStartDay - d.event.dayIndex) * colWidth);
     if (s.reduced) d.vDx = dx;
     else {
       d.vDx += (dx - d.vDx) * EASE;
@@ -1066,10 +1070,10 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
 
   function renderLaneResize(d: LaneResizeDrag) {
     const { rect, colWidth } = laneGeom();
-    const pointerDay = dayFromX(s.pointer.x, rect, colWidth);
+    const pointerDay = dayFromX(s.pointer.x, rect);
     let nextStart: number;
     let nextEnd: number;
-    if (d.edge === "left") {
+    if (d.edge === "start") {
       nextStart = Math.min(pointerDay, d.event.endDayIndex);
       nextEnd = d.event.endDayIndex;
     } else {
@@ -1104,7 +1108,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
       if (Math.abs(t.left - d.vLeft) < 0.5) d.vLeft = t.left;
       if (Math.abs(t.width - d.vWidth) < 0.5) d.vWidth = t.width;
     }
-    d.node.style.left = `${d.vLeft}px`;
+    d.node.style.insetInlineStart = `${d.vLeft}px`;
     d.node.style.width = `${d.vWidth}px`;
   }
 
@@ -1163,12 +1167,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
         renderResize(d);
         publish("drag:frame", resizeFrame(d));
       } else if (d.kind === "lane-create") {
-        const { rect, colWidth } = laneGeom();
-        d.curDay = guardLaneCreate(
-          d,
-          d.anchorDay,
-          dayFromX(s.pointer.x, rect, colWidth),
-        );
+        d.curDay = guardLaneCreate(d, d.anchorDay, dayFromX(s.pointer.x, laneGeom().rect));
         renderLaneDraft(d);
         publish("drag:frame", laneCreateFrame(d));
       } else if (d.kind === "lane-move") {
@@ -1199,8 +1198,9 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
     // ctrlKey: macOS ctrl+click fires contextmenu AND pointerdown with button 0
     if (e.button !== 0 || e.ctrlKey || s.drag) return;
     if ((e.target as HTMLElement).closest("[data-cal-event]")) return;
-    const { rect } = geom();
+    const { canvas, rect } = geom();
     const el = e.currentTarget;
+    s.rtl = isRtl(canvas);
     // explicit capture on touch too: implicit capture dies when the canvas is rebuilt on a view switch
     capturePointer(el, e.pointerId);
     s.reduced = prefersReducedMotion();
@@ -1211,8 +1211,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
     s.pointer = { x: e.clientX, y: e.clientY };
     s.altHeld = e.altKey;
     beginPress(e, "create");
-    const colWidth = rect.width / vc();
-    const day = dayFromX(e.clientX, rect, colWidth);
+    const day = dayFromX(e.clientX, rect);
     const d: CreateDrag = {
       kind: "create",
       pointerId: e.pointerId,
@@ -1244,8 +1243,9 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
   const onLanePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 || e.ctrlKey || s.drag) return;
     if ((e.target as HTMLElement).closest("[data-cal-event], [data-cal-more]")) return;
-    const { rect, colWidth } = laneGeom();
+    const { lane, rect } = laneGeom();
     const el = e.currentTarget;
+    s.rtl = isRtl(lane);
     capturePointer(el, e.pointerId);
     s.reduced = prefersReducedMotion();
     s.velocity = 0;
@@ -1255,7 +1255,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
     s.pointer = { x: e.clientX, y: e.clientY };
     s.altHeld = e.altKey;
     beginPress(e, "create");
-    const day = dayFromX(e.clientX, rect, colWidth);
+    const day = dayFromX(e.clientX, rect);
     const d: LaneCreateDrag = {
       kind: "lane-create",
       pointerId: e.pointerId,
@@ -1299,6 +1299,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
     const node = e.currentTarget as HTMLElement;
     capturePointer(node, e.pointerId);
     const { rect } = geom();
+    s.rtl = isRtl(node);
     s.reduced = prefersReducedMotion();
     s.velocity = 0;
     s.vx = 0;
@@ -1316,7 +1317,8 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
         const t = spanPx(event.dayIndex, event.endDayIndex, colWidth);
         const d: LaneResizeDrag = {
           kind: "lane-resize",
-          edge: laneEdge,
+          // the handles are named for their side of the chip; right to left, its left edge is its end
+          edge: (laneEdge === "left") !== s.rtl ? "start" : "end",
           pointerId: e.pointerId,
           captureEl: node,
           downX: e.clientX,
@@ -1341,7 +1343,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
           event,
           node,
           ghost: null,
-          grabOffsetDays: dayFromX(e.clientX, rect, colWidth) - event.dayIndex,
+          grabOffsetDays: dayFromX(e.clientX, rect) - event.dayIndex,
           moved: false,
           cancelled: false,
           vDx: 0,
@@ -1453,7 +1455,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
         const t = spanPx(d.anchorDay, d.anchorDay, colWidth);
         d.vLeft = t.left;
         d.vWidth = t.width;
-        laneDraft.style.left = `${t.left}px`;
+        laneDraft.style.insetInlineStart = `${t.left}px`;
         laneDraft.style.width = `${t.width}px`;
         laneDraft.removeAttribute("hidden");
       }
@@ -1728,7 +1730,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
 
     const { colWidth } = laneGeom();
     const span = d.event.endDayIndex - d.event.dayIndex;
-    const finalDx = (d.targetStartDay - d.event.dayIndex) * colWidth;
+    const finalDx = physX((d.targetStartDay - d.event.dayIndex) * colWidth);
     const commit = () => {
       const result = optsRef.current.commitSpan(d.event.id, {
         dayIndex: d.targetStartDay,
@@ -1778,10 +1780,10 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
     cleanup(d);
     const done = () => node.removeAttribute("data-resizing");
 
-    // left/width are React-managed styles — restore concrete values, never ""
+    // inline start/width are React-managed styles — restore concrete values, never ""
     const restore = (startDay: number, endDay: number) => {
       const cs = chipStyles(startDay, endDay);
-      node.style.left = cs.left;
+      node.style.insetInlineStart = cs.insetInlineStart;
       node.style.width = cs.width;
     };
 
@@ -1802,8 +1804,8 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
       }
       const anim = node.animate(
         [
-          { left: `${d.vLeft}px`, width: `${d.vWidth}px` },
-          { left: `${orig.left}px`, width: `${orig.width}px` },
+          { insetInlineStart: `${d.vLeft}px`, width: `${d.vWidth}px` },
+          { insetInlineStart: `${orig.left}px`, width: `${orig.width}px` },
         ],
         { duration: SPRING_MS, easing: SPRING },
       );
@@ -1840,8 +1842,8 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
     }
     const anim = node.animate(
       [
-        { left: `${d.vLeft}px`, width: `${d.vWidth}px` },
-        { left: `${final.left}px`, width: `${final.width}px` },
+        { insetInlineStart: `${d.vLeft}px`, width: `${d.vWidth}px` },
+        { insetInlineStart: `${final.left}px`, width: `${final.width}px` },
       ],
       { duration: SPRING_MS * 0.6, easing: SPRING },
     );
@@ -1889,7 +1891,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
     // ⌥-drop: settle the carried copy into the target, commit a clone, hand the node back to origin
     if (d.dup && !cancelled && d.moved) {
       const { colWidth } = geom();
-      const finalDx = d.targetDayIndex * colWidth - d.originLeft;
+      const finalDx = physX(d.targetDayIndex * colWidth - d.originLeft);
       const finalDy = g().minutesToPx(d.targetStartMin) - d.originTop;
       const commit = () => {
         flushSync(() =>
@@ -1959,7 +1961,7 @@ function createDragEngine(optsRef: { readonly current: DragEngineOpts }) {
     }
 
     const { colWidth } = geom();
-    const finalDx = d.targetDayIndex * colWidth - d.originLeft;
+    const finalDx = physX(d.targetDayIndex * colWidth - d.originLeft);
     const finalDy = g().minutesToPx(d.targetStartMin) - d.originTop;
     const commit = () => {
       const result = optsRef.current.commitMove(d.event.id, {

@@ -12,6 +12,7 @@ import { Row, Section, Toggle } from "./panel";
 import { useDesignMode } from "./design-mode-provider";
 import { composite, contrastLabel, hex, pageBackground, resolveColor } from "./resolve-color";
 import { timelineAxisOf } from "./timeline-axis";
+import { columnAt, gridBox } from "../calendar/grid-slot";
 
 interface InspectInfo {
   kind: "event" | "slot" | "lane" | "element";
@@ -132,11 +133,14 @@ function describeSlot(canvas: HTMLElement, x: number, y: number, g: KloqSettings
   const rect = canvas.getBoundingClientRect();
   const dayCount = canvas.querySelectorAll(':scope > [role="list"]').length || 1;
   const colW = rect.width / dayCount;
-  const day = Math.max(0, Math.min(dayCount - 1, Math.floor((x - rect.left) / colW)));
+  const box = gridBox(canvas);
+  const day = columnAt(box, x, dayCount);
+  // the outline goes where the column is drawn: right to left, the first day is on the right
+  const drawn = box.rtl ? dayCount - 1 - day : day;
   const raw = g.clampMinutes(g.pxToMinutes(y - rect.top));
   const snapped = g.clampMinutes(snapMinutes(raw, g.snapMinutes));
   const top = rect.top + g.minutesToPx(snapped);
-  const slotRect = new DOMRect(rect.left + day * colW, top, colW, g.minutesToPx(snapped + g.snapMinutes) - g.minutesToPx(snapped));
+  const slotRect = new DOMRect(rect.left + drawn * colW, top, colW, g.minutesToPx(snapped + g.snapMinutes) - g.minutesToPx(snapped));
   return {
     kind: "slot",
     label: `${dayLabel(canvas, day)} · ${formatMinutes(snapped, g.timeFormat)}`,

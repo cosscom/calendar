@@ -363,6 +363,43 @@ describe("eventsInMarquee", () => {
       eventsInMarquee({ x1: 350, y1: 560, x2: 360, y2: 570 }, spanning, geom),
     ).toEqual(["span"]);
   });
+
+  describe("right to left", () => {
+    // the first column is the canvas's rightmost: mon-am is at x 600–700, sun-pm at x 0–100
+    const mirrored: MarqueeGeometry = { ...geom, rtl: true };
+    const hitRtl = (r: { x1: number; y1: number; x2: number; y2: number }) =>
+      eventsInMarquee(r, events, mirrored);
+
+    it("selects the events in the mirrored columns", () => {
+      expect(hitRtl({ x1: 650, y1: 570, x2: 680, y2: 571 })).toEqual(["mon-am"]);
+      expect(hitRtl({ x1: 20, y1: 790, x2: 40, y2: 800 })).toEqual(["sun-pm"]);
+      // the same boxes left to right
+      expect(hit({ x1: 650, y1: 570, x2: 680, y2: 571 })).toEqual([]);
+      expect(hit({ x1: 20, y1: 790, x2: 40, y2: 800 })).toEqual([]);
+    });
+
+    it("touches across a column boundary as left to right does", () => {
+      expect(hitRtl({ x1: 550, y1: 570, x2: 650, y2: 571 }).sort()).toEqual([
+        "mon-am",
+        "tue-am",
+      ]);
+    });
+
+    it("keeps edges exclusive", () => {
+      expect(hitRtl({ x1: 500, y1: 540, x2: 600, y2: 600 })).toEqual(["tue-am"]);
+    });
+
+    it("covers a multi-column span through its whole mirrored width", () => {
+      const spanning = [place("span", 1, 540, 600, { endDayIndex: 3 })];
+      // columns 1–3 lie at x 300–600
+      expect(
+        eventsInMarquee({ x1: 310, y1: 560, x2: 320, y2: 570 }, spanning, mirrored),
+      ).toEqual(["span"]);
+      expect(
+        eventsInMarquee({ x1: 610, y1: 560, x2: 620, y2: 570 }, spanning, mirrored),
+      ).toEqual([]);
+    });
+  });
 });
 
 /* ────────────────────────────────────────────────────────────────────

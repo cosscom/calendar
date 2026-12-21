@@ -173,7 +173,7 @@ export function MultiTimeZoneGutter({
                 </span>
               );
             })}
-            <span className="pr-0.5 text-foreground">
+            <span className="pe-0.5 text-foreground">
               {formatHour ? formatHour(hour) : zoneHour(hour, 0)}
             </span>
           </span>

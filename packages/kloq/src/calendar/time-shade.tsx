@@ -114,7 +114,7 @@ export const TimeShade = memo(function TimeShade({ todayIndex, dayCount, working
             style={{
               top: 0,
               height: y(workingHours.start * 60),
-              left: 0,
+              insetInlineStart: 0,
               width: "100%",
             }}
           />
@@ -124,7 +124,7 @@ export const TimeShade = memo(function TimeShade({ todayIndex, dayCount, working
             style={{
               top: y(workingHours.end * 60),
               height: bottom - y(workingHours.end * 60),
-              left: 0,
+              insetInlineStart: 0,
               width: "100%",
             }}
           />
@@ -139,7 +139,7 @@ export const TimeShade = memo(function TimeShade({ todayIndex, dayCount, working
                 aria-hidden
                 className="cal-dayshade"
                 data-cal-dayshade=""
-                style={{ top: 0, height: bottom, left: `${i * colPct}%`, width: `${colPct}%` }}
+                style={{ top: 0, height: bottom, insetInlineStart: `${i * colPct}%`, width: `${colPct}%` }}
               />
             ) : null,
           )
@@ -154,7 +154,7 @@ export const TimeShade = memo(function TimeShade({ todayIndex, dayCount, working
           style={{
             top: y(b.startMin),
             height: y(b.endMin) - y(b.startMin),
-            left: `${b.dayIndex * colPct}%`,
+            insetInlineStart: `${b.dayIndex * colPct}%`,
             width: `${colPct}%`,
           }}
         />
@@ -186,7 +186,7 @@ export const TimeShade = memo(function TimeShade({ todayIndex, dayCount, working
               style={{
                 top: 0,
                 height: bottom,
-                left: 0,
+                insetInlineStart: 0,
                 width: `${todayIndex * colPct}%`,
               }}
             />
@@ -197,7 +197,7 @@ export const TimeShade = memo(function TimeShade({ todayIndex, dayCount, working
             style={{
               top: 0,
               height: y(minutes),
-              left: `${todayIndex * colPct}%`,
+              insetInlineStart: `${todayIndex * colPct}%`,
               width: `${colPct}%`,
             }}
           />

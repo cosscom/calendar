@@ -10,6 +10,7 @@ import type { RefObject } from "react";
 import type React from "react";
 import { DRAG_THRESHOLD_PX, type PlacedEvent } from "../lib/calendar-types";
 import { eventsInMarquee, type MarqueeRect } from "../lib/selection";
+import { isRtl } from "./grid-slot";
 import { useKloqSettings } from "./settings-context";
 import { isToggleModifier } from "./use-selection";
 import { ms, prefersReducedMotion } from "../lib/springs";
@@ -39,6 +40,7 @@ interface MarqueeState {
   clientX: number;
   clientY: number;
   additive: boolean;
+  rtl: boolean;
   moved: boolean;
   cancelled: boolean;
   raf: number;
@@ -159,6 +161,7 @@ export function useMarquee(opts: MarqueeOptions): MarqueeHandle {
       dayCount: o.current.dayCount,
       width: rect.width,
       minutesToPx: gRef.current.minutesToPx,
+      rtl: st.rtl,
     });
     paint(st.hits);
     st.raf = requestAnimationFrame(frame);
@@ -196,6 +199,7 @@ export function useMarquee(opts: MarqueeOptions): MarqueeHandle {
         clientX: e.clientX,
         clientY: e.clientY,
         additive: e.shiftKey,
+        rtl: isRtl(canvas),
         moved: false,
         cancelled: false,
         raf: 0,

@@ -66,7 +66,7 @@ export const GutterZoneLabels = memo(function GutterZoneLabels({ day, onPress }:
       </span>
     ) : (
       <span
-        className="flex w-full justify-end pr-2.5"
+        className="flex w-full justify-end pe-2.5"
       >
         {mainLabel}
       </span>

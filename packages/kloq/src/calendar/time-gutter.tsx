@@ -68,7 +68,7 @@ function SingleZoneGutter({
       {hours.map((hour) => (
         <span
           key={hour}
-          className="absolute right-2.5 -translate-y-1/2 text-2xs tabular-nums text-muted-foreground"
+          className="absolute end-2.5 -translate-y-1/2 text-2xs tabular-nums text-muted-foreground"
           style={{ top: minutesToPx(hour * 60) }}
         >
           {label(hour)}

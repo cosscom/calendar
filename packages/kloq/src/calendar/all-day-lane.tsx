@@ -56,13 +56,13 @@ function layoutRows(events: PlacedEvent[]): Map<string, number> {
 }
 
 const LANE_LABEL =
-  "flex w-(--kloq-gutter-width,4rem) shrink-0 items-center justify-end pr-2.5 text-2xs text-muted-foreground select-none";
+  "flex w-(--kloq-gutter-width,4rem) shrink-0 items-center justify-end pe-2.5 text-2xs text-muted-foreground select-none";
 
 /** The lane before the calendar knows its date: the strip at its resting height, no columns. */
 export function AllDayLaneFrame() {
   const g = useKloqSettings();
   return (
-    <div data-pager-strip className="relative flex shrink-0 border-b pr-(--kloq-scrollbar-width)">
+    <div data-pager-strip className="relative flex shrink-0 border-b pe-(--kloq-scrollbar-width)">
       <div data-pager-gutter className={LANE_LABEL}>{g.t("grid_lane_label")}</div>
       <div className="h-7.5 min-w-0 flex-1 pointer-coarse:h-8" />
     </div>
@@ -163,7 +163,7 @@ export function AllDayLane({
   );
 
   return (
-    <div data-pager-strip className="relative flex shrink-0 border-b pr-(--kloq-scrollbar-width)">
+    <div data-pager-strip className="relative flex shrink-0 border-b pe-(--kloq-scrollbar-width)">
       {/* gutter width grows with `timeZones`, hence the custom property */}
       <div data-pager-gutter className={LANE_LABEL}>{g.t("grid_lane_label")}</div>
       <C.MenuHost
@@ -191,8 +191,8 @@ export function AllDayLane({
           <div
             key={i}
             aria-hidden
-            className="pointer-events-none absolute inset-y-0 border-l border-border/70"
-            style={{ left: `${(i / dayCount) * 100}%` }}
+            className="pointer-events-none absolute inset-y-0 border-s border-border/70"
+            style={{ insetInlineStart: `${(i / dayCount) * 100}%` }}
           />
         ))}
 
@@ -201,7 +201,7 @@ export function AllDayLane({
             key={col}
             aria-hidden
             className="cal-blocked inset-y-0"
-            style={{ left: `${(col / dayCount) * 100}%`, width: `${100 / dayCount}%` }}
+            style={{ insetInlineStart: `${(col / dayCount) * 100}%`, width: `${100 / dayCount}%` }}
           />
         ))}
 

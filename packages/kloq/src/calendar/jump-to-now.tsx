@@ -114,7 +114,7 @@ export function useJumpToNow({ scrollRef, todayIndex }: Pick<JumpToNowProps, "sc
 export const jumpToNowFrame = (narrow: boolean) =>
   cn(
     "pointer-events-none absolute inset-x-0 bottom-3 z-30 flex",
-    narrow ? "justify-end pr-3" : "justify-center",
+    narrow ? "justify-end pe-3" : "justify-center",
   );
 
 export const JumpToNow = memo(function JumpToNow({ scrollRef, todayIndex, narrow = false }: JumpToNowProps) {

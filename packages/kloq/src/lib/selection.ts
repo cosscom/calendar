@@ -237,6 +237,8 @@ export interface MarqueeGeometry {
   dayCount: number;
   width: number;
   minutesToPx: (min: number) => number;
+  /** right to left, the first column is on the right of the canvas */
+  rtl?: boolean;
 }
 
 const norm = (r: MarqueeRect): MarqueeRect => ({
@@ -259,8 +261,10 @@ export function eventsInMarquee(
   const seen = new Set<string>();
   for (const e of events) {
     if (e.allDay) continue;
-    const left = e.dayIndex * colWidth;
-    const right = (e.endDayIndex + 1) * colWidth;
+    const start = e.dayIndex * colWidth;
+    const end = (e.endDayIndex + 1) * colWidth;
+    const left = geom.rtl ? geom.width - end : start;
+    const right = geom.rtl ? geom.width - start : end;
     if (right <= r.x1 || left >= r.x2) continue;
     const top = geom.minutesToPx(e.startMin);
     const bottom = geom.minutesToPx(e.endMin);
