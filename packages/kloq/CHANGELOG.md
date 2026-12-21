@@ -71,6 +71,10 @@ anything that does is listed under **Changed**.
   the left pages forward. Hover, click, drag-create, move, resize, the all-day lane and marquee
   selection count columns from the right. The direction is read from the grid when a gesture
   starts. The timeline still lays time out left to right.
+- **← and → follow the reading direction.** Right to left, ← steps to the next day and → to the
+  day before: paging, moving and resizing a selected event with ⌥ and ⇧, the keyboard slot
+  picker, and focus in the month and year grids. The toolbar's chevrons point the way the dates
+  move.
 - `gridBox` and the `GridBox` type: a canvas's box with its direction, for `gridCellAt`.
 
 ### Changed

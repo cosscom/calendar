@@ -34,6 +34,8 @@ import { formatDate } from "../lib/date-format";
 import { CELL_HOVER, FOCUS_RING } from "./cell-classes";
 import { EventOverflow } from "./event-overflow";
 import { useCoarsePointer } from "./use-responsive";
+import { isRtl } from "./grid-slot";
+import { logicalArrow } from "../lib/logical-arrow";
 
 // chip (18) + 2px gap; on touch the chip is the 24px minimum
 const CHIP_H = 20;
@@ -143,7 +145,7 @@ export function MonthView({
     (e: React.KeyboardEvent<HTMLDivElement>) => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
       const from = (e.target as HTMLElement | null)?.dataset?.monthOpen;
-      const move = DAY_KEYS[e.key];
+      const move = DAY_KEYS[logicalArrow(e.key, isRtl(e.currentTarget))];
       if (from === undefined || !move) return;
       // `preventDefault()` also tells the document-level keyboard layer to yield
       e.preventDefault();

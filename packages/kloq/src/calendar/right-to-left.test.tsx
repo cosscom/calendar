@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import type { KloqProps } from "./calendar-app";
+import { KloqNav, KloqToolbar } from "./chrome";
 import type { SlotPreviewProps } from "./slots";
 import { Kloq } from "../kloq";
 import { parseInstant, type CalEvent } from "../lib/calendar-types";
@@ -124,5 +125,67 @@ describe("<Kloq> dragging right to left", () => {
     } finally {
       resetMotion();
     }
+  });
+});
+
+describe("<Kloq> keys right to left", () => {
+  afterEach(cleanup);
+
+  it("⌥← moves the selected event to the next day", () => {
+    const { key, latest } = mount([timed("tue", 1, 9, 10)]);
+    key("ArrowDown");
+    key("ArrowLeft", { altKey: true });
+    expect(day(latest("tue"))).toBe(12);
+  });
+
+  it("⌥→ moves the selected event to the day before", () => {
+    const { key, latest } = mount([timed("tue", 1, 9, 10)]);
+    key("ArrowDown");
+    key("ArrowRight", { altKey: true });
+    expect(day(latest("tue"))).toBe(10);
+  });
+
+  it("← with nothing selected steps to the next week", () => {
+    const onDateChange = vi.fn();
+    const { key } = mount([], { onDateChange });
+    key("ArrowLeft");
+    expect(onDateChange.mock.calls[0][0].getDate()).toBe(ANCHOR.getDate() + 7);
+  });
+
+  it("← takes the keyboard slot picker to the next day", () => {
+    const onSlotClick = vi.fn();
+    const { container } = mount([], { creatable: false, onSlotClick, snapMinutes: 30 });
+    const cursor = container.querySelector<HTMLElement>("[data-kloq-live-page] [data-cal-slot-cursor]")!;
+    act(() => cursor.focus());
+    act(() => void fireEvent.keyDown(cursor, { key: "ArrowLeft" }));
+    act(() => void fireEvent.keyDown(cursor, { key: "Enter" }));
+    expect(onSlotClick.mock.calls[0][0].start.getDate()).toBe(11);
+  });
+
+  it("points the toolbar's previous chevron right and its next chevron left", () => {
+    const { container } = mount(
+      [],
+      {},
+      <KloqToolbar>
+        <KloqNav />
+      </KloqToolbar>,
+    );
+    const previous = container.querySelector('[aria-label="Previous week"] svg')!;
+    const next = container.querySelector('[aria-label="Next week"] svg')!;
+    expect(previous.getAttribute("class")).toContain("chevron-right");
+    expect(next.getAttribute("class")).toContain("chevron-left");
+  });
+});
+
+describe("<Kloq> month view right to left", () => {
+  afterEach(cleanup);
+
+  it("← moves focus to the next day", () => {
+    const { container } = mount([], { view: "month" });
+    const first = container.querySelector<HTMLElement>("[data-month-open]")!;
+    const from = Number(first.dataset.monthOpen);
+    act(() => first.focus());
+    act(() => void fireEvent.keyDown(first, { key: "ArrowLeft" }));
+    expect(Number((document.activeElement as HTMLElement).dataset.monthOpen)).toBe(from + 1);
   });
 });

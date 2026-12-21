@@ -18,6 +18,7 @@ import { formatDate } from "../lib/date-format";
 import { MonthYearPicker } from "./month-year-picker";
 import { useKloqSettings } from "./settings-context";
 import { viewLabel } from "./view-meta";
+import { isRtl } from "./grid-slot";
 import { cn } from "../lib/utils";
 import { Button } from "../ui/button";
 import { Menu, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "../ui/menu";
@@ -153,6 +154,12 @@ export function CalendarNav({
   const current = viewName(viewSetting, t);
   const titleRef = useRef<HTMLSpanElement>(null);
   const lastTitle = useRef(title);
+  const navRef = useRef<HTMLDivElement>(null);
+  // right to left, the next range is on the left: the chevrons and slides flip
+  const [rtl, setRtl] = useState(false);
+  useLayoutEffect(() => {
+    if (navRef.current) setRtl(isRtl(navRef.current));
+  }, []);
 
   // a shorter date before an ellipsis: measure every form against the slot, before paint
   useLayoutEffect(() => {
@@ -181,7 +188,7 @@ export function CalendarNav({
     if (lastTitle.current === title) return;
     lastTitle.current = title;
     if (prefersReducedMotion() || !lastStep) return;
-    const dx = lastStep * 8;
+    const dx = (rtl ? -lastStep : lastStep) * 8;
     node.animate(
       [
         { transform: `translateX(${dx}px)`, opacity: 0 },
@@ -189,15 +196,15 @@ export function CalendarNav({
       ],
       { duration: ms(200), easing: EASE_OUT },
     );
-  }, [title, lastStep]);
+  }, [title, lastStep, rtl]);
 
   return (
     // steppers lead and the title takes the slack, so nothing before the title ever moves.
     // No `min-w-0`: the nav keeps its own minimum, and a host toolbar wraps around it instead
-    <div className={cn("flex flex-auto items-center gap-2", className)}>
+    <div ref={navRef} className={cn("flex flex-auto items-center gap-2", className)}>
       <div className="flex shrink-0 items-center">
-        <StepButton dir={-1} view={viewSetting} onStep={onStep} hint={resolvedKeys.byAction["prev-period"]} />
-        <StepButton dir={1} view={viewSetting} onStep={onStep} hint={resolvedKeys.byAction["next-period"]} />
+        <StepButton dir={-1} rtl={rtl} view={viewSetting} onStep={onStep} hint={resolvedKeys.byAction["prev-period"]} />
+        <StepButton dir={1} rtl={rtl} view={viewSetting} onStep={onStep} hint={resolvedKeys.byAction["next-period"]} />
       </div>
 
       {/* phone width: Today lives in the title's popover */}
@@ -317,18 +324,21 @@ export function CalendarNav({
 
 function StepButton({
   dir,
+  rtl,
   view,
   onStep,
   hint,
 }: {
   dir: StepDirection;
+  rtl: boolean;
   view: KloqView;
   onStep: (dir: StepDirection) => void;
   hint?: string | null;
 }) {
   const { t } = useKloqSettings();
   const label = stepLabel(view, dir, t);
-  const Icon = dir < 0 ? ChevronLeft : ChevronRight;
+  const leftward = dir < 0 !== rtl;
+  const Icon = leftward ? ChevronLeft : ChevronRight;
 
   return (
     <Tooltip>
@@ -345,7 +355,7 @@ function StepButton({
                 icon.animate(
                   [
                     { transform: "none" },
-                    { transform: `translateX(${dir * 3}px)` },
+                    { transform: `translateX(${leftward ? -3 : 3}px)` },
                     { transform: "none" },
                   ],
                   { duration: ms(220), easing: EASE_OUT },
@@ -359,7 +369,7 @@ function StepButton({
       />
       <TooltipPopup>
         <span className="flex items-center gap-1.5">
-          {label} <Kbd>{hint ? displayKey(hint, t) : dir < 0 ? "←" : "→"}</Kbd>
+          {label} <Kbd>{hint ? displayKey(hint, t) : leftward ? "←" : "→"}</Kbd>
         </span>
       </TooltipPopup>
     </Tooltip>

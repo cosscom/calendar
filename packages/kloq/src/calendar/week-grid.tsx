@@ -4,7 +4,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type React from "react";
 import type { EventLayout } from "./event-block";
 import { useSlots } from "./slots";
-import { gridBox, gridCellAt, type GridSlot, type SlotStepKey } from "./grid-slot";
+import { gridBox, gridCellAt, isRtl, type GridSlot, type SlotStepKey } from "./grid-slot";
 import { NoSlotPreview, SlotPreviewLayer } from "./slot-preview";
 import { TimeShade, type WorkingHours } from "./time-shade";
 import type { KloqView, PlacedEvent } from "../lib/calendar-types";
@@ -23,6 +23,7 @@ import { useLatest } from "../lib/use-latest";
 import { rovingTab } from "../lib/roving";
 import { fullDate } from "../lib/event-text";
 import type { KloqTranslate } from "../lib/i18n";
+import { logicalArrow } from "../lib/logical-arrow";
 
 interface WeekGridProps {
   events: PlacedEvent[];
@@ -215,7 +216,8 @@ export const WeekGrid = memo(function WeekGrid({
         e.key === "End"
       ) {
         e.preventDefault();
-        const next = focusedSlot ? picker.step(focusedSlot, e.key) : picker.first();
+        const key = logicalArrow(e.key, isRtl(e.currentTarget)) as SlotStepKey;
+        const next = focusedSlot ? picker.step(focusedSlot, key) : picker.first();
         if (next) {
           setFocusedSlot(next);
           picker.announce(next);
