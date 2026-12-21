@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { logicalArrow } from "./logical-arrow";
+import { logicalArrow } from "./inline-direction";
 
 describe("logicalArrow", () => {
   it("leaves every key alone left to right", () => {

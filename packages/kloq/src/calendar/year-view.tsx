@@ -32,8 +32,7 @@ import { fullDate } from "../lib/event-text";
 import { formatDate } from "../lib/date-format";
 import type { KloqTranslate } from "../lib/i18n";
 import { FOCUS_RING } from "./cell-classes";
-import { isRtl } from "./grid-slot";
-import { logicalArrow } from "../lib/logical-arrow";
+import { isRtl, logicalArrow } from "../lib/inline-direction";
 
 const TILE_STAGGER_MS = 26;
 

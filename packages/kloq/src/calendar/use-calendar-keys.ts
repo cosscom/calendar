@@ -31,8 +31,7 @@ import { MINUTES_PER_DAY } from "../lib/date-math";
 import { useLatest } from "../lib/use-latest";
 import { resetZoom, zoomBy } from "../lib/density";
 import { compareForDay } from "../lib/month-grid";
-import { logicalArrow } from "../lib/logical-arrow";
-import { isRtl } from "./grid-slot";
+import { isRtl, logicalArrow } from "../lib/inline-direction";
 
 const COLOR_ORDER = Object.keys(EVENT_COLORS) as EventColor[];
 

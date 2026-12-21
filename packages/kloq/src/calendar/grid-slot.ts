@@ -7,6 +7,7 @@
 import type { KloqSettings } from "../lib/calendar-config";
 import { slotAllowed, type Constraints } from "../lib/constraints";
 import { snapCell } from "../lib/grid-defaults";
+import { isRtl } from "../lib/inline-direction";
 import { instantAt, instantPlus, parseInstant } from "../lib/instant";
 import type { ViewDescriptor } from "../lib/view";
 
@@ -38,8 +39,6 @@ export interface GridBox {
   width: number;
   rtl?: boolean;
 }
-
-export const isRtl = (el: Element): boolean => getComputedStyle(el).direction === "rtl";
 
 /** The box `gridCellAt` measures `canvas` by, with its direction. */
 export function gridBox(canvas: HTMLElement): GridBox {

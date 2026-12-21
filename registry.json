@@ -451,6 +451,11 @@
           "target": "@components/kloq/lib/ids.ts"
         },
         {
+          "path": "packages/kloq/src/lib/inline-direction.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/inline-direction.ts"
+        },
+        {
           "path": "packages/kloq/src/lib/instant.ts",
           "type": "registry:component",
           "target": "@components/kloq/lib/instant.ts"
@@ -469,11 +474,6 @@
           "path": "packages/kloq/src/lib/lane.ts",
           "type": "registry:component",
           "target": "@components/kloq/lib/lane.ts"
-        },
-        {
-          "path": "packages/kloq/src/lib/logical-arrow.ts",
-          "type": "registry:component",
-          "target": "@components/kloq/lib/logical-arrow.ts"
         },
         {
           "path": "packages/kloq/src/lib/long-press.ts",

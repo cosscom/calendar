@@ -10,7 +10,7 @@ import type { RefObject } from "react";
 import type React from "react";
 import { DRAG_THRESHOLD_PX, type PlacedEvent } from "../lib/calendar-types";
 import { eventsInMarquee, type MarqueeRect } from "../lib/selection";
-import { isRtl } from "./grid-slot";
+import { isRtl } from "../lib/inline-direction";
 import { useKloqSettings } from "./settings-context";
 import { isToggleModifier } from "./use-selection";
 import { ms, prefersReducedMotion } from "../lib/springs";

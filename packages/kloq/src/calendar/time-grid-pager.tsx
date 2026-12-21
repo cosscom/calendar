@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useLatest } from "../lib/use-latest";
-import { isRtl } from "./grid-slot";
+import { isRtl } from "../lib/inline-direction";
 
 // momentum keeps scrolling ~16 ms apart; this long with none and the page has landed. Not `scrollend`:
 // it can fire in the pause before the snap carries the row on to its day

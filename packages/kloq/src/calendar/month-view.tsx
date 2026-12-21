@@ -34,8 +34,7 @@ import { formatDate } from "../lib/date-format";
 import { CELL_HOVER, FOCUS_RING } from "./cell-classes";
 import { EventOverflow } from "./event-overflow";
 import { useCoarsePointer } from "./use-responsive";
-import { isRtl } from "./grid-slot";
-import { logicalArrow } from "../lib/logical-arrow";
+import { isRtl, logicalArrow } from "../lib/inline-direction";
 
 // chip (18) + 2px gap; on touch the chip is the 24px minimum
 const CHIP_H = 20;

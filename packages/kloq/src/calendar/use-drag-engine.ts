@@ -44,7 +44,8 @@ import { SPRING, SPRING_MS, RESIZE_SPRING, ms, prefersReducedMotion } from "../l
 import { MINUTES_PER_DAY } from "../lib/date-math";
 import { autoScrollDelta } from "../lib/edge-autoscroll";
 import { useLatest } from "../lib/use-latest";
-import { columnAt, isRtl } from "./grid-slot";
+import { columnAt } from "./grid-slot";
+import { isRtl } from "../lib/inline-direction";
 import { startOffset } from "./time-grid-pager";
 
 import { EDGE_ZONE, EDGE_MAX_V, EASE, LABEL_FLIP_H, LANE_ROW_H, RESIZE_PUSH, ALIGN_PX, TOUCH_THRESHOLD_PX, BASEUI_LONG_PRESS_MOVE_PX, TOUCH_CREATE_MIN } from "../lib/drag-engine/constants";

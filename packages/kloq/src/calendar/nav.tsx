@@ -18,7 +18,7 @@ import { formatDate } from "../lib/date-format";
 import { MonthYearPicker } from "./month-year-picker";
 import { useKloqSettings } from "./settings-context";
 import { viewLabel } from "./view-meta";
-import { isRtl } from "./grid-slot";
+import { isRtl } from "../lib/inline-direction";
 import { cn } from "../lib/utils";
 import { Button } from "../ui/button";
 import { Menu, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "../ui/menu";
