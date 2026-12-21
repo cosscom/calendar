@@ -47,6 +47,7 @@ Every export, grouped by area — the component and its chrome, then the pure la
 | `KloqComponents` + per-slot prop types | types | `EventBlockProps`, `AllDayChipProps`, `EventPanelProps`, `TimeGutterProps`, `DayHeaderProps`, `NowIndicatorProps`, `ScrollerProps`, `SlotPreviewProps`, `TimelineBlockProps`, `ResourceGutterProps`, `TimelineHeaderProps`, `TimelineRowProps`. |
 | `useKloqStore()` | hook | The event store, inside slots. |
 | `gridCellAt` / `GridCell` / `GridSlot` | function + types | The column and snap cell under a pointer on the time grid — what a click, a double-click and the `SlotPreview` slot all resolve through. |
+| `gridBox` / `GridBox` | function + type | The box `gridCellAt` measures a canvas by, with its direction: right to left, the first column is the rightmost. |
 | `NoSlotPreview` | component | The default `SlotPreview`: it draws nothing, and the grid tracks no pointer while it is the one mounted. |
 | `PlainScroller` | component | The default `Scroller`: the time grid's scrolling element as the core hands it over, with the browser's scrollbar. |
 | `localStorageAdapter` / `STORAGE_KEY` / `eventsStorageKey` | adapter + constant + function | The default persistence, its default key, and the key under the current `storage` prefix. |

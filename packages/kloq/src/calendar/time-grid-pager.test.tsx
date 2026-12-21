@@ -3,7 +3,7 @@ import { useRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { compactPagers } from "../lib/compact-pagers";
-import { pagesNear, settledDays, TimeGridPager } from "./time-grid-pager";
+import { pagesNear, settledDays, startOffset, startScroll, TimeGridPager } from "./time-grid-pager";
 
 const Scroller = ({ id }: { id: string }) => <div data-pager-scroll data-testid={id} />;
 const placeholder = (offset: number) => <Scroller id={`far${offset}`} />;
@@ -193,11 +193,11 @@ describe("TimeGridPager", () => {
     it("goes back to the middle before the end of the track, moving no date and leaving the pages under the viewport", () => {
       const { onPage, scrollBy } = mounted();
       const live = row().querySelector<HTMLElement>("[data-kloq-live-page]")!;
-      const before = live.style.left;
+      const before = live.style.insetInlineStart;
       scrollTo(4500);
       expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ left: -1700, behavior: "instant" });
-      expect(live.style.left).not.toBe(before);
-      expect(live.style.left).toContain("calc(11 *");
+      expect(live.style.insetInlineStart).not.toBe(before);
+      expect(live.style.insetInlineStart).toContain("calc(11 *");
       expect(onPage).not.toHaveBeenCalled();
     });
 
@@ -215,6 +215,116 @@ describe("TimeGridPager", () => {
     expect(row().dataset.pagerCompact).toBe("");
     restore();
     expect(row().dataset.pagerCompact).toBeUndefined();
+  });
+
+  describe("right to left", () => {
+    const COLUMN = 100;
+    const PAGE = 7 * COLUMN;
+    // nine pages and a 64px gutter; the live page sits 28 columns from the track's right edge
+    const TRACK = 9 * PAGE + 64;
+
+    function mountedRtl(onPage = vi.fn(), dir = "rtl") {
+      vi.useFakeTimers();
+      const r = render(
+        <div dir={dir} data-testid="host">
+          <Pager page="a" onPage={onPage} />
+        </div>,
+      );
+      const live = row().querySelector<HTMLElement>("[data-kloq-live-page]")!;
+      vi.spyOn(live, "offsetLeft", "get").mockReturnValue(TRACK - 2800 - PAGE);
+      vi.spyOn(live, "offsetWidth", "get").mockReturnValue(PAGE);
+      vi.spyOn(live.parentElement!, "offsetWidth", "get").mockReturnValue(TRACK);
+      vi.spyOn(row().querySelector("[data-pager-snap]")!, "getBoundingClientRect").mockReturnValue({ width: COLUMN } as DOMRect);
+      const settleAt = (scrollLeft: number, gesture?: () => void) => {
+        gesture?.();
+        row().scrollLeft = scrollLeft;
+        fireEvent.scroll(row());
+        vi.advanceTimersByTime(200);
+      };
+      const turnRtl = () => el("host").setAttribute("dir", "rtl");
+      return { ...r, onPage, settleAt, turnRtl };
+    }
+
+    it("places the pages and the gutter from the inline start", () => {
+      mountedRtl();
+      const live = row().querySelector<HTMLElement>("[data-kloq-live-page]")!;
+      expect(live.style.insetInlineStart).toContain("calc(28 *");
+      expect(live.style.left).toBe("");
+    });
+
+    it("scrolls to the live page with a negative scrollLeft", () => {
+      const { rerender } = mountedRtl();
+      rerender(
+        <div dir="rtl">
+          <Pager page="b" />
+        </div>,
+      );
+      expect(row().scrollLeft).toBe(-2800);
+    });
+
+    it("a swipe towards the left lands on a later day", () => {
+      const { onPage, settleAt } = mountedRtl();
+      settleAt(-(2800 + 3 * COLUMN), () => fireEvent.wheel(row(), { deltaX: -40 }));
+      expect(onPage).toHaveBeenCalledExactlyOnceWith(3);
+    });
+
+    it("a swipe towards the right lands on an earlier day", () => {
+      const { onPage, settleAt } = mountedRtl();
+      settleAt(-(2800 - 2 * COLUMN), () => fireEvent.touchMove(row()));
+      expect(onPage).toHaveBeenCalledExactlyOnceWith(-2);
+    });
+
+    it("a resize that leaves the row off moves no date, and puts the row back", () => {
+      const { onPage, settleAt } = mountedRtl();
+      settleAt(-(2800 - 21 * COLUMN));
+      expect(onPage).not.toHaveBeenCalled();
+      expect(row().scrollLeft).toBe(-2800);
+    });
+
+    it("a swipe after the page turns right to left lands the right way", () => {
+      const { onPage, settleAt, turnRtl } = mountedRtl(vi.fn(), "ltr");
+      turnRtl();
+      settleAt(-(2800 + 3 * COLUMN), () => fireEvent.wheel(row(), { deltaX: -40 }));
+      expect(onPage).toHaveBeenCalledExactlyOnceWith(3);
+    });
+
+    it("a resize after the page turns right to left keeps the live page in view", () => {
+      const resizes: ResizeObserverCallback[] = [];
+      vi.stubGlobal(
+        "ResizeObserver",
+        class {
+          constructor(callback: ResizeObserverCallback) {
+            resizes.push(callback);
+          }
+          observe() {}
+          unobserve() {}
+          disconnect() {}
+        },
+      );
+      try {
+        const { turnRtl } = mountedRtl(vi.fn(), "ltr");
+        turnRtl();
+        row().scrollLeft = 0;
+        for (const callback of resizes) callback([], {} as ResizeObserver);
+        expect(row().scrollLeft).toBe(-2800);
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
+
+    it("startScroll converts between scrollLeft and the scroll from the inline start, either way", () => {
+      expect(startScroll(-2800, true)).toBe(2800);
+      expect(startScroll(2800, true)).toBe(-2800);
+      expect(startScroll(2800, false)).toBe(2800);
+      expect(startScroll(startScroll(-150, true), true)).toBe(-150);
+    });
+
+    it("startOffset measures a page from its track's inline start", () => {
+      const live = { offsetLeft: TRACK - 2800 - PAGE, offsetWidth: PAGE };
+      expect(startOffset(live, TRACK, true)).toBe(2800);
+      expect(startOffset(live, TRACK, false)).toBe(TRACK - 2800 - PAGE);
+      expect(startOffset({ offsetLeft: 2800, offsetWidth: PAGE }, TRACK, false)).toBe(2800);
+    });
   });
 
   it("pagesNear takes the pages on screen and one further each way", () => {

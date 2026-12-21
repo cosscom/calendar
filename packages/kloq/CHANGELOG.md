@@ -66,6 +66,20 @@ anything that does is listed under **Changed**.
 - `CossScroller` and `ScrollViewport` from `@kloq/kloq/parts`: the time grid in a ScrollArea,
   and the ScrollArea's viewport for a view that composes the parts because it needs the element
   that scrolls.
+- **Right to left.** Inside `dir="rtl"`, the day, week and n-day views run from the right: the
+  first day is the rightmost column, the time gutter sits on the right, and a swipe or scroll to
+  the left pages forward. Hover, click, drag-create, move, resize, the all-day lane and marquee
+  selection count columns from the right. The direction is read where it is used, so a page can
+  change `dir` around a mounted calendar. A view change flies each block from where it is drawn,
+  and a step slides the new range in from the side it lies on. The timeline still lays time out
+  left to right.
+- **← and → follow the reading direction.** Right to left, ← steps to the next day and → to the
+  day before: paging, moving and resizing a selected event with ⌥ and ⇧, the keyboard slot
+  picker, and focus in the month and year grids. The step chevrons and back arrows — the
+  toolbar's, the month picker's, the event panel's series stepper and the recurrence builder's —
+  are turned around by CSS (`rtl:rotate-180`), so they point the way the dates move.
+  The ⌘K palette's range rows show the arrow key that steps each way, and its rows mirror.
+- `gridBox` and the `GridBox` type: a canvas's box with its direction, for `gridCellAt`.
 
 ### Changed
 
@@ -105,9 +119,18 @@ anything that does is listed under **Changed**.
   already sits across, but only on its own row. Moved to another row, its whole span is checked
   there. A host whose `isSlotDisabled` ignores `laneId` sees no difference unless a bar sitting
   across refused time is dragged to another row, which is now refused.
+- **The time grid is placed with logical properties.** Event blocks, all-day chips, column
+  lines, the now line, the working-hours shade, drag drafts and the box `SlotPreview` is handed as
+  `style` use `insetInlineStart` and `inset-inline-start` where they used `left`. Left to right
+  nothing moves; a stylesheet or slot that reads or overrides `left` on them needs the logical
+  property.
 
 ### Fixed
 
+- **Month view right to left.** A multi-day chip was drawn under the mirrored day with its square
+  end on the wrong side, "+N more" sat on the day number's side, and the cell borders were on the
+  wrong edge. They now follow the reading direction, and a dragged chip lifts from where it is
+  drawn.
 - The entrance no longer flashes scrollbars in a container that hugs its rows. Blocks start 6px
   low and rise into place; one that sits against the scroller's floor now fades in without the
   rise, so the entrance cannot make the scroll area taller.

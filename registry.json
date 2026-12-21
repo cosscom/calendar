@@ -451,6 +451,11 @@
           "target": "@components/kloq/lib/ids.ts"
         },
         {
+          "path": "packages/kloq/src/lib/inline-direction.ts",
+          "type": "registry:component",
+          "target": "@components/kloq/lib/inline-direction.ts"
+        },
+        {
           "path": "packages/kloq/src/lib/instant.ts",
           "type": "registry:component",
           "target": "@components/kloq/lib/instant.ts"

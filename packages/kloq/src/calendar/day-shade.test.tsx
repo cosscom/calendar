@@ -40,7 +40,7 @@ describe("<Kloq> shadeDay", () => {
     const shaded = root.querySelectorAll<HTMLElement>("[data-kloq-live-page] [data-cal-dayshade]");
 
     expect(shaded).toHaveLength(1);
-    expect(shaded[0].style.left).toBe(`${(5 * 100) / 7}%`);
+    expect(shaded[0].style.insetInlineStart).toBe(`${(5 * 100) / 7}%`);
   });
 
   it("still lets an event move into a tinted day", () => {

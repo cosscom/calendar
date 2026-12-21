@@ -20,7 +20,7 @@ export const DayHeader = memo(function DayHeader({ date, isToday, nameShort }: D
     // the cell is the container: a column too narrow for "Mon" shows "M", never an ellipsis
     <div
       data-cal-day-header
-      className="@container min-w-0 border-l border-border/70 text-xs first:border-l-0"
+      className="@container min-w-0 border-s border-border/70 text-xs first:border-s-0"
     >
       <div className="flex items-center justify-center gap-0.5 px-0.5 py-2 @[3rem]:gap-1.5 @[3rem]:px-1 @[4.5rem]:justify-start @[4.5rem]:px-2.5">
         <span aria-hidden className={`${tone} @[4.5rem]:hidden`}>

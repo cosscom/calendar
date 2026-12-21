@@ -7,6 +7,7 @@
 import type { KloqSettings } from "../lib/calendar-config";
 import { slotAllowed, type Constraints } from "../lib/constraints";
 import { snapCell } from "../lib/grid-defaults";
+import { isRtl } from "../lib/inline-direction";
 import { instantAt, instantPlus, parseInstant } from "../lib/instant";
 import type { ViewDescriptor } from "../lib/view";
 
@@ -31,22 +32,43 @@ export type SlotStepKey =
   | "Home"
   | "End";
 
+/** A canvas's box for `gridCellAt`. Right to left, its first column is on the right. */
+export interface GridBox {
+  left: number;
+  top: number;
+  width: number;
+  rtl?: boolean;
+}
+
+/** The box `gridCellAt` measures `canvas` by, with its direction. */
+export function gridBox(canvas: HTMLElement): GridBox {
+  const { left, top, width } = canvas.getBoundingClientRect();
+  return { left, top, width, rtl: isRtl(canvas) };
+}
+
+/** How far `clientX` lies from the box's inline start. */
+export function fromInlineStart(box: Pick<GridBox, "left" | "width" | "rtl">, clientX: number): number {
+  return box.rtl ? box.left + box.width - clientX : clientX - box.left;
+}
+
+/** The column under `clientX`, counted from the inline start and clamped to the box. */
+export function columnAt(box: Pick<GridBox, "left" | "width" | "rtl">, clientX: number, dayCount: number): number {
+  return Math.max(0, Math.min(dayCount - 1, Math.floor((fromInlineStart(box, clientX) / box.width) * dayCount)));
+}
+
 /**
  * The column and snap cell under a point on a canvas `dayCount` columns wide.
  * The cell is the one the pointer is in, not the snap line it is nearest. `span`
  * is the room it must leave before the end of the day.
  */
 export function gridCellAt(
-  rect: { left: number; top: number; width: number },
+  rect: GridBox,
   point: { clientX: number; clientY: number },
   dayCount: number,
   g: KloqSettings,
   span: number = g.defaultEventMinutes,
 ): GridCell {
-  const col = Math.max(
-    0,
-    Math.min(dayCount - 1, Math.floor(((point.clientX - rect.left) / rect.width) * dayCount)),
-  );
+  const col = columnAt(rect, point.clientX, dayCount);
   // `pxToMinutes` already restores the day-window offset; don't add `dayStartMin` again
   const startMin = Math.min(
     g.dayEndMin - span,

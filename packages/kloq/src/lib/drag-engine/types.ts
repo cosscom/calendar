@@ -65,7 +65,7 @@ export interface LaneMoveDrag {
 
 export interface LaneResizeDrag {
   kind: "lane-resize";
-  edge: "left" | "right";
+  edge: "start" | "end";
   pointerId: number;
   captureEl: HTMLElement;
   downX: number;
@@ -151,6 +151,8 @@ export interface Shared {
   refused: boolean;
   refusedSaid: boolean;
   alignCands: number[] | null;
+  /** read at pointerdown: lane and grid x positions count from the inline start */
+  rtl: boolean;
 }
 
 /**

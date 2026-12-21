@@ -31,6 +31,7 @@ import { MINUTES_PER_DAY } from "../lib/date-math";
 import { useLatest } from "../lib/use-latest";
 import { resetZoom, zoomBy } from "../lib/density";
 import { compareForDay } from "../lib/month-grid";
+import { isRtl, logicalArrow } from "../lib/inline-direction";
 
 const COLOR_ORDER = Object.keys(EVENT_COLORS) as EventColor[];
 
@@ -420,21 +421,23 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
       }
 
       if (!e.key.startsWith("Arrow")) return;
+      const root = o.current.rootRef.current;
+      const key = logicalArrow(e.key, root ? isRtl(root) : false);
 
       if (e.altKey && selected) {
         e.preventDefault();
         const step = g.snapMinutes;
         // bulk move only — no bulk resize: it would turn a 15-minute standup negative
         if (sel && sel.count > 1) {
-          if (e.key === "ArrowLeft" || e.key === "ArrowRight")
-            sel.nudge({ days: e.key === "ArrowRight" ? 1 : -1 });
+          if (key === "ArrowLeft" || key === "ArrowRight")
+            sel.nudge({ days: key === "ArrowRight" ? 1 : -1 });
           else if (!e.shiftKey)
             sel.nudge({ minutes: e.key === "ArrowDown" ? step : -step });
           return;
         }
         if (selected.allDay) {
-          if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-            const delta = e.key === "ArrowRight" ? 1 : -1;
+          if (key === "ArrowLeft" || key === "ArrowRight") {
+            const delta = key === "ArrowRight" ? 1 : -1;
             const span = selected.endDayIndex - selected.dayIndex;
             const lo = Math.max(
               0,
@@ -503,7 +506,7 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
             0,
             Math.min(
               view.dayCount - 1,
-              selected.dayIndex + (e.key === "ArrowRight" ? 1 : -1),
+              selected.dayIndex + (key === "ArrowRight" ? 1 : -1),
             ),
           );
           applyAnimated(selected.id, { dayIndex });
@@ -516,8 +519,8 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
 
       e.preventDefault();
       if (!selected) {
-        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-          const dir = e.key === "ArrowLeft" ? -1 : 1;
+        if (key === "ArrowLeft" || key === "ArrowRight") {
+          const dir = key === "ArrowLeft" ? -1 : 1;
           if (o.current.navigationKeys === "day" && o.current.stepDay)
             o.current.stepDay(dir);
           else o.current.stepRange(dir);
@@ -532,7 +535,7 @@ export function useCalendarKeys(opts: CalendarKeysOpts) {
         }
         return;
       }
-      const step = walkEvents(projected, view, selected, e.key as ArrowKey, drawn, focusedMore());
+      const step = walkEvents(projected, view, selected, key as ArrowKey, drawn, focusedMore());
       if (!step) return;
       if ("more" in step) {
         focusMore(step.more);

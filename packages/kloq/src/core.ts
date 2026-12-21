@@ -21,7 +21,7 @@ export {
 export { JumpToNow, jumpToNowFrame, useJumpToNow } from "./calendar/jump-to-now";
 export { PlainScroller } from "./calendar/scroller";
 export { NoSlotPreview } from "./calendar/slot-preview";
-export { gridCellAt, type GridCell, type GridSlot } from "./calendar/grid-slot";
+export { gridBox, gridCellAt, type GridBox, type GridCell, type GridSlot } from "./calendar/grid-slot";
 export {
   useRecurrenceScope,
   type AskRecurrenceScope,

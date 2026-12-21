@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useLatest } from "../lib/use-latest";
+import { isRtl } from "../lib/inline-direction";
 
 // momentum keeps scrolling ~16 ms apart; this long with none and the page has landed. Not `scrollend`:
 // it can fire in the pause before the snap carries the row on to its day
@@ -19,7 +20,25 @@ const AT_REST = { lo: -1, hi: 1 };
 
 const PAGE = "absolute inset-y-0 flex min-h-0 flex-col";
 const pooled = (offset: number, size: number) => ((offset % size) + size) % size;
-const at = (n: number, column: string) => ({ left: `calc(${n} * ${column})`, width: "100cqw" });
+const at = (n: number, column: string) => ({ insetInlineStart: `calc(${n} * ${column})`, width: "100cqw" });
+
+/**
+ * Between `scrollLeft` and the row's scroll from its inline start, either way: right to left,
+ * browsers count `scrollLeft` from 0 down.
+ */
+export function startScroll(scrollLeft: number, rtl: boolean): number {
+  return rtl ? -scrollLeft : scrollLeft;
+}
+
+/** How far a page sits from its track's inline start, from its `offsetLeft`. */
+export function startOffset(page: { offsetLeft: number; offsetWidth: number }, trackWidth: number, rtl: boolean): number {
+  return rtl ? trackWidth - page.offsetLeft - page.offsetWidth : page.offsetLeft;
+}
+
+/** The `scrollLeft` that puts the live page at the row's inline start. */
+function liveScrollLeft(live: HTMLElement, rtl: boolean): number {
+  return startScroll(startOffset(live, live.parentElement?.offsetWidth ?? 0, rtl), rtl);
+}
 
 /**
  * The pages to draw for real around a scroll position, in pages from the live one: the one or two on
@@ -90,7 +109,7 @@ export function TimeGridPager({
   const snapPoints = useMemo(
     () =>
       Array.from({ length: slots }, (_, n) => (
-        <div key={n} data-pager-snap aria-hidden className="pointer-events-none absolute inset-y-0 snap-start" style={{ left: `calc(${n} * ${column})`, width: `calc(${column})` }} />
+        <div key={n} data-pager-snap aria-hidden className="pointer-events-none absolute inset-y-0 snap-start" style={{ insetInlineStart: `calc(${n} * ${column})`, width: `calc(${column})` }} />
       )),
     [slots, column],
   );
@@ -123,8 +142,9 @@ export function TimeGridPager({
     const row = rowRef.current;
     const live = liveRef.current;
     if (!enabled || !row || !live) return;
+    const liveLeft = liveScrollLeft(live, isRtl(row));
     // a swipe already put the live page where the row is; anything else jumps to it
-    if (!swiped.current || Math.abs(row.scrollLeft - live.offsetLeft) >= 2) row.scrollLeft = live.offsetLeft;
+    if (!swiped.current || Math.abs(row.scrollLeft - liveLeft) >= 2) row.scrollLeft = liveLeft;
     swiped.current = 0;
   }, [page, enabled]);
 
@@ -145,7 +165,7 @@ export function TimeGridPager({
     if (!row || !rebased.current) return;
     const width = row.querySelector("[data-pager-snap]")?.getBoundingClientRect().width ?? 0;
     // a delta rather than a position: the scroll has moved on from whatever the main thread last read
-    row.scrollBy({ left: -rebased.current * width, behavior: "instant" });
+    row.scrollBy({ left: startScroll(-rebased.current * width, isRtl(row)), behavior: "instant" });
     rebased.current = 0;
   }, [slot]);
 
@@ -158,14 +178,14 @@ export function TimeGridPager({
     let unsnapped = 0;
     let swiping = false;
     let rebasedAt = -Infinity;
-    const followPosition = () => {
+    const followPosition = (rtl: boolean) => {
       const live = liveRef.current;
       const width = row.querySelector("[data-pager-snap]")?.getBoundingClientRect().width ?? 0;
       if (!live || !width || performance.now() - rebasedAt < REBASE_MS) return;
       const { columns, lastSlot, middle, near, slot } = geometry.current;
-      const next = pagesNear((row.scrollLeft / width - slot) / columns);
+      const at = startScroll(row.scrollLeft, rtl) / width;
+      const next = pagesNear((at - slot) / columns);
       if (next.lo !== near.lo || next.hi !== near.hi) setNearby(next);
-      const at = row.scrollLeft / width;
       if (at >= ROOM * columns && at <= lastSlot - ROOM * columns) return;
       const by = Math.round(at) - middle;
       rebased.current = by;
@@ -175,23 +195,24 @@ export function TimeGridPager({
     const settle = () => {
       const live = liveRef.current;
       if (!live || swiped.current) return;
+      const rtl = isRtl(row);
       const width = row.querySelector<HTMLElement>("[data-pager-snap]")?.getBoundingClientRect().width ?? 0;
       if (!width) return;
       // in slots, not from the live page's offsetLeft: that's rounded, and a long flick can leave it far away
       const liveLeft = geometry.current.slot * width;
-      const off = row.scrollLeft - liveLeft;
+      const off = startScroll(row.scrollLeft, rtl) - liveLeft;
       const days = settledDays(swiping, off, width);
       window.clearTimeout(unsnapped);
       if (days === null) {
         // the browser snaps a gesture itself; anything else that stops between two days would stay there
         const nearest = liveLeft + Math.round(off / width) * width;
-        unsnapped = window.setTimeout(() => row.scrollTo({ left: nearest, behavior: "smooth" }), UNSNAPPED_MS);
+        unsnapped = window.setTimeout(() => row.scrollTo({ left: startScroll(nearest, rtl), behavior: "smooth" }), UNSNAPPED_MS);
         return;
       }
       swiping = false;
       delete row.dataset.paging;
       if (!days) {
-        if (Math.abs(off) >= 2) row.scrollLeft = live.offsetLeft;
+        if (Math.abs(off) >= 2) row.scrollLeft = liveScrollLeft(live, rtl);
         return;
       }
       swiped.current = days;
@@ -200,11 +221,14 @@ export function TimeGridPager({
     const onScroll = () => {
       window.clearTimeout(unsnapped);
       const live = liveRef.current;
-      if (swiping && live && Math.abs(row.scrollLeft - live.offsetLeft) >= 2 && !("paging" in row.dataset)) {
+      // the direction is read where it is used, so a live change to `dir` pages the right way; only
+      // while swiping, since a read per scroll event can force a style recalculation
+      const rtl = swiping && isRtl(row);
+      if (swiping && live && !("paging" in row.dataset) && Math.abs(row.scrollLeft - liveScrollLeft(live, rtl)) >= 2) {
         row.dataset.paging = "";
         followCopies();
       }
-      if (swiping) followPosition();
+      if (swiping) followPosition(rtl);
       window.clearTimeout(timer);
       timer = window.setTimeout(settle, SETTLE_MS);
     };
@@ -226,7 +250,7 @@ export function TimeGridPager({
     // a resize moves every slot; keep the live page in view
     const resized = new ResizeObserver(() => {
       const live = liveRef.current;
-      if (live && !("paging" in row.dataset)) row.scrollLeft = live.offsetLeft;
+      if (live && !("paging" in row.dataset)) row.scrollLeft = liveScrollLeft(live, isRtl(row));
     });
     resized.observe(row);
     // the track also changes with the scrollbar's width, which leaves the row as it is
@@ -293,7 +317,7 @@ export function TimeGridPager({
         {placeholders}
       </div>
     </div>
-    <div ref={gutterRef} aria-hidden inert className="pointer-events-none absolute inset-y-0 left-0 z-20 w-(--kloq-gutter-width) overflow-hidden bg-background">
+    <div ref={gutterRef} aria-hidden inert className="pointer-events-none absolute inset-y-0 start-0 z-20 w-(--kloq-gutter-width) overflow-hidden bg-background">
       <div className="flex h-full flex-col" style={{ width: "100cqw" }}>{gutter}</div>
     </div>
     </div>

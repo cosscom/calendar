@@ -123,7 +123,7 @@ export function SlotPreviewLayer({
         position: "absolute",
         top,
         height: minutesToPx(active.endMin) - top,
-        left: `${(active.dayIndex / dayCount) * 100}%`,
+        insetInlineStart: `${(active.dayIndex / dayCount) * 100}%`,
         width: `${100 / dayCount}%`,
         // above the shade and the hatch, below every event block
         zIndex: 3,

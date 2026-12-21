@@ -11,7 +11,7 @@ import { cloneElement } from "react";
 import type React from "react";
 import type { KloqSettings } from "../lib/calendar-config";
 import type { KloqView, PlacedEvent } from "../lib/calendar-types";
-import { gridCellAt } from "./grid-slot";
+import { gridBox, gridCellAt } from "./grid-slot";
 
 export type CalendarMenuTarget =
   | { kind: "event"; event: PlacedEvent }
@@ -83,7 +83,7 @@ export function gridMenuTarget(
     return event ? { kind: "event", event } : null;
   }
 
-  const { col, startMin } = gridCellAt(host.getBoundingClientRect(), e, dayCount, g);
+  const { col, startMin } = gridCellAt(gridBox(host), e, dayCount, g);
   return allDay
     ? { kind: "slot", col, startMin: 0, allDay: true }
     : { kind: "slot", col, startMin, allDay: false };

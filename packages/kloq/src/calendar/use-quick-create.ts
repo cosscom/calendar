@@ -8,7 +8,7 @@ import { announceCreated, announceRefused, type WhenRef } from "../lib/announce"
 import { slotAllowed, timedSlot, type Constraints } from "../lib/constraints";
 import { KEYBOARD_SPRING, KEYBOARD_SPRING_MS, prefersReducedMotion } from "../lib/springs";
 import { useLatest } from "../lib/use-latest";
-import { gridCellAt, type GridSlot } from "./grid-slot";
+import { gridBox, gridCellAt, type GridSlot } from "./grid-slot";
 import { useKloqSettings } from "./settings-context";
 import type { WhenInput } from "./use-placement-commits";
 
@@ -40,7 +40,7 @@ export function useQuickCreate({
 
   const slotAt = useCallback(
     (canvas: HTMLElement, e: { clientX: number; clientY: number }) => {
-      const { col, startMin } = gridCellAt(canvas.getBoundingClientRect(), e, view.dayCount, g);
+      const { col, startMin } = gridCellAt(gridBox(canvas), e, view.dayCount, g);
       return { col, min: startMin };
     },
     [view, g],

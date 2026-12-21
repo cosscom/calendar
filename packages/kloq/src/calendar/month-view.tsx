@@ -34,6 +34,7 @@ import { formatDate } from "../lib/date-format";
 import { CELL_HOVER, FOCUS_RING } from "./cell-classes";
 import { EventOverflow } from "./event-overflow";
 import { useCoarsePointer } from "./use-responsive";
+import { isRtl, logicalArrow } from "../lib/inline-direction";
 
 // chip (18) + 2px gap; on touch the chip is the 24px minimum
 const CHIP_H = 20;
@@ -143,7 +144,7 @@ export function MonthView({
     (e: React.KeyboardEvent<HTMLDivElement>) => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
       const from = (e.target as HTMLElement | null)?.dataset?.monthOpen;
-      const move = DAY_KEYS[e.key];
+      const move = DAY_KEYS[logicalArrow(e.key, isRtl(e.currentTarget))];
       if (from === undefined || !move) return;
       // `preventDefault()` also tells the document-level keyboard layer to yield
       e.preventDefault();
@@ -209,7 +210,7 @@ export function MonthView({
               role="columnheader"
               data-cal-day-header
               className={cn(
-                "truncate border-l border-border/70 py-2 text-xs text-muted-foreground first:border-l-0",
+                "truncate border-s border-border/70 py-2 text-xs text-muted-foreground first:border-s-0",
                 compact ? "text-center" : "px-2.5",
               )}
             >
@@ -328,7 +329,7 @@ const MonthWeekRow = memo(function MonthWeekRow({
             data-month-day={day}
             aria-label={cellLabel(date, view.namesLong[day], count, g.locale, g.t)}
             className={cn(
-              "relative min-w-0 border-l border-border/70 first:border-l-0 data-month-drop:bg-accent",
+              "relative min-w-0 border-s border-border/70 first:border-s-0 data-month-drop:bg-accent",
               !inMonth && "bg-muted/60",
             )}
           >
@@ -366,7 +367,7 @@ const MonthWeekRow = memo(function MonthWeekRow({
                 rowLabel={(event) => chipLabel(event, date, g.timeFormat, g.t)}
                 rowMeta={(event) => (event.allDay ? null : g.formatMinutes(event.startMin))}
                 tabIndex={day === rovingDay ? 0 : -1}
-                className="absolute right-1"
+                className="absolute end-1"
                 style={{ top: CELL_HEAD + (slots - 1) * chipH, height: chipH - 2 }}
               />
             )}
@@ -578,6 +579,8 @@ const MonthChipBar = memo(function MonthChipBar({
     lift.tabIndex = -1;
     Object.assign(lift.style, {
       position: "fixed",
+      // placed physically; a kept inline start would resolve to `right` right to left and win over `left`
+      insetInlineStart: "",
       left: `${rect.left}px`,
       top: `${rect.top}px`,
       width: `${rect.width}px`,
@@ -809,17 +812,17 @@ const MonthChipBar = memo(function MonthChipBar({
       tabIndex={tabIndex}
       aria-label={chipLabel(event, view.days[chip.startDay], g.timeFormat, g.t)}
       className={cn(
-        "pointer-events-auto absolute z-10 flex cursor-pointer items-center gap-1 overflow-hidden rounded-xs px-1 text-left text-2xs leading-none transition-[background-color,box-shadow] duration-150 focus-visible:z-20",
+        "pointer-events-auto absolute z-10 flex cursor-pointer items-center gap-1 overflow-hidden rounded-xs px-1 text-start text-2xs leading-none transition-[background-color,box-shadow] duration-150 focus-visible:z-20",
         FOCUS_RING,
         banner ? cn(c.tint, c.ink) : "hover:bg-accent",
         selected && cn("z-20 ring-2", c.ring),
-        chip.continuesBefore && "rounded-l-none",
-        chip.continuesAfter && "rounded-r-none",
+        chip.continuesBefore && "rounded-s-none",
+        chip.continuesAfter && "rounded-e-none",
       )}
       style={{
         top: CELL_HEAD + chip.slot * chipH,
         height: chipH - 2,
-        left: `calc(${(chip.startCol / 7) * 100}% + 3px)`,
+        insetInlineStart: `calc(${(chip.startCol / 7) * 100}% + 3px)`,
         width: `calc(${(span / 7) * 100}% - 6px)`,
         ...(banner ? { color: EVENT_TEXT_CSS } : null),
       }}

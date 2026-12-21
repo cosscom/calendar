@@ -29,11 +29,11 @@ export function DayHeaderRow({
   return (
     <div
       data-pager-strip
-      className="relative grid shrink-0 border-b pr-(--kloq-scrollbar-width) pl-(--kloq-gutter-width)"
+      className="relative grid shrink-0 border-b pe-(--kloq-scrollbar-width) ps-(--kloq-gutter-width)"
       style={{ gridTemplateColumns: `repeat(${view.dayCount}, minmax(0, 1fr))` }}
     >
       {/* gutter corner: the ISO week of the first visible day, and the sticky zone labels */}
-      <div data-pager-gutter className="absolute inset-y-0 left-0 flex w-(--kloq-gutter-width) flex-col items-stretch justify-center gap-0.5">
+      <div data-pager-gutter className="absolute inset-y-0 start-0 flex w-(--kloq-gutter-width) flex-col items-stretch justify-center gap-0.5">
         {showWeekNumbers && view.days.length > 0 ? (
           <abbr
             title={g.t("app_week_title", { week: isoWeek(view.days[0]) })}
@@ -105,7 +105,7 @@ export function PageCopy({
         cramped={cramped}
       />
       ) : null}
-      <div data-pager-scroll className="min-h-0 flex-1 overflow-hidden pr-(--kloq-scrollbar-width)">
+      <div data-pager-scroll className="min-h-0 flex-1 overflow-hidden pe-(--kloq-scrollbar-width)">
         <WeekGrid
           events={projection.timed}
           dayCount={view.dayCount}
@@ -141,7 +141,7 @@ export function PagePlaceholder({
     <GutterDateProvider value={gutterDate}>
       <DayHeaderRow view={view} showWeekNumbers={showWeekNumbers} gutterDate={gutterDate} />
       {allDayLane ? <AllDayLaneFrame /> : null}
-      <div data-pager-scroll className="min-h-0 flex-1 overflow-hidden pr-(--kloq-scrollbar-width)">
+      <div data-pager-scroll className="min-h-0 flex-1 overflow-hidden pe-(--kloq-scrollbar-width)">
         <WeekGridFrame dayCount={view.dayCount} />
       </div>
     </GutterDateProvider>

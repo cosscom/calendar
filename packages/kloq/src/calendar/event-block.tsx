@@ -172,7 +172,7 @@ export const EventBlock = memo(function EventBlock({ event, dayCount, dayNamesSh
       aria-label={label}
       tabIndex={tabIndex ?? (selected ? 0 : -1)}
       className={cn(
-        "group absolute z-10 flex cursor-grab touch-none select-none flex-col rounded-md pl-2.5 pr-2 transition-[background-color,box-shadow] duration-150",
+        "group absolute z-10 flex cursor-grab touch-none select-none flex-col rounded-md ps-2.5 pe-2 transition-[background-color,box-shadow] duration-150",
         before && "rounded-t-none",
         after && "rounded-b-none",
         // the per-column list is `pointer-events-none`
@@ -188,7 +188,7 @@ export const EventBlock = memo(function EventBlock({ event, dayCount, dayNamesSh
       style={{
         top,
         height: Math.max(height - 2, 14),
-        left: `calc(${left}% + 2px)`,
+        insetInlineStart: `calc(${left}% + 2px)`,
         width: `calc(${width}% - 5px)`,
         color: EVENT_TEXT_CSS,
       }}
@@ -196,7 +196,7 @@ export const EventBlock = memo(function EventBlock({ event, dayCount, dayNamesSh
       <span
         aria-hidden
         data-slot="event-bar"
-        className={cn("absolute inset-y-1 left-1 w-0.75 rounded-full", c.bar)}
+        className={cn("absolute inset-y-1 start-1 w-0.75 rounded-full", c.bar)}
       />
       {/* text clips here, not on the block — resize zones extend past its bounds */}
       <div

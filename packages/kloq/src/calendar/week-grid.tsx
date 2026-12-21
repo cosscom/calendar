@@ -4,7 +4,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type React from "react";
 import type { EventLayout } from "./event-block";
 import { useSlots } from "./slots";
-import { gridCellAt, type GridSlot, type SlotStepKey } from "./grid-slot";
+import { gridBox, gridCellAt, type GridSlot, type SlotStepKey } from "./grid-slot";
 import { NoSlotPreview, SlotPreviewLayer } from "./slot-preview";
 import { TimeShade, type WorkingHours } from "./time-shade";
 import type { KloqView, PlacedEvent } from "../lib/calendar-types";
@@ -23,6 +23,7 @@ import { useLatest } from "../lib/use-latest";
 import { rovingTab } from "../lib/roving";
 import { fullDate } from "../lib/event-text";
 import type { KloqTranslate } from "../lib/i18n";
+import { isRtl, logicalArrow } from "../lib/inline-direction";
 
 interface WeekGridProps {
   events: PlacedEvent[];
@@ -103,7 +104,7 @@ export function WeekGridFrame({ dayCount = 0 }: { dayCount?: number }) {
       )}</div>
       <div className="relative cal-hour-lines min-w-0 flex-1" style={{ height: g.canvasHeight }}>
         {Array.from({ length: dayCount }, (_, i) => (
-          <div key={i} className="absolute inset-y-0 border-l border-border/70" style={{ left: `${(i / dayCount) * 100}%` }} />
+          <div key={i} className="absolute inset-y-0 border-s border-border/70" style={{ insetInlineStart: `${(i / dayCount) * 100}%` }} />
         ))}
       </div>
     </div>
@@ -215,7 +216,8 @@ export const WeekGrid = memo(function WeekGrid({
         e.key === "End"
       ) {
         e.preventDefault();
-        const next = focusedSlot ? picker.step(focusedSlot, e.key) : picker.first();
+        const key = logicalArrow(e.key, isRtl(e.currentTarget)) as SlotStepKey;
+        const next = focusedSlot ? picker.step(focusedSlot, key) : picker.first();
         if (next) {
           setFocusedSlot(next);
           picker.announce(next);
@@ -265,7 +267,7 @@ export const WeekGrid = memo(function WeekGrid({
         if (!canvas) return;
         const { x, y } = hoverPoint.current;
         hover.current = gridCellAt(
-          canvas.getBoundingClientRect(),
+          gridBox(canvas),
           { clientX: x, clientY: y },
           dayCount,
           g,
@@ -362,8 +364,8 @@ export const WeekGrid = memo(function WeekGrid({
           <div
             key={i}
             aria-hidden
-            className="pointer-events-none absolute inset-y-0 border-l border-border/70"
-            style={{ left: `${(i / dayCount) * 100}%` }}
+            className="pointer-events-none absolute inset-y-0 border-s border-border/70"
+            style={{ insetInlineStart: `${(i / dayCount) * 100}%` }}
           />
         ))}
 
@@ -437,7 +439,7 @@ export const WeekGrid = memo(function WeekGrid({
                 ? {
                     top: g.minutesToPx(focusedSlot.startMin),
                     height: g.minutesToPx(focusedSlot.endMin) - g.minutesToPx(focusedSlot.startMin),
-                    left: `${(focusedSlot.dayIndex / dayCount) * 100}%`,
+                    insetInlineStart: `${(focusedSlot.dayIndex / dayCount) * 100}%`,
                     width: `${100 / dayCount}%`,
                   }
                 : undefined

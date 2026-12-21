@@ -45,10 +45,10 @@ export function Nav({ locale }: { locale?: string }) {
   return (
     <div className="flex min-w-0 items-center gap-1">
       <Button variant="ghost" size="icon-xs" aria-label="Previous" onClick={() => k.step(-1)}>
-        <ChevronLeft />
+        <ChevronLeft className="rtl:rotate-180" />
       </Button>
       <Button variant="ghost" size="icon-xs" aria-label="Next" onClick={() => k.step(1)}>
-        <ChevronRight />
+        <ChevronRight className="rtl:rotate-180" />
       </Button>
       <Button variant="ghost" size="xs" className={cn(k.atToday && "text-muted-foreground")} onClick={k.goToday}>
         Today

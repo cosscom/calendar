@@ -422,7 +422,7 @@ export function RRuleBuilder({
             setMenuOpen(true);
           }}
         >
-          <ArrowLeft />
+          <ArrowLeft className="rtl:rotate-180" />
           {g.t("recurrence_back")}
         </Button>
         <span className="font-medium text-sm">{g.t("recurrence_custom")}</span>

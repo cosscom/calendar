@@ -270,7 +270,7 @@
   position: absolute;
   top: 4px;
   bottom: 4px;
-  left: 4px;
+  inset-inline-start: 4px;
   width: 3px;
   border-radius: 999px;
   background: var(--kloq-draft);
@@ -278,7 +278,7 @@
 [data-cal-draft] [data-slot="draft-label"] {
   position: absolute;
   top: 4px;
-  left: 12px;
+  inset-inline-start: 12px;
   font-size: var(--text-2xs);
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -346,7 +346,7 @@ body[data-cal-duplicating] [data-cal-event] {
   content: "+";
   position: absolute;
   top: -6px;
-  right: -6px;
+  inset-inline-end: -6px;
   z-index: 1;
   display: flex;
   align-items: center;
@@ -365,7 +365,7 @@ body[data-cal-duplicating] [data-cal-event] {
 /* drag edge markers, engine-pooled; `data-aligned` = magnetically on another event's edge */
 .cal-align-guide {
   position: absolute;
-  left: 0;
+  inset-inline-start: 0;
   width: 8px;
   height: 1px;
   z-index: 25;
@@ -375,23 +375,23 @@ body[data-cal-duplicating] [data-cal-event] {
 .cal-align-guide::before {
   content: "";
   position: absolute;
-  right: 100%;
+  inset-inline-end: 100%;
   top: 50%;
-  margin-right: 1px;
+  margin-inline-end: 1px;
   border: 3px solid transparent;
-  border-left: 4px solid var(--primary);
-  border-right: 0;
+  border-inline-start: 4px solid var(--primary);
+  border-inline-end: 0;
   translate: 0 -50%;
 }
 /* sits where the hour labels do, over a wash so a coincident label doesn't bleed through */
 .cal-align-guide::after {
   content: attr(data-time);
   position: absolute;
-  right: calc(100% + 10px);
+  inset-inline-end: calc(100% + 10px);
   top: 50%;
   translate: 0 -50%;
   padding: 0 3px;
-  margin-right: -3px;
+  margin-inline-end: -3px;
   border-radius: 3px;
   background: var(--background);
   color: var(--primary);
@@ -468,7 +468,7 @@ html[data-kloq-swapping]::view-transition {
 [data-cal-lane-draft] [data-slot="draft-label"] {
   position: absolute;
   top: 50%;
-  left: 8px;
+  inset-inline-start: 8px;
   translate: 0 -50%;
   font-size: var(--text-2xs);
   font-variant-numeric: tabular-nums;
@@ -827,6 +827,20 @@ body[data-cal-refused] [data-cal-event] {
 [data-paging] [data-pager-track] [data-pager-blank] {
   clip-path: inset(0 var(--kloq-scrollbar-width, 0px) 0 var(--kloq-gutter-width));
 }
+/* the same, mirrored. `[dir]`, not `:dir(rtl)`: Lightning CSS rewrites that to a list of `:lang()`s,
+   which miss a page set right to left in a language that isn't */
+[dir="rtl"] [data-pager-track] [data-kloq-live-page] {
+  clip-path: inset(0 var(--kloq-gutter-width) 0 0);
+}
+[dir="rtl"] [data-pager-track] [data-pager-copy],
+[dir="rtl"] [data-pager-track] [data-pager-blank] {
+  clip-path: inset(0 calc(var(--kloq-gutter-width) + var(--kloq-pager-bar)) 0 var(--kloq-pager-bar));
+}
+[dir="rtl"] [data-paging] [data-pager-track] [data-kloq-live-page],
+[dir="rtl"] [data-paging] [data-pager-track] [data-pager-copy],
+[dir="rtl"] [data-paging] [data-pager-track] [data-pager-blank] {
+  clip-path: inset(0 var(--kloq-gutter-width) 0 var(--kloq-scrollbar-width, 0px));
+}
 
 /* see compactPagers */
 [data-pager-compact] [data-pager-snap],
@@ -838,5 +852,5 @@ body[data-cal-refused] [data-cal-event] {
   width: 100cqw !important;
 }
 [data-pager-compact] [data-kloq-live-page] {
-  left: 0 !important;
+  inset-inline-start: 0 !important;
 }

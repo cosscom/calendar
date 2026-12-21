@@ -215,6 +215,24 @@ Helpers that print the calendar's own names take it as their last argument:
 `describeRRule(rule, { t })`, `describeReminder(reminder, {}, t)`,
 `summaryLabel(attendees, t)`.
 
+## Right to left
+
+Put the calendar in a right-to-left page — `dir="rtl"` on `<html>` or on any
+element around `<Kloq>` — and the week runs from the right: the first day is the
+rightmost column, the time gutter and the all-day label sit on the right, and the
+next day is to the left. Dragging, resizing, the marquee and a swipe follow the
+pointer the way they do left to right; ← steps to the next day and → to the
+one before, and the toolbar's chevrons point the way their range lies. The month
+and year grids mirror too.
+
+<RightToLeftDemo />
+
+The direction is read from the page, not passed in, and read each time it is
+needed: change `dir` around a mounted calendar, as the demo above does, and the
+next swipe, drag, key or step follows it.
+
+The resource timeline (`view="timeline"`) still lays time out left to right.
+
 ## What stays English
 
 - **Quick add and move-to parsing.** "lunch tomorrow 1pm" and "next tuesday"

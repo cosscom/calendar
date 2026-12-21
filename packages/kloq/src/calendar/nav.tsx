@@ -18,6 +18,7 @@ import { formatDate } from "../lib/date-format";
 import { MonthYearPicker } from "./month-year-picker";
 import { useKloqSettings } from "./settings-context";
 import { viewLabel } from "./view-meta";
+import { isRtl } from "../lib/inline-direction";
 import { cn } from "../lib/utils";
 import { Button } from "../ui/button";
 import { Menu, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "../ui/menu";
@@ -181,7 +182,8 @@ export function CalendarNav({
     if (lastTitle.current === title) return;
     lastTitle.current = title;
     if (prefersReducedMotion() || !lastStep) return;
-    const dx = lastStep * 8;
+    // right to left, the next range lies to the left
+    const dx = (isRtl(node) ? -lastStep : lastStep) * 8;
     node.animate(
       [
         { transform: `translateX(${dx}px)`, opacity: 0 },
@@ -329,12 +331,20 @@ function StepButton({
   const { t } = useKloqSettings();
   const label = stepLabel(view, dir, t);
   const Icon = dir < 0 ? ChevronLeft : ChevronRight;
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  // the arrow key that steps this way, read as the tooltip opens: a page can change its direction live
+  const [rtl, setRtl] = useState(false);
 
   return (
-    <Tooltip>
+    <Tooltip
+      onOpenChange={(open) => {
+        if (open && buttonRef.current) setRtl(isRtl(buttonRef.current));
+      }}
+    >
       <TooltipTrigger
         render={
           <Button
+            ref={buttonRef}
             variant="ghost"
             size="icon-xs"
             aria-label={label}
@@ -343,23 +353,19 @@ function StepButton({
               const icon = (e.currentTarget as HTMLElement).querySelector("svg");
               if (icon && !prefersReducedMotion())
                 icon.animate(
-                  [
-                    { transform: "none" },
-                    { transform: `translateX(${dir * 3}px)` },
-                    { transform: "none" },
-                  ],
+                  [{ transform: "none" }, { transform: `translateX(${dir * 3}px)` }, { transform: "none" }],
                   { duration: ms(220), easing: EASE_OUT },
                 );
               onStep(dir);
             }}
           >
-            <Icon />
+            <Icon className="rtl:rotate-180" />
           </Button>
         }
       />
       <TooltipPopup>
         <span className="flex items-center gap-1.5">
-          {label} <Kbd>{hint ? displayKey(hint, t) : dir < 0 ? "←" : "→"}</Kbd>
+          {label} <Kbd>{hint ? displayKey(hint, t) : dir < 0 !== rtl ? "←" : "→"}</Kbd>
         </span>
       </TooltipPopup>
     </Tooltip>

@@ -25,7 +25,7 @@ export const NowIndicator = memo(function NowIndicator({ todayIndex, dayCount }:
       className="pointer-events-none absolute z-20 flex items-center"
       style={{
         top: g.minutesToPx(minutes),
-        left: `${todayIndex * pct}%`,
+        insetInlineStart: `${todayIndex * pct}%`,
         width: `${pct}%`,
       }}
     >
@@ -33,7 +33,7 @@ export const NowIndicator = memo(function NowIndicator({ todayIndex, dayCount }:
       <span className="sr-only">
         {g.t("grid_now_time", { time: g.formatMinutes(Math.round(minutes)) })}
       </span>
-      <span aria-hidden className="-ml-0.75 size-1.5 rounded-full bg-(--kloq-now)" />
+      <span aria-hidden className="-ms-0.75 size-1.5 rounded-full bg-(--kloq-now)" />
       <span aria-hidden className="h-px flex-1 bg-(--kloq-now)" />
     </div>
   );

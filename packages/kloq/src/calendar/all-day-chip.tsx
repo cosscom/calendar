@@ -77,7 +77,7 @@ export const AllDayChip = memo(function AllDayChip({
         }
       }}
       className={cn(
-        "group absolute flex h-5.5 cursor-grab items-center overflow-hidden rounded-md pl-2.5 pr-2 transition-[background-color,box-shadow] duration-150 active:cursor-grabbing",
+        "group absolute flex h-5.5 cursor-grab items-center overflow-hidden rounded-md ps-2.5 pe-2 transition-[background-color,box-shadow] duration-150 active:cursor-grabbing",
         // the list wrapper is `pointer-events-none`
         "pointer-events-auto",
         "focus-visible:z-20",
@@ -88,14 +88,14 @@ export const AllDayChip = memo(function AllDayChip({
       )}
       style={{
         top: row * rowHeight + 3,
-        left: `calc(${(startDay / dayCount) * 100}% + 2px)`,
+        insetInlineStart: `calc(${(startDay / dayCount) * 100}% + 2px)`,
         width: `calc(${((endDay - startDay + 1) / dayCount) * 100}% - 5px)`,
         color: EVENT_TEXT_CSS,
       }}
     >
       <span
         aria-hidden
-        className={cn("absolute inset-y-1 left-1 w-0.75 rounded-full", c.bar)}
+        className={cn("absolute inset-y-1 start-1 w-0.75 rounded-full", c.bar)}
       />
       <span className="truncate text-xs font-medium leading-none">
         {title}

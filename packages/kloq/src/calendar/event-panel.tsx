@@ -615,7 +615,7 @@ export function EventPanel({
                                 disabled={!neighbours.prev}
                                 onClick={() => stepTo(neighbours.prev)}
                               >
-                                <ChevronLeft />
+                                <ChevronLeft className="rtl:rotate-180" />
                               </Button>
                             }
                           />
@@ -632,7 +632,7 @@ export function EventPanel({
                                 disabled={!neighbours.next}
                                 onClick={() => stepTo(neighbours.next)}
                               >
-                                <ChevronRight />
+                                <ChevronRight className="rtl:rotate-180" />
                               </Button>
                             }
                           />
