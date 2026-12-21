@@ -223,10 +223,10 @@ describe("TimeGridPager", () => {
     // nine pages and a 64px gutter; the live page sits 28 columns from the track's right edge
     const TRACK = 9 * PAGE + 64;
 
-    function mountedRtl(onPage = vi.fn()) {
+    function mountedRtl(onPage = vi.fn(), dir = "rtl") {
       vi.useFakeTimers();
       const r = render(
-        <div dir="rtl">
+        <div dir={dir} data-testid="host">
           <Pager page="a" onPage={onPage} />
         </div>,
       );
@@ -241,7 +241,8 @@ describe("TimeGridPager", () => {
         fireEvent.scroll(row());
         vi.advanceTimersByTime(200);
       };
-      return { ...r, onPage, settleAt };
+      const turnRtl = () => el("host").setAttribute("dir", "rtl");
+      return { ...r, onPage, settleAt, turnRtl };
     }
 
     it("places the pages and the gutter from the inline start", () => {
@@ -278,6 +279,37 @@ describe("TimeGridPager", () => {
       settleAt(-(2800 - 21 * COLUMN));
       expect(onPage).not.toHaveBeenCalled();
       expect(row().scrollLeft).toBe(-2800);
+    });
+
+    it("a swipe after the page turns right to left lands the right way", () => {
+      const { onPage, settleAt, turnRtl } = mountedRtl(vi.fn(), "ltr");
+      turnRtl();
+      settleAt(-(2800 + 3 * COLUMN), () => fireEvent.wheel(row(), { deltaX: -40 }));
+      expect(onPage).toHaveBeenCalledExactlyOnceWith(3);
+    });
+
+    it("a resize after the page turns right to left keeps the live page in view", () => {
+      const resizes: ResizeObserverCallback[] = [];
+      vi.stubGlobal(
+        "ResizeObserver",
+        class {
+          constructor(callback: ResizeObserverCallback) {
+            resizes.push(callback);
+          }
+          observe() {}
+          unobserve() {}
+          disconnect() {}
+        },
+      );
+      try {
+        const { turnRtl } = mountedRtl(vi.fn(), "ltr");
+        turnRtl();
+        row().scrollLeft = 0;
+        for (const callback of resizes) callback([], {} as ResizeObserver);
+        expect(row().scrollLeft).toBe(-2800);
+      } finally {
+        vi.unstubAllGlobals();
+      }
     });
 
     it("startScroll converts between scrollLeft and the scroll from the inline start, either way", () => {

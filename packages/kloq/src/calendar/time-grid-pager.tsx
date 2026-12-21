@@ -173,14 +173,12 @@ export function TimeGridPager({
     const row = rowRef.current;
     const scroller = scrollRef.current;
     if (!enabled || !row) return;
-    // read once: per scroll event it can force a style recalculation mid-swipe
-    const rtl = isRtl(row);
     let timer = 0;
     let scrolled = 0;
     let unsnapped = 0;
     let swiping = false;
     let rebasedAt = -Infinity;
-    const followPosition = () => {
+    const followPosition = (rtl: boolean) => {
       const live = liveRef.current;
       const width = row.querySelector("[data-pager-snap]")?.getBoundingClientRect().width ?? 0;
       if (!live || !width || performance.now() - rebasedAt < REBASE_MS) return;
@@ -197,6 +195,7 @@ export function TimeGridPager({
     const settle = () => {
       const live = liveRef.current;
       if (!live || swiped.current) return;
+      const rtl = isRtl(row);
       const width = row.querySelector<HTMLElement>("[data-pager-snap]")?.getBoundingClientRect().width ?? 0;
       if (!width) return;
       // in slots, not from the live page's offsetLeft: that's rounded, and a long flick can leave it far away
@@ -222,11 +221,14 @@ export function TimeGridPager({
     const onScroll = () => {
       window.clearTimeout(unsnapped);
       const live = liveRef.current;
+      // the direction is read where it is used, so a live change to `dir` pages the right way; only
+      // while swiping, since a read per scroll event can force a style recalculation
+      const rtl = swiping && isRtl(row);
       if (swiping && live && !("paging" in row.dataset) && Math.abs(row.scrollLeft - liveScrollLeft(live, rtl)) >= 2) {
         row.dataset.paging = "";
         followCopies();
       }
-      if (swiping) followPosition();
+      if (swiping) followPosition(rtl);
       window.clearTimeout(timer);
       timer = window.setTimeout(settle, SETTLE_MS);
     };
@@ -248,7 +250,7 @@ export function TimeGridPager({
     // a resize moves every slot; keep the live page in view
     const resized = new ResizeObserver(() => {
       const live = liveRef.current;
-      if (live && !("paging" in row.dataset)) row.scrollLeft = liveScrollLeft(live, rtl);
+      if (live && !("paging" in row.dataset)) row.scrollLeft = liveScrollLeft(live, isRtl(row));
     });
     resized.observe(row);
     // the track also changes with the scrollbar's width, which leaves the row as it is
