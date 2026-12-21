@@ -180,6 +180,14 @@ describe("<Kloq> keys right to left", () => {
 describe("<Kloq> month view right to left", () => {
   afterEach(cleanup);
 
+  it("places a chip in its day's column from the inline start", () => {
+    const { container } = mount([timed("tue", 1, 9, 10)], { view: "month" });
+    const chip = container.querySelector<HTMLElement>('[data-cal-event="tue"]')!;
+    // Tuesday is the second column of a week that starts on Monday
+    expect(chip.style.insetInlineStart).toBe("calc(14.2857% + 3px)");
+    expect(chip.style.left).toBe("");
+  });
+
   it("← moves focus to the next day", () => {
     const { container } = mount([], { view: "month" });
     const first = container.querySelector<HTMLElement>("[data-month-open]")!;

@@ -123,6 +123,9 @@ anything that does is listed under **Changed**.
 
 ### Fixed
 
+- **Month view right to left.** A multi-day chip was drawn under the mirrored day with its square
+  end on the wrong side, "+N more" sat on the day number's side, and the cell borders were on the
+  wrong edge. They now follow the reading direction.
 - The entrance no longer flashes scrollbars in a container that hugs its rows. Blocks start 6px
   low and rise into place; one that sits against the scroller's floor now fades in without the
   rise, so the entrance cannot make the scroll area taller.

@@ -211,7 +211,7 @@ export function MonthView({
               role="columnheader"
               data-cal-day-header
               className={cn(
-                "truncate border-l border-border/70 py-2 text-xs text-muted-foreground first:border-l-0",
+                "truncate border-s border-border/70 py-2 text-xs text-muted-foreground first:border-s-0",
                 compact ? "text-center" : "px-2.5",
               )}
             >
@@ -330,7 +330,7 @@ const MonthWeekRow = memo(function MonthWeekRow({
             data-month-day={day}
             aria-label={cellLabel(date, view.namesLong[day], count, g.locale, g.t)}
             className={cn(
-              "relative min-w-0 border-l border-border/70 first:border-l-0 data-month-drop:bg-accent",
+              "relative min-w-0 border-s border-border/70 first:border-s-0 data-month-drop:bg-accent",
               !inMonth && "bg-muted/60",
             )}
           >
@@ -368,7 +368,7 @@ const MonthWeekRow = memo(function MonthWeekRow({
                 rowLabel={(event) => chipLabel(event, date, g.timeFormat, g.t)}
                 rowMeta={(event) => (event.allDay ? null : g.formatMinutes(event.startMin))}
                 tabIndex={day === rovingDay ? 0 : -1}
-                className="absolute right-1"
+                className="absolute end-1"
                 style={{ top: CELL_HEAD + (slots - 1) * chipH, height: chipH - 2 }}
               />
             )}
@@ -811,17 +811,17 @@ const MonthChipBar = memo(function MonthChipBar({
       tabIndex={tabIndex}
       aria-label={chipLabel(event, view.days[chip.startDay], g.timeFormat, g.t)}
       className={cn(
-        "pointer-events-auto absolute z-10 flex cursor-pointer items-center gap-1 overflow-hidden rounded-xs px-1 text-left text-2xs leading-none transition-[background-color,box-shadow] duration-150 focus-visible:z-20",
+        "pointer-events-auto absolute z-10 flex cursor-pointer items-center gap-1 overflow-hidden rounded-xs px-1 text-start text-2xs leading-none transition-[background-color,box-shadow] duration-150 focus-visible:z-20",
         FOCUS_RING,
         banner ? cn(c.tint, c.ink) : "hover:bg-accent",
         selected && cn("z-20 ring-2", c.ring),
-        chip.continuesBefore && "rounded-l-none",
-        chip.continuesAfter && "rounded-r-none",
+        chip.continuesBefore && "rounded-s-none",
+        chip.continuesAfter && "rounded-e-none",
       )}
       style={{
         top: CELL_HEAD + chip.slot * chipH,
         height: chipH - 2,
-        left: `calc(${(chip.startCol / 7) * 100}% + 3px)`,
+        insetInlineStart: `calc(${(chip.startCol / 7) * 100}% + 3px)`,
         width: `calc(${(span / 7) * 100}% - 6px)`,
         ...(banner ? { color: EVENT_TEXT_CSS } : null),
       }}
